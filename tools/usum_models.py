@@ -193,14 +193,31 @@ def read_model(d):
         bones.append(dict(name=name, parent=parent, scale=r.vec(3), rot=r.vec(3), trans=r.vec(3)))
     r.align16()
     nluts = r.s32(); lutlen = r.s32(); r.align16()
-    r.o += nluts * (16 + lutlen)
+    luts = {}
+    for _ in range(nluts):
+        h = r.u32(); r.o += 0xc
+        words = struct.unpack_from('<%dI' % (lutlen >> 2), d, r.o); r.o += lutlen
+        table = [0.0] * 256; idx = 0
+        for reg, p in pica_commands(words):   # GFLUT: LUT_INDEX 0x1C5, LUT_DATA0-7 0x1C8-0x1CF
+            if reg == 0x1C5:
+                idx = p[0] & 0xff
+            elif 0x1C8 <= reg <= 0x1CF:
+                for v in p:
+                    if idx < 256:
+                        table[idx] = (v & 0xfff) / 0xfff
+                    idx += 1
+        luts[h] = table
     mats = []
     for _ in materials:
         magic, length = r.section(); start = r.o
         def hn():
             r.u32(); return r.blstr()
-        mname = hn(); hn(); hn(); hn()
-        r.o += 16 + 8 + 12 * 4 + 96   # LUT hashes + pad, bump + constants, 12 colours, edge..shader params
+        mname = hn(); shader_name = hn(); vtx_name = hn(); frag_name = hn()
+        lut_hash = [r.u32(), r.u32(), r.u32()]; r.u32()
+        bump = r.s8()
+        assign = [r.u8() for _ in range(6)]; r.u8()
+        cols = [list(r.bytes(4)) for _ in range(12)]   # const0-5, specular0, specular1, blend, emission, ambient, diffuse
+        r.o += 96                                       # edge / rim / phong / bake / shader params
         units = r.u32()
         coords = []
         for _ in range(units):
@@ -210,8 +227,21 @@ def read_model(d):
         r.align16()
         clen = r.u32(); prio = r.s32(); r.u32(); layer = r.s32(); r.o += 16
         words = struct.unpack_from('<%dI' % (clen >> 2), d, r.o)
-        alpha_test = None; blend = None; cull = None; colormask = 0xf; colorop = None
+        alpha_test = None; blend = None; cull = None; colormask = 0xf; colorop = None; stencil = 0; stencil_op = 0
+        depthop = None
+        lut_abs = lut_sel = lut_scale = 0
+        uni = [0.0, 0.0, 0.0, 0.0]; uidx = 0; u32 = False
         for reg, p in pica_commands(words):
+            if reg == 0x1D0: lut_abs = p[0]
+            elif reg == 0x1D1: lut_sel = p[0]
+            elif reg == 0x1D2: lut_scale = p[0]
+            elif reg == 0x2C0:                     # GPUREG_VSH_FLOATUNIFORM_INDEX
+                uidx = (p[0] & 0xff) << 2; u32 = (p[0] >> 31) != 0
+            elif 0x2C1 <= reg <= 0x2C8 and u32:   # 32-bit float uniform data, W Z Y X order
+                for v in p:
+                    if (uidx >> 2) == 0:
+                        uni[3 - (uidx & 3)] = struct.unpack('<f', struct.pack('<I', v))[0]
+                    uidx += 1
             if reg == 0x104:  # GPUREG_FRAGOP_ALPHA_TEST
                 alpha_test = p[0]
             elif reg == 0x101:  # GPUREG_BLEND_FUNC
@@ -220,10 +250,17 @@ def read_model(d):
                 colorop = p[0]
             elif reg == 0x107:  # GPUREG_DEPTH_COLOR_MASK: bits 8-11 = RGBA write enables
                 colormask = (p[0] >> 8) & 0xf
+                depthop = p[0]
+            elif reg == 0x105:  # GPUREG_STENCIL_TEST: enable, func, write mask, ref, input mask
+                stencil = p[0]
+            elif reg == 0x106:  # GPUREG_STENCIL_OP: fail / zfail / zpass
+                stencil_op = p[0]
             elif reg == 0x040:  # GPUREG_FACECULLING_CONFIG
                 cull = p[0] & 3
         mats.append(dict(name=mname, coords=coords, layer=layer, prio=prio, alpha_test=alpha_test, blend=blend,
-                         cull=cull, colormask=colormask, colorop=colorop))
+                         cull=cull, colormask=colormask, colorop=colorop, frag=frag_name, vtx=vtx_name,
+                         lut_hash=lut_hash, bump=bump, assign=assign, cols=cols, lut_sel=lut_sel,
+                         lut_scale=lut_scale, lut_abs=lut_abs, stencil=stencil, stencil_op=stencil_op, depthop=depthop, tex_src=[int(round(x)) for x in uni[:3]]))
         r.o = start + length
     out_meshes = []
     for _ in meshes:
@@ -287,7 +324,47 @@ def read_model(d):
             r.o = ipos + sm['ilen']
         out_meshes.append(dict(name=name, subs=subs, per_vertex=per_vertex))
         r.o = start + length
-    return dict(bones=bones, materials=mats, meshes=out_meshes, transform=transform, bbmin=bbmin, bbmax=bbmax)
+    return dict(bones=bones, materials=mats, meshes=out_meshes, transform=transform, bbmin=bbmin, bbmax=bbmax,
+                luts=luts)
+
+
+TEXENV_BASE = [0xC0, 0xC8, 0xD0, 0xD8, 0xF0, 0xF8]
+
+
+def read_shaders(pack_data):
+    """GFShader packages (model pack entries 2 / 3): name -> {stages: 6 PICA TexEnv stages, buffer, update}."""
+    out = {}
+    try:
+        entries = package(pack_data)
+    except Exception:
+        return out
+    for e in entries:
+        if e[:4] != b'\x13\x12\x04\x15':
+            continue
+        r = R(e); r.u32(); r.u32(); r.align16(); r.section()
+        name = r.padded(0x40); r.u32(); r.u32(); r.align16()
+        clen = r.u32(); r.u32(); r.u32(); r.u32(); r.padded(0x40)
+        regs = {}
+        for reg, p in pica_commands(struct.unpack_from('<%dI' % (clen >> 2), e, r.o)):
+            if 0xC0 <= reg <= 0xFF:
+                regs.setdefault(reg, p[0])
+        if 0xC0 not in regs:
+            continue   # a vertex shader
+        stages = []
+        for b in TEXENV_BASE:
+            src, op, comb, sc = regs.get(b, 0xfff0fff), regs.get(b + 1, 0), regs.get(b + 2, 0), regs.get(b + 4, 0)
+            stages.append({'sc': [src & 15, (src >> 4) & 15, (src >> 8) & 15],
+                           'sa': [(src >> 16) & 15, (src >> 20) & 15, (src >> 24) & 15],
+                           'oc': [op & 15, (op >> 4) & 15, (op >> 8) & 15],
+                           'oa': [(op >> 12) & 7, (op >> 16) & 7, (op >> 20) & 7],
+                           'cc': comb & 15, 'ca': (comb >> 16) & 15, 'xc': sc & 3, 'xa': (sc >> 16) & 3})
+        upd = regs.get(0xE0, 0)
+        for i in range(1, 5):
+            stages[i]['uc'] = bool(upd & (0x100 << (i - 1)))
+            stages[i]['ua'] = bool(upd & (0x1000 << (i - 1)))
+        bc = regs.get(0xFD, 0)
+        out[name] = {'stages': stages, 'buffer': [bc & 255, (bc >> 8) & 255, (bc >> 16) & 255, bc >> 24]}
+    return out
 
 
 def decode_vertices(sm):
@@ -562,7 +639,7 @@ class Glb:
 WRAP = {0: 33071, 1: 33071, 2: 10497, 3: 33648}  # ClampToEdge, ClampToBorder(->edge), Repeat, Mirror
 
 
-def build_glb(model, textures, out_path, motions=()):
+def build_glb(model, textures, out_path, motions=(), shaders=None):
     G = Glb()
     bones = model['bones']
     names = [b['name'] for b in bones]
@@ -652,7 +729,14 @@ def build_glb(model, textures, out_path, motions=()):
                     v2 = sy * sa * uv[:, 0] + sy * ca * uv[:, 1] + m42
                     uv = np.stack([u2, v2], axis=1)
                 attrs['TEXCOORD_0'] = G.accessor(uv.astype(np.float32), 5126, 'VEC2', 34962)
-            if False and 'Color' in v and v['Color'].shape[1] >= 3:
+            if 'TexCoord1' in v:
+                attrs['TEXCOORD_1'] = G.accessor(v['TexCoord1'][:, :2].astype(np.float32), 5126, 'VEC2', 34962)
+            if 'Tangent' in v and 'Normal' in v:
+                t = v['Tangent'][:, :3]
+                lt = np.linalg.norm(t, axis=1, keepdims=True); lt[lt == 0] = 1
+                attrs['TANGENT'] = G.accessor(np.hstack([t / lt, np.ones((n, 1))]).astype(np.float32), 5126, 'VEC4',
+                                              34962)
+            if 'Color' in v and v['Color'].shape[1] >= 3:
                 col = np.clip(v['Color'][:, :4] if v['Color'].shape[1] == 4 else
                               np.hstack([v['Color'][:, :3], np.ones((n, 1))]), 0, 1).astype(np.float32)
                 attrs['COLOR_0'] = G.accessor(col, 5126, 'VEC4', 34962)
@@ -690,6 +774,39 @@ def build_glb(model, textures, out_path, motions=()):
     side = {'materials': {}, 'motions': add_animations(G, model, motions) if motions and bones else {}}
     side['env'] = [m['name'] for m in model['materials'] if m['coords'] and m['coords'][0]['mapping'] in (1, 2)]
     side['meshes'] = [mesh['name'] for mesh in model['meshes']]
+    shaders = shaders or {}
+    side['pica'] = {}
+    used_luts = set()
+    for m in model['materials']:
+        sh = shaders.get(m['frag'])
+        if not sh:
+            continue
+        units = []
+        for k, c in enumerate(m['coords'][:3]):
+            if c['name'] in textures and c['name'] != 'DummyTex.tga':
+                mir = mirror_of(c)
+                units.append({'img': image_for(c['name'], mir), 'uv': m['tex_src'][k] if k < len(m['tex_src']) else 0,
+                              'xf': uv_transform(c['scale'][0], c['scale'][1], c['rot'], c['trans'][0], c['trans'][1], mir),
+                              'clamp': [c['wrap'][0] in (0, 1), c['wrap'][1] in (0, 1)], 'env': c['mapping'] in (1, 2)})
+            else:
+                units.append(None)
+        sel, scale = m['lut_sel'], m['lut_scale']
+        luts = []
+        for k, h in enumerate(m['lut_hash']):   # LUT0/1/2 = reflection R/G/B (SPICA ToH3D); register fields RR 24, RG 20, RB 16
+            sh_ = 24 - 4 * k
+            luts.append({'h': str(h) if h in model['luts'] else None, 'in': (sel >> sh_) & 7,
+                         'scale': (scale >> sh_) & 7, 'abs': not (m['lut_abs'] >> (sh_ + 1)) & 1})
+            if h in model['luts']:
+                used_luts.add(h)
+        bf = m['blend'] or 0
+        side['pica'][m['name']] = {
+            'stages': sh['stages'], 'buffer': sh['buffer'], 'assign': m['assign'], 'consts': m['cols'][:6],
+            'spec0': m['cols'][6], 'spec1': m['cols'][7], 'emission': m['cols'][9], 'ambient': m['cols'][10],
+            'diffuse': m['cols'][11], 'units': units, 'luts': luts, 'bump': m['bump'],
+            'blend': ((bf >> 16) & 15) == 6 and ((bf >> 20) & 15) == 7, 'atest': m['alpha_test'] or 0,
+            'cull': m['cull'] if m['cull'] is not None else 2, 'stencil': m['stencil'], 'stencil_op': m['stencil_op'],
+            'colormask': m['colormask'], 'depth': m['depthop'] if m['depthop'] is not None else 0x1f71, 'layer': m['layer'], 'prio': m['prio']}
+    side['luts'] = {str(h): [round(x, 4) for x in model['luts'][h]] for h in used_luts}
     for m in model['materials']:
         if m['coords']:
             c = m['coords'][0]
@@ -725,7 +842,11 @@ def convert(base, species, form=0, shiny=False, out=None):
         for i, md in enumerate(mp):
             if len(md) >= 8 and md[:4] == b'\x00\x00\x06\x00':
                 motions.append(('%s_%02d' % (label, i), read_motion(md)))
-    build_glb(model, textures, out, motions)
+    shaders = {}
+    for k in (2, 3):
+        if len(pack) > k:
+            shaders.update(read_shaders(pack[k]))
+    build_glb(model, textures, out, motions, shaders)
     return model, textures
 
 

@@ -2,14 +2,32 @@ extends Node
 ## Pokémon 3D models (Ultra Moon, tools/usum_models.py) are too big to ship inside the app (about 1 MB each, 807
 ## species, shiny too), so they live in the game's public storage (R2 bucket wayfarers-road, models/) and are
 ## downloaded the first time they're needed, then kept in user://models/.
-## File names: models/<dex 3 digits>_<form>[s].glb + .json (the sidecar with texture animation tracks).
+## File names: models/v<N>/<dex 3 digits>_<form>[s].glb + .json (the sidecar: texture animation tracks and the
+## 3DS shading state). A converter change that alters the files raises VERSION, so phones fetch the new set; the
+## older caches are deleted at start.
 
 signal fetched(key: String, path: String)   # path = "" when the download failed
 
-const BASE := "https://pub-dfcaaedee0214c4c9d3110a38de815f8.r2.dev/models/"
-const DIR := "user://models/"
+const VERSION := 2
+const BASE := "https://pub-dfcaaedee0214c4c9d3110a38de815f8.r2.dev/models/v%d/" % VERSION
+const DIR := "user://models/v%d/" % VERSION
 
 var _pending: Dictionary = {}   # key -> true
+
+func _ready() -> void:
+	# Drop caches from earlier versions (v1 kept its files straight in user://models/).
+	var d := DirAccess.open("user://models/")
+	if d == null:
+		return
+	for f in d.get_files():
+		d.remove(f)
+	for sub in d.get_directories():
+		if sub != "v%d" % VERSION:
+			var dd := DirAccess.open("user://models/" + sub)
+			if dd:
+				for f in dd.get_files():
+					dd.remove(f)
+			d.remove(sub)
 
 static func key_for(dex: int, form := 0, shiny := false) -> String:
 	return "%03d_%d%s" % [dex, form, "s" if shiny else ""]

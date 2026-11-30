@@ -3,7 +3,8 @@ extends Node3D
 ## One Pokémon's Ultra Moon 3D model (tools/usum_models.py -> <name>.glb + <name>.json), loaded at run time so
 ## models can come from a download cache later. Plays a motion (glTF animation, 30 fps) and drives what glTF can't
 ## carry: each material's texture transform per frame (eyes and mouths are atlases picked by UV animation) from
-## the sidecar JSON. Materials are unlit, like the source's baked look.
+## the sidecar JSON. Materials with exported PICA state get the 3DS's own colour mixing (PicaMaterial); older
+## sidecars fall back to unlit base textures.
 
 var anim_player: AnimationPlayer
 var motion := ""
@@ -26,12 +27,21 @@ func load_model(glb_path: String) -> bool:
 	if FileAccess.file_exists(jp):
 		_side = JSON.parse_string(FileAccess.get_file_as_string(jp))
 	var env: Array = _side.get("env", [])
+	var pica: Dictionary = _side.get("pica", {})
+	var luts: Dictionary = _side.get("luts", {})
+	var images: Array = st.get_images()
 	for mi in _scene.find_children("*", "MeshInstance3D", true, false):
 		var m := mi as MeshInstance3D
 		_meshes[String(m.name)] = m
 		for s in m.mesh.get_surface_count():
 			var mat := m.mesh.surface_get_material(s) as BaseMaterial3D
 			if mat == null:
+				continue
+			if pica.has(mat.resource_name):
+				var pm := PicaMaterial.build(pica[mat.resource_name], luts, images)
+				pm.resource_name = mat.resource_name
+				m.set_surface_override_material(s, pm)
+				_mats.get_or_add(pm.resource_name, []).append(pm)
 				continue
 			if mat.resource_name in env:
 				var sm := ShaderMaterial.new()

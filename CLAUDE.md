@@ -243,10 +243,21 @@ git works).
   SrcAlpha/OneMinusSrcAlpha -> BLEND, alpha test -> MASK. Species table: member 0000, 4 bytes per species (u16 first
   model entry, u8 forms, u8 flags); entry m = members 1+9m..9+9m (model pack, textures, shiny textures, extra, motion
   packs at +4..+6 (+4 = battle), ...). Mesh names / bone root names carry an internal pm number, not the dex number.
-- NOT yet faithful: the PICA texture combiners + fragment lighting + outlines (Gastly's gas renders grey); materials are
-  unlit base texture. That's the next model-quality pass.
-- Delivery: models live in R2 `wayfarers-road/models/` (public), downloaded on demand by `scripts/model_cache.gd`
-  (autoload ModelCache, cache user://models/). Uploaded so far: the 348 partner-eligible species, normal + shiny.
+- 3DS shading (v0.4.14): the sidecar's `pica` block per material = the 6 TexEnv stages + buffer (GFShader entries in
+  model pack 2 / 3), GF's constant assignment + 6 constants, material colours, up to 3 texture units (UV set from the
+  vertex-shader float uniform 0, transform, wrap, sphere map), the bump unit, reflection LUTs (LUT0/1/2 = R/G/B,
+  register fields 24/20/16; `luts` holds the tables), alpha test, blend, cull, stencil (0x105 / 0x106), depth (0x107),
+  layer + priority. `scripts/pica_material.gd` (PicaMaterial) writes one Godot shader per combiner setup: Citra's
+  TexEnv rules, everything in the transparent pass ordered by layer * 16 + priority (GF draws its stencil shells first,
+  e.g. Gastly's gas), Godot 4.5 `stencil_mode`. Two engine-driven inputs aren't in the files and are judged from the
+  data: specular1 is treated as white (GF's bytes are flags; the LUTs are authored for full strength: R edge mask, G
+  sheen, B facing ramp), and the combiners' "primary colour" alpha (GF's vertex shader output) = vertex alpha x
+  (1 - |N.V|)^2, a rim light. Without that rim, raw vertex alpha turned Lapras white. Raw bytes in, ALBEDO = raw
+  result: this pipeline does no linear conversion on the way out (a sRGB->linear step made everything muddy).
+  Not yet: outlines (GF's edge pass), the real vertex-shader programs.
+- Delivery: models live in R2 `wayfarers-road/models/v2/` (public), downloaded on demand by `scripts/model_cache.gd`
+  (autoload ModelCache, cache user://models/v2/; raise `VERSION` whenever converted files change, older caches are
+  deleted at start). Uploaded: the 348 partner-eligible species, normal + shiny.
 - `scripts/pokemon_model.gd` (PokemonModel: runtime glTF load, motion, UV + visibility tracks, env shader
   `shaders/pokemon_env.gdshader`, posed bounds), `scripts/pokemon_stage.gd` (3D layer inside a DsScreen at 4x res).
 - Partner quiz: `game/data/partner_eligible.json` (348), `partner_tags.json` (+ notes for owner review),
