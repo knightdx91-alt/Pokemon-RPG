@@ -251,8 +251,8 @@ func _exit_step() -> void:
 		var lv := minf(_exit_frames - 10 + 1, 6) / 6.0 * 16.0
 		_brightness(Color.WHITE, lv)
 	if _exit_frames >= 10 + 6 + 30:
-		# Next: Prof. Rowan's new-game intro (not built yet). Until then, the touch-controls test area.
-		get_tree().change_scene_to_file("res://scenes/controls_test.tscn")
+		# Next: the main menu (CONTINUE / NEW GAME).
+		get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
 
 func _press() -> void:
 	if _phase == Phase.INTRO:

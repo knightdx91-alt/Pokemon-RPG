@@ -208,3 +208,14 @@ git works).
   frames at tiles (30..31, 21..22). Not yet: colour codes, {STRVAR} placeholders, sounds, frame styles 1-19.
 - ⚠️ New `class_name` scripts need `godot --headless --path game --import` before they resolve; the build's script
   check now loads EVERY scene in game/scenes, not just the title (a hang in an xvfb screenshot = a script error).
+
+## 📋 Main menu (v0.4.5)
+- `tools/compose_mainmenu.py` rebuilds the option frames (standard_system unfocused / standard_field focused, both on the
+  standard_system palette; colour 1 of the unfocused palette = GX_RGB(26,26,26); colour 6 of the focused one cycles through
+  sFocusedOptionBorderColors every frame, drawn as a white mask layer modulated per frame) and FONT_SYSTEM (font.NCLR =
+  font_special_chars.png's palette) into `game/assets/mainmenu/`. `game/scripts/main_menu.gd`: windows at tile x 3, 26 wide,
+  CONTINUE 10 tiles (PLAYER / TIME / BADGES / POKéDEX, red for a girl, blue for a boy), NEW GAME 2; fade 6 frames.
+- Title Start -> main menu -> (NEW GAME / CONTINUE) controls test until Rowan's intro / the overworld exist.
+- Port choices: the menu shows even without a save (Platinum skips it); Mystery Gift / Ranger / GBA / Wii / WFC left out;
+  NEW GAME over a save shows the warning, rewritten for one save. Save file read: `user://save.json` (name, gender,
+  play_seconds, badges, pokedex_obtained, pokedex_seen) until the real save system exists.
