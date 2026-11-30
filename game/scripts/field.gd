@@ -26,7 +26,7 @@ const RUN_AT := 0.85
 const RADIUS := 5.0            # feet half-width for collision
 
 static var next_map := "twinleaf_town"
-const MAPS := [["twinleaf_town", "Twinleaf Town"], ["new_bark", "New Bark Town"]]   # Menu -> pick a town (pipeline preview)
+const MAPS := [["twinleaf_town", "Twinleaf Town"], ["new_bark", "New Bark Town"], ["pallet_town", "Pallet Town"]]   # Menu -> pick a town (pipeline preview)
 var map_name := "twinleaf_town"
 var gender := "boy"
 var _map: Dictionary
@@ -218,7 +218,7 @@ func height_at(p: Vector3, near: float) -> float:
 func _spawn() -> void:
 	# outside the player's house door for now (the morning in the room comes next)
 	for w in _map.warps:
-		if String(w.id).ends_with("PLAYER_HOUSE_1F"):
+		if String(w.id).ends_with("PLAYER_HOUSE_1F") or String(w.id).ends_with("REDS_HOUSE_1F"):
 			var c: Dictionary = _cells[0]
 			var tx := int(w.x) - int(c.col) * 32
 			var tz := int(w.z) - int(c.row) * 32 + 1

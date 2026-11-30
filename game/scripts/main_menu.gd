@@ -121,6 +121,11 @@ func _c(a: Array) -> Color:
 
 func _load_save() -> void:
 	if not FileAccess.file_exists(SAVE_PATH):
+		# no save yet, but the intro has been played (user://intro.json): offer CONTINUE with its name and gender
+		if FileAccess.file_exists("user://intro.json"):
+			var i = JSON.parse_string(FileAccess.get_file_as_string("user://intro.json"))
+			if i is Dictionary:
+				_save = {"name": i.get("name", ""), "gender": i.get("gender", "boy"), "play_seconds": 0, "badges": 0}
 		return
 	var d = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
 	if d is Dictionary:

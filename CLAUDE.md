@@ -320,7 +320,7 @@ git works).
   output is drawn as-is), texture animations (water), NPCs, doors / warps / interiors, signs, the town's music,
   neighbouring maps (Route 201) and seamless streaming, 2D toggle.
 
-## 🌾 New Bark Town (Johto, HGSS) — v0.4.19, build order step 1, waiting for the owner's sign-off
+## 🌾 New Bark Town (Johto, HGSS) — v0.4.19, build order step 1, SIGNED OFF by the owner 30 Nov 2026 ("It works")
 - `tools/compose_field.py --hgss "<Pokemon-Game>/Reverse Engineering/Pokemon HeartGold/johto" /home/user/pokeheartgold
   game/assets/field MAP_NEW_BARK new_bark`: the committed HGSS extraction (MANIFEST.json maps -> land cells + texset;
   New Bark = land 0, texset 2) + pokeheartgold events (sparse clone at /home/user/pokeheartgold, zone_event/057_T20.json;
@@ -331,3 +331,13 @@ git works).
   Platinum player (Lucas / Dawn) in every region. Menu button -> pick Twinleaf / New Bark (pipeline preview until the real
   menu). `Field.next_map` (static) selects the map; ChoiceBox now only processes while open.
 - Not yet: the turbines' spin (bm animations), HGSS map lighting, multi-cell HGSS towns placed by the matrix.
+
+## 🏘️ Pallet Town (Kanto, HGSS) — v0.4.20, waiting for the owner's sign-off
+- Same `--hgss` path with the Kanto extraction: `compose_field.py --hgss ".../Pokemon HeartGold/kanto" /home/user/pokeheartgold
+  game/assets/field MAP_PALLET pallet_town` (land 201, texset 18; events zone_event/046_T01.json; world col 32, row 11).
+  Spawn falls back to the REDS_HOUSE_1F warp. Menu lists Twinleaf / New Bark / Pallet.
+- Skipping the intro while testing: the intro now writes user://save.json at its end, and the main menu builds a save
+  from user://intro.json when there is no save.json yet, so CONTINUE (-> the overworld) shows once the intro has been
+  played. The title's opening already skips with a tap.
+- NEXT in the build order: Littleroot Town (Hoenn), which needs Omega Ruby's 3D assets (3DS, GARC / GFL2 models: the
+  Ultra Moon model tools are the starting point).
