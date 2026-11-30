@@ -67,7 +67,9 @@ Everything else in this document is negotiable. This rule is not.
   game is designed for multiplayer from the start (tile-locked, serializable state), and players
   appearing + trading arrive once Sinnoh is playable, not after all regions.
 - **Mega Evolution and Z-Moves unlock through the story.**
-- **Starter: a personality quiz** (our own questions) matches the player to a starter. It can be any
+- **Starter: a personality quiz** (our own questions) right after Rowan's speech, framed as how his lab
+  matches every new trainer with a partner; it **suggests three compatible Pokémon and the player picks one**
+  (owner, 30 Nov 2026). It can be any
   non-legendary, **non-mythical** Pokémon. In the story it's a questionnaire the player's missing
   father wrote. **Mythicals appear nowhere until New Game+.**
 - **Shinies:** the real odds (USUM's 1/4096), **no Shiny Charm**.
