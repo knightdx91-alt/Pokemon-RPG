@@ -363,7 +363,7 @@ func _partner_quiz() -> void:
 			await _say(T.offline)
 			continue
 		await _fade_layer(_rowan, false)
-		var xs := [52.0, 128.0, 204.0]
+		var xs := [44.0, 128.0, 212.0]     # centres of the three name slots below
 		for i in 3:
 			_stage.show_model(got[i], xs[i], 100, 60)
 		_draw_names(picks, xs, not rerolled)
@@ -401,22 +401,31 @@ func _draw_names(picks: Array, xs: Array, others: bool) -> void:
 	var frame := (load("res://assets/intro/frame_choice.png") as Texture2D).get_image()
 	frame.decompress()
 	frame.convert(Image.FORMAT_RGBA8)
-	var boxes := []
+	# Three equal name slots, 80 px wide (the longest eligible name is 60 px), 4 px apart, under the Pokémon
+	# (owner, 30 Nov 2026: names were running into each other when each box was sized to its own name).
 	for i in 3:
-		boxes.append([_quiz.species_name(picks[i]), int(xs[i] / 8.0)])
+		var name := _quiz.species_name(picks[i])
+		var x := 4 + i * 84
+		_frame_px(img, frame, x, 104, 10, 4)
+		DsFont.draw(img, name, x + (80 - DsFont.width(name)) / 2, 112)
 	if others:
-		boxes.append(["OTHERS", 27])
-	for b in boxes:
-		var tw := int(ceil(DsFont.width(b[0]) / 8.0)) + 1
-		var tx := clampi(int(b[1]) - tw / 2, 1, 31 - tw)
-		var ty := 14 if b[0] != "OTHERS" else 1
-		if b[0] == "OTHERS":
-			tx = 30 - tw
-		_frame_window(img, frame, tx, ty, tw, 2)
-		DsFont.draw(img, b[0], tx * 8 + (tw * 8 - DsFont.width(b[0])) / 2, ty * 8)
+		var tw := int(ceil(DsFont.width("OTHERS") / 8.0)) + 1
+		_frame_window(img, frame, 30 - tw, 1, tw, 2)
+		DsFont.draw(img, "OTHERS", (30 - tw) * 8 + (tw * 8 - DsFont.width("OTHERS")) / 2, 8)
 	_text_layer.texture = ImageTexture.create_from_image(img)
 	_text_layer.modulate.a = 1.0
 	_text_layer.visible = true
+
+## A standard window frame at pixel (x, y), tw x th tiles including the frame.
+func _frame_px(img: Image, frame: Image, x: int, y: int, tw: int, th: int) -> void:
+	img.fill_rect(Rect2i(x + 8, y + 8, (tw - 2) * 8, (th - 2) * 8), Color8(255, 255, 255))
+	for j in th:
+		for i in tw:
+			var cx := 0 if i == 0 else (2 if i == tw - 1 else 1)
+			var cy := 0 if j == 0 else (2 if j == th - 1 else 1)
+			if cx == 1 and cy == 1:
+				continue
+			img.blend_rect(frame, Rect2i(cx * 8, cy * 8, 8, 8), Vector2i(x + i * 8, y + j * 8))
 
 func _frame_window(img: Image, frame: Image, tx: int, ty: int, tw: int, th: int) -> void:
 	img.fill_rect(Rect2i(tx * 8, ty * 8, tw * 8, th * 8), Color8(255, 255, 255))
