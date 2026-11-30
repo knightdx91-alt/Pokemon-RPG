@@ -1,0 +1,223 @@
+extends CanvasLayer
+## Touch controls (autoload `TouchControls`), modelled on Marrowmark's (owner, 30 Nov 2026): no A / B / X / Y
+## buttons on screen.
+##   - Floating joystick: a thumb landing on the LEFT half of the screen puts the stick there; the knob
+##     follows the drag inside a ring; let go and it rests, fainter, at the bottom left.
+##   - Context chips on the right: a chip appears only when its action is possible ("Talk", "Check"), so
+##     the screen holds just what can be done. Tapping the person or thing itself is the scene's job.
+##   - Menu chip top right; Android's back gesture is B (`back_pressed`).
+## Pads and keys drive the same thing: `vector()` reads the stick, arrows / WASD or a pad's left stick /
+## d-pad; the first chip answers Enter / pad A; back answers Esc / pad B. The touch drawing hides whenever
+## a pad or keyboard is the thing in hand (InputMode).
+
+signal back_pressed
+signal menu_pressed
+
+const RUN_AT := 0.85          # pushed this far out = run (Platinum's running shoes, by thumb)
+
+var enabled := false: set = set_enabled
+var _stick_id := -1
+var _origin := Vector2.ZERO
+var _vec := Vector2.ZERO
+var _radius := 64.0
+var _rest := Vector2.ZERO
+var _base: Panel
+var _knob: Panel
+var _chips: Array = []        # [{id, button, cb}]
+var _chip_box: VBoxContainer
+var _menu_btn: Button
+
+func _ready() -> void:
+	layer = 50
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_base = _circle(Color(1, 1, 1, 0.14), Color(1, 1, 1, 0.45))
+	_knob = _circle(Color(1, 1, 1, 0.38), Color(1, 1, 1, 0.7))
+	add_child(_base)
+	add_child(_knob)
+	_chip_box = VBoxContainer.new()
+	_chip_box.alignment = BoxContainer.ALIGNMENT_END
+	add_child(_chip_box)
+	_menu_btn = _chip_button("Menu")
+	_menu_btn.pressed.connect(func(): menu_pressed.emit())
+	add_child(_menu_btn)
+	get_viewport().size_changed.connect(_layout)
+	InputMode.scheme_changed.connect(func(_s): _refresh())
+	_layout()
+	_refresh()
+
+func set_enabled(v: bool) -> void:
+	enabled = v
+	if not v:
+		_stick_id = -1
+		_vec = Vector2.ZERO
+		clear_chips()
+	_refresh()
+
+## -1..1 each way, y down. Touch stick, else keys / pad.
+func vector() -> Vector2:
+	if _stick_id != -1:
+		return _vec
+	var v := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down", 0.2)
+	var k := Vector2(
+		float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)),
+		float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W)))
+	return v if v != Vector2.ZERO else k
+
+func running() -> bool:
+	if _stick_id != -1:
+		return _vec.length() >= RUN_AT
+	return Input.is_physical_key_pressed(KEY_SHIFT) or Input.is_joy_button_pressed(0, JOY_BUTTON_B)
+
+## Show a context chip (replaces one with the same id). The first chip is the one Enter / pad A presses.
+func show_chip(id: String, label: String, cb: Callable) -> void:
+	hide_chip(id)
+	var b := _chip_button(label)
+	b.pressed.connect(cb)
+	_chip_box.add_child(b)
+	_chips.append({"id": id, "button": b, "cb": cb})
+	_refresh()
+
+func hide_chip(id: String) -> void:
+	for c in _chips.duplicate():
+		if c.id == id:
+			c.button.queue_free()
+			_chips.erase(c)
+
+func clear_chips() -> void:
+	for c in _chips:
+		c.button.queue_free()
+	_chips.clear()
+
+func has_chip(id: String) -> bool:
+	for c in _chips:
+		if c.id == id:
+			return true
+	return false
+
+# --- drawing ---
+
+func _scale() -> float:
+	var vs := get_viewport().get_visible_rect().size
+	return clampf(minf(vs.x, vs.y) / 400.0, 1.0, 3.5)
+
+func _layout() -> void:
+	var vs := get_viewport().get_visible_rect().size
+	var s := _scale()
+	_radius = 62.0 * s
+	var gutter := maxf(16.0, vs.x * 0.03)
+	_rest = Vector2(gutter + _radius, vs.y - gutter - _radius - vs.y * 0.03)
+	for p in [_base, _knob]:
+		p.custom_minimum_size = Vector2.ONE * (_radius * (2.0 if p == _base else 1.0))
+		p.size = p.custom_minimum_size
+		(p.get_theme_stylebox("panel") as StyleBoxFlat).set_corner_radius_all(int(p.size.x))
+		(p.get_theme_stylebox("panel") as StyleBoxFlat).set_border_width_all(int(maxf(2.0, 2.0 * s)))
+	for b in [_menu_btn] + _chips.map(func(c): return c.button):
+		_style_chip(b)
+	_chip_box.add_theme_constant_override("separation", int(14 * s))
+	_chip_box.size = Vector2(160 * s, vs.y * 0.5)
+	_chip_box.position = Vector2(vs.x - gutter - _chip_box.size.x, vs.y - gutter - _chip_box.size.y - vs.y * 0.03)
+	_menu_btn.position = Vector2(vs.x - gutter - _menu_btn.size.x, gutter + 24.0)
+	if _stick_id == -1:
+		_place(_rest, Vector2.ZERO)
+
+func _refresh() -> void:
+	var touch := enabled and InputMode.is_touch()
+	_base.visible = touch
+	_knob.visible = touch
+	_menu_btn.visible = touch
+	_chip_box.visible = enabled and (touch or true)  # chips also name the action for keys / pad
+	if _stick_id == -1:
+		_place(_rest, Vector2.ZERO)
+		_base.modulate.a = 0.6
+		_knob.modulate.a = 0.6
+	_layout_later()
+
+func _layout_later() -> void:
+	call_deferred("_layout")
+
+func _place(center: Vector2, off: Vector2) -> void:
+	_base.position = center - _base.size / 2.0
+	_knob.position = center + off - _knob.size / 2.0
+
+func _circle(fill: Color, edge: Color) -> Panel:
+	var p := Panel.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = fill
+	sb.border_color = edge
+	sb.anti_aliasing = true
+	p.add_theme_stylebox_override("panel", sb)
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return p
+
+func _chip_button(label: String) -> Button:
+	var b := Button.new()
+	b.text = label
+	b.focus_mode = Control.FOCUS_NONE
+	_style_chip(b)
+	return b
+
+func _style_chip(b: Button) -> void:
+	var s := _scale()
+	for st in ["normal", "hover", "pressed"]:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.06, 0.07, 0.12, 0.62 if st != "pressed" else 0.85)
+		sb.border_color = Color(1, 1, 1, 0.55)
+		sb.set_border_width_all(int(maxf(2.0, 2.0 * s)))
+		sb.set_corner_radius_all(int(28 * s))
+		sb.set_content_margin_all(14 * s)
+		sb.content_margin_left = 26 * s
+		sb.content_margin_right = 26 * s
+		b.add_theme_stylebox_override(st, sb)
+	b.add_theme_font_size_override("font_size", int(22 * s))
+	b.add_theme_color_override("font_color", Color.WHITE)
+
+# --- input ---
+
+func _input(e: InputEvent) -> void:
+	if not enabled:
+		return
+	var vw := get_viewport().get_visible_rect().size.x
+	if e is InputEventScreenTouch:
+		var t := e as InputEventScreenTouch
+		if t.pressed and _stick_id == -1 and t.position.x < vw * 0.5 and not _over_button(t.position):
+			_stick_id = t.index
+			_origin = t.position
+			_vec = Vector2.ZERO
+			_base.modulate.a = 1.0
+			_knob.modulate.a = 1.0
+			_place(_origin, Vector2.ZERO)
+			get_viewport().set_input_as_handled()
+		elif not t.pressed and t.index == _stick_id:
+			_stick_id = -1
+			_vec = Vector2.ZERO
+			_refresh()
+	elif e is InputEventScreenDrag and (e as InputEventScreenDrag).index == _stick_id:
+		var off: Vector2 = (e as InputEventScreenDrag).position - _origin
+		if off.length() > _radius:
+			off = off.normalized() * _radius
+		_vec = off / _radius
+		_place(_origin, off)
+		get_viewport().set_input_as_handled()
+
+func _unhandled_input(e: InputEvent) -> void:
+	if not enabled:
+		return
+	if e.is_action_pressed("ui_accept") or (e is InputEventJoypadButton and e.pressed and e.button_index == JOY_BUTTON_A):
+		if _chips.size() > 0:
+			_chips[0].cb.call()
+			get_viewport().set_input_as_handled()
+	elif e.is_action_pressed("ui_cancel") or (e is InputEventJoypadButton and e.pressed and e.button_index == JOY_BUTTON_B):
+		back_pressed.emit()
+	elif (e is InputEventKey and e.pressed and not e.echo and e.physical_keycode == KEY_TAB) \
+			or (e is InputEventJoypadButton and e.pressed and e.button_index in [JOY_BUTTON_X, JOY_BUTTON_START]):
+		menu_pressed.emit()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and enabled:
+		back_pressed.emit()
+
+func _over_button(p: Vector2) -> bool:
+	for b in [_menu_btn] + _chips.map(func(c): return c.button):
+		if b.visible and b.get_global_rect().has_point(p):
+			return true
+	return false

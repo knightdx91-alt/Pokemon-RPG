@@ -47,8 +47,8 @@ Everything else in this document is negotiable. This rule is not.
   layouts, and the game reflows live when the phone is folded or unfolded mid-play. Any other phone
   falls into whichever layout fits its screen. This replaces the fixed "4 orientations" idea as the
   base; orientation still picks portrait vs landscape layouts.
-- **Controls:** on-screen touch buttons **and** Bluetooth controllers (Godot's built-in gamepad
-  input). A connected controller hides the touch buttons.
+- **Controls:** touch (floating joystick + context buttons, see "Touch controls") **and** Bluetooth
+  controllers. Using a controller hides the touch drawing.
 - **3D camera (approved 30 Nov 2026):** a fixed DS angle that follows the player,
   the way Platinum and HGSS do, including the original games' scripted camera changes in specific
   places. No player-controlled rotation. The 2D toggle is the alternate view.
@@ -121,6 +121,22 @@ Everything else in this document is negotiable. This rule is not.
 - On-screen buttons overlay the game (transparent), hidden when a Bluetooth controller is connected.
 - The screen-nudge buttons and the "dual screens in portrait" layout are dropped.
 - The 2D/3D toggle stays.
+
+## Touch controls (decided 30 Nov 2026 — replaces on-screen GBA/DS buttons)
+
+- **No A / B / X / Y / Start buttons on screen.** Built like Marrowmark's controls
+  (`knightdx91-alt/Marrowmark`, `prototype/town_player.gd`):
+  - **Floating joystick:** a thumb landing on the left half of the screen puts the stick there; the knob
+    follows inside a ring; let go and it rests, fainter, at the bottom left. Movement snaps to Platinum's
+    4 directions on the tile grid; a quick nudge only turns; pushed fully out = run.
+  - **Context buttons** on the right appear only when possible ("Talk", "Check", later "Surf", etc.);
+    tapping the person or thing itself does the same.
+  - **Menu** button top right; Android's back gesture is B; dialogue advances with a tap anywhere;
+    choices are tapped.
+  - A controller or keyboard drives the same actions and hides the touch drawing (follows whatever was
+    used last, like Marrowmark's InputMode).
+- Code: `game/scripts/input_mode.gd`, `game/scripts/touch_controls.gd` (autoloads); test area
+  `scenes/controls_test.tscn` (Start on the title leads there until Rowan's intro exists).
 
 ## Name, screens, online, saves (decided 30 Nov 2026)
 

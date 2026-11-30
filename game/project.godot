@@ -7,11 +7,14 @@ config/description="A personal Pokémon game: regions 1-7, one seamless world."
 run/main_scene="res://scenes/title.tscn"
 config/features=PackedStringArray("4.5", "Mobile")
 config/icon="res://icons/icon_192.png"
+config/quit_on_go_back=false
 boot_splash/bg_color=Color(0, 0, 0, 1)
 boot_splash/show_image=false
 
 [autoload]
 Version="*res://scripts/version.gd"
+InputMode="*res://scripts/input_mode.gd"
+TouchControls="*res://scripts/touch_controls.gd"
 Updater="*res://scripts/updater.gd"
 UpdateUI="*res://scripts/update_ui.gd"
 
