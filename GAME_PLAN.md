@@ -15,6 +15,34 @@ Everything else in this document is negotiable. This rule is not.
 
 ---
 
+## ⚠️ Decisions of 30 Nov 2026 (override anything below that disagrees)
+
+- **It's a personal game, played on the owner's Android phone.**
+- **Platform: a real native Android APK built with Godot 4.** It is NOT a browser game or a web wrapper.
+  The sections below that say "browser / GitHub Pages / plain HTML" are superseded. What carries over:
+  the Python extraction tools, the extracted Platinum assets, the map data, and the USUM battle math and
+  data (ported to GDScript). The JS boot slice in this repo is a reference, to be redone in Godot.
+- **Auto-updating, the same way as the Website-Business Android apps** (`knightdx91-alt/Website-Business`,
+  `android/build.sh`, `android/signing-key.sh`, `update/Updater.kt`), **with the same keys**:
+  - The **same signing key**: `website-business.jks`, restored from its Cloudflare R2 backup by
+    `signing-key.sh`. It is never committed and never regenerated: a new key would mean reinstalling.
+  - The **same Cloudflare account and token** (`CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID`) upload
+    the signed APK plus a `version.json` (`versionCode`, `versionName`, `uploadedAt`) to R2.
+  - In the game: check `version.json` at launch and every 15 minutes in the background. If it's newer,
+    show an "Update available" notification and pop-up, then download and hand the APK to Android's
+    package installer. The business apps work the same way.
+  - Every release bumps the version code. The game needs no login, so the game's files are served
+    publicly (no business data), never through the business app's login-gated `/api/android.apk`.
+- **Balancing: everything scales to the player's level.** One difficulty. A harder tier unlocks with
+  **New Game+**. The scaling rules are still being discussed (see "Balancing" below).
+- **Story: still open.** Giratina / the Distortion World is one candidate; more ideas are being weighed.
+
+## Balancing (in discussion)
+
+Agreed: opponents scale to the player. Still open: what they scale to (top level, average level or
+badge count), the minimum level per gym, how far bosses sit above the player, whether wild Pokémon
+scale too, the EXP formula, Exp Share, and what New Game+ changes.
+
 ## The vision (in one paragraph)
 
 A browser-based Pokémon game, hosted on **GitHub Pages**, covering **regions

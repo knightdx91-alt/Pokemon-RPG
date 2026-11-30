@@ -7,8 +7,9 @@ the agreed vision and must not be re-litigated.
 - **Work on `main` only. No PRs, no feature branches. Push directly to `main`.**
 - This repo (`knightdx91-alt/Pokemon-RPG`) is the home for the game code AND any
   assets we use.
-- Hosted on **GitHub Pages**. Plain HTML/CSS/JS, no build system (same
-  conventions as the sibling `Pokemon-Game` repo).
+- **Superseded 30 Nov 2026: a native Android APK built in Godot 4. Auto-updates like the
+  Website-Business apps and uses the same signing key and Cloudflare keys.** See the "Decisions of
+  30 Nov 2026" section at the top of GAME_PLAN.md. (It was originally GitHub Pages with plain HTML/JS.)
 
 ## The vision in one line (full detail in GAME_PLAN.md)
 A browser Pokémon game, regions 1–7, **3D with a prominent always-available 2D
