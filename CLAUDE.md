@@ -136,3 +136,9 @@ DS screen facts: each screen is **256×192**.
 - Gotchas: Android export needs `textures/vram_compression/import_etc2_astc=true` and a (throwaway) debug
   keystore in the editor settings even for release builds, or the export fails with a blank
   "configuration errors" message.
+- The install permission is NOT in Godot's permission list: it goes in
+  `permissions/custom_permissions=PackedStringArray("android.permission.REQUEST_INSTALL_PACKAGES")`. Without
+  it (0.1.0 / 0.1.1) the download finishes and Android's installer silently refuses to open. Check with
+  `aapt2 dump permissions build/wayfarers-road.apk`.
+- Screenshot a scene here: `xvfb-run -a ~/tools/godot --rendering-driver opengl3 --path game -s <script>.gd`
+  (a SceneTree script that instantiates the scene and saves `get_viewport().get_texture().get_image()`).
