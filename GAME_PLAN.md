@@ -90,7 +90,9 @@ Everything else in this document is negotiable. This rule is not.
 - **The story follows how many gates you've found, not which** (e.g. the Iselde reveal at the 3rd gate found,
   wherever it is). One of Dad's notebooks per region, written to read in any order. The Hearth (the ending) opens
   when all six gates are found.
-- Proposed, owner to confirm: gyms in any order within a region; flying back to visited places.
+- **Gyms in any order** within a region; **fly back** to visited places once a flying Ride Pokémon is had (owner, 30 Nov 2026).
+- **Rowan's intro is rewritten for this story, with the personality quiz inside it** (the partner is released from
+  the Poké Ball at the end of the quiz). Story outline: Books repo `books/pokemon-ancient-route/outline.md`.
 - This replaces "Region order: the ring … each gate opens the next region in order" below.
 
 ## World, legendaries, time & battles (decided 30 Nov 2026)
