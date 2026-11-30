@@ -20,33 +20,19 @@ var _t := 0
 var _len := 0
 var _hold := 0
 var _talking := false
-var _box: PanelContainer
-var _label: Label
+var _msg: MessageBox
 var _scale := 4.0
 
 func _ready() -> void:
 	TouchControls.enabled = true
 	TouchControls.back_pressed.connect(_on_back)
-	TouchControls.menu_pressed.connect(func(): _say("The menu comes later. Tap to close."))
+	TouchControls.menu_pressed.connect(func(): _say("The menu comes later."))
 	var ui := CanvasLayer.new()
 	ui.layer = 40
 	add_child(ui)
-	_box = PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.97, 0.97, 0.97)
-	sb.border_color = Color(0.25, 0.3, 0.4)
-	sb.set_border_width_all(4)
-	sb.set_corner_radius_all(10)
-	sb.set_content_margin_all(18)
-	_box.add_theme_stylebox_override("panel", sb)
-	_box.visible = false
-	_box.mouse_filter = Control.MOUSE_FILTER_IGNORE   # a tap anywhere, the box included, closes it
-	ui.add_child(_box)
-	_label = Label.new()
-	_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_label.add_theme_color_override("font_color", Color(0.2, 0.2, 0.25))
-	_box.add_child(_label)
+	_msg = MessageBox.new()
+	ui.add_child(_msg)
+	_msg.finished.connect(_close)
 	get_viewport().size_changed.connect(_layout)
 	_layout()
 
@@ -58,9 +44,9 @@ func _layout() -> void:
 	_scale = maxf(1.0, floorf(minf(vs.x / (W * TILE), vs.y / (H * TILE))))
 	scale = Vector2(_scale, _scale)
 	position = ((vs - Vector2(W * TILE, H * TILE) * _scale) / 2.0).floor()
-	_box.size = Vector2(vs.x * 0.9, 0)
-	_box.position = Vector2(vs.x * 0.05, vs.y * 0.68)
-	_label.add_theme_font_size_override("font_size", int(clampf(vs.y / 32.0, 18, 48)))
+	var ms := vs.x / 256.0           # Platinum's box across the full width, at the bottom
+	_msg.scale = Vector2(ms, ms)
+	_msg.position = Vector2(0, vs.y - 48.0 * ms - vs.y * 0.03)
 	queue_redraw()
 
 func _on_back() -> void:
@@ -71,20 +57,17 @@ func _on_back() -> void:
 
 func _say(t: String) -> void:
 	_talking = true
-	_label.text = t
-	_box.visible = true
+	_msg.say(t)
 	TouchControls.clear_chips()
 
 func _close() -> void:
 	_talking = false
-	_box.visible = false
+	_msg.close()
 
 func _unhandled_input(e: InputEvent) -> void:
 	var tap: bool = (e is InputEventScreenTouch and e.pressed) or (e is InputEventMouseButton and e.pressed)
-	if _talking and (tap or e.is_action_pressed("ui_accept")):
-		_close()
-		get_viewport().set_input_as_handled()
-		return
+	if _talking:
+		return   # the message box takes its own taps
 	if tap and _len == 0:
 		var p: Vector2 = (e.position - position) / _scale
 		var tile := Vector2i(floori(p.x / TILE), floori(p.y / TILE))
@@ -93,7 +76,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			_talk()
 
 func _talk() -> void:
-	_say("Hi! This is a test of the touch controls. Put a finger anywhere and drag to walk, push far to run.")
+	_say("Hi! This is a test of the\nmessage box and touch controls.\rPut a finger anywhere and drag\nto walk. Push far to run.\fTap to make the text go faster,\nand tap again to go on.")
 
 var pos := Vector2(7 * TILE, 7 * TILE)   # top-left of the player's 16x16 body, in DS pixels
 var face := Vector2(0, -1)

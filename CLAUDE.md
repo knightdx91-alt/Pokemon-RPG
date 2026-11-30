@@ -199,3 +199,12 @@ git works).
 - **Owner's call (30 Nov 2026): remove Control Info.** The intro's info menu offers only ADVENTURE INFO and NO INFO
   NEEDED (drop RowanIntro_Text_ControlInfo0-3, ControlInfoDsIcon, ControlInfoUnderstood, ControlInfoUseTouchscreen and
   the CONTROL INFO choice); every other line stays word for word.
+
+## 💬 Message box + text printer (v0.5.0)
+- `tools/compose_msgbox.py` rebuilds frame style 0, the ▼ arrow's 3 frames and FONT_MESSAGE (fg/shadow colours) from the
+  decomp into `game/assets/msgbox/`; `game/scripts/message_box.gd` (class MessageBox) prints like RenderText:
+  `\n` new line, `\r` wait + scroll 16 px at 4 px/frame, `\f` wait + clear; one char every `speed` frames (normal 4);
+  a new tap prints the next char and sets speedUp, holding then prints a char a frame; arrow bobs {0,1,2,1} every 9
+  frames at tiles (30..31, 21..22). Not yet: colour codes, {STRVAR} placeholders, sounds, frame styles 1-19.
+- ⚠️ New `class_name` scripts need `godot --headless --path game --import` before they resolve; the build's script
+  check now loads EVERY scene in game/scenes, not just the title (a hang in an xvfb screenshot = a script error).

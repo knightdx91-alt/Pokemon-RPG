@@ -67,6 +67,10 @@ export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="$(cat "$KEYDIR/password.txt")"
 "$GODOT" --headless --path "$GAME" --import >/dev/null 2>&1 || true
 # Never ship a script that doesn't load: start the game headless for a few frames and stop on any script error.
 CHECK="$("$GODOT" --headless --path "$GAME" --quit-after 30 2>&1 || true)"
+for SCN in "$GAME"/scenes/*.tscn; do   # every scene, not just the first one
+  CHECK="$CHECK
+$("$GODOT" --headless --path "$GAME" "res://scenes/$(basename "$SCN")" --quit-after 10 2>&1 || true)"
+done
 if echo "$CHECK" | grep -qE "SCRIPT ERROR|Parse Error|Failed to load script|Failed to instantiate an autoload"; then
   echo "$CHECK" | grep -E -A2 "SCRIPT ERROR|Parse Error|Failed to" >&2
   echo "Script errors: not building." >&2; exit 1
