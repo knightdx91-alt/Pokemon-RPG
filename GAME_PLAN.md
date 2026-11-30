@@ -170,7 +170,8 @@ the one screen.
 ## Rowan's intro: Control Info removed (owner, 30 Nov 2026)
 
 The DS-button "Control Info" part of Prof. Rowan's intro is left out (it describes buttons the phone
-doesn't have). Adventure Info and every other line stay word for word.
+doesn't have). The rest of the intro is rewritten for this game's story (owner, 30 Nov 2026), keeping
+Platinum's own lines wherever they fit; the new lines are written in the Books repo story pipeline.
 
 ## Touch controls (decided 30 Nov 2026 — replaces on-screen GBA/DS buttons)
 
