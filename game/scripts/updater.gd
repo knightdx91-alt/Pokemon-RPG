@@ -32,6 +32,7 @@ func _ready() -> void:
 	_check_req.request_completed.connect(_on_check_done)
 	_dl_req = HTTPRequest.new()
 	_dl_req.download_chunk_size = 256 * 1024
+	_dl_req.use_threads = true  # keeps the game smooth while a big APK downloads (as Marrowmark does)
 	add_child(_dl_req)
 	_dl_req.request_completed.connect(_on_download_done)
 	_timer = Timer.new()
@@ -63,7 +64,7 @@ func _on_check_done(result: int, code: int, _headers: PackedStringArray, body: P
 	if typeof(info) != TYPE_DICTIONARY:
 		return
 	var vc := int(info.get("versionCode", 0))
-	if vc <= Version.CODE:
+	if vc <= Version.CODE or not str(info.get("url", "")).begins_with("https://"):
 		return
 	if not get_meta("ignore_snooze", false) and _snoozed(vc):
 		return
@@ -85,6 +86,7 @@ func snooze(info: Dictionary) -> void:
 	cfg.save(PREFS)
 
 func download_and_install(info: Dictionary) -> void:
+	_offered = info
 	var url := str(info.get("url", BASE_URL + "/wayfarers-road.apk"))
 	var path := "user://update-%d.apk" % int(info.get("versionCode", 0))
 	for f in DirAccess.get_files_at("user://"):
@@ -110,8 +112,10 @@ func _on_download_done(result: int, code: int, _headers: PackedStringArray, _bod
 		return
 	var size := FileAccess.get_file_as_bytes(path).size() if FileAccess.file_exists(path) else 0
 	progress.emit(size, size)
-	if size < 1_000_000:
-		failed.emit("Download came back too small (%d KB). Try again." % (size / 1024))
+	var want := int(_offered.get("size", 0))
+	if size < 1_000_000 or (want > 0 and size != want):
+		DirAccess.remove_absolute(path)
+		failed.emit("The download came in short (%.1f MB). Try again." % (size / 1048576.0))
 		return
 	# On Android, Godot opens a file path through its FileProvider with the file's MIME type,
 	# so an .apk goes to the package installer. Android asks once to allow installs from this app.

@@ -103,13 +103,18 @@ func _build_dialog() -> void:
 func _on_update(info: Dictionary) -> void:
 	_info = info
 	_status.text = ""
+	var notes := str(info.get("notes", "")).strip_edges()
 	_dlg_text.text = "Update available: %s\nYou have %s." % [info.get("versionName", "?"), Version.NAME]
+	if notes != "":
+		_dlg_text.text += "\n\nWhat's in it:\n" + notes
 	_btn_go.disabled = false
 	_btn_go.text = "Download and install"
 	_bar.visible = false
 	_shade.visible = true
 
 func _on_progress(read: int, total: int) -> void:
+	if total <= 0:
+		total = int(_info.get("size", 0))
 	if total > 0:
 		_bar.max_value = total
 		_bar.value = read

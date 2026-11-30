@@ -10,6 +10,7 @@
 # Usage: tools/build_android.sh [--bump] [--no-upload]
 #   --bump       raise version code by 1 and the patch number of the name, in game/version.cfg
 #   --no-upload  build only
+#   --notes "…"  "What's in it" lines shown in the update pop-up (one item per line)
 # Needs: GODOT (Godot 4.5.1 binary), ANDROID_HOME (platform-tools, build-tools;35.x, platforms;android-35),
 #        Godot 4.5.1 export templates installed, Java 17+, npx (wrangler).
 set -euo pipefail
@@ -21,8 +22,8 @@ KEYDIR="${KEYDIR:-$HOME/.website-business-keys}"
 BUCKET="wayfarers-road"
 PUBLIC_URL="https://pub-dfcaaedee0214c4c9d3110a38de815f8.r2.dev"
 BIZ="${WEBSITE_BUSINESS_DIR:-$ROOT/../website-business}"
-UPLOAD=1; BUMP=0
-for a in "$@"; do case "$a" in --bump) BUMP=1 ;; --no-upload) UPLOAD=0 ;; esac; done
+UPLOAD=1; BUMP=0; NOTES=""
+while [ $# -gt 0 ]; do case "$1" in --bump) BUMP=1 ;; --no-upload) UPLOAD=0 ;; --notes) NOTES="$2"; shift ;; esac; shift; done
 
 # 1. The signing key (restore from R2 if this container doesn't have it; never make a new one here).
 if [ ! -f "$KEYDIR/website-business.jks" ]; then
@@ -75,8 +76,13 @@ if [ "$UPLOAD" = 1 ]; then
   cd "$BIZ"   # any dir with wrangler available via npx; nothing in it is changed
   npx wrangler r2 object put "$BUCKET/wayfarers-road.apk" --remote --file "$APK" \
     --content-type application/vnd.android.package-archive --cache-control "no-cache"
-  printf '{"versionCode":%s,"versionName":"%s","url":"%s/wayfarers-road.apk","uploadedAt":"%s"}' \
-    "$VC" "$VN" "$PUBLIC_URL" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$ROOT/build/version.json"
+  python3 - "$VC" "$VN" "$PUBLIC_URL" "$(stat -c%s "$APK")" "$NOTES" "$(git -C "$ROOT" rev-parse --short HEAD)" > "$ROOT/build/version.json" <<'PY'
+import json, sys, datetime
+vc, vn, base, size, notes, commit = sys.argv[1:7]
+print(json.dumps({"versionCode": int(vc), "versionName": vn, "url": base + "/wayfarers-road.apk",
+                  "size": int(size), "notes": notes.strip(), "commit": commit,
+                  "uploadedAt": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}))
+PY
   npx wrangler r2 object put "$BUCKET/version.json" --remote --file "$ROOT/build/version.json" \
     --content-type application/json --cache-control "no-cache"
   echo "Published $VN ($VC). Download: $PUBLIC_URL/wayfarers-road.apk"
