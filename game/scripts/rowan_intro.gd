@@ -8,7 +8,7 @@ extends Control
 ## Rowan stepping aside for the ADVENTURE INFO / NO INFO NEEDED menu, the six ADVENTURE INFO pages, the world /
 ## humans and Pokémon lines, "tell me about yourself", and the boy / girl choice with its confirmation.
 ## NEXT: the quiz + the three partners + the Poké Ball (between "about yourself" and the boy / girl choice), the
-## naming screen, the friend's name, the send-off and the shrink into the room.
+## naming screen, the friend's name, the send-off, the shrink into the room and the TV comment screen.
 ##
 ## Timing from the decomp: StartScreenFade(steps, frames-per-step) runs steps x frames frames (6x1 = 6, 16x4 = 64);
 ## RowanIntro_FadeBgLayer moves the blend one step of 16 a frame (16 frames); RowanIntro_MoveBgLayer moves a layer
@@ -90,6 +90,9 @@ func _ready() -> void:
 		for i in 4:
 			_tex["%s_%d" % [g, i]] = load("res://assets/intro/%s_%d.png" % [g, i])
 			_tex["%s_dim_%d" % [g, i]] = load("res://assets/intro/%s_dim_%d.png" % [g, i])
+			_tex["%s_shrink_%d" % [g, i + 1]] = load("res://assets/intro/%s_shrink_%d.png" % [g, i + 1])
+	for n in ["tv_bg", "tv_text", "tv_crt", "tv_frame"]:
+		_tex[n] = load("res://assets/intro/%s.png" % n)
 	screen = DsScreen.new()
 	_bg = screen.add_layer("bg3", _tex.room)
 	_girl = screen.add_layer("bg2", null)
@@ -223,6 +226,8 @@ func _run() -> void:
 			break
 		await _fade_layer(_boy if _gender == "boy" else _girl, false)
 	await _names()
+	await _shrink()
+	await _tv()
 	_finish_part_one()
 
 # --- names (RI_STATE_NAME_* / RIVAL_*), the send-off --------------------------------------------------------
@@ -526,6 +531,70 @@ func _poke_ball() -> void:
 	_stage.modulate.a = 1.0
 	await _move(_rowan, 0)
 
+## RI_STATE_DELAY_BEFORE_END_1 .. AVATAR_SHRINK_ANIMATION: 30 frames, the standing avatar fades in on BG1 (offset
+## 0), 30 frames, then RowanIntro_AnimateAvatarShrink: the next smaller frame at once and every 9 frames after (the
+## counter waits 8 then steps), and the app ends 9 frames after the last one.
+func _shrink() -> void:
+	await _frames(30)
+	var avatar: TextureRect = _boy if _gender == "boy" else _girl
+	avatar.texture = _tex["%s_0" % _gender]
+	avatar.position.x = 0
+	await _fade_layer(avatar, true)
+	await _frames(30)
+	for i in range(1, 5):
+		avatar.texture = _tex["%s_shrink_%d" % [_gender, i]]
+		await _frames(9)
+
+var _tv_tap := false
+var _crt: TextureRect
+var _crt_pos := 0
+
+## RowanIntroTv_ShiftCrtOverlay: +4 a frame, BG1 Y offset = that >> 4.
+func _crt_step() -> void:
+	_crt_pos += 4
+	_crt.position.y = -float((_crt_pos >> 4) % 256)
+
+## RowanIntroTv (tv_app.c): black at once; 60 frames, (the TV music), 90 frames, fade in from black (6 frames) with the
+## scanlines scrolling down 1 px every 4 frames; the comment shows, 240 frames before a tap / A / B counts; fade out.
+func _tv() -> void:
+	screen.set_brightness(Color.BLACK, 16)
+	for l in [_bg, _rowan, _boy, _girl, _barry, _ball, _button]:
+		l.visible = false
+	_stage.clear()
+	var bg := screen.add_layer("tv_bg", _tex.tv_bg)
+	var text := screen.add_layer("tv_text", _tex.tv_text)
+	text.visible = false                  # BG2: the comment is printed once the fade-in is done
+	var crt := screen.add_layer("tv_crt", _tex.tv_crt)
+	crt.stretch_mode = TextureRect.STRETCH_TILE
+	crt.size = Vector2(256, 448)
+	crt.modulate.a = 4.0 / 16.0           # G2_SetBlendAlpha(BG1, BG2 | BG3, 4, 12)
+	var frame := screen.add_layer("tv_frame", _tex.tv_frame)
+	screen.set_brightness(Color.BLACK, 16)
+	_crt = crt
+	_crt_pos = 0
+	await _frames(60 + 90)
+	for i in 7:                            # fade in, shifting the scanlines each frame
+		screen.set_brightness(Color.BLACK, 16.0 * (1.0 - i / 6.0))
+		_crt_step()
+		await get_tree().physics_frame
+	text.visible = true
+	var wait := 240
+	_tv_tap = false
+	while true:
+		_crt_step()
+		await get_tree().physics_frame
+		if wait > 0:
+			wait -= 1
+			_tv_tap = false
+		elif _tv_tap or Input.is_action_just_pressed("ui_accept") or Input.is_action_just_pressed("ui_cancel"):
+			break
+	for i in 7:
+		screen.set_brightness(Color.BLACK, 16.0 * i / 6.0)
+		_crt_step()
+		await get_tree().physics_frame
+	for l in [bg, text, crt, frame]:
+		l.queue_free()
+
 ## End of what's built: remember the choice, fade out, and go to the controls test area for now.
 func _finish_part_one() -> void:
 	var f := FileAccess.open("user://intro.json", FileAccess.WRITE)
@@ -551,6 +620,7 @@ func _input(e: InputEvent) -> void:
 	if _naming.visible and _naming.tap(p):
 		get_viewport().set_input_as_handled()
 		return
+	_tv_tap = true
 	if not _picking:
 		return
 	_tap_pos = p

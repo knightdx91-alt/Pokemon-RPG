@@ -1,7 +1,8 @@
 """Nitro 2D decoders (NCGR tiles, NCLR palettes, NSCR tilemaps) and a tilemap renderer, for Platinum's prebuilt NARCs.
 
 DS colours become 8-bit as floor(c * 255 / 31) (the conversion the decomp's PNGs use). render() places each 8x8 tile
-per the NSCR entry (tile index, H/V flip, palette bank); colour 0 is transparent unless transparent=False.
+per the NSCR entry (tile index, H/V flip, palette bank); colour 0 is transparent unless transparent=False;
+bpp8=True for 256-colour BGs (colour index = pixel, no palette bank).
 """
 import struct
 from PIL import Image
@@ -41,7 +42,7 @@ def nscr(d):
     w,h,_,sz=struct.unpack_from('<HHII',b,0)
     raw=b[0xC:0xC+sz]
     return w,h,[struct.unpack_from('<H',raw,i)[0] for i in range(0,len(raw),2)]
-def render(tiles, pal, scr, paloverride=None, transparent=True):
+def render(tiles, pal, scr, paloverride=None, transparent=True, bpp8=False):
     w,h,ents=scr
     im=Image.new('RGBA',(w,h),(0,0,0,0)); p=im.load()
     tw=w//8
@@ -55,6 +56,7 @@ def render(tiles, pal, scr, paloverride=None, transparent=True):
             for x in range(8):
                 v=t[(7-y if vf else y)*8+(7-x if hf else x)]
                 if v==0 and transparent: continue
-                c=pal[pb*16+v] if pb*16+v<len(pal) else (255,0,255)
+                ci=v if bpp8 else pb*16+v
+                c=pal[ci] if ci<len(pal) else (255,0,255)
                 p[cx+x,cy+y]=c+(255,)
     return im

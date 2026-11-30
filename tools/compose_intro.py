@@ -12,7 +12,7 @@ RowanIntro_LoadTilemap / RowanIntro_AnimateAvatarRun use them:
   - the choice boxes: res/graphics/windows/standard_system.png on its own palette (LoadStandardWindowGraphics type 0
     into palette 3, no override), interiors colour 15 of the font palette (white).
 Outputs in <out_dir>: room.png, info.png, rowan.png, barry.png, boy_<0..3>.png, girl_<0..3>.png,
-boy_dim_<0..3>.png, girl_dim_<0..3>.png (each 256x192, characters transparent outside), frame_choice.png (24x24).
+boy_dim_<0..3>.png, girl_dim_<0..3>.png, boy_shrink_<1..4>.png, girl_shrink_<1..4>.png (each 256x192, characters transparent outside), frame_choice.png (24x24).
 
 Usage: python3 tools/compose_intro.py <pokeplatinum_repo> <out_dir>
 """
@@ -58,6 +58,11 @@ def main():
             im = char(t, p)
             im.save(os.path.join(out, '%s_%d.png' % (name, i)))
             blend(im, room, 6, 10).save(os.path.join(out, '%s_dim_%d.png' % (name, i)))
+    # The shrink at the end (RowanIntro_AnimateAvatarShrink): the standing frame's tilemap and palette with tiles
+    # 42-45 (boy) / 46-49 (girl), one more every 9 frames: <name>_shrink_<1..4>.png.
+    for name, tiles_, p in (('boy', (42, 43, 44, 45), 13), ('girl', (46, 47, 48, 49), 18)):
+        for i, t in enumerate(tiles_):
+            char(t, p).save(os.path.join(out, '%s_shrink_%d.png' % (name, i + 1)))
     # The Poké Ball (RowanIntro_LoadPokeballTilemap + sub BG3 tilemap 31): ball.png, and the button on BG sub 2
     # (tilemap 40, tiles 32 / 33 / 34 at tile offset 0x20, palette 41 loaded to banks 7-9, drawn in bank 9):
     # button_0 = waiting, button_1 / button_2 = the two push-in frames (RI_STATE_PKBL_ANIM_PUSH_IN, 5 frames each).

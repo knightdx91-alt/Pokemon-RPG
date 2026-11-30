@@ -281,4 +281,17 @@ git works).
   then await `finished`, close().
 - Intro now: gender -> "Tell me, what is your name?" -> naming -> confirm -> Rowan "So, you're..." -> Barry, friend name
   list (New name! / Barry / Nolan / Roy / Gavin) -> confirm -> Rowan's send-off -> controls test (intro.json has
-  gender, name, rival, partner, shiny). NEXT: the shrink into the room, the TV comment screen, the morning.
+  gender, name, rival, partner, shiny).
+
+## 📺 End of the intro: shrink + TV comment screen (v0.4.17)
+- Shrink (RowanIntro_AnimateAvatarShrink): 30 frames, the standing avatar (tiles 9 / 14, tilemap 23) fades in at offset 0,
+  30 frames, then tiles 42-45 (boy) / 46-49 (girl) one every 9 frames = white silhouettes shrinking (compose_intro.py ->
+  `<g>_shrink_<1..4>.png`).
+- TV (tv_app.c, `tools/compose_tv.py` -> tv_bg / tv_text / tv_crt / tv_frame): intro_tv.narc BG0 bezel (1/4), BG1
+  scanlines (2/5, blended 4/16 over BG2+BG3, Y offset (frame*4)>>4), BG3 Sandgem Town (256 colours, 8/7; palette 6
+  + 9's entries 32-255, darkened 7/16 toward black), BG2 the comment (rowan_intro_tv_app.json, FONT_SYSTEM font-palette
+  colours 15/2, centred), shown after the fade-in. Black 60 + 90 frames, fade in, 240 frames before a tap counts, fade
+  out. `nitro2d.render(..., bpp8=True)` for 256-colour BGs.
+- Testing a scene in xvfb: load scripts that use autoloads (ModelCache) on the first physics frame, not in the
+  SceneTree's `_init` (autoload names don't resolve yet), and write logs to a file (a piped grep buffers until exit).
+- NEXT: the morning in the player's room (TV lines + the news, text-plan §2.6) needs the overworld: Twinleaf Town.
