@@ -127,6 +127,7 @@ DS screen facts: each screen is **256×192**.
   Uploads use the env `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID`.
 - **Hosting:** public R2 bucket `wayfarers-road`, https://pub-dfcaaedee0214c4c9d3110a38de815f8.r2.dev
   (`wayfarers-road.apk`, `version.json`). Package `com.knightdx91.wayfarersroad`.
+- **Updates verified on the owner's Fold 8 (30 Nov 2026):** 0.1.2 → 0.1.3 in-game update worked end to end.
 - **Updates in the game:** check at launch, every 15 min while open, on resume (≥5 min apart) → "Update
   available" → download into `user://` → Godot's FileProvider opens Android's installer. Not yet: the
   check + notification while the game is closed (needs an Android plugin, like the business app's WorkManager).
@@ -142,3 +143,15 @@ DS screen facts: each screen is **256×192**.
   `aapt2 dump permissions build/wayfarers-road.apk`.
 - Screenshot a scene here: `xvfb-run -a ~/tools/godot --rendering-driver opengl3 --path game -s <script>.gd`
   (a SceneTree script that instantiates the scene and saves `get_viewport().get_texture().get_image()`).
+
+## ⚠️ Boot-frame finding (30 Nov 2026, from title_screen.c `TitleScreen_Load2DGfx`)
+The decomp's `gf_presents.*` assets are loaded into the title's **copyright layer** (main BG1, bottom
+screen), not shown as a separate "GAME FREAK presents" boot frame. The web boot slice's frame order and
+labels (gf_presents → copyright → title) are therefore unverified and probably wrong. The real title is:
+top = logo (sub BG2) + borders (sub BG3) + grayscale logo (sub BG1, from op_demo NARC members 12-14) +
+PRESS START (sub BG0, text bank TEXT_BANK_TITLE_SCREEN through the font); bottom = Giratina 3D (main BG0)
++ border (main BG3) + the gf_presents/copyright layer (main BG1). The intro before it is a 267-frame
+Giratina portal animation, two white flashes, a white fade, a 48-frame fade-in, a 60-frame camera move,
+then the top screen fades in from white. Decomp sparse-cloned at /home/user/pokeplatinum
+(`git clone --depth 1 --filter=blob:none --sparse https://github.com/pret/pokeplatinum`; codeload 403s,
+git works).
