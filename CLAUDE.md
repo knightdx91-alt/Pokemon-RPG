@@ -295,3 +295,27 @@ git works).
 - Testing a scene in xvfb: load scripts that use autoloads (ModelCache) on the first physics frame, not in the
   SceneTree's `_init` (autoload names don't resolve yet), and write logs to a file (a piped grep buffers until exit).
 - NEXT: the morning in the player's room (TV lines + the news, text-plan §2.6) needs the overworld: Twinleaf Town.
+
+## 🏡 The overworld: Twinleaf Town (v0.4.18, build order step 1 — needs the owner's sign-off)
+- `tools/compose_field.py <pokeplatinum> <platinum.nds> game/assets/field <map>`: header.json -> area_data (map texture
+  set, prop set = prop_texture_set with the same number) -> ROM map matrix 0 (`fielddata/mapmatrix/map_matrix.narc`,
+  header IDs = order of MAP_HEADER_* in include/constants/fieldmap.h; Twinleaf = row 27 col 3, land 0, model
+  `map03_27c`) -> decomp land data `res/field/mapmodels/data/map_data_NNN.bin` (attrs 32x32, props, NSBMD, BDHC).
+  Land + props converted with apicula (glb + sibling PNGs, imported by Godot). Props: model index into
+  `props/models/map_prop_models.order`; positions in map units (16 per tile, cell origin at its centre), rotations
+  0..65535 -> degrees. BDHC plates exported as [x1, z1, x2, z2, nx, ny, nz, d], height y = -(nx x + nz z + d) / ny.
+  Player sprites: ROM `data/mmodel/mmodel.narc` 90 (pl_boy01c) / 91 (pl_girl01c), 32 frames 32x32 (walk N S W E,
+  run N S W E, 4 each), decoded by `tools/nsbtx.py` (TEX0 dict: the info block starts at dict + the unknown block's
+  size field, read at dict + 6).
+- `game/scripts/field.gd` (scenes/field.tscn): SubViewport 192 px tall (width follows the window; tall screens keep
+  256 and letterbox), nearest upscale. Camera = field_camera.c CAMERA_TYPE_DEFAULT (dist 666.92, pitch 59.05, vertical
+  FOV 2 x 8.09 because NitroSDK takes the half angle, near 150, far 900), target lags 6 frames (FIELD_CAMERA_DELAY).
+  Player = Sprite3D billboard, pixel_size 1, feet on the ground. Touch movement per the plan (TouchControls.vector(),
+  running = TouchControls.running()), collision on attr bit 15 with a 5-unit foot radius, sliding per axis; height
+  from BDHC (plate closest to the current height). Spawn outside the player's house door. Intro end + main menu
+  CONTINUE go here.
+- Snow-looking white patches and speckled trees ARE in Twinleaf's model data (materials s_snow* with Platinum palettes
+  s_snow*_pl decode white); kept per the exact-graphics rule.
+- Not yet: DS lighting on map materials (area light, materials' diffuse 0.806 as vertex colour; apicula's unlit
+  output is drawn as-is), texture animations (water), NPCs, doors / warps / interiors, signs, the town's music,
+  neighbouring maps (Route 201) and seamless streaming, 2D toggle.

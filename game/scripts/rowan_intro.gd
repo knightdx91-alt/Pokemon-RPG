@@ -595,13 +595,14 @@ func _tv() -> void:
 	for l in [bg, text, crt, frame]:
 		l.queue_free()
 
-## End of what's built: remember the choice, fade out, and go to the controls test area for now.
+## End of the intro: remember the choices, fade out, and go to the overworld (Twinleaf Town for now; the morning in
+## the room comes next).
 func _finish_part_one() -> void:
 	var f := FileAccess.open("user://intro.json", FileAccess.WRITE)
 	f.store_string(JSON.stringify({"gender": _gender, "partner": _partner, "shiny": _shiny, "name": _player_name, "rival": _rival_name}))
 	f.close()
 	await _fade(0, 16, 6)
-	get_tree().change_scene_to_file("res://scenes/controls_test.tscn")
+	get_tree().change_scene_to_file("res://scenes/field.tscn")
 
 ## Taps: the choice box first; during the boy / girl choice a tap on one of them picks them; any tap turns an
 ## ADVENTURE INFO page. (The message box handles its own taps.)

@@ -1,0 +1,236 @@
+extends Control
+## The overworld, Platinum-style (first map: Twinleaf Town). Data from tools/compose_field.py
+## (assets/field/<map>/map.json + land / prop glbs; assets/field/player/{boy,girl}.png).
+##
+## Rendering: the 3D world is drawn into a SubViewport 192 pixels tall (the DS's height; the width follows the
+## window, so a wide screen shows more to the sides like Brilliant Diamond), shown nearest-neighbour, so map
+## textures and sprites keep Platinum's pixels. Camera = field_camera.c CAMERA_TYPE_DEFAULT: 666.92 units from the
+## target, pitched 59.05 degrees down, vertical FOV 2 x 8.09 degrees (NitroSDK takes the half angle), near 150,
+## far 900, following the player (FIELD_CAMERA_DELAY: the target lags 6 frames behind).
+##
+## The player is a 32x32 billboard (GENERIC_32x32) standing on the ground; frames from pl_boy01c / pl_girl01c:
+## walk N, S, W, E then run N, S, W, E, 4 each (stand, step, stand, step). Movement follows the touch rules
+## (GAME_PLAN "Touch controls"): free 360-degree movement, full push = 1 tile / 16 frames, past 85% = running;
+## collision against the 32x32 terrain attributes (bit 15 = blocked), sliding along walls; height from the BDHC
+## plates (the one closest to the current height wins).
+
+const TILE := 16.0
+const HALF := 256.0            # a cell is 512 units; its origin is the centre
+const CAM_DIST := 666.922119140625
+const CAM_PITCH := 59.051513671875
+const CAM_FOV := 8.0914306640625 * 2.0
+const CAM_DELAY := 6
+const VIEW_H := 192
+const WALK := 1.0              # units per frame (60 fps): one tile per 16 frames
+const RUN_AT := 0.85
+const RADIUS := 5.0            # feet half-width for collision
+
+var map_name := "twinleaf_town"
+var gender := "boy"
+var _map: Dictionary
+var _cells: Array = []         # [{col, row, attrs, plates, origin: Vector3}]
+var _viewport: SubViewport
+var _view: TextureRect
+var _world: Node3D
+var _camera: Camera3D
+var _player: Sprite3D
+var pos := Vector3.ZERO        # the player's feet, world units
+var facing := 1                # 0 N, 1 S, 2 W, 3 E
+var _anim := 0.0
+var _history: Array[Vector3] = []
+var _msg: MessageBox
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	if FileAccess.file_exists("user://intro.json"):
+		var j = JSON.parse_string(FileAccess.get_file_as_string("user://intro.json"))
+		if j is Dictionary:
+			gender = String(j.get("gender", "boy"))
+	_viewport = SubViewport.new()
+	_viewport.size = Vector2i(256, VIEW_H)
+	_viewport.own_world_3d = true
+	_viewport.msaa_3d = Viewport.MSAA_DISABLED
+	_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(_viewport)
+	_view = TextureRect.new()
+	_view.texture = _viewport.get_texture()
+	_view.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_view.stretch_mode = TextureRect.STRETCH_SCALE
+	_view.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_view)
+	_world = Node3D.new()
+	_viewport.add_child(_world)
+	var env := WorldEnvironment.new()
+	env.environment = Environment.new()
+	env.environment.background_mode = Environment.BG_COLOR
+	env.environment.background_color = Color.BLACK
+	_world.add_child(env)
+	_camera = Camera3D.new()
+	_camera.fov = CAM_FOV
+	_camera.near = 150.0
+	_camera.far = 900.0
+	_world.add_child(_camera)
+	_load_map(map_name)
+	_player = Sprite3D.new()
+	_player.texture = load("res://assets/field/player/%s.png" % gender)
+	_player.region_enabled = true
+	_player.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_player.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+	_player.alpha_cut = SpriteBase3D.ALPHA_CUT_DISCARD
+	_player.shaded = false
+	_player.pixel_size = 1.0
+	_world.add_child(_player)
+	_spawn()
+	var ui := CanvasLayer.new()
+	ui.layer = 40
+	add_child(ui)
+	_msg = MessageBox.new()
+	ui.add_child(_msg)
+	_msg.finished.connect(func(): _msg.close())
+	TouchControls.enabled = true
+	TouchControls.back_pressed.connect(func(): if _msg.visible: _msg.close())
+	TouchControls.menu_pressed.connect(func(): _msg.say("The menu comes later."))
+	get_viewport().size_changed.connect(_layout)
+	_layout()
+	_update_sprite(false)
+	for i in CAM_DELAY + 1:
+		_history.append(pos)
+	_update_camera()
+
+func _exit_tree() -> void:
+	TouchControls.enabled = false
+
+func _layout() -> void:
+	var vs := get_viewport_rect().size
+	var w := maxi(256, int(round(VIEW_H * vs.x / vs.y)))
+	if vs.x / vs.y < 4.0 / 3.0:
+		w = 256                       # tall screens: keep the DS's width of view, letterboxed top and bottom
+	_viewport.size = Vector2i(w, VIEW_H)
+	var sc := minf(vs.x / w, vs.y / VIEW_H)
+	_view.size = Vector2(w, VIEW_H) * sc
+	_view.position = ((vs - _view.size) / 2.0).floor()
+	var ms := vs.x / 256.0
+	_msg.scale = Vector2(ms, ms)
+	_msg.position = Vector2(0, vs.y - 48.0 * ms - vs.y * 0.03)
+
+# --- the map -------------------------------------------------------------------------------------------------
+
+func _load_map(name: String) -> void:
+	var dir := "res://assets/field/%s/" % name
+	_map = JSON.parse_string(FileAccess.get_file_as_string(dir + "map.json"))
+	var c0: Dictionary = _map.cells[0]
+	for c in _map.cells:
+		var origin := Vector3((c.col - c0.col) * 2.0 * HALF, 0, (c.row - c0.row) * 2.0 * HALF)
+		_cells.append({"col": c.col, "row": c.row, "attrs": c.attrs, "plates": c.plates, "origin": origin})
+		var land: Node3D = (load(dir + c.model + ".glb") as PackedScene).instantiate()
+		land.position = origin
+		_world.add_child(land)
+		for p in c.props:
+			var node: Node3D = (load(dir + "prop_%d.glb" % int(p.id)) as PackedScene).instantiate()
+			node.position = origin + Vector3(p.pos[0], p.pos[1], p.pos[2])
+			node.rotation_degrees = Vector3(p.rot[0], p.rot[1], p.rot[2])
+			node.scale = Vector3(p.scale[0], p.scale[1], p.scale[2])
+			_world.add_child(node)
+	_fix_materials(_world)
+
+## apicula's materials: nearest filtering and alpha scissor, like the DS.
+func _fix_materials(n: Node) -> void:
+	for mi in n.find_children("*", "MeshInstance3D", true, false):
+		var m := mi as MeshInstance3D
+		for s in m.mesh.get_surface_count():
+			var mat := m.mesh.surface_get_material(s) as BaseMaterial3D
+			if mat:
+				mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+
+func _cell_at(p: Vector3) -> Dictionary:
+	for c in _cells:
+		var l: Vector3 = p - c.origin
+		if l.x >= -HALF and l.x < HALF and l.z >= -HALF and l.z < HALF:
+			return c
+	return {}
+
+func blocked(p: Vector3) -> bool:
+	var c := _cell_at(p)
+	if c.is_empty():
+		return true
+	var l: Vector3 = p - c.origin
+	var tx := int(floor((l.x + HALF) / TILE))
+	var tz := int(floor((l.z + HALF) / TILE))
+	return (int(c.attrs[tz * 32 + tx]) & 0x8000) != 0
+
+## BDHC: every plate holding the point gives a height; the one closest to `near` wins.
+func height_at(p: Vector3, near: float) -> float:
+	var c := _cell_at(p)
+	if c.is_empty():
+		return near
+	var l: Vector3 = p - c.origin
+	var best := near
+	var found := false
+	for pl in c.plates:
+		if l.x >= pl[0] and l.x <= pl[2] and l.z >= pl[1] and l.z <= pl[3]:
+			var y: float = -(pl[4] * l.x + pl[6] * l.z + pl[7]) / pl[5]
+			if not found or absf(y - near) < absf(best - near):
+				best = y
+				found = true
+	return best
+
+func _spawn() -> void:
+	# outside the player's house door for now (the morning in the room comes next)
+	for w in _map.warps:
+		if String(w.id).ends_with("PLAYER_HOUSE_1F"):
+			var c: Dictionary = _cells[0]
+			var tx := int(w.x) - int(c.col) * 32
+			var tz := int(w.z) - int(c.row) * 32 + 1
+			pos = Vector3(tx * TILE - HALF + TILE / 2.0, 0, tz * TILE - HALF + TILE / 2.0)
+	pos.y = height_at(pos, 16.0)
+
+# --- moving --------------------------------------------------------------------------------------------------
+
+func _physics_process(_d: float) -> void:
+	var v := Vector2.ZERO if _msg.visible else TouchControls.vector()
+	var moving := v.length() > 0.15
+	var running := TouchControls.running()
+	if moving:
+		var dir := v.normalized()
+		if absf(dir.x) > absf(dir.y):
+			facing = 3 if dir.x > 0 else 2
+		else:
+			facing = 1 if dir.y > 0 else 0
+		var speed := WALK * (2.0 if running else minf(1.0, v.length() / RUN_AT))
+		var step := Vector3(dir.x, 0, dir.y) * speed
+		_try_move(Vector3(step.x, 0, 0))
+		_try_move(Vector3(0, 0, step.z))
+		pos.y = height_at(pos, pos.y)
+		_anim += speed / (TILE * 2.0) * 4.0     # one 4-frame cycle every two tiles
+	else:
+		_anim = 0.0
+	_update_sprite(running and moving)
+	_history.push_back(pos)
+	while _history.size() > CAM_DELAY + 1:
+		_history.pop_front()
+	_update_camera()
+
+func _try_move(step: Vector3) -> void:
+	if step.length() == 0.0:
+		return
+	var n := pos + step
+	var ahead := n + step.normalized() * RADIUS
+	var side := Vector3(step.z, 0, step.x).normalized() * (RADIUS - 1.0)
+	if blocked(ahead + side) or blocked(ahead - side):
+		return
+	pos = n
+
+func _update_sprite(running: bool) -> void:
+	var frame := int(_anim) % 4
+	var idx := facing * 4 + frame + (16 if running else 0)
+	_player.region_rect = Rect2(idx * 32, 0, 32, 32)
+	_player.position = pos + Vector3(0, 16, 0)
+
+func _update_camera() -> void:
+	var t: Vector3 = _history[0]
+	var a := deg_to_rad(CAM_PITCH)
+	_camera.position = t + Vector3(0, sin(a), cos(a)) * CAM_DIST
+	_camera.rotation = Vector3(-a, 0, 0)
+	_camera.keep_aspect = Camera3D.KEEP_HEIGHT
