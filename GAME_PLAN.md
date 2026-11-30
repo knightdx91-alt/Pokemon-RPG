@@ -35,13 +35,42 @@ Everything else in this document is negotiable. This rule is not.
     publicly (no business data), never through the business app's login-gated `/api/android.apk`.
 - **Balancing: everything scales to the player's level.** One difficulty. A harder tier unlocks with
   **New Game+**. The scaling rules are still being discussed (see "Balancing" below).
-- **Story: still open.** Giratina / the Distortion World is one candidate; more ideas are being weighed.
+- **Story: "the missing parent + the ancient migration"** (decided 30 Nov 2026; see Story below).
 
-## Balancing (in discussion)
+## Story (decided: the missing parent + the ancient migration)
 
-Agreed: opponents scale to the player. Still open: what they scale to (top level, average level or
-badge count), the minimum level per gym, how far bosses sit above the player, whether wild Pokémon
-scale too, the EXP formula, Exp Share, and what New Game+ changes.
+- The player's parent was a researcher who disappeared while travelling between the regions. The
+  player follows the parent's field notes from region to region.
+- The notes are about a **lost ancient route**. Long ago, humans and Pokémon travelled between the
+  regions on it. Rebuilding it is what physically links the regions into one seamless world, so the
+  story's progress and the map's connections are the same thing.
+- It opens in Sinnoh with the Platinum intro (Prof. Rowan, name and gender), and the Platinum story
+  plays out there. Each region keeps its own villain team and league. The parent's trail runs through
+  all of them.
+- Still to write: who the parent is and why they vanished, who else wants the route (an antagonist),
+  and how the trail is laid out region by region and ends.
+
+## Balancing (decided 30 Nov 2026)
+
+- **Opponents scale to the player's team average level** (all party members), so one over-levelled
+  Pokémon can't break it.
+- **Offsets from that average:** regular trainers about −2, gym leaders about +2, champions / Elite
+  Four about +4. These are starting values, tuned in one table.
+- **Floors:** every gym, trainer and route has a minimum level, so staying low doesn't make it easy.
+- **Wild Pokémon scale too**, with the same team-average rule plus a small random spread.
+- **No maximum level.** Levels go past 100 with no cap:
+  - The stat formula is linear in level, so it keeps working unchanged.
+  - EXP curves are extended past 100 by continuing each growth group's formula. Erratic and
+    Fluctuating continue their last segment.
+  - Level-up moves and evolutions are unchanged (all are at or below 100).
+  - Use 64-bit integers for EXP and stats (Godot ints already are).
+  - The Platinum UI shows "Lv" with up to 3 digits. Wider numbers need a level field that fits 4+
+    digits, the only planned stretch of the Platinum skin besides the Fairy type icon.
+- **What still makes the player stronger** when levels are relative: evolutions, better moves,
+  EVs/IVs, held items. Gym leaders' teams also get bigger and smarter as the badge count grows.
+- **EXP formula:** Gen-5 scaled (less EXP from weaker foes). **Exp Share:** optional (a setting).
+- **One difficulty.** **New Game+** raises the offsets, gives every boss a full team of 6 with
+  competitive movesets and held items, and carries over the Pokédex, money and some Pokémon.
 
 ## The vision (in one paragraph)
 
