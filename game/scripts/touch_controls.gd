@@ -1,8 +1,9 @@
 extends CanvasLayer
 ## Touch controls (autoload `TouchControls`), modelled on Marrowmark's (owner, 30 Nov 2026): no A / B / X / Y
 ## buttons on screen.
-##   - Floating joystick: a thumb landing on the LEFT half of the screen puts the stick there; the knob
-##     follows the drag inside a ring; let go and it rests, fainter, at the bottom left.
+##   - Free-floating joystick (owner, 30 Nov 2026): nothing is drawn until a finger touches the screen; the
+##     stick appears wherever it lands (anywhere but on a button), the knob follows inside the ring, and a
+##     thumb that drifts past the ring drags the whole stick along. Let go and it disappears.
 ##   - Context chips on the right: a chip appears only when its action is possible ("Talk", "Check"), so
 ##     the screen holds just what can be done. Tapping the person or thing itself is the scene's job.
 ##   - Menu chip top right; Android's back gesture is B (`back_pressed`).
@@ -117,19 +118,13 @@ func _layout() -> void:
 	_chip_box.size = Vector2(160 * s, vs.y * 0.5)
 	_chip_box.position = Vector2(vs.x - gutter - _chip_box.size.x, vs.y - gutter - _chip_box.size.y - vs.y * 0.03)
 	_menu_btn.position = Vector2(vs.x - gutter - _menu_btn.size.x, gutter + 24.0)
-	if _stick_id == -1:
-		_place(_rest, Vector2.ZERO)
 
 func _refresh() -> void:
 	var touch := enabled and InputMode.is_touch()
-	_base.visible = touch
-	_knob.visible = touch
+	_base.visible = touch and _stick_id != -1   # only while a finger is on it
+	_knob.visible = touch and _stick_id != -1
 	_menu_btn.visible = touch
 	_chip_box.visible = enabled and (touch or true)  # chips also name the action for keys / pad
-	if _stick_id == -1:
-		_place(_rest, Vector2.ZERO)
-		_base.modulate.a = 0.6
-		_knob.modulate.a = 0.6
 	_layout_later()
 
 func _layout_later() -> void:
@@ -176,16 +171,14 @@ func _style_chip(b: Button) -> void:
 func _input(e: InputEvent) -> void:
 	if not enabled:
 		return
-	var vw := get_viewport().get_visible_rect().size.x
 	if e is InputEventScreenTouch:
 		var t := e as InputEventScreenTouch
-		if t.pressed and _stick_id == -1 and t.position.x < vw * 0.5 and not _over_button(t.position):
+		if t.pressed and _stick_id == -1 and not _over_button(t.position):
 			_stick_id = t.index
 			_origin = t.position
 			_vec = Vector2.ZERO
-			_base.modulate.a = 1.0
-			_knob.modulate.a = 1.0
 			_place(_origin, Vector2.ZERO)
+			_refresh()
 			get_viewport().set_input_as_handled()
 		elif not t.pressed and t.index == _stick_id:
 			_stick_id = -1
@@ -194,6 +187,7 @@ func _input(e: InputEvent) -> void:
 	elif e is InputEventScreenDrag and (e as InputEventScreenDrag).index == _stick_id:
 		var off: Vector2 = (e as InputEventScreenDrag).position - _origin
 		if off.length() > _radius:
+			_origin += off - off.normalized() * _radius   # the stick follows a thumb that drifts away
 			off = off.normalized() * _radius
 		_vec = off / _radius
 		_place(_origin, off)

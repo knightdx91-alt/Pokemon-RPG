@@ -1,7 +1,9 @@
 extends Node2D
 ## A stand-in place to feel the touch controls until the real overworld exists (Start on the title leads
-## here for now). Tile movement like Platinum's: 4 directions, one 16-pixel tile per 16 frames walking and
-## per 8 running; a quick nudge only turns. Face the person and "Talk" appears; tapping them works too.
+## here for now). Free movement in any direction (owner, 30 Nov 2026), speed by how far the stick is
+## pushed: full push walks at Platinum's walking speed (one 16-pixel tile per 16 frames) and past RUN_AT
+## runs at double. Walls and people still block by tile. Face the person and "Talk" appears; tapping
+## them works too.
 
 const TILE := 16
 const W := 15
@@ -47,8 +49,6 @@ func _ready() -> void:
 	_box.add_child(_label)
 	get_viewport().size_changed.connect(_layout)
 	_layout()
-	_from = Vector2(player * TILE)
-	_to = _from
 
 func _exit_tree() -> void:
 	TouchControls.enabled = false
@@ -88,49 +88,47 @@ func _unhandled_input(e: InputEvent) -> void:
 	if tap and _len == 0:
 		var p: Vector2 = (e.position - position) / _scale
 		var tile := Vector2i(floori(p.x / TILE), floori(p.y / TILE))
-		if tile == npc and (player - npc).length() <= 1.5:
-			facing = npc - player
+		if tile == npc and (Vector2(npc * TILE) - pos).length() < TILE * 2.0:
+			face = (Vector2(npc * TILE) - pos).normalized()
 			_talk()
 
 func _talk() -> void:
-	_say("Hi! This is a test of the touch controls. Drag on the left to walk, push far to run.")
+	_say("Hi! This is a test of the touch controls. Put a finger anywhere and drag to walk, push far to run.")
+
+var pos := Vector2(7 * TILE, 7 * TILE)   # top-left of the player's 16x16 body, in DS pixels
+var face := Vector2(0, -1)
 
 func _physics_process(_d: float) -> void:
 	if _talking:
 		return
-	if _len > 0:
-		_t += 1
-		if _t >= _len:
-			_len = 0
-			_from = _to
-	if _len == 0:
-		var v := TouchControls.vector()
-		var dir := Vector2i.ZERO
-		if v.length() > 0.25:
-			dir = Vector2i(int(signf(v.x)), 0) if absf(v.x) > absf(v.y) else Vector2i(0, int(signf(v.y)))
-		if dir == Vector2i.ZERO:
-			_hold = 0
-		elif dir != facing:
-			facing = dir      # a quick nudge only turns, as in Platinum
-			_hold = 1
-		else:
-			if _hold == 0 or _hold >= 4:   # already facing that way, or held past the turn
-				var nxt := player + dir
-				if nxt.x >= 0 and nxt.y >= 0 and nxt.x < W and nxt.y < H and nxt != npc:
-					player = nxt
-					_from = _to
-					_to = Vector2(player * TILE)
-					_t = 0
-					_len = RUN_FRAMES if TouchControls.running() else WALK_FRAMES
-			if _hold > 0:
-				_hold += 1
-	# context chip
-	if _len == 0 and player + facing == npc:
+	var v := TouchControls.vector()
+	if v.length() > 1.0:
+		v = v.normalized()
+	if v.length() > 0.15:
+		face = v.normalized()
+		var speed := (2.0 if TouchControls.running() else 1.0) * clampf((v.length() - 0.15) / 0.7, 0.0, 1.0)
+		var step := face * speed
+		# slide along walls: try each axis on its own
+		for axis in [Vector2(step.x, 0), Vector2(0, step.y)]:
+			if not _blocked(pos + axis):
+				pos += axis
+	player = Vector2i(((pos + Vector2(8, 8)) / TILE).floor())
+	facing = Vector2i(int(signf(face.x)), 0) if absf(face.x) > absf(face.y) else Vector2i(0, int(signf(face.y)))
+	# context chip: the person within a tile and a half, roughly in front
+	var to_npc := Vector2(npc * TILE) - pos
+	if to_npc.length() < TILE * 1.5 and to_npc.normalized().dot(face) > 0.5:
 		if not TouchControls.has_chip("talk"):
 			TouchControls.show_chip("talk", "Talk", _talk)
 	else:
 		TouchControls.hide_chip("talk")
 	queue_redraw()
+
+## The 12x12 body (2 px inset) against the edges and the person's tile.
+func _blocked(p: Vector2) -> bool:
+	var body := Rect2(p + Vector2(2, 2), Vector2(12, 12))
+	if body.position.x < 0 or body.position.y < 0 or body.end.x > W * TILE or body.end.y > H * TILE:
+		return true
+	return body.intersects(Rect2(Vector2(npc * TILE), Vector2(TILE, TILE)))
 
 func _draw() -> void:
 	for y in H:
@@ -138,7 +136,6 @@ func _draw() -> void:
 			var c := Color(0.47, 0.72, 0.42) if (x + y) % 2 == 0 else Color(0.43, 0.68, 0.39)
 			draw_rect(Rect2(x * TILE, y * TILE, TILE, TILE), c)
 	draw_rect(Rect2(npc * TILE + Vector2i(2, 2), Vector2(12, 12)), Color(0.85, 0.3, 0.3))
-	var pos := _from.lerp(_to, float(_t) / _len) if _len > 0 else _to
 	draw_rect(Rect2(pos + Vector2(2, 2), Vector2(12, 12)), Color(0.2, 0.35, 0.85))
-	var eye := pos + Vector2(8, 8) + Vector2(facing) * 4.0
+	var eye := pos + Vector2(8, 8) + face * 4.0
 	draw_circle(eye, 1.5, Color.WHITE)

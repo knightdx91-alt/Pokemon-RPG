@@ -126,9 +126,14 @@ Everything else in this document is negotiable. This rule is not.
 
 - **No A / B / X / Y / Start buttons on screen.** Built like Marrowmark's controls
   (`knightdx91-alt/Marrowmark`, `prototype/town_player.gd`):
-  - **Floating joystick:** a thumb landing on the left half of the screen puts the stick there; the knob
-    follows inside a ring; let go and it rests, fainter, at the bottom left. Movement snaps to Platinum's
-    4 directions on the tile grid; a quick nudge only turns; pushed fully out = run.
+  - **Free-floating joystick** (refined 30 Nov 2026): nothing is drawn until a finger touches; the stick
+    appears wherever it lands (anywhere but on a button) and follows a thumb that drifts past the ring;
+    let go and it disappears.
+  - **Omnidirectional movement** (owner, 30 Nov 2026): smooth 360° movement, speed by how far the stick is
+    pushed; full push = Platinum's walking speed (1 tile / 16 frames), pushed past 85% = running (double).
+    The world stays Platinum's tile data: walls, doors, warps, grass and ledges are checked against the
+    tile grid from the player's continuous position (sliding along walls); NPCs stand on tiles; "in
+    front" = the facing direction. Character sprites show the nearest of their 4 (or 8) directions.
   - **Context buttons** on the right appear only when possible ("Talk", "Check", later "Surf", etc.);
     tapping the person or thing itself does the same.
   - **Menu** button top right; Android's back gesture is B; dialogue advances with a tap anywhere;
