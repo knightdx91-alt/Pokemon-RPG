@@ -104,6 +104,17 @@ Everything else in this document is negotiable. This rule is not.
   - **Friend tournaments:** brackets for family and friends, run on the Cloudflare server.
 - **The partner always stays** at the Hearth's choice.
 
+## Name, screens, online, saves (decided 30 Nov 2026)
+
+- **Game name: The Wayfarer's Road.** **App icon: a Master Ball.**
+- **New screens** that Platinum never had (personality quiz, notebooks, chat, friends list, online
+  menus) are designed in Platinum's exact style: its real fonts, window frames and palettes from the
+  ROM. This is approved as consistent with the sacred rule.
+- **Online: one open server for everyone, no chat limits.** The design must allow **more servers
+  later**: the server address is a setting, not hard-coded; a save is tied to an account, not to one
+  server; server state lives behind one interface so a second server is a deploy, not a rewrite.
+- **One save file** (one slot, like the real games), backed up automatically to Cloudflare.
+
 ## Story (decided: the missing parent + the ancient migration)
 
 - The player's parent was a researcher who disappeared while travelling between the regions. The
