@@ -109,10 +109,15 @@ def blend(a, b, eva, evb):
     return tuple(min(31, (x * eva + y * evb) >> 4) for x, y in zip(a, b))
 
 
+# Owner's call (30 Nov 2026): the game is played by touch, so the title says this instead of Platinum's
+# "PRESS START" (same font, colour, window and centring). Set to None for Platinum's own text.
+TITLE_PROMPT = "TOUCH THE SCREEN"
+
+
 def press_start(repo, pal_color):
     """PRESS START through FONT_SYSTEM exactly as Text_AddPrinterWithParamsColorAndSpacing places it."""
     text = json.load(open(os.path.join(repo, "res/text/title_screen.json")))
-    s = next(m["en_US"] for m in text["messages"] if m["id"] == "TitleScreen_Text_PressStart")
+    s = TITLE_PROMPT or next(m["en_US"] for m in text["messages"] if m["id"] == "TitleScreen_Text_PressStart")
     cmap = {}
     for line in open(os.path.join(repo, "tools/msgenc/charmap.txt"), encoding="utf-8"):
         line = line.split("//")[0].rstrip("\n")
