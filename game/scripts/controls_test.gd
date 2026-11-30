@@ -38,9 +38,11 @@ func _ready() -> void:
 	sb.set_content_margin_all(18)
 	_box.add_theme_stylebox_override("panel", sb)
 	_box.visible = false
+	_box.mouse_filter = Control.MOUSE_FILTER_IGNORE   # a tap anywhere, the box included, closes it
 	ui.add_child(_box)
 	_label = Label.new()
 	_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_label.add_theme_color_override("font_color", Color(0.2, 0.2, 0.25))
 	_box.add_child(_label)
 	get_viewport().size_changed.connect(_layout)

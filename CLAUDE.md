@@ -177,3 +177,8 @@ git works).
   drives lights + texture SRT animations (`tools/ds_texanim.py` -> texanims.json; apicula drops these). Per the
   decomp's values Giratina/portal/face are lit to full brightness (ambient 1.0 or light 1 at 31/31), so shading is
   subtle by design. Still Godot's rasterizer (edges), and specular isn't implemented (0 on all title materials).
+- ⚠️ Taps (0.4.2 fix): Godot 4 GUI Controls with the default mouse filter swallow InputEventScreenTouch before
+  `_unhandled_input`, so the title's full-screen layers ate every tap in 0.4.0/0.4.1. Rule: picture layers
+  (DsScreen, TextureRects, ColorRects, message boxes) get `MOUSE_FILTER_IGNORE`, and scenes that act on "a tap
+  anywhere" read it in `_input` (title.gd; skips while the update pop-up is open). Test taps with
+  `Input.parse_input_event(InputEventScreenTouch…)` in an xvfb SceneTree script before publishing.

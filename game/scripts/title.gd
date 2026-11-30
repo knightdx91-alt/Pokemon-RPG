@@ -69,6 +69,7 @@ static func _pad(b: JoyButton) -> InputEventJoypadButton:
 
 func _ready() -> void:
 	_ensure_actions()
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var bg := ColorRect.new()
 	bg.color = Color.BLACK
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -266,8 +267,15 @@ func _press() -> void:
 	top.layer("blur").visible = true
 	_set_fill("blur")
 
-func _unhandled_input(e: InputEvent) -> void:
+## _input, not _unhandled_input: catch the tap before any on-screen picture can swallow it (0.4.0 lost
+## taps that way). The update pop-up keeps its own taps.
+func _input(e: InputEvent) -> void:
+	var upd := get_node_or_null("/root/UpdateUI")
+	if upd and upd.get("_shade") and upd._shade.visible:
+		return
 	if e.is_action_pressed("ds_a") or e.is_action_pressed("ds_start") or e.is_action_pressed("ui_accept"):
 		_press()
-	elif (e is InputEventScreenTouch and e.pressed) or (e is InputEventMouseButton and e.pressed):
+	elif e is InputEventScreenTouch and e.pressed:
 		_press()
+	elif e is InputEventMouseButton and e.pressed and not DisplayServer.is_touchscreen_available():
+		_press()   # a mouse click on a computer (on a phone the tap's echo click would press twice)

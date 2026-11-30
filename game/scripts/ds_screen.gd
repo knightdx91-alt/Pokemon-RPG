@@ -13,10 +13,12 @@ func _init() -> void:
 	custom_minimum_size = Vector2(W, H)
 	size = Vector2(W, H)
 	clip_contents = true
+	mouse_filter = Control.MOUSE_FILTER_IGNORE   # a DS screen is a picture: taps go to the scene
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	var back := ColorRect.new()
 	back.color = Color.BLACK
 	back.size = Vector2(W, H)
+	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(back)
 
 func add_layer(id: String, tex: Texture2D) -> TextureRect:
@@ -24,6 +26,7 @@ func add_layer(id: String, tex: Texture2D) -> TextureRect:
 	r.texture = tex
 	r.size = Vector2(W, H)
 	r.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(r)
 	_layers[id] = r
 	if _fade:
