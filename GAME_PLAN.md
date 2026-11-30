@@ -89,6 +89,14 @@ Everything else in this document is negotiable. This rule is not.
 - **Rowan's intro is rewritten for this story, with the personality quiz inside it.** Story files: Books repo
   `books/pokemon-ancient-route/forge-v5/` (variant-1 = The Last Order + evaluation.md).
 
+## Pokémon look: Ultra Moon's 3D models (owner, 30 Nov 2026)
+
+- Every Pokémon (all 807) is shown as its **real 3D model from Ultra Moon**, animated, in battle, the partner quiz
+  and anywhere else a Pokémon appears, like Brilliant Diamond. Not 2D sprites (the owner chose this over DS-style
+  renders). The rest of the game keeps Platinum's look (screens, text, menus, overworld).
+- Source: the Ultra Moon ROM in the owner's Drive -> Pokémon model GARC -> a from-spec converter to glTF (geometry,
+  skin, textures, animations) based on SPICA's GFL2 format code (public domain, The Unlicense).
+
 ## World, legendaries, time & battles (decided 30 Nov 2026)
 
 - **Region order:** SUPERSEDED by "How the regions connect: the war roads" above (no fixed order; one guarded post per crossing).
