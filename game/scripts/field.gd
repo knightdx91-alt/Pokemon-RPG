@@ -102,6 +102,7 @@ func _ready() -> void:
 	_world.add_child(_camera)
 	map_name = next_map
 	_load_map(map_name)
+	_apply_map_camera()
 	_player = Sprite3D.new()
 	_player.texture = load("res://assets/field/player/%s.png" % gender)
 	_player.region_enabled = true
@@ -326,9 +327,24 @@ func _update_sprite(running: bool) -> void:
 	_player.region_rect = Rect2(idx * 32, 0, 32, 32)
 	_player.position = pos + Vector3(0, 16, 0)
 
+var cam_dist := CAM_DIST
+var cam_pitch := CAM_PITCH
+var cam_lift := 0.0           # target height above the feet
+
+## A map can bring its own camera (map.json "camera": {dist, pitch, fov, near, far, lift}); Omega Ruby's is lower,
+## closer and wider than Platinum's.
+func _apply_map_camera() -> void:
+	var c: Dictionary = _map.get("camera", {})
+	cam_dist = float(c.get("dist", CAM_DIST))
+	cam_pitch = float(c.get("pitch", CAM_PITCH))
+	cam_lift = float(c.get("lift", 0.0))
+	_camera.fov = float(c.get("fov", CAM_FOV))
+	_camera.near = float(c.get("near", 150.0))
+	_camera.far = float(c.get("far", 900.0))
+
 func _update_camera() -> void:
-	var t: Vector3 = _history[0]
-	var a := deg_to_rad(CAM_PITCH)
-	_camera.position = t + Vector3(0, sin(a), cos(a)) * CAM_DIST
+	var t: Vector3 = _history[0] + Vector3(0, cam_lift, 0)
+	var a := deg_to_rad(cam_pitch)
+	_camera.position = t + Vector3(0, sin(a), cos(a)) * cam_dist
 	_camera.rotation = Vector3(-a, 0, 0)
 	_camera.keep_aspect = Camera3D.KEEP_HEIGHT

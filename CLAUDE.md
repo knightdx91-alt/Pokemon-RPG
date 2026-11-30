@@ -359,5 +359,9 @@ git works).
 - Field: map.json `game: oras`, scale 16/18 (ORAS tiles are 18 units, a cell 720), spawn in ORAS units. Collision is from
   the geometry for now: opaque meshes get trimesh bodies, a ray down gives the ground; anything >10 units above the feet
   blocks. The map's own 'coll' block (2D polygons, offset [1] of the GR container) isn't decoded yet.
+- 30 Nov 2026 fix after "Close but not enough": H3D textures need V flipped (`FLIPV`, uv * [1,-1] + [0,1]; without it
+  walls showed roof tiles), and map.json carries a per-map `camera` {pitch, fov, dist, lift, near, far} that field.gd's
+  `_apply_map_camera()` uses (ORAS: pitch 38, fov 32, dist 300, lift 10, fitted to a Serebii in-game shot; Platinum / HGSS
+  keep CAMERA_TYPE_DEFAULT). Spawn [0, -135] between the two houses.
 - Not yet: the real collision, the zone table (a/0/1/3) for warps / people / multi-cell towns, trees / props outside the
   terrain model, animated water, the north road cells.

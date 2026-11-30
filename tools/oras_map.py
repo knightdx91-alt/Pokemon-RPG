@@ -42,7 +42,13 @@ TEX_BPP = {'RGBA8': 32, 'RGB8': 24, 'RGBA5551': 16, 'RGB565': 16, 'RGBA4': 16, '
 ATTR = ['Position', 'Normal', 'Tangent', 'Color', 'TexCoord0', 'TexCoord1', 'TexCoord2', 'BoneIndex', 'BoneWeight']
 FMT_NP = ['<i1', '<u1', '<i2', '<f4']
 FMT_SIZE = [1, 1, 2, 4]
-SPAWN = {'littleroot': [-90, -110]}   # ORAS units: on the path in front of the player's house
+# Omega Ruby's field camera, fitted to an in-game Littleroot screenshot (house size / spacing / door line matched;
+# game units = Platinum's 16 per tile): much lower and closer than Platinum's.
+CAMERA = {'pitch': 38.0, 'fov': 32.0, 'dist': 300.0, 'lift': 10.0, 'near': 10.0, 'far': 3000.0}
+# H3D textures are stored bottom-up relative to GFL2's (Ultra Moon models): flip V (checked against the screenshot:
+# unflipped, the house walls sampled the roof texture's cream corner)
+FLIPV = os.environ.get('FLIPV', '1') == '1'
+SPAWN = {'littleroot': [0, -135]}   # ORAS units: on the path in front of the player's house
 
 
 def u16(d, o): return struct.unpack_from('<H', d, o)[0]
@@ -408,7 +414,7 @@ def convert(root, member, out_dir, slug):
         for s in subs:
             uv = v.get('TexCoord0')
             uv2 = v.get('TexCoord1')
-            prims.append({'pos': v['Position'], 'nrm': v.get('Normal'), 'uv': uv[:, :2] if uv is not None else None,
+            prims.append({'pos': v['Position'], 'nrm': v.get('Normal'), 'uv': uv[:, :2] * np.array([1, -1]) + np.array([0, 1]) if (uv is not None and FLIPV) else (uv[:, :2] if uv is not None else None),
                           'uv2': uv2[:, :2] if uv2 is not None else None,
                           'col': np.clip(v['Color'][:, :4], 0, 1) if 'Color' in v else None,
                           'idx': s, 'mat': mname, 'tex': tex, 'alpha': alpha})
@@ -420,7 +426,7 @@ def convert(root, member, out_dir, slug):
     json.dump({'pica': side}, open(os.path.join(dest, 'land.json'), 'w'))
     # ORAS tiles are 18 units (a cell is 720); the game's field works in Platinum's 16-unit tiles
     json.dump({'name': slug, 'game': 'oras', 'model': info['name'], 'member': member, 'glb': 'land.glb',
-               'scale': 16.0 / 18.0, 'spawn': SPAWN.get(slug, [0, 0]), 'warps': [], 'objects': [], 'bg_events': []},
+               'scale': 16.0 / 18.0, 'spawn': SPAWN.get(slug, [0, 0]), 'camera': CAMERA, 'warps': [], 'objects': [], 'bg_events': []},
               open(os.path.join(dest, 'map.json'), 'w'))
     allpos = np.concatenate([p['pos'] for p in prims])
     print(slug, info['name'], len(prims), 'primitives,', len(images), 'textures, bounds', allpos.min(0), allpos.max(0))
