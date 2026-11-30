@@ -167,6 +167,14 @@ always visible (Pokétch, Rotom Dex, PSS), it becomes a small corner button or d
 screen. Text that refers to "the Touch Screen" or "the lower screen" is reworded to point at what is on
 the one screen.
 
+## Choices are separate buttons (owner, 30 Nov 2026, "like Brilliant Diamond")
+
+- Every choice in the game (YES / NO, menus, quiz answers, name lists, and later the shop, the bag, battle moves...)
+  is shown as one button per choice, apart from each other, never as lines in one list window, so a tap can't land
+  on the wrong one. The tapped button lights up briefly before the game moves on.
+- Drawn in Platinum's own option-window style (the main menu's framed windows: grey when not chosen, white with the
+  cycling border when chosen). `game/scripts/choice_box.gd`.
+
 ## Rowan's intro: Control Info removed (owner, 30 Nov 2026)
 
 The DS-button "Control Info" part of Prof. Rowan's intro is left out (it describes buttons the phone

@@ -165,6 +165,7 @@ func _move(l: Control, x: float) -> void:
 		await get_tree().physics_frame
 
 func _choose(items: PackedStringArray, tx: int, ty: int, tw: int, th: int, cancel := false) -> int:
+	_choice.bottom = 138 if _msg.visible else 186
 	_choice.open(items, tx, ty, tw, th, cancel)
 	return await _choice.chosen
 
@@ -180,7 +181,7 @@ func _run() -> void:
 	await _fade(16, 0, 64)
 	await _say(T.rowan)
 	while true:                               # the info menu, as often as asked
-		await _move(_rowan, 48)
+		await _move(_rowan, -48)   # Platinum steps right for a list on the left; the buttons are on the right here
 		var c := await _choose(PackedStringArray(["ADVENTURE INFO", "NO INFO NEEDED"]), 1, 3, 16, 4, true)
 		if c != 0:
 			break
@@ -245,7 +246,7 @@ func _names() -> void:
 	await _fade_layer(_barry, true)
 	while true:
 		await _say(T.rival_ask)
-		await _move(_barry, 48)
+		await _move(_barry, -48)
 		var c := await _choose(PackedStringArray(["New name!", "Barry", "Nolan", "Roy", "Gavin"]), 2, 3, 14, 10)
 		await _move(_barry, 0)
 		if c == 0:
@@ -320,6 +321,7 @@ func _gender_choice() -> void:
 func _partner_quiz() -> void:
 	_quiz = PartnerQuiz.new()
 	await _say(T.quiz1)
+	await _move(_rowan, -48)                  # make room for the answer buttons on the right
 	for q in _quiz.questions:
 		var items := PackedStringArray()
 		var w := 0
@@ -366,9 +368,12 @@ func _partner_quiz() -> void:
 			if pick == 3:
 				chosen = -2
 				break
+			_draw_names(picks, xs, false)       # the OTHERS button steps aside for YES / NO
 			await _say(T.confirm.replace("{S}", _quiz.species_name(picks[pick])))
 			if await _choose(PackedStringArray(["YES", "NO"]), 2, 3, 6, 4) == 0:
 				chosen = picks[pick]
+			else:
+				_draw_names(picks, xs, not rerolled)
 		_stage.clear()
 		_text_layer.texture = null
 		if chosen == -2:
