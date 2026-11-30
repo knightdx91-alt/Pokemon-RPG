@@ -36,6 +36,9 @@ Everything else in this document is negotiable. This rule is not.
 - **Balancing: everything scales to the player's level.** One difficulty. A harder tier unlocks with
   **New Game+**. The scaling rules are still being discussed (see "Balancing" below).
 - **Story: "the missing parent + the ancient migration"** (decided 30 Nov 2026; see Story below).
+  Designed with the book pipeline: `knightdx91-alt/Books`, folder `books/pokemon-ancient-route/`
+  (premise.md, foundation.md, outline.md, character-bible.md). That folder is the story's source of truth.
+- **Pokémon after #807 (Galar, Paldea…): added someday**, after regions 1–7.
 
 ## Device, controls & features (decided 30 Nov 2026)
 
@@ -46,7 +49,7 @@ Everything else in this document is negotiable. This rule is not.
   base; orientation still picks portrait vs landscape layouts.
 - **Controls:** on-screen touch buttons **and** Bluetooth controllers (Godot's built-in gamepad
   input). A connected controller hides the touch buttons.
-- **3D camera (recommendation, pending the owner's OK):** a fixed DS angle that follows the player,
+- **3D camera (approved 30 Nov 2026):** a fixed DS angle that follows the player,
   the way Platinum and HGSS do, including the original games' scripted camera changes in specific
   places. No player-controlled rotation. The 2D toggle is the alternate view.
 - **No fast-forward** for now.
@@ -59,12 +62,14 @@ Everything else in this document is negotiable. This rule is not.
   and the others.
 - **Multiplayer moves up: other players appear on screen, and trading works between them.** The
   owner's first use is trading with themself from a second phone, which covers trade evolutions.
-  Server: Cloudflare (Workers + Durable Objects), same account. This changes the build order: the
+  Server: Cloudflare (Workers + Durable Objects), same account. **Players: friends and family
+  too, not just the owner. Features: see each other in the world, battle, trade and chat.** This changes the build order: the
   game is designed for multiplayer from the start (tile-locked, serializable state), and players
   appearing + trading arrive once Sinnoh is playable, not after all regions.
 - **Mega Evolution and Z-Moves unlock through the story.**
 - **Starter: a personality quiz** (our own questions) matches the player to a starter. It can be any
-  non-legendary Pokémon. Open: mythicals in or out, and whether it's always the first stage.
+  non-legendary, **non-mythical** Pokémon. In the story it's a questionnaire the player's missing
+  father wrote. **Mythicals appear nowhere until New Game+.**
 - **Shinies:** the real odds (USUM's 1/4096), **no Shiny Charm**.
 - **Music and sound:** extracted from the games: Platinum's in Sinnoh and the UI, each region's own
   music in that region.
