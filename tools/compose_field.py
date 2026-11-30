@@ -18,6 +18,14 @@ Outputs (<out_dir>/<map>/): land_<col>_<row>.glb (+ textures), prop_<id>.glb, ma
   then run N, S, W, E, 4 frames each), from ROM data/mmodel/mmodel.narc members 90 (pl_boy01c) / 91 (pl_girl01c).
 
 Usage: python3 tools/compose_field.py <pokeplatinum_repo> <platinum.nds> <out_dir> <map_name>
+       python3 tools/compose_field.py --hgss <hgss_extract_dir> <pokeheartgold_repo> <out_dir> <MAP_NAME> <slug>
+
+HeartGold / SoulSilver (--hgss): the committed extraction in Pokemon-Game's "Reverse Engineering/Pokemon
+HeartGold/johto" (MANIFEST.json: map -> land cells + texture set; land/NNNN.bin from a/0/6/5, textures/TTTT.nsbtx
+from a/0/4/4, buildings/NNNN.nsbmd from bm_field.narc, each with its own TEX0). HGSS land data has one extra block
+after the four sizes: u16 magic 0x1234, u16 size, then `size` bytes, so the sections start at 0x14 + size (0x6C for
+New Bark). Events from pokeheartgold files/fielddata/eventdata/zone_event/*_<code>.json (warps carry the
+destination header; x / z are world tiles, 32 per cell).
 """
 import json, os, re, shutil, struct, subprocess, sys, tempfile
 sys.path.insert(0, os.path.dirname(__file__))
@@ -130,5 +138,63 @@ def main():
     print('field map ->', dest, len(cells), 'cell(s),', len(props_used), 'prop models')
 
 
+def main_hgss():
+    ext, hg, out, map_id, slug = sys.argv[2:7]
+    man = json.load(open(os.path.join(ext, 'MANIFEST.json')))
+    info = man['maps'][map_id]
+    import glob
+    ev = None
+    # the zone's own event file: the one whose warps lead into this map's houses and whose name matches the manifest
+    for f in sorted(glob.glob(os.path.join(hg, 'files/fielddata/eventdata/zone_event/*.json'))):
+        d = json.load(open(f))
+        hs = [w.get('header') for w in d.get('warps', []) if isinstance(w.get('header'), str)]
+        if hs and all(h.startswith(map_id + '_') for h in hs):
+            ev = d
+            break
+    dest = os.path.join(out, slug)
+    os.makedirs(dest, exist_ok=True)
+    tex = os.path.join(ext, 'textures', '%04d.nsbtx' % info['texset'])
+    w0 = ev['warps'][0]
+    col0, row0 = w0['x'] // 32, w0['z'] // 32
+    cells, props_used = [], set()
+    for k, cell in enumerate(info['cells']):
+        d = open(os.path.join(ext, 'land', '%04d.bin' % cell), 'rb').read()
+        a, p, m, b = struct.unpack_from('<4I', d, 0)
+        base = 0x14 + struct.unpack_from('<H', d, 0x12)[0]
+        attrs = list(struct.unpack_from('<1024H', d, base))
+        props = []
+        for i in range(p // 48):
+            o = base + a + 48 * i
+            mid, = struct.unpack_from('<I', d, o)
+            props.append({'id': mid, 'pos': [v / FX for v in struct.unpack_from('<3i', d, o + 4)],
+                          'rot': [v * 360.0 / 65536 for v in struct.unpack_from('<3i', d, o + 16)],
+                          'scale': [v / FX for v in struct.unpack_from('<3i', d, o + 28)]})
+            props_used.add(mid)
+        tmp = tempfile.mkdtemp()
+        mp = os.path.join(tmp, 'land.nsbmd')
+        open(mp, 'wb').write(d[base + a + p:base + a + p + m])
+        col, row = col0 + k, row0       # multi-cell towns: TODO place by the matrix
+        model = 'land_%d_%d' % (col, row)
+        convert(mp, tex, dest, model)
+        shutil.rmtree(tmp)
+        cells.append({'col': col, 'row': row, 'land': cell, 'alt': 0, 'model': model, 'attrs': attrs,
+                      'props': props, 'plates': bdhc(d[base + a + p + m:base + a + p + m + b])})
+    for mid in sorted(props_used):
+        src = os.path.join(ext, 'buildings', '%04d.nsbmd' % mid)
+        tmp = tempfile.mkdtemp()
+        subprocess.run([APICULA, 'convert', src, '-o', tmp, '-f', 'glb', '--overwrite'], check=True,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        glb = [f for f in os.listdir(tmp) if f.endswith('.glb')][0]
+        for f in os.listdir(tmp):
+            if f.endswith('.png'):
+                shutil.copy(os.path.join(tmp, f), os.path.join(dest, f))
+        shutil.copy(os.path.join(tmp, glb), os.path.join(dest, 'prop_%d.glb' % mid))
+        shutil.rmtree(tmp)
+    warps = [{'id': 'WARP_' + w['header'], 'x': w['x'], 'z': w['z']} for w in ev['warps']]
+    json.dump({'name': slug, 'game': 'hgss', 'header': {'id': map_id}, 'cells': cells, 'warps': warps,
+               'objects': ev['objects'], 'bg_events': ev['bgs']}, open(os.path.join(dest, 'map.json'), 'w'))
+    print('field map ->', dest, len(cells), 'cell(s),', len(props_used), 'prop models')
+
+
 if __name__ == '__main__':
-    main()
+    main_hgss() if sys.argv[1] == '--hgss' else main()

@@ -39,6 +39,9 @@ func _init() -> void:
 	visible = false
 	set_process(false)
 
+func _ready() -> void:
+	set_process(visible)        # Godot turns _process on when the node enters the tree; only run while open
+
 func _img_of(path: String) -> Image:
 	var im := (load(path) as Texture2D).get_image()
 	im.decompress()
@@ -111,6 +114,8 @@ func _window(rect: Rect2i, focused: bool) -> void:
 							_img.set_pixel(tx + xx, ty + yy, cyc)
 
 func _redraw() -> void:
+	if _img == null:
+		return
 	_img.fill(Color(0, 0, 0, 0))
 	for i in _items.size():
 		var r := _rects[i]

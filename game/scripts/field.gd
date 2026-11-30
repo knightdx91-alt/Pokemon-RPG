@@ -25,6 +25,8 @@ const WALK := 1.0              # units per frame (60 fps): one tile per 16 frame
 const RUN_AT := 0.85
 const RADIUS := 5.0            # feet half-width for collision
 
+static var next_map := "twinleaf_town"
+const MAPS := [["twinleaf_town", "Twinleaf Town"], ["new_bark", "New Bark Town"]]   # Menu -> pick a town (pipeline preview)
 var map_name := "twinleaf_town"
 var gender := "boy"
 var _map: Dictionary
@@ -39,6 +41,32 @@ var facing := 1                # 0 N, 1 S, 2 W, 3 E
 var _anim := 0.0
 var _history: Array[Vector3] = []
 var _msg: MessageBox
+var _menu_box: Control
+var _choice: ChoiceBox
+
+## Menu: for now, a list of the towns built so far (each region's starting town proves its map pipeline).
+func _open_menu() -> void:
+	if _msg.visible or _choice.visible:
+		return
+	var items := PackedStringArray()
+	for m in MAPS:
+		items.append(m[1])
+	items.append("Cancel")
+	_choice.bottom = 186
+	_choice.open(items, 0, 0, 0, 0, true)
+
+func _on_menu(i: int) -> void:
+	if i >= 0 and i < MAPS.size() and MAPS[i][0] != map_name:
+		next_map = MAPS[i][0]
+		get_tree().reload_current_scene()
+
+func _input(e: InputEvent) -> void:
+	if not _choice or not _choice.visible:
+		return
+	var tap: bool = (e is InputEventScreenTouch and e.pressed) or (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and not DisplayServer.is_touchscreen_available())
+	if tap:
+		_choice.tap((e.position - _menu_box.position) / _menu_box.scale.x)
+		get_viewport().set_input_as_handled()
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -72,6 +100,7 @@ func _ready() -> void:
 	_camera.near = 150.0
 	_camera.far = 900.0
 	_world.add_child(_camera)
+	map_name = next_map
 	_load_map(map_name)
 	_player = Sprite3D.new()
 	_player.texture = load("res://assets/field/player/%s.png" % gender)
@@ -91,7 +120,13 @@ func _ready() -> void:
 	_msg.finished.connect(func(): _msg.close())
 	TouchControls.enabled = true
 	TouchControls.back_pressed.connect(func(): if _msg.visible: _msg.close())
-	TouchControls.menu_pressed.connect(func(): _msg.say("The menu comes later."))
+	TouchControls.menu_pressed.connect(_open_menu)
+	_menu_box = Control.new()
+	_menu_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui.add_child(_menu_box)
+	_choice = ChoiceBox.new()
+	_menu_box.add_child(_choice)
+	_choice.chosen.connect(_on_menu)
 	get_viewport().size_changed.connect(_layout)
 	_layout()
 	_update_sprite(false)
@@ -114,6 +149,10 @@ func _layout() -> void:
 	var ms := vs.x / 256.0
 	_msg.scale = Vector2(ms, ms)
 	_msg.position = Vector2(0, vs.y - 48.0 * ms - vs.y * 0.03)
+	if _menu_box:
+		var cs := minf(vs.x / 256.0, vs.y / 192.0)
+		_menu_box.scale = Vector2(cs, cs)
+		_menu_box.position = Vector2(vs.x - 256.0 * cs, 0)
 
 # --- the map -------------------------------------------------------------------------------------------------
 
@@ -189,7 +228,7 @@ func _spawn() -> void:
 # --- moving --------------------------------------------------------------------------------------------------
 
 func _physics_process(_d: float) -> void:
-	var v := Vector2.ZERO if _msg.visible else TouchControls.vector()
+	var v := Vector2.ZERO if _msg.visible or _choice.visible else TouchControls.vector()
 	var moving := v.length() > 0.15
 	var running := TouchControls.running()
 	if moving:

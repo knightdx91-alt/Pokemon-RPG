@@ -296,7 +296,7 @@ git works).
   SceneTree's `_init` (autoload names don't resolve yet), and write logs to a file (a piped grep buffers until exit).
 - NEXT: the morning in the player's room (TV lines + the news, text-plan §2.6) needs the overworld: Twinleaf Town.
 
-## 🏡 The overworld: Twinleaf Town (v0.4.18, build order step 1 — needs the owner's sign-off)
+## 🏡 The overworld: Twinleaf Town (v0.4.18, build order step 1 — SIGNED OFF by the owner 30 Nov 2026: "It looks good")
 - `tools/compose_field.py <pokeplatinum> <platinum.nds> game/assets/field <map>`: header.json -> area_data (map texture
   set, prop set = prop_texture_set with the same number) -> ROM map matrix 0 (`fielddata/mapmatrix/map_matrix.narc`,
   header IDs = order of MAP_HEADER_* in include/constants/fieldmap.h; Twinleaf = row 27 col 3, land 0, model
@@ -319,3 +319,15 @@ git works).
 - Not yet: DS lighting on map materials (area light, materials' diffuse 0.806 as vertex colour; apicula's unlit
   output is drawn as-is), texture animations (water), NPCs, doors / warps / interiors, signs, the town's music,
   neighbouring maps (Route 201) and seamless streaming, 2D toggle.
+
+## 🌾 New Bark Town (Johto, HGSS) — v0.4.19, build order step 1, waiting for the owner's sign-off
+- `tools/compose_field.py --hgss "<Pokemon-Game>/Reverse Engineering/Pokemon HeartGold/johto" /home/user/pokeheartgold
+  game/assets/field MAP_NEW_BARK new_bark`: the committed HGSS extraction (MANIFEST.json maps -> land cells + texset;
+  New Bark = land 0, texset 2) + pokeheartgold events (sparse clone at /home/user/pokeheartgold, zone_event/057_T20.json;
+  world tiles: col 21, row 12). HGSS land data has an extra block (u16 0x1234, u16 size) so sections start at 0x14 + size
+  (0x6C); HGSS buildings (bm_field) carry their own TEX0, so they convert without a texture set. The old top-down render's
+  "white streaks / black diagonals" were the four wind turbines (prop 27) seen from above: correct in 3D.
+- Same camera (Platinum's CAMERA_TYPE_DEFAULT; HGSS's table isn't decompiled, field_take_photo uses the same 666.92) and the
+  Platinum player (Lucas / Dawn) in every region. Menu button -> pick Twinleaf / New Bark (pipeline preview until the real
+  menu). `Field.next_map` (static) selects the map; ChoiceBox now only processes while open.
+- Not yet: the turbines' spin (bm animations), HGSS map lighting, multi-cell HGSS towns placed by the matrix.
