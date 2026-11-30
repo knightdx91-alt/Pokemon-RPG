@@ -143,6 +143,30 @@ Everything else in this document is negotiable. This rule is not.
 - The screen-nudge buttons and the "dual screens in portrait" layout are dropped.
 - The 2D/3D toggle stays.
 
+## Porting every two-screen feature to ONE screen (owner, 30 Nov 2026)
+
+Platinum (DS) and the 3DS games (X/Y, ORAS, Sun/Moon/USUM) were designed for two screens. **Everything in
+this game is ported to one screen**, from both families, always keeping each screen's own graphics exact
+and only changing where things sit. How each kind of feature is ported:
+
+| Two-screen original | One-screen port |
+|---|---|
+| Title: logo top, Giratina bottom | Opening plays the bottom screen, then the logo screen (done) |
+| Story scenes / cutscenes drawn on both screens | The screen with the action; the other screen's content (text, prompts) moves onto it |
+| Message boxes, Yes/No, choices | On the one screen; choices become tappable rows/buttons over the scene |
+| "Touch the Touch Screen" prompts (e.g. Rowan's Poké Ball) | Tap the thing on the one screen (the Poké Ball itself) |
+| Overworld (top) + Pokétch (bottom) | Overworld fills the screen; Pokétch is a corner overlay (docked at the side on the unfolded Fold) |
+| Start menu (top) | Same menu, on the one screen |
+| Bag, party, summary, PC boxes, Pokédex, naming keyboard (bottom / touch) | Full-screen panels on the one screen, laid out from the originals' own graphics |
+| Battle: scene top, command touch screen bottom | Battle scene fills the screen; FIGHT / BAG / POKéMON / RUN and the move list as a bottom overlay |
+| Underground, contests, Pokémon-Amie / Refresh, PSS, PokéNav Plus, Rotom Dex (3DS bottom screens) | Full-screen panels or overlays reached from the menu, or a corner button where they were always-on |
+| Two-screen maps (the Town Map / region map on the bottom) | Full-screen map panel |
+
+Rules: never shrink two screens into one view; never show a blank half; if a bottom-screen element was
+always visible (Pokétch, Rotom Dex, PSS), it becomes a small corner button or docked panel, not a second
+screen. Text that refers to "the Touch Screen" or "the lower screen" is reworded to point at what is on
+the one screen.
+
 ## Rowan's intro: Control Info removed (owner, 30 Nov 2026)
 
 The DS-button "Control Info" part of Prof. Rowan's intro is left out (it describes buttons the phone
