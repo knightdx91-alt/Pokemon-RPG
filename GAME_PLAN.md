@@ -68,7 +68,8 @@ Everything else in this document is negotiable. This rule is not.
     digits, the only planned stretch of the Platinum skin besides the Fairy type icon.
 - **What still makes the player stronger** when levels are relative: evolutions, better moves,
   EVs/IVs, held items. Gym leaders' teams also get bigger and smarter as the badge count grows.
-- **EXP formula:** Gen-5 scaled (less EXP from weaker foes). **Exp Share:** optional (a setting).
+- **EXP formula:** the scaled formula (less EXP from weaker foes). USUM already uses it (Gen 5 and 7
+  scale, Gen 6 doesn't), so it comes from the decomp unchanged. **Exp Share:** optional (a setting).
 - **One difficulty.** **New Game+** raises the offsets, gives every boss a full team of 6 with
   competitive movesets and held items, and carries over the Pokédex, money and some Pokémon.
 
