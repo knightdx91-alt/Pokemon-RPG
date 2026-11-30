@@ -1,7 +1,19 @@
 extends Control
 ## Pokémon Platinum's title screen, rebuilt from src/applications/title_screen.c.
-## ONE screen, like everything else (GAME_PLAN.md, "ONE SCREEN"): only Platinum's top screen (the logo)
-## is shown. The bottom screen (Giratina, "Developed by GAME FREAK inc.") is built but never displayed.
+## ONE screen, like everything else (GAME_PLAN.md, "ONE SCREEN"). Owner's pick (30 Nov 2026): the opening
+## plays Platinum's BOTTOM screen full screen (the Distortion World portal, Giratina's face, then Giratina
+## flying in), and at the moment the DS fades the top screen in from white, the one screen switches to the
+## logo screen. A, Start or a tap skips the opening, as A / Start / Select do in TitleScreen_ShouldSkipIntro.
+##
+## Opening timeline (TitleScreen_ShowIntro), frames at 60 a second:
+##   0-45    fade in from black (15 steps x 3), portal + face, intro camera
+##   45-312  wait 267 frames (the portal animation)
+##   312-352 two white flashes, 10 frames up + 10 down each
+##   352-362 fade to white (5 steps x 2)
+##   362-410 white fades away (16 x 3) over an empty screen; Giratina's animation starts
+##   410-420 black, 10 frames
+##   420-468 Giratina fades in from black (48 x 1) over the bottom border; title camera moves in 420-480
+##   480     the logo screen appears, fading in from white (16 x 3); 90 frames later the title is live
 ##
 ## Graphics: exact layers from tools/compose_title.py (game/assets/title/).
 ## Timing (frames at 60 per second), from the decomp:
@@ -17,6 +29,9 @@ extends Control
 ## intro before this, and the next screen (Prof. Rowan's intro): until then Start fades back in here.
 
 enum Phase { INTRO, LIVE, EXIT }
+
+var intro: IntroView
+var _showing_logo := false
 
 var top: DsScreen
 var bottom: DsScreen
@@ -66,6 +81,9 @@ func _ready() -> void:
 	add_child(top)
 	bottom = DsScreen.new()
 	bottom.add_layer("bg3", load("res://assets/title/title_bottom_bg3.png"))
+	intro = IntroView.new()
+	add_child(intro)
+	bottom.add_layer("intro", intro.get_texture()).visible = false
 	giratina = GiratinaView.new()
 	add_child(giratina)
 	bottom.add_layer("giratina", giratina.get_texture())  # 3D, BG0 priority 1: between BG3 and BG1
@@ -93,21 +111,28 @@ func _ready() -> void:
 	_start_intro()
 
 func _layout() -> void:
-	# ONE screen, always (owner, 30 Nov 2026): the title shows only Platinum's top screen (the logo),
-	# scaled as large as fits, keeping the DS's 4:3 shape. The bottom screen is never shown.
+	# ONE screen, as large as fits, keeping the DS's 4:3 shape: the bottom screen during the opening,
+	# the logo screen from the white flash on.
 	var vs := get_viewport_rect().size
 	var sc := minf(vs.x / 256.0, vs.y / 192.0)
-	top.scale = Vector2(sc, sc)
-	top.position = ((vs - Vector2(256.0, 192.0) * sc) / 2.0).floor()
-	bottom.visible = false
+	var origin := ((vs - Vector2(256.0, 192.0) * sc) / 2.0).floor()
+	for scr in [top, bottom]:
+		scr.scale = Vector2(sc, sc)
+		scr.position = origin
+	top.visible = _showing_logo
+	bottom.visible = not _showing_logo
 	var h := 192.0 * sc
 	_fill_top.position = Vector2(0, 0)
-	_fill_top.size = Vector2(vs.x, top.position.y + 1)
-	_fill_bottom.position = Vector2(0, top.position.y + h - 1)
-	_fill_bottom.size = Vector2(vs.x, vs.y - (top.position.y + h) + 1)
-	# sideways the screen fills the height; any thin side gaps take the same colour
-	_fill_top.visible = top.position.y > 0
-	_fill_bottom.visible = top.position.y > 0
+	_fill_top.size = Vector2(vs.x, origin.y + 1)
+	_fill_bottom.position = Vector2(0, origin.y + h - 1)
+	_fill_bottom.size = Vector2(vs.x, vs.y - (origin.y + h) + 1)
+	# the edge-colour fill belongs to the logo screen; the opening is black around
+	_fill_top.visible = _showing_logo and origin.y > 0
+	_fill_bottom.visible = _showing_logo and origin.y > 0
+
+func _show_logo(on: bool) -> void:
+	_showing_logo = on
+	_layout()
 
 ## Average colour of the screen's first and last pixel rows.
 func _edge_colours(tex: Texture2D) -> Array:
@@ -148,6 +173,14 @@ func _start_intro() -> void:
 	top.layer("blur").visible = false
 	top.layer("top").visible = false
 	_set_fill("top")
+	_show_logo(false)
+	intro.restart()
+	bottom.layer("intro").visible = true
+	bottom.layer("giratina").visible = false
+	bottom.layer("bg3").visible = false
+	bottom.layer("bg1").visible = false
+	giratina.playing = false
+	giratina.anim_frame = 0
 	_brightness(Color.BLACK, 16)
 
 func _physics_process(_d: float) -> void:
@@ -157,16 +190,51 @@ func _physics_process(_d: float) -> void:
 		Phase.EXIT: _exit_step()
 
 func _intro_step() -> void:
-	_frame += 1
-	# (Giratina's screen fades in from black over frames 0-48 and is not shown on the one screen.)
-	if _frame == 60:  # title camera has moved in: logo + top border appear, top fades in from white
+	var f := _frame
+	if f < 362:
+		intro.step()
+	if f <= 45:
+		_brightness(Color.BLACK, 16.0 - 16.0 * f / 45.0)
+	elif f >= 312 and f < 352:
+		var k := (f - 312) % 20
+		_brightness(Color.WHITE, (k if k < 10 else 20 - k) * 1.6)
+	elif f >= 352 and f < 362:
+		_brightness(Color.WHITE, (f - 352 + 1) * 1.6)
+	elif f == 362:
+		bottom.layer("intro").visible = false   # introShown = FALSE: nothing is drawn
+		giratina.playing = true                 # GIRATINA_ANIM_STATE_PLAY
+	if f >= 362 and f < 410:
+		_brightness(Color.WHITE, 16.0 - 16.0 * (f - 362) / 48.0)
+	elif f >= 410 and f < 420:
+		_brightness(Color.BLACK, 16)
+	elif f == 420:
+		bottom.layer("giratina").visible = true
+		bottom.layer("bg3").visible = true
+		giratina.start_move_in()
+	if f >= 420 and f < 468:
+		_brightness(Color.BLACK, 16.0 - 16.0 * (f - 420) / 48.0)
+	if f == 480:
+		bottom.layer("bg1").visible = true
 		top.layer("top").visible = true
-	if _frame >= 60:
-		var t := minf(_frame - 60, 48) / 48.0  # 16 steps x 3 frames
-		_brightness(Color.WHITE, 16.0 - 16.0 * t)
-	if _frame >= 60 + 90 and _frame >= 60 + 48:
-		_phase = Phase.LIVE
-		_live_frames = 0
+		_show_logo(true)
+	if f >= 480:
+		_brightness(Color.WHITE, 16.0 - 16.0 * minf(f - 480, 48) / 48.0)
+	if f >= 480 + 90:
+		_go_live(30)
+	_frame += 1
+
+## The title is live: inputs ignored for `delay` frames (30 after the opening, 0 after a skip).
+func _go_live(delay: int) -> void:
+	_phase = Phase.LIVE
+	_live_frames = 30 - delay
+	_brightness(Color.WHITE, 0)
+	bottom.layer("intro").visible = false
+	for id in ["giratina", "bg3", "bg1"]:
+		bottom.layer(id).visible = true
+	giratina.playing = true
+	giratina.finish_move_in()
+	top.layer("top").visible = true
+	_show_logo(true)
 
 func _live_step() -> void:
 	_live_frames += 1
@@ -186,6 +254,9 @@ func _exit_step() -> void:
 		_start_intro()
 
 func _press() -> void:
+	if _phase == Phase.INTRO:
+		_go_live(0)  # skip the opening (TitleScreen_ShouldSkipIntro)
+		return
 	if _phase != Phase.LIVE or _live_frames <= 30:
 		return
 	_phase = Phase.EXIT

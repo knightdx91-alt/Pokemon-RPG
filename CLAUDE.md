@@ -167,5 +167,8 @@ git works).
   (each model with its own files; it can't read `.nsbma` material-colour animations). Output in `game/assets/title3d/`.
 - `scripts/giratina_view.gd`: 256x192 transparent SubViewport, title camera/hover numbers from title_screen.c, layered
   between the bottom screen's BG3 and BG1. Apicula exports unlit materials, so the DS lighting isn't applied yet.
-- Open question for the owner: how Giratina shows on the ONE screen (the DS draws it on the bottom screen, which the
-  single-screen layout doesn't show).
+- Owner's pick: the opening plays the DS bottom screen full screen (portal + face via `scripts/intro_view.gd`, then
+  Giratina), switching to the logo screen at frame 480 (the DS's top-screen fade from white). Tap / A / Start skips.
+  Timeline + camera maths are documented in title.gd / intro_view.gd. Face fade = `scripts/face_alpha.gd` (alpha table
+  read from giratina_face.nsbma by hand). The dark column above the portal ring is in the model (checked: not far-clip,
+  not blend order). Still approximate: lighting (apicula exports unlit), DS rasterizer look.

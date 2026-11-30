@@ -23,6 +23,8 @@ var anims: Array[AnimationPlayer] = []
 var _hover_angle := 0
 var _hover_y := 0.0
 var _move_frame := 60  # 0..60; 60 = moved in
+var playing := false   # GIRATINA_ANIM_STATE_PLAY; until then it holds frame 0
+var anim_frame := 0
 
 func _init() -> void:
 	size = Vector2i(256, 192)
@@ -45,9 +47,6 @@ func _ready() -> void:
 		anims.append(ap)
 		for n in ap.get_animation_list():
 			ap.get_animation(n).loop_mode = Animation.LOOP_LINEAR
-		var list := ap.get_animation_list()
-		if list.size() > 0:
-			ap.play(list[0])
 	var sun := DirectionalLight3D.new()
 	add_child(sun)
 	sun.look_at_from_position(Vector3.ZERO, (TARGET - END_POS).normalized(), Vector3.UP)
@@ -65,11 +64,22 @@ func start_move_in() -> void:
 	_move_frame = 0
 	_place_camera()
 
+func finish_move_in() -> void:
+	_move_frame = 60
+	_place_camera()
+
 func _place_camera() -> void:
 	var t := _move_frame / 60.0
 	cam.look_at_from_position(START_POS.lerp(END_POS, t), TARGET, Vector3.UP)
 
 func _physics_process(_d: float) -> void:
+	if playing:
+		anim_frame += 1
+	for ap in anims:
+		for n in ap.get_animation_list():
+			var a := ap.get_animation(n)
+			ap.play(n); ap.pause()
+			ap.seek(fmod(anim_frame / 60.0, maxf(a.length, 1.0 / 60.0)), true)
 	if _move_frame < 60:
 		_move_frame += 1
 		_place_camera()
