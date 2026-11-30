@@ -255,3 +255,15 @@ git works).
   one second, different primary types, one OTHERS re-roll) -> confirm -> Platinum's Poké Ball screen (was the lower
   screen; tools/compose_intro.py builds ball + button frames) -> flashes -> partner hops out -> Rowan's new lines ->
   "Now, a little more about you." -> boy / girl. Shiny partner 1/4096.
+
+## ⌨️ Naming screen (v0.4.9)
+- `tools/compose_naming.py` -> `game/assets/naming/`: bg, the three letter pages (sheet NSCR + the keyboard window drawn
+  as NamingScreen_InitializeCharsGraphics does; character rows parsed from naming_screen.c's sCharCodes* tables and the
+  CHAR_* enum), every sprite sequence used (via `tools/ncer.py`, a decoder for the decomp's *_cell.json / *_anim.json).
+  Port change (owner's touch rule): the "(B) BUTTON" / "START" labels above BACK / OK are filled with their strip colour.
+- `game/scripts/naming_screen.gd` (class NamingScreen): one-screen port; the prompt moves from the DS top-screen message
+  box into the name bar. Tap keys / tabs / BACK / OK; arrows + A / B show the red cursor. start(prompt, icon seq, max)
+  then await `finished`, close().
+- Intro now: gender -> "Tell me, what is your name?" -> naming -> confirm -> Rowan "So, you're..." -> Barry, friend name
+  list (New name! / Barry / Nolan / Roy / Gavin) -> confirm -> Rowan's send-off -> controls test (intro.json has
+  gender, name, rival, partner, shiny). NEXT: the shrink into the room, the TV comment screen, the morning.

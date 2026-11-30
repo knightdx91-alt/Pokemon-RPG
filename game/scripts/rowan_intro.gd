@@ -33,6 +33,12 @@ const T := {
 	"more": "Now, a little more about you.",
 	"offline": "Hm... The laboratory’s records\ncannot be reached just now.\rPlease check your connection.",
 	"gender": "Are you a boy?\nOr are you a girl?",
+	"name_ask": "Tell me, what is your name?",
+	"name_confirm": "Your name is {P}?",
+	"so_youre": "OK...\nSo, you’re {P}?\rA fine name that is!\rNow, this boy here...\nI believe he’s your friend.",
+	"rival_ask": "What might his name be?",
+	"rival_confirm": "{R}, is it?\nThat’s your friend’s name?",
+	"end": "All right, {P}, the time\nhas come.\rYour very own tale of grand\nadventure is about to unfold.\rOn your journey, you will meet\ncountless Pokémon and people.\rI’m sure that along the way you will\ndiscover many things, perhaps even\fsomething about yourself.\rNow, go on, leap into the world of\nPokémon!",
 	"boy": "All right, so you’re a boy?",
 	"girl": "All right, so you’re a girl?",
 }
@@ -56,6 +62,10 @@ var _choice: ChoiceBox
 var _tex := {}
 var _gender := "boy"
 var _stage: PokemonStage
+var _barry: TextureRect
+var _naming: NamingScreen
+var _player_name := ""
+var _rival_name := ""
 var _ball: TextureRect
 var _button: TextureRect
 var _quiz: PartnerQuiz
@@ -84,6 +94,8 @@ func _ready() -> void:
 	_bg = screen.add_layer("bg3", _tex.room)
 	_girl = screen.add_layer("bg2", null)
 	_rowan = screen.add_layer("bg1", _tex.rowan)
+	_barry = screen.add_layer("barry", load("res://assets/intro/barry.png"))
+	_barry.visible = false
 	_boy = screen.add_layer("bg1b", null)
 	_ball = screen.add_layer("ball", _tex.ball)
 	_button = screen.add_layer("button", _tex.button_0)
@@ -99,6 +111,8 @@ func _ready() -> void:
 	_msg = MessageBox.new()
 	_msg.position = Vector2(0, 144)
 	screen.add_child(_msg)
+	_naming = NamingScreen.new()
+	screen.add_child(_naming)
 	_choice = ChoiceBox.new()
 	screen.add_child(_choice)
 	screen.move_child(screen.get_child(screen.get_child_count() - 3), -1)  # brightness over everything
@@ -196,7 +210,56 @@ func _run() -> void:
 		if yes == 0:
 			break
 		await _fade_layer(_boy if _gender == "boy" else _girl, false)
+	await _names()
 	_finish_part_one()
+
+# --- names (RI_STATE_NAME_* / RIVAL_*), the send-off --------------------------------------------------------
+
+func _p(t: String) -> String:
+	return t.replace("{P}", _player_name).replace("{R}", _rival_name)
+
+func _name_entry(prompt: String, icon: int, initial: String) -> String:
+	await _fade(0, 16, 6)
+	_naming.start(prompt, icon, 7, initial)
+	await _fade(16, 0, 6)
+	var name: String = await _naming.finished
+	await _fade(0, 16, 6)
+	_naming.close()
+	await _fade(16, 0, 6)
+	return name
+
+func _names() -> void:
+	var avatar: TextureRect = _boy if _gender == "boy" else _girl
+	await _say(T.name_ask)
+	while true:
+		_player_name = await _name_entry("Your name?", 48 if _gender == "boy" else 49, _player_name)
+		await _say(_p(T.name_confirm))
+		if await _choose(PackedStringArray(["YES", "NO"]), 2, 3, 6, 4) == 0:
+			break
+	await _fade_layer(avatar, false)
+	_rowan.position.x = 0
+	await _fade_layer(_rowan, true)
+	await _say(_p(T.so_youre))
+	await _fade_layer(_rowan, false)
+	_barry.position.x = 0
+	await _fade_layer(_barry, true)
+	while true:
+		await _say(T.rival_ask)
+		await _move(_barry, 48)
+		var c := await _choose(PackedStringArray(["New name!", "Barry", "Nolan", "Roy", "Gavin"]), 2, 3, 14, 10)
+		await _move(_barry, 0)
+		if c == 0:
+			_rival_name = await _name_entry("Your friend’s name?", 51, "")
+		else:
+			_rival_name = ["", "Barry", "Nolan", "Roy", "Gavin"][c]
+		await _say(_p(T.rival_confirm))
+		if await _choose(PackedStringArray(["YES", "NO"]), 2, 3, 6, 4) == 0:
+			break
+	await _fade_layer(_barry, false)
+	await _fade_layer(_rowan, true)
+	await _frames(30)
+	await _say(_p(T.end))
+	await _fade_layer(_rowan, false)
 
 ## One ADVENTURE INFO page: FONT_SYSTEM TEXT_COLOR(1, 2, 0) in a window at tile x 4, top 12 - lines,
 ## faded in (16 frames), wait for a tap / A / B, faded out.
@@ -441,7 +504,7 @@ func _poke_ball() -> void:
 ## End of what's built: remember the choice, fade out, and go to the controls test area for now.
 func _finish_part_one() -> void:
 	var f := FileAccess.open("user://intro.json", FileAccess.WRITE)
-	f.store_string(JSON.stringify({"gender": _gender, "partner": _partner, "shiny": _shiny}))
+	f.store_string(JSON.stringify({"gender": _gender, "partner": _partner, "shiny": _shiny, "name": _player_name, "rival": _rival_name}))
 	f.close()
 	await _fade(0, 16, 6)
 	get_tree().change_scene_to_file("res://scenes/controls_test.tscn")
@@ -458,6 +521,9 @@ func _input(e: InputEvent) -> void:
 			return
 	var p: Vector2 = (e.position - screen.position) / screen.scale.x
 	if _choice.tap(p):
+		get_viewport().set_input_as_handled()
+		return
+	if _naming.visible and _naming.tap(p):
 		get_viewport().set_input_as_handled()
 		return
 	if not _picking:
