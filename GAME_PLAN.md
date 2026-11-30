@@ -74,6 +74,36 @@ Everything else in this document is negotiable. This rule is not.
 - **Music and sound:** extracted from the games: Platinum's in Sinnoh and the UI, each region's own
   music in that region.
 
+## World, legendaries, time & battles (decided 30 Nov 2026)
+
+- **Region order:** the ring from the story: Sinnoh → Johto/Kanto → Hoenn → Alola → Unova → Kalos,
+  then the Hearth at the center. Each gate opens the next region in order. Every opened region stays
+  freely revisitable.
+- **Legendaries: every one is catchable in one playthrough** (no version exclusives; both halves of
+  each pair are in the game).
+  - **Story legendaries** are met in the plot: Giratina (Sinnoh, Distortion World), Dialga and Palkia
+    (Spear Pillar), Lugia and Ho-Oh (Johto), Groudon, Kyogre, Rayquaza (Hoenn), Solgaleo, Lunala,
+    Necrozma (Alola), Reshiram, Zekrom, Kyurem (Unova), Xerneas, Yveltal, Zygarde (Kalos). The one the
+    original game's plot centered on is the story encounter; its counterpart waits at a side location
+    in the same region.
+  - **Roaming and hidden legendaries** (the birds, beasts, Regis, lake trio, Swords of Justice, Tapus,
+    Ultra Beasts and the rest) are found in the world as in their original games.
+  - Each is **one encounter**, at the champion offset (team average +4, floor applies). One that
+    faints or is fled from comes back after the next league win, so none can be lost for good.
+  - **Mythicals:** nowhere until New Game+.
+- **Time: a real clock everywhere** (the phone's time; morning/day/evening/night, with time-of-day
+  Pokémon and events as in the games that had them). **Seasons only in Unova**, changing monthly as in
+  Black/White.
+- **Battles:**
+  - Single and double battles in the story, as each region's original game used them.
+  - **Multi battles with friends:** two players team up against trainers or each other.
+  - **Triple and Rotation battles** at Unova's Battle Subway.
+  - **The Hearth Battle Frontier** (post-game): one facility from each region (Battle Tower, Factory
+    with rentals, Arcade, Castle, Pyramid, Maison, Battle Tree), on the Hearth island.
+  - **Gym rematches** with stronger teams and a **champions' tour** around the ring after the ending.
+  - **Friend tournaments:** brackets for family and friends, run on the Cloudflare server.
+- **The partner always stays** at the Hearth's choice.
+
 ## Story (decided: the missing parent + the ancient migration)
 
 - The player's parent was a researcher who disappeared while travelling between the regions. The
