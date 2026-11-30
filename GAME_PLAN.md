@@ -104,6 +104,24 @@ Everything else in this document is negotiable. This rule is not.
   - **Friend tournaments:** brackets for family and friends, run on the Cloudflare server.
 - **The partner always stays** at the Hearth's choice.
 
+## ONE SCREEN, like Brilliant Diamond (decided 30 Nov 2026 — replaces the DraStic dual-screen layout)
+
+- **Gameplay uses a single screen**, the way Brilliant Diamond / Shining Pearl does: the world (Platinum's
+  top screen) fills the display in every orientation and on both Fold screens. The graphics stay exact
+  Platinum; only the layout changes.
+- **Everything that lived on Platinum's bottom screen becomes an overlay** on that one screen:
+  - the menu (X): an overlay panel, Platinum's real menu graphics;
+  - the **Poketch**: toggled on and off in a corner, like Brilliant Diamond's (on the unfolded Fold it can
+    stay docked at the side, where there's room);
+  - the battle command menu (FIGHT / BAG / POKéMON / RUN, moves): overlaid along the bottom of the battle
+    screen;
+  - touch-only screens (Pokédex, PC boxes, bag): full-screen overlays.
+- **Title screen and cutscenes** show both DS screens together, stacked, because they were drawn as one
+  composition (logo above, Giratina below). Gameplay never does.
+- On-screen buttons overlay the game (transparent), hidden when a Bluetooth controller is connected.
+- The screen-nudge buttons and the "dual screens in portrait" layout are dropped.
+- The 2D/3D toggle stays.
+
 ## Name, screens, online, saves (decided 30 Nov 2026)
 
 - **Game name: The Wayfarer's Road.** **App icon: a Master Ball.**
@@ -370,7 +388,7 @@ it against the live game. Built in `Pokemon-Game` (`emulator.html` +
 - **Battle engine:** USUM (Gen-7) as-is — Gen-7 mechanics under a Platinum skin
   (see above). Add a Platinum-style Fairy type icon.
 
-## Controls & layout (DraStic-style, orientation-aware)
+## Controls & layout (DraStic-style, orientation-aware) — ⚠️ SUPERSEDED by "ONE SCREEN" above
 
 An **orientation toggle** lets the player swap between the **4 orientations**
 (portrait, reverse-portrait, landscape, reverse-landscape). The layout changes

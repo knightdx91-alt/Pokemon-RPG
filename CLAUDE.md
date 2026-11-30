@@ -17,7 +17,7 @@ toggle**, **one seamless world with ZERO transition screens**, that looks and
 acts **EXACTLY like Pokémon Platinum** (the sacred, non-negotiable rule).
 Single-player exact first; multiplayer last. Uses the verified **USUM (Gen-7)
 battle engine** from `Pokemon-Game/decomp/` ("Gen-7 mechanics under a Platinum
-skin"). DraStic-style controls: dual screens in portrait/reverse-portrait,
+skin"). (SUPERSEDED 30 Nov 2026: ONE screen like Brilliant Diamond, bottom-screen features as overlays; see GAME_PLAN.md.) Old: DraStic-style controls: dual screens in portrait/reverse-portrait,
 single screen + GBA buttons in landscape/reverse-landscape, plus screen-nudge
 (up/down/reset) buttons ported from `Pokemon-Game/emulator.html`.
 
