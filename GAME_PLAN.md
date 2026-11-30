@@ -212,8 +212,8 @@ Platinum's own lines wherever they fit; the new lines are written in the Books r
   Fix before scripts: the Gregory (Crystal) / Tucker (FRLG) gentleman mix-up, the extra Kanto–Hoenn post, villains
   never use war words (only veterans do).
 - **Family rule:** losses only in the past and off-screen, told by people who grieve them.
-- Still to decide (owner): the canon additions (treaty, the Watch, Zygarde's role, Pryce and Surge's posts), the new
-  friend's name and partner, the finale threshold. Full story, in-game text plan next (book pipeline).
+- Decided (owner, 30 Nov 2026): every recommended default D1-D27 in the Books repo foundation.md: the canon additions, Isa with a Bronzor as the new
+  friend, the finale at progress 90 + 6 of 7 regions + 10 of 14 posts, the last night ends by resting or at real dawn. Text plan: text-plan.md.
 
 ## Balancing (decided 30 Nov 2026)
 
