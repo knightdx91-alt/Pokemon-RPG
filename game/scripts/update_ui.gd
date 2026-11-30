@@ -3,7 +3,8 @@ extends CanvasLayer
 ## The game draws at real pixels (no stretch), so this panel scales itself to the screen height.
 
 var _shade: ColorRect
-var _box: Control
+var _panel: PanelContainer
+var _style: StyleBoxFlat
 var _text: Label
 var _bar: ProgressBar
 var _go: Button
@@ -21,33 +22,25 @@ func _ready() -> void:
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_shade.add_child(center)
-	_box = Control.new()
-	center.add_child(_box)
-	var panel := PanelContainer.new()
-	var st := StyleBoxFlat.new()
-	st.bg_color = Color(0.13, 0.11, 0.2)
-	st.border_color = Color(0.49, 0.23, 0.67)
-	st.set_border_width_all(3)
-	st.set_corner_radius_all(12)
-	st.set_content_margin_all(20)
-	panel.add_theme_stylebox_override("panel", st)
-	panel.custom_minimum_size = Vector2(340, 0)
-	_box.add_child(panel)
+	_panel = PanelContainer.new()
+	_style = StyleBoxFlat.new()
+	_style.bg_color = Color(0.13, 0.11, 0.2)
+	_style.border_color = Color(0.49, 0.23, 0.67)
+	_panel.add_theme_stylebox_override("panel", _style)
+	center.add_child(_panel)
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 16)
-	panel.add_child(v)
+	v.name = "V"
+	_panel.add_child(v)
 	_text = Label.new()
 	_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_text.custom_minimum_size.x = 300
-	_text.add_theme_font_size_override("font_size", 18)
 	v.add_child(_text)
 	_bar = ProgressBar.new()
 	_bar.visible = false
 	v.add_child(_bar)
 	var h := HBoxContainer.new()
 	h.alignment = BoxContainer.ALIGNMENT_CENTER
-	h.add_theme_constant_override("separation", 12)
+	h.name = "H"
 	v.add_child(h)
 	_later = Button.new()
 	_later.text = "Later"
@@ -67,12 +60,35 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_fit)
 	_fit()
 
+## Real pixels (the game doesn't stretch): size everything from the screen, keep it centred.
 func _fit() -> void:
-	var f := maxf(1.0, get_viewport().get_visible_rect().size.y / 768.0)
-	_box.scale = Vector2(f, f)
-	_box.custom_minimum_size = Vector2(380, 220) * f
-	# the panel draws from the box's corner; centre it within the scaled box
-	_box.get_child(0).position = Vector2.ZERO
+	var vs := get_viewport().get_visible_rect().size
+	var f := clampf(minf(vs.x, vs.y) / 400.0, 1.0, 3.5)
+	var w := minf(vs.x * 0.88, 460.0 * f)
+	_panel.custom_minimum_size = Vector2(w, 0)
+	_style.set_border_width_all(int(maxf(2.0, 3.0 * f)))
+	_style.set_corner_radius_all(int(14 * f))
+	_style.set_content_margin_all(22 * f)
+	(_panel.get_node("V") as VBoxContainer).add_theme_constant_override("separation", int(18 * f))
+	(_panel.get_node("V/H") as HBoxContainer).add_theme_constant_override("separation", int(14 * f))
+	_text.add_theme_font_size_override("font_size", int(20 * f))
+	_text.custom_minimum_size = Vector2(w - 44 * f, 0)
+	_bar.custom_minimum_size = Vector2(0, 14 * f)
+	for b in [_later, _go]:
+		b.add_theme_font_size_override("font_size", int(20 * f))
+		b.custom_minimum_size = Vector2(0, 52 * f)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		for st in ["normal", "hover", "pressed", "disabled"]:
+			var sb := StyleBoxFlat.new()
+			var main: bool = b == _go
+			sb.bg_color = (Color(0.49, 0.23, 0.67) if main else Color(0.22, 0.2, 0.3)).lerp(Color.BLACK, 0.25 if st == "pressed" else 0.0)
+			if st == "disabled":
+				sb.bg_color = Color(0.25, 0.25, 0.3)
+			sb.set_corner_radius_all(int(10 * f))
+			sb.set_content_margin_all(10 * f)
+			b.add_theme_stylebox_override(st, sb)
+		b.add_theme_color_override("font_color", Color.WHITE)
+		b.add_theme_color_override("font_disabled_color", Color(0.75, 0.75, 0.8))
 
 func _on_update(info: Dictionary) -> void:
 	_info = info

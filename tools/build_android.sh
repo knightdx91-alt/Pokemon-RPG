@@ -65,6 +65,12 @@ export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$KEYDIR/website-business.jks"
 export GODOT_ANDROID_KEYSTORE_RELEASE_USER="website-business"
 export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="$(cat "$KEYDIR/password.txt")"
 "$GODOT" --headless --path "$GAME" --import >/dev/null 2>&1 || true
+# Never ship a script that doesn't load: start the game headless for a few frames and stop on any script error.
+CHECK="$("$GODOT" --headless --path "$GAME" --quit-after 30 2>&1 || true)"
+if echo "$CHECK" | grep -qE "SCRIPT ERROR|Parse Error|Failed to load script|Failed to instantiate an autoload"; then
+  echo "$CHECK" | grep -E -A2 "SCRIPT ERROR|Parse Error|Failed to" >&2
+  echo "Script errors: not building." >&2; exit 1
+fi
 "$GODOT" --headless --path "$GAME" --export-release "Android" "$ROOT/build/wayfarers-road.apk"
 APK="$ROOT/build/wayfarers-road.apk"
 [ -s "$APK" ] || { echo "Export produced no APK" >&2; exit 1; }
