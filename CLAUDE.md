@@ -67,10 +67,15 @@ on the wrong screen. All wrong. The correct method:
   process heap; DS palette/VRAM/OAM live inside it). `curl` it to /tmp (egress
   works); the MCP download would base64 it into context.
 
-### Ground-truth title architecture (from title_screen.c)
-- TOP (main) screen: **Giratina** (animated 3D, BG0) + copyright line (BG1).
-- BOTTOM (sub) screen: **Pokémon Platinum logo** (BG2/3, scroll Y=1) + PRESS
-  START (BG0).
+### Ground-truth title architecture (from title_screen.c) — CORRECTED 30 Nov 2026
+GXLayers_SwapDisplay with whichScreenIs3D = SUB -> GX_DISP_SELECT_SUB_MAIN, so:
+- TOP screen = SUB engine: logo (BG2), top border (BG3), border 2 (BG1, blended 10/10 over BG3),
+  PRESS START (BG0). Logo scroll Y=1 only in the Start-pressed blur effect.
+- BOTTOM screen = MAIN engine: 3D Giratina (BG0) + the "Developed by GAME FREAK inc." line (BG1, the
+  decomp's gf_presents assets) + bottom border (BG3).
+- **Done in the Godot app (v0.2.0):** `tools/compose_title.py` composes every layer exactly (top, PRESS
+  START, blur, bottom); the title scene shows both screens stacked with the decomp's timings. Godot's
+  render pixel-diffs to 0 against the composed layers. Not yet diffed against a real DS capture.
 
 ## ✅ Step 0 — exact frames reconstructed
 `index.html`/`styles.css`/`src/boot.js` show the opening on a DS dual-screen
