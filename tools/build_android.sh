@@ -93,7 +93,12 @@ print(json.dumps({"versionCode": int(vc), "versionName": vn, "url": base + "/way
                   "size": int(size), "notes": notes.strip(), "commit": commit,
                   "uploadedAt": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}))
 PY
-  npx wrangler r2 object put "$BUCKET/version.json" --remote --file "$ROOT/build/version.json" \
-    --content-type application/json --cache-control "no-cache"
+  # Cloudflare sometimes answers 429 right after the big APK upload: retry with a pause.
+  for try in 1 2 3 4 5; do
+    npx wrangler r2 object put "$BUCKET/version.json" --remote --file "$ROOT/build/version.json" \
+      --content-type application/json --cache-control "no-cache" && break
+    [ "$try" = 5 ] && { echo "version.json upload failed" >&2; exit 1; }
+    sleep $((try * 15))
+  done
   echo "Published $VN ($VC). Download: $PUBLIC_URL/wayfarers-road.apk"
 fi
