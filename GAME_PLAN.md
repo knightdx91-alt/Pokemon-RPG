@@ -74,11 +74,28 @@ Everything else in this document is negotiable. This rule is not.
 - **Music and sound:** extracted from the games: Platinum's in Sinnoh and the UI, each region's own
   music in that region.
 
+## Finding the gates — open world (decided 30 Nov 2026, replaces the fixed region order)
+
+- **No set path.** The six regions sit on the ring (Sinnoh, Johto/Kanto, Hoenn, Alola, Unova, Kalos) and each
+  **border between neighbours has one hidden gate** (six gates). The gates are the only way between regions.
+- **Finding gates is the progression.** Gates are hidden in the wild (behind waterfalls, in caves, on sea islets,
+  on peaks), unmarked until found. Clues, not directions: Dad's notebooks (sketches / riddles), Unown inscriptions,
+  townspeople's rumours, following Pell (Dad's Noctowl), returner Pokémon from the next region in the grass.
+  Ride Pokémon abilities decide what's reachable (a natural "not yet", no forced order). Opening a gate may need a
+  short trial (guardian battle or Unown puzzle).
+- **Start:** a short Sinnoh opening (Twinleaf, partner, first gym or two, first Ride Pokémon); then the search can
+  begin. Sinnoh has two borders, so the first trip can go either way round the ring (toward Johto/Kanto or Kalos).
+- **Regions stay open once reached**; leave mid-region and come back any time. Each region's league and villain
+  arc lives in that region and can be done whenever.
+- **The story follows how many gates you've found, not which** (e.g. the Iselde reveal at the 3rd gate found,
+  wherever it is). One of Dad's notebooks per region, written to read in any order. The Hearth (the ending) opens
+  when all six gates are found.
+- Proposed, owner to confirm: gyms in any order within a region; flying back to visited places.
+- This replaces "Region order: the ring … each gate opens the next region in order" below.
+
 ## World, legendaries, time & battles (decided 30 Nov 2026)
 
-- **Region order:** the ring from the story: Sinnoh → Johto/Kanto → Hoenn → Alola → Unova → Kalos,
-  then the Hearth at the center. Each gate opens the next region in order. Every opened region stays
-  freely revisitable.
+- **Region order:** SUPERSEDED by "Finding the gates" above (no fixed order; six hidden border gates).
 - **Legendaries: every one is catchable in one playthrough** (no version exclusives; both halves of
   each pair are in the game).
   - **Story legendaries** are met in the plot: Giratina (Sinnoh, Distortion World), Dialga and Palkia
