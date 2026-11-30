@@ -109,8 +109,8 @@ static func _code(p: Dictionary) -> String:
 		s += "uniform vec4 k%d;\n" % i
 	s += "uniform vec4 bufc;\nuniform vec4 emission;\nuniform vec4 ambient;\nuniform vec4 diffuse;\n"
 	s += "uniform vec4 spec0;\nuniform vec4 spec1;\nuniform vec2 uv_scale = vec2(1.0);\nuniform vec2 uv_offset = vec2(0.0);\n"
-	s += "varying vec4 vc;\n"
-	s += "void vertex() { vc = COLOR; }\n"
+	s += "varying vec4 vc;\nvarying vec3 rest_n;\nvarying vec3 cur_n;\n"
+	s += "void vertex() { vc = COLOR; rest_n = CUSTOM0.xyz; cur_n = NORMAL; }\n"
 	s += "vec3 lin(vec3 c) { return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), c)); }\n"
 	s += "void fragment() {\n"
 	s += "\tvec4 vcol = vc;\n\tvec3 N = normalize(NORMAL);\n\tvec3 V = normalize(-VERTEX);\n"
@@ -134,8 +134,19 @@ static func _code(p: Dictionary) -> String:
 		else:
 			s += "\tvec4 t%d = texture(tex%d, uv%d);\n" % [i, i, i]
 	if bump >= 0 and bump < 3 and bump < units.size() and units[bump] != null:
+		# GF's bump ("Nor") textures hold MODEL-space normals (checked: they match the mesh's own normals at
+		# 0.9-0.99), with flat grey (no data) between islands. Rotate the texel by however far skinning turned this
+		# vertex's normal (rest normal in CUSTOM0, added by PokemonModel), then into view space; grey texels keep the
+		# mesh normal.
 		s += "\tvec3 bn = t%d.rgb * 2.0 - 1.0;\n" % bump
-		s += "\tN = normalize(TANGENT * bn.x + BINORMAL * bn.y + NORMAL * bn.z);\n"
+		s += "\tfloat bl = length(bn);\n"
+		s += "\tif (bl > 0.3 && length(rest_n) > 0.5) {\n"
+		s += "\t\tvec3 a = normalize(rest_n); vec3 b = normalize(cur_n);\n"
+		s += "\t\tvec4 q = vec4(cross(a, b), 1.0 + dot(a, b));\n"
+		s += "\t\tq = q.w < 1e-4 ? vec4(0.0, 0.0, 0.0, 1.0) : normalize(q);\n"
+		s += "\t\tvec3 v = bn / bl; v = v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.w * v);\n"
+		s += "\t\tvec3 nb = normalize((VIEW_MATRIX * MODEL_MATRIX * vec4(v, 0.0)).xyz);\n"
+		s += "\t\tN = normalize(mix(N, nb, smoothstep(0.3, 0.8, bl)));\n\t}\n"
 	# lighting: one light at the eye (L = V, so H = V too)
 	s += "\tfloat ndv = dot(N, V);\n\tfloat dif = abs(ndv);\n"
 	s += "\tvec4 fpri = vec4(clamp(emission.rgb + ambient.rgb * %f + diffuse.rgb * %f * dif, 0.0, 1.0), diffuse.a);\n" % [LIGHT_AMB, LIGHT_DIF]

@@ -254,7 +254,9 @@ git works).
   sheen, B facing ramp), and the combiners' "primary colour" alpha (GF's vertex shader output) = vertex alpha x
   (1 - |N.V|)^2, a rim light. Without that rim, raw vertex alpha turned Lapras white. Raw bytes in, ALBEDO = raw
   result: this pipeline does no linear conversion on the way out (a sRGB->linear step made everything muddy).
-  Not yet: outlines (GF's edge pass), the real vertex-shader programs.
+  GF's bump ("Nor") textures are MODEL-space normals with grey (no data) between islands, not tangent-space (0.4.15:
+  read as tangent-space they blotched Mimikyu); PokemonModel copies rest normals into CUSTOM0 so the shader can turn
+  the texel by the skinning rotation. Not yet: outlines (GF's edge pass), the real vertex-shader programs.
 - Delivery: models live in R2 `wayfarers-road/models/v2/` (public), downloaded on demand by `scripts/model_cache.gd`
   (autoload ModelCache, cache user://models/v2/; raise `VERSION` whenever converted files change, older caches are
   deleted at start). Uploaded: the 348 partner-eligible species, normal + shiny.

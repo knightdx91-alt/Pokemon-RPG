@@ -55,6 +55,7 @@ func load_model(glb_path: String) -> bool:
 			mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 			m.set_surface_override_material(s, mat)
 			_mats.get_or_add(mat.resource_name, []).append(mat)
+	_add_rest_normals(pica)
 	for name in _side.get("materials", {}):
 		_apply_uv(name, _side.materials[name])
 	anim_player = _scene.find_child("AnimationPlayer", true, false) as AnimationPlayer
@@ -132,3 +133,40 @@ func _apply_uv(name: String, v: Array) -> void:
 		else:
 			mat.uv1_scale = Vector3(v[0], v[1], 1)
 			mat.uv1_offset = Vector3(v[2], v[3], 0)
+
+## PicaMaterial's model-space bump maps need each vertex's rest normal next to the skinned one: copy NORMAL into
+## CUSTOM0 for surfaces whose material uses a bump texture.
+func _add_rest_normals(pica: Dictionary) -> void:
+	for n in _meshes:
+		var mi: MeshInstance3D = _meshes[n]
+		var src := mi.mesh as ArrayMesh
+		if src == null:
+			continue
+		var need := false
+		for s in src.get_surface_count():
+			var mat := src.surface_get_material(s)
+			if mat and pica.has(mat.resource_name) and int(pica[mat.resource_name].bump) >= 0:
+				need = true
+		if not need:
+			continue
+		var dst := ArrayMesh.new()
+		var over := []
+		for s in src.get_surface_count():
+			var arr := src.surface_get_arrays(s)
+			var nrm: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+			var c := PackedFloat32Array()
+			c.resize(nrm.size() * 4)
+			for i in nrm.size():
+				c[i * 4] = nrm[i].x
+				c[i * 4 + 1] = nrm[i].y
+				c[i * 4 + 2] = nrm[i].z
+			arr[Mesh.ARRAY_CUSTOM0] = c
+			var fmt := src.surface_get_format(s) & ~Mesh.ARRAY_FORMAT_CUSTOM0
+			fmt |= Mesh.ARRAY_FORMAT_CUSTOM0 | (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
+			dst.add_surface_from_arrays(src.surface_get_primitive_type(s), arr, [], {}, fmt)
+			dst.surface_set_material(s, src.surface_get_material(s))
+			dst.surface_set_name(s, src.surface_get_name(s))
+			over.append(mi.get_surface_override_material(s))
+		mi.mesh = dst
+		for s in over.size():
+			mi.set_surface_override_material(s, over[s])
