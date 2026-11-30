@@ -27,7 +27,7 @@ func _ready() -> void:
 	box.add_child(icon)
 	box.add_child(_label("The Wayfarer's Road", 32))
 	box.add_child(_label("Version %s (build %d)" % [Version.NAME, Version.CODE], 18))
-	box.add_child(_label("Coming next: the Platinum boot and intro.", 16))
+	box.add_child(_label("Coming next: the Platinum boot and intro.\nIf you can read this line, the update worked!", 16))
 	_status = _label("", 16)
 	box.add_child(_status)
 	var check := Button.new()
