@@ -111,7 +111,6 @@ static func _code(p: Dictionary) -> String:
 	s += "uniform vec4 spec0;\nuniform vec4 spec1;\nuniform vec2 uv_scale = vec2(1.0);\nuniform vec2 uv_offset = vec2(0.0);\n"
 	s += "varying vec4 vc;\nvarying vec3 rest_n;\nvarying vec3 cur_n;\n"
 	s += "void vertex() { vc = COLOR; rest_n = CUSTOM0.xyz; cur_n = NORMAL; }\n"
-	s += "vec3 lin(vec3 c) { return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), c)); }\n"
 	s += "void fragment() {\n"
 	s += "\tvec4 vcol = vc;\n\tvec3 N = normalize(NORMAL);\n\tvec3 V = normalize(-VERTEX);\n"
 	# texture coordinates
@@ -161,12 +160,14 @@ static func _code(p: Dictionary) -> String:
 		var sc: float = [1.0, 2.0, 4.0, 8.0, 1.0, 1.0, 0.25, 0.5][int(l.scale) & 7]
 		refl.append("texture(lut%d, vec2(%s, 0.5)).r * %f" % [i, x, sc])
 	s += "\tvec3 refl = vec3(%s, %s, %s);\n" % refl
-	# GF's specular1 bytes are flags, not a colour (the engine supplies the light); its reflection LUTs are authored
-	# to be used at full strength: R = edge mask, G = sheen, B = the facing ramp.
-	s += "\tvec4 fsec = vec4(clamp(refl, 0.0, 1.0), 1.0);\n"
-	# The combiners' "primary colour" is GF's vertex shader output, not the raw attribute. Its alpha (the mesh's
-	# vertex alpha, a mask) is used as a rim term: strongest on the silhouette, none facing the camera.
-	s += "\tvcol.a = vc.a * pow(1.0 - clamp(abs(ndv), 0.0, 1.0), 2.0);\n"
+	# Two inputs come from Game Freak's engine and aren't in the files; both were fitted to the real game's renders
+	# (pokemondb USUM model images of Pyukumuku, Lapras, Eevee, Pikachu, Mimikyu; main-colour error ~10 of 255):
+	# - specular1 (GF's bytes are flags): the reflection LUTs at full strength for R (edge mask) and B (facing ramp),
+	#   half for G (the sheen; full made everything ~15% too bright);
+	# - the combiners' "primary colour" alpha (GF's vertex shader output): 0. Raw vertex alpha turned Lapras white,
+	#   and a rim light from it gave Pyukumuku's spikes a glow the game doesn't have.
+	s += "\tvec4 fsec = vec4(clamp(refl * vec3(1.0, 0.5, 1.0), 0.0, 1.0), 1.0);\n"
+	s += "\tvcol.a = 0.0;\n"
 	# combiner stages
 	s += "\tvec4 buf = bufc;\n\tvec4 prev = vcol;\n\tvec4 nbuf = bufc;\n"
 	var stages: Array = p.stages

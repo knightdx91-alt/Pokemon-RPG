@@ -249,10 +249,11 @@ git works).
   register fields 24/20/16; `luts` holds the tables), alpha test, blend, cull, stencil (0x105 / 0x106), depth (0x107),
   layer + priority. `scripts/pica_material.gd` (PicaMaterial) writes one Godot shader per combiner setup: Citra's
   TexEnv rules, everything in the transparent pass ordered by layer * 16 + priority (GF draws its stencil shells first,
-  e.g. Gastly's gas), Godot 4.5 `stencil_mode`. Two engine-driven inputs aren't in the files and are judged from the
-  data: specular1 is treated as white (GF's bytes are flags; the LUTs are authored for full strength: R edge mask, G
-  sheen, B facing ramp), and the combiners' "primary colour" alpha (GF's vertex shader output) = vertex alpha x
-  (1 - |N.V|)^2, a rim light. Without that rim, raw vertex alpha turned Lapras white. Raw bytes in, ALBEDO = raw
+  e.g. Gastly's gas), Godot 4.5 `stencil_mode`. Two engine-driven inputs aren't in the files; since 0.4.16 both are FITTED to the real game's renders
+  (pokemondb.net USUM model images: Pyukumuku, Lapras, Eevee, Pikachu, Mimikyu; main-colour error ~10/255): specular1
+  (GF's bytes are flags) -> reflection LUTs at full strength for R (edge mask) and B (facing ramp), half for G (sheen;
+  full = ~15% too bright); the combiners' "primary colour" alpha (GF's vertex shader output) = 0 (raw vertex alpha
+  turned Lapras white; 0.4.14's rim guess gave Pyukumuku's spikes a glow the game doesn't have). Raw bytes in, ALBEDO = raw
   result: this pipeline does no linear conversion on the way out (a sRGB->linear step made everything muddy).
   GF's bump ("Nor") textures are MODEL-space normals with grey (no data) between islands, not tangent-space (0.4.15:
   read as tangent-space they blotched Mimikyu); PokemonModel copies rest normals into CUSTOM0 so the shader can turn
