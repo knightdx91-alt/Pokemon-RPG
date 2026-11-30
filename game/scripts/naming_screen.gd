@@ -8,7 +8,9 @@ extends Control
 ## rows 19 px apart from y 88; page tabs UPPER / lower / Others, BACK and OK as sprites at x 22 + (4, 36, 68, 136,
 ## 176), y 68 on the SELECT bar (22, 56); the name in 12 px cells from (80, 24) in palette 0 colours 14 / 15; one
 ## underscore per letter at (80 + 12 i, 39), the next one animated (sequence 44). Tap a key, a tab, BACK (delete) or
-## OK. Keys / pad: arrows move the red cursor (sequence 39, at (26 + 16 x, 91 + 19 (y - 1))), A types, B deletes.
+## OK. The phone's own keyboard (whichever one is enabled) also pops up when the screen opens and types into the name
+## (owner, 30 Nov 2026); Enter = OK, tapping the name bar brings the keyboard back. Characters Platinum's font has no
+## glyph for are left out. Keys / pad: arrows move the red cursor (sequence 39, at (26 + 16 x, 91 + 19 (y - 1))), A types, B deletes.
 
 signal finished(text: String)
 
@@ -33,6 +35,7 @@ var _name_tex: ImageTexture
 var _pressed := {}               # seq -> frames left showing the pressed look
 var _active := false
 var _page_slide := 0.0
+var _edit: LineEdit           # invisible: only there to receive the system keyboard
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -46,6 +49,16 @@ func _ready() -> void:
 	_tex.bg = load("res://assets/naming/bg.png")
 	for i in 3:
 		_tex["page_%d" % i] = load("res://assets/naming/page_%d.png" % i)
+	_edit = LineEdit.new()
+	_edit.modulate.a = 0.0
+	_edit.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_edit.size = Vector2(4, 4)
+	_edit.position = Vector2(80, 24)
+	_edit.virtual_keyboard_enabled = true
+	_edit.context_menu_enabled = false
+	_edit.text_changed.connect(_on_edit_changed)
+	_edit.text_submitted.connect(func(_t): _ok())
+	add_child(_edit)
 	_name_img = Image.create(256, 32, false, Image.FORMAT_RGBA8)
 	_name_tex = ImageTexture.create_from_image(_name_img)
 
@@ -73,10 +86,41 @@ func start(prompt_text: String, icon: int, max_len := 7, initial := "") -> void:
 	_active = true
 	visible = true
 	queue_redraw()
+	_show_keyboard()
 
 func close() -> void:
 	_active = false
 	visible = false
+	_edit.release_focus()
+	DisplayServer.virtual_keyboard_hide()
+
+func _show_keyboard() -> void:
+	_edit.max_length = max_chars
+	_edit.text = text
+	_edit.caret_column = text.length()
+	_edit.grab_focus()
+	if DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD):
+		DisplayServer.virtual_keyboard_show(text, Rect2(), DisplayServer.KEYBOARD_TYPE_DEFAULT, max_chars)
+
+## The system keyboard typed: keep the characters Platinum's font can draw, up to max_chars.
+func _on_edit_changed(t: String) -> void:
+	var clean := ""
+	t = t.replace("'", "’").replace("`", "‘")
+	for ch in t:
+		if ch == " " or DsFont.has_glyph(ch):
+			clean += ch
+	clean = clean.left(max_chars)
+	if clean != _edit.text:
+		_edit.text = clean
+		_edit.caret_column = clean.length()
+	if clean != text:
+		text = clean
+		_redraw_name()
+
+func _sync_edit() -> void:
+	if _edit and _edit.text != text:
+		_edit.text = text
+		_edit.caret_column = text.length()
 
 func _redraw_name() -> void:
 	_name_img.fill(Color(0, 0, 0, 0))
@@ -149,12 +193,14 @@ func _type(ch: String) -> void:
 		return
 	text += ch
 	_redraw_name()
+	_sync_edit()
 
 func _back() -> void:
 	_pressed[23] = 8
 	if text.length() > 0:
 		text = text.left(text.length() - 1)
 		_redraw_name()
+		_sync_edit()
 
 func _ok() -> void:
 	_pressed[25] = 8
@@ -198,6 +244,9 @@ func tap(p: Vector2) -> bool:
 	if not _active:
 		return false
 	_cursor_shown = false
+	if p.y < 56:                  # the name bar: bring the phone's keyboard back
+		_show_keyboard()
+		return true
 	if p.y >= 60 and p.y < 78:
 		if p.x >= 10 and p.x < 106:
 			_set_page(clampi(int((p.x - 10) / 32), 0, 2))

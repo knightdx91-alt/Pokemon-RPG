@@ -19,6 +19,12 @@ static func _ensure() -> void:
 	_font.decompress()
 	_font.convert(Image.FORMAT_RGBA8)
 
+## True when Platinum's font has a glyph for `ch`.
+static func has_glyph(ch: String) -> bool:
+	_ensure()
+	var code := int(_codes.get(ch, 0))
+	return code > 0 and code - 1 < _widths.size()
+
 static func c8(a: Array) -> Color:
 	return Color8(int(a[0]), int(a[1]), int(a[2]))
 
