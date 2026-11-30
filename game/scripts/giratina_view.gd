@@ -11,15 +11,19 @@ extends SubViewport
 ##   - light 0 white along (target - camera); light 1 from (-0.5534, 0.4768, -0.6828), grey 5/31 (it flashes
 ##     to 31/31 with the intro's white flashes)
 ## Model + animations converted from the decomp's giratina.nsbmd / .nsbca / .nsbta with apicula (0BSD).
-## Approximation: Godot draws it, not the DS's 3D engine, so edges, lighting maths and colour depth differ.
+## Lighting, texture blend, texture scrolling and colour depth follow the DS (shaders/ds_lit.gdshader); Godot
+## still rasterizes it, so polygon edges are not the DS's.
 
 const START_POS := Vector3(0, 192, 600)
 const END_POS := Vector3(-64, 192, 484)
 const TARGET := Vector3(0, 100, -18)
+const LIGHT0 := Vector3(64, -92, -502)          # normalized(target - end position), TitleScreen_InitCoordinates
+const LIGHT1 := Vector3(-0.5534, 0.4768, -0.6828)
 
 var cam: Camera3D
 var model: Node3D
 var anims: Array[AnimationPlayer] = []
+var look: DsLook
 var _hover_angle := 0
 var _hover_y := 0.0
 var _move_frame := 60  # 0..60; 60 = moved in
@@ -47,16 +51,10 @@ func _ready() -> void:
 		anims.append(ap)
 		for n in ap.get_animation_list():
 			ap.get_animation(n).loop_mode = Animation.LOOP_LINEAR
-	var sun := DirectionalLight3D.new()
-	add_child(sun)
-	sun.look_at_from_position(Vector3.ZERO, (TARGET - END_POS).normalized(), Vector3.UP)
-	var env := WorldEnvironment.new()
-	var e := Environment.new()
-	e.background_mode = Environment.BG_CLEAR_COLOR
-	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	e.ambient_light_color = Color(0.45, 0.45, 0.45)
-	env.environment = e
-	add_child(env)
+	# DS lighting from the NSBMD's materials (ds_look.gd). Light 0: white along the title camera's view;
+	# light 1: white (31/31) from the intro's last flash on and in the live title (TitleScreen_RenderMain).
+	look = DsLook.new(model, "giratina")
+	look.set_lights([LIGHT0, LIGHT1], [Vector3.ONE, Vector3.ONE])
 	_place_camera()
 
 ## Restart the title camera's move-in (frame 0 of INTRO_STATE_MOVE_IN_TITLE_CAMERA).
@@ -80,6 +78,7 @@ func _physics_process(_d: float) -> void:
 			var a := ap.get_animation(n)
 			ap.play(n); ap.pause()
 			ap.seek(fmod(anim_frame / 60.0, maxf(a.length, 1.0 / 60.0)), true)
+	look.set_frame(anim_frame)
 	if _move_frame < 60:
 		_move_frame += 1
 		_place_camera()

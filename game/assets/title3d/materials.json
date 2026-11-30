@@ -1,0 +1,372 @@
+{
+ "giratina": {
+  "lambert1": {
+   "diffuse": [
+    0.8065,
+    0.8065,
+    0.8065
+   ],
+   "vertexColor": true,
+   "ambient": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "specular": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "shininessTable": false,
+   "emission": [
+    0.4516,
+    0.4516,
+    0.4516
+   ],
+   "lights": 2,
+   "mode": 0,
+   "cull": 2,
+   "alpha": 31
+  },
+  "lambert2": {
+   "diffuse": [
+    0.8065,
+    0.8065,
+    0.8065
+   ],
+   "vertexColor": true,
+   "ambient": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "specular": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "shininessTable": false,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "lights": 1,
+   "mode": 0,
+   "cull": 2,
+   "alpha": 31
+  },
+  "lambert3": {
+   "diffuse": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "vertexColor": true,
+   "ambient": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "specular": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "shininessTable": false,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "lights": 1,
+   "mode": 0,
+   "cull": 2,
+   "alpha": 31
+  }
+ },
+ "giratina_portal": {
+  "op_ana01_lm7": {
+   "diffuse": [
+    0.8065,
+    0.8065,
+    0.8065
+   ],
+   "vertexColor": true,
+   "ambient": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "specular": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "shininessTable": false,
+   "emission": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "lights": 1,
+   "mode": 0,
+   "cull": 2,
+   "alpha": 31
+  },
+  "op_ana01_lm8": {
+   "diffuse": [
+    0.8065,
+    0.8065,
+    0.8065
+   ],
+   "vertexColor": true,
+   "ambient": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "specular": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "shininessTable": false,
+   "emission": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "lights": 1,
+   "mode": 0,
+   "cull": 2,
+   "alpha": 31
+  },
+  "op_ana02_lm4": {
+   "diffuse": [
+    0.8065,
+    0.8065,
+    0.8065
+   ],
+   "vertexColor": true,
+   "ambient": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "specular": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "shininessTable": false,
+   "emission": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "lights": 1,
+   "mode": 0,
+   "cull": 2,
+   "alpha": 31
+  },
+  "op_ana03_lm5": {
+   "diffuse": [
+    0.8065,
+    0.8065,
+    0.8065
+   ],
+   "vertexColor": true,
+   "ambient": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "specular": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "shininessTable": false,
+   "emission": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "lights": 1,
+   "mode": 0,
+   "cull": 2,
+   "alpha": 31
+  },
+  "op_ana03_lm6": {
+   "diffuse": [
+    0.8065,
+    0.8065,
+    0.8065
+   ],
+   "vertexColor": true,
+   "ambient": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "specular": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "shininessTable": false,
+   "emission": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "lights": 1,
+   "mode": 0,
+   "cull": 2,
+   "alpha": 31
+  },
+  "op_ana04_lm3": {
+   "diffuse": [
+    0.8065,
+    0.8065,
+    0.8065
+   ],
+   "vertexColor": true,
+   "ambient": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "specular": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "shininessTable": false,
+   "emission": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "lights": 1,
+   "mode": 0,
+   "cull": 2,
+   "alpha": 31
+  },
+  "op_ana05_lm2": {
+   "diffuse": [
+    0.8065,
+    0.8065,
+    0.8065
+   ],
+   "vertexColor": true,
+   "ambient": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "specular": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "shininessTable": false,
+   "emission": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "lights": 1,
+   "mode": 0,
+   "cull": 2,
+   "alpha": 31
+  },
+  "op_ana06_lm2": {
+   "diffuse": [
+    0.8065,
+    0.8065,
+    0.8065
+   ],
+   "vertexColor": true,
+   "ambient": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "specular": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "shininessTable": false,
+   "emission": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "lights": 1,
+   "mode": 0,
+   "cull": 2,
+   "alpha": 31
+  }
+ },
+ "giratina_face": {
+  "lambert20": {
+   "diffuse": [
+    0.8065,
+    0.8065,
+    0.8065
+   ],
+   "vertexColor": true,
+   "ambient": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "specular": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "shininessTable": false,
+   "emission": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "lights": 1,
+   "mode": 0,
+   "cull": 2,
+   "alpha": 31
+  },
+  "lambert21": {
+   "diffuse": [
+    0.8065,
+    0.8065,
+    0.8065
+   ],
+   "vertexColor": true,
+   "ambient": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "specular": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "shininessTable": false,
+   "emission": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "lights": 1,
+   "mode": 0,
+   "cull": 2,
+   "alpha": 31
+  }
+ }
+}

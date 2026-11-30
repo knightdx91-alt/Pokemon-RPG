@@ -171,4 +171,9 @@ git works).
   Giratina), switching to the logo screen at frame 480 (the DS's top-screen fade from white). Tap / A / Start skips.
   Timeline + camera maths are documented in title.gd / intro_view.gd. Face fade = `scripts/face_alpha.gd` (alpha table
   read from giratina_face.nsbma by hand). The dark column above the portal ring is in the model (checked: not far-clip,
-  not blend order). Still approximate: lighting (apicula exports unlit), DS rasterizer look.
+  not blend order). DS look (v0.3.1): `shaders/ds_lit.gdshader` (+ `_blend`, shared `.gdshaderinc`) does the NitroSDK per-vertex
+  lighting with the NSBMD's own diffuse/ambient/emission/light mask (`tools/ds_materials.py` -> materials.json), DS
+  texture modulation, alpha-0 cut, 5-bit vertex / 6-bit output colour; `scripts/ds_look.gd` swaps materials and
+  drives lights + texture SRT animations (`tools/ds_texanim.py` -> texanims.json; apicula drops these). Per the
+  decomp's values Giratina/portal/face are lit to full brightness (ambient 1.0 or light 1 at 31/31), so shading is
+  subtle by design. Still Godot's rasterizer (edges), and specular isn't implemented (0 on all title materials).

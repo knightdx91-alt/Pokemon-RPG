@@ -21,7 +21,9 @@ var portal: Node3D
 var face: Node3D
 var _portal_anims: Array = []   # [AnimationPlayer, name]
 var _face_anims: Array = []
-var _face_mats: Array[StandardMaterial3D] = []
+var portal_look: DsLook
+var face_look: DsLook
+const LIGHT0 := Vector3(64, -92, -502)
 var frame := 0
 var _target := Vector3(0, 0, 37.5)
 var _pitch := PITCH_START
@@ -52,15 +54,11 @@ func _ready() -> void:
 	add_child(face)
 	_portal_anims = _players(portal)
 	_face_anims = _players(face)
-	for mi in face.find_children("*", "MeshInstance3D", true, false):
-		var m := mi as MeshInstance3D
-		for s in m.mesh.get_surface_count():
-			var mat := m.get_active_material(s)
-			if mat is StandardMaterial3D and str(mat.resource_name).begins_with("lambert20"):
-				var copy := (mat as StandardMaterial3D).duplicate() as StandardMaterial3D
-				copy.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-				m.set_surface_override_material(s, copy)
-				_face_mats.append(copy)
+	# DS lighting: portal and face use light 0 (white) with ambient 1.0, so they are fully lit.
+	portal_look = DsLook.new(portal, "giratina_portal")
+	face_look = DsLook.new(face, "giratina_face", ["lambert20"])
+	for lk in [portal_look, face_look]:
+		lk.set_lights([LIGHT0], [Vector3.ONE])
 	var e := Environment.new()
 	e.background_mode = Environment.BG_COLOR
 	e.background_color = Color.BLACK
@@ -126,6 +124,5 @@ func _apply() -> void:
 		var a := ap.get_animation(fa[1])
 		ap.play(fa[1]); ap.pause()
 		ap.seek(minf(ff / 60.0, a.length), true)
-	var alpha := float(FaceAlpha.ALPHA[mini(ff, FaceAlpha.ALPHA.size() - 1)]) / 31.0
-	for m in _face_mats:
-		m.albedo_color.a = alpha
+	face_look.set_alpha("lambert20", float(FaceAlpha.ALPHA[mini(ff, FaceAlpha.ALPHA.size() - 1)]) / 31.0)
+	portal_look.set_frame(frame)
