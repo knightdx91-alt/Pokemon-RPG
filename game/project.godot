@@ -1,0 +1,27 @@
+; The Wayfarer's Road — Godot 4.5 project (native Android). See ../GAME_PLAN.md.
+config_version=5
+
+[application]
+config/name="The Wayfarer's Road"
+config/description="A personal Pokémon game: regions 1-7, one seamless world."
+run/main_scene="res://scenes/main.tscn"
+config/features=PackedStringArray("4.5", "Mobile")
+config/icon="res://icons/icon_192.png"
+boot_splash/bg_color=Color(0, 0, 0, 1)
+boot_splash/show_image=false
+
+[autoload]
+Version="*res://scripts/version.gd"
+Updater="*res://scripts/updater.gd"
+
+[display]
+window/size/viewport_width=512
+window/size/viewport_height=768
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=6
+
+[rendering]
+renderer/rendering_method="mobile"
+textures/canvas_textures/default_texture_filter=0
+textures/vram_compression/import_etc2_astc=true

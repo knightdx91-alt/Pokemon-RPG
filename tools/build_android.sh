@@ -1,0 +1,83 @@
+#!/usr/bin/env bash
+# Builds the signed Android APK of The Wayfarer's Road and publishes it so phones get the Update pop-up.
+# Same scheme as the Website-Business apps (android/build.sh there):
+#   - signed with the SAME key, website-business.jks, restored from its Cloudflare R2 backup
+#     (bucket website-business-sites, _keys/android-signing.tar) by Website-Business's signing-key.sh;
+#   - uploaded with the SAME Cloudflare token (CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID) to R2,
+#     next to a version.json the game's updater reads (scripts/updater.gd).
+# The game's files go in the public bucket `wayfarers-road` (no login in the game; no business data in it).
+#
+# Usage: tools/build_android.sh [--bump] [--no-upload]
+#   --bump       raise version code by 1 and the patch number of the name, in game/version.cfg
+#   --no-upload  build only
+# Needs: GODOT (Godot 4.5.1 binary), ANDROID_HOME (platform-tools, build-tools;35.x, platforms;android-35),
+#        Godot 4.5.1 export templates installed, Java 17+, npx (wrangler).
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+GAME="$ROOT/game"
+GODOT="${GODOT:-$HOME/tools/godot}"
+ANDROID_HOME="${ANDROID_HOME:-$HOME/tools/android-sdk}"
+KEYDIR="${KEYDIR:-$HOME/.website-business-keys}"
+BUCKET="wayfarers-road"
+PUBLIC_URL="https://pub-dfcaaedee0214c4c9d3110a38de815f8.r2.dev"
+BIZ="${WEBSITE_BUSINESS_DIR:-$ROOT/../website-business}"
+UPLOAD=1; BUMP=0
+for a in "$@"; do case "$a" in --bump) BUMP=1 ;; --no-upload) UPLOAD=0 ;; esac; done
+
+# 1. The signing key (restore from R2 if this container doesn't have it; never make a new one here).
+if [ ! -f "$KEYDIR/website-business.jks" ]; then
+  [ -f "$BIZ/android/signing-key.sh" ] || { echo "Signing key missing and $BIZ/android/signing-key.sh not found" >&2; exit 1; }
+  (cd "$BIZ" && KEYDIR="$KEYDIR" bash android/signing-key.sh)
+fi
+
+# 2. Version: one source (game/version.cfg) → version.gd + export preset.
+VC=$(grep -oE '^code=[0-9]+' "$GAME/version.cfg" | cut -d= -f2)
+VN=$(grep -oE '^name="[^"]+"' "$GAME/version.cfg" | cut -d'"' -f2)
+if [ "$BUMP" = 1 ]; then
+  VC=$((VC+1)); VN="$(echo "$VN" | awk -F. '{printf "%d.%d.%d", $1, $2, $3+1}')"
+  printf '[version]\ncode=%s\nname="%s"\n' "$VC" "$VN" > "$GAME/version.cfg"
+fi
+sed -i -E "s/^const CODE := .*/const CODE := $VC/; s/^const NAME := .*/const NAME := \"$VN\"/" "$GAME/scripts/version.gd"
+sed -i -E "s/^version\/code=.*/version\/code=$VC/; s/^version\/name=.*/version\/name=\"$VN\"/" "$GAME/export_presets.cfg"
+
+# 3. Godot editor settings: where the Android SDK and Java are.
+JAVA_HOME="${JAVA_HOME:-$(dirname "$(dirname "$(readlink -f "$(command -v java)")")")}"
+CFG="$HOME/.config/godot"; mkdir -p "$CFG"
+cat > "$CFG/editor_settings-4.5.tres" <<TRES
+[gd_resource type="EditorSettings" format=3]
+
+[resource]
+export/android/android_sdk_path = "$ANDROID_HOME"
+export/android/java_sdk_path = "$JAVA_HOME"
+export/android/debug_keystore = "$HOME/.android-debug.keystore"
+export/android/debug_keystore_user = "androiddebugkey"
+export/android/debug_keystore_pass = "android"
+TRES
+# Godot validates a debug keystore even for release exports; a throwaway one is fine (never ships).
+[ -f "$HOME/.android-debug.keystore" ] || keytool -genkeypair -keystore "$HOME/.android-debug.keystore" \
+  -alias androiddebugkey -storepass android -keypass android -keyalg RSA -keysize 2048 -validity 10000 \
+  -dname "CN=Android Debug,O=Android,C=US" >/dev/null 2>&1
+
+# 4. Export a signed release APK (keystore passed by environment, never written into the project).
+mkdir -p "$ROOT/build"
+export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$KEYDIR/website-business.jks"
+export GODOT_ANDROID_KEYSTORE_RELEASE_USER="website-business"
+export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="$(cat "$KEYDIR/password.txt")"
+"$GODOT" --headless --path "$GAME" --import >/dev/null 2>&1 || true
+"$GODOT" --headless --path "$GAME" --export-release "Android" "$ROOT/build/wayfarers-road.apk"
+APK="$ROOT/build/wayfarers-road.apk"
+[ -s "$APK" ] || { echo "Export produced no APK" >&2; exit 1; }
+"$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs "$APK" | grep -E "SHA-256|SHA-1" | head -2
+echo "Built $VN ($VC): $(du -h "$APK" | cut -f1)"
+
+# 5. Publish: APK first, then version.json (so a phone never sees a version before its APK exists).
+if [ "$UPLOAD" = 1 ]; then
+  cd "$BIZ"   # any dir with wrangler available via npx; nothing in it is changed
+  npx wrangler r2 object put "$BUCKET/wayfarers-road.apk" --remote --file "$APK" \
+    --content-type application/vnd.android.package-archive --cache-control "no-cache"
+  printf '{"versionCode":%s,"versionName":"%s","url":"%s/wayfarers-road.apk","uploadedAt":"%s"}' \
+    "$VC" "$VN" "$PUBLIC_URL" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$ROOT/build/version.json"
+  npx wrangler r2 object put "$BUCKET/version.json" --remote --file "$ROOT/build/version.json" \
+    --content-type application/json --cache-control "no-cache"
+  echo "Published $VN ($VC). Download: $PUBLIC_URL/wayfarers-road.apk"
+fi

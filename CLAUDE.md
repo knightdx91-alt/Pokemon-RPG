@@ -113,3 +113,26 @@ exact extraction from the title NARC/font — not faked).
 - `GAME_PLAN.md` + `README.md` + this file.
 
 DS screen facts: each screen is **256×192**.
+
+## 📱 The Android app (Godot 4.5) — build & release (since 30 Nov 2026)
+- Project: `game/` (Godot 4.5.1, Mobile renderer). Start screen `scenes/main.tscn` + `scripts/main.gd` is a
+  placeholder until the Platinum boot is ported. Autoloads: `Version` (`scripts/version.gd`), `Updater`
+  (`scripts/updater.gd`).
+- **Release = `tools/build_android.sh --bump`** (every release raises the version, or phones see no update).
+  It restores the signing key if missing, writes the version from `game/version.cfg` into `version.gd` and
+  the export preset, exports a signed arm64 APK to `build/`, uploads it and then `version.json` to R2.
+- **Same keys as the Website-Business apps:** signed with `website-business.jks` (restored from R2
+  `website-business-sites/_keys/android-signing.tar` by Website-Business's `android/signing-key.sh` into
+  `~/.website-business-keys`; never committed, never regenerated). Cert SHA-256 `68:E9:18:B2:…:F1:23:BC:BE`.
+  Uploads use the env `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID`.
+- **Hosting:** public R2 bucket `wayfarers-road`, https://pub-dfcaaedee0214c4c9d3110a38de815f8.r2.dev
+  (`wayfarers-road.apk`, `version.json`). Package `com.knightdx91.wayfarersroad`.
+- **Updates in the game:** check at launch, every 15 min while open, on resume (≥5 min apart) → "Update
+  available" → download into `user://` → Godot's FileProvider opens Android's installer. Not yet: the
+  check + notification while the game is closed (needs an Android plugin, like the business app's WorkManager).
+- **Session setup (tools live outside the repo):** Godot 4.5.1 at `~/tools/godot` + export templates in
+  `~/.local/share/godot/export_templates/4.5.1.stable/` (from the godotengine GitHub release), Android SDK at
+  `~/tools/android-sdk` (cmdline-tools → `platform-tools`, `build-tools;35.0.1`, `platforms;android-35`).
+- Gotchas: Android export needs `textures/vram_compression/import_etc2_astc=true` and a (throwaway) debug
+  keystore in the editor settings even for release builds, or the export fails with a blank
+  "configuration errors" message.
