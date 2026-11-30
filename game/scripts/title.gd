@@ -24,7 +24,6 @@ var _phase := Phase.INTRO
 var _frame := 0
 var _live_frames := 0
 var _exit_frames := 0
-var _scale := 1
 
 static func _ensure_actions() -> void:
 	# DS buttons: A = X key / gamepad bottom-right face (Godot's B position is index 1), Start = Enter / Start.
@@ -70,14 +69,22 @@ func _ready() -> void:
 	_start_intro()
 
 func _layout() -> void:
+	# Fill the screen (owner, 30 Nov 2026: no black bars). Two arrangements, whichever covers more of the
+	# display: both screens stacked (tall screens: the folded Fold, the unfolded Fold held upright), or the
+	# top screen alone (wide screens: the unfolded Fold held sideways, landscape phones), like Brilliant
+	# Diamond's single screen. The DS aspect ratio is kept, so a sliver of black can remain on one axis.
 	var vs := get_viewport_rect().size
-	_scale = maxi(1, int(floor(minf(vs.x / 256.0, vs.y / 384.0))))
-	var w := 256.0 * _scale
-	var origin := Vector2(floor((vs.x - w) / 2.0), floor((vs.y - 384.0 * _scale) / 2.0))
-	for s in [top, bottom]:
-		s.scale = Vector2(_scale, _scale)
+	var s_stack := minf(vs.x / 256.0, vs.y / 384.0)
+	var s_single := minf(vs.x / 256.0, vs.y / 192.0)
+	var stacked := (256.0 * s_stack) * (384.0 * s_stack) >= (256.0 * s_single) * (192.0 * s_single)
+	var sc := s_stack if stacked else s_single
+	var size := Vector2(256.0, 384.0 if stacked else 192.0) * sc
+	var origin := ((vs - size) / 2.0).floor()
+	top.scale = Vector2(sc, sc)
+	bottom.scale = Vector2(sc, sc)
 	top.position = origin
-	bottom.position = origin + Vector2(0, 192.0 * _scale)
+	bottom.position = origin + Vector2(0, 192.0 * sc)
+	bottom.visible = stacked
 
 func _start_intro() -> void:
 	_phase = Phase.INTRO
