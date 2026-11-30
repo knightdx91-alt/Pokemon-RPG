@@ -200,7 +200,7 @@ git works).
   NEEDED (drop RowanIntro_Text_ControlInfo0-3, ControlInfoDsIcon, ControlInfoUnderstood, ControlInfoUseTouchscreen and
   the CONTROL INFO choice); every other line stays word for word.
 
-## 💬 Message box + text printer (v0.5.0)
+## 💬 Message box + text printer (v0.4.4)
 - `tools/compose_msgbox.py` rebuilds frame style 0, the ▼ arrow's 3 frames and FONT_MESSAGE (fg/shadow colours) from the
   decomp into `game/assets/msgbox/`; `game/scripts/message_box.gd` (class MessageBox) prints like RenderText:
   `\n` new line, `\r` wait + scroll 16 px at 4 px/frame, `\f` wait + clear; one char every `speed` frames (normal 4);
