@@ -182,3 +182,19 @@ git works).
   (DsScreen, TextureRects, ColorRects, message boxes) get `MOUSE_FILTER_IGNORE`, and scenes that act on "a tap
   anywhere" read it in `_input` (title.gd; skips while the update pop-up is open). Test taps with
   `Input.parse_input_event(InputEventScreenTouch…)` in an xvfb SceneTree script before publishing.
+
+## ▶ NEXT: Prof. Rowan's New Game intro (research notes, 30 Nov 2026)
+- Code: `src/applications/rowan_intro/rowan_intro_app.c` (3,003 lines) + `tv_app.c`; text `res/text/rowan_intro.json`
+  (45 messages, unaltered); graphics in the intro NARC (`res/prebuilt/demo/intro/`, needs NARC/NCGR decoding);
+  naming screen `res/graphics/naming_screen/` + its own app; main menu `src/main_menu/main_menu.c` comes first.
+- Build order: (1) Platinum message box + FONT_MESSAGE text printer (every later dialogue needs it),
+  (2) main menu, (3) the intro scenes, (4) naming screen + gender + rival name.
+- Message box facts: frame = `res/graphics/windows/message_box_00.png` (6x3 tiles = 18 tiles, frame style 0),
+  drawn by `DrawMessageBoxFrame` (render_window.c:278) around the window; the intro's text window is BG main 0,
+  tilemap (2, 19), 27x4 tiles, palette 6 (screen_indicators palette: fill colour 15 = white, text fg 1 =
+  (82,82,90), shadow 2 = (164,164,172)), frame palette 4. Scroll cursor = `scroll_cursor.png` blitted over frame
+  tiles 10/11 (render_window.c:361). Text speeds: frame delay 8 / 4 / 1 (slow / normal / fast; default normal).
+  Glyphs: `res/fonts/font_message.png` 16x16 cells (index = charcode - 1, `tools/msgenc/charmap.txt`), widths in
+  `font_message.json`; pixel 1 = letter, 2 = shadow.
+- Open question for the owner: Rowan's "Control Info" lines describe DS buttons / Touch Screen, which the phone
+  doesn't have (keep word-for-word, or rewrite for the touch controls).
