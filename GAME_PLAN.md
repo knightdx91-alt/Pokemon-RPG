@@ -122,6 +122,11 @@ Everything else in this document is negotiable. This rule is not.
 - The screen-nudge buttons and the "dual screens in portrait" layout are dropped.
 - The 2D/3D toggle stays.
 
+## Rowan's intro: Control Info removed (owner, 30 Nov 2026)
+
+The DS-button "Control Info" part of Prof. Rowan's intro is left out (it describes buttons the phone
+doesn't have). Adventure Info and every other line stay word for word.
+
 ## Touch controls (decided 30 Nov 2026 — replaces on-screen GBA/DS buttons)
 
 - **No A / B / X / Y / Start buttons on screen.** Built like Marrowmark's controls

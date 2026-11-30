@@ -196,5 +196,6 @@ git works).
   tiles 10/11 (render_window.c:361). Text speeds: frame delay 8 / 4 / 1 (slow / normal / fast; default normal).
   Glyphs: `res/fonts/font_message.png` 16x16 cells (index = charcode - 1, `tools/msgenc/charmap.txt`), widths in
   `font_message.json`; pixel 1 = letter, 2 = shadow.
-- Open question for the owner: Rowan's "Control Info" lines describe DS buttons / Touch Screen, which the phone
-  doesn't have (keep word-for-word, or rewrite for the touch controls).
+- **Owner's call (30 Nov 2026): remove Control Info.** The intro's info menu offers only ADVENTURE INFO and NO INFO
+  NEEDED (drop RowanIntro_Text_ControlInfo0-3, ControlInfoDsIcon, ControlInfoUnderstood, ControlInfoUseTouchscreen and
+  the CONTROL INFO choice); every other line stays word for word.
