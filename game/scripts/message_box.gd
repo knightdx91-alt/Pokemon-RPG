@@ -4,8 +4,9 @@ extends Control
 ## tiles and font (tools/compose_msgbox.py -> assets/msgbox/). Coordinates are DS pixels of the box's strip
 ## (the bottom 48 rows of a 256x192 screen); set `scale` to size it.
 ##
-## Text uses Platinum's control characters: "\n" = new line (CHAR_CR), "\r" = wait with the ▼ arrow, then
-## scroll up one line, 4 px a frame (CHAR_CONTROL_SCROLL), "\f" = wait, then clear (CHAR_CONTROL_CLEAR).
+## Text uses Platinum's control characters as the decomp's text files write them (tools/msgenc/charmap.txt):
+## "\n" = new line (CHAR_CR), "\r" = wait with the ▼ arrow, then clear (CHAR_CONTROL_CLEAR, 0x25BC),
+## "\f" = wait, then scroll up one line, 4 px a frame (CHAR_CONTROL_SCROLL, 0x25BD).
 ## Timing as RenderText / Text_AddPrinterWithParams: the delay counter is renderDelay - 1, so one character
 ## every `speed` frames (TEXT_SPEED_NORMAL = 4 -> 4 frames; FAST = 1 -> every frame). A new tap / A / B while
 ## printing prints the next character at once and turns on speedUp; while the finger / button is HELD after
@@ -143,9 +144,9 @@ func _print_step() -> void:
 			_x = 0
 			_y += 16
 		"\r":
-			_start_arrow("wait_scroll")
-		"\f":
 			_start_arrow("wait_clear")
+		"\f":
+			_start_arrow("wait_scroll")
 		_:
 			_glyph(c)
 

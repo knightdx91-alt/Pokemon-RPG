@@ -297,7 +297,7 @@ func _start(id: String) -> void:
 	_fade_t = 0
 	# NEW GAME -> Prof. Rowan's intro, CONTINUE -> the overworld: neither is built yet, so both lead to the
 	# touch-controls test area for now.
-	_next = "res://scenes/controls_test.tscn"
+	_next = "res://scenes/rowan_intro.tscn" if id == "new_game" else "res://scenes/controls_test.tscn"
 
 func _back() -> void:
 	match _state:

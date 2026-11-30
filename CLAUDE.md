@@ -203,7 +203,7 @@ git works).
 ## 💬 Message box + text printer (v0.4.4)
 - `tools/compose_msgbox.py` rebuilds frame style 0, the ▼ arrow's 3 frames and FONT_MESSAGE (fg/shadow colours) from the
   decomp into `game/assets/msgbox/`; `game/scripts/message_box.gd` (class MessageBox) prints like RenderText:
-  `\n` new line, `\r` wait + scroll 16 px at 4 px/frame, `\f` wait + clear; one char every `speed` frames (normal 4);
+  `\n` new line, `\r` wait + clear (CHAR_CONTROL_CLEAR 0x25BC), `\f` wait + scroll 16 px at 4 px/frame (0x25BD; fixed in 0.4.6, they were swapped); one char every `speed` frames (normal 4);
   a new tap prints the next char and sets speedUp, holding then prints a char a frame; arrow bobs {0,1,2,1} every 9
   frames at tiles (30..31, 21..22). Not yet: colour codes, {STRVAR} placeholders, sounds, frame styles 1-19.
 - ⚠️ New `class_name` scripts need `godot --headless --path game --import` before they resolve; the build's script
@@ -219,3 +219,14 @@ git works).
 - Port choices: the menu shows even without a save (Platinum skips it); Mystery Gift / Ranger / GBA / Wii / WFC left out;
   NEW GAME over a save shows the warning, rewritten for one save. Save file read: `user://save.json` (name, gender,
   play_seconds, badges, pokedex_obtained, pokedex_seen) until the real save system exists.
+
+## 🎓 Rowan's intro, part 1 (v0.4.6)
+- `tools/nitro2d.py` (NCGR / NCLR / NSCR decoders + tilemap renderer for the decomp's prebuilt NARCs) and
+  `tools/compose_intro.py` -> `game/assets/intro/` (room, info window, Rowan, boy / girl run frames + their 6/16 dimmed
+  blends, Barry, the choice-box frame), all from `res/prebuilt/demo/intro/intro.narc` (member map in the script).
+- `game/scripts/rowan_intro.gd`: the opening through the boy / girl confirmation, with the text-plan changes (Control
+  Info removed, LiveAlongside with Rowan alone); `ds_font.gd` (FONT_SYSTEM into an Image), `choice_box.gd` (Platinum's
+  list window, tap an entry). Main menu NEW GAME -> intro -> controls test (gender saved in user://intro.json).
+- NEXT: the quiz + three partners + Poké Ball (after "about yourself"), naming screen, friend's name, send-off, shrink.
+- Testing taps in xvfb: set `Input.emulate_mouse_from_touch = false` in the SceneTree script, or each simulated touch
+  also arrives as a mouse click (desktop has no touchscreen) and counts twice.

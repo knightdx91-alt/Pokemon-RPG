@@ -76,7 +76,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			_talk()
 
 func _talk() -> void:
-	_say("Hi! This is a test of the\nmessage box and touch controls.\rPut a finger anywhere and drag\nto walk. Push far to run.\fTap to make the text go faster,\nand tap again to go on.")
+	_say("Hi! This is a test of the\nmessage box and touch controls.\rPut a finger anywhere and drag\nto walk. Push far to run.\rTap to make the text go faster,\nand tap again to go on.")
 
 var pos := Vector2(7 * TILE, 7 * TILE)   # top-left of the player's 16x16 body, in DS pixels
 var face := Vector2(0, -1)
