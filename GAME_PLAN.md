@@ -70,8 +70,7 @@ Everything else in this document is negotiable. This rule is not.
 - **Starter: a personality quiz** (our own questions) right after Rowan's speech, framed as how his lab
   matches every new trainer with a partner; it **suggests three compatible Pokémon and the player picks one**
   (owner, 30 Nov 2026). It can be any
-  non-legendary, **non-mythical** Pokémon. In the story it's a questionnaire the player's missing
-  father wrote. **Mythicals appear nowhere until New Game+.**
+  non-legendary, **non-mythical** Pokémon (first stage, no baby Pokémon). **Mythicals appear nowhere until New Game+.**
 - **Shinies:** the real odds (USUM's 1/4096), **no Shiny Charm**.
 - **Music and sound:** extracted from the games: Platinum's in Sinnoh and the UI, each region's own
   music in that region.
@@ -92,7 +91,7 @@ Everything else in this document is negotiable. This rule is not.
 
 ## World, legendaries, time & battles (decided 30 Nov 2026)
 
-- **Region order:** SUPERSEDED by "Finding the gates" above (no fixed order; six hidden border gates).
+- **Region order:** SUPERSEDED by "How the regions connect: the war roads" above (no fixed order; one guarded post per crossing).
 - **Legendaries: every one is catchable in one playthrough** (no version exclusives; both halves of
   each pair are in the game).
   - **Story legendaries** are met in the plot: Giratina (Sinnoh, Distortion World), Dialga and Palkia
@@ -112,11 +111,11 @@ Everything else in this document is negotiable. This rule is not.
   - Single and double battles in the story, as each region's original game used them.
   - **Multi battles with friends:** two players team up against trainers or each other.
   - **Triple and Rotation battles** at Unova's Battle Subway.
-  - **The Hearth Battle Frontier** (post-game): one facility from each region (Battle Tower, Factory
-    with rentals, Arcade, Castle, Pyramid, Maison, Battle Tree), on the Hearth island.
+  - **The Battle Frontier** (post-game): one facility from each region (Battle Tower, Factory
+    with rentals, Arcade, Castle, Pyramid, Maison, Battle Tree), at Holdfast, the causeway village of the last night (location to confirm).
   - **Gym rematches** with stronger teams and a **champions' tour** around the ring after the ending.
   - **Friend tournaments:** brackets for family and friends, run on the Cloudflare server.
-- **The partner always stays** at the Hearth's choice.
+- **The partner always stays** and always follows you.
 
 ## ONE SCREEN, like Brilliant Diamond (decided 30 Nov 2026 — replaces the DraStic dual-screen layout)
 
