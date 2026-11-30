@@ -76,7 +76,8 @@ Everything else in this document is negotiable. This rule is not.
 - **Music and sound:** extracted from the games: Platinum's in Sinnoh and the UI, each region's own
   music in that region.
 
-## Finding the gates — open world (decided 30 Nov 2026, replaces the fixed region order)
+## Finding the gates — ⚠️ UNDER REVIEW (30 Nov 2026: the owner asked for completely fresh story ideas without the
+## gates; the open world itself stays — no set path — but how regions connect will follow the new story)
 
 - **No set path.** The six regions sit on the ring (Sinnoh, Johto/Kanto, Hoenn, Alola, Unova, Kalos) and each
   **border between neighbours has one hidden gate** (six gates). The gates are the only way between regions.
