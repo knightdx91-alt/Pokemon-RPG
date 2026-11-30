@@ -76,27 +76,19 @@ Everything else in this document is negotiable. This rule is not.
 - **Music and sound:** extracted from the games: Platinum's in Sinnoh and the UI, each region's own
   music in that region.
 
-## Finding the gates — ⚠️ UNDER REVIEW (30 Nov 2026: the owner asked for completely fresh story ideas without the
-## gates; the open world itself stays — no set path — but how regions connect will follow the new story)
+## How the regions connect: the war roads (owner, 30 Nov 2026; replaces the hidden gates)
 
-- **No set path.** The six regions sit on the ring (Sinnoh, Johto/Kanto, Hoenn, Alola, Unova, Kalos) and each
-  **border between neighbours has one hidden gate** (six gates). The gates are the only way between regions.
-- **Finding gates is the progression.** Gates are hidden in the wild (behind waterfalls, in caves, on sea islets,
-  on peaks), unmarked until found. Clues, not directions: Dad's notebooks (sketches / riddles), Unown inscriptions,
-  townspeople's rumours, following Pell (Dad's Noctowl), returner Pokémon from the next region in the grass.
-  Ride Pokémon abilities decide what's reachable (a natural "not yet", no forced order). Opening a gate may need a
-  short trial (guardian battle or Unown puzzle).
-- **Start:** a short Sinnoh opening (Twinleaf, partner, first gym or two, first Ride Pokémon); then the search can
-  begin. Sinnoh has two borders, so the first trip can go either way round the ring (toward Johto/Kanto or Kalos).
-- **Regions stay open once reached**; leave mid-region and come back any time. Each region's league and villain
-  arc lives in that region and can be done whenever.
-- **The story follows how many gates you've found, not which** (e.g. the Iselde reveal at the 3rd gate found,
-  wherever it is). One of Dad's notebooks per region, written to read in any order. The Hearth (the ending) opens
-  when all six gates are found.
-- **Gyms in any order** within a region; **fly back** to visited places once a flying Ride Pokémon is had (owner, 30 Nov 2026).
-- **Rowan's intro is rewritten for this story, with the personality quiz inside it** (the partner is released from
-  the Poké Ball at the end of the quiz). Story outline: Books repo `books/pokemon-ancient-route/outline.md`.
-- This replaces "Region order: the ring … each gate opens the next region in order" below.
+- **No set path.** The roads between the regions were built in the war (the Coronet stairs, the Seafoam bridges, the raft
+  line to Hoenn, the sea forts), and every one has a **border post** where Pokémon left by the war still stand guard.
+  The roads are on the map from the first hour; you reach them on foot, by Surf or by the ferry, in any order.
+- **Relieving a post** (with your partner) opens that road both ways for you, and also for the villain teams (the
+  reviewer's fix: every road you free is one the villains can now use, which drives the escalation).
+- **The story follows how many posts and other milestones you've reached, not which.** The finale ("the last night")
+  opens at a progress count plus 6 of 7 regions reached.
+- **Regions stay open once reached**; each region's league and villain arc can be done whenever. Gyms in any order;
+  fly back to visited places.
+- **Rowan's intro is rewritten for this story, with the personality quiz inside it.** Story files: Books repo
+  `books/pokemon-ancient-route/forge-v5/` (variant-1 = The Last Order + evaluation.md).
 
 ## World, legendaries, time & battles (decided 30 Nov 2026)
 
@@ -206,18 +198,23 @@ Platinum's own lines wherever they fit; the new lines are written in the Books r
   server; server state lives behind one interface so a second server is a deploy, not a rewrite.
 - **One save file** (one slot, like the real games), backed up automatically to Cloudflare.
 
-## Story (decided: the missing parent + the ancient migration)
+## Story: The Last Order (owner's pick, 30 Nov 2026; replaces "the missing parent + the ancient migration")
 
-- The player's parent was a researcher who disappeared while travelling between the regions. The
-  player follows the parent's field notes from region to region.
-- The notes are about a **lost ancient route**. Long ago, humans and Pokémon travelled between the
-  regions on it. Rebuilding it is what physically links the regions into one seamless world, so the
-  story's progress and the map's connections are the same thing.
-- It opens in Sinnoh with the Platinum intro (Prof. Rowan, name and gender), and the Platinum story
-  plays out there. Each region keeps its own villain team and league. The parent's trail runs through
-  all of them.
-- Still to write: who the parent is and why they vanished, who else wants the route (an antagonist),
-  and how the trail is laid out region by region and ends.
+- **The war** (Lt. Surge's war): about fifteen years ago, between "the two commands", never a region against a region.
+  It ended with a treaty that left Pokémon guarding every road between the regions until someone came to relieve
+  them. Nobody ever did. Surge's own Electabuzz still stand on the Seafoam bridge.
+- **You and your partner relieve the Watch** post by post, while the villain teams try to take the posts over with the
+  war's old command signal (Rocket's broadcast). Every road you free is one the villains can use. Zygarde, the
+  oldest guard (of every peace since AZ's war), starts closing the roads itself.
+- **The last night:** at the oldest post, everyone you've met sits with the guards until dawn so they can go home.
+  Central question: who keeps the peace when the guards go home?
+- **Built in from the reviewer:** the opening is Surge's Raichu on the TV news the morning you leave; free Pokémon
+  Centers come from the treaty (the old guard posts became the Centers); the partner always follows you.
+  Fix before scripts: the Gregory (Crystal) / Tucker (FRLG) gentleman mix-up, the extra Kanto–Hoenn post, villains
+  never use war words (only veterans do).
+- **Family rule:** losses only in the past and off-screen, told by people who grieve them.
+- Still to decide (owner): the canon additions (treaty, the Watch, Zygarde's role, Pryce and Surge's posts), the new
+  friend's name and partner, the finale threshold. Full story, in-game text plan next (book pipeline).
 
 ## Balancing (decided 30 Nov 2026)
 
