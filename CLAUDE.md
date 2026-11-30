@@ -339,5 +339,25 @@ git works).
 - Skipping the intro while testing: the intro now writes user://save.json at its end, and the main menu builds a save
   from user://intro.json when there is no save.json yet, so CONTINUE (-> the overworld) shows once the intro has been
   played. The title's opening already skips with a tap.
-- NEXT in the build order: Littleroot Town (Hoenn), which needs Omega Ruby's 3D assets (3DS, GARC / GFL2 models: the
-  Ultra Moon model tools are the starting point).
+
+## 🌳 Littleroot Town (Hoenn, Omega Ruby) — v0.4.21, waiting for the owner's sign-off
+- ROM: Drive id `1_amuM3N1RISg2bk7J0M_7f7jwUBPijb_` (zip, 1.6 GB) -> unzip the .3ds -> Pokemon-Game `tools/3ds_decomp.py`
+  -o /tmp/or (6.7 GB, ephemeral; delete the zip / .3ds after). Background: Pokemon-Game "Reverse Engineering/Pokemon Omega
+  Ruby/RECON.md" (earlier sessions' findings).
+- `tools/oras_map.py /tmp/or/unpacked 6 game/assets/field littleroot`: a/0/3/9 "GR" member 6 = world01_02_04 (Littleroot);
+  offset [0] = the terrain BCH (Pokemon-Game `tools/bch.py` for the container + SPICA-exact relocation). Meshes decoded
+  per SPICA's H3DMesh / H3DSubMesh exactly (EnableCommands -> attribute layout, uniforms 6/7/8 = position offset / scales,
+  fixed attributes such as the constant up-normal; SubMesh commands -> index buffer, count, primitive mode). 16-bit index
+  buffers are the ones relocated against H3D section 7 (bch.py's pass drops bit 31): `index16_targets()`.
+- Materials: H3DMaterial (0x2C) -> H3DMaterialParams (texture coords +0x0C x3 of 24 B, colours +0x58.., constant
+  assignment +0xC0, FragmentShaderCommands pointer +0xC8 / count +0xCC: TexEnv stages, update buffer, blend 0x101, alpha
+  test 0x104, stencil, depth, cull; float uniform 10 = each unit's UV set). Exported into the same `pica` block as the Ultra
+  Moon Pokémon (land.json), units name their PNG ("file"), `vcol: raw` (maps keep vertex colours; maps are lit from
+  overhead, not the camera). PicaMaterial.build(p, luts, images, dir) loads "file" units and puts unit 0's static UV
+  transform in uv_scale / uv_offset. Textures: the town's own textures are in its area pack (a/0/1/4 'AD' containers with
+  embedded BCHs; Littleroot's roofs in 0008), the shared ones in a/1/5/2: best-matching file first, then fill the rest.
+- Field: map.json `game: oras`, scale 16/18 (ORAS tiles are 18 units, a cell 720), spawn in ORAS units. Collision is from
+  the geometry for now: opaque meshes get trimesh bodies, a ray down gives the ground; anything >10 units above the feet
+  blocks. The map's own 'coll' block (2D polygons, offset [1] of the GR container) isn't decoded yet.
+- Not yet: the real collision, the zone table (a/0/1/3) for warps / people / multi-cell towns, trees / props outside the
+  terrain model, animated water, the north road cells.

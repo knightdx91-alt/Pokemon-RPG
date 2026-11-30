@@ -26,7 +26,7 @@ const RUN_AT := 0.85
 const RADIUS := 5.0            # feet half-width for collision
 
 static var next_map := "twinleaf_town"
-const MAPS := [["twinleaf_town", "Twinleaf Town"], ["new_bark", "New Bark Town"], ["pallet_town", "Pallet Town"]]   # Menu -> pick a town (pipeline preview)
+const MAPS := [["twinleaf_town", "Twinleaf Town"], ["new_bark", "New Bark Town"], ["pallet_town", "Pallet Town"], ["littleroot", "Littleroot Town"]]   # Menu -> pick a town (pipeline preview)
 var map_name := "twinleaf_town"
 var gender := "boy"
 var _map: Dictionary
@@ -159,6 +159,9 @@ func _layout() -> void:
 func _load_map(name: String) -> void:
 	var dir := "res://assets/field/%s/" % name
 	_map = JSON.parse_string(FileAccess.get_file_as_string(dir + "map.json"))
+	if _map.get("game", "") == "oras":
+		_load_oras(dir)
+		return
 	var c0: Dictionary = _map.cells[0]
 	for c in _map.cells:
 		var origin := Vector3((c.col - c0.col) * 2.0 * HALF, 0, (c.row - c0.row) * 2.0 * HALF)
@@ -173,6 +176,46 @@ func _load_map(name: String) -> void:
 			node.scale = Vector3(p.scale[0], p.scale[1], p.scale[2])
 			_world.add_child(node)
 	_fix_materials(_world)
+
+## Omega Ruby maps (tools/oras_map.py): one glb + land.json with each material's 3DS shading (PicaMaterial, the
+## same generator the Ultra Moon Pokémon use), scaled to Platinum's 16-unit tiles (ORAS tiles are 18). Collision for
+## now comes from the geometry (the map's own 'coll' polygons aren't decoded yet): opaque meshes get trimesh bodies,
+## a ray down finds the ground, and a surface much higher than the feet (walls, roofs, trees) blocks.
+var _oras := false
+var _oras_scale := 1.0
+var _need_spawn_height := false
+const STEP := 10.0
+
+func _load_oras(dir: String) -> void:
+	_oras = true
+	_oras_scale = float(_map.get("scale", 1.0))
+	var root := Node3D.new()
+	root.scale = Vector3.ONE * _oras_scale
+	_world.add_child(root)
+	var land: Node3D = (load(dir + String(_map.glb)) as PackedScene).instantiate()
+	root.add_child(land)
+	var side: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(dir + "land.json"))
+	var pica: Dictionary = side.get("pica", {})
+	for mi in land.find_children("*", "MeshInstance3D", true, false):
+		var m := mi as MeshInstance3D
+		var solid := true
+		for s in m.mesh.get_surface_count():
+			var mat := m.mesh.surface_get_material(s)
+			var key: String = mat.resource_name if mat else ""
+			if pica.has(key):
+				m.set_surface_override_material(s, PicaMaterial.build(pica[key], {}, [], dir))
+				if pica[key].get("blend", false):
+					solid = false
+		if solid:
+			m.create_trimesh_collision()
+	var sp: Array = _map.get("spawn", [0, 0])
+	pos = Vector3(sp[0], 200.0, sp[1]) * Vector3(_oras_scale, 1, _oras_scale)
+	_need_spawn_height = true
+
+func _ray_ground(p: Vector3, from_y: float) -> Variant:
+	var q := PhysicsRayQueryParameters3D.create(Vector3(p.x, from_y, p.z), Vector3(p.x, -500.0, p.z))
+	var hit := _world.get_world_3d().direct_space_state.intersect_ray(q)
+	return null if hit.is_empty() else float(hit.position.y)
 
 ## apicula's materials: nearest filtering and alpha scissor, like the DS.
 func _fix_materials(n: Node) -> void:
@@ -191,6 +234,9 @@ func _cell_at(p: Vector3) -> Dictionary:
 	return {}
 
 func blocked(p: Vector3) -> bool:
+	if _oras:
+		var g = _ray_ground(p, pos.y + 400.0)
+		return g == null or absf(float(g) - pos.y) > STEP
 	var c := _cell_at(p)
 	if c.is_empty():
 		return true
@@ -201,6 +247,9 @@ func blocked(p: Vector3) -> bool:
 
 ## BDHC: every plate holding the point gives a height; the one closest to `near` wins.
 func height_at(p: Vector3, near: float) -> float:
+	if _oras:
+		var g = _ray_ground(p, near + STEP)
+		return near if g == null else float(g)
 	var c := _cell_at(p)
 	if c.is_empty():
 		return near
@@ -216,6 +265,8 @@ func height_at(p: Vector3, near: float) -> float:
 	return best
 
 func _spawn() -> void:
+	if _oras:
+		return
 	# outside the player's house door for now (the morning in the room comes next)
 	for w in _map.warps:
 		if String(w.id).ends_with("PLAYER_HOUSE_1F") or String(w.id).ends_with("REDS_HOUSE_1F"):
@@ -228,6 +279,14 @@ func _spawn() -> void:
 # --- moving --------------------------------------------------------------------------------------------------
 
 func _physics_process(_d: float) -> void:
+	if _need_spawn_height:
+		var g = _ray_ground(pos, 30.0)        # town level, below roofs and treetops
+		if g != null:
+			pos.y = float(g)
+			_need_spawn_height = false
+			_history.clear()
+			for i in CAM_DELAY + 1:
+				_history.append(pos)
 	var v := Vector2.ZERO if _msg.visible or _choice.visible else TouchControls.vector()
 	var moving := v.length() > 0.15
 	var running := TouchControls.running()

@@ -148,6 +148,9 @@ static func _code(p: Dictionary) -> String:
 		s += "\t\tN = normalize(mix(N, nb, smoothstep(0.3, 0.8, bl)));\n\t}\n"
 	# lighting: one light at the eye (L = V, so H = V too)
 	s += "\tfloat ndv = dot(N, V);\n\tfloat dif = abs(ndv);\n"
+	if p.get("vcol", "") == "raw":
+		# field maps: the scene's light comes from overhead, not from the camera
+		s += "\tdif = clamp(dot(N, normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz)), 0.0, 1.0);\n"
 	s += "\tvec4 fpri = vec4(clamp(emission.rgb + ambient.rgb * %f + diffuse.rgb * %f * dif, 0.0, 1.0), diffuse.a);\n" % [LIGHT_AMB, LIGHT_DIF]
 	var refl := []
 	for i in 3:
@@ -167,7 +170,8 @@ static func _code(p: Dictionary) -> String:
 	# - the combiners' "primary colour" alpha (GF's vertex shader output): 0. Raw vertex alpha turned Lapras white,
 	#   and a rim light from it gave Pyukumuku's spikes a glow the game doesn't have.
 	s += "\tvec4 fsec = vec4(clamp(refl * vec3(1.0, 0.5, 1.0), 0.0, 1.0), 1.0);\n"
-	s += "\tvcol.a = 0.0;\n"
+	if p.get("vcol", "") != "raw":
+		s += "\tvcol.a = 0.0;\n"      # Pokémon: GF's vertex-shader alpha (see above); field maps keep their vertex colours
 	# combiner stages
 	s += "\tvec4 buf = bufc;\n\tvec4 prev = vcol;\n\tvec4 nbuf = bufc;\n"
 	var stages: Array = p.stages
@@ -221,7 +225,8 @@ static func _lut_texture(table: Array, absolute: bool) -> ImageTexture:
 	return ImageTexture.create_from_image(img)
 
 ## A ShaderMaterial for one material. `images` = the glTF's images (GLTFState.get_images()), `luts` = sidecar luts.
-static func build(p: Dictionary, luts: Dictionary, images: Array) -> ShaderMaterial:
+## `dir`: where units that name a PNG ("file", field maps from tools/oras_map.py) are loaded from.
+static func build(p: Dictionary, luts: Dictionary, images: Array, dir := "") -> ShaderMaterial:
 	var code := _code(p)
 	var sh: Shader = _shaders.get(code)
 	if sh == null:
@@ -235,10 +240,16 @@ static func build(p: Dictionary, luts: Dictionary, images: Array) -> ShaderMater
 		var u = units[i] if i < units.size() else null
 		if u == null:
 			continue
-		var img := int(u.img)
-		if img >= 0 and img < images.size():
-			m.set_shader_parameter("tex%d" % i, images[img])
+		if u.has("file"):
+			m.set_shader_parameter("tex%d" % i, load(dir + String(u.file)))
+		else:
+			var img := int(u.img)
+			if img >= 0 and img < images.size():
+				m.set_shader_parameter("tex%d" % i, images[img])
 		m.set_shader_parameter("xf%d" % i, Vector4(u.xf[0], u.xf[1], u.xf[2], u.xf[3]))
+		if i == 0 and u.has("file"):     # no UV animation tracks on maps: unit 0's static transform goes here
+			m.set_shader_parameter("uv_scale", Vector2(u.xf[0], u.xf[1]))
+			m.set_shader_parameter("uv_offset", Vector2(u.xf[2], u.xf[3]))
 	var assign: Array = p.assign
 	for i in 6:
 		m.set_shader_parameter("k%d" % i, _c(p.consts[int(assign[i]) if i < assign.size() else i]))
