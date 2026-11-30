@@ -37,6 +37,38 @@ Everything else in this document is negotiable. This rule is not.
   **New Game+**. The scaling rules are still being discussed (see "Balancing" below).
 - **Story: "the missing parent + the ancient migration"** (decided 30 Nov 2026; see Story below).
 
+## Device, controls & features (decided 30 Nov 2026)
+
+- **Phone:** Galaxy Z Fold 8 today, other phones later. Layouts follow the **window size and aspect
+  ratio, not the device model**: folded (tall, narrow) and unfolded (near-square) get different
+  layouts, and the game reflows live when the phone is folded or unfolded mid-play. Any other phone
+  falls into whichever layout fits its screen. This replaces the fixed "4 orientations" idea as the
+  base; orientation still picks portrait vs landscape layouts.
+- **Controls:** on-screen touch buttons **and** Bluetooth controllers (Godot's built-in gamepad
+  input). A connected controller hides the touch buttons.
+- **3D camera (recommendation, pending the owner's OK):** a fixed DS angle that follows the player,
+  the way Platinum and HGSS do, including the original games' scripted camera changes in specific
+  places. No player-controlled rotation. The 2D toggle is the alternate view.
+- **No fast-forward** for now.
+- **Automatic cloud backup to Cloudflare** (same account as the business apps): the save uploads on
+  its own after saving and at intervals, keeps a few past versions, and restores on a new phone. Local
+  save stays the main copy, so the game works offline.
+- **Wild Pokémon from all regions** can appear (all 807 in the data). Each route's pool mixes its
+  original Pokémon with others.
+- **No HMs.** Gen-7 style Ride Pokémon (summoned, not team members) handle Surf, Cut, Strength, Fly
+  and the others.
+- **Multiplayer moves up: other players appear on screen, and trading works between them.** The
+  owner's first use is trading with themself from a second phone, which covers trade evolutions.
+  Server: Cloudflare (Workers + Durable Objects), same account. This changes the build order: the
+  game is designed for multiplayer from the start (tile-locked, serializable state), and players
+  appearing + trading arrive once Sinnoh is playable, not after all regions.
+- **Mega Evolution and Z-Moves unlock through the story.**
+- **Starter: a personality quiz** (our own questions) matches the player to a starter. It can be any
+  non-legendary Pokémon. Open: mythicals in or out, and whether it's always the first stage.
+- **Shinies:** the real odds (USUM's 1/4096), **no Shiny Charm**.
+- **Music and sound:** extracted from the games: Platinum's in Sinnoh and the UI, each region's own
+  music in that region.
+
 ## Story (decided: the missing parent + the ancient migration)
 
 - The player's parent was a researcher who disappeared while travelling between the regions. The
