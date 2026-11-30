@@ -1,0 +1,2589 @@
+[
+{
+"id": 1,
+"name": "Bulbasaur",
+"types": [
+"Grass",
+"Poison"
+]
+},
+{
+"id": 4,
+"name": "Charmander",
+"types": [
+"Fire"
+]
+},
+{
+"id": 7,
+"name": "Squirtle",
+"types": [
+"Water"
+]
+},
+{
+"id": 10,
+"name": "Caterpie",
+"types": [
+"Bug"
+]
+},
+{
+"id": 13,
+"name": "Weedle",
+"types": [
+"Bug",
+"Poison"
+]
+},
+{
+"id": 16,
+"name": "Pidgey",
+"types": [
+"Normal",
+"Flying"
+]
+},
+{
+"id": 19,
+"name": "Rattata",
+"types": [
+"Normal"
+]
+},
+{
+"id": 21,
+"name": "Spearow",
+"types": [
+"Normal",
+"Flying"
+]
+},
+{
+"id": 23,
+"name": "Ekans",
+"types": [
+"Poison"
+]
+},
+{
+"id": 25,
+"name": "Pikachu",
+"types": [
+"Electric"
+]
+},
+{
+"id": 27,
+"name": "Sandshrew",
+"types": [
+"Ground"
+]
+},
+{
+"id": 29,
+"name": "Nidoran",
+"types": [
+"Poison"
+]
+},
+{
+"id": 32,
+"name": "Nidoran",
+"types": [
+"Poison"
+]
+},
+{
+"id": 35,
+"name": "Clefairy",
+"types": [
+"Fairy"
+]
+},
+{
+"id": 37,
+"name": "Vulpix",
+"types": [
+"Fire"
+]
+},
+{
+"id": 39,
+"name": "Jigglypuff",
+"types": [
+"Normal",
+"Fairy"
+]
+},
+{
+"id": 41,
+"name": "Zubat",
+"types": [
+"Poison",
+"Flying"
+]
+},
+{
+"id": 43,
+"name": "Oddish",
+"types": [
+"Grass",
+"Poison"
+]
+},
+{
+"id": 46,
+"name": "Paras",
+"types": [
+"Bug",
+"Grass"
+]
+},
+{
+"id": 48,
+"name": "Venonat",
+"types": [
+"Bug",
+"Poison"
+]
+},
+{
+"id": 50,
+"name": "Diglett",
+"types": [
+"Ground"
+]
+},
+{
+"id": 52,
+"name": "Meowth",
+"types": [
+"Normal"
+]
+},
+{
+"id": 54,
+"name": "Psyduck",
+"types": [
+"Water"
+]
+},
+{
+"id": 56,
+"name": "Mankey",
+"types": [
+"Fighting"
+]
+},
+{
+"id": 58,
+"name": "Growlithe",
+"types": [
+"Fire"
+]
+},
+{
+"id": 60,
+"name": "Poliwag",
+"types": [
+"Water"
+]
+},
+{
+"id": 63,
+"name": "Abra",
+"types": [
+"Psychic"
+]
+},
+{
+"id": 66,
+"name": "Machop",
+"types": [
+"Fighting"
+]
+},
+{
+"id": 69,
+"name": "Bellsprout",
+"types": [
+"Grass",
+"Poison"
+]
+},
+{
+"id": 72,
+"name": "Tentacool",
+"types": [
+"Water",
+"Poison"
+]
+},
+{
+"id": 74,
+"name": "Geodude",
+"types": [
+"Rock",
+"Ground"
+]
+},
+{
+"id": 77,
+"name": "Ponyta",
+"types": [
+"Fire"
+]
+},
+{
+"id": 79,
+"name": "Slowpoke",
+"types": [
+"Water",
+"Psychic"
+]
+},
+{
+"id": 81,
+"name": "Magnemite",
+"types": [
+"Electric",
+"Steel"
+]
+},
+{
+"id": 83,
+"name": "Farfetch’d",
+"types": [
+"Normal",
+"Flying"
+]
+},
+{
+"id": 84,
+"name": "Doduo",
+"types": [
+"Normal",
+"Flying"
+]
+},
+{
+"id": 86,
+"name": "Seel",
+"types": [
+"Water"
+]
+},
+{
+"id": 88,
+"name": "Grimer",
+"types": [
+"Poison"
+]
+},
+{
+"id": 90,
+"name": "Shellder",
+"types": [
+"Water"
+]
+},
+{
+"id": 92,
+"name": "Gastly",
+"types": [
+"Ghost",
+"Poison"
+]
+},
+{
+"id": 95,
+"name": "Onix",
+"types": [
+"Rock",
+"Ground"
+]
+},
+{
+"id": 96,
+"name": "Drowzee",
+"types": [
+"Psychic"
+]
+},
+{
+"id": 98,
+"name": "Krabby",
+"types": [
+"Water"
+]
+},
+{
+"id": 100,
+"name": "Voltorb",
+"types": [
+"Electric"
+]
+},
+{
+"id": 102,
+"name": "Exeggcute",
+"types": [
+"Grass",
+"Psychic"
+]
+},
+{
+"id": 104,
+"name": "Cubone",
+"types": [
+"Ground"
+]
+},
+{
+"id": 106,
+"name": "Hitmonlee",
+"types": [
+"Fighting"
+]
+},
+{
+"id": 107,
+"name": "Hitmonchan",
+"types": [
+"Fighting"
+]
+},
+{
+"id": 108,
+"name": "Lickitung",
+"types": [
+"Normal"
+]
+},
+{
+"id": 109,
+"name": "Koffing",
+"types": [
+"Poison"
+]
+},
+{
+"id": 111,
+"name": "Rhyhorn",
+"types": [
+"Ground",
+"Rock"
+]
+},
+{
+"id": 113,
+"name": "Chansey",
+"types": [
+"Normal"
+]
+},
+{
+"id": 114,
+"name": "Tangela",
+"types": [
+"Grass"
+]
+},
+{
+"id": 115,
+"name": "Kangaskhan",
+"types": [
+"Normal"
+]
+},
+{
+"id": 116,
+"name": "Horsea",
+"types": [
+"Water"
+]
+},
+{
+"id": 118,
+"name": "Goldeen",
+"types": [
+"Water"
+]
+},
+{
+"id": 120,
+"name": "Staryu",
+"types": [
+"Water"
+]
+},
+{
+"id": 122,
+"name": "Mr. Mime",
+"types": [
+"Psychic",
+"Fairy"
+]
+},
+{
+"id": 123,
+"name": "Scyther",
+"types": [
+"Bug",
+"Flying"
+]
+},
+{
+"id": 124,
+"name": "Jynx",
+"types": [
+"Ice",
+"Psychic"
+]
+},
+{
+"id": 125,
+"name": "Electabuzz",
+"types": [
+"Electric"
+]
+},
+{
+"id": 126,
+"name": "Magmar",
+"types": [
+"Fire"
+]
+},
+{
+"id": 127,
+"name": "Pinsir",
+"types": [
+"Bug"
+]
+},
+{
+"id": 128,
+"name": "Tauros",
+"types": [
+"Normal"
+]
+},
+{
+"id": 129,
+"name": "Magikarp",
+"types": [
+"Water"
+]
+},
+{
+"id": 131,
+"name": "Lapras",
+"types": [
+"Water",
+"Ice"
+]
+},
+{
+"id": 132,
+"name": "Ditto",
+"types": [
+"Normal"
+]
+},
+{
+"id": 133,
+"name": "Eevee",
+"types": [
+"Normal"
+]
+},
+{
+"id": 137,
+"name": "Porygon",
+"types": [
+"Normal"
+]
+},
+{
+"id": 138,
+"name": "Omanyte",
+"types": [
+"Rock",
+"Water"
+]
+},
+{
+"id": 140,
+"name": "Kabuto",
+"types": [
+"Rock",
+"Water"
+]
+},
+{
+"id": 142,
+"name": "Aerodactyl",
+"types": [
+"Rock",
+"Flying"
+]
+},
+{
+"id": 143,
+"name": "Snorlax",
+"types": [
+"Normal"
+]
+},
+{
+"id": 147,
+"name": "Dratini",
+"types": [
+"Dragon"
+]
+},
+{
+"id": 152,
+"name": "Chikorita",
+"types": [
+"Grass"
+]
+},
+{
+"id": 155,
+"name": "Cyndaquil",
+"types": [
+"Fire"
+]
+},
+{
+"id": 158,
+"name": "Totodile",
+"types": [
+"Water"
+]
+},
+{
+"id": 161,
+"name": "Sentret",
+"types": [
+"Normal"
+]
+},
+{
+"id": 163,
+"name": "Hoothoot",
+"types": [
+"Normal",
+"Flying"
+]
+},
+{
+"id": 165,
+"name": "Ledyba",
+"types": [
+"Bug",
+"Flying"
+]
+},
+{
+"id": 167,
+"name": "Spinarak",
+"types": [
+"Bug",
+"Poison"
+]
+},
+{
+"id": 170,
+"name": "Chinchou",
+"types": [
+"Water",
+"Electric"
+]
+},
+{
+"id": 176,
+"name": "Togetic",
+"types": [
+"Fairy",
+"Flying"
+]
+},
+{
+"id": 177,
+"name": "Natu",
+"types": [
+"Psychic",
+"Flying"
+]
+},
+{
+"id": 179,
+"name": "Mareep",
+"types": [
+"Electric"
+]
+},
+{
+"id": 183,
+"name": "Marill",
+"types": [
+"Water",
+"Fairy"
+]
+},
+{
+"id": 185,
+"name": "Sudowoodo",
+"types": [
+"Rock"
+]
+},
+{
+"id": 187,
+"name": "Hoppip",
+"types": [
+"Grass",
+"Flying"
+]
+},
+{
+"id": 190,
+"name": "Aipom",
+"types": [
+"Normal"
+]
+},
+{
+"id": 191,
+"name": "Sunkern",
+"types": [
+"Grass"
+]
+},
+{
+"id": 193,
+"name": "Yanma",
+"types": [
+"Bug",
+"Flying"
+]
+},
+{
+"id": 194,
+"name": "Wooper",
+"types": [
+"Water",
+"Ground"
+]
+},
+{
+"id": 198,
+"name": "Murkrow",
+"types": [
+"Dark",
+"Flying"
+]
+},
+{
+"id": 200,
+"name": "Misdreavus",
+"types": [
+"Ghost"
+]
+},
+{
+"id": 201,
+"name": "Unown",
+"types": [
+"Psychic"
+]
+},
+{
+"id": 202,
+"name": "Wobbuffet",
+"types": [
+"Psychic"
+]
+},
+{
+"id": 203,
+"name": "Girafarig",
+"types": [
+"Normal",
+"Psychic"
+]
+},
+{
+"id": 204,
+"name": "Pineco",
+"types": [
+"Bug"
+]
+},
+{
+"id": 206,
+"name": "Dunsparce",
+"types": [
+"Normal"
+]
+},
+{
+"id": 207,
+"name": "Gligar",
+"types": [
+"Ground",
+"Flying"
+]
+},
+{
+"id": 209,
+"name": "Snubbull",
+"types": [
+"Fairy"
+]
+},
+{
+"id": 211,
+"name": "Qwilfish",
+"types": [
+"Water",
+"Poison"
+]
+},
+{
+"id": 213,
+"name": "Shuckle",
+"types": [
+"Bug",
+"Rock"
+]
+},
+{
+"id": 214,
+"name": "Heracross",
+"types": [
+"Bug",
+"Fighting"
+]
+},
+{
+"id": 215,
+"name": "Sneasel",
+"types": [
+"Dark",
+"Ice"
+]
+},
+{
+"id": 216,
+"name": "Teddiursa",
+"types": [
+"Normal"
+]
+},
+{
+"id": 218,
+"name": "Slugma",
+"types": [
+"Fire"
+]
+},
+{
+"id": 220,
+"name": "Swinub",
+"types": [
+"Ice",
+"Ground"
+]
+},
+{
+"id": 222,
+"name": "Corsola",
+"types": [
+"Water",
+"Rock"
+]
+},
+{
+"id": 223,
+"name": "Remoraid",
+"types": [
+"Water"
+]
+},
+{
+"id": 225,
+"name": "Delibird",
+"types": [
+"Ice",
+"Flying"
+]
+},
+{
+"id": 226,
+"name": "Mantine",
+"types": [
+"Water",
+"Flying"
+]
+},
+{
+"id": 227,
+"name": "Skarmory",
+"types": [
+"Steel",
+"Flying"
+]
+},
+{
+"id": 228,
+"name": "Houndour",
+"types": [
+"Dark",
+"Fire"
+]
+},
+{
+"id": 231,
+"name": "Phanpy",
+"types": [
+"Ground"
+]
+},
+{
+"id": 234,
+"name": "Stantler",
+"types": [
+"Normal"
+]
+},
+{
+"id": 235,
+"name": "Smeargle",
+"types": [
+"Normal"
+]
+},
+{
+"id": 237,
+"name": "Hitmontop",
+"types": [
+"Fighting"
+]
+},
+{
+"id": 241,
+"name": "Miltank",
+"types": [
+"Normal"
+]
+},
+{
+"id": 246,
+"name": "Larvitar",
+"types": [
+"Rock",
+"Ground"
+]
+},
+{
+"id": 252,
+"name": "Treecko",
+"types": [
+"Grass"
+]
+},
+{
+"id": 255,
+"name": "Torchic",
+"types": [
+"Fire"
+]
+},
+{
+"id": 258,
+"name": "Mudkip",
+"types": [
+"Water"
+]
+},
+{
+"id": 261,
+"name": "Poochyena",
+"types": [
+"Dark"
+]
+},
+{
+"id": 263,
+"name": "Zigzagoon",
+"types": [
+"Normal"
+]
+},
+{
+"id": 265,
+"name": "Wurmple",
+"types": [
+"Bug"
+]
+},
+{
+"id": 270,
+"name": "Lotad",
+"types": [
+"Water",
+"Grass"
+]
+},
+{
+"id": 273,
+"name": "Seedot",
+"types": [
+"Grass"
+]
+},
+{
+"id": 276,
+"name": "Taillow",
+"types": [
+"Normal",
+"Flying"
+]
+},
+{
+"id": 278,
+"name": "Wingull",
+"types": [
+"Water",
+"Flying"
+]
+},
+{
+"id": 280,
+"name": "Ralts",
+"types": [
+"Psychic",
+"Fairy"
+]
+},
+{
+"id": 283,
+"name": "Surskit",
+"types": [
+"Bug",
+"Water"
+]
+},
+{
+"id": 285,
+"name": "Shroomish",
+"types": [
+"Grass"
+]
+},
+{
+"id": 287,
+"name": "Slakoth",
+"types": [
+"Normal"
+]
+},
+{
+"id": 290,
+"name": "Nincada",
+"types": [
+"Bug",
+"Ground"
+]
+},
+{
+"id": 293,
+"name": "Whismur",
+"types": [
+"Normal"
+]
+},
+{
+"id": 296,
+"name": "Makuhita",
+"types": [
+"Fighting"
+]
+},
+{
+"id": 299,
+"name": "Nosepass",
+"types": [
+"Rock"
+]
+},
+{
+"id": 300,
+"name": "Skitty",
+"types": [
+"Normal"
+]
+},
+{
+"id": 302,
+"name": "Sableye",
+"types": [
+"Dark",
+"Ghost"
+]
+},
+{
+"id": 303,
+"name": "Mawile",
+"types": [
+"Steel",
+"Fairy"
+]
+},
+{
+"id": 304,
+"name": "Aron",
+"types": [
+"Steel",
+"Rock"
+]
+},
+{
+"id": 307,
+"name": "Meditite",
+"types": [
+"Fighting",
+"Psychic"
+]
+},
+{
+"id": 309,
+"name": "Electrike",
+"types": [
+"Electric"
+]
+},
+{
+"id": 311,
+"name": "Plusle",
+"types": [
+"Electric"
+]
+},
+{
+"id": 312,
+"name": "Minun",
+"types": [
+"Electric"
+]
+},
+{
+"id": 313,
+"name": "Volbeat",
+"types": [
+"Bug"
+]
+},
+{
+"id": 314,
+"name": "Illumise",
+"types": [
+"Bug"
+]
+},
+{
+"id": 315,
+"name": "Roselia",
+"types": [
+"Grass",
+"Poison"
+]
+},
+{
+"id": 316,
+"name": "Gulpin",
+"types": [
+"Poison"
+]
+},
+{
+"id": 318,
+"name": "Carvanha",
+"types": [
+"Water",
+"Dark"
+]
+},
+{
+"id": 320,
+"name": "Wailmer",
+"types": [
+"Water"
+]
+},
+{
+"id": 322,
+"name": "Numel",
+"types": [
+"Fire",
+"Ground"
+]
+},
+{
+"id": 324,
+"name": "Torkoal",
+"types": [
+"Fire"
+]
+},
+{
+"id": 325,
+"name": "Spoink",
+"types": [
+"Psychic"
+]
+},
+{
+"id": 327,
+"name": "Spinda",
+"types": [
+"Normal"
+]
+},
+{
+"id": 328,
+"name": "Trapinch",
+"types": [
+"Ground"
+]
+},
+{
+"id": 331,
+"name": "Cacnea",
+"types": [
+"Grass"
+]
+},
+{
+"id": 333,
+"name": "Swablu",
+"types": [
+"Normal",
+"Flying"
+]
+},
+{
+"id": 335,
+"name": "Zangoose",
+"types": [
+"Normal"
+]
+},
+{
+"id": 336,
+"name": "Seviper",
+"types": [
+"Poison"
+]
+},
+{
+"id": 337,
+"name": "Lunatone",
+"types": [
+"Rock",
+"Psychic"
+]
+},
+{
+"id": 338,
+"name": "Solrock",
+"types": [
+"Rock",
+"Psychic"
+]
+},
+{
+"id": 339,
+"name": "Barboach",
+"types": [
+"Water",
+"Ground"
+]
+},
+{
+"id": 341,
+"name": "Corphish",
+"types": [
+"Water"
+]
+},
+{
+"id": 343,
+"name": "Baltoy",
+"types": [
+"Ground",
+"Psychic"
+]
+},
+{
+"id": 345,
+"name": "Lileep",
+"types": [
+"Rock",
+"Grass"
+]
+},
+{
+"id": 347,
+"name": "Anorith",
+"types": [
+"Rock",
+"Bug"
+]
+},
+{
+"id": 349,
+"name": "Feebas",
+"types": [
+"Water"
+]
+},
+{
+"id": 351,
+"name": "Castform",
+"types": [
+"Normal"
+]
+},
+{
+"id": 352,
+"name": "Kecleon",
+"types": [
+"Normal"
+]
+},
+{
+"id": 353,
+"name": "Shuppet",
+"types": [
+"Ghost"
+]
+},
+{
+"id": 355,
+"name": "Duskull",
+"types": [
+"Ghost"
+]
+},
+{
+"id": 357,
+"name": "Tropius",
+"types": [
+"Grass",
+"Flying"
+]
+},
+{
+"id": 358,
+"name": "Chimecho",
+"types": [
+"Psychic"
+]
+},
+{
+"id": 359,
+"name": "Absol",
+"types": [
+"Dark"
+]
+},
+{
+"id": 361,
+"name": "Snorunt",
+"types": [
+"Ice"
+]
+},
+{
+"id": 363,
+"name": "Spheal",
+"types": [
+"Ice",
+"Water"
+]
+},
+{
+"id": 366,
+"name": "Clamperl",
+"types": [
+"Water"
+]
+},
+{
+"id": 369,
+"name": "Relicanth",
+"types": [
+"Water",
+"Rock"
+]
+},
+{
+"id": 370,
+"name": "Luvdisc",
+"types": [
+"Water"
+]
+},
+{
+"id": 371,
+"name": "Bagon",
+"types": [
+"Dragon"
+]
+},
+{
+"id": 374,
+"name": "Beldum",
+"types": [
+"Steel",
+"Psychic"
+]
+},
+{
+"id": 387,
+"name": "Turtwig",
+"types": [
+"Grass"
+]
+},
+{
+"id": 390,
+"name": "Chimchar",
+"types": [
+"Fire"
+]
+},
+{
+"id": 393,
+"name": "Piplup",
+"types": [
+"Water"
+]
+},
+{
+"id": 396,
+"name": "Starly",
+"types": [
+"Normal",
+"Flying"
+]
+},
+{
+"id": 399,
+"name": "Bidoof",
+"types": [
+"Normal"
+]
+},
+{
+"id": 401,
+"name": "Kricketot",
+"types": [
+"Bug"
+]
+},
+{
+"id": 403,
+"name": "Shinx",
+"types": [
+"Electric"
+]
+},
+{
+"id": 408,
+"name": "Cranidos",
+"types": [
+"Rock"
+]
+},
+{
+"id": 410,
+"name": "Shieldon",
+"types": [
+"Rock",
+"Steel"
+]
+},
+{
+"id": 412,
+"name": "Burmy",
+"types": [
+"Bug"
+]
+},
+{
+"id": 415,
+"name": "Combee",
+"types": [
+"Bug",
+"Flying"
+]
+},
+{
+"id": 417,
+"name": "Pachirisu",
+"types": [
+"Electric"
+]
+},
+{
+"id": 418,
+"name": "Buizel",
+"types": [
+"Water"
+]
+},
+{
+"id": 420,
+"name": "Cherubi",
+"types": [
+"Grass"
+]
+},
+{
+"id": 422,
+"name": "Shellos",
+"types": [
+"Water"
+]
+},
+{
+"id": 425,
+"name": "Drifloon",
+"types": [
+"Ghost",
+"Flying"
+]
+},
+{
+"id": 427,
+"name": "Buneary",
+"types": [
+"Normal"
+]
+},
+{
+"id": 431,
+"name": "Glameow",
+"types": [
+"Normal"
+]
+},
+{
+"id": 434,
+"name": "Stunky",
+"types": [
+"Poison",
+"Dark"
+]
+},
+{
+"id": 436,
+"name": "Bronzor",
+"types": [
+"Steel",
+"Psychic"
+]
+},
+{
+"id": 441,
+"name": "Chatot",
+"types": [
+"Normal",
+"Flying"
+]
+},
+{
+"id": 442,
+"name": "Spiritomb",
+"types": [
+"Ghost",
+"Dark"
+]
+},
+{
+"id": 443,
+"name": "Gible",
+"types": [
+"Dragon",
+"Ground"
+]
+},
+{
+"id": 448,
+"name": "Lucario",
+"types": [
+"Fighting",
+"Steel"
+]
+},
+{
+"id": 449,
+"name": "Hippopotas",
+"types": [
+"Ground"
+]
+},
+{
+"id": 451,
+"name": "Skorupi",
+"types": [
+"Poison",
+"Bug"
+]
+},
+{
+"id": 453,
+"name": "Croagunk",
+"types": [
+"Poison",
+"Fighting"
+]
+},
+{
+"id": 455,
+"name": "Carnivine",
+"types": [
+"Grass"
+]
+},
+{
+"id": 456,
+"name": "Finneon",
+"types": [
+"Water"
+]
+},
+{
+"id": 459,
+"name": "Snover",
+"types": [
+"Grass",
+"Ice"
+]
+},
+{
+"id": 479,
+"name": "Rotom",
+"types": [
+"Electric",
+"Ghost"
+]
+},
+{
+"id": 495,
+"name": "Snivy",
+"types": [
+"Grass"
+]
+},
+{
+"id": 498,
+"name": "Tepig",
+"types": [
+"Fire"
+]
+},
+{
+"id": 501,
+"name": "Oshawott",
+"types": [
+"Water"
+]
+},
+{
+"id": 504,
+"name": "Patrat",
+"types": [
+"Normal"
+]
+},
+{
+"id": 506,
+"name": "Lillipup",
+"types": [
+"Normal"
+]
+},
+{
+"id": 509,
+"name": "Purrloin",
+"types": [
+"Dark"
+]
+},
+{
+"id": 511,
+"name": "Pansage",
+"types": [
+"Grass"
+]
+},
+{
+"id": 513,
+"name": "Pansear",
+"types": [
+"Fire"
+]
+},
+{
+"id": 515,
+"name": "Panpour",
+"types": [
+"Water"
+]
+},
+{
+"id": 517,
+"name": "Munna",
+"types": [
+"Psychic"
+]
+},
+{
+"id": 519,
+"name": "Pidove",
+"types": [
+"Normal",
+"Flying"
+]
+},
+{
+"id": 522,
+"name": "Blitzle",
+"types": [
+"Electric"
+]
+},
+{
+"id": 524,
+"name": "Roggenrola",
+"types": [
+"Rock"
+]
+},
+{
+"id": 527,
+"name": "Woobat",
+"types": [
+"Psychic",
+"Flying"
+]
+},
+{
+"id": 529,
+"name": "Drilbur",
+"types": [
+"Ground"
+]
+},
+{
+"id": 531,
+"name": "Audino",
+"types": [
+"Normal"
+]
+},
+{
+"id": 532,
+"name": "Timburr",
+"types": [
+"Fighting"
+]
+},
+{
+"id": 535,
+"name": "Tympole",
+"types": [
+"Water"
+]
+},
+{
+"id": 538,
+"name": "Throh",
+"types": [
+"Fighting"
+]
+},
+{
+"id": 539,
+"name": "Sawk",
+"types": [
+"Fighting"
+]
+},
+{
+"id": 540,
+"name": "Sewaddle",
+"types": [
+"Bug",
+"Grass"
+]
+},
+{
+"id": 543,
+"name": "Venipede",
+"types": [
+"Bug",
+"Poison"
+]
+},
+{
+"id": 546,
+"name": "Cottonee",
+"types": [
+"Grass",
+"Fairy"
+]
+},
+{
+"id": 548,
+"name": "Petilil",
+"types": [
+"Grass"
+]
+},
+{
+"id": 550,
+"name": "Basculin",
+"types": [
+"Water"
+]
+},
+{
+"id": 551,
+"name": "Sandile",
+"types": [
+"Ground",
+"Dark"
+]
+},
+{
+"id": 554,
+"name": "Darumaka",
+"types": [
+"Fire"
+]
+},
+{
+"id": 556,
+"name": "Maractus",
+"types": [
+"Grass"
+]
+},
+{
+"id": 557,
+"name": "Dwebble",
+"types": [
+"Bug",
+"Rock"
+]
+},
+{
+"id": 559,
+"name": "Scraggy",
+"types": [
+"Dark",
+"Fighting"
+]
+},
+{
+"id": 561,
+"name": "Sigilyph",
+"types": [
+"Psychic",
+"Flying"
+]
+},
+{
+"id": 562,
+"name": "Yamask",
+"types": [
+"Ghost"
+]
+},
+{
+"id": 564,
+"name": "Tirtouga",
+"types": [
+"Water",
+"Rock"
+]
+},
+{
+"id": 566,
+"name": "Archen",
+"types": [
+"Rock",
+"Flying"
+]
+},
+{
+"id": 568,
+"name": "Trubbish",
+"types": [
+"Poison"
+]
+},
+{
+"id": 570,
+"name": "Zorua",
+"types": [
+"Dark"
+]
+},
+{
+"id": 572,
+"name": "Minccino",
+"types": [
+"Normal"
+]
+},
+{
+"id": 574,
+"name": "Gothita",
+"types": [
+"Psychic"
+]
+},
+{
+"id": 577,
+"name": "Solosis",
+"types": [
+"Psychic"
+]
+},
+{
+"id": 580,
+"name": "Ducklett",
+"types": [
+"Water",
+"Flying"
+]
+},
+{
+"id": 582,
+"name": "Vanillite",
+"types": [
+"Ice"
+]
+},
+{
+"id": 585,
+"name": "Deerling",
+"types": [
+"Normal",
+"Grass"
+]
+},
+{
+"id": 587,
+"name": "Emolga",
+"types": [
+"Electric",
+"Flying"
+]
+},
+{
+"id": 588,
+"name": "Karrablast",
+"types": [
+"Bug"
+]
+},
+{
+"id": 590,
+"name": "Foongus",
+"types": [
+"Grass",
+"Poison"
+]
+},
+{
+"id": 592,
+"name": "Frillish",
+"types": [
+"Water",
+"Ghost"
+]
+},
+{
+"id": 594,
+"name": "Alomomola",
+"types": [
+"Water"
+]
+},
+{
+"id": 595,
+"name": "Joltik",
+"types": [
+"Bug",
+"Electric"
+]
+},
+{
+"id": 597,
+"name": "Ferroseed",
+"types": [
+"Grass",
+"Steel"
+]
+},
+{
+"id": 599,
+"name": "Klink",
+"types": [
+"Steel"
+]
+},
+{
+"id": 602,
+"name": "Tynamo",
+"types": [
+"Electric"
+]
+},
+{
+"id": 605,
+"name": "Elgyem",
+"types": [
+"Psychic"
+]
+},
+{
+"id": 607,
+"name": "Litwick",
+"types": [
+"Ghost",
+"Fire"
+]
+},
+{
+"id": 610,
+"name": "Axew",
+"types": [
+"Dragon"
+]
+},
+{
+"id": 613,
+"name": "Cubchoo",
+"types": [
+"Ice"
+]
+},
+{
+"id": 615,
+"name": "Cryogonal",
+"types": [
+"Ice"
+]
+},
+{
+"id": 616,
+"name": "Shelmet",
+"types": [
+"Bug"
+]
+},
+{
+"id": 618,
+"name": "Stunfisk",
+"types": [
+"Ground",
+"Electric"
+]
+},
+{
+"id": 619,
+"name": "Mienfoo",
+"types": [
+"Fighting"
+]
+},
+{
+"id": 621,
+"name": "Druddigon",
+"types": [
+"Dragon"
+]
+},
+{
+"id": 622,
+"name": "Golett",
+"types": [
+"Ground",
+"Ghost"
+]
+},
+{
+"id": 624,
+"name": "Pawniard",
+"types": [
+"Dark",
+"Steel"
+]
+},
+{
+"id": 626,
+"name": "Bouffalant",
+"types": [
+"Normal"
+]
+},
+{
+"id": 627,
+"name": "Rufflet",
+"types": [
+"Normal",
+"Flying"
+]
+},
+{
+"id": 629,
+"name": "Vullaby",
+"types": [
+"Dark",
+"Flying"
+]
+},
+{
+"id": 631,
+"name": "Heatmor",
+"types": [
+"Fire"
+]
+},
+{
+"id": 632,
+"name": "Durant",
+"types": [
+"Bug",
+"Steel"
+]
+},
+{
+"id": 633,
+"name": "Deino",
+"types": [
+"Dark",
+"Dragon"
+]
+},
+{
+"id": 636,
+"name": "Larvesta",
+"types": [
+"Bug",
+"Fire"
+]
+},
+{
+"id": 650,
+"name": "Chespin",
+"types": [
+"Grass"
+]
+},
+{
+"id": 653,
+"name": "Fennekin",
+"types": [
+"Fire"
+]
+},
+{
+"id": 656,
+"name": "Froakie",
+"types": [
+"Water"
+]
+},
+{
+"id": 659,
+"name": "Bunnelby",
+"types": [
+"Normal"
+]
+},
+{
+"id": 661,
+"name": "Fletchling",
+"types": [
+"Normal",
+"Flying"
+]
+},
+{
+"id": 664,
+"name": "Scatterbug",
+"types": [
+"Bug"
+]
+},
+{
+"id": 667,
+"name": "Litleo",
+"types": [
+"Fire",
+"Normal"
+]
+},
+{
+"id": 669,
+"name": "Flabébé",
+"types": [
+"Fairy"
+]
+},
+{
+"id": 672,
+"name": "Skiddo",
+"types": [
+"Grass"
+]
+},
+{
+"id": 674,
+"name": "Pancham",
+"types": [
+"Fighting"
+]
+},
+{
+"id": 676,
+"name": "Furfrou",
+"types": [
+"Normal"
+]
+},
+{
+"id": 677,
+"name": "Espurr",
+"types": [
+"Psychic"
+]
+},
+{
+"id": 679,
+"name": "Honedge",
+"types": [
+"Steel",
+"Ghost"
+]
+},
+{
+"id": 682,
+"name": "Spritzee",
+"types": [
+"Fairy"
+]
+},
+{
+"id": 684,
+"name": "Swirlix",
+"types": [
+"Fairy"
+]
+},
+{
+"id": 686,
+"name": "Inkay",
+"types": [
+"Dark",
+"Psychic"
+]
+},
+{
+"id": 688,
+"name": "Binacle",
+"types": [
+"Rock",
+"Water"
+]
+},
+{
+"id": 690,
+"name": "Skrelp",
+"types": [
+"Poison",
+"Water"
+]
+},
+{
+"id": 692,
+"name": "Clauncher",
+"types": [
+"Water"
+]
+},
+{
+"id": 694,
+"name": "Helioptile",
+"types": [
+"Electric",
+"Normal"
+]
+},
+{
+"id": 696,
+"name": "Tyrunt",
+"types": [
+"Rock",
+"Dragon"
+]
+},
+{
+"id": 698,
+"name": "Amaura",
+"types": [
+"Rock",
+"Ice"
+]
+},
+{
+"id": 701,
+"name": "Hawlucha",
+"types": [
+"Fighting",
+"Flying"
+]
+},
+{
+"id": 702,
+"name": "Dedenne",
+"types": [
+"Electric",
+"Fairy"
+]
+},
+{
+"id": 703,
+"name": "Carbink",
+"types": [
+"Rock",
+"Fairy"
+]
+},
+{
+"id": 704,
+"name": "Goomy",
+"types": [
+"Dragon"
+]
+},
+{
+"id": 707,
+"name": "Klefki",
+"types": [
+"Steel",
+"Fairy"
+]
+},
+{
+"id": 708,
+"name": "Phantump",
+"types": [
+"Ghost",
+"Grass"
+]
+},
+{
+"id": 710,
+"name": "Pumpkaboo",
+"types": [
+"Ghost",
+"Grass"
+]
+},
+{
+"id": 712,
+"name": "Bergmite",
+"types": [
+"Ice"
+]
+},
+{
+"id": 714,
+"name": "Noibat",
+"types": [
+"Flying",
+"Dragon"
+]
+},
+{
+"id": 722,
+"name": "Rowlet",
+"types": [
+"Grass",
+"Flying"
+]
+},
+{
+"id": 725,
+"name": "Litten",
+"types": [
+"Fire"
+]
+},
+{
+"id": 728,
+"name": "Popplio",
+"types": [
+"Water"
+]
+},
+{
+"id": 731,
+"name": "Pikipek",
+"types": [
+"Normal",
+"Flying"
+]
+},
+{
+"id": 734,
+"name": "Yungoos",
+"types": [
+"Normal"
+]
+},
+{
+"id": 736,
+"name": "Grubbin",
+"types": [
+"Bug"
+]
+},
+{
+"id": 739,
+"name": "Crabrawler",
+"types": [
+"Fighting"
+]
+},
+{
+"id": 741,
+"name": "Oricorio",
+"types": [
+"Fire",
+"Flying"
+]
+},
+{
+"id": 742,
+"name": "Cutiefly",
+"types": [
+"Bug",
+"Fairy"
+]
+},
+{
+"id": 744,
+"name": "Rockruff",
+"types": [
+"Rock"
+]
+},
+{
+"id": 746,
+"name": "Wishiwashi",
+"types": [
+"Water"
+]
+},
+{
+"id": 747,
+"name": "Mareanie",
+"types": [
+"Poison",
+"Water"
+]
+},
+{
+"id": 749,
+"name": "Mudbray",
+"types": [
+"Ground"
+]
+},
+{
+"id": 751,
+"name": "Dewpider",
+"types": [
+"Water",
+"Bug"
+]
+},
+{
+"id": 753,
+"name": "Fomantis",
+"types": [
+"Grass"
+]
+},
+{
+"id": 755,
+"name": "Morelull",
+"types": [
+"Grass",
+"Fairy"
+]
+},
+{
+"id": 757,
+"name": "Salandit",
+"types": [
+"Poison",
+"Fire"
+]
+},
+{
+"id": 759,
+"name": "Stufful",
+"types": [
+"Normal",
+"Fighting"
+]
+},
+{
+"id": 761,
+"name": "Bounsweet",
+"types": [
+"Grass"
+]
+},
+{
+"id": 764,
+"name": "Comfey",
+"types": [
+"Fairy"
+]
+},
+{
+"id": 765,
+"name": "Oranguru",
+"types": [
+"Normal",
+"Psychic"
+]
+},
+{
+"id": 766,
+"name": "Passimian",
+"types": [
+"Fighting"
+]
+},
+{
+"id": 767,
+"name": "Wimpod",
+"types": [
+"Bug",
+"Water"
+]
+},
+{
+"id": 769,
+"name": "Sandygast",
+"types": [
+"Ghost",
+"Ground"
+]
+},
+{
+"id": 771,
+"name": "Pyukumuku",
+"types": [
+"Water"
+]
+},
+{
+"id": 774,
+"name": "Minior",
+"types": [
+"Rock",
+"Flying"
+]
+},
+{
+"id": 775,
+"name": "Komala",
+"types": [
+"Normal"
+]
+},
+{
+"id": 776,
+"name": "Turtonator",
+"types": [
+"Fire",
+"Dragon"
+]
+},
+{
+"id": 777,
+"name": "Togedemaru",
+"types": [
+"Electric",
+"Steel"
+]
+},
+{
+"id": 778,
+"name": "Mimikyu",
+"types": [
+"Ghost",
+"Fairy"
+]
+},
+{
+"id": 779,
+"name": "Bruxish",
+"types": [
+"Water",
+"Psychic"
+]
+},
+{
+"id": 780,
+"name": "Drampa",
+"types": [
+"Normal",
+"Dragon"
+]
+},
+{
+"id": 781,
+"name": "Dhelmise",
+"types": [
+"Ghost",
+"Grass"
+]
+},
+{
+"id": 782,
+"name": "Jangmo-o",
+"types": [
+"Dragon"
+]
+}
+]

@@ -230,3 +230,28 @@ git works).
 - NEXT: the quiz + three partners + Poké Ball (after "about yourself"), naming screen, friend's name, send-off, shrink.
 - Testing taps in xvfb: set `Input.emulate_mouse_from_touch = false` in the SceneTree script, or each simulated touch
   also arrives as a mouse click (desktop has no touchscreen) and counts twice.
+
+## 🐉 Pokémon = Ultra Moon 3D models (owner's pick, 30 Nov 2026) + the partner quiz (v0.5.0)
+- `tools/usum_models.py`: Ultra Moon romfs a/0/9/4 (unpack the ROM from Drive with Pokemon-Game's `tools/3ds_decomp.py`
+  into /tmp, never commit it) -> per species/form `<dex>_<form>[s].glb` + `.json`. From-spec port of SPICA's GFL2 readers
+  (The Unlicense): GFModel, bones (SPICA euler order = q_z*q_y*q_x), PICA command lists -> vertex layout (shorts/floats
+  2-byte aligned), GFTexture + PICA decoder (texture row 0 = v 0 in both GL and glTF: do NOT flip V), GFMotion (Hermite
+  keys, axis-angle when flags bit 31 = 0) baked to glTF animations at 30 fps. The sidecar JSON carries what glTF can't:
+  per-material UV transform per frame (eyes/mouths are atlases chosen by UV animation), mesh visibility tracks, which
+  materials use sphere/cube env mapping. Godot has no mirrored-repeat for 3D, so mirror-wrapped textures are baked as
+  double-size images and the UV factors halved. Colour-masked (stencil-only) meshes are skipped; blend factors
+  SrcAlpha/OneMinusSrcAlpha -> BLEND, alpha test -> MASK. Species table: member 0000, 4 bytes per species (u16 first
+  model entry, u8 forms, u8 flags); entry m = members 1+9m..9+9m (model pack, textures, shiny textures, extra, motion
+  packs at +4..+6 (+4 = battle), ...). Mesh names / bone root names carry an internal pm number, not the dex number.
+- NOT yet faithful: the PICA texture combiners + fragment lighting + outlines (Gastly's gas renders grey); materials are
+  unlit base texture. That's the next model-quality pass.
+- Delivery: models live in R2 `wayfarers-road/models/` (public), downloaded on demand by `scripts/model_cache.gd`
+  (autoload ModelCache, cache user://models/). Uploaded so far: the 348 partner-eligible species, normal + shiny.
+- `scripts/pokemon_model.gd` (PokemonModel: runtime glTF load, motion, UV + visibility tracks, env shader
+  `shaders/pokemon_env.gdshader`, posed bounds), `scripts/pokemon_stage.gd` (3D layer inside a DsScreen at 4x res).
+- Partner quiz: `game/data/partner_eligible.json` (348), `partner_tags.json` (+ notes for owner review),
+  `partner_quiz.json` (24 questions, 12 from the text plan word for word + 12 new; `tools/measure_quiz_text.py` checks
+  widths), `scripts/partner_quiz.gd`. Intro: quiz after "tell me about yourself" -> three Pokémon (two top temperament,
+  one second, different primary types, one OTHERS re-roll) -> confirm -> Platinum's Poké Ball screen (was the lower
+  screen; tools/compose_intro.py builds ball + button frames) -> flashes -> partner hops out -> Rowan's new lines ->
+  "Now, a little more about you." -> boy / girl. Shiny partner 1/4096.

@@ -22,6 +22,16 @@ const T := {
 	"world": "This world is widely inhabited by\ncreatures known as Pokémon.",
 	"alongside": "We humans live alongside Pokémon\nas friends.\rAt times we play together,\nand at other times we\fwork together.\rSome people use their Pokémon\nto battle and develop\fcloser bonds with them.\rWhat do I do?\rI conduct research so that we may\nlearn more about Pokémon.",
 	"yourself": "Now, why don’t you tell me\na little bit about yourself?",
+	"quiz1": "My laboratory matches each new\nTrainer with a suitable partner.\rI shall ask you a few questions.\nAnswer as honestly as you can.\rThere are no wrong answers.",
+	"quiz_done": "Thank you. That will do.",
+	"suggest": "Your answers suggest these three.\nChoose one, if you’d please.",
+	"confirm": "{S}, then?\nIs that your choice?",
+	"ball": "Here, I have a Poké Ball.",
+	"ball_tap": "Tap the button on the middle of\nthe Poké Ball, if you’d please.",
+	"ball_miss": "No, no! Not there!\nThe button on the Poké Ball.",
+	"chosen": "It seems your {S} has\nchosen you as well.\rPokémon keep faith with people.\nI have never known one to break it.\rI shall keep it safe until\nwe meet in person.",
+	"more": "Now, a little more about you.",
+	"offline": "Hm... The laboratory’s records\ncannot be reached just now.\rPlease check your connection.",
 	"gender": "Are you a boy?\nOr are you a girl?",
 	"boy": "All right, so you’re a boy?",
 	"girl": "All right, so you’re a girl?",
@@ -45,6 +55,13 @@ var _msg: MessageBox
 var _choice: ChoiceBox
 var _tex := {}
 var _gender := "boy"
+var _stage: PokemonStage
+var _ball: TextureRect
+var _button: TextureRect
+var _quiz: PartnerQuiz
+var _partner := 0
+var _shiny := false
+var _tap_pos := Vector2(-1, -1)   # last tap in DS pixels while waiting for a pick
 var _picking := false
 var _picked := false
 
@@ -57,6 +74,8 @@ func _ready() -> void:
 	add_child(back)
 	for n in ["room", "info", "rowan"]:
 		_tex[n] = load("res://assets/intro/%s.png" % n)
+	for n in ["ball", "button_0", "button_1", "button_2"]:
+		_tex[n] = load("res://assets/intro/%s.png" % n)
 	for g in ["boy", "girl"]:
 		for i in 4:
 			_tex["%s_%d" % [g, i]] = load("res://assets/intro/%s_%d.png" % [g, i])
@@ -66,6 +85,12 @@ func _ready() -> void:
 	_girl = screen.add_layer("bg2", null)
 	_rowan = screen.add_layer("bg1", _tex.rowan)
 	_boy = screen.add_layer("bg1b", null)
+	_ball = screen.add_layer("ball", _tex.ball)
+	_button = screen.add_layer("button", _tex.button_0)
+	_ball.visible = false
+	_button.visible = false
+	_stage = PokemonStage.new()
+	screen.add_child(_stage)
 	_text_layer = screen.add_layer("bg0", null)
 	for l in [_bg, _rowan, _boy, _girl]:
 		l.visible = false
@@ -99,9 +124,9 @@ func _say(text: String) -> void:
 	_msg.close()
 
 ## Screen brightness toward black: from level a to b (0 = normal, 16 = black) over `frames` frames.
-func _fade(a: float, b: float, frames: int) -> void:
+func _fade(a: float, b: float, frames: int, color := Color.BLACK) -> void:
 	for i in frames + 1:
-		screen.set_brightness(Color.BLACK, lerpf(a, b, float(i) / frames))
+		screen.set_brightness(color, lerpf(a, b, float(i) / maxi(frames, 1)))
 		if i < frames:
 			await get_tree().physics_frame
 
@@ -161,7 +186,8 @@ func _run() -> void:
 	await _say(T.alongside)
 	await _frames(30)
 	await _say(T.yourself)
-	# (Next: the personality quiz, the three partners and the Poké Ball, then "Now, a little more about you.")
+	await _partner_quiz()
+	await _say(T.more)
 	await _fade_layer(_rowan, false)           # GENDR_FADE_OUT_ROWAN
 	while true:
 		await _gender_choice()
@@ -226,10 +252,196 @@ func _gender_choice() -> void:
 	await _fade_layer(other, false, 6)         # from the 6/16 blend
 	await _move(chosen, 0)                     # MBL_CASE_CENTRE_AVATAR
 
+# --- the personality quiz, the three partners and the Poké Ball (text-plan §2.3-2.4) ------------------------
+
+func _partner_quiz() -> void:
+	_quiz = PartnerQuiz.new()
+	await _say(T.quiz1)
+	for q in _quiz.questions:
+		var items := PackedStringArray()
+		var w := 0
+		for a in q.answers:
+			items.append(a.text)
+			w = maxi(w, DsFont.width(a.text))
+		var tw := int(ceil((w + 12) / 8.0)) + 1
+		_msg.wait_at_end = false
+		_msg.say(q.text)
+		await _msg.finished
+		var c := await _choose(items, 30 - tw, 3, tw, items.size() * 2)
+		_msg.wait_at_end = true
+		_msg.close()
+		_quiz.answer(q, c)
+	await _say(T.quiz_done)
+	var rerolled := false
+	while true:
+		var picks := _quiz.suggest()
+		var paths := []
+		for id in picks:
+			paths.append(ModelCache.key_for(id))
+		for k in paths:
+			ModelCache.request(k)
+		var got := []
+		for k in paths:
+			got.append(await ModelCache.fetch(k))
+		if "" in got:
+			await _say(T.offline)
+			continue
+		await _fade_layer(_rowan, false)
+		var xs := [52.0, 128.0, 204.0]
+		for i in 3:
+			_stage.show_model(got[i], xs[i], 100, 60)
+		_draw_names(picks, xs, not rerolled)
+		_stage.visible = true
+		var chosen := -1
+		while chosen < 0:
+			_msg.wait_at_end = false
+			_msg.say(T.suggest)
+			await _msg.finished
+			var pick := await _wait_pick(not rerolled)
+			_msg.wait_at_end = true
+			_msg.close()
+			if pick == 3:
+				chosen = -2
+				break
+			await _say(T.confirm.replace("{S}", _quiz.species_name(picks[pick])))
+			if await _choose(PackedStringArray(["YES", "NO"]), 2, 3, 6, 4) == 0:
+				chosen = picks[pick]
+		_stage.clear()
+		_text_layer.texture = null
+		if chosen == -2:
+			rerolled = true
+			continue
+		_partner = chosen
+		_shiny = randi() % 4096 == 0
+		break
+	await _poke_ball()
+
+## Name windows under the three Pokémon (standard window frame, FONT_SYSTEM) and, once, an OTHERS window.
+func _draw_names(picks: Array, xs: Array, others: bool) -> void:
+	var img := Image.create(256, 192, false, Image.FORMAT_RGBA8)
+	var frame := (load("res://assets/intro/frame_choice.png") as Texture2D).get_image()
+	frame.decompress()
+	frame.convert(Image.FORMAT_RGBA8)
+	var boxes := []
+	for i in 3:
+		boxes.append([_quiz.species_name(picks[i]), int(xs[i] / 8.0)])
+	if others:
+		boxes.append(["OTHERS", 27])
+	for b in boxes:
+		var tw := int(ceil(DsFont.width(b[0]) / 8.0)) + 1
+		var tx := clampi(int(b[1]) - tw / 2, 1, 31 - tw)
+		var ty := 14 if b[0] != "OTHERS" else 1
+		if b[0] == "OTHERS":
+			tx = 30 - tw
+		_frame_window(img, frame, tx, ty, tw, 2)
+		DsFont.draw(img, b[0], tx * 8 + (tw * 8 - DsFont.width(b[0])) / 2, ty * 8)
+	_text_layer.texture = ImageTexture.create_from_image(img)
+	_text_layer.modulate.a = 1.0
+	_text_layer.visible = true
+
+func _frame_window(img: Image, frame: Image, tx: int, ty: int, tw: int, th: int) -> void:
+	img.fill_rect(Rect2i(tx * 8, ty * 8, tw * 8, th * 8), Color8(255, 255, 255))
+	var parts := [[0, tx - 1, ty - 1, 1, 1], [1, tx, ty - 1, tw, 1], [2, tx + tw, ty - 1, 1, 1],
+		[3, tx - 1, ty, 1, th], [5, tx + tw, ty, 1, th],
+		[6, tx - 1, ty + th, 1, 1], [7, tx, ty + th, tw, 1], [8, tx + tw, ty + th, 1, 1]]
+	for p in parts:
+		var tr := Rect2i((p[0] % 3) * 8, (p[0] / 3) * 8, 8, 8)
+		for yy in p[4]:
+			for xx in p[3]:
+				img.blend_rect(frame, tr, Vector2i((p[1] + xx) * 8, (p[2] + yy) * 8))
+
+## Wait for a tap on one of the three Pokémon (0-2) or OTHERS (3). Keys: left / right + A.
+func _wait_pick(others: bool) -> int:
+	_tap_pos = Vector2(-1, -1)
+	_picking = true
+	var cursor := 1
+	while true:
+		await get_tree().physics_frame
+		if _tap_pos.x >= 0:
+			var p := _tap_pos
+			_tap_pos = Vector2(-1, -1)
+			if others and p.y < 32 and p.x > 176:
+				_picking = false
+				return 3
+			if p.y > 24 and p.y < 140:
+				_picking = false
+				return clampi(int(p.x / (256.0 / 3.0)), 0, 2)
+		if Input.is_action_just_pressed("ui_left"):
+			cursor = maxi(0, cursor - 1)
+		elif Input.is_action_just_pressed("ui_right"):
+			cursor = mini(2, cursor + 1)
+		elif Input.is_action_just_pressed("ui_accept") or (InputMap.has_action("ds_a") and Input.is_action_just_pressed("ds_a")):
+			_picking = false
+			return cursor
+	return 1
+
+## RI_STATE_PKBL_*: the Poké Ball fills the screen (it was the DS's lower screen); tap its button; it is pushed in
+## (button frames 33, 34, 5 frames each), two white flashes, then the partner is out as the white fades (16).
+func _poke_ball() -> void:
+	await _fade(0, 16, 6)
+	_ball.visible = true
+	_button.texture = _tex.button_0
+	_button.visible = true
+	await _fade(16, 0, 6)
+	await _say(T.ball)
+	var center := Vector2(128, 96)
+	while true:
+		_msg.wait_at_end = false
+		_msg.say(T.ball_tap)
+		await _msg.finished
+		_tap_pos = Vector2(-1, -1)
+		_picking = true
+		var hit := false
+		while true:
+			await get_tree().physics_frame
+			if Input.is_action_just_pressed("ui_accept") or (InputMap.has_action("ds_a") and Input.is_action_just_pressed("ds_a")):
+				hit = true
+				break
+			if _tap_pos.x >= 0:
+				hit = _tap_pos.distance_to(center) < 28
+				break
+		_picking = false
+		_msg.wait_at_end = true
+		_msg.close()
+		if hit:
+			break
+		await _say(T.ball_miss)
+	_button.texture = _tex.button_1
+	await _frames(5)
+	_button.texture = _tex.button_2
+	await _frames(5)
+	await _fade(0, 16, 1, Color.WHITE)          # BrightnessController: up in 1, down in 1, up in 4
+	await _fade(16, 0, 1, Color.WHITE)
+	await _fade(0, 16, 4, Color.WHITE)
+	_ball.visible = false
+	_button.visible = false
+	_rowan.visible = true
+	_rowan.modulate.a = 1.0
+	_rowan.position.x = -40
+	var path := await ModelCache.fetch(ModelCache.key_for(_partner, 0, _shiny))
+	if path == "":
+		path = await ModelCache.fetch(ModelCache.key_for(_partner))
+	var pm: PokemonModel = _stage.show_model(path, 184, 140, 56) if path != "" else null
+	_stage.visible = true
+	var base_y := pm.position.y if pm else 0.0
+	for i in 17:                                # the white fades over 16 steps while the partner hops out
+		screen.set_brightness(Color.WHITE, 16 - i)
+		if pm:
+			pm.position.y = base_y + sin(i / 16.0 * PI) * 24.0
+		await get_tree().physics_frame
+	if pm:
+		pm.position.y = base_y
+	await _frames(40)
+	await _say(T.chosen.replace("{S}", _quiz.species_name(_partner)))
+	await _fade_layer(_stage, false)
+	_stage.clear()
+	_stage.modulate.a = 1.0
+	await _move(_rowan, 0)
+
 ## End of what's built: remember the choice, fade out, and go to the controls test area for now.
 func _finish_part_one() -> void:
 	var f := FileAccess.open("user://intro.json", FileAccess.WRITE)
-	f.store_string(JSON.stringify({"gender": _gender}))
+	f.store_string(JSON.stringify({"gender": _gender, "partner": _partner, "shiny": _shiny}))
 	f.close()
 	await _fade(0, 16, 6)
 	get_tree().change_scene_to_file("res://scenes/controls_test.tscn")
@@ -250,6 +462,7 @@ func _input(e: InputEvent) -> void:
 		return
 	if not _picking:
 		return
+	_tap_pos = p
 	if _boy.visible and _girl.visible and _girl.modulate.a > 0.9:
 		_gender = "girl" if p.x < 128 else "boy"
 	_picked = true

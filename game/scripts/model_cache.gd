@@ -1,0 +1,66 @@
+extends Node
+## Pokémon 3D models (Ultra Moon, tools/usum_models.py) are too big to ship inside the app (about 1 MB each, 807
+## species, shiny too), so they live in the game's public storage (R2 bucket wayfarers-road, models/) and are
+## downloaded the first time they're needed, then kept in user://models/.
+## File names: models/<dex 3 digits>_<form>[s].glb + .json (the sidecar with texture animation tracks).
+
+signal fetched(key: String, path: String)   # path = "" when the download failed
+
+const BASE := "https://pub-dfcaaedee0214c4c9d3110a38de815f8.r2.dev/models/"
+const DIR := "user://models/"
+
+var _pending: Dictionary = {}   # key -> true
+
+static func key_for(dex: int, form := 0, shiny := false) -> String:
+	return "%03d_%d%s" % [dex, form, "s" if shiny else ""]
+
+func path_for(key: String) -> String:
+	return DIR + key + ".glb"
+
+func has(key: String) -> bool:
+	return FileAccess.file_exists(path_for(key)) and FileAccess.file_exists(DIR + key + ".json")
+
+## Start fetching (no-op when cached or already downloading). Listen to `fetched`.
+func request(key: String) -> void:
+	if has(key):
+		fetched.emit.call_deferred(key, path_for(key))
+		return
+	if _pending.has(key):
+		return
+	_pending[key] = true
+	DirAccess.make_dir_recursive_absolute(DIR)
+	_fetch(key)
+
+## Wait for a model (await ModelCache.fetch(key)); returns the local .glb path or "".
+func fetch(key: String) -> String:
+	if has(key):
+		return path_for(key)
+	request(key)
+	while true:
+		var r: Array = await fetched
+		if r[0] == key:
+			return r[1]
+	return ""
+
+func _fetch(key: String) -> void:
+	var ok := true
+	for ext in [".json", ".glb"]:
+		var http := HTTPRequest.new()
+		http.download_file = DIR + key + ext + ".part"
+		http.timeout = 60.0
+		add_child(http)
+		if http.request(BASE + key + ext) != OK:
+			ok = false
+		else:
+			var res: Array = await http.request_completed
+			ok = ok and res[0] == HTTPRequest.RESULT_SUCCESS and res[1] == 200
+		http.queue_free()
+		if not ok:
+			break
+		DirAccess.rename_absolute(DIR + key + ext + ".part", DIR + key + ext)
+	_pending.erase(key)
+	if not ok:
+		for ext in [".json", ".glb"]:
+			DirAccess.remove_absolute(DIR + key + ext + ".part")
+			DirAccess.remove_absolute(DIR + key + ext)
+	fetched.emit(key, path_for(key) if ok else "")

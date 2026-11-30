@@ -9,6 +9,8 @@ var anim_player: AnimationPlayer
 var motion := ""
 var _side: Dictionary = {}
 var _mats: Dictionary = {}   # material name -> [BaseMaterial3D]
+var _meshes: Dictionary = {} # mesh name -> MeshInstance3D (visibility tracks)
+const ENV_SHADER := preload("res://shaders/pokemon_env.gdshader")
 var _scene: Node3D
 var _t := 0.0
 var aabb := AABB()
@@ -23,24 +25,63 @@ func load_model(glb_path: String) -> bool:
 	var jp := glb_path.get_basename() + ".json"
 	if FileAccess.file_exists(jp):
 		_side = JSON.parse_string(FileAccess.get_file_as_string(jp))
-	var first := true
+	var env: Array = _side.get("env", [])
 	for mi in _scene.find_children("*", "MeshInstance3D", true, false):
 		var m := mi as MeshInstance3D
+		_meshes[String(m.name)] = m
 		for s in m.mesh.get_surface_count():
 			var mat := m.mesh.surface_get_material(s) as BaseMaterial3D
 			if mat == null:
+				continue
+			if mat.resource_name in env:
+				var sm := ShaderMaterial.new()
+				sm.shader = ENV_SHADER
+				sm.set_shader_parameter("tex", mat.albedo_texture)
+				sm.resource_name = mat.resource_name
+				m.set_surface_override_material(s, sm)
+				_mats.get_or_add(sm.resource_name, []).append(sm)
 				continue
 			mat = mat.duplicate()
 			mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 			m.set_surface_override_material(s, mat)
 			_mats.get_or_add(mat.resource_name, []).append(mat)
-		var b := m.transform * m.get_aabb()
-		aabb = b if first else aabb.merge(b)
-		first = false
 	for name in _side.get("materials", {}):
 		_apply_uv(name, _side.materials[name])
 	anim_player = _scene.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	return true
+
+## Bounds of what is showing in the current pose (call after play()): the visible meshes' rest bounds, moved by
+## how far the skeleton's bones moved on average (a battle idle can lift a Pokémon well off the ground), merged
+## with the posed bone positions.
+func visible_aabb() -> AABB:
+	if anim_player and anim_player.is_playing():
+		anim_player.advance(0.0)
+	var out := AABB()
+	var first := true
+	for n in _meshes:
+		var m: MeshInstance3D = _meshes[n]
+		if not m.visible:
+			continue
+		var b := m.transform * m.get_aabb()
+		out = b if first else out.merge(b)
+		first = false
+	var sk := _scene.find_child("*", true, false) as Skeleton3D
+	for c in _scene.find_children("*", "Skeleton3D", true, false):
+		sk = c
+		break
+	if sk and sk.get_bone_count() > 0:
+		var delta := Vector3.ZERO
+		var pts: Array[Vector3] = []
+		for i in sk.get_bone_count():
+			var posed := sk.get_bone_global_pose(i).origin
+			delta += posed - sk.get_bone_global_rest(i).origin
+			pts.append(sk.transform * posed)
+		delta /= sk.get_bone_count()
+		out.position += sk.transform.basis * delta
+		for p in pts:
+			out = out.expand(p)
+	aabb = out
+	return out
 
 func motions() -> PackedStringArray:
 	return anim_player.get_animation_list() if anim_player else PackedStringArray()
@@ -68,8 +109,16 @@ func _step(d: float) -> void:
 	for name in m.uv:
 		var track: Array = m.uv[name]
 		_apply_uv(name, track[mini(f, track.size() - 1)])
+	for name in m.get("vis", {}):
+		if _meshes.has(name):
+			var vals: Array = m.vis[name]
+			_meshes[name].visible = vals[mini(f, vals.size() - 1)]
 
 func _apply_uv(name: String, v: Array) -> void:
 	for mat in _mats.get(name, []):
-		mat.uv1_scale = Vector3(v[0], v[1], 1)
-		mat.uv1_offset = Vector3(v[2], v[3], 0)
+		if mat is ShaderMaterial:
+			mat.set_shader_parameter("uv_scale", Vector2(v[0], v[1]))
+			mat.set_shader_parameter("uv_offset", Vector2(v[2], v[3]))
+		else:
+			mat.uv1_scale = Vector3(v[0], v[1], 1)
+			mat.uv1_offset = Vector3(v[2], v[3], 0)

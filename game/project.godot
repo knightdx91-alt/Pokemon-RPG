@@ -17,6 +17,7 @@ InputMode="*res://scripts/input_mode.gd"
 TouchControls="*res://scripts/touch_controls.gd"
 Updater="*res://scripts/updater.gd"
 UpdateUI="*res://scripts/update_ui.gd"
+ModelCache="*res://scripts/model_cache.gd"
 
 [display]
 window/size/viewport_width=512

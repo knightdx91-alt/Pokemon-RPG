@@ -210,16 +210,20 @@ def read_model(d):
         r.align16()
         clen = r.u32(); prio = r.s32(); r.u32(); layer = r.s32(); r.o += 16
         words = struct.unpack_from('<%dI' % (clen >> 2), d, r.o)
-        alpha_test = None; blend = None; cull = None
+        alpha_test = None; blend = None; cull = None; colormask = 0xf; colorop = None
         for reg, p in pica_commands(words):
             if reg == 0x104:  # GPUREG_FRAGOP_ALPHA_TEST
                 alpha_test = p[0]
             elif reg == 0x101:  # GPUREG_BLEND_FUNC
                 blend = p[0]
+            elif reg == 0x100:  # GPUREG_COLOR_OPERATION
+                colorop = p[0]
+            elif reg == 0x107:  # GPUREG_DEPTH_COLOR_MASK: bits 8-11 = RGBA write enables
+                colormask = (p[0] >> 8) & 0xf
             elif reg == 0x040:  # GPUREG_FACECULLING_CONFIG
                 cull = p[0] & 3
         mats.append(dict(name=mname, coords=coords, layer=layer, prio=prio, alpha_test=alpha_test, blend=blend,
-                         cull=cull))
+                         cull=cull, colormask=colormask, colorop=colorop))
         r.o = start + length
     out_meshes = []
     for _ in meshes:
@@ -601,18 +605,26 @@ def build_glb(model, textures, out_path, motions=()):
             G.g['samplers'].append({'wrapS': wrap[0], 'wrapT': wrap[1], 'magFilter': 9729, 'minFilter': 9729})
             G.g['textures'].append({'source': image_for(c['name'], mir), 'sampler': len(G.g['samplers']) - 1})
             gm['pbrMetallicRoughness']['baseColorTexture'] = {'index': len(G.g['textures']) - 1}
-            img = textures[c['name']]
-            if img.getextrema()[3][0] < 250:
-                gm['alphaMode'] = 'MASK' if m['blend'] is None else 'MASK'
-                gm['alphaCutoff'] = 0.5
+            bf = m['blend'] or 0
+            src, dst = (bf >> 16) & 0xf, (bf >> 20) & 0xf   # PICA blend factors: 6 = SrcAlpha, 7 = 1 - SrcAlpha
+            at = m['alpha_test'] or 0
+            if src == 6 and dst == 7:
+                gm['alphaMode'] = 'BLEND'
+            elif at & 1:
+                gm['alphaMode'] = 'MASK'
+                gm['alphaCutoff'] = max(0.02, ((at >> 8) & 0xff) / 255)
         if m['cull'] == 0:
             gm['doubleSided'] = True
         G.g['materials'].append(gm)
         mat_index[m['name']] = len(G.g['materials']) - 1
     mat_by_name = {m['name']: m for m in model['materials']}
-    prims = []
+    mesh_nodes = []
     for mesh in model['meshes']:
+        prims = []
         for sm in mesh['subs']:
+            mt = mat_by_name.get(sm['name'])
+            if mt and mt['colormask'] == 0:
+                continue  # stencil-only geometry (e.g. Gastly's gas mask): never drawn
             v, n = decode_vertices(sm)
             if 'Position' not in v:
                 continue
@@ -665,14 +677,19 @@ def build_glb(model, textures, out_path, motions=()):
             if sm['name'] in mat_index:
                 prim['material'] = mat_index[sm['name']]
             prims.append(prim)
-    G.g['meshes'].append({'name': 'pokemon', 'primitives': prims})
-    mnode = {'name': 'pokemon', 'mesh': 0}
-    if skin is not None:
-        mnode['skin'] = 0
-    G.g['nodes'].append(mnode)
-    G.g['scenes'][0]['nodes'] = roots + [len(G.g['nodes']) - 1]
+        if not prims:
+            continue
+        G.g['meshes'].append({'name': mesh['name'], 'primitives': prims})
+        mnode = {'name': mesh['name'], 'mesh': len(G.g['meshes']) - 1}
+        if skin is not None:
+            mnode['skin'] = 0
+        G.g['nodes'].append(mnode)
+        mesh_nodes.append(len(G.g['nodes']) - 1)
+    G.g['scenes'][0]['nodes'] = roots + mesh_nodes
     G.g['extensionsUsed'] = ['KHR_materials_unlit']
     side = {'materials': {}, 'motions': add_animations(G, model, motions) if motions and bones else {}}
+    side['env'] = [m['name'] for m in model['materials'] if m['coords'] and m['coords'][0]['mapping'] in (1, 2)]
+    side['meshes'] = [mesh['name'] for mesh in model['meshes']]
     for m in model['materials']:
         if m['coords']:
             c = m['coords'][0]

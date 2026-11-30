@@ -1,0 +1,721 @@
+{
+  "questions": [
+    {
+      "id": "late_friend",
+      "text": "A friend is late to meet you.\nWhat do you do?",
+      "answers": [
+        {
+          "text": "Wait where I said I would",
+          "points": {
+            "Steady": 2
+          }
+        },
+        {
+          "text": "Go and look for them",
+          "points": {
+            "Bold": 1,
+            "Gentle": 1
+          }
+        },
+        {
+          "text": "Find something to do",
+          "points": {
+            "Curious": 1,
+            "Lively": 1
+          }
+        },
+        {
+          "text": "Leave without them",
+          "points": {
+            "Bold": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "hidden_path",
+      "text": "You find a path that is not on\nany map. Do you follow it?",
+      "answers": [
+        {
+          "text": "Right away",
+          "points": {
+            "Bold": 1,
+            "Curious": 1
+          }
+        },
+        {
+          "text": "After I tell someone",
+          "points": {
+            "Curious": 1,
+            "Steady": 1
+          }
+        },
+        {
+          "text": "No, I keep to the road",
+          "points": {
+            "Steady": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "storm",
+      "text": "A storm is coming. Where would\nyou rather be?",
+      "answers": [
+        {
+          "text": "Watching it from a hill",
+          "points": {
+            "Curious": 1,
+            "Quiet": 1
+          }
+        },
+        {
+          "text": "Indoors with people",
+          "points": {
+            "Gentle": 1,
+            "Lively": 1
+          }
+        },
+        {
+          "text": "Out in the rain",
+          "points": {
+            "Bold": 1,
+            "Lively": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "under_bench",
+      "text": "A small Pokémon will not come\nout from under a bench.",
+      "answers": [
+        {
+          "text": "Sit down and wait",
+          "points": {
+            "Steady": 1,
+            "Quiet": 1
+          }
+        },
+        {
+          "text": "Offer it some food",
+          "points": {
+            "Gentle": 2
+          }
+        },
+        {
+          "text": "Leave it be",
+          "points": {
+            "Quiet": 2
+          }
+        },
+        {
+          "text": "Make a funny noise",
+          "points": {
+            "Lively": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "dropped",
+      "text": "Someone ahead of you drops\nsomething. What do you do?",
+      "answers": [
+        {
+          "text": "Run after them with it",
+          "points": {
+            "Bold": 2
+          }
+        },
+        {
+          "text": "Call out to them",
+          "points": {
+            "Gentle": 1,
+            "Steady": 1
+          }
+        },
+        {
+          "text": "Hope someone else does",
+          "points": {
+            "Quiet": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "morning_night",
+      "text": "Which do you prefer, morning\nor night?",
+      "answers": [
+        {
+          "text": "Morning",
+          "points": {
+            "Lively": 2
+          }
+        },
+        {
+          "text": "Night",
+          "points": {
+            "Curious": 1,
+            "Quiet": 1
+          }
+        },
+        {
+          "text": "The hour in between",
+          "points": {
+            "Curious": 1,
+            "Quiet": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "quick_sure",
+      "text": "Is it better to be quick, or to\nbe sure?",
+      "answers": [
+        {
+          "text": "Quick",
+          "points": {
+            "Bold": 1,
+            "Lively": 1
+          }
+        },
+        {
+          "text": "Sure",
+          "points": {
+            "Steady": 1,
+            "Quiet": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "new_task",
+      "text": "You are given a task you have\nnever done before. You feel...",
+      "answers": [
+        {
+          "text": "Excited",
+          "points": {
+            "Curious": 1,
+            "Lively": 1
+          }
+        },
+        {
+          "text": "Nervous",
+          "points": {
+            "Gentle": 1,
+            "Quiet": 1
+          }
+        },
+        {
+          "text": "Ready to ask for help",
+          "points": {
+            "Gentle": 1,
+            "Steady": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "arguing",
+      "text": "Your friends are arguing.\nWhat do you do?",
+      "answers": [
+        {
+          "text": "Make them laugh",
+          "points": {
+            "Lively": 2
+          }
+        },
+        {
+          "text": "Hear both sides",
+          "points": {
+            "Gentle": 1,
+            "Steady": 1
+          }
+        },
+        {
+          "text": "Take the right side",
+          "points": {
+            "Bold": 2
+          }
+        },
+        {
+          "text": "Walk away",
+          "points": {
+            "Quiet": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "long_road",
+      "text": "What would you rather find at\nthe end of a long road?",
+      "answers": [
+        {
+          "text": "A view",
+          "points": {
+            "Curious": 1,
+            "Quiet": 1
+          }
+        },
+        {
+          "text": "A friend",
+          "points": {
+            "Gentle": 2
+          }
+        },
+        {
+          "text": "Something nobody has seen",
+          "points": {
+            "Curious": 2
+          }
+        },
+        {
+          "text": "A warm bed",
+          "points": {
+            "Steady": 1,
+            "Quiet": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "cannot_be_done",
+      "text": "Someone says a thing cannot\nbe done. You think...",
+      "answers": [
+        {
+          "text": "Watch me",
+          "points": {
+            "Bold": 2
+          }
+        },
+        {
+          "text": "They may be right",
+          "points": {
+            "Steady": 1,
+            "Quiet": 1
+          }
+        },
+        {
+          "text": "Why not?",
+          "points": {
+            "Curious": 1,
+            "Lively": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "happy",
+      "text": "When you are happy, do you tell\npeople, or keep it to yourself?",
+      "answers": [
+        {
+          "text": "Tell everyone",
+          "points": {
+            "Lively": 2
+          }
+        },
+        {
+          "text": "Tell one person",
+          "points": {
+            "Gentle": 1,
+            "Quiet": 1
+          }
+        },
+        {
+          "text": "Keep it",
+          "points": {
+            "Quiet": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "garden",
+      "text": "You are given a little garden.\nWhat would you grow in it?",
+      "answers": [
+        {
+          "text": "Flowers to give away",
+          "points": {
+            "Gentle": 2
+          }
+        },
+        {
+          "text": "Whatever grows best",
+          "points": {
+            "Gentle": 1,
+            "Steady": 1
+          }
+        },
+        {
+          "text": "Something rare",
+          "points": {
+            "Curious": 2
+          }
+        },
+        {
+          "text": "The tallest sunflowers",
+          "points": {
+            "Bold": 1,
+            "Lively": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "traveller",
+      "text": "A traveller asks you the way, but\nyou do not know it. You say...",
+      "answers": [
+        {
+          "text": "Let’s find it together",
+          "points": {
+            "Bold": 1,
+            "Gentle": 1
+          }
+        },
+        {
+          "text": "Let me ask someone",
+          "points": {
+            "Gentle": 1,
+            "Steady": 1
+          }
+        },
+        {
+          "text": "Try that road, maybe",
+          "points": {
+            "Curious": 1,
+            "Lively": 1
+          }
+        },
+        {
+          "text": "I’m sorry, I don’t know",
+          "points": {
+            "Steady": 1,
+            "Quiet": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "afternoon",
+      "text": "You have a free afternoon.\nHow would you spend it?",
+      "answers": [
+        {
+          "text": "Reading a book",
+          "points": {
+            "Curious": 1,
+            "Quiet": 1
+          }
+        },
+        {
+          "text": "Out with my friends",
+          "points": {
+            "Lively": 2
+          }
+        },
+        {
+          "text": "Climbing something tall",
+          "points": {
+            "Bold": 2
+          }
+        },
+        {
+          "text": "Putting my room in order",
+          "points": {
+            "Steady": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "sound",
+      "text": "Of all the sounds in the world,\nwhich do you like best?",
+      "answers": [
+        {
+          "text": "Rain on the roof",
+          "points": {
+            "Steady": 1,
+            "Quiet": 1
+          }
+        },
+        {
+          "text": "Birdsong at dawn",
+          "points": {
+            "Gentle": 1,
+            "Lively": 1
+          }
+        },
+        {
+          "text": "A crowd cheering",
+          "points": {
+            "Bold": 1,
+            "Lively": 1
+          }
+        },
+        {
+          "text": "Waves on the shore",
+          "points": {
+            "Curious": 1,
+            "Quiet": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "locked_box",
+      "text": "An old box is locked, and the key\nhas been lost. What do you do?",
+      "answers": [
+        {
+          "text": "Search for the key",
+          "points": {
+            "Curious": 1,
+            "Steady": 1
+          }
+        },
+        {
+          "text": "Shake it and listen",
+          "points": {
+            "Curious": 2
+          }
+        },
+        {
+          "text": "Open it somehow",
+          "points": {
+            "Bold": 2
+          }
+        },
+        {
+          "text": "Ask whose box it is",
+          "points": {
+            "Gentle": 1,
+            "Steady": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "newcomer",
+      "text": "Someone new has come to your\ntown. What do you do?",
+      "answers": [
+        {
+          "text": "Say hello first",
+          "points": {
+            "Bold": 1,
+            "Gentle": 1
+          }
+        },
+        {
+          "text": "Show them around",
+          "points": {
+            "Gentle": 1,
+            "Lively": 1
+          }
+        },
+        {
+          "text": "Wait for them to speak",
+          "points": {
+            "Gentle": 1,
+            "Quiet": 1
+          }
+        },
+        {
+          "text": "Ask where they are from",
+          "points": {
+            "Curious": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "attic",
+      "text": "You may keep one thing from an\nold attic. Which do you choose?",
+      "answers": [
+        {
+          "text": "A faded map",
+          "points": {
+            "Bold": 1,
+            "Curious": 1
+          }
+        },
+        {
+          "text": "A music box",
+          "points": {
+            "Gentle": 1,
+            "Quiet": 1
+          }
+        },
+        {
+          "text": "A sturdy old clock",
+          "points": {
+            "Curious": 1,
+            "Steady": 1
+          }
+        },
+        {
+          "text": "A box of letters",
+          "points": {
+            "Curious": 1,
+            "Quiet": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "learn",
+      "text": "If you could learn one thing,\nwhat would it be?",
+      "answers": [
+        {
+          "text": "How to fly",
+          "points": {
+            "Bold": 1,
+            "Lively": 1
+          }
+        },
+        {
+          "text": "How to heal",
+          "points": {
+            "Gentle": 2
+          }
+        },
+        {
+          "text": "Every language",
+          "points": {
+            "Curious": 2
+          }
+        },
+        {
+          "text": "How to build a house",
+          "points": {
+            "Steady": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "prize",
+      "text": "You win a prize at the fair.\nWhat do you do with it?",
+      "answers": [
+        {
+          "text": "Show it to everyone",
+          "points": {
+            "Lively": 2
+          }
+        },
+        {
+          "text": "Give it to a friend",
+          "points": {
+            "Gentle": 2
+          }
+        },
+        {
+          "text": "Keep it somewhere safe",
+          "points": {
+            "Steady": 1,
+            "Quiet": 1
+          }
+        },
+        {
+          "text": "Try for a bigger one",
+          "points": {
+            "Bold": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "sing",
+      "text": "It is your turn to sing in front\nof everyone. You...",
+      "answers": [
+        {
+          "text": "Sing out loud",
+          "points": {
+            "Bold": 1,
+            "Lively": 1
+          }
+        },
+        {
+          "text": "Sing very softly",
+          "points": {
+            "Gentle": 1,
+            "Quiet": 1
+          }
+        },
+        {
+          "text": "Ask a friend to join",
+          "points": {
+            "Gentle": 1,
+            "Lively": 1
+          }
+        },
+        {
+          "text": "Practise it first",
+          "points": {
+            "Steady": 1,
+            "Quiet": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "far_light",
+      "text": "At night you see a light far off\nin the hills. What do you think?",
+      "answers": [
+        {
+          "text": "Someone’s warm fire",
+          "points": {
+            "Gentle": 1,
+            "Steady": 1
+          }
+        },
+        {
+          "text": "I’ll go and find out",
+          "points": {
+            "Bold": 1,
+            "Curious": 1
+          }
+        },
+        {
+          "text": "I wonder what it is",
+          "points": {
+            "Curious": 2
+          }
+        },
+        {
+          "text": "Time to go to bed",
+          "points": {
+            "Steady": 1,
+            "Quiet": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "said_of_you",
+      "text": "What would you most like people\nto say about you?",
+      "answers": [
+        {
+          "text": "You are kind",
+          "points": {
+            "Gentle": 2
+          }
+        },
+        {
+          "text": "You are brave",
+          "points": {
+            "Bold": 2
+          }
+        },
+        {
+          "text": "You can be counted on",
+          "points": {
+            "Steady": 2
+          }
+        },
+        {
+          "text": "You are fun",
+          "points": {
+            "Lively": 2
+          }
+        }
+      ]
+    }
+  ]
+}

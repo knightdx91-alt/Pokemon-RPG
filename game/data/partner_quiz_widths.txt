@@ -1,0 +1,193 @@
+Partner quiz text widths (Platinum fonts, px). Questions: font_message, max 2 lines x 208 px.
+Answers: font_system, max 150 px. Charcodes from pokeplatinum tools/msgenc/charmap.txt; widths = glyphWidths[charcode-1].
+Script: tools/measure_quiz_text.py (checks game/data/partner_quiz.json).
+
+ 1 late_friend  (from text plan 2.3)
+   Q 152 px ok   A friend is late to meet you.
+   Q  84 px ok   What do you do?
+   A 132 px ok   Wait where I said I would  -> Steady +2
+   A 109 px ok   Go and look for them  -> Bold +1, Gentle +1
+   A 108 px ok   Find something to do  -> Curious +1, Lively +1
+   A 101 px ok   Leave without them  -> Bold +2
+
+ 2 hidden_path  (from text plan 2.3)
+   Q 159 px ok   You find a path that is not on
+   Q 137 px ok   any map. Do you follow it?
+   A  55 px ok   Right away  -> Bold +1, Curious +1
+   A 109 px ok   After I tell someone  -> Curious +1, Steady +1
+   A 121 px ok   No, I keep to the road  -> Steady +2
+
+ 3 storm  (from text plan 2.3)
+   Q 161 px ok   A storm is coming. Where would
+   Q  80 px ok   you rather be?
+   A 116 px ok   Watching it from a hill  -> Curious +1, Quiet +1
+   A 105 px ok   Indoors with people  -> Gentle +1, Lively +1
+   A  78 px ok   Out in the rain  -> Bold +1, Lively +1
+
+ 4 under_bench  (from text plan 2.3)
+   Q 153 px ok   A small Pokémon will not come
+   Q 128 px ok   out from under a bench.
+   A  90 px ok   Sit down and wait  -> Steady +1, Quiet +1
+   A  96 px ok   Offer it some food  -> Gentle +2
+   A  59 px ok   Leave it be  -> Quiet +2
+   A  98 px ok   Make a funny noise  -> Lively +2
+
+ 5 dropped  (from text plan 2.3)
+   Q 147 px ok   Someone ahead of you drops
+   Q 144 px ok   something. What do you do?
+   A 117 px ok   Run after them with it  -> Bold +2
+   A  86 px ok   Call out to them  -> Gentle +1, Steady +1
+   A 124 px ok   Hope someone else does  -> Quiet +2
+
+ 6 morning_night  (from text plan 2.3)
+   Q 152 px ok   Which do you prefer, morning
+   Q  49 px ok   or night?
+   A  39 px ok   Morning  -> Lively +2
+   A  27 px ok   Night  -> Curious +1, Quiet +1
+   A 105 px ok   The hour in between  -> Curious +1, Quiet +1
+
+ 7 quick_sure  (from text plan 2.3)
+   Q 165 px ok   Is it better to be quick, or to
+   Q  46 px ok   be sure?
+   A  27 px ok   Quick  -> Bold +1, Lively +1
+   A  24 px ok   Sure  -> Steady +1, Quiet +1
+
+ 8 new_task  (from text plan 2.3)
+   Q 159 px ok   You are given a task you have
+   Q 164 px ok   never done before. You feel...
+   A  39 px ok   Excited  -> Curious +1, Lively +1
+   A  42 px ok   Nervous  -> Gentle +1, Quiet +1
+   A 115 px ok   Ready to ask for help  -> Gentle +1, Steady +1
+
+ 9 arguing  (from text plan 2.3)
+   Q 136 px ok   Your friends are arguing.
+   Q  84 px ok   What do you do?
+   A  84 px ok   Make them laugh  -> Lively +2
+   A  83 px ok   Hear both sides  -> Gentle +1, Steady +1
+   A 102 px ok   Take the right side  -> Bold +2
+   A  50 px ok   Walk away  -> Quiet +2
+
+10 long_road  (from text plan 2.3)
+   Q 158 px ok   What would you rather find at
+   Q 125 px ok   the end of a long road?
+   A  31 px ok   A view  -> Curious +1, Quiet +1
+   A  42 px ok   A friend  -> Gentle +2
+   A 141 px ok   Something nobody has seen  -> Curious +2
+   A  56 px ok   A warm bed  -> Steady +1, Quiet +1
+
+11 cannot_be_done  (from text plan 2.3)
+   Q 151 px ok   Someone says a thing cannot
+   Q 113 px ok   be done. You think...
+   A  46 px ok   Watch me  -> Bold +2
+   A  93 px ok   They may be right  -> Steady +1, Quiet +1
+   A  46 px ok   Why not?  -> Curious +1, Lively +1
+
+12 happy  (from text plan 2.3)
+   Q 169 px ok   When you are happy, do you tell
+   Q 167 px ok   people, or keep it to yourself?
+   A  72 px ok   Tell everyone  -> Lively +2
+   A  82 px ok   Tell one person  -> Gentle +1, Quiet +1
+   A  37 px ok   Keep it  -> Quiet +2
+
+13 garden  (new)
+   Q 159 px ok   You are given a little garden.
+   Q 138 px ok   What would you grow in it?
+   A 109 px ok   Flowers to give away  -> Gentle +2
+   A 110 px ok   Whatever grows best  -> Gentle +1, Steady +1
+   A  79 px ok   Something rare  -> Curious +2
+   A 121 px ok   The tallest sunflowers  -> Bold +1, Lively +1
+
+14 traveller  (new)
+   Q 181 px ok   A traveller asks you the way, but
+   Q 161 px ok   you do not know it. You say...
+   A 118 px ok   Let’s find it together  -> Bold +1, Gentle +1
+   A 102 px ok   Let me ask someone  -> Gentle +1, Steady +1
+   A 113 px ok   Try that road, maybe  -> Curious +1, Lively +1
+   A 127 px ok   I’m sorry, I don’t know  -> Steady +1, Quiet +1
+
+15 afternoon  (new)
+   Q 145 px ok   You have a free afternoon.
+   Q 125 px ok   How would you spend it?
+   A  77 px ok   Reading a book  -> Curious +1, Quiet +1
+   A 101 px ok   Out with my friends  -> Lively +2
+   A 119 px ok   Climbing something tall  -> Bold +2
+   A 130 px ok   Putting my room in order  -> Steady +2
+
+16 sound  (new)
+   Q 163 px ok   Of all the sounds in the world,
+   Q 122 px ok   which do you like best?
+   A  86 px ok   Rain on the roof  -> Steady +1, Quiet +1
+   A  89 px ok   Birdsong at dawn  -> Gentle +1, Lively +1
+   A  89 px ok   A crowd cheering  -> Bold +1, Lively +1
+   A 102 px ok   Waves on the shore  -> Curious +1, Quiet +1
+
+17 locked_box  (new)
+   Q 176 px ok   An old box is locked, and the key
+   Q 165 px ok   has been lost. What do you do?
+   A 101 px ok   Search for the key  -> Curious +1, Steady +1
+   A 100 px ok   Shake it and listen  -> Curious +2
+   A  83 px ok   Open it somehow  -> Bold +2
+   A 100 px ok   Ask whose box it is  -> Gentle +1, Steady +1
+
+18 newcomer  (new)
+   Q 158 px ok   Someone new has come to your
+   Q 117 px ok   town. What do you do?
+   A  78 px ok   Say hello first  -> Bold +1, Gentle +1
+   A  92 px ok   Show them around  -> Gentle +1, Lively +1
+   A 120 px ok   Wait for them to speak  -> Gentle +1, Quiet +1
+   A 129 px ok   Ask where they are from  -> Curious +2
+
+19 attic  (new)
+   Q 164 px ok   You may keep one thing from an
+   Q 167 px ok   old attic. Which do you choose?
+   A  61 px ok   A faded map  -> Bold +1, Curious +1
+   A  59 px ok   A music box  -> Gentle +1, Quiet +1
+   A  98 px ok   A sturdy old clock  -> Curious +1, Steady +1
+   A  87 px ok   A box of letters  -> Curious +1, Quiet +1
+
+20 learn  (new)
+   Q 155 px ok   If you could learn one thing,
+   Q  91 px ok   what would it be?
+   A  53 px ok   How to fly  -> Bold +1, Lively +1
+   A  60 px ok   How to heal  -> Gentle +2
+   A  80 px ok   Every language  -> Curious +2
+   A 107 px ok   How to build a house  -> Steady +2
+
+21 prize  (new)
+   Q 145 px ok   You win a prize at the fair.
+   Q 122 px ok   What do you do with it?
+   A 105 px ok   Show it to everyone  -> Lively +2
+   A  96 px ok   Give it to a friend  -> Gentle +2
+   A 122 px ok   Keep it somewhere safe  -> Steady +1, Quiet +1
+   A 108 px ok   Try for a bigger one  -> Bold +2
+
+22 sing  (new)
+   Q 168 px ok   It is your turn to sing in front
+   Q 105 px ok   of everyone. You...
+   A  69 px ok   Sing out loud  -> Bold +1, Lively +1
+   A  86 px ok   Sing very softly  -> Gentle +1, Quiet +1
+   A 104 px ok   Ask a friend to join  -> Gentle +1, Lively +1
+   A  88 px ok   Practise it first  -> Steady +1, Quiet +1
+
+23 far_light  (new)
+   Q 167 px ok   At night you see a light far off
+   Q 166 px ok   in the hills. What do you think?
+   A 105 px ok   Someone’s warm fire  -> Gentle +1, Steady +1
+   A 103 px ok   I’ll go and find out  -> Bold +1, Curious +1
+   A 100 px ok   I wonder what it is  -> Curious +2
+   A  91 px ok   Time to go to bed  -> Steady +1, Quiet +1
+
+24 said_of_you  (new)
+   Q 167 px ok   What would you most like people
+   Q  96 px ok   to say about you?
+   A  65 px ok   You are kind  -> Gentle +2
+   A  74 px ok   You are brave  -> Bold +2
+   A 118 px ok   You can be counted on  -> Steady +2
+   A  61 px ok   You are fun  -> Lively +2
+
+Widest question line: 181 px "A traveller asks you the way, but"
+Widest answer: 141 px "Something nobody has seen"
+Lines over the limit: 0
+
+Points on offer per temperament (all answers): Bold 28, Gentle 31, Curious 29, Steady 29, Lively 28, Quiet 29
+Top temperament with random answers (8 random questions, 100,000 runs, ties random): Bold 17.5%, Gentle 17.4%, Lively 17.2%, Quiet 16.6%, Steady 16.1%, Curious 15.3%

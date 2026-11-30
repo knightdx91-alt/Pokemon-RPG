@@ -58,6 +58,16 @@ def main():
             im = char(t, p)
             im.save(os.path.join(out, '%s_%d.png' % (name, i)))
             blend(im, room, 6, 10).save(os.path.join(out, '%s_dim_%d.png' % (name, i)))
+    # The Poké Ball (RowanIntro_LoadPokeballTilemap + sub BG3 tilemap 31): ball.png, and the button on BG sub 2
+    # (tilemap 40, tiles 32 / 33 / 34 at tile offset 0x20, palette 41 loaded to banks 7-9, drawn in bank 9):
+    # button_0 = waiting, button_1 / button_2 = the two push-in frames (RI_STATE_PKBL_ANIM_PUSH_IN, 5 frames each).
+    sub_tiles, _ = ncgr(F[24]); sub_pal = nclr(F[27])
+    render(sub_tiles, sub_pal, nscr(F[31]), transparent=False).crop(crop).save(os.path.join(out, 'ball.png'))
+    full = [(0, 0, 0)] * (7 * 16) + nclr(F[41])
+    for i, tk in enumerate((32, 33, 34)):
+        tt, _ = ncgr(F[tk])
+        render([[0] * 64] * 32 + tt, full, nscr(F[40]), paloverride=9).crop(crop).save(
+            os.path.join(out, 'button_%d.png' % i))
     win = Image.open(os.path.join(repo, 'res/graphics/windows/standard_system.png'))
     wp = win.getpalette()[:48]
     fr = Image.new('RGBA', win.size, (0, 0, 0, 0)); s = win.load(); d = fr.load()
