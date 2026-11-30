@@ -120,11 +120,22 @@ func _ready() -> void:
 	_layout()
 	_run()
 
+var _kb_height := 0
+
 func _layout() -> void:
 	var vs := get_viewport_rect().size
 	var sc := minf(vs.x / 256.0, vs.y / 192.0)
 	screen.scale = Vector2(sc, sc)
 	screen.position = ((vs - Vector2(256.0, 192.0) * sc) / 2.0).floor()
+	if _kb_height > 0 and _naming and _naming.visible:
+		# the phone's keyboard is up: keep the name bar in the space above it
+		screen.position.y = maxf(0.0, minf(screen.position.y, vs.y - _kb_height - 96.0 * sc))
+
+func _process(_d: float) -> void:
+	var h := DisplayServer.virtual_keyboard_get_height() if DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD) else 0
+	if h != _kb_height:
+		_kb_height = h
+		_layout()
 
 # --- helpers --------------------------------------------------------------------------------------------
 

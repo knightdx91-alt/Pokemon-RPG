@@ -8,8 +8,9 @@ extends Control
 ## rows 19 px apart from y 88; page tabs UPPER / lower / Others, BACK and OK as sprites at x 22 + (4, 36, 68, 136,
 ## 176), y 68 on the SELECT bar (22, 56); the name in 12 px cells from (80, 24) in palette 0 colours 14 / 15; one
 ## underscore per letter at (80 + 12 i, 39), the next one animated (sequence 44). Tap a key, a tab, BACK (delete) or
-## OK. The phone's own keyboard (whichever one is enabled) also pops up when the screen opens and types into the name
-## (owner, 30 Nov 2026); Enter = OK, tapping the name bar brings the keyboard back. Characters Platinum's font has no
+## OK. Owner, 30 Nov 2026: the phone's own keyboard (whichever one is enabled) does the typing, and the game's letter
+## keyboard is NOT shown (redundant): only the name bar and an OK button. Enter = OK; tapping the name bar brings the
+## keyboard back. With a controller (no phone keyboard to type on) Platinum's letter keyboard appears instead. Characters Platinum's font has no
 ## glyph for are left out. Keys / pad: arrows move the red cursor (sequence 39, at (26 + 16 x, 91 + 19 (y - 1))), A types, B deletes.
 
 signal finished(text: String)
@@ -126,7 +127,7 @@ func _redraw_name() -> void:
 	_name_img.fill(Color(0, 0, 0, 0))
 	var fg := DsFont.c8(_layout.name_fg)
 	var sh := DsFont.c8(_layout.name_shadow)
-	DsFont.draw(_name_img, prompt, NAME_POS.x - 32, 0)
+	DsFont.draw(_name_img, prompt, NAME_POS.x - 24, 0)
 	for i in text.length():
 		var ch := text[i]
 		var w := DsFont.width(ch)
@@ -146,10 +147,18 @@ func _physics_process(_d: float) -> void:
 	_keys()
 	queue_redraw()
 
+## Platinum's letter keyboard only when playing with a controller.
+func game_keys() -> bool:
+	return InputMode.scheme == InputMode.PAD
+
 func _draw() -> void:
 	if not _active:
 		return
 	draw_texture(_tex.bg, Vector2.ZERO)
+	if not game_keys():
+		_draw_sprite(26 if _pressed.has(25) else 25, 198, 68)
+		_draw_name_bar()
+		return
 	var sx := SHEET_POS.x + int(_page_slide * 240.0)
 	draw_texture(_tex["page_%d" % _page], Vector2(sx, SHEET_POS.y))
 	_draw_sprite(37, 22, 56)
@@ -160,13 +169,7 @@ func _draw() -> void:
 		_draw_sprite(bright[i] if i == _page else dull[i], tab_x[i], 68)
 	_draw_sprite(24 if _pressed.has(23) else 23, 158, 68)
 	_draw_sprite(26 if _pressed.has(25) else 25, 198, 68)
-	_draw_sprite(icon_seq, 24, 8)
-	for i in max_chars:
-		if i == text.length():
-			_draw_sprite(44, 80 + i * 12, 39, (_frame / 4) % 4)
-		else:
-			_draw_sprite(43, 80 + i * 12, 39)
-	draw_texture(_name_tex, Vector2(0, 8))
+	_draw_name_bar()
 	if _cursor_shown:
 		if _cursor.y == 0:
 			var hx := [25, 57, 89, 89, 122, 158, 198]
@@ -174,6 +177,15 @@ func _draw() -> void:
 			_draw_sprite(40 if b < 3 else 41, hx[b] if b < 3 else (158 if b == 5 else 198), 68, (_frame / 8) % 2)
 		else:
 			_draw_sprite(39, 26 + _cursor.x * 16, 91 + (_cursor.y - 1) * 19, (_frame / 8) % 4)
+
+func _draw_name_bar() -> void:
+	_draw_sprite(icon_seq, 24, 8)
+	for i in max_chars:
+		if i == text.length():
+			_draw_sprite(44, 80 + i * 12, 39, (_frame / 4) % 4)
+		else:
+			_draw_sprite(43, 80 + i * 12, 39)
+	draw_texture(_name_tex, Vector2(0, 8))
 
 ## sHomeRowAll: columns 0-1 UPPER, 2-3 lower, 4-5 Others, 6-7 nothing, 8-10 BACK, 11-12 OK.
 func _home_button(x: int) -> int:
@@ -221,6 +233,8 @@ func _press_home(b: int) -> void:
 		6: _ok()
 
 func _keys() -> void:
+	if not game_keys():
+		return
 	var moved := Vector2i.ZERO
 	if Input.is_action_just_pressed("ui_left"): moved.x = -1
 	elif Input.is_action_just_pressed("ui_right"): moved.x = 1
@@ -246,6 +260,10 @@ func tap(p: Vector2) -> bool:
 	_cursor_shown = false
 	if p.y < 56:                  # the name bar: bring the phone's keyboard back
 		_show_keyboard()
+		return true
+	if not game_keys():
+		if p.y >= 60 and p.y < 78 and p.x >= 180 and p.x < 220:
+			_ok()
 		return true
 	if p.y >= 60 and p.y < 78:
 		if p.x >= 10 and p.x < 106:

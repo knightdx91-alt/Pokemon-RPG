@@ -261,7 +261,8 @@ git works).
   as NamingScreen_InitializeCharsGraphics does; character rows parsed from naming_screen.c's sCharCodes* tables and the
   CHAR_* enum), every sprite sequence used (via `tools/ncer.py`, a decoder for the decomp's *_cell.json / *_anim.json).
   Port change (owner's touch rule): the "(B) BUTTON" / "START" labels above BACK / OK are filled with their strip colour.
-- `game/scripts/naming_screen.gd` (class NamingScreen): one-screen port; the prompt moves from the DS top-screen message
+- `game/scripts/naming_screen.gd` (class NamingScreen): the phone's own keyboard types (owner: the game keyboard is NOT shown,
+  only the name bar + OK; Platinum's letters appear only with a controller); the prompt moves from the DS top-screen message
   box into the name bar. Tap keys / tabs / BACK / OK; arrows + A / B show the red cursor. start(prompt, icon seq, max)
   then await `finished`, close().
 - Intro now: gender -> "Tell me, what is your name?" -> naming -> confirm -> Rowan "So, you're..." -> Barry, friend name
