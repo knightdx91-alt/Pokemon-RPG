@@ -1,7 +1,7 @@
 extends Control
 ## Pokémon Platinum's title screen, rebuilt from src/applications/title_screen.c.
-## The title (like cutscenes) shows BOTH DS screens stacked, the logo above and Giratina below, because
-## they were drawn as one picture; gameplay uses one screen (GAME_PLAN.md, "ONE SCREEN").
+## ONE screen, like everything else (GAME_PLAN.md, "ONE SCREEN"): only Platinum's top screen (the logo)
+## is shown. The bottom screen (Giratina, "Developed by GAME FREAK inc.") is built but never displayed.
 ##
 ## Graphics: exact layers from tools/compose_title.py (game/assets/title/).
 ## Timing (frames at 60 per second), from the decomp:
@@ -69,22 +69,13 @@ func _ready() -> void:
 	_start_intro()
 
 func _layout() -> void:
-	# Fill the screen (owner, 30 Nov 2026: no black bars). Two arrangements, whichever covers more of the
-	# display: both screens stacked (tall screens: the folded Fold, the unfolded Fold held upright), or the
-	# top screen alone (wide screens: the unfolded Fold held sideways, landscape phones), like Brilliant
-	# Diamond's single screen. The DS aspect ratio is kept, so a sliver of black can remain on one axis.
+	# ONE screen, always (owner, 30 Nov 2026): the title shows only Platinum's top screen (the logo),
+	# scaled as large as fits, keeping the DS's 4:3 shape. The bottom screen is never shown.
 	var vs := get_viewport_rect().size
-	var s_stack := minf(vs.x / 256.0, vs.y / 384.0)
-	var s_single := minf(vs.x / 256.0, vs.y / 192.0)
-	var stacked := (256.0 * s_stack) * (384.0 * s_stack) >= (256.0 * s_single) * (192.0 * s_single)
-	var sc := s_stack if stacked else s_single
-	var size := Vector2(256.0, 384.0 if stacked else 192.0) * sc
-	var origin := ((vs - size) / 2.0).floor()
+	var sc := minf(vs.x / 256.0, vs.y / 192.0)
 	top.scale = Vector2(sc, sc)
-	bottom.scale = Vector2(sc, sc)
-	top.position = origin
-	bottom.position = origin + Vector2(0, 192.0 * sc)
-	bottom.visible = stacked
+	top.position = ((vs - Vector2(256.0, 192.0) * sc) / 2.0).floor()
+	bottom.visible = false
 
 func _start_intro() -> void:
 	_phase = Phase.INTRO

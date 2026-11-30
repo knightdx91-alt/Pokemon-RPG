@@ -116,8 +116,8 @@ Everything else in this document is negotiable. This rule is not.
   - the battle command menu (FIGHT / BAG / POKéMON / RUN, moves): overlaid along the bottom of the battle
     screen;
   - touch-only screens (Pokédex, PC boxes, bag): full-screen overlays.
-- **Title screen and cutscenes** show both DS screens together, stacked, because they were drawn as one
-  composition (logo above, Giratina below). Gameplay never does.
+- **Everything is one screen, title and cutscenes included** (owner, 30 Nov 2026). The title shows
+  Platinum's top screen (the logo); the bottom screen is not shown.
 - On-screen buttons overlay the game (transparent), hidden when a Bluetooth controller is connected.
 - The screen-nudge buttons and the "dual screens in portrait" layout are dropped.
 - The 2D/3D toggle stays.
