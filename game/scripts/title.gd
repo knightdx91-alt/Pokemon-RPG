@@ -20,6 +20,10 @@ enum Phase { INTRO, LIVE, EXIT }
 
 var top: DsScreen
 var bottom: DsScreen
+var _fill_top: TextureRect
+var _fill_bottom: TextureRect
+var _fade: ColorRect
+var _edges: Dictionary = {}
 var _phase := Phase.INTRO
 var _frame := 0
 var _live_frames := 0
@@ -64,6 +68,23 @@ func _ready() -> void:
 	# (the 3D Giratina goes here, between BG3 and BG1)
 	bottom.add_layer("bg1", load("res://assets/title/title_bottom_bg1.png"))
 	add_child(bottom)
+	# Space around the 4:3 screen (owner's pick, 30 Nov 2026): the screen's own edge colour, carried out
+	# to the display's edges and darkening a little with distance. Outside the DS picture, never over it.
+	_fill_top = TextureRect.new()
+	_fill_bottom = TextureRect.new()
+	for f in [_fill_top, _fill_bottom]:
+		f.stretch_mode = TextureRect.STRETCH_SCALE
+		f.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		f.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(f)
+	for id in ["top", "blur"]:
+		_edges[id] = _edge_colours(top.layer(id).texture)
+	_set_fill("top")
+	# Brightness fades apply to the whole display (fill included), not just the DS picture.
+	_fade = ColorRect.new()
+	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_fade)
 	get_viewport().size_changed.connect(_layout)
 	_layout()
 	_start_intro()
@@ -76,6 +97,46 @@ func _layout() -> void:
 	top.scale = Vector2(sc, sc)
 	top.position = ((vs - Vector2(256.0, 192.0) * sc) / 2.0).floor()
 	bottom.visible = false
+	var h := 192.0 * sc
+	_fill_top.position = Vector2(0, 0)
+	_fill_top.size = Vector2(vs.x, top.position.y + 1)
+	_fill_bottom.position = Vector2(0, top.position.y + h - 1)
+	_fill_bottom.size = Vector2(vs.x, vs.y - (top.position.y + h) + 1)
+	# sideways the screen fills the height; any thin side gaps take the same colour
+	_fill_top.visible = top.position.y > 0
+	_fill_bottom.visible = top.position.y > 0
+
+## Average colour of the screen's first and last pixel rows.
+func _edge_colours(tex: Texture2D) -> Array:
+	var img := tex.get_image()
+	var out := []
+	for y in [0, img.get_height() - 1]:
+		var c := Color(0, 0, 0)
+		for x in img.get_width():
+			c += img.get_pixel(x, y)
+		out.append(c / float(img.get_width()))
+	return out
+
+func _set_fill(id: String) -> void:
+	var e: Array = _edges[id]
+	_fill_top.texture = _gradient(e[0].darkened(0.45), e[0])
+	_fill_bottom.texture = _gradient(e[1], e[1].darkened(0.45))
+
+func _gradient(from: Color, to: Color) -> GradientTexture2D:
+	var g := Gradient.new()
+	g.set_color(0, from)
+	g.set_color(1, to)
+	var t := GradientTexture2D.new()
+	t.gradient = g
+	t.fill_from = Vector2(0, 0)
+	t.fill_to = Vector2(0, 1)
+	t.width = 4
+	t.height = 64
+	return t
+
+func _brightness(color: Color, level: float) -> void:
+	var steps := clampf(roundf(level), 0.0, 16.0)
+	_fade.color = Color(color.r, color.g, color.b, steps / 16.0)
 
 func _start_intro() -> void:
 	_phase = Phase.INTRO
@@ -83,8 +144,8 @@ func _start_intro() -> void:
 	top.layer("press").visible = false
 	top.layer("blur").visible = false
 	top.layer("top").visible = false
-	top.set_brightness(Color.WHITE, 16)
-	bottom.set_brightness(Color.BLACK, 16)
+	_set_fill("top")
+	_brightness(Color.BLACK, 16)
 
 func _physics_process(_d: float) -> void:
 	match _phase:
@@ -94,13 +155,12 @@ func _physics_process(_d: float) -> void:
 
 func _intro_step() -> void:
 	_frame += 1
-	# bottom: StartScreenFade(MAIN, in, black, 48 steps, 1 frame)
-	bottom.set_brightness(Color.BLACK, 16.0 - 16.0 * minf(_frame, 48) / 48.0)
+	# (Giratina's screen fades in from black over frames 0-48 and is not shown on the one screen.)
 	if _frame == 60:  # title camera has moved in: logo + top border appear, top fades in from white
 		top.layer("top").visible = true
 	if _frame >= 60:
 		var t := minf(_frame - 60, 48) / 48.0  # 16 steps x 3 frames
-		top.set_brightness(Color.WHITE, 16.0 - 16.0 * t)
+		_brightness(Color.WHITE, 16.0 - 16.0 * t)
 	if _frame >= 60 + 90 and _frame >= 60 + 48:
 		_phase = Phase.LIVE
 		_live_frames = 0
@@ -117,8 +177,7 @@ func _exit_step() -> void:
 	_exit_frames += 1
 	if _exit_frames >= 10:
 		var lv := minf(_exit_frames - 10 + 1, 6) / 6.0 * 16.0
-		top.set_brightness(Color.WHITE, lv)
-		bottom.set_brightness(Color.WHITE, lv)
+		_brightness(Color.WHITE, lv)
 	if _exit_frames >= 10 + 6 + 30:
 		# Next: Prof. Rowan's new-game intro (not built yet). Back to the title for now.
 		_start_intro()
@@ -131,6 +190,7 @@ func _press() -> void:
 	top.layer("press").visible = false
 	top.layer("top").visible = false
 	top.layer("blur").visible = true
+	_set_fill("blur")
 
 func _unhandled_input(e: InputEvent) -> void:
 	if e.is_action_pressed("ds_a") or e.is_action_pressed("ds_start") or e.is_action_pressed("ui_accept"):
