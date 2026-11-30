@@ -160,3 +160,12 @@ Giratina portal animation, two white flashes, a white fade, a 48-frame fade-in, 
 then the top screen fades in from white. Decomp sparse-cloned at /home/user/pokeplatinum
 (`git clone --depth 1 --filter=blob:none --sparse https://github.com/pret/pokeplatinum`; codeload 403s,
 git works).
+
+## 🐉 Title 3D (Giratina) — started 30 Nov 2026
+- Models + animations converted with **apicula** (github.com/scurest/apicula, 0BSD; built from source at
+  `~/tools/apicula`, `cargo build --release`): `apicula convert giratina.nsbmd giratina.nsbca giratina.nsbta -o <dir> -f glb`
+  (each model with its own files; it can't read `.nsbma` material-colour animations). Output in `game/assets/title3d/`.
+- `scripts/giratina_view.gd`: 256x192 transparent SubViewport, title camera/hover numbers from title_screen.c, layered
+  between the bottom screen's BG3 and BG1. Apicula exports unlit materials, so the DS lighting isn't applied yet.
+- Open question for the owner: how Giratina shows on the ONE screen (the DS draws it on the bottom screen, which the
+  single-screen layout doesn't show).

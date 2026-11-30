@@ -20,6 +20,7 @@ enum Phase { INTRO, LIVE, EXIT }
 
 var top: DsScreen
 var bottom: DsScreen
+var giratina: GiratinaView
 var _fill_top: TextureRect
 var _fill_bottom: TextureRect
 var _fade: ColorRect
@@ -65,7 +66,9 @@ func _ready() -> void:
 	add_child(top)
 	bottom = DsScreen.new()
 	bottom.add_layer("bg3", load("res://assets/title/title_bottom_bg3.png"))
-	# (the 3D Giratina goes here, between BG3 and BG1)
+	giratina = GiratinaView.new()
+	add_child(giratina)
+	bottom.add_layer("giratina", giratina.get_texture())  # 3D, BG0 priority 1: between BG3 and BG1
 	bottom.add_layer("bg1", load("res://assets/title/title_bottom_bg1.png"))
 	add_child(bottom)
 	# Space around the 4:3 screen (owner's pick, 30 Nov 2026): the screen's own edge colour, carried out
