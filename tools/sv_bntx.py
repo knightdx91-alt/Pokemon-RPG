@@ -6,7 +6,7 @@ from PIL import Image
 FMT = {
     0x0B: (1, 1, 4, 'rgba'), 0x02: (1, 1, 1, 'r8'), 0x09: (1, 1, 2, 'rg8'),
     0x1A: (4, 4, 8, 1), 0x1B: (4, 4, 16, 2), 0x1C: (4, 4, 16, 3),
-    0x1D: (4, 4, 8, 4), 0x1E: (4, 4, 16, 5), 0x1F: (4, 4, 16, 6), 0x20: (4, 4, 16, 7),
+    0x1D: (4, 4, 8, 4), 0x0E: (1, 1, 4, 'rgba'), 0x1E: (4, 4, 16, 5), 0x1F: (4, 4, 16, 6), 0x20: (4, 4, 16, 7),
 }
 
 def deswizzle(data, w_el, h_el, bpp, block_h):
@@ -22,7 +22,7 @@ def deswizzle(data, w_el, h_el, bpp, block_h):
         buf = np.concatenate([buf, np.zeros(need - len(buf), np.uint8)])
     return buf[addr].tobytes()
 
-def read(path_or_bytes):
+def read(path_or_bytes, layer=0):
     b = path_or_bytes if isinstance(path_or_bytes, (bytes, bytearray)) else open(path_or_bytes, 'rb').read()
     assert b[:4] == b'BNTX', 'not BNTX'
     i = b.find(b'BRTI')
@@ -41,7 +41,9 @@ def read(path_or_bytes):
     bw, bh, bpp, dec = FMT[t]
     w_el, h_el = (w + bw - 1) // bw, (h + bh - 1) // bh
     block_h = 1 << (layout & 7)
-    data = b[off0:]
+    arrays = max(1, struct.unpack_from('<i', b, i + 0x30)[0])
+    image_size = struct.unpack_from('<I', b, i + 0x50)[0]
+    data = b[off0 + (image_size // arrays) * layer:]
     lin = deswizzle(data, w_el, h_el, bpp, block_h) if tile == 0 else data[:w_el * h_el * bpp]
     if dec == 'rgba':
         img = Image.frombytes('RGBA', (w_el, h_el), lin)
@@ -55,4 +57,4 @@ def read(path_or_bytes):
         img = Image.frombytes('RGBA' if dec in (1, 2, 3, 7) else ('RGB' if dec in (5, 6) else 'L'), (w_el * 4, h_el * 4), lin, 'bcn', *args)
         img = img.convert('RGBA')
     srgb = (fmt & 0xFF) == 0x06
-    return name, img.crop((0, 0, w, h)), {'format': hex(fmt), 'srgb': srgb}
+    return name, img.crop((0, 0, w, h)), {'format': hex(fmt), 'srgb': srgb, 'layers': arrays}

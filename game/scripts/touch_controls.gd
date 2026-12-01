@@ -17,6 +17,7 @@ signal menu_pressed
 const RUN_AT := 0.85          # pushed this far out = run (Platinum's running shoes, by thumb)
 
 var enabled := false: set = set_enabled
+var stick_left_only := false     # true: only touches on the left half start the stick (the right half turns a camera)
 var _stick_id := -1
 var _origin := Vector2.ZERO
 var _vec := Vector2.ZERO
@@ -55,6 +56,9 @@ func set_enabled(v: bool) -> void:
 	_refresh()
 
 ## -1..1 each way, y down. Touch stick, else keys / pad.
+func stick_touch() -> int:
+	return _stick_id
+
 func vector() -> Vector2:
 	if _stick_id != -1:
 		return _vec
@@ -173,7 +177,7 @@ func _input(e: InputEvent) -> void:
 		return
 	if e is InputEventScreenTouch:
 		var t := e as InputEventScreenTouch
-		if t.pressed and _stick_id == -1 and not _over_button(t.position):
+		if t.pressed and _stick_id == -1 and not _over_button(t.position) and (not stick_left_only or t.position.x < get_viewport().get_visible_rect().size.x * 0.5):
 			_stick_id = t.index
 			_origin = t.position
 			_vec = Vector2.ZERO

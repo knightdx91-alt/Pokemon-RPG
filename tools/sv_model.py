@@ -22,6 +22,7 @@ from sv_trinity import Romfs
 
 FMT = {20: ('u1', 4, True), 22: ('u1', 4, False), 39: ('<u2', 4, True), 43: ('<f2', 4, False),
        48: ('<f4', 2, False), 51: ('<f4', 3, False), 54: ('<f4', 4, False), 36: ('<u4', 1, False)}
+MAX_TEX = 0                       # >0: downscale textures so their longest side is at most this
 SKIN_TONE = [0.62, 0.40, 0.32]   # linear; a light default (the real game lets the player pick)
 ATTR = {1: 'pos', 2: 'nrm', 3: 'tan', 5: 'col', 6: 'uv', 7: 'joints', 8: 'weights'}
 
@@ -92,6 +93,9 @@ class Glb:
     def texture(s, key, img):
         if key in s.tex_index:
             return s.tex_index[key]
+        if MAX_TEX and max(img.size) > MAX_TEX:
+            f = MAX_TEX / max(img.size)
+            img = img.resize((max(1, int(img.width * f)), max(1, int(img.height * f))), 1)
         bio = io.BytesIO(); img.save(bio, 'PNG')
         s.imgs.append({'bufferView': s.view(bio.getvalue()), 'mimeType': 'image/png', 'name': key})
         s.texs.append({'source': len(s.imgs) - 1, 'sampler': 0})
@@ -166,8 +170,8 @@ def mat_gltf(g, rf, base, name, info, cache):
         return m
     tx = info['textures']
     sh = info['shader']
-    if name.endswith('shadow_mat') or 'Shadow' in info.get('shader_name', ''):
-        return None
+    if name.endswith('shadow_mat') or info.get('shader_name', '') in ('Shadow', 'Decal'):
+        return None          # shadow casters and ground decals (soft shadows blended into the terrain) aren't drawn
     if sh.get('EnableBaseColorMap', 'True') == 'True' and 'BaseColorMap' in tx:
         img = load_tex(rf, base, tx['BaseColorMap'], cache)
         layers = [info['vec4'].get('BaseColorLayer%d' % k) for k in range(1, 5)]
