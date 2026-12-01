@@ -24,12 +24,16 @@ is decrypted per session into /tmp/svx (steps in CLAUDE.md, "Scarlet's program d
 
 ## Decompiling everything (1 Dec 2026)
 Outputs stay in /tmp/svx (the repo is public; they are game code). Re-make them each session:
-- **Lua (all six scripts, 37,843 functions; 3 left as disassembly)**: unluac 1.2.3.569 (sourceforge, Sept 2025, Lua 5.4) at
+- **Lua (all six scripts, 37,843 functions, all decompiled)**: unluac 1.2.3.569 (sourceforge, Sept 2025, Lua 5.4) at
   `~/tools/unluac/unluac.jar`, plus `tools/unluac/UnluacBatch.java` compiled into `~/tools/unluac/driver/`
   (`javac -cp ../unluac.jar UnluacBatch.java`): one JVM decompiles thousands of chunks. Then
   `python3 tools/sv_luasplit.py <x.blua> <x.lua>` splits the bytecode into one chunk per function (unluac aborts a whole file
   on one bad function; main.blua has three), each wrapped in a synthetic main that supplies `_ENV` and stands in for the
-  parent's locals, so every function decompiles on its own (main.blua: 12 s). Then
+  parent's locals, so every function decompiles on its own (main.blua: 12 s). Three functions in main.blua hit an unluac
+  bug (a jump read as a `break` outside any loop: NullPointerException in ControlFlowHandler.is_break_jmp);
+  `tools/unluac/PatchBreak.java` (javassist 3.30.2 from Maven Central) adds the missing null check and writes a patched
+  class: `javac -cp javassist.jar PatchBreak.java; java -cp javassist.jar:. PatchBreak unluac.jar out/`, then
+  `zip` it into a copy of the jar and pass `--unluac <copy>` (its folder needs the `driver/` too). Then
   `python3 tools/sv_luanames.py decomp/scarlet/lua_names.tsv <x.lua> <named.lua>` labels every `-- @fn` section with the
   class and method its parent stores it under (`-- @fn 4822 [ok]  main_battle_BattleManager.IsBattle`) and swaps in every
   known name (about 22% of hashed identifiers so far). Locals are register names (L3_2, A0_2): debug info is stripped.
@@ -39,7 +43,10 @@ Outputs stay in /tmp/svx (the repo is public; they are game code). Re-make them 
   decompiles on 4 threads into batches of 1,000 (`NNNNNN.c.gz`, each function under `// @ <address>`). About 1,800 functions
   a minute on 4 cores (~1.7 h for all). Command: `analyzeHeadless <proj> full -import main.bin -loader BinaryLoader
   -loader-baseAddr 0 -processor AARCH64:LE:64:v8A -noanalysis -scriptPath tools/ghidra -postScript SvDecompileAll.java
-  funcs.tsv <outdir> 4` (funcs.tsv = address, size, name; labels.tsv beside it).
+  funcs.tsv <outdir> 4` (funcs.tsv = address, size, name; labels.tsv and segs.txt (rodata and data starts, hex) beside
+  it). The same for the other two code files, `sdk` (Nintendo SDK, 39,182 functions, mostly named from its exports) and
+  `subsdk0` (13,595). Functions that time out at 60 s: `tools/ghidra/SvRetry.java <addresses> <out.c> <seconds>` on the
+  existing project (`-process <name> -noanalysis -readOnly`).
 
 ## Next
 - More names: 3-word compounds for classes, the 8,602 message tables' labels, flatbuffer schema field names; the 32-bit

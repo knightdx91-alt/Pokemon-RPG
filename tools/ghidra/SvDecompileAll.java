@@ -26,14 +26,21 @@ public class SvDecompileAll extends GhidraScript {
     AddressSpace sp = currentProgram.getAddressFactory().getDefaultAddressSpace();
     Memory mem = currentProgram.getMemory();
     // sections: .text rx, .rodata r, .data/.bss rw
+    // section starts (hex: rodata, data) from segs.txt beside funcs.tsv; main's by default
+    long ro = 0x3440000L, da = 0x4383000L;
+    File sf = new File(new File(a[0]).getParentFile(), "segs.txt");
+    if (sf.exists()) {
+      String[] q = Files.readAllLines(sf.toPath()).get(0).trim().split("\\s+");
+      ro = Long.parseLong(q[0], 16); da = Long.parseLong(q[1], 16);
+    }
     MemoryBlock b = mem.getBlocks()[0];
     if (mem.getBlocks().length == 1) {
-      mem.split(b, sp.getAddress(0x3440000L));
-      mem.split(mem.getBlock(sp.getAddress(0x3440000L)), sp.getAddress(0x4383000L));
+      mem.split(b, sp.getAddress(ro));
+      mem.split(mem.getBlock(sp.getAddress(ro)), sp.getAddress(da));
       for (MemoryBlock x : mem.getBlocks()) {
         long s = x.getStart().getOffset();
-        x.setExecute(s == 0); x.setWrite(s >= 0x4383000L); x.setRead(true);
-        x.setName(s == 0 ? ".text" : s == 0x3440000L ? ".rodata" : ".data");
+        x.setExecute(s == 0); x.setWrite(s >= da); x.setRead(true);
+        x.setName(s == 0 ? ".text" : s == ro ? ".rodata" : ".data");
       }
     }
     List<Address> entries = new ArrayList<>();
