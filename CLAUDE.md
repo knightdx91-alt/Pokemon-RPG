@@ -439,3 +439,16 @@ git works).
 
 ## ✅ Build order step 1 COMPLETE (1 Dec 2026): all seven starting towns signed off ("They all look good, move on to step 2").
 ## ▶ Step 2: full regions, Sinnoh first. Owner's call: the APK loads a whole region at once (no streaming, no loading screens).
+
+## 🗺️ Sinnoh, whole overworld (v0.4.29, step 2 begins)
+- `python3 tools/compose_field.py --region /home/user/pokeplatinum /tmp/pokemon-platinum.nds game/assets/field sinnoh twinleaf_town`
+  (ROM Drive id `17pbLDu1VxBpO9Jf3AbWO9ZEH9O1ecVcc` -> /tmp/pokemon-platinum.nds): all 468 cells of map matrix 0 (30x30; land 65535 =
+  empty, as in the game) + 222 prop models, 42 MB. Each cell uses its matrix header's area data (texture set t<N>/, prop texture set
+  p<N>/); 'everywhere' cells (forest / sea borders) take the nearest named cell's. Cell height = matrix altitude * 8
+  (land_data.c); field.gd puts the cell at that y and BDHC plates are relative to it (height_at adds the cell's y). Twinleaf's cells
+  come first (spawn / warps work from cells[0]).
+- Loaded all at once (owner's call): ~0.8 s, ~970 nodes, 120-150 fps here. `Field.next_map` defaults to "sinnoh", so CONTINUE and
+  the intro's end land in the whole region; the menu still lists the single towns.
+- Checked: Twinleaf -> Route 201 -> Sandgem -> Route 202 -> Jubilife join up with the right heights.
+- Not yet: doors / interiors, people, signs, grass encounters, water / ledges behaviour, the 2D toggle, seasonless Platinum
+  details (texture animations), checking the north (Mt Coronet altitudes, Snowpoint).

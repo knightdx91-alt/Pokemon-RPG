@@ -138,6 +138,82 @@ def main():
     print('field map ->', dest, len(cells), 'cell(s),', len(props_used), 'prop models')
 
 
+def main_region():
+    """--region <pokeplatinum> <platinum.nds> <out_dir> <slug> <start_map>: every cell of map matrix 0 (the whole Sinnoh
+    overworld, loaded at once by the game: the owner's call, no streaming). Each cell takes the area data (texture set
+    + prop texture set) of its matrix header; 'everywhere' cells (sea, forest borders) take the nearest named cell's.
+    A cell sits at its matrix altitude * 8 (land_data.c: altitude * MAP_OBJECT_TILE_SIZE / 2). Land models go in
+    t<set>/, props in p<set>/ (apicula names textures per set, so sets don't share PNG folders)."""
+    repo, rom_path, out, slug, start_map = sys.argv[2:7]
+    import ndspy.rom, ndspy.narc
+    rom = ndspy.rom.NintendoDSRom.fromFile(rom_path)
+    field = os.path.join(repo, 'res/field')
+    prop_names = open(os.path.join(field, 'props/models/map_prop_models.order')).read().split()
+    ids = map_header_ids(repo)
+    inv = {v: k for k, v in ids.items()}
+    w, h, hdr, alt, land = matrix(ndspy.narc.NARC(rom.getFileByName('fielddata/mapmatrix/map_matrix.narc')).files[0])
+    def area_of(i):
+        name = inv.get(hdr[i], '')[len('MAP_HEADER_'):].lower()
+        if not name or name == 'everywhere':
+            return None
+        try:
+            hd = json.load(open(os.path.join(field, 'maps', name, 'header.json')))
+            return json.load(open(os.path.join(field, 'area_data', hd['areaData'] + '.json')))
+        except Exception:
+            return None
+    areas = {i: area_of(i) for i in range(w * h) if land[i] != 0xFFFF}
+    named = [i for i, a in areas.items() if a]
+    def nearest(i):
+        c, r = i % w, i // w
+        j = min(named, key=lambda k: (k % w - c) ** 2 + (k // w - r) ** 2)
+        return areas[j]
+    dest = os.path.join(out, slug)
+    os.makedirs(dest, exist_ok=True)
+    start = ids['MAP_HEADER_' + start_map.upper()]
+    cells, props_used = [], set()
+    for i in sorted(areas):
+        a = areas[i] or nearest(i)
+        tset = int(a['mapTextureSet'].split('_')[-1])
+        pset = int(a['mapPropSet'].split('_')[-1])
+        col, row = i % w, i // w
+        d = open(os.path.join(field, 'mapmodels/data/map_data_%03d.bin' % land[i]), 'rb').read()
+        ao, p, m, b = struct.unpack_from('<4I', d, 0)
+        attrs = list(struct.unpack_from('<1024H', d, 0x10))
+        y0 = (alt[i] if alt else 0) * 8.0
+        props = []
+        for k in range(p // 48):
+            o = 0x10 + ao + 48 * k
+            mid, = struct.unpack_from('<I', d, o)
+            props.append({'id': mid, 'glb': 'p%d/prop_%d' % (pset, mid),
+                          'pos': [v / FX for v in struct.unpack_from('<3i', d, o + 4)],
+                          'rot': [v * 360.0 / 65536 for v in struct.unpack_from('<3i', d, o + 16)],
+                          'scale': [v / FX for v in struct.unpack_from('<3i', d, o + 28)]})
+            props_used.add((pset, mid))
+        tdir = os.path.join(dest, 't%d' % tset)
+        os.makedirs(tdir, exist_ok=True)
+        tmp = tempfile.mkdtemp()
+        mp = os.path.join(tmp, 'land.nsbmd')
+        open(mp, 'wb').write(d[0x10 + ao + p:0x10 + ao + p + m])
+        model = 'land_%d_%d' % (col, row)
+        convert(mp, os.path.join(field, 'mapmodels/texture_sets', a['mapTextureSet'] + '.nsbtx'), tdir, model)
+        shutil.rmtree(tmp)
+        cells.append({'col': col, 'row': row, 'land': land[i], 'y': y0, 'model': 't%d/%s' % (tset, model),
+                      'attrs': attrs, 'props': props, 'start': hdr[i] == start,
+                      'plates': bdhc(d[0x10 + ao + p + m:0x10 + ao + p + m + b])})
+    for pset, mid in sorted(props_used):
+        pdir = os.path.join(dest, 'p%d' % pset)
+        os.makedirs(pdir, exist_ok=True)
+        convert(os.path.join(field, 'props/models', prop_names[mid]),
+                os.path.join(field, 'props/texture_sets', 'prop_texture_set_%03d.nsbtx' % pset), pdir, 'prop_%d' % mid)
+    # put the start map's cells first (field.gd's spawn / warps work from cells[0])
+    cells.sort(key=lambda c: (not c['start'], c['row'], c['col']))
+    ev = json.load(open(os.path.join(field, 'maps', start_map, 'events.json')))
+    json.dump({'name': slug, 'region': True, 'cells': cells, 'warps': ev['warp_events'],
+               'objects': ev['object_events'], 'bg_events': ev['bg_events']},
+              open(os.path.join(dest, 'map.json'), 'w'))
+    print('region ->', dest, len(cells), 'cells,', len(props_used), 'prop models')
+
+
 def main_hgss():
     ext, hg, out, map_id, slug = sys.argv[2:7]
     man = json.load(open(os.path.join(ext, 'MANIFEST.json')))
@@ -196,5 +272,8 @@ def main_hgss():
     print('field map ->', dest, len(cells), 'cell(s),', len(props_used), 'prop models')
 
 
+if __name__ == '__main__' and sys.argv[1] == '--region':
+    main_region()
+    sys.exit(0)
 if __name__ == '__main__':
     main_hgss() if sys.argv[1] == '--hgss' else main()

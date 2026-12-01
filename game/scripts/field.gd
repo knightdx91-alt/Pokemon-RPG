@@ -25,8 +25,8 @@ const WALK := 1.0              # units per frame (60 fps): one tile per 16 frame
 const RUN_AT := 0.85
 const RADIUS := 5.0            # feet half-width for collision
 
-static var next_map := "twinleaf_town"
-const MAPS := [["twinleaf_town", "Twinleaf Town"], ["new_bark", "New Bark Town"], ["pallet_town", "Pallet Town"], ["littleroot", "Littleroot Town"], ["nuvema_town", "Nuvema Town"], ["vaniville_town", "Vaniville Town"], ["iki_town", "Iki Town"]]   # Menu -> pick a town (pipeline preview)
+static var next_map := "sinnoh"
+const MAPS := [["sinnoh", "Sinnoh (whole region)"], ["twinleaf_town", "Twinleaf Town"], ["new_bark", "New Bark Town"], ["pallet_town", "Pallet Town"], ["littleroot", "Littleroot Town"], ["nuvema_town", "Nuvema Town"], ["vaniville_town", "Vaniville Town"], ["iki_town", "Iki Town"]]   # Menu -> pick a town (pipeline preview)
 var map_name := "twinleaf_town"
 var gender := "boy"
 var _map: Dictionary
@@ -183,7 +183,7 @@ func _load_map(name: String) -> void:
 	_ray_height = _map.get("height", "") == "ray"
 	var c0: Dictionary = _map.cells[0]
 	for c in _map.cells:
-		var origin := Vector3((c.col - c0.col) * 2.0 * HALF, 0, (c.row - c0.row) * 2.0 * HALF)
+		var origin := Vector3((c.col - c0.col) * 2.0 * HALF, float(c.get("y", 0.0)), (c.row - c0.row) * 2.0 * HALF)
 		_cells.append({"col": c.col, "row": c.row, "attrs": c.attrs, "plates": c.plates, "origin": origin})
 		var land: Node3D = (load(dir + c.model + ".glb") as PackedScene).instantiate()
 		land.position = origin
@@ -192,7 +192,7 @@ func _load_map(name: String) -> void:
 			for mi in land.find_children("*", "MeshInstance3D", true, false):
 				(mi as MeshInstance3D).create_trimesh_collision()
 		for p in c.props:
-			var node: Node3D = (load(dir + "prop_%d.glb" % int(p.id)) as PackedScene).instantiate()
+			var node: Node3D = (load(dir + String(p.get("glb", "prop_%d" % int(p.id))) + ".glb") as PackedScene).instantiate()
 			node.position = origin + Vector3(p.pos[0], p.pos[1], p.pos[2])
 			node.rotation_degrees = Vector3(p.rot[0], p.rot[1], p.rot[2])
 			node.scale = Vector3(p.scale[0], p.scale[1], p.scale[2])
@@ -296,13 +296,15 @@ func height_at(p: Vector3, near: float) -> float:
 	var l: Vector3 = p - c.origin
 	var best := near
 	var found := false
+	near -= c.origin.y          # plates are in the cell's own heights; the cell sits at its matrix altitude
+	best -= c.origin.y
 	for pl in c.plates:
 		if l.x >= pl[0] and l.x <= pl[2] and l.z >= pl[1] and l.z <= pl[3]:
 			var y: float = -(pl[4] * l.x + pl[6] * l.z + pl[7]) / pl[5]
 			if not found or absf(y - near) < absf(best - near):
 				best = y
 				found = true
-	return best
+	return best + c.origin.y
 
 func _spawn() -> void:
 	if _oras:
