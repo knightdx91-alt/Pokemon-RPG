@@ -47,8 +47,10 @@ FMT_SIZE = [1, 1, 2, 4]
 CAMERA = {'pitch': 38.0, 'fov': 32.0, 'dist': 300.0, 'lift': 10.0, 'near': 10.0, 'far': 3000.0}
 # H3D textures are stored bottom-up relative to GFL2's (Ultra Moon models): flip V (checked against the screenshot:
 # unflipped, the house walls sampled the roof texture's cream corner)
-FLIPV = os.environ.get('FLIPV', '1') == '1'
-SPAWN = {'littleroot': [0, -135], 'vaniville': [0, 0]}   # ORAS units: on the path in front of the player's house
+FLIPV = os.environ.get('FLIPV', '0' if os.environ.get('GAME3DS') == 'xy' else '1') == '1'
+# (X/Y: no flip; checked on Vaniville: flipped, the planter edges sampled the magenta corner of ts_kabe02 and the
+# shutters came out blue instead of brown)
+SPAWN = {'littleroot': [0, -135], 'vaniville_town': [0, 430]}   # ORAS units: on the path in front of the player's house
 
 
 def u16(d, o): return struct.unpack_from('<H', d, o)[0]
@@ -236,6 +238,7 @@ def material_pica(d, mrec):
             'bump': d[mp + 0xA7] if d[mp + 0xA6] else -1, 'tcs': tcs, 'src': [int(round(x)) for x in src[:3]],
             'blend_raw': bf, 'blend': ((bf >> 16) & 15) == 6 and ((bf >> 20) & 15) == 7,
             'blend_mul': ((bf >> 16) & 15) == 0 and ((bf >> 20) & 15) in (2, 4),   # src ZERO, dst SRC_COLOR = multiply
+            'blend_add': ((bf >> 16) & 15) == 6 and ((bf >> 20) & 15) == 1,        # src SRC_ALPHA, dst ONE = additive
             'atest': regs.get(0x104, 0), 'cull': regs.get(0x040, 2) & 3, 'stencil': regs.get(0x105, 0),
             'stencil_op': regs.get(0x106, 0), 'depth': regs.get(0x107, 0x1f71),
             'luts': [{'h': None, 'in': 0, 'scale': 0, 'abs': False} for _ in range(3)], 'vcol': 'raw'}
@@ -245,11 +248,12 @@ def unit_wraps(d, mrec):
     """TEXUNIT0/1/2_PARAM (0x083 / 0x093 / 0x09B) from the material's texture commands: wrap T bits 8-10, S bits
     12-14 (0 clamp, 1 border, 2 repeat, 3 mirror)."""
     tp, tn = u32(d, mrec + 0x10), u32(d, mrec + 0x14)
-    out = [(2, 2)] * 3
+    out = [(2, 2, True)] * 3
     for reg, p in pica_commands(words(d, tp, tn)) if tn < 4096 else []:
         for k, r in enumerate((0x083, 0x093, 0x09B)):
             if reg == r:
-                out[k] = ((p[0] >> 12) & 7, (p[0] >> 8) & 7)
+                # + bit 1 = magnification linear, bit 2 = minification linear (Citra's TexturingRegs)
+                out[k] = ((p[0] >> 12) & 7, (p[0] >> 8) & 7, bool(p[0] & 6))
     return out
 
 
@@ -399,7 +403,7 @@ def model_prims(root, model, tag, xform=None, sources=None):
         tex = mat['texture']
         img = images.get(tex)
         alpha = img is not None and img.mode == 'RGBA' and img.getextrema()[3][0] < 128
-        mrec = info['mesh_table'] + mi * 0x2C
+        mrec = info['mesh_table'] + mi * model.material_layout()[0]
         pica = material_pica(d, mrec)
         wraps = unit_wraps(d, mrec)
         units = []
@@ -413,7 +417,8 @@ def model_prims(root, model, tag, xform=None, sources=None):
             tc = pica['tcs'][k]
             units.append({'file': fname, 'uv': pica['src'][k] if k < 3 else 0,
                           'xf': uv_transform(tc['scale'][0], tc['scale'][1], tc['rot'], tc['trans'][0], tc['trans'][1], (mu, mv)),
-                          'clamp': [wraps[k][0] in (0, 1), wraps[k][1] in (0, 1)], 'env': tc['mapping'] in (1, 2)})
+                          'clamp': [wraps[k][0] in (0, 1), wraps[k][1] in (0, 1)], 'env': tc['mapping'] in (1, 2),
+                          'linear': wraps[k][2]})
         pica['units'] = units
         pica['layer'] = (key >> 8) & 3
         pica['prio'] = key & 0xff
@@ -494,6 +499,7 @@ def convert(root, member, out_dir, slug):
     garc, parc, _ = ARCHIVES[GAME]
     prims, side, pngs, images = [], {}, {}, {}
     base = None
+    ground = []      # placement heights: the town's ground level (Vaniville sits at 144)
     for mi_, mem in enumerate(members):
         raw = open(os.path.join(root, garc, '%04d.bin' % mem), 'rb').read()
         offs = [u32(raw, 8 + 4 * i) & 0x7fffffff for i in range(u16(raw, 2))]
@@ -515,6 +521,7 @@ def convert(root, member, out_dir, slug):
                 print('skip placement', k, pl['model'])
                 continue
             sc, rot, ps = np.array(pl['scale']), pl['rot'], np.array(pl['pos'])
+            ground.append(ps[1])
 
             def xf(p, sc=sc, rot=rot, ps=ps):
                 q = p * sc
@@ -533,7 +540,8 @@ def convert(root, member, out_dir, slug):
     json.dump({'pica': side}, open(os.path.join(dest, 'land.json'), 'w'))
     # ORAS tiles are 18 units (a cell is 720); the game's field works in Platinum's 16-unit tiles
     json.dump({'name': slug, 'game': 'oras', 'model': info['name'], 'member': member, 'glb': 'land.glb',
-               'scale': 16.0 / 18.0, 'spawn': SPAWN.get(slug, [0, 0]), 'camera': CAMERA, 'warps': [], 'objects': [], 'bg_events': []},
+               'scale': 16.0 / 18.0, 'spawn': SPAWN.get(slug, [0, 0]),
+               'spawn_ray': (float(np.median(ground)) if ground else 0.0) * 16.0 / 18.0 + 30.0, 'camera': CAMERA, 'warps': [], 'objects': [], 'bg_events': []},
               open(os.path.join(dest, 'map.json'), 'w'))
     allpos = np.concatenate([p['pos'] for p in prims])
     print(slug, info['name'], len(prims), 'primitives,', len(images), 'textures, bounds', allpos.min(0), allpos.max(0))

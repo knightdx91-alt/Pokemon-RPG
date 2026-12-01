@@ -392,9 +392,16 @@ git works).
 - Not yet: Route 1 (the cell north), the matrix decode (bw_common's cell columns are off: Nuvema is col 24 row 23 by its
   model name, the matrix read says 26, 11), doors / warps, NPCs, seasons.
 
-## 🗼 Vaniville Town (Kalos, Pokémon X) — in progress
-- ROM: Drive id `1ABu0vDdYt8juhWxiFpP8vWBbtBHaos5d` (zip) -> 3ds_decomp -o /tmp/x. Archives: terrain 'GR' a/0/4/1 (Vaniville =
-  members 12 + 14, models map01_11_14 / map01_11_15), placed models 'BM' a/0/2/4 (BCH at 0x80), area packs a/0/1/3,
-  textures a/1/6/5. `GAME3DS=xy python3 tools/oras_map.py /tmp/x/unpacked 12,14 ...` (oras_map takes several cells now).
-- X's BCHs are BackwardCompatibility 7: no dataExtended (fixed in Pokemon-Game bch.py), but the material table and some
-  pointers still don't line up (materials read as garbage): the older H3DMaterial layout / relocation targets are next.
+## 🗼 Vaniville Town (Kalos, Pokémon X) — v0.4.25, waiting for the owner's sign-off
+- ROM: Drive id `1ABu0vDdYt8juhWxiFpP8vWBbtBHaos5d` (zip) -> 3ds_decomp -o /tmp/x (6.2 GB, ephemeral). Archives: terrain 'GR'
+  a/0/4/1 (Vaniville = members 12 + 14, models map01_11_14 / map01_11_15), placed models 'BM' a/0/2/4 (BCH at 0x80; 1 = street
+  lamp, 2 = a house front, 5 = doors, 10 = map stand), area packs a/0/1/3, textures a/1/6/5, zones 'ZO' a/0/1/2.
+- `GAME3DS=xy python3 tools/oras_map.py /tmp/x/unpacked 12,14 game/assets/field vaniville_town` (several cells: each terrain
+  is centred on its own cell, placements are world units; the town sits at height 144 -> map.json `spawn_ray`).
+- X's BCHs are BackwardCompatibility 7 (Pokemon-Game bch.py handles it): no dataExtended, relocation source 1 = the GPU
+  section, H3DMaterial records 0x58 long with the texture names at +0x48..+0x54 (`material_layout()`), TEXUNIT_DIM with the
+  width in the high half. No V flip for X (FLIPV defaults to 0 for xy; flipped, planters sampled the magenta corner of
+  ts_kabe02). Map texture units carry their sampler filter (`linear`, TEXUNIT_PARAM bits 1-2): Kalos maps are nearest,
+  no mipmaps. Additive blending (src alpha, one: the wind-in-the-grass overlays) = `blend_add`.
+- Same ORAS camera. Not yet: Route 1 / the cells around, warps / people (ZO a/0/1/2), the lamps' glass, collision from the
+  game's own data.

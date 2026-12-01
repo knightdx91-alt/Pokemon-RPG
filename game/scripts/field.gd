@@ -26,7 +26,7 @@ const RUN_AT := 0.85
 const RADIUS := 5.0            # feet half-width for collision
 
 static var next_map := "twinleaf_town"
-const MAPS := [["twinleaf_town", "Twinleaf Town"], ["new_bark", "New Bark Town"], ["pallet_town", "Pallet Town"], ["littleroot", "Littleroot Town"], ["nuvema_town", "Nuvema Town"]]   # Menu -> pick a town (pipeline preview)
+const MAPS := [["twinleaf_town", "Twinleaf Town"], ["new_bark", "New Bark Town"], ["pallet_town", "Pallet Town"], ["littleroot", "Littleroot Town"], ["nuvema_town", "Nuvema Town"], ["vaniville_town", "Vaniville Town"]]   # Menu -> pick a town (pipeline preview)
 var map_name := "twinleaf_town"
 var gender := "boy"
 var _map: Dictionary
@@ -312,7 +312,7 @@ func _spawn() -> void:
 
 func _physics_process(_d: float) -> void:
 	if _need_spawn_height:
-		var g = _ray_ground(pos, 30.0)        # town level, below roofs and treetops
+		var g = _ray_ground(pos, float(_map.get("spawn_ray", 30.0)))   # town level, below roofs and treetops
 		if g != null:
 			pos.y = float(g)
 			_need_spawn_height = false

@@ -74,12 +74,14 @@ static func _code(p: Dictionary) -> String:
 	var luts: Array = p.luts
 	var bump := int(p.bump)
 	var atest := int(p.atest)
-	var blend: bool = p.blend
+	var blend: bool = p.blend or p.get("blend_add", false)
 	var cull: int = int(p.cull)
 	# Every material is drawn in Godot's transparent pass so GF's draw order (layer, then priority) holds; depth
 	# writes follow GPUREG_DEPTH_COLOR_MASK (blended layers usually don't write depth).
 	var depth := int(p.get("depth", 0x1f71))
 	var modes := ["unshaded", "depth_draw_always" if depth & 0x1000 else "depth_draw_never"]
+	if p.get("blend_add", false):
+		modes.append("blend_add")
 	if not depth & 1:
 		modes.append("depth_test_disabled")
 	modes.append(["cull_disabled", "cull_front", "cull_back", "cull_back"][cull & 3])
@@ -101,7 +103,9 @@ static func _code(p: Dictionary) -> String:
 		if u == null:
 			continue
 		var rep := "repeat_disable" if u.clamp[0] and u.clamp[1] else "repeat_enable"
-		s += "uniform sampler2D tex%d : filter_linear_mipmap, %s;\nuniform vec4 xf%d = vec4(1.0, 1.0, 0.0, 0.0);\n" % [i, rep, i]
+		# map units carry the sampler's filter (TEXUNIT_PARAM); field maps are nearest, no mipmaps
+		var filt := "filter_linear_mipmap" if u.get("linear", true) else "filter_nearest"
+		s += "uniform sampler2D tex%d : %s, %s;\nuniform vec4 xf%d = vec4(1.0, 1.0, 0.0, 0.0);\n" % [i, filt, rep, i]
 	for i in 3:
 		if luts[i].h != null:
 			s += "uniform sampler2D lut%d : filter_linear, repeat_disable;\n" % i
