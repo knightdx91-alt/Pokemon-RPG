@@ -65,9 +65,28 @@ def bdhc(d):
     return out
 
 
+# Door props (ov5_021D431C.c's list) and their animations (ROM arc/bm_anime_list.narc, member = prop model id: u8 has,
+# u8 flags, u8 bike slope, u8 pad, s32 anime ids x4 into res/field/props/animations/prop_animation_NNN). Hinged doors
+# have four: open going in, close behind you, open coming out, close after you; sliding ones open / close only. The
+# elevator door's are texture patterns (nsbtp), left out.
+DOOR_ANIMS = {66: (7, 8, 9, 10), 67: (7, 8, 9, 10), 68: (7, 8, 9, 10), 69: (7, 8, 9, 10), 70: (5, 6), 128: (33, 34),
+              246: (7, 8, 9, 10), 260: (7, 8, 9, 10), 298: (27, 28), 312: (7, 8, 9, 10), 313: (7, 8, 9, 10),
+              427: (5, 6), 438: (7, 8, 9, 10), 441: (29, 30), 442: (29, 30), 444: (7, 8, 9, 10), 456: (5, 6),
+              484: (27, 28), 527: (7, 8, 9, 10)}
+
+
+def door_anim_files(model):
+    """The animation files for a door prop model path (its index in map_prop_models.order = the model id)."""
+    props = os.path.dirname(os.path.dirname(model))
+    order = open(os.path.join(props, 'models', 'map_prop_models.order')).read().split()
+    base = os.path.basename(model)
+    mid = order.index(base) if base in order else -1
+    return [os.path.join(props, 'animations', 'prop_animation_%03d.nsbca' % a) for a in DOOR_ANIMS.get(mid, ())]
+
+
 def convert(model, textures, out_dir, name):
     tmp = tempfile.mkdtemp()
-    subprocess.run([APICULA, 'convert', model, textures, '-o', tmp, '-f', 'glb', '--overwrite'], check=True,
+    subprocess.run([APICULA, 'convert', model, textures, *door_anim_files(model), '-o', tmp, '-f', 'glb', '--overwrite'], check=True,
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     glb = [f for f in os.listdir(tmp) if f.endswith('.glb')][0]
     # keep apicula's texture names (shared between models of one map); the glb points at them by file name
@@ -358,6 +377,34 @@ def main_hgss():
     print('field map ->', dest, len(cells), 'cell(s),', len(props_used), 'prop models')
 
 
+def main_doors():
+    """Re-convert only the door props already under the field folder (sinnoh/p<set>/, interiors/<map>/) with their
+    animations: compose_field.py --doors <pokeplatinum> <field out>"""
+    repo, out = sys.argv[2:4]
+    field = os.path.join(repo, 'res/field')
+    names = open(os.path.join(field, 'props/models/map_prop_models.order')).read().split()
+    n = 0
+    for dirpath, _, files in os.walk(out):
+        for mid in DOOR_ANIMS:
+            if 'prop_%d.glb' % mid not in files:
+                continue
+            b = os.path.basename(dirpath)
+            if b.startswith('p') and b[1:].isdigit():
+                tex = os.path.join(field, 'props/texture_sets', 'prop_texture_set_%03d.nsbtx' % int(b[1:]))
+            else:
+                hdr = json.load(open(os.path.join(dirpath, 'map.json'))).get('header')
+                if not hdr or 'areaData' not in hdr:
+                    continue
+                area = json.load(open(os.path.join(field, 'area_data', hdr['areaData'] + '.json')))
+                tex = os.path.join(field, 'props/texture_sets', area['mapPropSet'].replace('model', 'texture') + '.nsbtx')
+            convert(os.path.join(field, 'props/models', names[mid]), tex, dirpath, 'prop_%d' % mid)
+            n += 1
+    print(n, 'door props re-converted')
+
+
+if __name__ == '__main__' and sys.argv[1] == '--doors':
+    main_doors()
+    sys.exit(0)
 if __name__ == '__main__' and sys.argv[1] == '--interiors':
     main_interiors()
     sys.exit(0)

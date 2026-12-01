@@ -465,4 +465,18 @@ git works).
   reload the scene; `_spawn_at_warp()` puts you on the matching warp (inside: on it, facing north; outside: one tile south,
   facing south), `_arrival` keeps that tile from firing until you step off, then fades in. `_apply_map_camera` handles
   `ortho` (PROJECTION_ORTHOGONAL). Checked: Twinleaf -> player house 1F -> stairs -> 2F -> back out.
-- Not yet: the morning scene (Mom, TV, Barry), people and signs, warps on the single-town preview maps, other regions.
+- v0.4.31 (owner: "the opening doors animations and fading screens… the timing seems off"): now Platinum's own sequences
+  and timings, every count in DS field frames (30/s = 2 of ours). Warps fire only as Field_CheckMapTransition fires them:
+  pushing into a door tile (behaviour 0x69) that is a warp; pushing off the exit you stand on in its direction (0x62/63/65,
+  0x6C/6D/6F); pushing from a stairs landing toward the stairs (0x5E east / 0x5F west: WALK_SLOW onto them); stepping on a
+  north entrance (0x64/0x6E) or warp panel (0x67). Door in (ov5_021D433C): door opens (anim 0), walk in (WALK_NORMAL, 8
+  frames, camera stops following, FOV -12/frame x8), hidden, door closes (anim 1), 6-step fade to black. Door out
+  (ov5_021D453C): hidden on the door tile, FOV -96, the screen opens from the middle (fade type 9, 6 steps) while the
+  door opens (anim 2), walk out south, close (anim 3), FOV back +16/frame. Transition index per map kinds (sub_02056C18:
+  building/cave/outdoors), arrivals per Unk_020EC544 (brightness in; ov5_021D5020 wipes by facing 3/5/7/39; circle into
+  caves). Door props + animations: `compose_field.py --doors <pokeplatinum> <field dir>` re-converts the door props with
+  their NSBCAs (DOOR_ANIMS from ROM arc/bm_anime_list.narc); Godot plays them at speed 0.5 (apicula times frames at 60/s,
+  map prop animations step once per field frame). Fade = a full-screen shader ColorRect (field.gd FADE_SHADER).
+  Measured here: door in 59 frames (~1 s), door out 39.
+- Not yet: the morning scene (Mom, TV, Barry), people and signs, door sounds, warps on the single-town preview maps,
+  other regions, the elevator door (texture-pattern animation).

@@ -199,6 +199,8 @@ func _load_map(name: String) -> void:
 			node.rotation_degrees = Vector3(p.rot[0], p.rot[1], p.rot[2])
 			node.scale = Vector3(p.scale[0], p.scale[1], p.scale[2])
 			_world.add_child(node)
+			if DOOR_ANIMS.has(int(p.id)):
+				_doors.append({"id": int(p.id), "node": node, "tile": _tile_of(node.position)})
 	_fix_materials(_world)
 
 ## Omega Ruby maps (tools/oras_map.py): one glb + land.json with each material's 3DS shading (PicaMaterial, the
@@ -339,6 +341,14 @@ func _physics_process(_d: float) -> void:
 			_history.clear()
 			for i in CAM_DELAY + 1:
 				_history.append(pos)
+	if _busy:
+		_update_sprite(false)
+		if not _cam_hold:
+			_history.push_back(pos)
+		while _history.size() > CAM_DELAY + 1:
+			_history.pop_front()
+		_update_camera()
+		return
 	var v := Vector2.ZERO if _msg.visible or _choice.visible else TouchControls.vector()
 	var moving := v.length() > 0.15
 	var running := TouchControls.running()
@@ -383,7 +393,9 @@ func _update_sprite(running: bool) -> void:
 
 var cam_dist := CAM_DIST
 var cam_pitch := CAM_PITCH
-var cam_lift := 0.0           # target height above the feet
+var cam_lift := 0.0
+var _base_fov := CAM_FOV
+var _base_size := 192.0           # target height above the feet
 
 ## A map can bring its own camera (map.json "camera": {dist, pitch, fov, near, far, lift}); Omega Ruby's is lower,
 ## closer and wider than Platinum's.
@@ -395,10 +407,12 @@ func _apply_map_camera() -> void:
 		# CAMERA_TYPE_INTERIOR_ORTHOGRAPHIC (most houses and shops): an orthographic view, 192.4 units tall
 		_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 		_camera.size = float(c.ortho)
+		_base_size = _camera.size
 	cam_dist = float(c.get("dist", CAM_DIST))
 	cam_pitch = float(c.get("pitch", CAM_PITCH))
 	cam_lift = float(c.get("lift", 0.0))
 	_camera.fov = float(c.get("fov", CAM_FOV))
+	_base_fov = _camera.fov
 	_camera.near = float(c.get("near", 150.0))
 	_camera.far = float(c.get("far", 900.0))
 
@@ -410,14 +424,44 @@ func _update_camera() -> void:
 	_camera.keep_aspect = Camera3D.KEEP_HEIGHT
 
 # --- doors and warps ------------------------------------------------------------------------------------------
-# Warps come from the maps' events (Platinum events.json): x / z in tiles, world tiles on the overworld (cells[0] sits at
-# its matrix column / row) and local tiles inside (cells[0] = (0, 0)). Stepping onto a warp tile, or walking into one
-# (doors and door mats sit on blocked tiles), fades to black and loads the destination at its matching warp, like the
-# games' short door fade. The overworld itself never has a loading screen (the whole region is loaded).
+# Ported from Platinum's field code (field_control.c Field_CheckMapTransition / Field_CheckTransition, unk_02056B30.c,
+# ov5_021D431C.c, field_transition.c). Warps come from the maps' events: x / z in tiles (world tiles on the overworld,
+# whose cells[0] sits at its matrix column / row; local tiles inside). Like the game, a warp fires when you PUSH:
+#   - into a door tile (behaviour 0x69, blocked) that is a warp: the door opens, you walk in, it closes behind you,
+#     then the screen fades to black;
+#   - off a door mat / exit tile you stand on (0x62..0x65, 0x6C..0x6F: entrance / warp east, west, south) toward its
+#     direction, into the wall: fade to black;
+#   - from a stairs landing (0x5E stairs east, 0x5F stairs west) toward the stairs: you walk slowly onto them, fade.
+# Stepping onto a "north" entrance (0x64 / 0x6E, cave mouths) or a warp panel (0x67) fires at once.
+# Arriving: on a door tile outdoors the door opens while the screen opens from the middle, you walk out one tile and
+# it closes; otherwise a 6-frame fade in (a wipe in your walking direction when you come out of a building onto a
+# non-door tile). Every count below is in the DS's field frames (30 a second, two of ours).
 const NO_TILE := Vector2i(-99999, -99999)
-var _arrival := NO_TILE      # the tile we arrived on: it doesn't fire until we've stepped off it
-var _warping := false
+const DS := 2                       # our physics frames per DS field frame
+const FADE_STEPS := 6               # StartScreenFade(..., 6, 1): 6 steps of 1 frame
+const TB_STAIRS_E := 0x5E
+const TB_STAIRS_W := 0x5F
+const TB_DOOR := 0x69
+const DOOR_ANIMS := {               # door prop model -> [open going in, close behind, open coming out, close after]
+	66: ["door_op", "door_cl", "door_op_out", "door_cl_out"], 67: ["door_op", "door_cl", "door_op_out", "door_cl_out"],
+	68: ["door_op", "door_cl", "door_op_out", "door_cl_out"], 69: ["door_op", "door_cl", "door_op_out", "door_cl_out"],
+	246: ["door_op", "door_cl", "door_op_out", "door_cl_out"], 260: ["door_op", "door_cl", "door_op_out", "door_cl_out"],
+	312: ["door_op", "door_cl", "door_op_out", "door_cl_out"], 313: ["door_op", "door_cl", "door_op_out", "door_cl_out"],
+	438: ["door_op", "door_cl", "door_op_out", "door_cl_out"], 444: ["door_op", "door_cl", "door_op_out", "door_cl_out"],
+	527: ["door_op", "door_cl", "door_op_out", "door_cl_out"],
+	70: ["pc_door_op", "pc_door_cl", "pc_door_op", "pc_door_cl"], 427: ["pc_door_op", "pc_door_cl", "pc_door_op", "pc_door_cl"],
+	456: ["pc_door_op", "pc_door_cl", "pc_door_op", "pc_door_cl"], 298: ["gym_door00op", "gym_door00cl", "gym_door00op", "gym_door00cl"],
+	484: ["gym_door00op", "gym_door00cl", "gym_door00op", "gym_door00cl"], 441: ["d_door_op", "d_door_cl", "d_door_op", "d_door_cl"],
+	442: ["d_door_op", "d_door_cl", "d_door_op", "d_door_cl"], 128: ["c_pc04_op", "c_pc04_cl", "c_pc04_op", "c_pc04_cl"],
+}
+static var next_transition := -1    # unk_02056B30.c's transition index of the warp that brought us here
+static var next_facing := 0
 static var _region_maps := {}
+var _busy := false                  # a door / warp sequence owns the player
+var _cam_hold := false              # Camera_ReleaseTarget: the camera stops following while you walk in
+var _fov_adj := 0                   # Camera_AdjustFOV total, in the DS's 16-bit angle units (half angle)
+var _doors: Array = []              # [{id, node, tile}]
+var _fade: ColorRect
 
 func _tile_of(p: Vector3) -> Vector2i:
 	if _cells.is_empty():
@@ -425,30 +469,63 @@ func _tile_of(p: Vector3) -> Vector2i:
 	var c0: Dictionary = _cells[0]
 	return Vector2i(int(c0.col) * 32 + int(floor((p.x + HALF) / TILE)), int(c0.row) * 32 + int(floor((p.z + HALF) / TILE)))
 
+func _tile_centre(t: Vector2i) -> Vector3:
+	var c0: Dictionary = _cells[0]
+	var p := Vector3((t.x - int(c0.col) * 32) * TILE - HALF + TILE / 2.0, pos.y, (t.y - int(c0.row) * 32) * TILE - HALF + TILE / 2.0)
+	return p
+
+func _behaviour(t: Vector2i) -> int:
+	var p := _tile_centre(t)
+	var c := _cell_at(p)
+	if c.is_empty():
+		return 0
+	var l: Vector3 = p - c.origin
+	return int(c.attrs[int(floor((l.z + HALF) / TILE)) * 32 + int(floor((l.x + HALF) / TILE))]) & 0xFF
+
 func _warp_at(t: Vector2i):
-	if _oras or _warping:
+	if _oras or _busy:
 		return null
 	for w in _map.get("warps", []):
 		if int(w.x) == t.x and int(w.z) == t.y:
 			return w
 	return null
 
+const DIRS := [Vector2i(0, -1), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(1, 0)]    # N S W E
+
+## A new tile under the feet: only north entrances and warp panels fire just by stepping on them.
+var _last_tile := NO_TILE
 func _stepped() -> void:
 	var t := _tile_of(pos)
-	if t == _arrival:
+	if t == _last_tile:
 		return
-	_arrival = NO_TILE
-	var w = _warp_at(t)
-	if w != null:
-		_go_through(w)
+	_last_tile = t
+	var b := _behaviour(t)
+	if b == 0x64 or b == 0x6E or b == 0x67:
+		var w = _warp_at(t)
+		if w != null:
+			_transition(w, _out_kind(w, 0))
 
-func _bumped(ahead: Vector3) -> void:
-	# walking into a door (blocked tile), or off a door mat into the wall below it
-	var w = _warp_at(_tile_of(ahead))
+## Pushing into something blocked (Field_CheckMapTransition): a door ahead, or the exit you're standing on.
+func _bumped(_ahead: Vector3) -> void:
+	if _busy:
+		return
+	var here := _tile_of(pos)
+	var next: Vector2i = here + DIRS[facing]
+	var w = _warp_at(next)
+	if w != null and _behaviour(next) == TB_DOOR:
+		_door_enter(w, next)
+		return
+	w = _warp_at(here)
 	if w == null:
-		w = _warp_at(_tile_of(pos))
-	if w != null:
-		_go_through(w)
+		return
+	var b := _behaviour(here)
+	var need := {0x62: 3, 0x6C: 3, 0x63: 2, 0x6D: 2, 0x65: 1, 0x6F: 1, TB_STAIRS_E: 3, TB_STAIRS_W: 2}
+	if not need.has(b) or need[b] != facing:
+		return
+	if b == TB_STAIRS_E or b == TB_STAIRS_W:
+		_stairs_out(w)
+	else:
+		_transition(w, _out_kind(w, -1))
 
 func _region_has(map_name: String) -> bool:
 	if _region_maps.is_empty():
@@ -457,51 +534,269 @@ func _region_has(map_name: String) -> bool:
 			_region_maps[String(w.get("map", ""))] = true
 	return _region_maps.has(map_name)
 
-func _go_through(w: Dictionary) -> void:
+func _dest_of(w: Dictionary) -> Array:      # [slug, map name, map type]
 	var dest := String(w.dest_header_id).trim_prefix("MAP_HEADER_").to_lower()
-	var slug := ""
-	if FileAccess.file_exists("res://assets/field/interiors/%s/map.json" % dest):
-		slug = "interiors/" + dest
-	elif _region_has(dest):
-		slug = "sinnoh"
-	if slug == "":
-		print("warp: no map for ", dest)
-		return
-	_warping = true
-	next_map = slug
-	next_warp = String(w.dest_warp_id)
-	next_warp_map = dest
-	var tw := create_tween()
-	tw.tween_property(_fade_rect(0.0), "color:a", 1.0, 0.25)
-	tw.tween_callback(func(): get_tree().reload_current_scene())
+	var path := "res://assets/field/interiors/%s/map.json" % dest
+	if FileAccess.file_exists(path):
+		var j = JSON.parse_string(FileAccess.get_file_as_string(path))
+		return ["interiors/" + dest, dest, String(j.get("header", {}).get("mapType", "MAP_TYPE_INDOORS"))]
+	if _region_has(dest):
+		return ["sinnoh", dest, "MAP_TYPE_OUTDOORS"]
+	return ["", dest, ""]
 
-func _fade_rect(a: float) -> ColorRect:
-	var layer := CanvasLayer.new()
-	layer.layer = 50
-	add_child(layer)
-	var r := ColorRect.new()
-	r.color = Color(0, 0, 0, a)
-	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	r.set_anchors_preset(Control.PRESET_FULL_RECT)
-	layer.add_child(r)
-	return r
+func _type_here() -> String:
+	return "MAP_TYPE_OUTDOORS" if not _map.has("header") else String(_map.header.get("mapType", "MAP_TYPE_INDOORS"))
+
+## sub_02056C18: the transition index for a walk-on / push-off warp, from where we are and where we're going.
+func _out_kind(w: Dictionary, _unused: int) -> int:
+	var from := _kind_of(_type_here())
+	var to := _kind_of(_dest_of(w)[2])
+	if from == "cave":
+		return 6 if to != "out" else 5
+	if from == "out":
+		return 4 if to == "cave" else 6
+	return 0 if to != "building" else 6
+
+func _kind_of(t: String) -> String:
+	if t == "MAP_TYPE_CAVE":
+		return "cave"
+	if t == "MAP_TYPE_OUTDOORS" or t == "MAP_TYPE_TOWN_CITY":
+		return "out"
+	return "building"
+
+func _ds_frames(n: int) -> void:
+	for i in n * DS:
+		await get_tree().physics_frame
+
+## A plain transition: the leaving effect for its index (Unk_020EC560), then load the destination.
+func _transition(w: Dictionary, kind: int) -> void:
+	var d := _dest_of(w)
+	if d[0] == "":
+		print("warp: no map for ", d[1])
+		return
+	_busy = true
+	match kind:
+		4:      # ov5_021D4FA0: a circle closes on you while the camera zooms in
+			await _fade_run(6, true, true)
+		5:      # ov5_021D4F14: the player disappears, fade to black, zoom in
+			_show_player(false)
+			await _fade_run(0, true, true)
+		_:      # sub_02056DE4: fade to black
+			await _fade_run(0, true)
+	_leave(w, d, kind)
+
+func _leave(w: Dictionary, d: Array, kind: int) -> void:
+	next_map = d[0]
+	next_warp = String(w.dest_warp_id)
+	next_warp_map = d[1]
+	next_transition = kind
+	next_facing = facing
+	get_tree().reload_current_scene()
+
+## ov5_021D433C: the door opens, you walk in, it closes behind you; then the screen fades to black.
+func _door_enter(w: Dictionary, door_tile: Vector2i) -> void:
+	var d := _dest_of(w)
+	if d[0] == "":
+		print("warp: no map for ", d[1])
+		return
+	_busy = true
+	facing = 0
+	var door = _door_near(door_tile)
+	_cam_hold = door != null and int(door.id) != 75
+	if door != null:
+		await _play_door(door, 0)
+	await _walk_to(_tile_centre(door_tile), 8, true)
+	_show_player(false)
+	if door != null:
+		await _play_door(door, 1)
+	await _fade_run(0, true)
+	_leave(w, d, 1)
+
+## sub_02056F1C: walk slowly onto the stairs, then fade to black.
+func _stairs_out(w: Dictionary) -> void:
+	var d := _dest_of(w)
+	if d[0] == "":
+		return
+	_busy = true
+	await _walk_to(_tile_centre(_tile_of(pos) + DIRS[facing]), 16, false)
+	await _fade_run(0, true)
+	_leave(w, d, 3)
+
+func _door_near(t: Vector2i):
+	for dr in _doors:
+		if dr.tile.y == t.y and absi(dr.tile.x - t.x) <= 1:
+			return dr
+	return null
+
+func _play_door(door: Dictionary, which: int) -> void:
+	var names: Array = DOOR_ANIMS.get(int(door.id), [])
+	var ap: AnimationPlayer = null
+	for a in (door.node as Node).find_children("*", "AnimationPlayer", true, false):
+		ap = a
+	if ap == null or names.is_empty() or not ap.has_animation(names[which]):
+		return
+	var anim: String = names[which]
+	ap.play(anim, -1, 0.5)    # apicula times frames at 60 a second; map prop animations step once per field frame
+	await get_tree().create_timer(ap.get_animation(anim).length / 0.5, false, true).timeout
+	await get_tree().physics_frame
+
+## MOVEMENT_ACTION_WALK_NORMAL_* (8 field frames a tile) / WALK_SLOW (16), straight to a tile centre.
+func _walk_to(target: Vector3, frames: int, zoom_in: bool) -> void:
+	var start := pos
+	for i in frames * DS:
+		var f := float(i + 1) / float(frames * DS)
+		pos = start.lerp(target, f)
+		pos.y = height_at(pos, pos.y)
+		_anim += 2.0 / float(frames * DS)     # a 4-frame cycle every two tiles
+		if zoom_in and i % DS == 0 and i / DS < 8:
+			_zoom(-12)      # ov5_021D4798: 12 units a frame, 96 in all
+		await get_tree().physics_frame
+	_anim = 0.0
+
+func _zoom(units: int) -> void:
+	_fov_adj += units
+	var half := deg_to_rad(_base_fov / 2.0) + float(_fov_adj) * TAU / 65536.0
+	if _camera.projection == Camera3D.PROJECTION_ORTHOGONAL:
+		_camera.size = _base_size * tan(half) / tan(deg_to_rad(_base_fov / 2.0))
+	else:
+		_camera.fov = rad_to_deg(half) * 2.0
+
+func _show_player(on: bool) -> void:
+	_player.visible = on
+	_shadow.visible = on
+
+# --- the screen fade (screen_fade.c) ----------------------------------------------------------------------------
+# kinds: 0 brightness, 3 reveal downward, 5 reveal upward, 7 reveal left to right, 39 reveal right to left, 9 open
+# from the middle (doors), 6 circle closing (into caves). `out` = toward black. 6 steps of one field frame.
+const FADE_SHADER := "shader_type canvas_item;
+uniform int kind = 0;
+uniform float t = 0.0;          // 0 = all visible, 1 = all black
+uniform vec2 px = vec2(256.0, 192.0);
+void fragment() {
+	vec2 uv = SCREEN_UV;
+	float cover = 0.0;
+	if (kind == 0) { cover = t; }
+	else if (kind == 3) { cover = step(1.0 - t, uv.y); }
+	else if (kind == 5) { cover = step(uv.y, t); }
+	else if (kind == 7) { cover = step(1.0 - t, uv.x); }
+	else if (kind == 39) { cover = step(uv.x, t); }
+	else if (kind == 9) { cover = step(1.0 - t, abs(uv.y - 0.5) * 2.0); }
+	else if (kind == 6) { vec2 d = (uv - 0.5) * vec2(px.x / px.y, 1.0) * 192.0; cover = step((1.0 - t) * 256.0, length(d)); }
+	COLOR = vec4(0.0, 0.0, 0.0, cover);
+}"
+
+func _fade_node() -> ColorRect:
+	if _fade == null:
+		var layer := CanvasLayer.new()
+		layer.layer = 30
+		add_child(layer)
+		_fade = ColorRect.new()
+		_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+		var sh := Shader.new()
+		sh.code = FADE_SHADER
+		var m := ShaderMaterial.new()
+		m.shader = sh
+		_fade.material = m
+		layer.add_child(_fade)
+	return _fade
+
+func _fade_set(kind: int, t: float) -> void:
+	var m := _fade_node().material as ShaderMaterial
+	m.set_shader_parameter("kind", kind)
+	m.set_shader_parameter("t", t)
+	m.set_shader_parameter("px", get_viewport_rect().size)
+
+## out: 0 -> 1 (to black); in: 1 -> 0. zoom: also turn the camera's FOV (+16 a frame back out on the way in,
+## -12 a frame on the way out, ov5_021D47DC / ov5_021D4798).
+func _fade_run(kind: int, out: bool, zoom := false) -> void:
+	for s in range(1, FADE_STEPS + 1):
+		var f := float(s) / FADE_STEPS
+		_fade_set(kind, f if out else 1.0 - f)
+		if zoom:
+			_zoom(-12 if out else 16)
+		await _ds_frames(1)
+
+var _fade_done := true
+func _fade_bg(kind: int, out: bool, zoom: bool) -> void:
+	_fade_done = false
+	await _fade_run(kind, out, zoom)
+	_fade_done = true
+
+func _fade_wait() -> void:
+	while not _fade_done:
+		await get_tree().physics_frame
 
 func _spawn_at_warp(id: String) -> bool:
 	for w in _map.get("warps", []):
 		if String(w.id) != id or (w.has("map") and String(w.map) != next_warp_map):
 			continue
-		var c0: Dictionary = _cells[0]
 		var t := Vector2i(int(w.x), int(w.z))
-		if _map.get("interior", false):
-			facing = 0          # inside: on the mat (or the stairs), facing into the room
-		else:
-			t.y += 1            # outside: one step in front of the door, facing away from it
-			facing = 1
-		_arrival = t
-		pos = Vector3((t.x - int(c0.col) * 32) * TILE - HALF + TILE / 2.0, 0, (t.y - int(c0.row) * 32) * TILE - HALF + TILE / 2.0)
+		facing = next_facing
+		pos = _tile_centre(t)
 		var cell := _cell_at(pos)
 		pos.y = height_at(pos, 16.0 + (float(cell.origin.y) if not cell.is_empty() else 0.0))
-		var tw := create_tween()
-		tw.tween_property(_fade_rect(1.0), "color:a", 0.0, 0.25)
+		_last_tile = t
+		_fade_set(0, 1.0)      # start black; the arrival sequence brings the picture in
+		var b := _behaviour(t)
+		if b == TB_DOOR or facing == 1:
+			_show_player(false)      # stepping out of a doorway: hidden until the door is open
+		if next_transition == 3 and (b == TB_STAIRS_E or b == TB_STAIRS_W):
+			# sub_02057368: one tile toward the stairs, facing away; then walk slowly back off them while fading in
+			facing = 2 if b == TB_STAIRS_E else 3
+			pos = _tile_centre(t + (Vector2i(1, 0) if b == TB_STAIRS_E else Vector2i(-1, 0)))
+			pos.y = height_at(pos, pos.y)
+		_arrive.call_deferred(t, b)
 		return true
 	return false
+
+func _arrive(t: Vector2i, b: int) -> void:
+	_busy = true
+	await get_tree().physics_frame
+	var kind := next_transition
+	if b == TB_DOOR and (kind == 0 or kind == 1 or kind == 6):
+		await _door_exit(t)
+	elif kind == 3:
+		_fade_bg(0, false, false)        # sub_02057218: fade in while walking slowly off the stairs
+		await _walk_to(_tile_centre(t), 16, false)
+		await _fade_wait()
+	elif kind == 0:
+		# ov5_021D5020: a wipe in the walking direction, the camera zooming back out
+		_zoom(-96)
+		await _arrive_walk([3, 5, 7, 39][facing], true)
+	elif kind == 5:
+		_zoom(-96)
+		await _arrive_walk(0, true)    # ov5_021D4E10
+	else:
+		await _arrive_walk(0, false)   # ov5_021D5150
+	_fade_set(0, 0.0)
+	_busy = false
+
+## Fade in; if you're facing south you appear and walk one tile south (stepping out of a doorway).
+func _arrive_walk(kind: int, zoom: bool) -> void:
+	if facing == 1:
+		_show_player(false)
+	await _fade_run(kind, false, zoom)
+	if facing == 1:
+		_show_player(true)
+		await _walk_to(_tile_centre(_tile_of(pos) + DIRS[1]), 8, false)
+
+## ov5_021D453C: on the door tile, hidden; the screen opens from the middle while the door opens, you walk out
+## one tile and the door closes.
+func _door_exit(t: Vector2i) -> void:
+	_show_player(false)
+	facing = 1
+	var door = _door_near(t)
+	if door != null and int(door.id) != 75:
+		_zoom(-96)
+	_fade_bg(9, false, door != null and int(door.id) != 75)
+	if door != null:
+		await _play_door(door, 2)
+	_show_player(true)
+	await _walk_to(_tile_centre(t + DIRS[1]), 8, false)
+	if door != null:
+		await _play_door(door, 3)
+	await _fade_wait()
+	while _fov_adj < 0:
+		_zoom(mini(16, -_fov_adj))
+		await _ds_frames(1)
