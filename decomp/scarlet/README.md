@@ -52,3 +52,13 @@ Outputs stay in /tmp/svx (the repo is public; they are game code). Re-make them 
 - More names: 3-word compounds for classes, the 8,602 message tables' labels, flatbuffer schema field names; the 32-bit
   `f` / `c` scheme.
 - Per-system reading (grass placement, BGM selection, encounters, ...) with the tool, like the Ultra Moon decomp.
+
+## UI (started 1 Dec 2026, owner: "Everything Scarlet style, menus and everything ... decomp their menus")
+Scarlet's menus are Nintendo ui2d: romfs `arc/applidata*.arc` packs (582: 497 layout archives, 48 `.truis` state machines,
+37 `.truiv` views). Each archive is a SARC (`tools/sv_sarc.py`) of `blyt/*.bflyt` layouts (1920 x 1080), `anim/*.bflan`
+animations, `timg/__Combined.bntx` textures, `fcpx/*.bfcpx` font packs and a shader archive. `tools/sv_bflyt.py` reads a
+layout into its pane tree (pictures, text, windows, parts = nested layouts; materials incl. the v9 layout change);
+`tools/sv_ui_render.py` draws it to a PNG to compare with the game (first: the X menu, xmenu_top_00 + xmenu_button_00,
+correct structure; text still placeholder until the fonts and message lookups are done).
+Next: fonts (bffnt), text ids -> message files, BFLAN animations, then a Godot importer (layout -> Control scene) and each
+menu's logic from the Lua (e.g. the X menu classes) and the .truis state machines.
