@@ -1,0 +1,1 @@
+{"entries":["IronIslandB1FRightRoom_OnTransition","IronIslandB1FRightRoom_CoordEvent_PlatformLift"],"labels":{"IronIslandB1FRightRoom_OnTransition":0,"IronIslandB1FRightRoom_CoordEvent_PlatformLift":2},"code":[["InitPersistedMapFeaturesForPlatformLift"],["End"],["TriggerPlatformLift"],["End"]],"bank":"jubilife_city"}

@@ -1,0 +1,1 @@
+{"entries":["IronIsland1F_OnTransition"],"labels":{"IronIsland1F_OnTransition":0,"IronIsland1F_Unused":2},"code":[["SetFlag","FLAG_FIRST_ARRIVAL_IRON_ISLAND_INTERIOR"],["End"],["End"]],"bank":"jubilife_city"}

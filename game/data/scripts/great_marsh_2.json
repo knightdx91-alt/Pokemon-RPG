@@ -1,0 +1,1 @@
+{"entries":["GreatMarsh2_ParasolLady","GreatMarsh2_SignboardArea2"],"labels":{"GreatMarsh2_ParasolLady":0,"GreatMarsh2_SignboardArea2":2},"code":[["NPCMessage","GreatMarsh2_Text_PokemonDifferDayToDay"],["End"],["ShowLandmarkSign","GreatMarsh2_Text_SignArea2"],["End"]],"bank":"great_marsh_2"}

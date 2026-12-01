@@ -8,7 +8,7 @@ extends Node
 
 signal fetched(key: String, path: String)   # path = "" when the download failed
 
-const VERSION := 2
+const VERSION := 3
 const BASE := "https://pub-dfcaaedee0214c4c9d3110a38de815f8.r2.dev/models/v%d/" % VERSION
 const DIR := "user://models/v%d/" % VERSION
 

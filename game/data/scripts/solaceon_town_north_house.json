@@ -1,0 +1,1 @@
+{"entries":["SolaceonTownNorthHouse_OldWoman","SolaceonTownNorthHouse_Lass"],"labels":{"SolaceonTownNorthHouse_OldWoman":0,"SolaceonTownNorthHouse_Lass":2},"code":[["NPCMessage","SolaceonTownNorthHouse_Text_EggsFoundAtDayCare"],["End"],["NPCMessage","SolaceonTownNorthHouse_Text_NotProvenPokemonLayEggs"],["End"]],"bank":"solaceon_town_north_house"}

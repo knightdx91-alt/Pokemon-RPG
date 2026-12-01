@@ -1,0 +1,1 @@
+{"entries":["HearthomeGym_TrainerRoom1_Init"],"labels":{"HearthomeGym_TrainerRoom1_Init":0},"code":[["SetVar","VAR_MAP_LOCAL_0x00",0],["InitPersistedMapFeaturesForHearthomeGym"],["End"]],"bank":"jubilife_city"}

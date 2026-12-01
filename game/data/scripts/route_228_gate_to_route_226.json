@@ -1,0 +1,1 @@
+{"entries":["Route228GateToRoute226_AceTrainerF","Route228GateToRoute226_SchoolKidF"],"labels":{"Route228GateToRoute226_AceTrainerF":0,"Route228GateToRoute226_SchoolKidF":2},"code":[["NPCMessage","Route228GateToRoute226_Text_WhichIsBetter"],["End"],["NPCMessage","Route228GateToRoute226_Text_StudyMoltingPokemon"],["End"]],"bank":"route_228_gate_to_route_226"}

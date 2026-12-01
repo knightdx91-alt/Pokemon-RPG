@@ -1,0 +1,1 @@
+{"entries":["GreatMarsh1_SignboardArea1","GreatMarsh1_RuinManiac"],"labels":{"GreatMarsh1_RuinManiac":0,"GreatMarsh1_SignboardArea1":2},"code":[["NPCMessage","GreatMarsh1_Text_ThisIsHowYouWin"],["End"],["ShowLandmarkSign","GreatMarsh1_Text_SignArea1"],["End"]],"bank":"great_marsh_1"}

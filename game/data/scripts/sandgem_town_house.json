@@ -1,0 +1,1 @@
+{"entries":["SandgemTownHouse_BreederM","SandgemTownHouse_BreederF"],"labels":{"SandgemTownHouse_BreederM":0,"SandgemTownHouse_BreederF":2},"code":[["NPCMessage","SandgemTownHouse_Text_GrowStrongerFromBattling"],["End"],["NPCMessage","SandgemTownHouse_Text_GoodTrainerTakesCare"],["End"]],"bank":"sandgem_town_house"}

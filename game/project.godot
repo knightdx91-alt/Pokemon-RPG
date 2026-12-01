@@ -18,6 +18,7 @@ TouchControls="*res://scripts/touch_controls.gd"
 Updater="*res://scripts/updater.gd"
 UpdateUI="*res://scripts/update_ui.gd"
 ModelCache="*res://scripts/model_cache.gd"
+Music="*res://scripts/music.gd"
 
 [display]
 window/size/viewport_width=512

@@ -13,9 +13,15 @@ Model (NitroSDK SND / the community's SSEQ players, e.g. SSEQPlayer's documented
   - Pitch in 1/64 semitones: key - note-definition key, pitch bend (value * range / 2), sweep pitch fading out over the
     note, vibrato LFO (pitch / volume / pan). Samples PCM8 / PCM16 / IMA-ADPCM, linear interpolation, loops; PSG square
     waves (8-step duty) and LFSR noise for PSG instruments.
-Usage: python3 tools/sdat_render.py <rom.nds> <out_dir> NAME [NAME ...]   (sequence names, e.g. SEQ_SE_DP_DOOR_OPEN)
+Music: sequences that loop (a track jumps back) are rendered up to the end of their SECOND time through the loop and
+written as Ogg Vorbis with the loop start in the file (LOOPSTART comment + a .json sidecar {loop_start, length} in
+seconds): the second pass carries the first pass's ringing notes, so the jump back is seamless. Vibrato as SSEQPlayer:
+counter += speed << 6 per update (wraps at 0x8000), sine(counter >> 8) * depth * range, << 6 (pitch) or * 60 (volume),
+>> 14.
+Usage: python3 tools/sdat_render.py [--ogg] <rom.nds> <out_dir> NAME [NAME ...]   (sequence names, e.g. SEQ_TOWN01_D)
 """
-import math, os, struct, sys, wave
+import math, os, struct, subprocess, sys, wave
+import numpy as np
 
 RATE = 32768
 UPDATE = 64 * 2728 / 33513982.0      # seconds per sequencer update
@@ -75,7 +81,7 @@ def decode_wave(w):
                 idx = max(0, min(88, idx + idx_t[nib & 7]))
                 s.append(pred / 32768.0)
         loop = max(0, (w.loopOffset - 1) * 8)
-    return s, (loop if w.isLooped else None), w.sampleRate
+    return np.array(s, dtype=np.float32), (loop if w.isLooped else None), w.sampleRate
 
 
 class Voice:
@@ -94,6 +100,7 @@ class Voice:
         self.sweep_len = max(1, dur) if dur else 1
         self.sweep_t = 0
         self.lfo_t = 0
+        self.lfo_counter = 0
         self.lfsr = 0x7FFF
         self.dead = False
 
@@ -112,6 +119,9 @@ class Voice:
             if self.amp <= AMP_MIN << 7:
                 self.dead = True
         self.lfo_t += 1
+        tr = self.track
+        if self.lfo_t > tr.mod_delay:
+            self.lfo_counter = (self.lfo_counter + (tr.mod_speed << 6)) & 0x7FFF
 
 
 class Track:
@@ -132,7 +142,8 @@ class Track:
         self.voices = []
 
 
-def render(sd, name, seconds_max=20.0):
+def render(sd, name, seconds_max=20.0, loop=False):
+    """-> (left, right, loop_start_s or None). With loop, stops at the end of the second pass through the loop."""
     seqs = dict((n, s) for n, s in sd.sequences if s is not None)
     s = seqs[name]
     s.parse()
@@ -151,12 +162,15 @@ def render(sd, name, seconds_max=20.0):
     per_update = RATE * UPDATE
     acc = 0.0
     updates = 0
-    while updates * UPDATE < seconds_max:
+    ctx = {'t': 0, 'loop': None}           # samples so far; (start, end) of the first loop, in samples
+    stop_at = None
+    limit = 600.0 if loop else seconds_max
+    while updates * UPDATE < limit:
         counter += tempo
         while counter >= 240:
             counter -= 240
             for tr in list(tracks):
-                step_track(tr, events, index, tracks, voices, bank, swars, cache, var, lambda v: None)
+                step_track(tr, events, index, tracks, voices, bank, swars, cache, var, ctx)
                 if tr.tempo_set is not None:
                     tempo = tr.tempo_set
                     tr.tempo_set = None
@@ -175,14 +189,23 @@ def render(sd, name, seconds_max=20.0):
         n = int(acc)
         acc -= n
         mix(voices, n, out_l, out_r, seq_vol)
+        ctx['t'] += n
         updates += 1
+        if loop and ctx['loop'] and stop_at is None:
+            a, b = ctx['loop']
+            stop_at = b + (b - a)
+        if stop_at is not None and ctx['t'] >= stop_at:
+            l = np.concatenate(out_l)[:stop_at]
+            r = np.concatenate(out_r)[:stop_at]
+            return l, r, ctx['loop']
         if all(t.ended for t in tracks) and not voices:
             break
-    return out_l, out_r
+    return out_l, out_r, None
 
 
-def step_track(tr, events, index, tracks, voices, bank, swars, cache, var, _):
+def step_track(tr, events, index, tracks, voices, bank, swars, cache, var, ctx):
     tr.__dict__.setdefault('tempo_set', None)
+    tr.__dict__.setdefault('visit', {})
     if tr.ended:
         return
     if tr.wait > 0:
@@ -194,6 +217,7 @@ def step_track(tr, events, index, tracks, voices, bank, swars, cache, var, _):
             tr.ended = True
             return
         e = events[tr.pc]
+        tr.visit.setdefault(tr.pc, ctx['t'])
         tr.pc += 1
         k = type(e).__name__
         if k == 'NoteSequenceEvent':
@@ -212,7 +236,10 @@ def step_track(tr, events, index, tracks, voices, bank, swars, cache, var, _):
             t.tempo_set = None
             tracks.append(t)
         elif k == 'JumpSequenceEvent':
-            tr.pc = index[id(e.destination)]
+            dest = index[id(e.destination)]
+            if dest < tr.pc and dest in tr.visit and ctx['loop'] is None:
+                ctx['loop'] = (tr.visit[dest], ctx['t'])      # the first jump back: one pass of the loop
+            tr.pc = dest
         elif k == 'CallSequenceEvent':
             tr.stack.append(tr.pc)
             tr.pc = index[id(e.destination)]
@@ -321,11 +348,32 @@ def play_note(tr, e, voices, bank, swars, cache):
     voices.append(v)
 
 
+def _noise_table():
+    out, lfsr = [], 0x7FFF
+    for _ in range(32767):
+        bit = lfsr & 1
+        lfsr >>= 1
+        if bit:
+            lfsr ^= 0x6000
+        out.append(0.6 if lfsr & 1 else -0.6)
+    return np.array(out, dtype=np.float32)
+
+
+NOISE = None
+
+
+def sine(arg):
+    """SND's sine: arg 0..127 is one period, -127..127."""
+    return int(round(127 * math.sin(2 * math.pi * (arg & 127) / 128.0)))
+
+
 def mix(voices, n, out_l, out_r, seq_vol):
+    global NOISE
     if n <= 0:
         return
-    bl = [0.0] * n
-    br = [0.0] * n
+    bl = np.zeros(n, dtype=np.float32)
+    br = np.zeros(n, dtype=np.float32)
+    idx = np.arange(1, n + 1, dtype=np.float64)
     for v in voices:
         tr = v.track
         # pitch in 1/64 semitones
@@ -334,89 +382,119 @@ def mix(voices, n, out_l, out_r, seq_vol):
             p += v.sweep * (v.sweep_len - v.sweep_t) // v.sweep_len
         vol = (v.amp >> 7) + cb(v.vel) + cb(tr.vol) + cb(tr.expr) + seq_vol
         pan = tr.pan + (v.nd.pan - 64)
-        if tr.mod_depth and v.lfo_t >= tr.mod_delay:
-            lfo = math.sin((v.lfo_t - tr.mod_delay) * tr.mod_speed * 2 * math.pi / 256.0 / 1.0) * tr.mod_depth * tr.mod_range / 128.0
+        if tr.mod_depth and v.lfo_t > tr.mod_delay:
+            lfo = sine(v.lfo_counter >> 8) * tr.mod_depth * tr.mod_range
             if tr.mod_type == 0:
-                p += int(lfo * 64 / 4)
+                p += (lfo << 6) >> 14
             elif tr.mod_type == 1:
-                vol += int(lfo * 6)
+                vol += (lfo * 60) >> 14
             else:
-                pan += int(lfo)
+                pan += lfo >> 14
         vol = max(AMP_MIN, min(0, vol))
         gain = 10 ** (vol / 200.0)
         pan = max(0, min(127, pan))
         gl, gr = gain * math.cos(pan / 127.0 * math.pi / 2), gain * math.sin(pan / 127.0 * math.pi / 2)
         ratio = 2 ** (p / 64.0 / 12.0)
         w = v.wave
-        if w[0] == 'psg':                       # square: duty (k + 1) / 8, one cycle = 8 steps; key = rate's base
+        if isinstance(w[0], str) and w[0] == 'psg':      # square: duty (k + 1) / 8
             f = 440.0 * 2 ** ((v.nd.pitch - 69) / 12.0) * ratio
-            duty = (w[1] + 1) / 8.0
-            for i in range(n):
-                v.phase = (v.phase + f / RATE) % 1.0
-                s = 0.6 if v.phase < duty else -0.6
-                bl[i] += s * gl
-                br[i] += s * gr
-        elif w[0] == 'noise':
+            ph = (v.phase + idx * f / RATE) % 1.0
+            v.phase = float(ph[-1])
+            s = np.where(ph < (w[1] + 1) / 8.0, 0.6, -0.6).astype(np.float32)
+        elif isinstance(w[0], str) and w[0] == 'noise':
+            if NOISE is None:
+                NOISE = _noise_table()
             f = 440.0 * 2 ** ((v.nd.pitch - 69) / 12.0) * ratio * 8
-            for i in range(n):
-                v.phase += f / RATE
-                while v.phase >= 1.0:
-                    v.phase -= 1.0
-                    bit = v.lfsr & 1
-                    v.lfsr >>= 1
-                    if bit:
-                        v.lfsr ^= 0x6000
-                s = 0.6 if v.lfsr & 1 else -0.6
-                bl[i] += s * gl
-                br[i] += s * gr
+            ph = v.phase + idx * f / RATE
+            v.phase = float(ph[-1])
+            s = NOISE[(ph.astype(np.int64)) % len(NOISE)]
         else:
             samples, loop, rate = w
-            step = rate * ratio / RATE
             L = len(samples)
-            for i in range(n):
-                ip = int(v.phase)
-                if ip >= L - 1:
-                    if loop is None or loop >= L - 1:
-                        v.dead = True
-                        break
-                    v.phase = loop + (v.phase - (L - 1)) % max(1, (L - 1 - loop))
-                    ip = int(v.phase)
-                fr = v.phase - ip
-                s = samples[ip] * (1 - fr) + samples[min(ip + 1, L - 1)] * fr
-                bl[i] += s * gl
-                br[i] += s * gr
-                v.phase += step
-    out_l.extend(bl)
-    out_r.extend(br)
+            pos = v.phase + (idx - 1) * (rate * ratio / RATE)
+            v.phase = float(pos[-1] + rate * ratio / RATE)
+            if loop is None or loop >= L - 1:
+                ok = pos < L - 1
+                if not ok.all():
+                    v.dead = True
+                pos = pos[ok]
+            else:
+                over = pos >= L - 1
+                if over.any():
+                    pos = np.where(over, loop + (pos - (L - 1)) % (L - 1 - loop), pos)
+                if v.phase >= L - 1:
+                    v.phase = loop + (v.phase - (L - 1)) % (L - 1 - loop)
+            ip = pos.astype(np.int64)
+            fr = (pos - ip).astype(np.float32)
+            s = samples[ip] * (1 - fr) + samples[np.minimum(ip + 1, L - 1)] * fr
+        m = len(s)
+        bl[:m] += s * gl
+        br[:m] += s * gr
+    out_l.append(bl)
+    out_r.append(br)
 
 
 def write_wav(path, l, r):
-    # trim trailing silence
-    end = len(l)
-    while end > 0 and abs(l[end - 1]) < 1e-4 and abs(r[end - 1]) < 1e-4:
-        end -= 1
+    l = np.concatenate(l) if isinstance(l, list) else l
+    r = np.concatenate(r) if isinstance(r, list) else r
+    nz = np.nonzero((np.abs(l) >= 1e-4) | (np.abs(r) >= 1e-4))[0]
+    end = int(nz[-1]) + 1 if len(nz) else 0
+    st = np.stack([l[:end], r[:end]], axis=1)
+    pcm = (np.clip(st, -1, 1) * 32767).astype('<i2')
     with wave.open(path, 'wb') as w:
         w.setnchannels(2)
         w.setsampwidth(2)
         w.setframerate(RATE)
-        frames = bytearray()
-        for i in range(end):
-            frames += struct.pack('<hh', int(max(-1, min(1, l[i])) * 32767), int(max(-1, min(1, r[i])) * 32767))
-        w.writeframes(bytes(frames))
+        w.writeframes(pcm.tobytes())
     return end / RATE
 
 
+def write_ogg(path, l, r, loop):
+    """Ogg Vorbis (q4). With a loop (a, b) = the first pass through the loop body in samples, the file is the intro
+    [0, a) followed by the SECOND pass [b, 2b - a), which already carries the first pass's ringing notes; looping back
+    to sample a (the second pass's start) is then seamless. -> (seconds, loop start in seconds)."""
+    tmp = path + '.tmp.wav'
+    l = np.concatenate(l) if isinstance(l, list) else l
+    r = np.concatenate(r) if isinstance(r, list) else r
+    loop_start = None
+    if loop:
+        a, b = loop
+        l = np.concatenate([l[:a], l[b:]])
+        r = np.concatenate([r[:a], r[b:]])
+        loop_start = a / RATE
+    st = np.stack([l, r], axis=1)
+    with wave.open(tmp, 'wb') as w:
+        w.setnchannels(2)
+        w.setsampwidth(2)
+        w.setframerate(RATE)
+        w.writeframes((np.clip(st, -1, 1) * 32767).astype('<i2').tobytes())
+    meta = ['-metadata', 'LOOPSTART=%d' % int(round(loop_start * RATE))] if loop_start is not None else []
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', tmp, '-c:a', 'libvorbis', '-q:a', '4', *meta, path], check=True)
+    os.remove(tmp)
+    return len(l) / RATE, loop_start
+
+
 def main():
+    import json
     import ndspy.rom, ndspy.soundArchive
-    rom_path, out = sys.argv[1:3]
+    args = sys.argv[1:]
+    ogg = '--ogg' in args
+    args = [a for a in args if a != '--ogg']
+    rom_path, out = args[:2]
     rom = ndspy.rom.NintendoDSRom.fromFile(rom_path)
     data = next(f for f in rom.files if f[:4] == b'SDAT')
     sd = ndspy.soundArchive.SDAT(data)
     os.makedirs(out, exist_ok=True)
-    for name in sys.argv[3:]:
-        l, r = render(sd, name)
-        secs = write_wav(os.path.join(out, name.lower() + '.wav'), l, r)
-        print(name, '%.2f s' % secs)
+    for name in args[2:]:
+        if ogg:
+            l, r, lp = render(sd, name, loop=True)
+            secs, ls = write_ogg(os.path.join(out, name.lower() + '.ogg'), l, r, lp)
+            json.dump({'loop_start': ls, 'length': secs}, open(os.path.join(out, name.lower() + '.json'), 'w'))
+            print(name, '%.1f s' % secs, 'loop from %.2f s' % ls if ls is not None else 'no loop')
+        else:
+            l, r, _ = render(sd, name)
+            secs = write_wav(os.path.join(out, name.lower() + '.wav'), l, r)
+            print(name, '%.2f s' % secs)
 
 
 if __name__ == '__main__':

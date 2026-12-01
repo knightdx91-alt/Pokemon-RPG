@@ -1,0 +1,1 @@
+{"entries":["RavagedPath_OnTransition"],"labels":{"RavagedPath_OnTransition":0,"RavagedPath_Unused":2},"code":[["SetFlag","FLAG_FIRST_ARRIVAL_RAVAGED_PATH"],["End"],["End"]],"bank":"jubilife_city"}

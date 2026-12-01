@@ -1,0 +1,1 @@
+{"entries":["SnowpointTemple1F_OnTransition","SnowpointTemple1F_Statue"],"labels":{"SnowpointTemple1F_OnTransition":0,"SnowpointTemple1F_Statue":2,"SnowpointTemple1F_Unused":4},"code":[["SetFlag","FLAG_FIRST_ARRIVAL_SNOWPOINT_TEMPLE"],["End"],["EventMessage","SnowpointTemple1F_Text_StatueOfAPokemon"],["End"],["End"]],"bank":"snowpoint_temple_1f"}

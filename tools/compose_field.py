@@ -247,6 +247,7 @@ def main_region():
                'objects': ev['object_events'], 'bg_events': ev['bg_events']},
               open(os.path.join(dest, 'map.json'), 'w'))
     print('region ->', dest, len(cells), 'cells,', len(props_used), 'prop models')
+    region_events(repo, rom_path, os.path.join(dest, 'map.json'))
 
 
 def group_map(repo, field, map_name, dest, prop_names):
@@ -410,6 +411,54 @@ def main_doors():
     print(n, 'door props re-converted')
 
 
+def region_events(repo, rom_path, path):
+    """Add to a region map.json (made by --region): each cell's map name ('map'), every overworld map's header
+    ('maps': name -> header.json: music, location name, ...) and its people, signs and coord events (world tiles,
+    each tagged with its 'map', like the warps). Also run on its own: --region-events <pokeplatinum> <nds> <map.json>."""
+    import ndspy.rom, ndspy.narc
+    rom = ndspy.rom.NintendoDSRom.fromFile(rom_path)
+    field = os.path.join(repo, 'res/field')
+    ids = map_header_ids(repo)
+    inv = {v: k for k, v in ids.items()}
+    w, h, hdr, alt, land = matrix(ndspy.narc.NARC(rom.getFileByName('fielddata/mapmatrix/map_matrix.narc')).files[0])
+    m = json.load(open(path))
+    names = set()
+    for c in m['cells']:
+        n = inv.get(hdr[c['row'] * w + c['col']], '')[len('MAP_HEADER_'):].lower()
+        c['map'] = '' if n == 'everywhere' else n
+        if c['map']:
+            names.add(c['map'])
+    m['maps'], objects, bgs, coords = {}, [], [], []
+    for n in sorted(names):
+        hp = os.path.join(field, 'maps', n, 'header.json')
+        ep = os.path.join(field, 'maps', n, 'events.json')
+        if os.path.exists(hp):
+            m['maps'][n] = json.load(open(hp))
+        if os.path.exists(ep):
+            ev = json.load(open(ep))
+            for lst, key in ((objects, 'object_events'), (bgs, 'bg_events'), (coords, 'coord_events')):
+                for e in ev.get(key, []):
+                    e['map'] = n
+                    if 'clone' in e:
+                        # a copy of another map's object (signs on a border): its script, picture and id, our position
+                        cm = e['clone']['map'][len('MAP_HEADER_'):].lower()
+                        cp = os.path.join(field, 'maps', cm, 'events.json')
+                        src = next((o for o in json.load(open(cp)).get('object_events', []) if o.get('id') == e['clone']['id']),
+                                   None) if os.path.exists(cp) else None
+                        if src:
+                            for k, v in src.items():
+                                if k not in ('x', 'z', 'y'):
+                                    e.setdefault(k, v)
+                            e['script_map'] = cm
+                    lst.append(e)
+    m['objects'], m['bg_events'], m['coord_events'] = objects, bgs, coords
+    json.dump(m, open(path, 'w'))
+    print('region events:', len(names), 'maps,', len(objects), 'objects,', len(bgs), 'signs,', len(coords), 'coord events')
+
+
+if __name__ == '__main__' and sys.argv[1] == '--region-events':
+    region_events(*sys.argv[2:5])
+    sys.exit(0)
 if __name__ == '__main__' and sys.argv[1] == '--doors':
     main_doors()
     sys.exit(0)

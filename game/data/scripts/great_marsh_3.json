@@ -1,0 +1,1 @@
+{"entries":["GreatMarsh3_Collector","GreatMarsh3_SignboardArea3"],"labels":{"GreatMarsh3_Collector":0,"GreatMarsh3_SignboardArea3":2},"code":[["NPCMessage","GreatMarsh3_Text_WhatToDo"],["End"],["ShowLandmarkSign","GreatMarsh3_Text_SignArea3"],["End"]],"bank":"great_marsh_3"}

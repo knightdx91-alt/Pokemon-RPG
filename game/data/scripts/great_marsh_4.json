@@ -1,0 +1,1 @@
+{"entries":["GreatMarsh4_BugCatcher","GreatMarsh4_SignboardArea4"],"labels":{"GreatMarsh4_BugCatcher":0,"GreatMarsh4_SignboardArea4":2},"code":[["NPCMessage","GreatMarsh4_Text_YouGetSuckedDown"],["End"],["ShowLandmarkSign","GreatMarsh4_Text_SignArea4"],["End"]],"bank":"great_marsh_4"}

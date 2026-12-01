@@ -9,7 +9,8 @@ extends Node
 ##
 ## Port changes (owner / text plan): the TV news (text plan §2.6) follows Platinum's TV lines; Barry adds one box about
 ## the Raichu before "So, if we ask him...". Mom's "Don't go into the tall grass... you don't [have a Pokémon]" (the
-## 1F door-mat event) is left out for now: the player already has a partner from the intro (asked the owner).
+## 1F door-mat coord event TwinleafTownPlayerHouse1F_CoordEvent_DontGoIntoTallGrass) is CUT (owner, 1 Dec 2026): the
+## player already has a partner from the intro. Never port it.
 
 var field: Node
 var _texts := {}
@@ -61,7 +62,10 @@ func wait_time(frames: int) -> void:
 		await field.get_tree().physics_frame
 
 func obj(id: String) -> FieldObject:
-	return field._objects.get(id)
+	var o = field._objects.get(id)
+	if o == null and id.contains(":"):
+		o = field._objects.get(id.get_slice(":", 1))
+	return o
 
 ## ApplyMovement (starts; WaitMovement waits for every one started).
 func apply_movement(id: String, moves: Array) -> void:
@@ -87,7 +91,18 @@ func remove_object(id: String) -> void:
 func play_se(sname: String) -> void:
 	field._sound(sname)
 
+## SetBGM (the music stays until PlayDefaultMusic / FadeToDefaultMusic).
+func set_bgm(seq: String, volume := 127) -> void:
+	field.music_hold = true
+	Music.play(seq, volume)
+
+func play_default_music() -> void:
+	field.music_hold = false
+	field.update_music()
+
+## A fanfare pauses the music and plays over it (PlayFanfare / WaitFanfare); the music carries on afterwards.
 func play_fanfare(sname: String) -> void:
+	Music.pause(true)
 	if _fanfare == null:
 		_fanfare = AudioStreamPlayer.new()
 		field.add_child(_fanfare)
@@ -97,6 +112,7 @@ func play_fanfare(sname: String) -> void:
 func wait_fanfare() -> void:
 	while _fanfare and _fanfare.playing:
 		await field.get_tree().physics_frame
+	Music.pause(false)
 
 func player_name() -> String:
 	return field.player_name
@@ -124,6 +140,15 @@ func _player_run(moves: Array) -> void:
 
 # --- triggers --------------------------------------------------------------------------------------------------
 
+## OnTransition scripts (init.s), run as the map loads. True = the script chose the music itself.
+func on_transition(map: String) -> bool:
+	match map:
+		"twinleaf_town_player_house_2f":
+			if Story.get_var("VAR_PLAYER_HOUSE_SPECIAL_PROGRAM_STATE") == 0:
+				set_bgm("SEQ_TV_HOUSOU", 50)     # SetInitialVolumeForSequence SEQ_TV_HOUSOU 50 (the TV in the room)
+				return true
+	return false
+
 ## After the map has loaded and the arrival sequence is done: the OnFrame table.
 func on_frame(map: String) -> void:
 	match map:
@@ -142,11 +167,68 @@ func coord(script: String) -> void:
 		"TwinleafTownPlayerHouse2F_CoordEvent_RivalEast": await house2f_rival(2)
 		"TwinleafTownPlayerHouse2F_CoordEvent_RivalSouth": await house2f_rival(3)
 
-## Talking to an object (its script name from map.json objects).
-func talk(script: String, o: FieldObject) -> void:
+## Talking to an object (its script name from map.json objects): a hand port if there is one, else Platinum's own
+## script through the interpreter (the script's map: the object's own, or for a copied sign the map it was copied from).
+func talk(script: String, o: FieldObject, map: String) -> void:
 	match script:
 		"TwinleafTownPlayerHouse1F_Mom":
 			await house1f_mom(o)
+		_:
+			var vm := ScriptVM.new(self, map)
+			vm.target = o
+			await vm.run(script)
+
+## Run one of Platinum's scripts through the interpreter (coord events / OnFrame of maps without a hand port).
+func run_platinum(map: String, script: String) -> void:
+	var vm := ScriptVM.new(self, map)
+	await vm.run(script)
+
+## ShowMapSign / ShowArrowSign / ShowLandmarkSign / ShowScrollingSign (signpost.c, render_window.c): the sign's window
+## slides up from 48 px below (16 a frame), map / arrow / landmark text appears at once, the scrolling sign's prints;
+## a tap closes it and it slides back down. Pictures: the object's `signpost` (city_map_<town>_NCGR, route_map_NN_NCGR).
+static var _sign_meta := {}
+func signpost(type: int, t: String, picture: String) -> void:
+	if _sign_meta.is_empty():
+		_sign_meta = JSON.parse_string(FileAccess.get_file_as_string("res://assets/signs/signs.json"))
+	var m: Dictionary = _sign_meta[str(type)]
+	var pic: Texture2D = null
+	if type <= 1 and picture != "":
+		var n := picture.trim_suffix("_NCGR").replace("city_map_", "city_").replace("route_map_", "route_")
+		if ResourceLoader.exists("res://assets/signs/%s.png" % n):
+			pic = load("res://assets/signs/%s.png" % n)
+	var box: MessageBox = field._msg
+	lock_all()
+	await box.set_style("res://assets/signs/frame_%d.png" % type, int(m.win[0]), int(m.win[1]),
+		Color8(m.fill[0], m.fill[1], m.fill[2]), Color8(m.fg[0], m.fg[1], m.fg[2]), Color8(m.shadow[0], m.shadow[1], m.shadow[2]),
+		pic, Vector2(16, 8))
+	box.instant = type != 3
+	var base: Vector2 = box.position
+	var px: float = box.scale.y
+	box.position = base + Vector2(0, 48 * px)
+	box.wait_at_end = true
+	box.say(t.trim_suffix("\r"))
+	for i in 3:
+		box.position = base + Vector2(0, (32 - 16 * i) * px)
+		await wait_time(1)
+	box.position = base
+	await box.finished
+	box.visible = true
+	for i in 3:
+		box.position = base + Vector2(0, 16 * (i + 1) * px)
+		await wait_time(1)
+	box.close()
+	box.position = base
+	box.instant = false
+	await box.set_style()
+	release_all()
+
+## ShowYesNoMenu: Platinum's YES / NO list (MENU_YES 0, MENU_NO 1); B = NO.
+func yes_no() -> int:
+	var ch: ChoiceBox = field._choice
+	ch.bottom = 144
+	ch.open(PackedStringArray(["YES", "NO"]), 0, 0, 0, 0, true)
+	var r: int = await ch.chosen
+	return 0 if r == 0 else 1
 
 # --- Twinleaf Town, player's house 2F ----------------------------------------------------------------------------
 
@@ -164,6 +246,7 @@ func house2f_conclude_special_program() -> void:
 	# The Last Order: the morning news (text plan §2.6)
 	await message(text(NEWS, "Morning_Text_TheNews"))
 	close_message()
+	play_default_music()
 	release_all()
 
 const H2_ENTER := [["WalkFastWest", 2], ["EmoteExclamationMark"], ["Delay8"]]
@@ -201,6 +284,7 @@ func house2f_rival(side: int) -> void:
 	add_object("LOCALID_RIVAL")
 	apply_movement("LOCALID_RIVAL", H2_ENTER)
 	await wait_movement()
+	set_bgm("SEQ_THE_RIV")           # CommonScript_SetRivalBGM
 	await message(fill(text(B2F, "TwinleafTownPlayerHouse2F_Text_ThereYouAre"), [rival_name()]))
 	close_message()
 	if not H2_PLAYER_FACE[side].is_empty():
@@ -234,6 +318,7 @@ func house2f_rival(side: int) -> void:
 	await wait_movement()
 	play_se("seq_se_dp_kaidan2")
 	remove_object("LOCALID_RIVAL")
+	play_default_music()             # CommonScript_FadeToDefaultMusic_2 (FadeOutBGM 0, 30)
 	await wait_time(45)       # WaitSE SEQ_SE_DP_KAIDAN2 (1.5 s)
 	Story.set_flag("FLAG_HIDE_TWINLEAF_TOWN_PLAYER_HOUSE_2F_RIVAL", true)
 	Story.set_var("VAR_PLAYER_HOUSE_RIVAL_STATE", 1)
@@ -259,6 +344,7 @@ func house1f_rival_already_left() -> void:
 
 ## TwinleafTownPlayerHouse1F_Mom, the branches reachable before the briefcase (later states come with the story).
 func house1f_mom(o: FieldObject) -> void:
+	play_se("seq_se_dp_select")     # PlaySE SE_CONFIRM_sseq_3 (= SEQ_SE_DP_SELECT, the 4th sequence using SE_CONFIRM.sseq)
 	lock_all()
 	o.facing = [1, 0, 3, 2][field.facing]      # FacePlayer
 	o._draw()

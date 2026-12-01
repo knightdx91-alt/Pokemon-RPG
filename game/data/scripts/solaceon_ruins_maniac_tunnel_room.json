@@ -1,0 +1,1 @@
+{"entries":["SolaceonRuinsManiacTunnnelRoom_Inscription"],"labels":{"SolaceonRuinsManiacTunnnelRoom_Inscription":0},"code":[["PlaySE","SE_CONFIRM_sseq_3"],["LockAll"],["MessageUnown","SolaceonRuinsManiacTunnnelRoom_Text_Interrobang"],["WaitButton"],["CloseMessage"],["ReleaseAll"],["End"]],"bank":"solaceon_ruins_maniac_tunnel_room"}

@@ -572,7 +572,9 @@ func _tv() -> void:
 	screen.set_brightness(Color.BLACK, 16)
 	_crt = crt
 	_crt_pos = 0
-	await _frames(60 + 90)
+	await _frames(60)
+	Music.play("SEQ_TV_HOUSOU")            # tv_app.c RIT_APP_STATE_WAIT_AND_START_BGM: the TV program's music
+	await _frames(90)
 	for i in 7:                            # fade in, shifting the scanlines each frame
 		screen.set_brightness(Color.BLACK, 16.0 * (1.0 - i / 6.0))
 		_crt_step()
@@ -608,9 +610,7 @@ func _finish_part_one() -> void:
 	sv.close()
 	await _fade(0, 16, 6)
 	# a new story: the morning in the player's room (location.c sPlayerStartLocation: house 2F, tile (4, 6), facing up)
-	Story.reset()
-	Story.set_flag("FLAG_HIDE_TWINLEAF_TOWN_PLAYER_HOUSE_2F_RIVAL")
-	Story.set_flag("FLAG_HIDE_TWINLEAF_TOWN_PLAYER_HOUSE_1F_RIVAL_MOM")
+	Story.reset()        # with Platinum's InitNewGame flags
 	var fs = load("res://scripts/field.gd")
 	fs.next_map = "interiors/twinleaf_town_player_house_2f"
 	fs.next_spawn = {"tile": Vector2i(4, 6), "facing": 0}

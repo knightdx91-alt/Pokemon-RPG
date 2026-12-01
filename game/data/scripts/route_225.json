@@ -1,0 +1,1 @@
+{"entries":["Route225_ArrowSignpostFightArea","Route225_ArrowSignpostSurvivalArea"],"labels":{"Route225_ArrowSignpostFightArea":0,"Route225_ArrowSignpostSurvivalArea":2},"code":[["ShowArrowSign","Route225_Text_SignFightArea"],["End"],["ShowArrowSign","Route225_Text_SignSurvivalArea"],["End"]],"bank":"route_225"}

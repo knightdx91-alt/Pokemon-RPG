@@ -51,10 +51,17 @@ static func get_location() -> Dictionary:
 	_load()
 	return location
 
-## A new game: everything cleared.
+## A new game: everything cleared, then Platinum's InitNewGame flags and variables (data/new_game.json, from
+## res/field/scripts/init_new_game.s: people hidden until the story brings them, etc.).
 static func reset() -> void:
 	vars = {}
 	flags = {}
 	location = {}
 	_loaded = true
+	var j = JSON.parse_string(FileAccess.get_file_as_string("res://data/new_game.json"))
+	if j is Dictionary:
+		for f in j.get("flags", []):
+			flags[String(f)] = true
+		for k in j.get("vars", {}):
+			vars[String(k)] = int(j.vars[k])
 	save()

@@ -21,8 +21,50 @@ var feet := Vector3.ZERO         # world position of the feet
 var field: Node                  # field.gd, for heights
 var _anim := 0.0
 var _emote: Sprite3D
+var invisible := false           # no sprite (signposts: the board is in the map model)
+var movement := ""               # MOVEMENT_TYPE_* from the map's events
+var range := Vector2i.ZERO       # movement_range_x / _z
+var home := Vector2i.ZERO
+var _busy := false
+var _wait := 60
 
 static var _tex_cache := {}
+
+## Idle life, per frame (MapObject movement types, simplified): LOOK_<DIR> stay; LOOK_AROUND turns now and then;
+## WANDER_AROUND / _UP_AND_DOWN / _LEFT_AND_RIGHT take a step inside their range (movement_range_x / _z around where
+## they started) every few seconds when the tile is free. Scripts take over (they call run / walk directly).
+func ambient() -> void:
+	if _busy or field._busy or movement == "" or movement.begins_with("MOVEMENT_TYPE_LOOK_") and movement != "MOVEMENT_TYPE_LOOK_AROUND":
+		return
+	_wait -= 1
+	if _wait > 0:
+		return
+	_wait = randi_range(60, 200)
+	if movement == "MOVEMENT_TYPE_LOOK_AROUND":
+		facing = randi() % 4
+		_draw()
+		return
+	var dirs := [0, 1, 2, 3]
+	if movement == "MOVEMENT_TYPE_WANDER_UP_AND_DOWN":
+		dirs = [0, 1]
+	elif movement == "MOVEMENT_TYPE_WANDER_LEFT_AND_RIGHT":
+		dirs = [2, 3]
+	elif movement != "MOVEMENT_TYPE_WANDER_AROUND":
+		return
+	var d: int = dirs[randi() % dirs.size()]
+	var nt: Vector2i = tile + [Vector2i(0, -1), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(1, 0)][d]
+	if absi(nt.x - home.x) > range.x or absi(nt.y - home.y) > range.y:
+		facing = d
+		_draw()
+		return
+	var c: Vector3 = field._tile_centre(nt)
+	if field.blocked(c) or field._tile_of(field.pos) == nt:
+		facing = d
+		_draw()
+		return
+	_busy = true
+	await walk(d, 8)
+	_busy = false
 
 func setup(gfx_name: String) -> bool:
 	if not _tex_cache.has(gfx_name):

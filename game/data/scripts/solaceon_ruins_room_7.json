@@ -1,0 +1,1 @@
+{"entries":["SolaceonRuinsRoom7_Inscription"],"labels":{"SolaceonRuinsRoom7_Inscription":0},"code":[["PlaySE","SE_CONFIRM_sseq_3"],["LockAll"],["MessageUnown","SolaceonRuinsRoom7_Text_AllLivesTouchOtherLives"],["WaitButton"],["CloseMessage"],["ReleaseAll"],["End"]],"bank":"solaceon_ruins_room_7"}

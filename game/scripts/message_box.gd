@@ -28,6 +28,15 @@ const ARROW_SEQ := [0, 1, 2, 1]
 
 var speed := SPEED_NORMAL
 var wait_at_end := true
+var instant := false          # TEXT_SPEED_INSTANT (signposts): everything up to the next wait appears at once
+
+# the style: Platinum's message box by default; signposts swap the frame, window and colours (set_style)
+var _win_x := WIN_X
+var _win_w := WIN_W
+var _fill := Color.WHITE
+var _picture: Texture2D = null
+var _picture_pos := Vector2.ZERO
+var _font_base: Image
 
 var _frame_tex: Texture2D
 var _arrows: Array[Texture2D] = []
@@ -60,14 +69,43 @@ func _ready() -> void:
 	_frame_tex = load("res://assets/msgbox/msgbox_frame.png")
 	for i in 3:
 		_arrows.append(load("res://assets/msgbox/arrow_%d.png" % i))
-	_font = (load("res://assets/msgbox/font_message.png") as Texture2D).get_image()
-	_font.convert(Image.FORMAT_RGBA8)
+	_font_base = (load("res://assets/msgbox/font_message.png") as Texture2D).get_image()
+	_font_base.convert(Image.FORMAT_RGBA8)
+	_font = _font_base
 	var j: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/msgbox/font_message.json"))
 	_widths = j.widths
 	_codes = j.codes
 	_win = Image.create(WIN_W, WIN_H, false, Image.FORMAT_RGBA8)
 	_win.fill(Color.WHITE)
 	_win_tex = ImageTexture.create_from_image(_win)
+
+## Signpost style (tools/compose_signs.py): frame image (256x192), window x / width in pixels, fill and text colours,
+## an optional picture (map signs) drawn at `pic_pos` (DS pixels of the strip). Empty frame = back to the message box.
+func set_style(frame: String = "", win_x := WIN_X, win_w := WIN_W, fill := Color.WHITE, fg := Color8(82, 82, 90),
+		shadow := Color8(164, 164, 172), picture: Texture2D = null, pic_pos := Vector2.ZERO) -> void:
+	if not is_node_ready():
+		await ready
+	_frame_tex = load(frame if frame != "" else "res://assets/msgbox/msgbox_frame.png")
+	_win_x = win_x
+	_win_w = win_w
+	_fill = fill
+	_picture = picture
+	_picture_pos = pic_pos
+	_win = Image.create(_win_w, WIN_H, false, Image.FORMAT_RGBA8)
+	_win.fill(_fill)
+	_win_tex = ImageTexture.create_from_image(_win)
+	if frame == "":
+		_font = _font_base
+	else:
+		# recolour the glyphs: the font image carries the message box's fg / shadow colours
+		_font = _font_base.duplicate()
+		var f0 := Color8(82, 82, 90)
+		for y in _font.get_height():
+			for x in _font.get_width():
+				var c := _font.get_pixel(x, y)
+				if c.a > 0.5:
+					_font.set_pixel(x, y, fg if c.is_equal_approx(f0) else shadow)
+	queue_redraw()
 
 ## Show the box and print `text` (Platinum control characters allowed).
 func say(text: String) -> void:
@@ -100,7 +138,7 @@ func text_width(text: String) -> int:
 	return w
 
 func _clear_window() -> void:
-	_win.fill(Color.WHITE)
+	_win.fill(_fill)
 	_x = 0
 	_y = 0
 	_win_tex.update(_win)
@@ -109,13 +147,15 @@ func _physics_process(_d: float) -> void:
 	match _state:
 		"print":
 			_print_step()
+			while instant and _state == "print":
+				_print_step()
 		"wait_scroll", "wait_clear", "wait_end":
 			_arrow_step()
 		"scroll":
 			var n := mini(4, _scroll_left)
-			var shifted := Image.create(WIN_W, WIN_H, false, Image.FORMAT_RGBA8)
-			shifted.fill(Color.WHITE)
-			shifted.blit_rect(_win, Rect2i(0, n, WIN_W, WIN_H - n), Vector2i.ZERO)
+			var shifted := Image.create(_win_w, WIN_H, false, Image.FORMAT_RGBA8)
+			shifted.fill(_fill)
+			shifted.blit_rect(_win, Rect2i(0, n, _win_w, WIN_H - n), Vector2i.ZERO)
 			_win = shifted
 			_win_tex.update(_win)
 			_scroll_left -= n
@@ -125,6 +165,8 @@ func _physics_process(_d: float) -> void:
 
 func _print_step() -> void:
 	if _sped and (_held or Input.is_action_pressed("ui_accept")):
+		_delay = 0
+	if instant:
 		_delay = 0
 	if _delay > 0 and speed > 1:
 		_delay -= 1
@@ -212,6 +254,8 @@ func _input(e: InputEvent) -> void:
 
 func _draw() -> void:
 	draw_texture_rect_region(_frame_tex, Rect2(0, 0, 256, 48), Rect2(0, 144, 256, 48))
-	draw_texture(_win_tex, Vector2(WIN_X, WIN_Y))
+	draw_texture(_win_tex, Vector2(_win_x, WIN_Y))
+	if _picture:
+		draw_texture(_picture, _picture_pos)
 	if _arrow_on:
 		draw_texture(_arrows[ARROW_SEQ[_arrow_idx]], Vector2(ARROW_X, ARROW_Y))

@@ -845,7 +845,8 @@ def convert(base, species, form=0, shiny=False, out=None):
             name, img, fmt = read_texture(td)
             textures[name] = img
     motions = []
-    for k, label in ((4, 'battle'),):
+    # battle motions (+4) and field motions (+6: 00 standing, 02 walking, 03 running; the partner follows you with them)
+    for k, label in ((4, 'battle'), (6, 'field')):
         try:
             mp = package(f(k))
         except Exception:

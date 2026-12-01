@@ -1,0 +1,1 @@
+{"entries":["OldChateau_OnTransition","OldChateau_Statue"],"labels":{"OldChateau_OnTransition":0,"OldChateau_Statue":2},"code":[["SetFlag","FLAG_FIRST_ARRIVAL_OLD_CHATEAU"],["End"],["EventMessage","OldChateau_Text_ItAppearsGlaring"],["End"]],"bank":"old_chateau"}

@@ -1,0 +1,1 @@
+{"entries":["Route226_ArrowSignpostSurvivalArea","Route226_ArrowSignpostRt227Rt228"],"labels":{"Route226_ArrowSignpostSurvivalArea":0,"Route226_ArrowSignpostRt227Rt228":2},"code":[["ShowArrowSign","Route226_Text_SignSurvivalArea"],["End"],["ShowArrowSign","Route226_Text_SignRt227Rt228"],["End"]],"bank":"route_226"}

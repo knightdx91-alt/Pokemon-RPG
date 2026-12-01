@@ -1,0 +1,1 @@
+{"entries":["GreatMarsh5_Youngster","GreatMarsh5_SignboardArea5"],"labels":{"GreatMarsh5_Youngster":0,"GreatMarsh5_SignboardArea5":2},"code":[["NPCMessage","GreatMarsh5_Text_IRecommendQuickTrams"],["End"],["ShowLandmarkSign","GreatMarsh5_Text_SignArea5"],["End"]],"bank":"great_marsh_5"}

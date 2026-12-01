@@ -64,9 +64,14 @@ func _open_menu() -> void:
 		items.append(m[1])
 	items.append("Cancel")
 	_choice.bottom = 186
+	_menu_is_towns = true
 	_choice.open(items, 0, 0, 0, 0, true)
 
+var _menu_is_towns := false
 func _on_menu(i: int) -> void:
+	if not _menu_is_towns:
+		return
+	_menu_is_towns = false
 	if i >= 0 and i < MAPS.size() and MAPS[i][0] != map_name:
 		next_map = MAPS[i][0]
 		get_tree().reload_current_scene()
@@ -148,6 +153,7 @@ func _ready() -> void:
 	_script = FieldScript.new(self)
 	add_child(_script)
 	_spawn()
+	_setup_partner()
 	var ui := CanvasLayer.new()
 	ui.layer = 40
 	add_child(ui)
@@ -206,7 +212,7 @@ func _load_map(name: String) -> void:
 	var c0: Dictionary = _map.cells[0]
 	for c in _map.cells:
 		var origin := Vector3((c.col - c0.col) * 2.0 * HALF, float(c.get("y", 0.0)), (c.row - c0.row) * 2.0 * HALF)
-		_cells.append({"col": c.col, "row": c.row, "attrs": c.attrs, "plates": c.plates, "origin": origin})
+		_cells.append({"col": c.col, "row": c.row, "attrs": c.attrs, "plates": c.plates, "origin": origin, "map": c.get("map", "")})
 		var land: Node3D = (load(dir + c.model + ".glb") as PackedScene).instantiate()
 		land.position = origin
 		_world.add_child(land)
@@ -222,8 +228,7 @@ func _load_map(name: String) -> void:
 			if DOOR_ANIMS.has(int(p.id)):
 				_doors.append({"id": int(p.id), "node": node, "tile": _tile_of(node.position)})
 	_fix_materials(_world)
-	if _map.get("interior", false):
-		_load_objects()
+	_load_objects()
 
 ## Omega Ruby maps (tools/oras_map.py): one glb + land.json with each material's 3DS shading (PicaMaterial, the
 ## same generator the Ultra Moon Pokémon use), scaled to Platinum's 16-unit tiles (ORAS tiles are 18). Collision for
@@ -381,6 +386,7 @@ func _physics_process(_d: float) -> void:
 				_history.append(pos)
 	if _busy:
 		_update_sprite(false)
+		_update_partner(false)
 		if not _cam_hold:
 			_history.push_back(pos)
 		while _history.size() > CAM_DELAY + 1:
@@ -388,6 +394,9 @@ func _physics_process(_d: float) -> void:
 		_update_camera()
 		return
 	_update_talk_chip()
+	for o in _objects.values():
+		if o.visible and not o.invisible:
+			o.ambient()
 	var v := Vector2.ZERO if _msg.visible or _choice.visible else TouchControls.vector()
 	var moving := v.length() > 0.15
 	var running := TouchControls.running()
@@ -406,6 +415,7 @@ func _physics_process(_d: float) -> void:
 	else:
 		_anim = 0.0
 	_update_sprite(running and moving)
+	_update_partner(running and moving)
 	_stepped()
 	_history.push_back(pos)
 	while _history.size() > CAM_DELAY + 1:
@@ -548,9 +558,21 @@ func _stepped() -> void:
 		return
 	_last_tile = t
 	_save_place()
+	if _map.has("maps"):
+		var c := _cell_at(pos)
+		if not c.is_empty() and String(c.get("map", "")) != "" and String(c.map) != _music_map:
+			update_music()
 	for ce in _map.get("coord_events", []):
 		if t.x >= int(ce.x) and t.x < int(ce.x) + int(ce.get("width", 1)) and t.y >= int(ce.z) and t.y < int(ce.z) + int(ce.get("length", 1)) \
 				and Story.get_var(String(ce["var"])) == int(ce.value):
+			if ce.has("map"):
+				# overworld coord events run Platinum's own scripts, for the maps whose scenes are ready
+				if not String(ce.map) in VM_COORD_MAPS:
+					continue
+				pos = _tile_centre(t)
+				_anim = 0.0
+				_script.run_platinum(String(ce.map), String(ce.script))
+				return
 			pos = _tile_centre(t)       # the game is tile based: the scene starts with you on the tile
 			_anim = 0.0
 			_script.coord(String(ce.script))
@@ -913,33 +935,45 @@ func _door_exit(t: Vector2i) -> void:
 # the Talk chip (or Enter / pad A) while you face one.
 
 const DIR_NAMES := {"DIR_NORTH": 0, "DIR_SOUTH": 1, "DIR_WEST": 2, "DIR_EAST": 3}
+# Overworld maps whose coord-event scenes run (the rest wait for battles / the later story: Route 201 starts Lake Verity)
+const VM_COORD_MAPS := ["twinleaf_town"]
 static var _gfx := {}
 
 func _object_tile(od: Dictionary) -> Vector2i:
+	if od.has("map") and _map.get("region", false):
+		return Vector2i(int(od.x), int(od.z))      # overworld events are in world tiles
 	var c0: Dictionary = _cells[0]
 	return Vector2i(int(od.x) + int(c0.col) * 32, int(od.z) + int(c0.row) * 32)
 
 func _load_objects() -> void:
 	if _gfx.is_empty():
 		_gfx = JSON.parse_string(FileAccess.get_file_as_string("res://assets/field/npc/gfx.json"))
+	if _oras:
+		return
 	for od in _map.get("objects", []):
-		var g = _gfx.get(String(od.graphics_id))
-		if g == null:
+		if not od.has("id"):
 			continue
+		var g = _gfx.get(String(od.graphics_id))
 		var o := FieldObject.new()
 		o.field = self
-		o.local_id = String(od.id)
+		o.local_id = (String(od.map) + ":" if od.has("map") else "") + String(od.id)
 		_world.add_child(o)
-		if not o.setup(String(g[0])):
-			o.queue_free()
-			continue
+		# signposts and other objects without a sprite (the board is part of the map model) stay invisible but are
+		# there to block and to read
+		if g == null or not o.setup(String(g[0])):
+			o.invisible = true
+		o.movement = String(od.get("movement_type", ""))
+		o.range = Vector2i(int(od.get("movement_range_x", 0)), int(od.get("movement_range_z", 0)))
 		o.place(_object_tile(od), int(DIR_NAMES.get(String(od.initial_dir), 1)))
 		var hf := String(od.get("hidden_flag", "0"))
-		o.visible = hf == "0" or not bool(Story.flags.get(hf, true))
+		o.visible = hf == "0" or not Story.flag(hf)
+		o.home = o.tile
 		_objects[o.local_id] = o
 		_object_defs[o.local_id] = od
 
 func _show_object(id: String, on: bool) -> void:
+	if not _objects.has(id) and id.contains(":"):
+		id = id.get_slice(":", 1)
 	if _objects.has(id):
 		var o: FieldObject = _objects[id]
 		if on:
@@ -952,6 +986,8 @@ func _script_map() -> String:
 
 func _after_arrival() -> void:
 	_save_place(true)
+	if not _script.on_transition(_script_map()):
+		update_music()
 	await _script.on_frame(_script_map())
 	_save_place(true)
 
@@ -985,4 +1021,132 @@ func _talk() -> void:
 	if o == null or _busy:
 		return
 	TouchControls.hide_chip("talk")
-	await _script.talk(String(_object_defs[o.local_id].get("script", "")), o)
+	var od: Dictionary = _object_defs[o.local_id]
+	var smap := String(od.get("script_map", od.get("map", _script_map())))
+	await _script.talk(String(od.get("script", "")), o, smap)
+
+# --- music ------------------------------------------------------------------------------------------------------
+# field_bgm.c: the map header's day or night song (IsNight: 20:00-3:59 by the phone's clock); outdoors the map is the one
+# the cell under you belongs to. A script can hold the music (rival theme...) until it calls play_default_music.
+var _music_map := ""
+var music_hold := false
+
+func _music_header() -> Dictionary:
+	if _map.has("header"):
+		_music_map = _script_map()
+		return _map.header
+	var c := _cell_at(pos)
+	var m := String(c.get("map", "")) if not c.is_empty() else ""
+	if m == "" or not _map.get("maps", {}).has(m):
+		return {}
+	_music_map = m
+	return _map.maps[m]
+
+func default_music() -> String:
+	var h := _music_header()
+	var hour := int(Time.get_datetime_dict_from_system().hour)
+	var night := hour >= 20 or hour < 4
+	return String(h.get("musicNight" if night else "musicDay", ""))
+
+func update_music() -> void:
+	if music_hold or _oras:
+		return
+	var m := default_music()
+	if m != "":
+		Music.play(m)
+
+# --- the partner ------------------------------------------------------------------------------------------------
+# GAME_PLAN: "the partner always stays and always follows you". The partner from the intro (user://intro.json) walks
+# your path about a tile behind, as its Ultra Moon model (the same files the intro downloads, models/v3 has the field
+# motions: field_00 standing, field_02 walking, field_03 running). Its height follows its real size on the DS scale
+# (a 32-unit-tall player ~ 1.5 m, so ~21 units a metre), kept between 18 and 36 units so nothing is lost or towers.
+const FOLLOW := 18.0
+var _partner: PokemonModel
+var _trail: Array[Vector3] = []
+var _partner_dex := 0
+var _partner_shiny := false
+
+func _setup_partner() -> void:
+	if not FileAccess.file_exists("user://intro.json"):
+		return
+	var j = JSON.parse_string(FileAccess.get_file_as_string("user://intro.json"))
+	if not (j is Dictionary) or int(j.get("partner", 0)) <= 0:
+		return
+	_partner_dex = int(j.partner)
+	_partner_shiny = bool(j.get("shiny", false))
+	var key := ModelCache.key_for(_partner_dex, 0, _partner_shiny)
+	var path: String = await ModelCache.fetch(key)
+	if path == "" or not is_inside_tree():
+		return
+	var pm := PokemonModel.new()
+	_world.add_child(pm)
+	if not pm.load_model(path):
+		pm.queue_free()
+		return
+	_partner = pm
+	_partner_anim("field_00")
+	var b := pm.visible_aabb()
+	var h := clampf(b.size.y * 0.21, 18.0, 36.0)
+	var s := h / maxf(b.size.y, 0.001)
+	pm.scale = Vector3.ONE * s
+	_partner_offset = -b.position.y * s
+	_place_partner_behind()
+
+var _partner_offset := 0.0
+
+func _partner_anim(name: String) -> void:
+	if _partner == null:
+		return
+	var ms := _partner.motions()
+	if not ms.has(name):
+		name = "field_00" if ms.has("field_00") else "battle_00"
+	if _partner.motion != name and ms.has(name):
+		_partner.play(name)
+
+## Behind the player, opposite to where they face (after a warp or a new map).
+func _place_partner_behind() -> void:
+	_trail.clear()
+	if _partner == null:
+		return
+	var dirs: Array[Vector3] = [Vector3(0, 0, -1), Vector3(0, 0, 1), Vector3(-1, 0, 0), Vector3(1, 0, 0)]
+	var back: Vector3 = -dirs[facing] * FOLLOW
+	var p := pos + back
+	p.y = height_at(p, pos.y)
+	_partner.position = p + Vector3(0, _partner_offset, 0)
+	_partner.rotation.y = atan2(-back.x, -back.z)
+	_trail.append(p)
+	_trail.append(pos)
+
+func _update_partner(running: bool) -> void:
+	if _partner == null:
+		return
+	_partner.visible = _player.visible
+	if _trail.is_empty() or pos.distance_to(_trail[-1]) > 1.0:
+		_trail.append(pos)
+		while _trail.size() > 200:
+			_trail.pop_front()
+	# the point FOLLOW units back along the trail
+	var left := FOLLOW
+	var target := _trail[0]
+	for i in range(_trail.size() - 1, 0, -1):
+		var seg := _trail[i].distance_to(_trail[i - 1])
+		if seg >= left:
+			target = _trail[i].lerp(_trail[i - 1], left / maxf(seg, 0.001))
+			break
+		left -= seg
+	var cur := _partner.position - Vector3(0, _partner_offset, 0)
+	if cur.distance_to(target) > FOLLOW * 4:
+		_place_partner_behind()
+		return
+	var d := target - cur
+	d.y = 0
+	var speed := d.length()
+	if speed > 0.05:
+		var step := minf(speed, (WALK * 2.5) if running else WALK * 1.25)
+		cur += d.normalized() * step
+		cur.y = height_at(cur, cur.y)
+		_partner.rotation.y = lerp_angle(_partner.rotation.y, atan2(d.x, d.z), 0.35)
+		_partner_anim("field_03" if running else "field_02")
+	else:
+		_partner_anim("field_00")
+	_partner.position = cur + Vector3(0, _partner_offset, 0)

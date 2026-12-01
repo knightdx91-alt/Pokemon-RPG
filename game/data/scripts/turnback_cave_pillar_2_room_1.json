@@ -1,0 +1,1 @@
+{"entries":["TurnbackCavePillar2Room1_OnTransition"],"labels":{"TurnbackCavePillar2Room1_OnTransition":0,"TurnbackCavePillar2Room1_Unused":3},"code":[["AddVar","VAR_TURNBACK_CAVE_ROOMS_VISITED",1],["InitTurnbackCave","VAR_TURNBACK_CAVE_PILLARS_SEEN","VAR_TURNBACK_CAVE_ROOMS_VISITED"],["End"],["End"]],"bank":"jubilife_city"}

@@ -505,6 +505,35 @@ git works).
   copies decomp banks to game/data/text/; new lines in data/text/the_last_order_morning.json.
 - Sounds added: SEQ_SE_DP_DECIDE ("!"), SEQ_TV_END (the program's end fanfare). The TV program music and the house BGM
   wait for the music system.
-- Left out, owner to decide: Mom's door-mat warning ("It would be OK if you had your own Pokémon, but you don't")
-  contradicts the intro's partner. Also not yet: the partner following you (GAME_PLAN), talk sound SE_CONFIRM (in a
+- CUT (owner, 1 Dec 2026): Mom's door-mat warning ("It would be OK if you had your own Pokémon, but you don't"; coord
+  event DontGoIntoTallGrass) contradicts the intro's partner. Never port it. Also not yet: the partner following you (GAME_PLAN), talk sound SE_CONFIRM (in a
   sequence archive the renderer doesn't read yet), objects outdoors.
+
+## 🎵 Music, the partner, people and signs (v0.4.34, step 2 item 3)
+- Music: `tools/sdat_render.py --ogg` renders looping songs (loop found at a track's first jump back; the file is the intro +
+  the SECOND pass of the loop, so the jump back is seamless; loop start in `<seq>.json`). Numpy-vectorised mixer; vibrato as
+  SSEQPlayer (counter += speed << 6, sine(counter >> 8) * depth * range, << 6 pitch / * 60 volume, >> 14). All 86 songs the
+  maps use (+ TV program, rival, follow-me) are in R2 `wayfarers-road/music/v1/` (76 MB; `tools/r2_upload.sh <dir> <prefix>`
+  uploads through Cloudflare's REST API, 8 at a time). Autoload `Music` (scripts/music.gd) downloads on first play into
+  user://music/v1/, 0.5 s fades, pause for fanfares, DS square-law volume. field.gd `update_music()`: the map header's day /
+  night song (rtc.c IsNight: 20:00-3:59, phone clock); outdoors by the map of the cell under you (sinnoh map.json cells carry
+  `map`, `maps` has every overworld header). Scripts: set_bgm (rival theme...) / play_default_music. Not checked by ear here.
+- Talk sound: SE_CONFIRM_sseq_3 = SEQ_SE_DP_SELECT (pl_sound_data.json: the 4th sequence using SE_CONFIRM.sseq).
+- Partner follows you (GAME_PLAN): its Ultra Moon model (ModelCache v3 = models re-converted with field motions from pack +6:
+  field_00 standing, field_02 walking, field_03 running; Minior has none), on your trail 18 units behind, height from its real
+  size (~21 units a metre) clamped to 18..36. Placed behind you after warps; hidden with you in doorways.
+- People everywhere: `--region-events` adds every overworld map's objects / signs / coord events to sinnoh/map.json (world
+  tiles, `map` tag; `clone` objects resolved to the copied object's script / picture, `script_map`). Objects keyed
+  "<map>:<id>" outdoors. Hide flags: Platinum's InitNewGame list (data/new_game.json from init_new_game.s) is applied by
+  Story.reset(); visible = flag not set. Simple idle life (LOOK_AROUND turns, WANDER_* steps inside their range).
+- `tools/compose_scripts.py` compiles every map's scripts.s + common.s to data/scripts/*.json and copies 405 text banks.
+  `scripts/script_vm.gd` (ScriptVM) runs them: flow (GoTo/Call/If*/Return), vars / flags (temps VAR_0x80xx, VAR_RESULT),
+  Message / NPCMessage / EventMessage, names, sounds, music, movements, objects, waits, yes / no, player pos / dir /
+  gender, signs. Unsupported commands (battles, items, menus...) end the script cleanly, logged. Talking to anyone without a
+  hand port runs Platinum's script. Overworld coord events run only for `VM_COORD_MAPS` (Twinleaf for now; Route 201's start
+  Lake Verity, which needs battles and the text plan's reworded briefcase).
+- Signs (`tools/compose_signs.py` -> assets/signs/): signpost_frame + signpost.pal (rows: 0 map brown, 1 arrow green, 2
+  landmark grey, 3 scrolling blue), laid out as DrawSignpostFrame / DrawMessageBoxFrame, window (9,19) 20x4 for map / arrow
+  (picture = the object's `signpost` NCGR, 6x4 tiles at x-7) else (2,19) 27x4, fill colour 15, text 1 / 2. MessageBox
+  `set_style()` + `instant`; FieldScript.signpost() slides it up 48 px at 16 a frame, instant text (scrolling signs print),
+  tap, slides out.

@@ -1,0 +1,1 @@
+{"entries":["ManiacTunnel_RuinManiac","ManiacTunnel_OnTransition"],"labels":{"ManiacTunnel_OnTransition":0,"ManiacTunnel_RuinManiac":2},"code":[["SetFlag","FLAG_FIRST_ARRIVAL_RUIN_MANIAC_CAVE"],["End"],["NPCMessage","ManiacTunnel_Text_IDugToThisWeirdPlace"],["End"]],"bank":"maniac_tunnel"}
