@@ -376,7 +376,7 @@ git works).
 - Not yet: the real collision, the zone table (a/0/1/3) for warps / people / multi-cell towns, trees / props outside the
   terrain model, animated water, the north road cells.
 
-## 🏙️ Nuvema Town (Unova, Pokémon Black) — v0.4.24, waiting for the owner's sign-off (owner, 1 Dec 2026: "do the other
+## 🏙️ Nuvema Town (Unova, Pokémon Black) — v0.4.24, SIGNED OFF 1 Dec 2026 (owner, 1 Dec 2026: "do the other
 ## starting towns too, up to Ultra Moon")
 - ROM: Drive id `1uog4J8pUbTiNYptaoWAbdrY0E5HMEqwD` -> Pokemon-Game `tools/nds_decomp.py` -o /tmp/bw (ephemeral).
 - `SPAWN=-24,-40 LANDS=0 python3 tools/bw_field.py /tmp/bw/unpacked 389 game/assets/field nuvema_town`: zone 389 -> matrix 0,
@@ -392,7 +392,7 @@ git works).
 - Not yet: Route 1 (the cell north), the matrix decode (bw_common's cell columns are off: Nuvema is col 24 row 23 by its
   model name, the matrix read says 26, 11), doors / warps, NPCs, seasons.
 
-## 🗼 Vaniville Town (Kalos, Pokémon X) — v0.4.25, waiting for the owner's sign-off
+## 🗼 Vaniville Town (Kalos, Pokémon X) — v0.4.25–0.4.28, SIGNED OFF 1 Dec 2026
 - ROM: Drive id `1ABu0vDdYt8juhWxiFpP8vWBbtBHaos5d` (zip) -> 3ds_decomp -o /tmp/x (6.2 GB, ephemeral). Archives: terrain 'GR'
   a/0/4/1 (Vaniville = members 12 + 14, models map01_11_14 / map01_11_15), placed models 'BM' a/0/2/4 (BCH at 0x80; 1 = street
   lamp, 2 = a house front, 5 = doors, 10 = map stand), area packs a/0/1/3, textures a/1/6/5, zones 'ZO' a/0/1/2.
@@ -406,7 +406,7 @@ git works).
 - Same ORAS camera. Not yet: Route 1 / the cells around, warps / people (ZO a/0/1/2), the lamps' glass, collision from the
   game's own data.
 
-## 🌺 Iki Town (Alola, Pokémon Ultra Moon) — v0.4.26, waiting for the owner's sign-off
+## 🌺 Iki Town (Alola, Pokémon Ultra Moon) — v0.4.26–0.4.27, SIGNED OFF 1 Dec 2026 ("That's perfect")
 - ROM: Drive id `1T9i0ItuNp8Ba0--MZhr5nna2rDswdren` (zip) -> 3ds_decomp -o /tmp/um (11 GB, ephemeral).
 - Field areas: a/0/8/3, 11 members per area (ED, BG models, TR, AC, AS, aa, AE, ZS, ZI, EA, BG small = collision: sub 2 starts
   00 05 12 14 + count + vec4 vertices). Model BG: [0] GFTextures, [1] GFShaders, [2] extra GFModels, [3]/[4] the low-detail
@@ -436,3 +436,6 @@ git works).
   (`FORMATS`): flip V per texture unit (xf) only when that texture is ETC; no geometry flip (FLIPV is debug-only, default off).
   Vaniville now shows terracotta roofs, flower beds, black lampposts with lanterns, a legible map board.
 - Littleroot re-converted with its sampler filters (all nearest).
+
+## ✅ Build order step 1 COMPLETE (1 Dec 2026): all seven starting towns signed off ("They all look good, move on to step 2").
+## ▶ Step 2: full regions, Sinnoh first. Owner's call: the APK loads a whole region at once (no streaming, no loading screens).
