@@ -551,5 +551,34 @@ git works).
 - hactool + `tools/hactool_bktr_newer_updates.patch` reads the 4.0.0 update over the base (see the patch header).
   Result: romfs/arc/data.trpfs (8.0 GB, "ONEPACK") + data.trpfd (20 MB, FlatBuffer index naming every pack, e.g.
   arc/worldscenepartsfield...town_t07...plants..._garden_tulip01_yellow.trins.trpak). Packs are Oodle-compressed.
-- NEXT for the test: readers for trpfd/trpfs/trpak (+ an Oodle Kraken decompressor), then trmdl/trmsh/trmbf/trmtr/trskl
-  models + BNTX textures (Switch block-linear swizzle, BCn), then trscn scene placement / terrain.
+- Readers (all in tools/, v0.4.35): Oodle = github powzix/ooz built for Linux as a shared library (`~/tools/ooz/libooz.so`,
+  stdafx.h replaced by a small shim, the Windows DLL test harness cut off, `extern "C" ooz_decompress` added; env OOZ_LIB
+  overrides the path). `sv_trinity.py` (Romfs): trpfd = FlatBuffer {0 file hashes, 1 pack names, 2 file infos {0 pack
+  index}, 3 pack infos {0 size}}; trpfs = "ONEPACK" + u64 offset of a FlatBuffer {0 pack hashes, 1 offsets}; trpak =
+  {0 file hashes, 1 files {1 compression (3 = Oodle), 3 size, 4 bytes}}. Hash = FNV-1a 64 with Game Freak's basis
+  0xCBF29CE484222645 (not ...2325). A pack is named "arc/" + its main file's path without slashes + ".trpak";
+  `recover_path()` puts the slashes back; `rf.file(path)` reads any file by path. `sv_fb.py` = schema-less FlatBuffer reader.
+- Models (`sv_model.py`): trmdl {1 meshes per LOD, 2 skeleton, 3 materials}; trmsh {1 meshes {0 name, 2 index type, 3 layouts
+  (layout 0 = mesh, the rest are BLEND SHAPES), 4 parts {0 count, 1 first, 3 material}}, 2 trmbf}; trmbf {1 [{0 index, 1 vertex
+  buffers}]}; trmtr {1 [{0 name, 1 shaders {0 name, 1 key/values}, 2 textures {0 slot, 1 file}, 4 floats, 7 float4}]}.
+  Attribute ids 1 pos 2 nrm 3 tan 5 col 6 uv 7 joints 8 weights; formats 20/22 RGBA8, 39 RGBA16 unorm, 43 RGBA16F, 48 RG32F,
+  51 RGB32F. V runs UP the image (flip it). Paths in a model are relative to the trmdl's folder (`../../share/..`). Colour
+  layers (LayerMaskMap R,G,B -> BaseColorLayer1..3, linear colours): the layer colour replaces the hue, the albedo's
+  brightness is kept. Shadow / Decal materials are skipped, Transparent -> BLEND. MAX_TEX caps texture size.
+  `sv_bntx.py`: BRTI at "BRTI" (format 0x1C, size 0x24, layout 0x34 = block height log2, array count 0x30, image size 0x50,
+  mip pointers 0x70); Tegra block-linear deswizzle; BCn through Pillow's bcn decoder; array layers.
+- Characters (`sv_skel.py`, `sv_anim.py`, `sv_character.py`): trskl nodes {0 name, 1 {scale, euler, translate}, 4 parent,
+  5 bone}, bones {2 inverse bind 4x3 rows}; Euler applied Z*Y*X (matches all 72 bind matrices). The player = base skeleton
+  chara/model_pc_base/model/p0_base.trskl + parts chara/model_pc/<part>/<file>.trmdl (face, hair, outfit drs, shoes ftw,
+  hands glv). Vertex joints: 0..71 = base bones; a part's own bones from a per-type slot (hair 72, face 93). tranm {0 info
+  {loop, frames, fps 60}, 1 {0 tracks {0 bone, 1/2 scale, 3/4 rot, 5/6 pos}}}, track unions 1 fixed / 2 per frame /
+  3,4 keyed (u16 / u8 frames), rotations = 48-bit smallest-three quaternions. Player motions are chara/motion_pc/base/
+  p0_00_<n>_<name>.tranm (00000 defaultwait01_loop, 00030 walk01_loop, 00070 run01_loop, ...; names found by hashing
+  guesses). Root motion (track "origin") is stripped and kept as speed: walk 1.9, run 6.0 m/s.
+- Paldea pieces: houses field_graphic/terrain_model/objects_un_<t01house01 ...>/, trees plants_me_tree_*, encounter grass
+  plants_me_main_grass* (tiny clumps meant for instancing), ground = field_graphic/terrain_splat_tex global_color_layer_array
+  (60 layers). Paldea's own terrain is tiled heightmaps (field_graphic/terrain/ter_XX_YY.trtrr + splat maps), not decoded.
+- The test (v0.4.35): `python3 tools/sv_town.py /tmp/sv/romfs game/assets/sv` (Platinum's Twinleaf + Route 201 tiles, 4 m a
+  tile) + scenes/sv_field.tscn (scripts/sv_field.gd); field Menu -> "Twinleaf, Scarlet style (test)". Not yet: the owner's
+  verdict, layered / custom shaders (houses' second texture layers, wind), the player's blend shapes, other genders / outfits,
+  interiors, NPCs. Renders here are software GL in xvfb, so phone frame rate is unmeasured.
