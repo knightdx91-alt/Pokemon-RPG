@@ -660,3 +660,19 @@ git works).
   first, ~3 ms a frame; everything within 40 m before the first picture), every clump within 30 m and a third beyond (the
   rest in a MultiMesh hidden past 30 m). ~13k clumps in view on Poco Path, ~125k built. Wild Pokemon's tall grass = main_grass
   density > 0.45. Saturation boost removed; wind-lit tips back up (matched to the screenshot).
+- Scarlet's program decrypted (1 Dec 2026, owner: "decrypt the files because we will need the code ... like Ultra Moon").
+  Steps: keys from the owner's Drive (prod.keys 15vXkYPq1MD7q1MDiVPoZv_FWzjvoyvZA, title.keys 1pFhkzp6w-v6_hq976FY_7sZLJIvOC5tS,
+  still link-shared) curl'd into ~/.switch (chmod 600, never printed) -> prod_clean.keys (only 32/64-hex keys + eticket/
+  modulus lines); the 4.0.0 update .rar from GoFile JQZfAv (gf.js gets the token; 5.2 GB, 57 MB/s) -> 7zz -> the NSP is a plain
+  PFS0 (split in Python) -> program NCA 7e5b9bbf... -> `hactool -k prod_clean.keys --titlekey=<ticket bytes 0x180..0x190>
+  --exefsdir=exefs <nca>` (title.keys has no entry for the update; without --titlekey the exefs reads "corrupted") ->
+  `hactool -t nso --uncompressed=main.raw exefs/main` (no keys needed). Keys and NCAs deleted afterwards; the program stays
+  ephemeral in /tmp/svx (never commit it). exefs: main (the game, NSO build id 421C5411B487EB4D, .text 0x0-0x3440000 = 52 MB
+  ARM64, .rodata 0x3440000-0x4383000, .data to 0x46eb868), sdk (Nintendo SDK), subsdk0 (a middleware library), rtld.
+  Unlike Ultra Moon (CRO modules kept C++ names) main is STRIPPED: 68 exported symbols, all libc++ / nn. What survives:
+  ~44.5k rodata strings (material / shader setting names such as GrassNearBegin / GrassHealthyColorThreshold, data file paths),
+  ~1.5k RTTI class names (Havok hk*, gfl / trinity classes). So the way in is string and RTTI cross-references
+  (ADRP + ADD to a string -> the function using it), not names. First payoff: audio/fb/bgm/{bgm_layer, bgm_transition_rule,
+  bgm_transition_override}_array.bin (romfs) carry real Wwise event names (PLAY_BGM_FIELD, PLAY_BGM_D030, PLAY_BGM_TI_VS_*...);
+  FNV-1 32 of the lower-cased name finds them in BGM.bnk (checked: PLAY_BGM_FIELD, _FIELD_SDC01, _D030, _TI_VS_GYM_LEADER), so
+  Scarlet's own music can now be traced event -> HIRC -> streamed .wem.
