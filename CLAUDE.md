@@ -704,3 +704,18 @@ git works).
   off; owner's pick 1 Dec 2026, ~$0.15/month) under `scarlet/romfs/`: `python3 tools/r2_private.py down scarlet/romfs
   /tmp/sv/romfs` (pip install boto3; S3 credentials derived from CLOUDFLARE_API_TOKEN; resumable, skips files already the
   right size). Never put game files in the public `wayfarers-road` bucket.
+
+## 🏔️ Legends Arceus (Hisui) as a second source (1 Dec 2026, owner's upload)
+- v0 XCI from the owner's pixeldrain link (https://pixeldrain.com/api/file/Xmxq1HeM?download, zip); a cartridge image, so
+  hactool needs only prod.keys (no title key): `-t xci --securedir`, then the 6.4 GB program NCA `--romfsdir --exefsdir`.
+  Keys deleted afterwards. romfs (6.1 GB) + exefs saved in the PRIVATE bucket: `python3 tools/r2_private.py down
+  legends_arceus/romfs /tmp/la/romfs`. Never in this public repo.
+- Same Trinity file formats as Scarlet, in a different container: `.gfpak` ("GFLXPACK"), read by `tools/la_gfpak.py`
+  (`Pack(path).file(full path)`: files are keyed by FNV-1a 64 of the FULL path with Game Freak's basis, e.g.
+  `bin/pokemon/pm0025/pm0025_00_00/mdl/pm0025_00_00.trmdl` in `bin/archive/pokemon/pm0025_00_00.gfpak`; folders key file
+  names too). `sv_model.convert(pack, path, out.glb)` works unchanged: Pikachu converts with its colours.
+- Fixed in sv_model.bake_layers: PIL premultiplies RGBA by alpha when resizing, and the colour-layer masks' alpha is 0 in
+  Legends Arceus (and Pokémon in general), so every Pokémon came out white; channels are resized one by one now.
+- Terrain: `bin/archive/field/terrain/ha_area<NN>[_sNN].gfpak` = whole Hisui areas (area01 Obsidian Fieldlands ...): a
+  terrain material with SplatST0..7, `area01_0_0_detailmap_N.trtbf` detail maps, 16 MB maps (height / splat), a 13.6 MB
+  mesh, Havok nav mesh, SrtInstanceBuffer plant / tree placements, plants_area01_* models. Not decoded yet.

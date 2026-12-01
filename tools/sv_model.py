@@ -154,7 +154,9 @@ def bake_layers(img, mask, layers):
     shading, so a grey iris turns amber and an already skin-coloured arm stays the chosen tone."""
     from PIL import Image
     a = np.asarray(img.convert('RGBA'), np.float32) / 255.0
-    mk = np.asarray(mask.convert('RGBA').resize(img.size), np.float32) / 255.0
+    # resize each channel alone: PIL premultiplies RGBA by alpha when resizing, and Legends Arceus' masks have an
+    # all-zero alpha channel (it would wipe the mask)
+    mk = np.dstack([np.asarray(ch.resize(img.size), np.float32) for ch in mask.convert('RGBA').split()]) / 255.0
     lum = a[..., :3] @ np.array([0.299, 0.587, 0.114], np.float32)
     out = a[..., :3].copy()
     for k, c in enumerate(layers):
