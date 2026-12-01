@@ -48,7 +48,7 @@ CAMERA = {'pitch': 38.0, 'fov': 32.0, 'dist': 300.0, 'lift': 10.0, 'near': 10.0,
 # H3D textures are stored bottom-up relative to GFL2's (Ultra Moon models): flip V (checked against the screenshot:
 # unflipped, the house walls sampled the roof texture's cream corner)
 FLIPV = os.environ.get('FLIPV', '1') == '1'
-SPAWN = {'littleroot': [0, -135]}   # ORAS units: on the path in front of the player's house
+SPAWN = {'littleroot': [0, -135], 'vaniville': [0, 0]}   # ORAS units: on the path in front of the player's house
 
 
 def u16(d, o): return struct.unpack_from('<H', d, o)[0]
@@ -257,7 +257,7 @@ def texture_sources(root):
     """Every texture table in the map texture archive (a/1/5/2) and the area packs (a/0/1/4 'AD' containers, which
     embed several BCHs: a town's own textures such as Littleroot's roofs live there): [(file, bch, table)]."""
     out = []
-    for sub in ('a/0/1/4', 'a/1/5/2'):
+    for sub in ARCHIVES[GAME][2]:
         tdir = os.path.join(root, sub)
         for f in sorted(os.listdir(tdir)):
             raw = open(os.path.join(tdir, f), 'rb').read()
@@ -480,32 +480,51 @@ def placements(raw):
     return out
 
 
-def convert(root, member, out_dir, slug):
-    raw = open(os.path.join(root, 'a/0/3/9/%04d.bin' % member), 'rb').read()
-    offs = [u32(raw, 8 + 4 * i) & 0x7fffffff for i in range(u16(raw, 2))]
-    model = bch.BCH(raw, offs[0])
-    info, prims, side, pngs, images = model_prims(root, model, '')
-    # the cell's centre in world units, from the map code world<NN>_<col>_<row>
-    import re
-    m = re.search(r'_(\d+)_(\d+)$', info['name'] or '')
-    centre = (int(m.group(1)) * 720 + 360, int(m.group(2)) * 720 + 360) if m else (360, 360)
-    for k, pl in enumerate(placements(raw)):
-        praw = open(os.path.join(root, 'a/0/2/3/%04d.bin' % pl['model']), 'rb').read()
-        pb = bch.BCH(praw, u32(praw, 4))
-        if any(t in s_ for s_ in pb.strings() for t in SKIP_PROPS):
-            print('skip placement', k, pl['model'])
-            continue
-        sc, rot, ps = np.array(pl['scale']), pl['rot'], np.array(pl['pos'])
+# Archive layout per game: (terrain 'GR' containers, placed models 'MM'/'BM' with a BCH at the offset in word 1,
+# texture sources (area packs first, then the shared texture BCHs)).
+ARCHIVES = {'oras': ('a/0/3/9', 'a/0/2/3', ('a/0/1/4', 'a/1/5/2')),
+            'xy': ('a/0/4/1', 'a/0/2/4', ('a/0/1/3', 'a/1/6/5'))}
+GAME = os.environ.get('GAME3DS', 'oras')
 
-        def xf(p, sc=sc, rot=rot, ps=ps):
-            q = p * sc
-            c, s_ = np.cos(rot[1]), np.sin(rot[1])
-            q = np.stack([q[:, 0] * c + q[:, 2] * s_, q[:, 1], -q[:, 0] * s_ + q[:, 2] * c], 1)
-            return q + (ps - np.array([centre[0], 0, centre[1]]))
-        tt = pb.texture_table()
-        _, pp, ps2, pn, pi = model_prims(root, pb, 'p%d_' % k, xf, [(pb, tt)] if tt else None)
+
+def convert(root, member, out_dir, slug):
+    """`member` = one GR member or a list of them (a town spanning several cells; the first one is the origin)."""
+    import re
+    members = member if isinstance(member, list) else [member]
+    garc, parc, _ = ARCHIVES[GAME]
+    prims, side, pngs, images = [], {}, {}, {}
+    base = None
+    for mi_, mem in enumerate(members):
+        raw = open(os.path.join(root, garc, '%04d.bin' % mem), 'rb').read()
+        offs = [u32(raw, 8 + 4 * i) & 0x7fffffff for i in range(u16(raw, 2))]
+        model = bch.BCH(raw, offs[0])
+        # each cell's terrain is centred on its cell; the cell comes from the map code <name>_<col>_<row>
+        info0 = model.find_map_model()
+        m = re.search(r'_(\d+)_(\d+)$', info0['name'] or '')
+        centre = (int(m.group(1)) * 720 + 360, int(m.group(2)) * 720 + 360) if m else (360, 360)
+        if base is None:
+            base, info = centre, info0
+        shift = np.array([centre[0] - base[0], 0, centre[1] - base[1]], float)
+        _, pp, ps2, pn, pi = model_prims(root, model, 'c%d_' % mi_ if mi_ else '',
+                                         (lambda p, shift=shift: p + shift) if mi_ else None)
         prims += pp; side.update(ps2); pngs.update(pn); images.update(pi)
-        print('placement', k, 'model', pl['model'], len(pp), 'primitives at', ps)
+        for k, pl in enumerate(placements(raw)):
+            praw = open(os.path.join(root, parc, '%04d.bin' % pl['model']), 'rb').read()
+            pb = bch.BCH(praw, u32(praw, 4))
+            if any(t in s_ for s_ in pb.strings() for t in SKIP_PROPS):
+                print('skip placement', k, pl['model'])
+                continue
+            sc, rot, ps = np.array(pl['scale']), pl['rot'], np.array(pl['pos'])
+
+            def xf(p, sc=sc, rot=rot, ps=ps):
+                q = p * sc
+                c, s_ = np.cos(rot[1]), np.sin(rot[1])
+                q = np.stack([q[:, 0] * c + q[:, 2] * s_, q[:, 1], -q[:, 0] * s_ + q[:, 2] * c], 1)
+                return q + (ps - np.array([base[0], 0, base[1]]))
+            tt = pb.texture_table()
+            _, pp, ps2, pn, pi = model_prims(root, pb, 'c%dp%d_' % (mi_, k), xf, [(pb, tt)] if tt else None)
+            prims += pp; side.update(ps2); pngs.update(pn); images.update(pi)
+            print('cell', mem, 'placement', k, 'model', pl['model'], len(pp), 'primitives at', ps)
     dest = os.path.join(out_dir, slug)
     os.makedirs(dest, exist_ok=True)
     glb(prims, images, os.path.join(dest, 'land.glb'))
@@ -522,4 +541,5 @@ def convert(root, member, out_dir, slug):
 
 
 if __name__ == '__main__':
-    convert(sys.argv[1], int(sys.argv[2]), sys.argv[3], sys.argv[4])
+    mem = [int(x) for x in sys.argv[2].split(',')]
+    convert(sys.argv[1], mem if len(mem) > 1 else mem[0], sys.argv[3], sys.argv[4])

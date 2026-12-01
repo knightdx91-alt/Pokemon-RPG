@@ -375,3 +375,26 @@ git works).
 - Measured 30 Nov 2026: our Littleroot grass and shadow colours match the in-game shot within a few levels.
 - Not yet: the real collision, the zone table (a/0/1/3) for warps / people / multi-cell towns, trees / props outside the
   terrain model, animated water, the north road cells.
+
+## 🏙️ Nuvema Town (Unova, Pokémon Black) — v0.4.24, waiting for the owner's sign-off (owner, 1 Dec 2026: "do the other
+## starting towns too, up to Ultra Moon")
+- ROM: Drive id `1uog4J8pUbTiNYptaoWAbdrY0E5HMEqwD` -> Pokemon-Game `tools/nds_decomp.py` -o /tmp/bw (ephemeral).
+- `SPAWN=-24,-40 LANDS=0 python3 tools/bw_field.py /tmp/bw/unpacked 389 game/assets/field nuvema_town`: zone 389 -> matrix 0,
+  texset a/0/1/4/0002, land cell a/0/0/8/0000 (model map24_23), building set a/2/2/9/0000 (+ textures a/1/7/6/0000). Each
+  building header carries its door model + offset (house 5 -> door 164 at z +20, lab 6 -> door 165 at (8, 16)).
+- ⚠️ Prop z runs the other way: proved with the town's warps (a/1/2/5/<zone>: u32 size, counts furniture / NPCs / warps /
+  triggers, then 20 / 36 / 20 B records; warp x / z in units of 1/16 tile, world tiles): with prop z NEGATED every door tile
+  sits just south of its building and the houses + lab land on the grid's blocked tiles (lab north by the Route 1 exit,
+  sea south). The 32x32 grid itself runs north to south like Platinum's. The earlier session's "rotation not calibrated"
+  was this mirror.
+- field.gd: `height: "ray"` maps (no BDHC) take heights from the land model (trimesh + ray) and also block drops > STEP;
+  `spawn` in map.json overrides the warp-based spawn. Same Platinum camera.
+- Not yet: Route 1 (the cell north), the matrix decode (bw_common's cell columns are off: Nuvema is col 24 row 23 by its
+  model name, the matrix read says 26, 11), doors / warps, NPCs, seasons.
+
+## 🗼 Vaniville Town (Kalos, Pokémon X) — in progress
+- ROM: Drive id `1ABu0vDdYt8juhWxiFpP8vWBbtBHaos5d` (zip) -> 3ds_decomp -o /tmp/x. Archives: terrain 'GR' a/0/4/1 (Vaniville =
+  members 12 + 14, models map01_11_14 / map01_11_15), placed models 'BM' a/0/2/4 (BCH at 0x80), area packs a/0/1/3,
+  textures a/1/6/5. `GAME3DS=xy python3 tools/oras_map.py /tmp/x/unpacked 12,14 ...` (oras_map takes several cells now).
+- X's BCHs are BackwardCompatibility 7: no dataExtended (fixed in Pokemon-Game bch.py), but the material table and some
+  pointers still don't line up (materials read as garbage): the older H3DMaterial layout / relocation targets are next.
