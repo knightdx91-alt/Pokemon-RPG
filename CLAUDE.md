@@ -693,3 +693,9 @@ git works).
   names), tools/ghidra/SvDecompileAll.java (~1.7 h headless). Steps in decomp/scarlet/README.md. The battle rules are in the
   linked `battleLogic` library (asserts name nuget_battleLogic_build_s2; functions roughly 0xe0f040..0x2d3f17c); the Lua only
   starts battles / throws balls. Script classes are full Haxe paths (main.battle.BattleManager).
+- Saved (1 Dec 2026, owner: "save everything since my repos are private"; NOTE this repo, Pokemon-RPG, is PUBLIC, so game files
+  go only to the private Pokemon-Game repo): `Reverse Engineering/Pokemon Scarlet/` there now holds the decrypted exefs
+  (`exefs/main|sdk|subsdk0`, compressed NSOs: `hactool -t nso --uncompressed=main.raw exefs/main`, no keys), the Lua bytecode
+  (`lua_bytecode/*.blua`), and every decompile (decomp/lua, decomp/cpp, decomp/sdk, decomp/subsdk0; all failures resolved:
+  11 by SvRetry, 5 kept as annotated disassembly). Code work no longer needs the keys or the GoFile download. The romfs
+  (9.3 GB) is not saved anywhere yet.
