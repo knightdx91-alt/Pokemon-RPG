@@ -3,3 +3,6 @@ build/
 # Python caches (a few older ones are tracked; new ones are not)
 __pycache__/
 *.pyc
+
+# Scarlet UI font (Fontworks): extracted by tools/sv_fonts.py, never committed
+game/assets/fonts/

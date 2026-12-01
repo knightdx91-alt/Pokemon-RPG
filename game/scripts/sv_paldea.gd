@@ -343,12 +343,13 @@ func _is_tall(x: float, z: float) -> bool:
 	return false
 
 func _wild_pick() -> Dictionary:
+	var table: Array = P.get("wild", WILD)      # a town's own grass Pokémon (paldea.json "wild"), else Route 201's
 	var r := randi() % 100
-	for sp in WILD:
+	for sp in table:
 		r -= int(sp.w)
 		if r < 0:
 			return sp
-	return WILD[0]
+	return table[0]
 
 func _wild_spawn() -> void:
 	# drop the ones left far behind

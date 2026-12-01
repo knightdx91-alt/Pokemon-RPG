@@ -1,0 +1,441 @@
+extends Node3D
+## The New Game intro in Scarlet's style (owner, 1 Dec 2026: "Oak in Pallet"): Professor Oak in his lab (Blueberry
+## Academy's lab room, the researcher model), one screen, Scarlet's speech box and choice buttons. The steps are Rowan's
+## intro (rowan_intro.gd: the welcome, ADVENTURE INFO, the world, the partner questionnaire and its three suggestions,
+## boy / girl, your name, your rival's name, the send-off) with the words rewritten for Oak; the rival is Oak's grandson.
+## Ends in your house in Pallet Town (sv_pallet.gd start = {"inside": "player"}).
+
+const T := {
+	"hello": "Hello there! It's so very nice to meet you!\rWelcome to the world of Pokémon!",
+	"oak": "My name is Oak. People affectionately refer to me as the Pokémon Professor.\rBefore we go any further... is this your first adventure? If you'd like some advice, I'm happy to give it.",
+	"anything": "Would you like to know about anything else?",
+	"world": "This world is inhabited far and wide by creatures called Pokémon.",
+	"alongside": "We humans live alongside Pokémon as friends.\rAt times we play together, and at other times we work together.\rSome people use their Pokémon to battle and grow closer to them.\rAnd me? I study Pokémon as a profession, so we may learn more about them.",
+	"yourself": "Now, why don't you tell me a little bit about yourself?",
+	"quiz1": "My lab matches every new Trainer with a suitable partner.\rI'll ask you a few questions. Answer as honestly as you can. There are no wrong answers.",
+	"quiz_done": "Thank you. That will do nicely.",
+	"suggest": "Your answers suggest these three. Choose one, if you please.",
+	"confirm": "{S}, then? Is that your choice?",
+	"chosen": "It seems your {S} has chosen you as well!\rPokémon keep faith with people. I've never known one to break it.",
+	"more": "Now, a little more about you.",
+	"gender": "Are you a boy? Or are you a girl?",
+	"boy": "All right, so you're a boy?",
+	"girl": "All right, so you're a girl?",
+	"name_ask": "Tell me, what is your name?",
+	"name_confirm": "Your name is {P}?",
+	"so_youre": "Right! So your name is {P}!\rA fine name that is!\rNow... this is my grandson. He's been your rival since you were both babies.",
+	"rival_ask": "...Erm, what was his name again?",
+	"rival_confirm": "{R}, is it? That's right! I remember now!",
+	"end": "{P}! Your very own Pokémon legend is about to unfold!\rOn your journey you will meet countless Pokémon and people.\rI'm sure that along the way you'll discover many things... perhaps even something about yourself.\rGet some rest tonight. A world of dreams and adventures with Pokémon awaits!",
+	"offline": "Hm... My lab's records can't be reached just now. Please check your connection.",
+}
+const INFO := [
+	"You are about to enter a world where you will set out on a grand adventure of your very own.",
+	"Speak to people and check things wherever you go, be it in towns, on roads or in caves. Gather information and hints from every possible source.",
+	"New paths will open to you when you help people in need, overcome challenges and solve mysteries.",
+	"At times you will be challenged by others to a battle. At other times, wild creatures may stand in your way. By overcoming such hurdles, you will gain great power.",
+	"However, your adventure is not solely about becoming powerful.",
+	"On your travels, we hope you will meet countless people and, through them, grow as a person. This is the most important objective of this adventure.",
+]
+const RIVAL_NAMES := ["Blue", "Gary", "Green"]
+const OAK := "npc_tr0350_researcher"
+const LAB := "a_w23_i14"
+
+var R: SvRoot
+var _box: PanelContainer
+var _who: Label
+var _text: Label
+var _arrow: Label
+var _choices: VBoxContainer
+var _fade: ColorRect
+var _status: Label
+var cam: Camera3D
+var _oak: Node3D
+var _tapped := false
+var _typing := false
+var _chosen := -1
+var _gender := "boy"
+var _name := ""
+var _rival := ""
+var _partner := 0
+var _shiny := false
+var _shown: Array = []      # 3D models put up for a choice
+var _done := false
+
+func _ready() -> void:
+	TouchControls.enabled = false
+	_ui()
+	_status.text = "Loading..."
+	var ok: bool = await SvAssets.fetch_all([OAK, LAB, "player_boy", "player_girl"])
+	_status.text = ""
+	if not ok:
+		_status.text = "Couldn't download the models. Check the connection and try again."
+		return
+	_stage()
+	_run()
+
+# --- the 3D lab --------------------------------------------------------------------------------------------
+
+func _stage() -> void:
+	var env := WorldEnvironment.new()
+	var e := Environment.new()
+	e.background_mode = Environment.BG_COLOR
+	e.background_color = Color(0.08, 0.1, 0.16)
+	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	e.ambient_light_color = Color(1.0, 0.96, 0.9)
+	e.ambient_light_energy = 0.9
+	e.tonemap_mode = Environment.TONE_MAPPER_ACES
+	e.tonemap_exposure = 1.0
+	env.environment = e
+	add_child(env)
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-50, 30, 0)
+	sun.light_energy = 0.9
+	add_child(sun)
+	var lab := SvAssets.scene(LAB)
+	if lab:
+		add_child(lab)
+	_oak = SvAssets.scene(OAK)
+	if _oak:
+		_oak.position = Vector3(0, 0, -1.5)
+		add_child(_oak)
+		_idle(_oak)
+	cam = Camera3D.new()
+	cam.fov = 40.0
+	add_child(cam)
+	_frame_oak()
+
+func _idle(n: Node3D) -> void:
+	for ap in n.find_children("*", "AnimationPlayer", true, false):
+		var p := ap as AnimationPlayer
+		for a in p.get_animation_list():
+			p.get_animation(a).loop_mode = Animation.LOOP_LINEAR
+		if p.has_animation("idle"):
+			p.play("idle")
+
+func _frame_oak() -> void:
+	var t := create_tween()
+	t.tween_property(cam, "position", Vector3(0.0, 1.45, 1.6), 0.6)
+	await t.finished
+	cam.look_at(Vector3(0.0, 1.35, -1.5))
+
+func _frame_row() -> void:
+	cam.position = Vector3(0.0, 1.3, 3.4)
+	cam.look_at(Vector3(0.0, 0.6, 0.0))
+
+# --- the screen: speech box, choices, fades -----------------------------------------------------------------
+
+func _ui() -> void:
+	var cl := CanvasLayer.new()
+	cl.layer = 10
+	add_child(cl)
+	R = SvUi.root(cl)
+	_fade = ColorRect.new()
+	_fade.color = Color.BLACK
+	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	R.add_child(_fade)
+	_status = SvUi.label("", 28, Color.WHITE, true, HORIZONTAL_ALIGNMENT_CENTER)
+	_status.set_anchors_preset(Control.PRESET_CENTER)
+	R.add_child(_status)
+	_box = PanelContainer.new()
+	var s := SvUi.style(Color(0.07, 0.1, 0.17, 0.95), 22, 3, Color(0.95, 0.75, 0.2), 26)
+	_box.add_theme_stylebox_override("panel", s)
+	_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var v := VBoxContainer.new()
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_who = SvUi.label("", 24, SvUi.ORANGE, true)
+	v.add_child(_who)
+	_text = SvUi.wrap_label("", 30, Color.WHITE)
+	_text.custom_minimum_size = Vector2(0, 96)
+	v.add_child(_text)
+	_arrow = SvUi.label("▼", 24, SvUi.CURSOR, true, HORIZONTAL_ALIGNMENT_RIGHT)
+	v.add_child(_arrow)
+	_box.add_child(v)
+	_box.visible = false
+	R.add_child(_box)
+	_choices = VBoxContainer.new()
+	_choices.add_theme_constant_override("separation", 12)
+	R.add_child(_choices)
+	R.resized.connect(_layout)
+	_layout()
+
+func _layout() -> void:
+	var w := minf(R.size.x - 60.0, 1100.0)
+	_box.size = Vector2(w, 0)
+	_box.position = Vector2((R.size.x - w) * 0.5, R.size.y - 230.0)
+	_box.custom_minimum_size = Vector2(w, 200)
+	_choices.size = Vector2(minf(380.0, R.size.x * 0.45), 0)
+	_choices.position = Vector2(R.size.x - _choices.size.x - 30.0, maxf(30.0, R.size.y - 260.0 - _choices.get_combined_minimum_size().y))
+	_status.position = Vector2(R.size.x * 0.5 - 300, R.size.y * 0.45)
+	_status.size = Vector2(600, 60)
+
+func _input(e: InputEvent) -> void:
+	var tap := (e is InputEventScreenTouch and (e as InputEventScreenTouch).pressed) \
+		or (e is InputEventMouseButton and (e as InputEventMouseButton).pressed and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT) \
+		or e.is_action_pressed("ui_accept")
+	if tap and _box.visible and _choices.get_child_count() == 0:
+		_tapped = true
+
+func _fade_to(a: float, secs := 0.5, color := Color.BLACK) -> void:
+	_fade.color = Color(color.r, color.g, color.b, _fade.color.a)
+	var t := create_tween()
+	t.tween_property(_fade, "color:a", a, secs)
+	await t.finished
+
+func _sub(t: String) -> String:
+	return t.replace("{P}", _name).replace("{R}", _rival)
+
+## Oak speaks: pages split by \r, typed out at the text speed (Settings), a tap shows the rest / goes on.
+func _say(t: String, who := "Professor Oak", hold_last := false) -> void:
+	_box.visible = true
+	_who.text = who
+	var pages := _sub(t).split("\r")
+	for i in pages.size():
+		var page: String = pages[i]
+		_text.text = page
+		_text.visible_characters = 0
+		_arrow.visible = false
+		_tapped = false
+		var per: float = [0.05, 0.025, 0.008][clampi(int(Save.settings.get("text_speed", 1)), 0, 2)]
+		var n := 0
+		var acc := 0.0
+		while n < page.length():
+			await get_tree().process_frame
+			if _tapped:
+				_tapped = false
+				break
+			acc += get_process_delta_time()
+			while acc >= per and n < page.length():
+				acc -= per
+				n += 1
+			_text.visible_characters = n
+		_text.visible_characters = -1
+		if hold_last and i == pages.size() - 1:
+			return
+		_arrow.visible = true
+		_tapped = false
+		while not _tapped:
+			await get_tree().process_frame
+		_tapped = false
+
+## Scarlet's choice buttons on the right; returns the index tapped.
+func _choose(opts: Array) -> int:
+	for c in _choices.get_children():
+		c.queue_free()
+	await get_tree().process_frame
+	_chosen = -1
+	for i in opts.size():
+		var b := SvUi.button(String(opts[i]), func(): _chosen = i, 26, 62)
+		_choices.add_child(b)
+	_layout()
+	await get_tree().process_frame
+	(_choices.get_child(0) as Button).grab_focus()
+	while _chosen < 0:
+		await get_tree().process_frame
+	for c in _choices.get_children():
+		c.queue_free()
+	await get_tree().process_frame
+	return _chosen
+
+# --- the story -----------------------------------------------------------------------------------------------
+
+func _run() -> void:
+	_fade.color = Color.BLACK
+	await get_tree().create_timer(0.6).timeout
+	await _say(T.hello)
+	_box.visible = false
+	await _fade_to(0.0, 1.0)
+	await _say(T.oak, "Professor Oak", true)
+	while true:
+		var c := await _choose(["Adventure info", "No info needed"])
+		if c != 0:
+			break
+		for page in INFO:
+			await _info_card(page)
+		await _say(T.anything, "Professor Oak", true)
+	await _say(T.world)
+	await _say(T.alongside)
+	await _say(T.yourself)
+	await _partner_quiz()
+	await _say(T.more)
+	await _gender_choice()
+	await _names()
+	await _say(T.end)
+	_box.visible = false
+	await _fade_to(1.0, 1.2, Color.WHITE)
+	Save.new_game(_name, _gender, _rival, _partner, _shiny)
+	var scr = load("res://scripts/sv_pallet.gd")
+	scr.start = {"inside": "player"}
+	get_tree().change_scene_to_file("res://scenes/sv_pallet.tscn")
+
+func _info_card(text: String) -> void:
+	var card := SvUi.panel(SvUi.CARD, 22, 30)
+	var l := SvUi.wrap_label(text, 30, SvUi.INK)
+	card.add_child(l)
+	var w := minf(R.size.x - 120.0, 900.0)
+	card.custom_minimum_size = Vector2(w, 0)
+	card.position = Vector2((R.size.x - w) * 0.5, R.size.y * 0.22)
+	card.size = Vector2(w, 0)
+	R.add_child(card)
+	_box.visible = false
+	_tapped = false
+	var b := SvUi.button("Next  ▶", func(): _tapped = true, 24, 56)
+	b.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_choices.add_child(b)
+	_layout()
+	b.grab_focus()
+	while not _tapped:
+		await get_tree().process_frame
+	b.queue_free()
+	card.queue_free()
+	await get_tree().process_frame
+
+func _partner_quiz() -> void:
+	var quiz := PartnerQuiz.new()
+	await _say(T.quiz1)
+	for q in quiz.questions:
+		await _say(String(q.text).replace("\n", " "), "Professor Oak", true)
+		var opts := []
+		for a in q.answers:
+			opts.append(String(a.text).replace("\n", " "))
+		quiz.answer(q, await _choose(opts))
+	await _say(T.quiz_done)
+	var rerolled := false
+	while true:
+		var picks := quiz.suggest()
+		var paths := []
+		for id in picks:
+			paths.append(await ModelCache.fetch(ModelCache.key_for(id)))
+		if "" in paths:
+			await _say(T.offline)
+			continue
+		_oak.visible = false
+		_frame_row()
+		for i in 3:
+			var pm := PokemonModel.new()
+			add_child(pm)
+			pm.load_model(paths[i])
+			_light(pm)
+			var b := pm.visible_aabb()
+			var s := 0.9 / maxf(maxf(b.size.y, b.size.x), 0.001)
+			pm.scale = Vector3.ONE * s
+			pm.position = Vector3((i - 1) * 1.3, -b.position.y * s, 0)
+			pm.rotation.y = 0.0
+			pm.play("field_00" if pm.motions().has("field_00") else "battle_00")
+			_shown.append(pm)
+		await _say(T.suggest, "Professor Oak", true)
+		var opts := []
+		for id in picks:
+			opts.append(quiz.species_name(id))
+		if not rerolled:
+			opts.append("Show me others")
+		var c := await _choose(opts)
+		if c == 3:
+			rerolled = true
+			_clear_shown()
+			continue
+		await _say(T.confirm.replace("{S}", quiz.species_name(picks[c])), "Professor Oak", true)
+		if await _choose(["Yes", "No"]) == 0:
+			_partner = picks[c]
+			_shiny = randi() % 4096 == 0
+			# only the chosen one stays
+			for i in _shown.size():
+				if i != c:
+					(_shown[i] as Node3D).visible = false
+			await _say(T.chosen.replace("{S}", quiz.species_name(_partner)))
+			_clear_shown()
+			break
+		_clear_shown()
+	_oak.visible = true
+	_frame_oak()
+
+func _clear_shown() -> void:
+	for n in _shown:
+		(n as Node).queue_free()
+	_shown.clear()
+
+## Ultra Moon models are drawn unlit with raw 3DS colours; in a lit room they want the lit copy (sv_paldea.gd _lit).
+func _light(pm: Node3D) -> void:
+	for mi in pm.find_children("*", "MeshInstance3D", true, false):
+		var m := mi as MeshInstance3D
+		for i in m.mesh.get_surface_count():
+			var sm := m.get_surface_override_material(i) as ShaderMaterial
+			if sm == null or sm.shader == null or not sm.shader.code.contains("unshaded"):
+				continue
+			var sh := Shader.new()
+			sh.code = sm.shader.code.replace("unshaded, ", "").replace("ALBEDO = prev.rgb;",
+				"ALBEDO = pow(clamp(prev.rgb, 0.0, 1.0), vec3(2.2));\n\tROUGHNESS = 0.75;")
+			sm.shader = sh
+
+func _gender_choice() -> void:
+	_oak.visible = false
+	_frame_row()
+	var boy := SvAssets.scene("player_boy")
+	var girl := SvAssets.scene("player_girl")
+	for pair in [[boy, -0.7], [girl, 0.7]]:
+		var n: Node3D = pair[0]
+		if n:
+			n.position = Vector3(float(pair[1]), 0, 0)
+			add_child(n)
+			_idle(n)
+			_shown.append(n)
+	cam.position = Vector3(0.0, 1.2, 4.2)
+	cam.look_at(Vector3(0.0, 0.9, 0.0))
+	while true:
+		await _say(T.gender, "Professor Oak", true)
+		_gender = ["boy", "girl"][await _choose(["Boy", "Girl"])]
+		await _say(T[_gender], "Professor Oak", true)
+		if await _choose(["Yes", "No"]) == 0:
+			break
+	_clear_shown()
+	_oak.visible = true
+	_frame_oak()
+
+## Your name: typed with the phone's keyboard (owner's rule for the naming screen), 10 letters at most.
+func _type_name(prompt: String, fallback: String) -> String:
+	_box.visible = false
+	var card := SvUi.panel(SvUi.CARD, 22, 26)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 16)
+	v.add_child(SvUi.label(prompt, 28, SvUi.INK, true))
+	var le := LineEdit.new()
+	le.max_length = 10
+	le.placeholder_text = fallback
+	le.add_theme_font_override("font", SvUi.font(true))
+	le.add_theme_font_size_override("font_size", 34)
+	le.custom_minimum_size = Vector2(0, 70)
+	v.add_child(le)
+	_done = false
+	var ok := SvUi.button("OK", func(): _done = true, 28, 62)
+	ok.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(ok)
+	le.text_submitted.connect(func(_t): _done = true)
+	card.add_child(v)
+	var w := minf(R.size.x - 80.0, 700.0)
+	card.custom_minimum_size = Vector2(w, 0)
+	card.position = Vector2((R.size.x - w) * 0.5, R.size.y * 0.12)
+	R.add_child(card)
+	await get_tree().process_frame
+	le.grab_focus()
+	while not _done:
+		await get_tree().process_frame
+	var out := le.text.strip_edges()
+	card.queue_free()
+	return out if out != "" else fallback
+
+func _names() -> void:
+	while true:
+		await _say(T.name_ask)
+		_name = await _type_name("Your name", "Red" if _gender == "boy" else "Leaf")
+		await _say(T.name_confirm, "Professor Oak", true)
+		if await _choose(["Yes", "No"]) == 0:
+			break
+	await _say(T.so_youre)
+	while true:
+		await _say(T.rival_ask, "Professor Oak", true)
+		var c := await _choose(["New name"] + RIVAL_NAMES)
+		_rival = await _type_name("Your rival's name", "Blue") if c == 0 else String(RIVAL_NAMES[c - 1])
+		await _say(T.rival_confirm, "Professor Oak", true)
+		if await _choose(["Yes", "No"]) == 0:
+			break

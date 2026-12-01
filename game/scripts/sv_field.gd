@@ -56,7 +56,7 @@ func _ready() -> void:
 
 ## Inside the houses: Paldea's own rooms. "spawn" = just inside the front door (room coordinates); heading 0 faces +z.
 ## Cabo Poco's house has its real room (living room, kitchen, stairs); the others use Paldea's generic house rooms.
-const INTERIORS := {
+var INTERIORS := {   # a var so a town can add its own rooms (sv_pallet.gd: Oak's lab)
 	"player": {"model": "a_t01_i01", "spawn": Vector3(0.0, 0.0, -1.3), "heading": PI},
 	"rival": {"model": "a_com_house_a01", "spawn": Vector3(0.0, 0.0, -5.0), "heading": 0.0},
 	"northeast": {"model": "a_com_house_a02", "spawn": Vector3(0.0, 0.0, -5.0), "heading": 0.0},
@@ -117,9 +117,10 @@ func _build() -> void:
 	_built = true
 	TouchControls.enabled = true
 	TouchControls.stick_left_only = true
-	TouchControls.menu_pressed.connect(_leave)
-	TouchControls.back_pressed.connect(_leave)
+	TouchControls.menu_pressed.connect(_open_menu)
+	TouchControls.back_pressed.connect(_open_menu)
 	_update_camera(1.0)
+	_after_build()
 
 func _exit_tree() -> void:
 	TouchControls.stick_left_only = false
@@ -127,9 +128,24 @@ func _exit_tree() -> void:
 	if TouchControls.menu_pressed.is_connected(_leave):
 		TouchControls.menu_pressed.disconnect(_leave)
 		TouchControls.back_pressed.disconnect(_leave)
+	if TouchControls.menu_pressed.is_connected(_open_menu):
+		TouchControls.menu_pressed.disconnect(_open_menu)
+		TouchControls.back_pressed.disconnect(_open_menu)
 
 func _leave() -> void:
 	get_tree().change_scene_to_file("res://scenes/field.tscn")
+
+## Scarlet's X menu (scripts/sv_menu.gd): party, bag, Pokédex, map, profile, settings, save.
+var _menu: SvMenu
+func _open_menu() -> void:
+	if not _built or _busy or _menu != null or (_box and _box.visible):
+		return
+	_play("idle")
+	_menu = SvMenu.open(self)
+
+## Called once the scene is built (a town can start you inside a house, put you back where you saved ...).
+func _after_build() -> void:
+	pass
 
 # --- building the scene -------------------------------------------------------------------------------------
 
@@ -575,6 +591,9 @@ func _go_in(key: String) -> void:
 		_interior.add_child(body)
 		body.global_transform = (mi as MeshInstance3D).global_transform
 	inside = key
+	for n in _npcs:
+		if String(n.get("room", "")) != "":
+			(n.node as Node3D).visible = String(n.room) == key
 	_sun.shadow_enabled = false             # the roof would shade the whole room
 	_out_ambient = _env.environment.ambient_light_energy
 	_env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
@@ -601,6 +620,9 @@ func _go_out() -> void:
 	se("seq_se_dp_kaidan2")                   # Platinum's footsteps on leaving through the door mat
 	await _fade_to(1.0)
 	var key := inside
+	for n in _npcs:
+		if String(n.get("room", "")) != "":
+			(n.node as Node3D).visible = false
 	inside = ""
 	_interior.queue_free()
 	_interior = null
@@ -668,10 +690,14 @@ func _people() -> void:
 		var n := _model(String(p.model))
 		if n == null:
 			continue
-		n.position = Vector3(float(p.pos[0]), float(p.pos[1]), float(p.pos[2]))
+		var room := String(p.get("room", ""))          # people inside a house stand in its room (IN_AT + pos)
+		n.position = Vector3(float(p.pos[0]), float(p.pos[1]), float(p.pos[2])) + (IN_AT if room != "" else Vector3.ZERO)
 		n.rotation.y = float(p.heading)
 		add_child(n)
-		_outdoor.append(n)
+		if room == "":
+			_outdoor.append(n)
+		else:
+			n.visible = false
 		var ap: AnimationPlayer = null
 		var aps := n.find_children("*", "AnimationPlayer", true, false)
 		if not aps.is_empty():
@@ -683,7 +709,7 @@ func _people() -> void:
 		var home := n.position
 		_npcs.append({"node": n, "anim": ap, "lines": p.lines, "heading": float(p.heading), "blink": _blinker(n),
 			"home": home, "target": home, "wait": randf_range(1.0, 6.0), "walking": false,
-			"radius": 4.5 if bool(p.get("wander", false)) else 2.5})
+			"radius": 0.0 if room != "" else (4.5 if bool(p.get("wander", false)) else 2.5), "room": room})
 	# the speech box: bottom of the screen, tap to go on
 	var cl := CanvasLayer.new()
 	cl.layer = 4
@@ -710,19 +736,19 @@ func _people() -> void:
 	add_child(cl)
 
 func _nearest_talk() -> Dictionary:
-	if inside != "":
-		return {}
 	var me := Vector2(pos.x, pos.z)
 	var face := Vector2(sin(heading), cos(heading))
 	var best := {}
 	var bd := 2.4
 	for n in _npcs:
+		if String(n.get("room", "")) != inside:
+			continue
 		var q := Vector2(n.node.position.x, n.node.position.z)
 		var d := me.distance_to(q)
 		if d < bd and (q - me).normalized().dot(face) > 0.2:
 			bd = d
 			best = {"kind": "talk", "npc": n, "lines": n.lines}
-	for sgn in L.get("signs", []):
+	for sgn in (L.get("signs", []) if inside == "" else []):
 		var q := Vector2(float(sgn.pos[0]), float(sgn.pos[2]))
 		var d := me.distance_to(q)
 		if d < minf(bd, 2.6) and (q - me).normalized().dot(face) > 0.2:
@@ -790,7 +816,7 @@ const NPC_ANIM_WALK := 1.3          # the townsfolk walk motion's own pace, for 
 ## Townsfolk stroll around where they stand (Platinum's wanderers further): pick a free spot nearby, walk there, stop a
 ## while. They stop for the player, for each other and while talking.
 func _wander(n: Dictionary, dt: float) -> void:
-	if inside != "" or _talking.get("npc") == n:
+	if inside != "" or _talking.get("npc") == n or float(n.radius) <= 0.0:
 		return
 	var node: Node3D = n.node
 	if not n.walking:
