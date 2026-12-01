@@ -33,6 +33,15 @@ multipliers (4096 = 1.0x) and the same rounding (`x * mod >> 12`, +1 when the re
 | Critical capture | caught count > 600 / 450 / 300 / 150 / 30 -> 2.5 / 2 / 1.5 / 1 / 0.5 (x2 with the Catching Charm); hit when rand(256) < mult x X / 6 | same thresholds | same |
 | Shakes | b = 65536 / (255 / X)^0.1875 (Q12 floats); 4 checks (1 for a critical), rand(65536) < b; X >= 255 catches outright | same | same |
 
+### Ball multipliers (FUN_0197a0e4; balls identified by a hashed name, named here by behaviour)
+Level Ball: own level >= 4x / 2x / more than the target's -> 8x / 4x / 2x · Love Ball: same species, opposite gender 8x ·
+Beast Ball: 5x on Ultra Beasts, every other ball 0.1x on them (FUN_01979ef8) · Timer Ball: 1 + 0.3 per turn, max 4x ·
+Quick Ball: 5x on the first turn · Nest Ball: level < 30: (41 - level) / 10, max 4x · Net Ball: Water or Bug 3.5x ·
+Repeat Ball: already caught 3.5x · Fast Ball: base Speed >= 100 4x · Moon Ball: evolves by Moon Stone 4x · Dream Ball:
+asleep 4x · Lure Ball: when fishing (battle flag bit 0) 4x · Great 1.5x · Ultra 2x · a ball 3.5x on battle flag bits 0-1
+(Dusk Ball, likely) · a ball 3x on another battle condition (not identified; Dive Ball?) · Heavy Ball via the catch-rate
+brackets above. Against Gen 7: Dream Ball (no effect in Gen 7) and Lure Ball (5x in Gen 7) changed; the rest match.
+
 ## Stats (0x00e1415c and four copies)
 `(2 x base + IV + EV / 4) x level / 100 + 5` per non-HP stat: identical to Gen 7 (pml StatCalc.cpp).
 
@@ -51,5 +60,5 @@ sv_species / sv_moves (recovery moves 5 PP, stat / ability updates), and the new
 still to be read). Which rules to use is the owner's call (GAME_PLAN says Gen 7).
 
 ## Next
-Ball modifiers (FUN_01979ef8), the final capture multiplier, natures, the effect handlers of new abilities / moves, the 23
+The final capture multiplier, the two unnamed balls, natures, the effect handlers of new abilities / moves, the 23
 unnamed settings.
