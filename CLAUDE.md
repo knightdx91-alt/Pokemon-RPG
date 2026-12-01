@@ -676,3 +676,11 @@ git works).
   bgm_transition_override}_array.bin (romfs) carry real Wwise event names (PLAY_BGM_FIELD, PLAY_BGM_D030, PLAY_BGM_TI_VS_*...);
   FNV-1 32 of the lower-cased name finds them in BGM.bnk (checked: PLAY_BGM_FIELD, _FIELD_SDC01, _D030, _TI_VS_GYM_LEADER), so
   Scarlet's own music can now be traced event -> HIRC -> streamed .wem.
+- What the code does (1 Dec 2026, owner: "we need to be able to know what all the code does, like we did for Ultra Moon"):
+  `tools/sv_code.py` (index / find / func / callers / callees / class) + tables in decomp/scarlet/ (README there). Functions from
+  .eh_frame_hdr FDEs (exact starts + sizes), R_AARCH64_RELATIVE relocs applied, PLT stubs named from JMPREL (`imp:`), vectorised
+  BL / B / ADRP+ADD|LDR scan (792k calls, 779k address uses), RTTI typeinfo (name ptr at +8, si base at +16, vmi entries) +
+  vtables ([offset_to_top][typeinfo][fns]) -> `Class::vfN`, assert calls (nn::diag::detail::AbortImpl: x0 condition, x1
+  __FUNCTION__, x2 file, w3 line). Index cache: <main.raw>.index.pkl (5 s to rebuild). The GAME LOGIC is Lua 5.4 bytecode
+  (Haxe output) in romfs script/lua/bin/release/{main,main_dynamic,dll_*}.blua: stripped, identifiers hashed (64-bit = FNV-1a 64
+  with Game Freak's basis; 32-bit f/c names: scheme unknown); the C++ exposes ~10k functions to it by those names.
