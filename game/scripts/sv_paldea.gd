@@ -237,7 +237,8 @@ func _trees() -> void:
 			if String(name).contains("tree") or String(name).contains("palm"):
 				var cell := Vector2i(int(floor(f.call(12) / 4.0)), int(floor(f.call(14) / 4.0)))
 				_trunks[cell] = _trunks.get(cell, []) + [Vector2(f.call(12), f.call(14))]
-		_instance(String(name), xf, 260.0 if String(name).contains("tree") else 120.0)
+		var range_m := float(e[2]) if e.size() > 2 else (260.0 if String(name).contains("tree") else 120.0)
+		_instance(String(name), xf, range_m)
 	for name in P.instances.scatter:
 		var e: Array = P.instances.scatter[name]
 		var off := int(e[0]); var cnt := int(e[1])

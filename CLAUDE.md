@@ -723,8 +723,20 @@ git works).
   `<area>_0_0.trmtr` Terrain material, water = the mesh `ground_<area>_water01` in bin/archive/field/model/pack/ha_<area>.gfpak
   (lakes and rivers at several heights). `--game` writes the Scarlet-land scene's formats into game/assets/sv/hisui_<area>/;
   scenes/la_hisui.tscn (scripts/la_hisui.gd extends sv_paldea.gd, whose PDIR is now a var, layer count and per-layer repeats
-  come from paldea.json) shows them; field Menu -> "Hisui: ..." (v0.5.x). Not yet: trees / rocks / buildings (the area model
-  pack has them, placements still to find), ground plants (detail maps 2048 x 2048 x 4), walking blocked by the upper lakes.
+  come from paldea.json) shows them; field Menu -> "Hisui: ..." (v0.4.44).
+- Objects (v0.4.45): placements are in bin/archive/field/resident_release.gfpak: member 81 = object catalogue (id = FNV-1a 64
+  of the model base name -> model / collision paths), per area one object list + one resource-object list (ore crystals,
+  shakeable trees): `PLACEMENTS` in la_terrain.py (members found by decoding every one). Entry: 2 = catalogue id, 4 (or 3)
+  = [transform {7 position, 8 rotation degrees, 9 scale}]. Trees: trtrr field 4 {0 model, 1 [SrtInstanceBuffer .trins]}.
+  Ground plants: trtrr field 6 (Scarlet's plant fields, tools/sv_paldea.plant_fields) + 5 detail maps of 2048 x 2048 x 4
+  (0.5 unit a texel). Models: area terrain pack, area model pack, resident_bg_parts_model.gfpak (resource objects), loose
+  bin/field/model/pack, other areas' packs (la_terrain.Models). Rivers and ponds are PLACED objects (ground_<area>_waterNN)
+  besides the big water sheet; their normals hold flow data, so la_hisui.gd draws all water with a straight-up normal.
+  LA's Grass shader cuts out by texture alpha without EnableAlphaTest (sv_model: MASK when the texture has see-through
+  pixels). Walking: oriented boxes per solid object (paldea.json `blockers`; none for landforms > 40 m), trunks, and
+  water.bin (512 x 512 water surface heights, 2 units a cell; deeper than 0.3 = blocked). Models: build/la/la_<name>.glb ->
+  `bash tools/r2_upload.sh build/la sv/v4` (507 files, 306 MB). The reddish dirt in the Fieldlands is the game's own soil01
+  texture (sRGB, checked); it reads mauve only through distance haze.
 - Legends Z-A (1 Dec 2026): base v0 NSP (owner's GoFile YGKK0a, with a newer prod.keys in its "22.5.0 keys" folder) +
   update v2.0.2 (GoFile 4q1sgl; 2.0.0 also sent, cl7LBb). Z-A's updates use the COMPRESSED patch storage: hactool (even
   patched) writes scrambled data (data.trpfd breaks at byte 13216). `tools/libhac_merge/` (C#, LibHac 0.19.0 from NuGet,

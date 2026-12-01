@@ -224,6 +224,13 @@ def mat_gltf(g, rf, base, name, info, cache):
     if sh.get('EnableAlphaTest', 'False') == 'True':
         m['alphaMode'] = 'MASK'; m['alphaCutoff'] = info['floats'].get('DiscardValue', 0.5) or 0.5
         m['doubleSided'] = True
+    elif info.get('shader_name') == 'Grass' and 'BaseColorMap' in tx:
+        # Legends Arceus' Grass shader always cuts out by the texture's alpha (no EnableAlphaTest flag); only when the
+        # texture really has see-through pixels, so Scarlet's solid grass blades stay as they were
+        img = load_tex(rf, base, tx['BaseColorMap'], cache)
+        if img is not None and np.asarray(img.convert('RGBA'))[..., 3].min() < 64:
+            m['alphaMode'] = 'MASK'; m['alphaCutoff'] = 0.5
+            m['doubleSided'] = True
     # what glTF can't say goes in extras, read by the game (scripts/sv_assets.gd)
     ex = {}
     if int(sh.get('NumMaterialLayer', '1') or 1) >= 2 and 'LayerMaskMap' in tx and 'BaseColorMap1' in tx \
