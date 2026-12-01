@@ -719,8 +719,18 @@ git works).
 - Terrain: `bin/archive/field/terrain/ha_area<NN>[_sNN].gfpak` = whole Hisui areas (area01 Obsidian Fieldlands ...): a
   terrain material with SplatST0..7, `area01_0_0_detailmap_N.trtbf` detail maps, 16 MB maps (height / splat), a 13.6 MB
   mesh, Havok nav mesh, SrtInstanceBuffer plant / tree placements, plants_area01_* models. Not decoded yet.
-- Legends Z-A (owner's GoFile 4q1sgl, 1 Dec 2026): only the v2.0.1 / v2.0.2 UPDATE rars, no base game. v2.0.2's program NCA
-  has a complete exefs (main / sdk / rtld) but a Patch RomFS (BKTR), unreadable without the base. Saved to the private
-  bucket `legends_za/update_v2.0.2/` (NCAs, ticket, cnmt, exefs). With the base XCI / NSP: hactool `--basenca=<base program
-  NCA>` + this update, as with Scarlet's 4.0.0 (tools/hactool_bktr_newer_updates.patch). Legends Arceus' backup is now one tar:
-  `legends_arceus/la_romfs.tar` (romfs + exefs; the per-file copy under legends_arceus/romfs is partial, ignore it).
+- Legends Z-A (1 Dec 2026): base v0 NSP (owner's GoFile YGKK0a, with a newer prod.keys in its "22.5.0 keys" folder) +
+  update v2.0.2 (GoFile 4q1sgl; 2.0.0 also sent, cl7LBb). Z-A's updates use the COMPRESSED patch storage: hactool (even
+  patched) writes scrambled data (data.trpfd breaks at byte 13216). `tools/libhac_merge/` (C#, LibHac 0.19.0 from NuGet,
+  `apt-get install dotnet-sdk-8.0`; `dotnet build -c Release`) merges them correctly:
+  `merge ~/.switch/prod.keys ~/.switch/title.keys <base.nsp> <update program .nca> <out dir>` (title.keys = "rights id =
+  title key" lines built from each .tik: rights id at 0x2A0, key at 0x180). Result: romfs 5.6 GB, same trpfs / trpfd layout
+  as Scarlet, so sv_trinity.Romfs + sv_model work unchanged (Pikachu converts; Lumiose models under field/model/t1/...:
+  t1_b buildings (Prism Tower t1_b_prism_ed3), t1_ar, t1_pl, t1_g, t1_i interiors). Pokémon at
+  `ik_pokemon/data/pmNNNN/pmNNNN_FF_00/pmNNNN_FF_00.trmdl`. Prism Tower renders with washed-out colours (materials to check).
+  Private bucket `legends_za/`: za_base_v0.nsp, za_romfs_v2.0.2.tar (romfs + base exefs), update_v2.0.2/ (NCAs + exefs).
+- Legends Arceus' backup is one tar: `legends_arceus/la_romfs.tar` (romfs + exefs; the per-file copy under
+  legends_arceus/romfs is partial, ignore it).
+- ⚠️ 1 Dec 2026: hactool run WITHOUT `-k` on a romfs image loaded ~/.switch/prod.keys and its warnings (key names AND values)
+  were grepped into the chat; a later `--listromfs` output also showed the update's title key. Always send hactool's
+  stdout AND stderr to files and filter hex before showing any line.
