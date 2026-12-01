@@ -697,5 +697,8 @@ git works).
   go only to the private Pokemon-Game repo): `Reverse Engineering/Pokemon Scarlet/` there now holds the decrypted exefs
   (`exefs/main|sdk|subsdk0`, compressed NSOs: `hactool -t nso --uncompressed=main.raw exefs/main`, no keys), the Lua bytecode
   (`lua_bytecode/*.blua`), and every decompile (decomp/lua, decomp/cpp, decomp/sdk, decomp/subsdk0; all failures resolved:
-  11 by SvRetry, 5 kept as annotated disassembly). Code work no longer needs the keys or the GoFile download. The romfs
-  (9.3 GB) is not saved anywhere yet.
+  11 by SvRetry, 5 kept as annotated disassembly). Code work no longer needs the keys or the GoFile download.
+  The romfs (9.3 GB: arc/data.trpfs + trpfd, audio, demo...) is in the PRIVATE R2 bucket `wayfarers-private` (public access
+  off; owner's pick 1 Dec 2026, ~$0.15/month) under `scarlet/romfs/`: `python3 tools/r2_private.py down scarlet/romfs
+  /tmp/sv/romfs` (pip install boto3; S3 credentials derived from CLOUDFLARE_API_TOKEN; resumable, skips files already the
+  right size). Never put game files in the public `wayfarers-road` bucket.
