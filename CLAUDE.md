@@ -684,3 +684,12 @@ git works).
   __FUNCTION__, x2 file, w3 line). Index cache: <main.raw>.index.pkl (5 s to rebuild). The GAME LOGIC is Lua 5.4 bytecode
   (Haxe output) in romfs script/lua/bin/release/{main,main_dynamic,dll_*}.blua: stripped, identifiers hashed (64-bit = FNV-1a 64
   with Game Freak's basis; 32-bit f/c names: scheme unknown); the C++ exposes ~10k functions to it by those names.
+- Decompiled everything (1 Dec 2026, owner: "Decompile everything"): the output is game code and this repo is public, so it
+  lives in the PRIVATE Pokemon-Game repo, `Reverse Engineering/Pokemon Scarlet/decomp/` (lua/*.lua.gz: all six scripts,
+  37,843 functions, each `-- @fn <path> [ok]  Class.method`; cpp/NNNNNN.c.gz: all 178,465 C++ functions from Ghidra, 14
+  failed). Tools here: tools/sv_luasplit.py (one chunk per function, wrapped in a synthetic main, through
+  tools/unluac/UnluacBatch.java; unluac alone aborts main.blua), tools/sv_luanames.py (labels + names from
+  decomp/scarlet/lua_names.tsv, 3,821 names, ~22% of uses), tools/fnv_gf_crack.c (prefix x suffix FNV hasher for more
+  names), tools/ghidra/SvDecompileAll.java (~1.7 h headless). Steps in decomp/scarlet/README.md. The battle rules are in the
+  linked `battleLogic` library (asserts name nuget_battleLogic_build_s2; functions roughly 0xe0f040..0x2d3f17c); the Lua only
+  starts battles / throws balls. Script classes are full Haxe paths (main.battle.BattleManager).
