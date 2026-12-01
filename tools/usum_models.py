@@ -784,6 +784,11 @@ def build_glb(model, textures, out_path, motions=(), shaders=None):
     used_luts = set()
     for m in model['materials']:
         sh = shaders.get(m['frag'])
+        if not sh and m['frag']:
+            # material shader names are stored cut to 16 characters (field maps: 'Map00_defaultGRE' for
+            # 'Map00_defaultGREF'); take the one shader whose full name starts with it
+            cands = [k for k in shaders if k.startswith(m['frag'])]
+            sh = shaders[cands[0]] if len(cands) == 1 else None
         if not sh:
             continue
         units = []

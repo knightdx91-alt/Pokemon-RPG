@@ -420,5 +420,9 @@ git works).
   stages later); the grass material read its own mask and drew black. Checked: none of 96 sample Pokémon materials changes.
   (2) usum_models sidecars carry `blend_add` (the light-shaft overlay is additive). (3) A third UV set (TEXCOORD_2) is exported
   and read from CUSTOM0.xy on map materials (striped ground otherwise).
-- Not yet: Route 1 / the other Melemele areas, warps / people, sampler filters for UM maps, the camera, collision from the
-  game's own data, the stage's banner panel shows a magenta edge.
+- 0.4.27 fixes after the owner's screenshots (stage looked wrong, black bridge / arch edges, magenta lines): field textures
+  need V flipped (um_map flips each unit's xf; unflipped, the stage sampled the bottom of f0102_r01matome02, the town's object
+  atlas); units are nearest without mipmaps (`linear: false`); material shader names are stored cut to 16 characters
+  (usum_models matches the one shader starting with it); textures missing from the area's own set are looked up in the other
+  areas (`other_texture`).
+- Not yet: Route 1 / the other Melemele areas, warps / people, the camera, collision from the game's own data.

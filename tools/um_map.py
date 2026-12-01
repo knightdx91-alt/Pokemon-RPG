@@ -65,9 +65,40 @@ def add_model(model, name, dest, textures, shaders, glbs):
         for u in p['units']:
             if u is not None and 'img' in u:
                 u['file'] = '%s_img%d.png' % (name, u.pop('img'))
+                # nearest, no mipmaps: mipmaps blend the alpha-0 texels (black / magenta fill) into cut-out edges, and the
+                # alpha test (> 0) then keeps them: black outlines on the bridge and the arch, magenta lines on roofs
+                u['linear'] = False
+                # field textures are read upside down compared with the Pokemon's: flip V (checked on Iki Town: the
+                # stage showed bricks and signs from the bottom of f0102_r01matome02 instead of its patterned top)
+                x = u['xf']
+                u['xf'] = [x[0], -x[1], x[2], 1.0 - x[3]]
     json.dump(side, open(os.path.join(dest, name + '.json'), 'w'), separators=(',', ':'))
     glbs.append(name)
     print(name, len(model['meshes']), 'meshes', len(model['materials']), 'materials')
+
+
+_TEX_INDEX = {}
+
+
+def other_texture(root, name, areas=range(0, 40)):
+    """A texture by name from any area's texture set (Melemele = the first areas); indexed once."""
+    if not _TEX_INDEX:
+        for a in areas:
+            p = os.path.join(root, 'a/0/8/3/%04d.bin' % (a * 11 + 1))
+            if not os.path.exists(p):
+                continue
+            d = open(p, 'rb').read()
+            if d[:2] != b'BG':
+                continue
+            subs = bg(d)
+            for td in (bg(subs[0]) if len(subs[0]) > 8 else []):
+                if td[:4] == b'\x13\x12\x04\x15':
+                    try:
+                        n, img, fmt = um.read_texture(td)
+                        _TEX_INDEX.setdefault(n, img)
+                    except Exception:
+                        pass
+    return _TEX_INDEX.get(name)
 
 
 def convert(root, area, out_dir, slug):
@@ -109,7 +140,15 @@ def convert(root, area, out_dir, slug):
         for si, md in enumerate(bg(cd)[:2]):
             if md[:4] != b'\x17\x21\x12\x15':
                 continue
-            add_model(um.read_model(md), 'c%d_%d' % (cm, si), dest, textures, shaders, glbs)
+            model = um.read_model(md)
+            # a chunk can use textures kept with a neighbouring area (the bridge's f0102_r02matome01): look them up there
+            for mt in model['materials']:
+                for c in mt['coords']:
+                    if c['name'] not in textures:
+                        img = other_texture(root, c['name'])
+                        if img is not None:
+                            textures[c['name']] = img
+            add_model(model, 'c%d_%d' % (cm, si), dest, textures, shaders, glbs)
     json.dump({'name': slug, 'game': 'um', 'area': area, 'glbs': glbs, 'scale': SCALE, 'spawn': SPAWN.get(slug, [0, 0]),
                'spawn_ray': 400.0, 'camera': CAMERA,
                'warps': [], 'objects': [], 'bg_events': []}, open(os.path.join(dest, 'map.json'), 'w'))
