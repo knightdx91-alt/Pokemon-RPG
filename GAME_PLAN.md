@@ -15,6 +15,22 @@ Everything else in this document is negotiable. This rule is not.
 
 ---
 
+## ⚠️ Decision of 1 Dec 2026: battle rules (overrides "Gen-7 mechanics under a Platinum skin" below)
+Owner: use Scarlet / Violet's rules ("wouldn't running on the new engine be better and more up to date?"), add the Pokémon
+Scarlet doesn't have, and keep every move ("Newest, bring moves back").
+- **Rules:** Scarlet's battle maths and numbers (read from its decompiled program: `decomp/scarlet/BATTLE.md`). Its core is
+  the same as Gen 7 (damage, stats, type chart, crit, random roll, catching); the Gen 8-9 changes come with it (snow Defense
+  boost, low-level catch bonus, Dream / Lure Ball, data updates such as recovery moves at 5 PP).
+- **Data:** `tools/merge_battle_data.py` -> `battle_species.json` / `battle_moves.json` (private Pokemon-Game repo,
+  data/pokemon/): Scarlet's entry for every Pokémon it has (733 species), Ultra Moon's verified entry for the rest (266:
+  Caterpie, Pidgey, Alakazam ...), all 919 moves with Scarlet's own records, the 222 it disabled brought back (Return,
+  Pursuit, Hidden Power ...). Not covered: Meltan / Melmetal (Let's Go) and Sword / Shield-only species; none are in
+  regions 1-7.
+- **Effects:** Scarlet's event handlers (`decomp/scarlet/BATTLE.md`, handler map) are the spec for what each move / ability
+  / item does; Ultra Moon's for the restored moves Scarlet no longer handles.
+- **Still the owner's call:** Terastallization (suggested: off at first or a late-game unlock; it isn't a Platinum-era
+  feature). The battle system itself is still to be written in GDScript (no battles in the game yet).
+
 ## ⚠️ Decisions of 30 Nov 2026 (override anything below that disagrees)
 
 - **It's a personal game, played on the owner's Android phone.**
