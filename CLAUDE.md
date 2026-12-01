@@ -641,3 +641,11 @@ git works).
   Sky: `shaders/sv_sky.gdshader` (deep blue overhead, pale haze at the horizon, the far sea's colour below it so no band,
   fbm clouds, sun; no TIME so the sky renders once). Local tests: SvAssets VERSION changes mean copying build/sv/*.glb into
   user://sv/v<N>/ first, or the scene sits on "Downloading the Scarlet models".
+- Grass as Scarlet draws it (v0.4.42, owner: "Is that the way the grass looks in Scarlet?" -> "Fix them"). The blade
+  shape IS Scarlet's (main_grass = 3 diamond leaves, 0.33-0.45 m, a 16 px gradient texture). Fixed: (1) the trtrr ground-plant
+  params are [0] density, [3..5] an editor colour, [6] [7] the scale range (tall grass 1.9-2.1, level_grass 2.1-2.5, flowers
+  0.9-1.1); [1] [2] (read before) aren't scale: main_grass02 came out 4x and main_grass01 1x. (2) sv_model exports the Grass
+  material's settings as extras "grass" (BillboardType, GrassMin/MaxScaleXZ, GrassWindShade color / power / scale / threshold /
+  heights, wind noise scale) and sv_wind.gdshader uses them: clump turned to face the camera, widened at random, lightened by
+  passing gusts in its height band; the made-up dark roots are gone. SvAssets VERSION 4 (R2 sv/v4). Density is still capped at
+  1 clump / m2 x the density map (GRASS_CAP, phone budget); the game's own unit for params[0] isn't known.

@@ -6,7 +6,7 @@ extends Node
 ##   {"sv": "layered", "mask": image, "layer": image, ...}  -> shaders/sv_layered.gdshader (walls / roofs with grime)
 ##   {"wind": "leaves" | "trunk" | "grass"}                   -> shaders/sv_wind.gdshader (sway)
 
-const VERSION := 3
+const VERSION := 4
 const BASE := "https://pub-dfcaaedee0214c4c9d3110a38de815f8.r2.dev/sv/v%d/" % VERSION
 const DIR := "user://sv/v%d/" % VERSION
 const SWAY := {"leaves": 0.035, "trunk": 0.006, "grass": 0.14}
@@ -149,7 +149,10 @@ func _fix_mesh(mesh: Mesh, images: Array) -> void:
 			sm.set_shader_parameter("layer_uv", Vector4(lu[0], lu[1], lu[2], lu[3]))
 			mesh.surface_set_material(i, sm)
 		elif ex.has("wind"):
-			mesh.surface_set_material(i, wind_material(m, String(ex.wind)))
+			var wm := wind_material(m, String(ex.wind))
+			if ex.has("grass"):
+				_grass_settings(wm, ex.grass, mesh)
+			mesh.surface_set_material(i, wm)
 		else:
 			mesh.surface_set_material(i, standard(m))
 
@@ -205,8 +208,22 @@ func wind_material(m: BaseMaterial3D, kind: String) -> ShaderMaterial:
 	sm.set_shader_parameter("sway", SWAY.get(kind, 0.02))
 	if kind == "grass":
 		sm.set_shader_parameter("ground_normal", true)
-		sm.set_shader_parameter("root_dark", 0.4)
 	return sm
+
+## Scarlet's Grass shader settings for one grass model (see shaders/sv_wind.gdshader).
+func _grass_settings(sm: ShaderMaterial, g: Dictionary, mesh: Mesh) -> void:
+	sm.set_shader_parameter("billboard", String(g.get("billboard", "")) != "")
+	var sx: Array = g.get("scale_xz", [1, 1])
+	sm.set_shader_parameter("scale_xz", Vector2(float(sx[0]), float(sx[1])))
+	var c: Array = g.get("shade_color", [0, 0, 0])
+	sm.set_shader_parameter("shade_color", Color(float(c[0]), float(c[1]), float(c[2])))
+	sm.set_shader_parameter("shade_power", float(g.get("shade_power", 1.0)))
+	sm.set_shader_parameter("shade_scale", float(g.get("shade_scale", 1.0)))
+	sm.set_shader_parameter("shade_threshold", float(g.get("shade_threshold", 1.0)))
+	var hh: Array = g.get("shade_height", [0.3, 0.7])
+	sm.set_shader_parameter("shade_height", Vector2(float(hh[0]), float(hh[1])))
+	sm.set_shader_parameter("noise_scale", float(g.get("noise_scale", 1.0)))
+	sm.set_shader_parameter("model_height", maxf(mesh.get_aabb().end.y, 0.05))
 
 ## The sea / pond surface: see-through blue with a sharp sun glint (our shader, for the same reason as standard()).
 func water_material(color: Color) -> ShaderMaterial:

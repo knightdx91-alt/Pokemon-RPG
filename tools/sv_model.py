@@ -239,6 +239,18 @@ def mat_gltf(g, rf, base, name, info, cache):
         ex['wind'] = 'leaves' if (sh.get('EnableAlphaTest') == 'True' or 'WindMaskMap' in tx) else 'trunk'
     if info.get('shader_name') == 'Grass':
         ex['wind'] = 'grass'
+        fl = info['floats']
+        # Scarlet's Grass shader settings: the clump turns to face the camera (BillboardType), is widened at random
+        # (GrassMin/MaxScaleXZ), and the wind passing over it lightens it (GrassWindShade*, between two heights).
+        ex['grass'] = {'billboard': sh.get('BillboardType', ''),
+                       'scale_xz': [float(fl.get('GrassMinScaleXZ', 1.0)), float(fl.get('GrassMaxScaleXZ', 1.0))],
+                       'shade_color': (info['vec4'].get('GrassWindShadeColor') or [1, 1, 1, 1])[:3],
+                       'shade_power': float(fl.get('GrassWindShadePower', 1.0)),
+                       'shade_scale': float(fl.get('GrassWindShadeScale', 1.0)),
+                       'shade_threshold': float(fl.get('GrassWindShadeThreshold', 1.0)),
+                       'shade_height': [float(fl.get('GrassWindShadeHeightMin', 0.3)), float(fl.get('GrassWindShadeHeightMax', 0.7))],
+                       'wind_scale': float(fl.get('GlobalWindScale', 0.1)),
+                       'noise_scale': float(fl.get('GlobalWindNoiseScale', 1.0))}
     if ex:
         m['extras'] = ex
     return m

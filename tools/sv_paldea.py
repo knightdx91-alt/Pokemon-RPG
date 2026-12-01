@@ -116,7 +116,10 @@ def trees_and_plants(rf, rnd):
                 pl = plants[k]
                 model = os.path.normpath(folder + pl.string(0)).replace('\\', '/')
                 prm = pl.vec_scalar(8, 'f') if pl.off(8) else [10, 1, 1]
-                smin, smax = (prm[1], prm[2]) if len(prm) > 2 and 0.2 < prm[1] <= prm[2] < 8 else (0.9, 1.1)
+                # params: [0] density, [3..5] a colour (0..255, the editor's), [6] [7] the clumps' scale range
+                # (tall grass 1.9-2.1, lawn grass 2.1-2.5, flowers 0.9-1.1); before 0.4.42 [1] [2] were read here and
+                # failed the check, so every plant came out near 1x: Poco Path's grass at half Scarlet's size
+                smin, smax = (prm[6], prm[7]) if len(prm) > 7 and 0.2 < prm[6] <= prm[7] < 8 else (0.9, 1.1)
                 per_m2 = min(float(prm[0]) / 30.0, GRASS_CAP['default'])   # params[0] ~ density (15..43)
                 dch = dens[..., ch].astype(np.float32) / 255
                 # sample on a 1 m grid inside the region
