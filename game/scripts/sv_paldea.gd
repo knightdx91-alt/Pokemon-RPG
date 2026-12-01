@@ -40,6 +40,8 @@ func extra_models() -> Array:
 		out.append(k)
 	for k in P.instances.scatter:
 		out.append(k)
+	for k in P.get("plants", {}).get("list", {}):
+		out.append(k)
 	return out
 
 func height_at(x: float, z: float) -> float:
@@ -178,7 +180,7 @@ func _environment() -> void:
 	e.fog_light_color = Color(0.66, 0.80, 0.95)
 	e.fog_sky_affect = 0.1
 	e.adjustment_enabled = true
-	e.adjustment_saturation = 1.08
+	e.adjustment_saturation = 1.0
 	_sun.light_energy = 1.15
 	_sun.light_color = Color(1.0, 0.95, 0.86)
 	_sun.directional_shadow_max_distance = 80.0
@@ -311,6 +313,8 @@ func _process(dt: float) -> void:
 	super._process(dt)
 	if not _built:
 		return
+	if inside == "":
+		_grow_plants(1)
 	for w in _wild:
 		(w.node as Node3D).visible = inside == ""
 	if inside != "" or _busy:
@@ -323,7 +327,11 @@ func _process(dt: float) -> void:
 		_wild_step(w, dt)
 
 func _is_tall(x: float, z: float) -> bool:
-	return int(_tall.get(Vector2i(int(floor(x / 4.0)), int(floor(z / 4.0))), 0)) >= TALL_MIN
+	# tall grass = where Scarlet's encounter grass grows thickly
+	for name in ["plants_me_main_grass01", "plants_me_main_grass02", "plants_me_main_grass03"]:
+		if _density(name, x, z) > 0.45:
+			return true
+	return false
 
 func _wild_pick() -> Dictionary:
 	var r := randi() % 100
@@ -458,3 +466,155 @@ func _lit(pm: Node3D) -> void:
 					"ALBEDO = pow(clamp(prev.rgb, 0.0, 1.0), vec3(2.2));\n\tROUGHNESS = 0.75;")
 				_lit_shaders[key] = sh
 			sm.shader = _lit_shaders[key]      # in place: PokemonModel keeps animating these materials' eye / mouth UVs
+
+# --- ground plants, grown around the player ---------------------------------------------------------------------
+## Scarlet doesn't store its grass and flowers as a list: each terrain tile has a density map per ground plant (one byte
+## a ~0.49 m texel) and the game grows them near the camera. Each plant's settings (tools/sv_paldea.py plant_fields):
+## draw distance, the most / fewest clumps per texel at full density, the clumps' scale range. Same here: the region's
+## density grids (plants.bin) are grown in 16 m chunks inside each plant's draw distance, nearest first, ~3 ms of
+## building a frame. Phone budget: every clump within 30 m, a third of them beyond (the rest sit in a second MultiMesh that hides
+## past 30 m).
+const PCHUNK := 16.0
+const NEAR_FULL := 30.0
+var _grids := {}                # plant -> PackedByteArray (gx x gz)
+var _gx := 0
+var _gz := 0
+var _texel := 0.5
+var _pchunks := {}              # "<plant>|cx|cz" -> [MultiMeshInstance3D]
+var _pmeshes := {}              # plant -> meshes
+var _grow_t := 0.0
+var _grow_queue: Array = []
+
+func _load_plants() -> void:
+	var info: Dictionary = P.get("plants", {})
+	if info.is_empty():
+		return
+	_gx = int(info.size[0]); _gz = int(info.size[1]); _texel = float(info.texel)
+	var blob := FileAccess.get_file_as_bytes(PDIR + "plants.bin")
+	for name in info.list:
+		var d: Array = info.list[name].data
+		var z := blob.slice(int(d[0]), int(d[0]) + int(d[1]))
+		_grids[name] = z.decompress(_gx * _gz, FileAccess.COMPRESSION_DEFLATE)
+		_pmeshes[name] = _meshes(String(name))
+
+func _density(name: String, x: float, z: float) -> float:
+	var g: PackedByteArray = _grids.get(name, PackedByteArray())
+	if g.is_empty():
+		return 0.0
+	var i := int((x - rx0) / _texel)
+	var j := int((z - rz0) / _texel)
+	if i < 0 or j < 0 or i >= _gx or j >= _gz:
+		return 0.0
+	return g[j * _gx + i] / 255.0
+
+## Keep the chunks inside each plant's draw distance built, the rest freed. `budget` = chunks to build this frame.
+func _grow_plants(budget: int) -> void:
+	if _grids.is_empty():
+		_load_plants()
+		if _grids.is_empty():
+			return
+		_plan_chunks()                             # everything close by before the first picture
+		while not _grow_queue.is_empty() and float(_grow_queue[0][3]) < 40.0:
+			var job: Array = _grow_queue.pop_front()
+			_pchunks[key_of(String(job[0]), int(job[1]), int(job[2]))] = _build_chunk(String(job[0]), int(job[1]), int(job[2]))
+		_grow_t = 0.3
+	_grow_t -= get_process_delta_time()
+	if _grow_t <= 0.0:
+		_grow_t = 0.3
+		_plan_chunks()
+	var until := Time.get_ticks_usec() + budget * 3000      # ~3 ms a frame, at least one chunk
+	while not _grow_queue.is_empty():
+		var job: Array = _grow_queue.pop_front()
+		var key := "%s|%d|%d" % [job[0], job[1], job[2]]
+		if not _pchunks.has(key):
+			_pchunks[key] = _build_chunk(String(job[0]), int(job[1]), int(job[2]))
+		if Time.get_ticks_usec() > until:
+			break
+
+func _plan_chunks() -> void:
+	var want := {}
+	var jobs := []
+	var me := Vector2(pos.x, pos.z)
+	for name in _grids:
+		var r := float(P.plants.list[name].range)
+		var c0 := Vector2i(int(floor((me.x - r) / PCHUNK)), int(floor((me.y - r) / PCHUNK)))
+		var c1 := Vector2i(int(floor((me.x + r) / PCHUNK)), int(floor((me.y + r) / PCHUNK)))
+		for cz in range(c0.y, c1.y + 1):
+			for cx in range(c0.x, c1.x + 1):
+				var d := me.distance_to(Vector2((cx + 0.5) * PCHUNK, (cz + 0.5) * PCHUNK))
+				if d > r + PCHUNK * 0.75:
+					continue
+				var key := "%s|%d|%d" % [name, cx, cz]
+				want[key] = true
+				if not _pchunks.has(key):
+					jobs.append([name, cx, cz, d])
+	for key in _pchunks.keys():                   # leave a margin before freeing, so chunks don't flicker at the edge
+		if not want.has(key):
+			var parts := String(key).split("|")
+			var r := float(P.plants.list[parts[0]].range)
+			var d := me.distance_to(Vector2((int(parts[1]) + 0.5) * PCHUNK, (int(parts[2]) + 0.5) * PCHUNK))
+			if d > r + PCHUNK * 1.5:
+				for n in _pchunks[key]:
+					(n as Node).queue_free()
+				_pchunks.erase(key)
+	jobs.sort_custom(func(a, b): return a[3] < b[3])
+	_grow_queue = jobs
+
+func _build_chunk(name: String, cx: int, cz: int) -> Array:
+	var info: Dictionary = P.plants.list[name]
+	var most := float(info.most)
+	var fewest := float(info.fewest)
+	var smin := float(info.scale[0])
+	var smax := float(info.scale[1])
+	var g: PackedByteArray = _grids[name]
+	var origin := Vector3((cx + 0.5) * PCHUNK, 0.0, (cz + 0.5) * PCHUNK)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(key_of(name, cx, cz))
+	var core := PackedFloat32Array()
+	var extra := PackedFloat32Array()
+	var i0 := maxi(int((cx * PCHUNK - rx0) / _texel), 0)
+	var i1 := mini(int(((cx + 1) * PCHUNK - rx0) / _texel), _gx)
+	var j0 := maxi(int((cz * PCHUNK - rz0) / _texel), 0)
+	var j1 := mini(int(((cz + 1) * PCHUNK - rz0) / _texel), _gz)
+	var sea := float(P.sea) + 0.2
+	for j in range(j0, j1):
+		var row := j * _gx
+		for i in range(i0, i1):
+			var v := g[row + i]
+			if v == 0:
+				continue
+			var n := int(floor(v / 255.0 * rng.randf_range(fewest, most) + rng.randf()))
+			for _k in n:
+				var x := rx0 + (i + rng.randf()) * _texel
+				var z := rz0 + (j + rng.randf()) * _texel
+				var y := height_at(x, z)
+				if y < sea:
+					continue
+				var a := rng.randf() * TAU
+				var sc := rng.randf_range(smin, smax)
+				var c := cos(a) * sc
+				var sn := sin(a) * sc
+				var arr := core if rng.randf() < 0.34 else extra
+				arr.append_array([c, 0.0, sn, x - origin.x, 0.0, sc, 0.0, y, -sn, 0.0, c, z - origin.z])
+	var out := []
+	for pair in [[core, float(info.range)], [extra, NEAR_FULL]]:
+		var buf: PackedFloat32Array = pair[0]
+		if buf.is_empty():
+			continue
+		for mesh in _pmeshes.get(name, []):
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.mesh = mesh
+			mm.instance_count = buf.size() / 12
+			mm.buffer = buf
+			var mmi := MultiMeshInstance3D.new()
+			mmi.multimesh = mm
+			mmi.position = origin
+			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mmi.visibility_range_end = float(pair[1]) + PCHUNK * 0.5
+			add_child(mmi)
+			out.append(mmi)
+	return out
+
+func key_of(name: String, cx: int, cz: int) -> String:
+	return "%s|%d|%d" % [name, cx, cz]

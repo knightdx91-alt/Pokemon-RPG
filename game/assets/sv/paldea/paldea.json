@@ -282,59 +282,197 @@
 6
 ]
 },
-"scatter": {
-"plants_me_amapola01_white": [
-37888,
-1779
+"scatter": {}
+},
+"plants": {
+"texel": 0.48828125,
+"size": [
+1311,
+1311
 ],
-"plants_me_bush01": [
-73468,
-565
+"list": {
+"plants_me_amapola01_white": {
+"range": 32,
+"density": 15.0,
+"most": 3.0,
+"fewest": 1.0,
+"scale": [
+0.8999999761581421,
+1.100000023841858
 ],
-"plants_me_bush03_02": [
-84768,
-161
-],
-"plants_me_cosmos02_blue": [
-87988,
-461
-],
-"plants_me_cosmos02_yellow": [
-97208,
-1599
-],
-"plants_me_cosmos03_01_yellow": [
-129188,
-43
-],
-"plants_me_level_grass01": [
-130048,
-15755
-],
-"plants_me_main_grass01": [
-445148,
-36779
-],
-"plants_me_main_grass02": [
-1180728,
-69930
-],
-"plants_me_main_grass03": [
-2579328,
-8560
-],
-"plants_me_pampasgrass01": [
-2750528,
-103
-],
-"plants_me_odori_yellow01": [
-2752588,
-412
-],
-"plants_me_cosmos02_pink": [
-2760828,
-465
+"data": [
+0,
+14114
 ]
+},
+"plants_me_bush01": {
+"range": 50,
+"density": 30.0,
+"most": 1.0,
+"fewest": 1.0,
+"scale": [
+0.800000011920929,
+1.100000023841858
+],
+"data": [
+14114,
+4569
+]
+},
+"plants_me_bush03_02": {
+"range": 36,
+"density": 30.0,
+"most": 1.0,
+"fewest": 1.0,
+"scale": [
+0.8999999761581421,
+1.100000023841858
+],
+"data": [
+18683,
+2261
+]
+},
+"plants_me_cosmos02_blue": {
+"range": 32,
+"density": 15.0,
+"most": 3.0,
+"fewest": 1.0,
+"scale": [
+0.8999999761581421,
+1.100000023841858
+],
+"data": [
+20944,
+5592
+]
+},
+"plants_me_cosmos02_yellow": {
+"range": 32,
+"density": 15.0,
+"most": 3.0,
+"fewest": 1.0,
+"scale": [
+0.8999999761581421,
+1.100000023841858
+],
+"data": [
+26536,
+13115
+]
+},
+"plants_me_cosmos03_01_yellow": {
+"range": 32,
+"density": 18.0,
+"most": 3.0,
+"fewest": 1.0,
+"scale": [
+0.8999999761581421,
+1.100000023841858
+],
+"data": [
+39651,
+1998
+]
+},
+"plants_me_level_grass01": {
+"range": 64,
+"density": 39.0,
+"most": 3.0,
+"fewest": 2.5,
+"scale": [
+2.0999999046325684,
+2.5
+],
+"data": [
+41649,
+8110
+]
+},
+"plants_me_main_grass01": {
+"range": 64,
+"density": 30.0,
+"most": 2.0,
+"fewest": 1.0,
+"scale": [
+1.899999976158142,
+2.0999999046325684
+],
+"data": [
+49759,
+55490
+]
+},
+"plants_me_main_grass02": {
+"range": 64,
+"density": 41.0,
+"most": 4.0,
+"fewest": 4.0,
+"scale": [
+1.899999976158142,
+2.0999999046325684
+],
+"data": [
+105249,
+55713
+]
+},
+"plants_me_main_grass03": {
+"range": 64,
+"density": 30.0,
+"most": 4.0,
+"fewest": 4.0,
+"scale": [
+0.8999999761581421,
+1.0
+],
+"data": [
+160962,
+15474
+]
+},
+"plants_me_pampasgrass01": {
+"range": 64,
+"density": 43.0,
+"most": 2.0,
+"fewest": 1.0,
+"scale": [
+0.800000011920929,
+1.100000023841858
+],
+"data": [
+176436,
+2277
+]
+},
+"plants_me_odori_yellow01": {
+"range": 60,
+"density": 38.0,
+"most": 1.0,
+"fewest": 1.0,
+"scale": [
+0.8999999761581421,
+1.100000023841858
+],
+"data": [
+178713,
+1941
+]
+},
+"plants_me_cosmos02_pink": {
+"range": 32,
+"density": 15.0,
+"most": 3.0,
+"fewest": 1.0,
+"scale": [
+0.8999999761581421,
+1.100000023841858
+],
+"data": [
+180654,
+5240
+]
+}
 }
 }
 }

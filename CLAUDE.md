@@ -649,3 +649,14 @@ git works).
   heights, wind noise scale) and sv_wind.gdshader uses them: clump turned to face the camera, widened at random, lightened by
   passing gusts in its height band; the made-up dark roots are gone. SvAssets VERSION 4 (R2 sv/v4). Density is still capped at
   1 clump / m2 x the density map (GRASS_CAP, phone budget); the game's own unit for params[0] isn't known.
+- Grass density as the game does it (v0.4.43, owner: "Can you figure out how the game does it" -> "Find one online"). The
+  .trtrr ground-plant entries are ~20 vtable fields, not a float list (the old reader ran past their end): 9 = draw distance
+  (int; grass 64 m, bushes 50-60, flowers 32), 10 density, 11 / 12 = most / fewest clumps per detail-map texel (~0.49 m) at
+  full density (main_grass01 2/1, main_grass02 4/4, level_grass 3/2.5, flowers 3/1), 13-15 an editor colour, 16 / 17 scale,
+  18 a spacing (`plant_fields()`). Checked against thonky.com's in-game Poco Path screenshot (a wall of blades to Nemona's
+  hip): 11 / 12 as clumps per texel matches; the old 1 / m2 cap was ~10x too thin. Like the game, the plants are no longer a
+  list: tools/sv_paldea.py writes each plant's density grid over the region (1311 x 1311 bytes, zlib, plants.bin, 186 KB) +
+  settings in paldea.json `plants`, and sv_paldea.gd grows them in 16 m chunks inside each plant's draw distance (nearest
+  first, ~3 ms a frame; everything within 40 m before the first picture), every clump within 30 m and a third beyond (the
+  rest in a MultiMesh hidden past 30 m). ~13k clumps in view on Poco Path, ~125k built. Wild Pokemon's tall grass = main_grass
+  density > 0.45. Saturation boost removed; wind-lit tips back up (matched to the screenshot).

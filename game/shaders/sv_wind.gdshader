@@ -67,8 +67,8 @@ void fragment() {
 	}
 	vec3 col = c.rgb * tint;
 	float band = smoothstep(shade_height.x, shade_height.y, hgt);
-	float g = smoothstep(0.62, 0.92, gust_v);           // only where a gust is passing (about a fifth of the field)
-	col += shade_color * pow(g, shade_power) * shade_scale * 0.05 * band * c.rgb * 3.0;
+	float g = smoothstep(0.3, 0.85, gust_v);            // where the wind is passing (matched to an in-game Poco Path shot)
+	col += shade_color * pow(g, shade_power) * shade_scale * 0.045 * band;
 	ALBEDO = col;
 	ROUGHNESS = 0.9;
 	// no BACKLIGHT: on the Mobile renderer (the phone's) it turned every leaf and blade nearly black

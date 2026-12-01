@@ -20,6 +20,7 @@ their sites by hand (HOUSES).
 Writes: heights.bin (float16, (H+1) x (W+1) corner samples at 1 m), splat.png, layers.png (60 colour layers stacked),
 instances.bin + paldea.json, and the models into build/sv (uploaded to R2 with the rest).
 """
+import zlib, struct
 import sys, os, json, struct, re, random
 import numpy as np
 from PIL import Image
@@ -140,6 +141,65 @@ def trees_and_plants(rf, rnd):
     return placed, scatter
 
 
+TEXEL = 500.0 / 1024.0          # a detail-map texel, metres
+
+
+def plant_fields(d, pl):
+    """A ground plant's settings in the .trtrr (vtable fields; float unless noted). 0 model path, 7 a colour (vec4),
+    8 / 9 ints (9 = draw distance, m: grass 64, bushes 50-60, flowers 32), 10 density, 11 / 12 the most / fewest
+    clumps per detail-map texel at full density (main_grass01 2 / 1, main_grass02 4 / 4, flowers 3 / 1), 13-15 an editor
+    colour (0..255), 16 / 17 the clumps' scale range, 18 a spacing (m). Checked against an in-game Poco Path screenshot:
+    reading 11 / 12 as clumps per texel gives the wall of blades the game shows."""
+    vt = pl.pos - struct.unpack_from('<i', d, pl.pos)[0]
+    n = (struct.unpack_from('<H', d, vt)[0] - 4) // 2
+    offs = [struct.unpack_from('<H', d, vt + 4 + 2 * i)[0] for i in range(n)]
+    def f(i, fmt='<f', default=0.0):
+        return struct.unpack_from(fmt, d, pl.pos + offs[i])[0] if i < n and offs[i] else default
+    return {'range': int(f(9, '<i', 64)), 'density': f(10), 'most': f(11, default=1.0), 'fewest': f(12, default=1.0),
+            'scale': [f(16, default=0.9), f(17, default=1.1)]}
+
+
+def plant_grids(rf):
+    """Every ground plant's density over the region at the detail maps' own resolution (one byte a texel), for the game
+    to grow the plants around the player the way Scarlet does, instead of a fixed list."""
+    gx = int(round((X1 - X0) / TEXEL)); gz = int(round((Z1 - Z0) / TEXEL))
+    grids, info = {}, {}
+    for tx, tz in tiles():
+        base = tile_base(tx, tz)
+        folder = base.rsplit('/', 1)[0] + '/'
+        d = rf.file(base + '.trtrr')
+        if d is None:
+            continue
+        r = fb.root(d)
+        plants = r.vec_table(6)
+        for mi, mname in enumerate(r.vec_string(8)):
+            dm = rf.file(folder + mname)
+            if dm is None:
+                continue
+            p, n = fb.root(dm).vec_raw(1)
+            dens = np.frombuffer(dm[p:p + n], np.uint8).reshape(1024, 1024, 4)
+            for ch in range(4):
+                k = mi * 4 + ch
+                if k >= len(plants):
+                    continue
+                pl = plants[k]
+                model = os.path.normpath(folder + pl.string(0)).replace('\\', '/')
+                name = model_name(model)
+                info.setdefault(name, dict(plant_fields(d, pl), path=model))
+                g = grids.setdefault(name, np.zeros((gz, gx), np.uint8))
+                # region texel (i, j) -> this tile's texel
+                xs = X0 + (np.arange(gx) + 0.5) * TEXEL
+                zs = Z0 + (np.arange(gz) + 0.5) * TEXEL
+                jj = ((xs - tx * 500) / TEXEL).astype(int)
+                ii = ((zs + (tz + 1) * 500) / TEXEL).astype(int)
+                cx = (jj >= 0) & (jj < 1024); cz = (ii >= 0) & (ii < 1024)
+                if not cx.any() or not cz.any():
+                    continue
+                sub = dens[np.ix_(ii[cz], jj[cx], [ch])][..., 0]
+                g[np.ix_(cz, cx)] = np.maximum(g[np.ix_(cz, cx)], sub)
+    return grids, info, (gx, gz)
+
+
 def town_dressing(rf):
     """Cabo Poco's plants and props, by guessing their instance files' names from every known model."""
     hs = set(rf.file_index)
@@ -181,7 +241,8 @@ def main(romfs, out_dir):
     np.asarray(hc, np.float16).tofile(os.path.join(out_dir, 'heights.bin'))
     Image.fromarray(sp).save(os.path.join(out_dir, 'splat.png'))
     layer_textures(rf, out_dir)
-    placed, scatter = trees_and_plants(rf, rnd)
+    placed, _ = trees_and_plants(rf, rnd)
+    scatter = {}                 # ground plants are grown in the game from plants.bin (plant_grids)
     for k, v in town_dressing(rf).items():
         placed.setdefault(k, []).extend(v)
     # convert every model used
@@ -222,7 +283,25 @@ def main(romfs, out_dir):
         index['scatter'][name] = [len(blob), len(b)]
         blob += b.tobytes()
     open(os.path.join(out_dir, 'instances.bin'), 'wb').write(bytes(blob))
-    meta = {'region': [X0, X1, Z0, Z1], 'sea': SEA, 'layer_repeat': 5.0, 'instances': index}
+    # ground plants as density grids (zlib per plant in plants.bin), grown around the player in the game
+    grids, info, (gx, gz) = plant_grids(rf)
+    pblob = bytearray()
+    plants = {}
+    for name, g in grids.items():
+        if not os.path.exists(os.path.join(MODELS, name + '.glb')):
+            try:
+                sv_model.MAX_TEX = 256
+                sv_model.convert(rf, info[name]['path'], os.path.join(MODELS, name + '.glb'))
+            except Exception as e:
+                print('skip', name, e)
+                continue
+        z = zlib.compress(g.tobytes(), 9)
+        plants[name] = {k: v for k, v in info[name].items() if k != 'path'}
+        plants[name]['data'] = [len(pblob), len(z)]
+        pblob += z
+    open(os.path.join(out_dir, 'plants.bin'), 'wb').write(bytes(pblob))
+    meta = {'region': [X0, X1, Z0, Z1], 'sea': SEA, 'layer_repeat': 5.0, 'instances': index,
+            'plants': {'texel': TEXEL, 'size': [gx, gz], 'list': plants}}
     json.dump(meta, open(os.path.join(out_dir, 'paldea.json'), 'w'), indent=0)
     print('placed', {k: v[1] for k, v in index['placed'].items()})
     print('scatter', {k: v[1] for k, v in index['scatter'].items()})
