@@ -303,6 +303,8 @@ func _start(id: String) -> void:
 	# NEW GAME -> Prof. Rowan's intro, CONTINUE -> the overworld: neither is built yet, so both lead to the
 	# touch-controls test area for now.
 	_next = "res://scenes/rowan_intro.tscn" if id == "new_game" else "res://scenes/field.tscn"
+	if id != "new_game":
+		load("res://scripts/field.gd").resume = true      # back to where the story last saved you
 
 func _back() -> void:
 	match _state:

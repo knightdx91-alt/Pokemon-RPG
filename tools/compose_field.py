@@ -293,7 +293,8 @@ def group_map(repo, field, map_name, dest, prop_names):
         cam = {'ortho': 2 * math.tan(math.radians(3.5211181640625)) * 1563.537841796875,
                'dist': 1563.537841796875, 'pitch': 50.086669921875, 'near': 150.0, 'far': 1735.0}
     json.dump({'name': map_name, 'header': header, 'cells': cells, 'warps': ev['warp_events'],
-               'objects': ev['object_events'], 'bg_events': ev['bg_events'], 'camera': cam, 'interior': True},
+               'objects': ev['object_events'], 'bg_events': ev['bg_events'], 'coord_events': ev.get('coord_events', []),
+               'camera': cam, 'interior': True},
               open(os.path.join(dest, 'map.json'), 'w'))
     return len(cells)
 

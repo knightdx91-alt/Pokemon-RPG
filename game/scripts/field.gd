@@ -26,11 +26,19 @@ const RUN_AT := 0.85
 const RADIUS := 5.0            # feet half-width for collision
 
 static var next_map := "sinnoh"
+static var next_spawn := {}         # {tile: Vector2i, facing}: a fixed start (a new game's bedroom)
+static var resume := false          # CONTINUE: go back to where Story last saved the player
 static var next_warp := ""         # the warp to arrive at (set by a door) and the map it belongs to
 static var next_warp_map := ""
 const MAPS := [["sinnoh", "Sinnoh (whole region)"], ["twinleaf_town", "Twinleaf Town"], ["new_bark", "New Bark Town"], ["pallet_town", "Pallet Town"], ["littleroot", "Littleroot Town"], ["nuvema_town", "Nuvema Town"], ["vaniville_town", "Vaniville Town"], ["iki_town", "Iki Town"]]   # Menu -> pick a town (pipeline preview)
 var map_name := "twinleaf_town"
 var gender := "boy"
+var player_name := "Lucas"
+var rival_name := "Barry"
+var _objects := {}                 # local id -> FieldObject (map.json objects)
+var _object_defs := {}             # local id -> its event data
+var _script: FieldScript
+var _last_save := 0
 var _map: Dictionary
 var _cells: Array = []         # [{col, row, attrs, plates, origin: Vector3}]
 var _viewport: SubViewport
@@ -78,6 +86,14 @@ func _ready() -> void:
 		var j = JSON.parse_string(FileAccess.get_file_as_string("user://intro.json"))
 		if j is Dictionary:
 			gender = String(j.get("gender", "boy"))
+			player_name = String(j.get("name", player_name))
+			rival_name = String(j.get("rival", rival_name))
+	if resume:
+		resume = false
+		var loc := Story.get_location()
+		if loc.has("map"):
+			next_map = String(loc.map)
+			next_spawn = {"tile": Vector2i(int(loc.tile[0]), int(loc.tile[1])), "facing": int(loc.get("facing", 1))}
 	_viewport = SubViewport.new()
 	_viewport.size = Vector2i(256, VIEW_H)
 	_viewport.own_world_3d = true
@@ -129,13 +145,15 @@ func _ready() -> void:
 			m.render_priority = 120
 			(mi as MeshInstance3D).set_surface_override_material(0, m)
 	_world.add_child(_shadow)
+	_script = FieldScript.new(self)
+	add_child(_script)
 	_spawn()
 	var ui := CanvasLayer.new()
 	ui.layer = 40
 	add_child(ui)
 	_msg = MessageBox.new()
 	ui.add_child(_msg)
-	_msg.finished.connect(func(): _msg.close())
+	_msg.finished.connect(func(): if not _script.running: _msg.close())
 	TouchControls.enabled = true
 	TouchControls.back_pressed.connect(func(): if _msg.visible: _msg.close())
 	TouchControls.menu_pressed.connect(_open_menu)
@@ -153,6 +171,7 @@ func _ready() -> void:
 	_update_camera()
 
 func _exit_tree() -> void:
+	TouchControls.hide_chip("talk")
 	TouchControls.enabled = false
 
 func _layout() -> void:
@@ -203,6 +222,8 @@ func _load_map(name: String) -> void:
 			if DOOR_ANIMS.has(int(p.id)):
 				_doors.append({"id": int(p.id), "node": node, "tile": _tile_of(node.position)})
 	_fix_materials(_world)
+	if _map.get("interior", false):
+		_load_objects()
 
 ## Omega Ruby maps (tools/oras_map.py): one glb + land.json with each material's 3DS shading (PicaMaterial, the
 ## same generator the Ultra Moon Pokémon use), scaled to Platinum's 16-unit tiles (ORAS tiles are 18). Collision for
@@ -280,6 +301,11 @@ func blocked(p: Vector3) -> bool:
 	var c := _cell_at(p)
 	if c.is_empty():
 		return true
+	if not _objects.is_empty():
+		var tp := _tile_of(p)
+		for o in _objects.values():
+			if o.visible and o.tile == tp:
+				return true
 	var l: Vector3 = p - c.origin
 	var tx := int(floor((l.x + HALF) / TILE))
 	var tz := int(floor((l.z + HALF) / TILE))
@@ -312,6 +338,17 @@ func height_at(p: Vector3, near: float) -> float:
 	return best + c.origin.y
 
 func _spawn() -> void:
+	if not next_spawn.is_empty() and not _oras:
+		var t: Vector2i = next_spawn.tile
+		facing = int(next_spawn.facing)
+		next_spawn = {}
+		next_warp = ""
+		pos = _tile_centre(t)
+		var cell := _cell_at(pos)
+		pos.y = height_at(pos, 16.0 + (float(cell.origin.y) if not cell.is_empty() else 0.0))
+		_last_tile = t
+		_after_arrival.call_deferred()
+		return
 	var arrive := next_warp
 	next_warp = ""
 	if arrive != "" and _spawn_at_warp(arrive):
@@ -350,6 +387,7 @@ func _physics_process(_d: float) -> void:
 			_history.pop_front()
 		_update_camera()
 		return
+	_update_talk_chip()
 	var v := Vector2.ZERO if _msg.visible or _choice.visible else TouchControls.vector()
 	var moving := v.length() > 0.15
 	var running := TouchControls.running()
@@ -509,6 +547,14 @@ func _stepped() -> void:
 	if t == _last_tile:
 		return
 	_last_tile = t
+	_save_place()
+	for ce in _map.get("coord_events", []):
+		if t.x >= int(ce.x) and t.x < int(ce.x) + int(ce.get("width", 1)) and t.y >= int(ce.z) and t.y < int(ce.z) + int(ce.get("length", 1)) \
+				and Story.get_var(String(ce["var"])) == int(ce.value):
+			pos = _tile_centre(t)       # the game is tile based: the scene starts with you on the tile
+			_anim = 0.0
+			_script.coord(String(ce.script))
+			return
 	var b := _behaviour(t)
 	if b == 0x64 or b == 0x6E or b == 0x67:
 		var w = _warp_at(t)
@@ -829,6 +875,7 @@ func _arrive(t: Vector2i, b: int) -> void:
 		await _arrive_walk(0, false)   # ov5_021D5150
 	_fade_set(0, 0.0)
 	_busy = false
+	_after_arrival()
 
 ## Fade in; if you're facing south you appear and walk one tile south (stepping out of a doorway).
 func _arrive_walk(kind: int, zoom: bool) -> void:
@@ -858,3 +905,84 @@ func _door_exit(t: Vector2i) -> void:
 	while _fov_adj < 0:
 		_zoom(mini(16, -_fov_adj))
 		await _ds_frames(1)
+
+# --- people and map scripts --------------------------------------------------------------------------------------
+# Objects come from the map's events (map.json objects: local tiles, graphics id, facing, the flag that hides them,
+# their script). For now inside buildings only; outdoors comes with "people and signs". An object with a hide flag
+# stays hidden until a script clears the flag (Platinum's new game sets them). You can't walk into people; talking =
+# the Talk chip (or Enter / pad A) while you face one.
+
+const DIR_NAMES := {"DIR_NORTH": 0, "DIR_SOUTH": 1, "DIR_WEST": 2, "DIR_EAST": 3}
+static var _gfx := {}
+
+func _object_tile(od: Dictionary) -> Vector2i:
+	var c0: Dictionary = _cells[0]
+	return Vector2i(int(od.x) + int(c0.col) * 32, int(od.z) + int(c0.row) * 32)
+
+func _load_objects() -> void:
+	if _gfx.is_empty():
+		_gfx = JSON.parse_string(FileAccess.get_file_as_string("res://assets/field/npc/gfx.json"))
+	for od in _map.get("objects", []):
+		var g = _gfx.get(String(od.graphics_id))
+		if g == null:
+			continue
+		var o := FieldObject.new()
+		o.field = self
+		o.local_id = String(od.id)
+		_world.add_child(o)
+		if not o.setup(String(g[0])):
+			o.queue_free()
+			continue
+		o.place(_object_tile(od), int(DIR_NAMES.get(String(od.initial_dir), 1)))
+		var hf := String(od.get("hidden_flag", "0"))
+		o.visible = hf == "0" or not bool(Story.flags.get(hf, true))
+		_objects[o.local_id] = o
+		_object_defs[o.local_id] = od
+
+func _show_object(id: String, on: bool) -> void:
+	if _objects.has(id):
+		var o: FieldObject = _objects[id]
+		if on:
+			var od: Dictionary = _object_defs[id]
+			o.place(_object_tile(od), int(DIR_NAMES.get(String(od.initial_dir), 1)))
+		o.visible = on
+
+func _script_map() -> String:
+	return map_name.trim_prefix("interiors/")
+
+func _after_arrival() -> void:
+	_save_place(true)
+	await _script.on_frame(_script_map())
+	_save_place(true)
+
+func _save_place(force := false) -> void:
+	if _oras or (_busy and not force):
+		return
+	var now := Time.get_ticks_msec()
+	if force or now - _last_save > 2000:
+		_last_save = now
+		Story.set_location(map_name, _tile_of(pos), facing)
+
+func _facing_object() -> FieldObject:
+	var t: Vector2i = _tile_of(pos) + DIRS[facing]
+	for o in _objects.values():
+		if o.visible and o.tile == t:
+			return o
+	return null
+
+func _update_talk_chip() -> void:
+	var o: FieldObject = null if (_busy or _msg.visible) else _facing_object()
+	var sc := ""
+	if o != null:
+		sc = String(_object_defs.get(o.local_id, {}).get("script", ""))
+	if sc != "" and not TouchControls.has_chip("talk"):
+		TouchControls.show_chip("talk", "Talk", _talk)
+	elif sc == "" and TouchControls.has_chip("talk"):
+		TouchControls.hide_chip("talk")
+
+func _talk() -> void:
+	var o := _facing_object()
+	if o == null or _busy:
+		return
+	TouchControls.hide_chip("talk")
+	await _script.talk(String(_object_defs[o.local_id].get("script", "")), o)

@@ -486,5 +486,25 @@ git works).
   DoorAnimation_GetSoundEffectType picks them. Sound players live on the tree root so a sound outlives the map change.
 - Elevator door (model 75): its open / close are texture patterns (prop_animation_051 / 052.nsbtp); compose_field passes
   them to apicula, which writes the four frames ele_door_1..4.png; field.gd swaps them (ELEVATOR_PATTERN keys).
-- Not yet: the morning scene (Mom, TV, Barry), people and signs, warps on the single-town preview maps, other regions,
-  music.
+- Not yet: people outdoors and signs, warps on the single-town preview maps, other regions, music.
+
+## 🌅 The morning (v0.4.33, step 2 item 2 finished)
+- New game ends in the bedroom (location.c sPlayerStartLocation: house 2F tile (4, 6), facing up); `Field.next_spawn`.
+  CONTINUE resumes where `Story` (scripts/story.gd, user://story.json: VAR_* / FLAG_* / location) last saved you
+  (`Field.resume`; saved on arrival, after scripts and every 2 s of walking).
+- People: `tools/compose_npcs.py` -> assets/field/npc/ (decomp field_sprites PNGs as RGBA strips, gfx.json from
+  OBJ_EVENT_TEXTURE, the "!" = field_effects trainer_see "sisen_ef"). `scripts/field_object.gd` (FieldObject): billboard,
+  tile moves with the movement actions' frame counts (WalkSlow/Normal/Fast 16/8/4, WalkOnSpot*, Face*, Delay*,
+  EmoteExclamationMark = ov5_021F5A10.c's bounce + 30 frames + DECIDE ding). Objects load inside buildings only for now
+  (map.json objects; hide flags hide until a script clears them); they block walking; the Talk chip talks.
+- `scripts/field_script.gd` (FieldScript): the map scripts ported by hand onto scrcmd-named calls (message,
+  apply_movement / wait_movement, add_object, play_fanfare...). Triggers: OnFrame (`on_frame`), coord events (map.json
+  `coord_events`, now written by compose_field for interiors), talking. Ported: house 2F (TV "special program" + the
+  news flash from the Books repo text plan §2.6 + Barry's whole visit with his four approach routes and the Raichu box)
+  and 1F (Mom notices you and tells you Barry left; her talk lines for these states). Text: `tools/compose_text.py`
+  copies decomp banks to game/data/text/; new lines in data/text/the_last_order_morning.json.
+- Sounds added: SEQ_SE_DP_DECIDE ("!"), SEQ_TV_END (the program's end fanfare). The TV program music and the house BGM
+  wait for the music system.
+- Left out, owner to decide: Mom's door-mat warning ("It would be OK if you had your own Pokémon, but you don't")
+  contradicts the intro's partner. Also not yet: the partner following you (GAME_PLAN), talk sound SE_CONFIRM (in a
+  sequence archive the renderer doesn't read yet), objects outdoors.
