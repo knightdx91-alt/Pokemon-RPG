@@ -366,6 +366,51 @@ func _player() -> void:
 	for n in anim.get_animation_list():
 		anim.get_animation(n).loop_mode = Animation.LOOP_LINEAR
 	_play("idle")
+	_player_blink = _blinker(player)
+
+## Blinking: Scarlet closes the eyes with the face's and eyelashes' "eye_close" blend shapes (tools/sv_model.py exports
+## them as the morph target "blink"). Every few seconds, a 0.15 s close and open; now and then a double blink.
+func _blinker(n: Node3D) -> Dictionary:
+	var list := []
+	for mi in n.find_children("*", "MeshInstance3D", true, false):
+		var i := (mi as MeshInstance3D).find_blend_shape_by_name("blink")
+		if i >= 0:
+			list.append([mi, i])
+	return {"meshes": list, "next": randf_range(0.5, 4.0), "t": -1.0, "twice": false}
+
+func _blink_step(b: Dictionary, dt: float) -> void:
+	if b.is_empty() or b.meshes.is_empty():
+		return
+	if b.t < 0.0:
+		b.next -= dt
+		if b.next > 0.0:
+			return
+		b.t = 0.0
+		b.twice = randf() < 0.15
+	b.t += dt
+	const SHUT := 0.15
+	var w := 1.0 - absf(b.t / SHUT * 2.0 - 1.0)            # 0 -> 1 -> 0
+	if b.t >= SHUT:
+		w = 0.0
+		b.t = -1.0
+		b.next = 0.12 if b.twice else randf_range(2.0, 5.5)
+		b.twice = false
+	for m in b.meshes:
+		(m[0] as MeshInstance3D).set_blend_shape_value(m[1], clampf(w, 0.0, 1.0))
+
+var _player_blink := {}
+
+func _process(dt: float) -> void:
+	if not _built:
+		return
+	_blink_step(_player_blink, dt)
+	_music_t -= dt
+	if _music_t <= 0.0:
+		_music_t = 1.0
+		update_music()
+	for n in _npcs:
+		_blink_step(n.blink, dt)
+		_wander(n, dt)
 
 func _play(name: String, speed := 1.0) -> void:
 	anim.speed_scale = speed
@@ -514,7 +559,9 @@ func _go_in(key: String) -> void:
 	_busy = true
 	TouchControls.hide_chip("door")
 	_play("idle")
+	se("seq_se_dp_door_open")
 	await _fade_to(1.0)
+	se("seq_se_dp_door_close2")
 	for n in _outdoor:
 		n.visible = false
 	_interior = _model(INTERIORS[key].model)
@@ -551,6 +598,7 @@ func _go_out() -> void:
 	_busy = true
 	TouchControls.hide_chip("door")
 	_play("idle")
+	se("seq_se_dp_kaidan2")                   # Platinum's footsteps on leaving through the door mat
 	await _fade_to(1.0)
 	var key := inside
 	inside = ""
@@ -572,6 +620,7 @@ func _go_out() -> void:
 	player.position = pos
 	player.rotation = Vector3(0, heading, 0)
 	_update_camera(1.0)
+	se("seq_se_dp_door_close2")
 	await _fade_to(0.0)
 	_busy = false
 
@@ -631,7 +680,10 @@ func _people() -> void:
 				ap.get_animation(a).loop_mode = Animation.LOOP_LINEAR
 			ap.play("idle")
 			ap.seek(randf() * 2.0, true)      # so they don't breathe in step
-		_npcs.append({"node": n, "anim": ap, "lines": p.lines, "heading": float(p.heading)})
+		var home := n.position
+		_npcs.append({"node": n, "anim": ap, "lines": p.lines, "heading": float(p.heading), "blink": _blinker(n),
+			"home": home, "target": home, "wait": randf_range(1.0, 6.0), "walking": false,
+			"radius": 4.5 if bool(p.get("wander", false)) else 2.5})
 	# the speech box: bottom of the screen, tap to go on
 	var cl := CanvasLayer.new()
 	cl.layer = 4
@@ -700,6 +752,7 @@ func _talk(t: Dictionary) -> void:
 		var n: Dictionary = t.npc
 		var to := Vector2(pos.x, pos.z) - Vector2(n.node.position.x, n.node.position.z)
 		n.node.rotation.y = atan2(to.x, to.y)
+		_npc_stop(n)
 	_talking = t
 	TouchControls.hide_chip("talk")
 	TouchControls.hide_chip("door")
@@ -712,11 +765,12 @@ func _next_page() -> void:
 		_box.visible = false
 		if _talking.get("kind", "") == "talk":
 			var n: Dictionary = _talking.npc
-			n.node.rotation.y = n.heading
+			n.wait = randf_range(2.0, 4.0)          # stay a moment after talking, then stroll on
 		_talking = {}
 		_busy = false
 		return
 	_box_text.text = _pages.pop_front()
+	se("seq_se_dp_select")                    # Platinum's text sound (SE_CONFIRM)
 	_box.visible = true
 
 func _box_input(e: InputEvent) -> bool:
@@ -728,3 +782,103 @@ func _box_input(e: InputEvent) -> bool:
 		get_viewport().set_input_as_handled()
 		_next_page()
 	return true
+
+# --- people strolling about ------------------------------------------------------------------------------------
+const NPC_WALK := 1.1               # metres a second (an easy stroll)
+const NPC_ANIM_WALK := 1.3          # the townsfolk walk motion's own pace, for its playback speed
+
+## Townsfolk stroll around where they stand (Platinum's wanderers further): pick a free spot nearby, walk there, stop a
+## while. They stop for the player, for each other and while talking.
+func _wander(n: Dictionary, dt: float) -> void:
+	if inside != "" or _talking.get("npc") == n:
+		return
+	var node: Node3D = n.node
+	if not n.walking:
+		n.wait -= dt
+		if n.wait > 0.0:
+			return
+		for _try in 8:
+			var a := randf() * TAU
+			var r := randf_range(1.0, float(n.radius))
+			var t: Vector3 = n.home + Vector3(cos(a) * r, 0, sin(a) * r)
+			if _npc_path_free(node.position, t):
+				n.target = t
+				n.walking = true
+				_npc_anim(n, "walk", NPC_WALK / NPC_ANIM_WALK)
+				return
+		n.wait = randf_range(1.0, 3.0)
+		return
+	var to: Vector3 = n.target - node.position
+	to.y = 0.0
+	var d := to.length()
+	if d < 0.15:
+		_npc_stop(n)
+		return
+	var step := to / d * minf(NPC_WALK * dt, d)
+	var nxt := node.position + step
+	if not _npc_spot_free(nxt, n):
+		_npc_stop(n)                       # someone in the way: wait, then pick again
+		return
+	node.position = Vector3(nxt.x, height_at(nxt.x, nxt.z), nxt.z)
+	node.rotation.y = lerp_angle(node.rotation.y, atan2(to.x, to.z), 1.0 - exp(-8.0 * dt))
+
+func _npc_stop(n: Dictionary) -> void:
+	n.walking = false
+	n.wait = randf_range(2.0, 7.0)
+	_npc_anim(n, "idle", 1.0)
+
+func _npc_anim(n: Dictionary, name: String, speed: float) -> void:
+	var ap: AnimationPlayer = n.anim
+	if ap == null or not ap.has_animation(name):
+		return
+	ap.speed_scale = speed
+	if ap.current_animation != name:
+		ap.play(name, 0.25)
+
+func _npc_path_free(a: Vector3, b: Vector3) -> bool:
+	var steps := maxi(1, int(ceil(a.distance_to(b) / 0.5)))
+	for i in range(1, steps + 1):
+		var p := a.lerp(b, float(i) / steps)
+		if blocked_at(p.x, p.z) or blocked_at(p.x + 0.4, p.z) or blocked_at(p.x - 0.4, p.z) \
+				or blocked_at(p.x, p.z + 0.4) or blocked_at(p.x, p.z - 0.4):
+			return false
+		if absf(height_at(p.x, p.z) - height_at(a.x, a.z)) > 1.2 * a.distance_to(p) + 0.3:
+			return false                     # too steep
+	return true
+
+func _npc_spot_free(p: Vector3, me: Dictionary) -> bool:
+	if Vector2(p.x, p.z).distance_to(Vector2(pos.x, pos.z)) < 0.9:
+		return false
+	for o in _npcs:
+		if o != me and Vector2(p.x, p.z).distance_to(Vector2(o.node.position.x, o.node.position.z)) < 0.8:
+			return false
+	return true
+
+# --- music and sounds ------------------------------------------------------------------------------------------
+## Twinleaf's songs from its map header (Platinum's own, the Music autoload): SEQ_TOWN01 in town and in the houses,
+## Route 201's SEQ_ROAD_A once you're out among the fields; the night versions from 20:00 to 3:59 (rtc.c IsNight).
+const TOWN_RADIUS := 55.0           # metres from the nearest house that still count as town
+var _music_t := 0.0
+
+func update_music() -> void:
+	var town := inside != ""
+	if not town:
+		for h in L.houses:
+			var d: Array = h.door
+			if Vector2(pos.x, pos.z).distance_to(Vector2(float(d[0]), float(d[1]))) < TOWN_RADIUS:
+				town = true
+				break
+	var hour := int(Time.get_datetime_dict_from_system().hour)
+	var night := hour >= 20 or hour < 4
+	Music.play(("seq_town01_" if town else "seq_road_a_") + ("n" if night else "d"))
+
+## A Platinum sound effect (assets/sound/se/<name>.wav), on the tree's root so it outlives a scene change.
+func se(name: String) -> void:
+	var st = load("res://assets/sound/se/%s.wav" % name)
+	if st == null:
+		return
+	var p := AudioStreamPlayer.new()
+	p.stream = st
+	get_tree().root.add_child(p)
+	p.finished.connect(p.queue_free)
+	p.play()

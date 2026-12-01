@@ -244,6 +244,69 @@ def mat_gltf(g, rf, base, name, info, cache):
     return m
 
 
+def _morph_names(me):
+    """A mesh's blend-shape names in layout order (field 11: {0 layout number, 1 name})."""
+    out = {}
+    if not me.has(11):
+        return out
+    try:
+        for x in me.vec_table(11):
+            if x.has(1):
+                out[x.scalar(0, 'I')] = x.string(1)
+    except Exception:
+        return {}
+    return out
+
+
+def blink_number(msh):
+    """The number of the "eye_close" shape among a face's eye shapes (the eyelashes name theirs; the face's own eye
+    regions keep the same order), or None."""
+    for me in msh.vec_table(1):
+        for k, nm in _morph_names(me).items():
+            if nm.startswith('eye_close_'):
+                return k
+    return None
+
+
+def blink_delta(me, bb, pos, number):
+    """Position offsets that close the eyes, for one mesh, or None. Eyelashes: their "eye_close" layout holds the closed
+    positions. The face: its trmbf entry (field 2) holds regions m1 (mouth), m2 and m3 (the eyes), m4 (brows), each a
+    list of vertex numbers (u32, ending 0xFFFFFFFF) then one 28-byte record per vertex and shape (position offset
+    3 x f32, normal and tangent offsets 8 x f16)."""
+    names = _morph_names(me)
+    for k, nm in names.items():
+        if nm.startswith('eye_close_'):
+            lay = me.vec_table(3)
+            vb = bb.vec_table(1)
+            if k < len(lay) and k < len(vb):
+                closed = read_vertices(vb[k].vec_bytes(0), lay[k])['pos'][:, :3]
+                if len(closed) == len(pos):
+                    return (closed - pos).astype(np.float32)
+    if number is None or not bb.has(2):
+        return None
+    try:
+        regions = bb.vec_table(2)
+    except Exception:
+        return None
+    if len(regions) < 3:
+        return None
+    d = np.zeros((len(pos), 3), np.float32)
+    found = False
+    for reg in regions[1:3]:
+        v = reg.vec_table(0)
+        if number >= len(v):
+            continue
+        idx = np.frombuffer(v[0].vec_bytes(0), '<u4')
+        rec = np.frombuffer(v[number].vec_bytes(0), np.uint8)
+        if len(rec) != len(idx) * 28:
+            continue
+        off = np.frombuffer(rec.reshape(len(idx), 28)[:, :12].tobytes(), '<f4').reshape(-1, 3)
+        ok = idx < len(pos)
+        d[idx[ok]] += off[ok]
+        found = True
+    return d if found else None
+
+
 def convert(rf, mdl_path, out, lod=0, glb=None, transform=None, tex_cache=None, skinned=False, skip=None):
     """Add one model to `glb` (or a new one, written to `out`). `transform` = 4x4 world matrix for the node."""
     base = mdl_path.rsplit('/', 1)[0] + '/' if '/' in mdl_path else ''
@@ -261,6 +324,7 @@ def convert(rf, mdl_path, out, lod=0, glb=None, transform=None, tex_cache=None, 
     buf = fb.root(rf.file(base + msh.string(2)))
     mat_index = {}
     prims = []
+    blink_no = blink_number(msh)
     for me, bb in zip(msh.vec_table(1), buf.vec_table(1)):
         if skip and skip(me.string(0)):
             continue
@@ -272,6 +336,7 @@ def convert(rf, mdl_path, out, lod=0, glb=None, transform=None, tex_cache=None, 
         # layout 0 = the mesh; any further layouts are blend shapes (morph targets), not used yet
         verts = read_vertices(bb.vec_table(1)[0].vec_bytes(0), layouts[0])
         pos = verts['pos'][:, :3]
+        blink = blink_delta(me, bb, pos, blink_no)
         attrs = {'POSITION': g.acc(pos.astype(np.float32), 5126, 'VEC3', minmax=True)}
         if 'nrm' in verts:
             n = verts['nrm'][:, :3]
@@ -308,10 +373,26 @@ def convert(rf, mdl_path, out, lod=0, glb=None, transform=None, tex_cache=None, 
             if mat_index[mname] is None:
                 continue
             idx = idx_all[first:first + cnt]
-            prims.append({'attributes': attrs, 'indices': g.acc(idx, 5125, 'SCALAR', 34963), 'material': mat_index[mname]})
+            prims.append({'attributes': attrs, 'indices': g.acc(idx, 5125, 'SCALAR', 34963), 'material': mat_index[mname],
+                          '_blink': (blink, len(pos))})
     if not prims:
         return g
-    g.meshes.append({'name': mdl_path.rsplit('/', 1)[-1], 'primitives': prims})
+    # the eyes closing ("blink"): one morph target for the whole mesh (glTF wants the same targets on every primitive)
+    has_blink = any(p['_blink'][0] is not None for p in prims)
+    tacc = {}
+    for p in prims:
+        d, n = p.pop('_blink')
+        if has_blink:
+            k = id(p['attributes'])
+            if k not in tacc:
+                arr = d if d is not None else np.zeros((n, 3), np.float32)
+                tacc[k] = g.acc(arr.astype(np.float32), 5126, 'VEC3', minmax=True)
+            p['targets'] = [{'POSITION': tacc[k]}]
+    mesh = {'name': mdl_path.rsplit('/', 1)[-1], 'primitives': prims}
+    if has_blink:
+        mesh['weights'] = [0.0]
+        mesh['extras'] = {'targetNames': ['blink']}
+    g.meshes.append(mesh)
     node = {'mesh': len(g.meshes) - 1, 'name': mdl_path.rsplit('/', 1)[-1]}
     if transform is not None:
         node['matrix'] = [float(x) for x in np.asarray(transform, np.float64).T.reshape(-1)]

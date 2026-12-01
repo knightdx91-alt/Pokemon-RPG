@@ -17,6 +17,7 @@ var rw := 0
 var rh := 0
 var hdata := PackedFloat32Array()
 var _trunks := {}               # Vector2i cell (4 m) -> [Vector2 trunk positions]
+var _tall := {}                 # Vector2i cell (4 m) -> tall-grass clumps in it
 
 func _init() -> void:
 	layout_file = "paldea/cabo.json"
@@ -215,8 +216,12 @@ func _trees() -> void:
 		var e: Array = P.instances.scatter[name]
 		var off := int(e[0]); var cnt := int(e[1])
 		var xf: Array[Transform3D] = []
+		var tall := String(name).begins_with("plants_me_main_grass")
 		for k in cnt:
 			var o := off + k * 20
+			if tall:                     # encounter grass: count clumps per 4 m cell
+				var c := Vector2i(int(floor(blob.decode_float(o) / 4.0)), int(floor(blob.decode_float(o + 8) / 4.0)))
+				_tall[c] = int(_tall.get(c, 0)) + 1
 			var s := blob.decode_float(o + 16)
 			var b := Basis(Vector3.UP, blob.decode_float(o + 12)).scaled(Vector3(s, s, s))
 			xf.append(Transform3D(b, Vector3(blob.decode_float(o), blob.decode_float(o + 4), blob.decode_float(o + 8))))
@@ -261,3 +266,150 @@ func _update_camera(dt: float) -> void:
 		if cam.position.y < floor_y:
 			cam.position.y = floor_y
 			cam.look_at(pos + Vector3(0, 1.3, 0), Vector3.UP)
+
+# --- wild Pokémon in the tall grass ----------------------------------------------------------------------------
+## Scarlet shows wild Pokémon walking about in the grass. Which ones and how often: Route 201's Platinum table
+## (data/encounters: slots 20/20/10/10/10/10/5/5/4/4/1/1 -> Starly 50 %, Bidoof 40 %, Kricketot 10 %, levels 2-3).
+## The models are the Ultra Moon ones the partner uses (owner's pick for every Pokémon), at their real height.
+## Walking into one starts an encounter; battles aren't built yet, so it says so and the Pokémon runs off.
+const WILD := [
+	{"dex": 396, "name": "STARLY", "w": 50, "h": 0.3, "speed": 1.4},
+	{"dex": 399, "name": "BIDOOF", "w": 40, "h": 0.5, "speed": 0.8},
+	{"dex": 401, "name": "KRICKETOT", "w": 10, "h": 0.3, "speed": 0.7},
+]
+const WILD_MAX := 6
+const TALL_MIN := 6                 # clumps that make a 4 m cell tall grass
+var _wild: Array = []               # [{node, sp, target, wait, walking, offset, grow}]
+var _wild_t := 2.0
+var _wild_loading := false
+
+func _process(dt: float) -> void:
+	super._process(dt)
+	if not _built:
+		return
+	for w in _wild:
+		(w.node as Node3D).visible = inside == ""
+	if inside != "" or _busy:
+		return
+	_wild_t -= dt
+	if _wild_t <= 0.0:
+		_wild_t = 1.5
+		_wild_spawn()
+	for w in _wild.duplicate():
+		_wild_step(w, dt)
+
+func _is_tall(x: float, z: float) -> bool:
+	return int(_tall.get(Vector2i(int(floor(x / 4.0)), int(floor(z / 4.0))), 0)) >= TALL_MIN
+
+func _wild_pick() -> Dictionary:
+	var r := randi() % 100
+	for sp in WILD:
+		r -= int(sp.w)
+		if r < 0:
+			return sp
+	return WILD[0]
+
+func _wild_spawn() -> void:
+	# drop the ones left far behind
+	for w in _wild.duplicate():
+		if (w.node as Node3D).position.distance_to(pos) > 55.0:
+			_wild_remove(w)
+	if _wild_loading or _wild.size() >= WILD_MAX:
+		return
+	# a tall-grass cell 12 to 35 m away
+	var spot := Vector3.INF
+	for _try in 20:
+		var a := randf() * TAU
+		var r := randf_range(12.0, 35.0)
+		var x := pos.x + cos(a) * r
+		var z := pos.z + sin(a) * r
+		if _is_tall(x, z) and not blocked_at(x, z):
+			spot = Vector3(x, height_at(x, z), z)
+			break
+	if spot == Vector3.INF:
+		return
+	var sp := _wild_pick()
+	_wild_loading = true
+	var path: String = await ModelCache.fetch(ModelCache.key_for(int(sp.dex)))
+	_wild_loading = false
+	if path == "" or not is_inside_tree():
+		return
+	var pm := PokemonModel.new()
+	add_child(pm)
+	if not pm.load_model(path):
+		pm.queue_free()
+		return
+	var b := pm.visible_aabb()
+	var s := float(sp.h) / maxf(b.size.y, 0.001)
+	var w := {"node": pm, "sp": sp, "target": spot, "wait": randf_range(0.5, 3.0), "walking": false,
+		"offset": -b.position.y * s, "scale": s, "grow": 0.0}
+	pm.scale = Vector3.ONE * 0.001
+	pm.position = spot + Vector3(0, w.offset, 0)
+	pm.rotation.y = randf() * TAU
+	_wild_anim(w, "field_00")
+	_wild.append(w)
+
+func _wild_anim(w: Dictionary, name: String) -> void:
+	var pm: PokemonModel = w.node
+	var ms := pm.motions()
+	if not ms.has(name):
+		name = "field_00" if ms.has("field_00") else "battle_00"
+	if pm.motion != name and ms.has(name):
+		pm.play(name)
+
+func _wild_step(w: Dictionary, dt: float) -> void:
+	var pm: PokemonModel = w.node
+	if w.grow < 1.0:                    # pops up out of the grass
+		w.grow = minf(1.0, w.grow + dt / 0.4)
+		pm.scale = Vector3.ONE * float(w.scale) * w.grow
+	var here := pm.position - Vector3(0, w.offset, 0)
+	var to_me := Vector2(pos.x - here.x, pos.z - here.z)
+	if to_me.length() < 0.6 + float(w.sp.h):
+		_wild_meet(w)
+		return
+	if to_me.length() < 6.0 and not w.walking:            # it has noticed you
+		pm.rotation.y = lerp_angle(pm.rotation.y, atan2(to_me.x, to_me.y), 1.0 - exp(-4.0 * dt))
+	if not w.walking:
+		w.wait -= dt
+		if w.wait > 0.0:
+			return
+		for _try in 8:
+			var a := randf() * TAU
+			var r := randf_range(1.5, 5.0)
+			var t := here + Vector3(cos(a) * r, 0, sin(a) * r)
+			if _is_tall(t.x, t.z) and not blocked_at(t.x, t.z) \
+					and absf(height_at(t.x, t.z) - here.y) < 0.8 * r + 0.3:
+				w.target = t
+				w.walking = true
+				_wild_anim(w, "field_02")
+				return
+		w.wait = randf_range(1.0, 3.0)
+		return
+	var d := Vector2(w.target.x - here.x, w.target.z - here.z)
+	if d.length() < 0.1:
+		w.walking = false
+		w.wait = randf_range(1.5, 5.0)
+		_wild_anim(w, "field_00")
+		return
+	var step := d.normalized() * minf(float(w.sp.speed) * dt, d.length())
+	var nx := here.x + step.x
+	var nz := here.z + step.y
+	pm.position = Vector3(nx, height_at(nx, nz) + w.offset, nz)
+	pm.rotation.y = lerp_angle(pm.rotation.y, atan2(d.x, d.y), 1.0 - exp(-8.0 * dt))
+
+func _wild_meet(w: Dictionary) -> void:
+	var pm: PokemonModel = w.node
+	var to := Vector2(pos.x, pos.z) - Vector2(pm.position.x, pm.position.z)
+	pm.rotation.y = atan2(to.x, to.y)
+	_wild_anim(w, "battle_00")
+	var lv := 2 + randi() % 2
+	_talk({"kind": "wild", "lines": ["A wild %s appeared! (Lv. %d)" % [w.sp.name, lv],
+		"Battles aren't in the game yet, so the wild %s ran off into the grass." % w.sp.name]})
+	_wild_remove(w)
+
+func _wild_remove(w: Dictionary) -> void:
+	_wild.erase(w)
+	var pm: PokemonModel = w.node
+	var tw := create_tween()
+	tw.tween_property(pm, "scale", Vector3.ONE * 0.001, 0.3)
+	tw.tween_callback(pm.queue_free)
