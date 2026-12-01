@@ -426,3 +426,13 @@ git works).
   (usum_models matches the one shader starting with it); textures missing from the area's own set are looked up in the other
   areas (`other_texture`).
 - Not yet: Route 1 / the other Melemele areas, warps / people, the camera, collision from the game's own data.
+
+## 🔍 Town audit after Iki's sign-off (owner, 1 Dec 2026: "go back through the rest of the towns and make sure they look just
+## as good") — v0.4.28
+- Toured every town (6 views each). Twinleaf, New Bark, Pallet, Nuvema: clean. Littleroot: same. Vaniville: lamps broken, bushes
+  with black bars, roofs teal.
+- ⚠️ Root cause: our ETC1 / ETC1A4 decoder gives images upside down compared with the raw formats (RGB565, RGBA4...). Littleroot
+  and Iki Town are all ETC (flipping everything was right); Vaniville mixes both. Rule now, in oras_map (`ETC_FORMATS`) and um_map
+  (`FORMATS`): flip V per texture unit (xf) only when that texture is ETC; no geometry flip (FLIPV is debug-only, default off).
+  Vaniville now shows terracotta roofs, flower beds, black lampposts with lanterns, a legible map board.
+- Littleroot re-converted with its sampler filters (all nearest).

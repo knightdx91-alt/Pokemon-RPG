@@ -60,24 +60,29 @@ def add_model(model, name, dest, textures, shaders, glbs):
     side = json.load(open(os.path.join(dest, name + '.json')))
     for k, png in enumerate(glb_images(path)):
         open(os.path.join(dest, '%s_img%d.png' % (name, k)), 'wb').write(png)
-    for p in side.get('pica', {}).values():
+    coords = {m['name']: [c['name'] for c in m['coords'][:3]] for m in model['materials']}
+    for mname, p in side.get('pica', {}).items():
         p['vcol'] = 'raw'
+        names = [c for c in coords.get(mname, []) if c in textures and c != 'DummyTex.tga']
         for u in p['units']:
             if u is not None and 'img' in u:
                 u['file'] = '%s_img%d.png' % (name, u.pop('img'))
                 # nearest, no mipmaps: mipmaps blend the alpha-0 texels (black / magenta fill) into cut-out edges, and the
                 # alpha test (> 0) then keeps them: black outlines on the bridge and the arch, magenta lines on roofs
                 u['linear'] = False
-                # field textures are read upside down compared with the Pokemon's: flip V (checked on Iki Town: the
-                # stage showed bricks and signs from the bottom of f0102_r01matome02 instead of its patterned top)
-                x = u['xf']
-                u['xf'] = [x[0], -x[1], x[2], 1.0 - x[3]]
+                # ETC textures decode upside down compared with the raw formats (see oras_map.ETC_FORMATS): flip V
+                # on those (Iki Town is all ETC: unflipped, the stage showed the bottom of f0102_r01matome02)
+                tn = names.pop(0) if names else None
+                if tn is None or FORMATS.get(tn, 'ETC1') in ('ETC1', 'ETC1A4'):
+                    x = u['xf']
+                    u['xf'] = [x[0], -x[1], x[2], 1.0 - x[3]]
     json.dump(side, open(os.path.join(dest, name + '.json'), 'w'), separators=(',', ':'))
     glbs.append(name)
     print(name, len(model['meshes']), 'meshes', len(model['materials']), 'materials')
 
 
 _TEX_INDEX = {}
+FORMATS = {}    # texture name -> pixel format
 
 
 def other_texture(root, name, areas=range(0, 40)):
@@ -96,6 +101,7 @@ def other_texture(root, name, areas=range(0, 40)):
                     try:
                         n, img, fmt = um.read_texture(td)
                         _TEX_INDEX.setdefault(n, img)
+                        FORMATS.setdefault(n, fmt)
                     except Exception:
                         pass
     return _TEX_INDEX.get(name)
@@ -110,6 +116,7 @@ def convert(root, area, out_dir, slug):
             try:
                 name, img, fmt = um.read_texture(td)
                 textures[name] = img
+                FORMATS[name] = fmt
             except Exception as e:
                 print('texture', e)
     shaders = um.read_shaders(subs[1]) if len(subs[1]) > 8 else {}

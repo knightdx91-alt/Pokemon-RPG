@@ -47,7 +47,11 @@ FMT_SIZE = [1, 1, 2, 4]
 CAMERA = {'pitch': 38.0, 'fov': 32.0, 'dist': 300.0, 'lift': 10.0, 'near': 10.0, 'far': 3000.0}
 # H3D textures are stored bottom-up relative to GFL2's (Ultra Moon models): flip V (checked against the screenshot:
 # unflipped, the house walls sampled the roof texture's cream corner)
-FLIPV = os.environ.get('FLIPV', '0' if os.environ.get('GAME3DS') == 'xy' else '1') == '1'
+FLIPV = os.environ.get('FLIPV', '0') == '1'   # (debug only; the per-texture rule below does the real work)
+# Our ETC1 / ETC1A4 decoder gives images upside down compared with the raw formats (RGB565, RGBA4...): flip V on units
+# whose texture is ETC. Checked Dec 2026: Littleroot and Iki Town are all ETC (flipping everything looked right),
+# Vaniville mixes both (raw ts_kabe02 planters right unflipped, ETC lamps / bushes / bark right only flipped).
+ETC_FORMATS = ('ETC1', 'ETC1A4')
 # (X/Y: no flip; checked on Vaniville: flipped, the planter edges sampled the magenta corner of ts_kabe02 and the
 # shutters came out blue instead of brown)
 SPAWN = {'littleroot': [0, -135], 'vaniville_town': [0, 430]}   # ORAS units: on the path in front of the player's house
@@ -367,6 +371,7 @@ def model_prims(root, model, tag, xform=None, sources=None):
     mesh_ptr, mesh_n = u32(d, desc + 0x40), u32(d, desc + 0x44)
     names = {n for m in mats for n in (m['tex0'], m['tex1'], m['tex2']) if n and n != 'projection_dummy'}
     images = {}
+    fmts = {}
     chosen = {}
     for b, tt in (sources or []):
         for n in names & set(tt):
@@ -379,6 +384,7 @@ def model_prims(root, model, tag, xform=None, sources=None):
         size = t['width'] * t['height'] * TEX_BPP[fmt] // 8
         try:
             images[n] = decode_texture(bytes(tdata[t['addr']:t['addr'] + size]), t['width'], t['height'], fmt)
+            fmts[n] = fmt
         except Exception as e:
             print('texture', n, fmt, e)
     missing = names - set(images)
@@ -419,6 +425,9 @@ def model_prims(root, model, tag, xform=None, sources=None):
                           'xf': uv_transform(tc['scale'][0], tc['scale'][1], tc['rot'], tc['trans'][0], tc['trans'][1], (mu, mv)),
                           'clamp': [wraps[k][0] in (0, 1), wraps[k][1] in (0, 1)], 'env': tc['mapping'] in (1, 2),
                           'linear': wraps[k][2]})
+            if fmts.get(tn) in ETC_FORMATS:
+                x = units[-1]['xf']
+                units[-1]['xf'] = [x[0], -x[1], x[2], 1.0 - x[3]]
         pica['units'] = units
         pica['layer'] = (key >> 8) & 3
         pica['prio'] = key & 0xff
