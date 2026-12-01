@@ -21,6 +21,10 @@ everything. Plus figure out how they do single screen for everything, so you'll 
 - **Look:** the world, characters, Pokémon and every menu / screen are made in Scarlet's style from Scarlet's own assets
   and rules (the Paldea-land Twinleaf test, v0.4.35-0.4.43, is the starting point). The regions stay regions 1-7 (Sinnoh
   first); their layouts are rebuilt in Scarlet's look.
+- **Maps** (owner, asked whose geography: "Every map like Scarlet"; read as): every region keeps its own layout (Sinnoh's
+  towns, routes, mountains, lakes where Platinum has them), rebuilt as Scarlet-style open terrain - heightmap ground with
+  Paldea's ground layers, trees, grass, water and buildings - one seamless region per world, as Scarlet does. Regions 1-7
+  all the same way, Sinnoh first.
 - **Screens:** one screen, laid out the way Scarlet does it; Scarlet's UI (layouts, menus, fonts, the single-screen
   structure) is to be decoded from its files and code and rebuilt in Godot.
 - **Still in force:** world before battles; battle rules = Scarlet's (decision above); Tera = late-game unlock.
