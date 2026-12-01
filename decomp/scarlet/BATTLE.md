@@ -20,6 +20,22 @@ multipliers (4096 = 1.0x) and the same rounding (`x * mod >> 12`, +1 when the re
 | Tera STAB | same function: Tera into an original type 2x (2.25x with Adaptability); Stellar (Tera type 99): first use of each type 2x for original types, 1.2x (0x1333) for others, tracked in a bitmask at battler +0x71C | | none | NEW |
 | Glaive Rush-like doubling | x 200 / 100 when the target has condition 0x2d (not confirmed which move sets it) | | none | NEW |
 
+## Catching (FUN_0197e0f4, with FUN_0288a69c critical capture and FUN_0288a758 shake check)
+| Step | Scarlet | Ultra Moon (CatchRate.cpp) | Same? |
+|---|---|---|---|
+| HP term | (3 x MaxHP - 2 x HP) in Q12 | same | same |
+| Catch rate | species rate (FUN_01953b20); Heavy Ball by weight: < 100 kg -20, < 200 kg 0, < 300 kg +20, else +30, at least 1 | same brackets | same |
+| X | HP term x rate x ball (FUN_01979ef8) x other (FUN_0288a5f0) / (3 x MaxHP) | same shape | same |
+| Low-level bonus | level < 14: X x (36 - 2 x level) / 10 | none | NEW |
+| Status | sleep / freeze x2.5, paralysis / poison / burn x1.5 | same | same |
+| Final multiplier | X x a value passed in (+0x24 of the throw; likely the over-level penalty) | none | NEW (to confirm) |
+| Dex-count curve | 0.3x (< 30 caught) .. 1.0x (600+) behind a flag (Gen 5 dark-grass style) | dark grass curve | kept, gated |
+| Critical capture | caught count > 600 / 450 / 300 / 150 / 30 -> 2.5 / 2 / 1.5 / 1 / 0.5 (x2 with the Catching Charm); hit when rand(256) < mult x X / 6 | same thresholds | same |
+| Shakes | b = 65536 / (255 / X)^0.1875 (Q12 floats); 4 checks (1 for a critical), rand(65536) < b; X >= 255 catches outright | same | same |
+
+## Stats (0x00e1415c and four copies)
+`(2 x base + IV + EV / 4) x level / 100 + 5` per non-HP stat: identical to Gen 7 (pml StatCalc.cpp).
+
 ## Built-in battle settings (data 0x3c60f80, 29 pairs of name hash -> value)
 Scarlet reads some of these numbers through a settings object (FUN_011521a0, getter = its virtual function +0x68) instead of
 hard-coding them. Names are hashed and not recovered; identified by use: 430b6491a6fe8b2c = 15 (random roll range),
@@ -35,5 +51,5 @@ sv_species / sv_moves (recovery moves 5 PP, stat / ability updates), and the new
 still to be read). Which rules to use is the owner's call (GAME_PLAN says Gen 7).
 
 ## Next
-Catch rate (the ball / capture code), stat calculation and natures, the effect handlers of new abilities / moves, the 23
+Ball modifiers (FUN_01979ef8), the final capture multiplier, natures, the effect handlers of new abilities / moves, the 23
 unnamed settings.
