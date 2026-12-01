@@ -1,3 +1,4 @@
 .godot/
 *.import
 ../build/
+!assets/sv/paldea/*.png.import
