@@ -6,7 +6,7 @@ extends Node
 ##   {"sv": "layered", "mask": image, "layer": image, ...}  -> shaders/sv_layered.gdshader (walls / roofs with grime)
 ##   {"wind": "leaves" | "trunk" | "grass"}                   -> shaders/sv_wind.gdshader (sway)
 
-const VERSION := 2
+const VERSION := 3
 const BASE := "https://pub-dfcaaedee0214c4c9d3110a38de815f8.r2.dev/sv/v%d/" % VERSION
 const DIR := "user://sv/v%d/" % VERSION
 const SWAY := {"leaves": 0.035, "trunk": 0.006, "grass": 0.14}

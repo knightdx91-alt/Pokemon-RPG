@@ -621,3 +621,15 @@ git works).
   from sv_wind.gdshader. (2) may be the software driver's alone, but custom shaders render right on both. Grass is lit with the
   ground's normal (`ground_normal`, `root_dark`) and casts no shadow. Paldea environment: ACES 0.9, ambient 0.75, sun 1.15 warm,
   sky deeper blue, fog kept off the sky (`fog_sky_affect` 0.1), shadow distance 80. Leaving a house puts back the outdoor ambient.
+- What the test lacked (v0.4.40, owner: "Finish what it lacks"). Blinking: Scarlet DOES have face blend shapes: eyelash meshes
+  name theirs in trmsh mesh field 11 ({0 layout number, 1 name}; later layouts hold the shape's absolute positions), and the
+  face's are in its trmbf entry field 2: regions m1 mouth / m2, m3 eyes / m4 brows, each [vertex numbers u32 ending
+  0xFFFFFFFF, then per shape 28-byte records: position offset 3 x f32 + normal / tangent offsets 8 x f16], in the eyelashes'
+  order. sv_model `blink_delta()` exports "eye_close" (number 8) as the glTF morph target "blink" (player + all townsfolk);
+  sv_field blinks it every 2-5.5 s (0.15 s). People: stroll within 2.5 m of home (Platinum wanderers 4.5 m), stop for you,
+  each other and talking. Music: Platinum's (Scarlet's Cabo Poco track can't be found: Wwise event names are hashes, the
+  clubroom names aren't Wwise IDs, no exefs) SEQ_TOWN01 within 55 m of a house or indoors, SEQ_ROAD_A beyond, night 20:00-3:59;
+  door / stairs / text SEs. Wild Pokemon (sv_paldea): Route 201's table (Starly 50, Bidoof 40, Kricketot 10 %, Lv 2-3),
+  Ultra Moon models (ModelCache), real height, up to 6, spawned 12-35 m away in 4 m cells with >= 6 main_grass clumps, wander,
+  turn to face you within 6 m, touching one = "A wild X appeared!" + "battles aren't in the game yet" and it runs off.
+  SvAssets VERSION 3 (R2 sv/v3). Software-renderer tests are slow (a few fps): print progress, keep frame counts short.
