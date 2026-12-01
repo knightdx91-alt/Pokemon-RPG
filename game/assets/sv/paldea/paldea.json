@@ -1,0 +1,340 @@
+{
+"region": [
+2120,
+2760,
+-1210,
+-570
+],
+"sea": 1.5,
+"layer_repeat": 5.0,
+"instances": {
+"placed": {
+"plants_me_tree_oak02": [
+0,
+20
+],
+"plants_me_tree_oak03": [
+1280,
+10
+],
+"plants_me_tree_palm01": [
+1920,
+13
+],
+"plants_me_tree_palm02": [
+2752,
+7
+],
+"plants_me_tree_orange01": [
+3200,
+6
+],
+"plants_me_tree_cypress01": [
+3584,
+7
+],
+"plants_me_tree_oak01_cv00": [
+4032,
+16
+],
+"plants_me_tree_beech10_cv00": [
+5056,
+4
+],
+"plants_me_tree_beech07_cv01": [
+5312,
+14
+],
+"plants_me_tree_palm03": [
+6208,
+3
+],
+"plants_me_tree_bushtree01": [
+6400,
+15
+],
+"plants_me_tree_beech09_cv01": [
+7360,
+6
+],
+"plants_me_tree_beech10_cv01": [
+7744,
+8
+],
+"plants_me_tree_oak06": [
+8256,
+3
+],
+"plants_me_tree_palmnuts02": [
+8448,
+15
+],
+"plants_tw_tree_bougainvillea01_orange": [
+9408,
+20
+],
+"plants_me_tree_beech04": [
+10688,
+1
+],
+"plants_me_tree_beech08_cv01": [
+10752,
+2
+],
+"objects_un_carrot01": [
+10880,
+20
+],
+"objects_un_cherrytomatoes01": [
+12160,
+2
+],
+"objects_un_pot_geranium01": [
+12288,
+4
+],
+"objects_un_pot_geranium02": [
+12544,
+5
+],
+"objects_un_pot_geranium06": [
+12864,
+2
+],
+"objects_un_pot_mix01": [
+12992,
+2
+],
+"objects_un_t01bucket01_metal": [
+13120,
+2
+],
+"objects_un_t01hedge01": [
+13248,
+2
+],
+"objects_un_t01house01_farm01": [
+13376,
+4
+],
+"objects_un_t01house01_farm02": [
+13632,
+9
+],
+"objects_un_t01house01_plant07": [
+14208,
+3
+],
+"objects_un_t01house02_light01": [
+14400,
+35
+],
+"objects_un_t02beachbed01": [
+16640,
+2
+],
+"objects_un_t02table01": [
+16768,
+2
+],
+"objects_un_unglazed_bowl01": [
+16896,
+2
+],
+"plants_me_amapola02_red": [
+17024,
+6
+],
+"plants_me_bush01_02": [
+17408,
+4
+],
+"plants_me_cosmos01_yellow": [
+17664,
+9
+],
+"plants_me_cosmos03_02_pink": [
+18240,
+6
+],
+"plants_me_rockpurslane01_purple": [
+18624,
+2
+],
+"plants_me_rockpurslane01_yellow": [
+18752,
+2
+],
+"plants_me_rockpurslane02_purple": [
+18880,
+6
+],
+"plants_me_rockpurslane02_yellow": [
+19264,
+11
+],
+"plants_un_barrelcactus03": [
+19968,
+6
+],
+"plants_un_bougainvillea01_leaf": [
+20352,
+9
+],
+"plants_un_bougainvillea01_white": [
+20928,
+3
+],
+"plants_un_bougainvillea01_yellow": [
+21120,
+15
+],
+"plants_un_cliffgrass01": [
+22080,
+6
+],
+"plants_un_desertweed01": [
+22464,
+14
+],
+"plants_un_garden_amapola03_pink": [
+23360,
+4
+],
+"plants_un_garden_cosmos02_orange": [
+23616,
+6
+],
+"plants_un_geranium02_red": [
+24000,
+6
+],
+"plants_un_geranium02_white": [
+24384,
+5
+],
+"plants_un_hedge01_end": [
+24704,
+16
+],
+"plants_un_hedge01_pot": [
+25728,
+10
+],
+"plants_un_hedge01_straight": [
+26368,
+8
+],
+"plants_un_olive01_white": [
+26880,
+7
+],
+"plants_un_olive01_yellow": [
+27328,
+3
+],
+"plants_un_plant01": [
+27520,
+18
+],
+"plants_un_plant02": [
+28672,
+4
+],
+"plants_un_plant02_green": [
+28928,
+21
+],
+"plants_un_plant03_green": [
+30272,
+13
+],
+"plants_un_plant03_purple": [
+31104,
+7
+],
+"plants_un_plant04_green": [
+31552,
+29
+],
+"plants_un_plant04_purple": [
+33408,
+36
+],
+"plants_un_shrub01": [
+35712,
+10
+],
+"plants_un_shrub01_yellow": [
+36352,
+10
+],
+"plants_un_shrub02_pink": [
+36992,
+6
+],
+"plants_un_shrub02_purple": [
+37376,
+2
+],
+"plants_un_shrub02_yellow": [
+37504,
+6
+]
+},
+"scatter": {
+"plants_me_amapola01_white": [
+37888,
+1779
+],
+"plants_me_bush01": [
+73468,
+565
+],
+"plants_me_bush03_02": [
+84768,
+161
+],
+"plants_me_cosmos02_blue": [
+87988,
+461
+],
+"plants_me_cosmos02_yellow": [
+97208,
+1599
+],
+"plants_me_cosmos03_01_yellow": [
+129188,
+43
+],
+"plants_me_level_grass01": [
+130048,
+15755
+],
+"plants_me_main_grass01": [
+445148,
+36779
+],
+"plants_me_main_grass02": [
+1180728,
+69930
+],
+"plants_me_main_grass03": [
+2579328,
+8560
+],
+"plants_me_pampasgrass01": [
+2750528,
+103
+],
+"plants_me_odori_yellow01": [
+2752588,
+412
+],
+"plants_me_cosmos02_pink": [
+2760828,
+465
+]
+}
+}
+}

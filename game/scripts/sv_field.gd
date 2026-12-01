@@ -28,12 +28,13 @@ var _current := ""
 var _built := false
 var _loading: Label
 var heights: Array = []
+var layout_file := "twinleaf.json"      # sv_paldea.gd uses paldea/cabo.json
 var pad := 0
 
 func _ready() -> void:
-	L = JSON.parse_string(FileAccess.get_file_as_string(DIR + "twinleaf.json"))
-	heights = L.heights
-	pad = int(L.pad)
+	L = JSON.parse_string(FileAccess.get_file_as_string(DIR + layout_file))
+	heights = L.get("heights", [])
+	pad = int(L.get("pad", 0))
 	_loading = Label.new()
 	_loading.text = "Loading..."
 	_loading.add_theme_font_size_override("font_size", 28)
@@ -81,7 +82,7 @@ func _build() -> void:
 	tile = float(L.tile)
 	ox = int(L.origin_tiles[0])
 	oz = int(L.origin_tiles[1])
-	grid = L.grid
+	grid = L.get("grid", [])
 	for k in L.player_speeds:
 		_speeds[k] = float(L.player_speeds[k])
 	_environment()
@@ -89,8 +90,8 @@ func _build() -> void:
 	_water()
 	_houses()
 	_trees()
-	_scatter(L.grass_tiles, ["plants_me_main_grass01", "plants_me_main_grass11", "plants_me_main_grass21"], 26, 1.6, 2.2, Color(0.20, 0.46, 0.15))
-	_scatter(L.flower_tiles, ["plants_gardenflower01", "plants_wildflower01"], 3, 1.0, 1.0, Color(0, 0, 0, 0))
+	_scatter(L.get("grass_tiles", []), ["plants_me_main_grass01", "plants_me_main_grass11", "plants_me_main_grass21"], 26, 1.6, 2.2, Color(0.20, 0.46, 0.15))
+	_scatter(L.get("flower_tiles", []), ["plants_gardenflower01", "plants_wildflower01"], 3, 1.0, 1.0, Color(0, 0, 0, 0))
 	_player()
 	cam = Camera3D.new()
 	cam.fov = 55.0

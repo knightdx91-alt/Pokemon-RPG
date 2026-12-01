@@ -4,7 +4,7 @@ from PIL import Image
 
 # format type (high byte) -> (block w, block h, bytes per block, decoder)
 FMT = {
-    0x0B: (1, 1, 4, 'rgba'), 0x02: (1, 1, 1, 'r8'), 0x09: (1, 1, 2, 'rg8'),
+    0x0B: (1, 1, 4, 'rgba'), 0x0A: (1, 1, 2, 'r16'), 0x02: (1, 1, 1, 'r8'), 0x09: (1, 1, 2, 'rg8'),
     0x1A: (4, 4, 8, 1), 0x1B: (4, 4, 16, 2), 0x1C: (4, 4, 16, 3),
     0x1D: (4, 4, 8, 4), 0x0E: (1, 1, 4, 'rgba'), 0x1E: (4, 4, 16, 5), 0x1F: (4, 4, 16, 6), 0x20: (4, 4, 16, 7),
 }
@@ -22,10 +22,12 @@ def deswizzle(data, w_el, h_el, bpp, block_h):
         buf = np.concatenate([buf, np.zeros(need - len(buf), np.uint8)])
     return buf[addr].tobytes()
 
-def read(path_or_bytes, layer=0):
+def read(path_or_bytes, layer=0, tex=0):
     b = path_or_bytes if isinstance(path_or_bytes, (bytes, bytearray)) else open(path_or_bytes, 'rb').read()
     assert b[:4] == b'BNTX', 'not BNTX'
     i = b.find(b'BRTI')
+    for _ in range(tex):                  # several textures in one BNTX
+        i = b.find(b'BRTI', i + 4)
     tile = struct.unpack_from('<H', b, i + 0x12)[0]
     fmt = struct.unpack_from('<I', b, i + 0x1C)[0]
     w, h = struct.unpack_from('<ii', b, i + 0x24)
@@ -45,6 +47,10 @@ def read(path_or_bytes, layer=0):
     image_size = struct.unpack_from('<I', b, i + 0x50)[0]
     data = b[off0 + (image_size // arrays) * layer:]
     lin = deswizzle(data, w_el, h_el, bpp, block_h) if tile == 0 else data[:w_el * h_el * bpp]
+    if dec == 'r16':                       # heightmaps: return the raw 16-bit values via info['array']
+        a = np.frombuffer(lin[:w_el * h_el * 2], '<u2').reshape(h_el, w_el)
+        img = Image.fromarray((a >> 8).astype(np.uint8)).convert('RGBA')
+        return name, img, {'format': hex(fmt), 'srgb': False, 'layers': arrays, 'array': a[:h, :w]}
     if dec == 'rgba':
         img = Image.frombytes('RGBA', (w_el, h_el), lin)
     elif dec == 'r8':

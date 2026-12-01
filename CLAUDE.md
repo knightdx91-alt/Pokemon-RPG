@@ -594,4 +594,22 @@ git works).
   graphics ids to Paldea townsfolk (`NPC_MODELS`, chara/model_uq/<trNNNN_name>/trNNNN_00.trmdl + motion_uq idle / walk via
   `sv_character.townsperson`; `extra_mesh` drops masks, props and alternative hair) and pulls each person's / sign's new-game
   lines statically from data/scripts (`script_lines`); "Talk" / "Read" chips and a speech box.
-  Not yet: the owner's verdict, blinking, the people walking about, sounds / music in the test, Paldea's own terrain.
+  Not yet: the owner's verdict, blinking, the people walking about, sounds / music in the test.
+- Real Paldea land (owner's pick, 1 Dec 2026: "build the terrain the way it's supposed to be" -> "Real Paldea land"; v0.4.38):
+  `python3 tools/sv_paldea.py /tmp/sv/romfs game/assets/sv/paldea build/sv` (then `--layout` alone redoes cabo.json) +
+  scenes/sv_paldea.tscn (scripts/sv_paldea.gd extends sv_field.gd), field Menu -> "Twinleaf on Paldea land". Format facts (all
+  checked): terrain tile (x, z) = 500 x 500 m, x from 500x, z from -500(z+1); texel row 0 = the tile's NORTH edge (neighbouring
+  513-wide heightmaps share edge rows exactly; instance heights match within 5 cm). _heightmap.bntx R16 (format 0x0A01) / 65535 *
+  1000 m; _splat_alpha.bntx (texture "splatmap") RGBA: R, G = layers of the 60-layer global_color_layer_array, B / A = their weights
+  (sum 255); every layer repeats every 5 m (global_splatST_params row 0, RGBA32F); the terrain shader also projects from the side
+  on steep ground (Scarlet's triplanar). .trtrr: 4 = trees {model, [instance files]}, 6 = ground plants {model, ..., 8 params:
+  [0] density 15..43, [1] [2] scale}, 8 = detail maps (_detailmap_N.trtbf root field 1 = 1024 x 1024 x 4 density bytes, one channel
+  per ground plant, row 0 north). Instance files (.trins SrtInstanceBuffer): 2 = count, 4 = {0 = count x 4x4 float matrices,
+  column-major, world coordinates}. Cabo Poco = tile (4, 1), its plants / props in world/scene/parts/field/unity_output/
+  town_t01_field_streaming_s_/ins_root_<model>_<NNN>_X00_Z00.trins (names found by hashing every known model name). The houses'
+  own placements weren't found: your house (t01house01) and Barry's (Nemona's real house t01house02) are set on Cabo Poco's two
+  house sites by hand (SITES), Twinleaf's other two on flat, open, reachable pads (walk-grid flood fill from your door). People /
+  signs keep their Twinleaf offsets from the nearest house door (3 m a Platinum tile). Sea surface 1.5 m (beach slope). Walking:
+  slope <= 1.1, above the sea, not into houses or trunks. Region 640 x 640 m (X 2120..2760, Z -1210..-570): heights.bin
+  (float16 corners at 1 m), splat.png + layers.png (imported lossless: the splat holds layer numbers), instances.bin (170 trees,
+  ~600 town plants / props as matrices; ~137k ground-plant clumps as x y z yaw scale); chunked MultiMeshes, 64 m.

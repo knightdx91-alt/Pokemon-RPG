@@ -43,13 +43,13 @@ def bounds(rf, path):
     return lo.tolist(), hi.tolist()
 
 
-def convert(rf, name, out_dir, max_tex):
+def convert(rf, name, models_dir, max_tex):
     path = TM % (name, name)
     if rf.file(path) is None:
         print('missing', name)
         return None
     sv_model.MAX_TEX = max_tex
-    dst = os.path.join(MODELS, name + '.glb')
+    dst = os.path.join(models_dir or MODELS, name + '.glb')
     if not os.path.exists(dst):
         sv_model.convert(rf, path, dst, lod=0)
     lo, hi = bounds(rf, path)
@@ -124,9 +124,9 @@ def main(romfs, out_dir):
     cells = {(c['col'], c['row']): c for c in region['cells']}
     models = {}
     for k, (name, _) in HOUSES.items():
-        models[name] = convert(rf, name, out_dir, 1024)
+        models[name] = convert(rf, name, None, 1024)
     for name in TREES + GRASS + FLOWERS:
-        m = convert(rf, name, out_dir, 512)
+        m = convert(rf, name, None, 512)
         if m:
             models[name] = m
     # the player
@@ -310,7 +310,7 @@ def main(romfs, out_dir):
             continue
         name = 'npc_' + folder
         if name not in npc_models:
-            dst = os.path.join(MODELS, name + '.glb')
+            dst = os.path.join(models_dir or MODELS, name + '.glb')
             sv_character.townsperson(rf, dst, folder)
             npc_models[name] = folder
         people.append({'id': o['id'], 'model': name, 'pos': [p[0], height(p[0], p[1]), p[1]],

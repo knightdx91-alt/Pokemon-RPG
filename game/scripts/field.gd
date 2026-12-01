@@ -30,7 +30,7 @@ static var next_spawn := {}         # {tile: Vector2i, facing}: a fixed start (a
 static var resume := false          # CONTINUE: go back to where Story last saved the player
 static var next_warp := ""         # the warp to arrive at (set by a door) and the map it belongs to
 static var next_warp_map := ""
-const MAPS := [["sinnoh", "Sinnoh (whole region)"], ["twinleaf_town", "Twinleaf Town"], ["new_bark", "New Bark Town"], ["pallet_town", "Pallet Town"], ["littleroot", "Littleroot Town"], ["nuvema_town", "Nuvema Town"], ["vaniville_town", "Vaniville Town"], ["iki_town", "Iki Town"], ["sv_test", "Twinleaf, Scarlet style (test)"]]   # Menu -> pick a town (pipeline preview)
+const MAPS := [["sinnoh", "Sinnoh (whole region)"], ["twinleaf_town", "Twinleaf Town"], ["new_bark", "New Bark Town"], ["pallet_town", "Pallet Town"], ["littleroot", "Littleroot Town"], ["nuvema_town", "Nuvema Town"], ["vaniville_town", "Vaniville Town"], ["iki_town", "Iki Town"], ["sv_paldea", "Twinleaf on Paldea land (Scarlet test)"], ["sv_test", "Twinleaf, Scarlet style (flat test)"]]   # Menu -> pick a town (pipeline preview)
 var map_name := "twinleaf_town"
 var gender := "boy"
 var player_name := "Lucas"
@@ -72,6 +72,9 @@ func _on_menu(i: int) -> void:
 	if not _menu_is_towns:
 		return
 	_menu_is_towns = false
+	if i >= 0 and i < MAPS.size() and MAPS[i][0] == "sv_paldea":
+		get_tree().change_scene_to_file("res://scenes/sv_paldea.tscn")
+		return
 	if i >= 0 and i < MAPS.size() and MAPS[i][0] == "sv_test":
 		get_tree().change_scene_to_file("res://scenes/sv_field.tscn")
 		return
