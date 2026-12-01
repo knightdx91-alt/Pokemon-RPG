@@ -15,6 +15,18 @@ Everything else in this document is negotiable. This rule is not.
 
 ---
 
+## ⚠️ Decision of 1 Dec 2026: the whole game in Scarlet / Violet's style (overrides "EXACTLY like Pokémon Platinum")
+Owner, asked whether to build out Platinum Sinnoh or the Scarlet-style world: "Everything Scarlet style, menus and
+everything. Plus figure out how they do single screen for everything, so you'll need to decomp their menus and everything."
+- **Look:** the world, characters, Pokémon and every menu / screen are made in Scarlet's style from Scarlet's own assets
+  and rules (the Paldea-land Twinleaf test, v0.4.35-0.4.43, is the starting point). The regions stay regions 1-7 (Sinnoh
+  first); their layouts are rebuilt in Scarlet's look.
+- **Screens:** one screen, laid out the way Scarlet does it; Scarlet's UI (layouts, menus, fonts, the single-screen
+  structure) is to be decoded from its files and code and rebuilt in Godot.
+- **Still in force:** world before battles; battle rules = Scarlet's (decision above); Tera = late-game unlock.
+- The Platinum-exact work (boot, intro, Sinnoh overworld, scripts) stays in the repo as reference and for the layouts,
+  events and story; the owner hasn't said to delete it.
+
 ## ⚠️ Decision of 1 Dec 2026: battle rules (overrides "Gen-7 mechanics under a Platinum skin" below)
 Owner: use Scarlet / Violet's rules ("wouldn't running on the new engine be better and more up to date?"), add the Pokémon
 Scarlet doesn't have, and keep every move ("Newest, bring moves back").

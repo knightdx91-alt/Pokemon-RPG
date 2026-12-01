@@ -14,7 +14,8 @@ the agreed vision and must not be re-litigated.
 ## The vision in one line (full detail in GAME_PLAN.md)
 A browser Pokémon game, regions 1–7, **3D with a prominent always-available 2D
 toggle**, **one seamless world with ZERO transition screens**, that looks and
-acts **EXACTLY like Pokémon Platinum** (the sacred, non-negotiable rule).
+acts **EXACTLY like Pokémon Platinum** (the sacred, non-negotiable rule). (SUPERSEDED 1 Dec 2026 by the owner: everything in
+Scarlet / Violet's style, menus included, single screen as Scarlet does it; see the top of GAME_PLAN.md.)
 Single-player exact first; multiplayer last. Uses the verified **USUM (Gen-7)
 battle engine** from `Pokemon-Game/decomp/` ("Gen-7 mechanics under a Platinum
 skin"). (SUPERSEDED 1 Dec 2026: Scarlet / Violet rules + Ultra Moon data for the Pokémon Scarlet lacks, every move kept; see the
