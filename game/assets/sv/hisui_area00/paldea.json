@@ -1,0 +1,28 @@
+{
+"region": [
+0,
+1024,
+0,
+1024
+],
+"sea": 58.28428268432617,
+"water_top": 58.2842903137207,
+"layer_repeat": 5.0,
+"layer_repeats": [
+4.0,
+2.5,
+2.5,
+3.0,
+3.0,
+2.0,
+2.5,
+5.0
+],
+"layers": 8,
+"instances": {
+"placed": {},
+"scatter": {}
+},
+"area": "area00",
+"name": "Jubilife Village"
+}

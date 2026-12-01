@@ -1,0 +1,27 @@
+{
+"tile": 4.0,
+"size": [
+1024.0,
+1024.0
+],
+"origin_tiles": [
+0,
+0
+],
+"pad": 0,
+"people": [],
+"signs": [],
+"people_models": [],
+"models": {},
+"houses": [],
+"player_speeds": {
+"walk": 1.9,
+"run": 6.0
+},
+"spawn": [
+512.0,
+129.45095825195312,
+512.0
+],
+"paldea": true
+}

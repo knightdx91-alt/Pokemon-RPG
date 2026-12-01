@@ -1,0 +1,28 @@
+{
+"region": [
+0,
+1024,
+0,
+1024
+],
+"sea": 50.77448654174805,
+"water_top": 111.0999984741211,
+"layer_repeat": 5.0,
+"layer_repeats": [
+4.0,
+4.0,
+2.5,
+2.0,
+2.0,
+3.0,
+2.5,
+2.5
+],
+"layers": 8,
+"instances": {
+"placed": {},
+"scatter": {}
+},
+"area": "area02",
+"name": "Crimson Mirelands"
+}

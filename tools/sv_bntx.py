@@ -4,7 +4,7 @@ from PIL import Image
 
 # format type (high byte) -> (block w, block h, bytes per block, decoder)
 FMT = {
-    0x0B: (1, 1, 4, 'rgba'), 0x0A: (1, 1, 2, 'r16'), 0x02: (1, 1, 1, 'r8'), 0x09: (1, 1, 2, 'rg8'),
+    0x0B: (1, 1, 4, 'rgba'), 0x14: (1, 1, 4, 'r32'), 0x0A: (1, 1, 2, 'r16'), 0x02: (1, 1, 1, 'r8'), 0x09: (1, 1, 2, 'rg8'),
     0x1A: (4, 4, 8, 1), 0x1B: (4, 4, 16, 2), 0x1C: (4, 4, 16, 3),
     0x1D: (4, 4, 8, 4), 0x0E: (1, 1, 4, 'rgba'), 0x1E: (4, 4, 16, 5), 0x1F: (4, 4, 16, 6), 0x20: (4, 4, 16, 7),
 }
@@ -51,6 +51,11 @@ def read(path_or_bytes, layer=0, tex=0):
         a = np.frombuffer(lin[:w_el * h_el * 2], '<u2').reshape(h_el, w_el)
         img = Image.fromarray((a >> 8).astype(np.uint8)).convert('RGBA')
         return name, img, {'format': hex(fmt), 'srgb': False, 'layers': arrays, 'array': a[:h, :w]}
+    if dec == 'r32':                       # Legends Arceus heightmaps: 32-bit float heights in info['array']
+        a = np.frombuffer(lin[:w_el * h_el * 4], '<f4').reshape(h_el, w_el)[:h, :w]
+        lo, hi = float(a.min()), float(a.max())
+        img = Image.fromarray(((a - lo) / max(hi - lo, 1e-6) * 255).astype(np.uint8)).convert('RGBA')
+        return name, img, {'format': hex(fmt), 'srgb': False, 'layers': arrays, 'array': a}
     if dec == 'rgba':
         img = Image.frombytes('RGBA', (w_el, h_el), lin)
     elif dec == 'r8':

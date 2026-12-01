@@ -1,0 +1,28 @@
+{
+"region": [
+0,
+1024,
+0,
+1024
+],
+"sea": 16.315683364868164,
+"water_top": 101.94999694824219,
+"layer_repeat": 5.0,
+"layer_repeats": [
+10.0,
+3.0,
+2.0,
+8.0,
+8.0,
+5.0,
+8.0,
+2.0
+],
+"layers": 8,
+"instances": {
+"placed": {},
+"scatter": {}
+},
+"area": "area05",
+"name": "Alabaster Icelands"
+}

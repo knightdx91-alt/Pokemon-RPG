@@ -6,7 +6,7 @@ extends "res://scripts/sv_field.gd"
 ## scattered from the terrain's density maps. Twinleaf's houses, people and signs from cabo.json.
 ## Walking: anywhere the slope isn't too steep, above the sea, inside the region, not into houses or tree trunks.
 
-const PDIR := "res://assets/sv/paldea/"
+var PDIR := "res://assets/sv/paldea/"   # la_hisui.gd points it at a Hisui area
 const MAX_SLOPE := 1.1          # rise per metre you can walk up (~48 degrees)
 const CHUNK := 64               # terrain / instance chunk size, metres
 
@@ -90,7 +90,8 @@ func _ground() -> void:
 	strip.decompress()
 	strip.convert(Image.FORMAT_RGBA8)
 	var layers: Array[Image] = []
-	for k in 60:
+	var nl := int(P.get("layers", 60))
+	for k in nl:
 		var im := strip.get_region(Rect2i(0, 256 * k, 256, 256))
 		im.generate_mipmaps()
 		layers.append(im)
@@ -106,16 +107,18 @@ uniform sampler2D splat : filter_nearest;
 uniform vec2 origin;
 uniform vec2 size;
 uniform float repeat_m = 5.0;
+uniform float reps[64];          // per-layer repeat (Legends Arceus' SplatST); 0 = repeat_m
 varying vec3 wp;
 varying vec3 wn;
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; wn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz); }
 // on steep ground the materials are projected from the side (no stretching down cliffs)
 vec3 layer(float k) {
+	float rm = reps[int(k)] > 0.0 ? reps[int(k)] : repeat_m;
 	vec3 w = pow(abs(wn), vec3(4.0));
 	w /= (w.x + w.y + w.z);
-	vec3 c = texture(layers, vec3(wp.xz / repeat_m, k)).rgb * w.y;
+	vec3 c = texture(layers, vec3(wp.xz / rm, k)).rgb * w.y;
 	if (w.y < 0.98) {
-		c += texture(layers, vec3(wp.zy / repeat_m, k)).rgb * w.x + texture(layers, vec3(wp.xy / repeat_m, k)).rgb * w.z;
+		c += texture(layers, vec3(wp.zy / rm, k)).rgb * w.x + texture(layers, vec3(wp.xy / rm, k)).rgb * w.z;
 	}
 	return c;
 }
@@ -143,6 +146,11 @@ void fragment() {
 	mat.set_shader_parameter("origin", Vector2(rx0, rz0))
 	mat.set_shader_parameter("size", Vector2(rw, rh))
 	mat.set_shader_parameter("repeat_m", float(P.get("layer_repeat", 5.0)))
+	var reps := PackedFloat32Array(); reps.resize(64)
+	var lr: Array = P.get("layer_repeats", [])
+	for k in lr.size():
+		reps[k] = float(lr[k])
+	mat.set_shader_parameter("reps", reps)
 	# mesh: 2 m grid in 64 m chunks (frustum culling); heights from the 1 m corner grid
 	var step := 2
 	for cz in range(0, rh, CHUNK):

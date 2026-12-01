@@ -716,9 +716,15 @@ git works).
   names too). `sv_model.convert(pack, path, out.glb)` works unchanged: Pikachu converts with its colours.
 - Fixed in sv_model.bake_layers: PIL premultiplies RGBA by alpha when resizing, and the colour-layer masks' alpha is 0 in
   Legends Arceus (and Pokémon in general), so every Pokémon came out white; channels are resized one by one now.
-- Terrain: `bin/archive/field/terrain/ha_area<NN>[_sNN].gfpak` = whole Hisui areas (area01 Obsidian Fieldlands ...): a
-  terrain material with SplatST0..7, `area01_0_0_detailmap_N.trtbf` detail maps, 16 MB maps (height / splat), a 13.6 MB
-  mesh, Havok nav mesh, SrtInstanceBuffer plant / tree placements, plants_area01_* models. Not decoded yet.
+- Terrain DECODED (`tools/la_terrain.py`, its docstring has the formats): each area (area00 Jubilife, 01 Obsidian Fieldlands,
+  02 Crimson Mirelands, 03 Cobalt Coastlands, 04 Coronet Highlands, 05 Alabaster Icelands) = one 1024 x 1024-unit tile:
+  `<area>_0_0_heightmap.bntx` (R32 float 0x1405, or R16 FLOAT 0xa05 in area00 / area05; the Icelands' is 2049 wide) x the
+  trtrr's height scale (table 1 field 2), splat = 2-layer BC7 array of 8 weights for the 8 SplatColor layers of the
+  `<area>_0_0.trmtr` Terrain material, water = the mesh `ground_<area>_water01` in bin/archive/field/model/pack/ha_<area>.gfpak
+  (lakes and rivers at several heights). `--game` writes the Scarlet-land scene's formats into game/assets/sv/hisui_<area>/;
+  scenes/la_hisui.tscn (scripts/la_hisui.gd extends sv_paldea.gd, whose PDIR is now a var, layer count and per-layer repeats
+  come from paldea.json) shows them; field Menu -> "Hisui: ..." (v0.5.x). Not yet: trees / rocks / buildings (the area model
+  pack has them, placements still to find), ground plants (detail maps 2048 x 2048 x 4), walking blocked by the upper lakes.
 - Legends Z-A (1 Dec 2026): base v0 NSP (owner's GoFile YGKK0a, with a newer prod.keys in its "22.5.0 keys" folder) +
   update v2.0.2 (GoFile 4q1sgl; 2.0.0 also sent, cl7LBb). Z-A's updates use the COMPRESSED patch storage: hactool (even
   patched) writes scrambled data (data.trpfd breaks at byte 13216). `tools/libhac_merge/` (C#, LibHac 0.19.0 from NuGet,
