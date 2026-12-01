@@ -36,6 +36,40 @@ def glb_images(path):
     return out
 
 
+# Ultra Moon field units are about a centimetre: a dirt path is ~270 wide, a house ~600 tall. The game's field works in
+# Platinum's 16-unit tiles (about a metre), so the area is scaled by 0.16.
+SCALE = 0.16
+SPAWN = {'iki_town': [16960, 12150]}    # Ultra Moon units: in front of Iki Town's stage
+# same camera as the Omega Ruby / X maps for now
+CAMERA = {'pitch': 38.0, 'fov': 32.0, 'dist': 300.0, 'lift': 10.0, 'near': 10.0, 'far': 3000.0}
+
+
+def area_bounds(path):
+    b = open(path, 'rb').read()
+    jl = struct.unpack_from('<I', b, 12)[0]
+    j = json.loads(b[20:20 + jl])
+    mins = [a['min'] for a in j['accessors'] if len(a.get('min', [])) == 3]
+    maxs = [a['max'] for a in j['accessors'] if len(a.get('max', [])) == 3]
+    return [min(m[k] for m in mins) for k in range(3)], [max(m[k] for m in maxs) for k in range(3)]
+
+
+def add_model(model, name, dest, textures, shaders, glbs):
+    path = os.path.join(dest, name + '.glb')
+    um.build_glb(model, textures, path, (), shaders)
+    # the sidecar's units point at glb images; give them files (PicaMaterial loads "file" units)
+    side = json.load(open(os.path.join(dest, name + '.json')))
+    for k, png in enumerate(glb_images(path)):
+        open(os.path.join(dest, '%s_img%d.png' % (name, k)), 'wb').write(png)
+    for p in side.get('pica', {}).values():
+        p['vcol'] = 'raw'
+        for u in p['units']:
+            if u is not None and 'img' in u:
+                u['file'] = '%s_img%d.png' % (name, u.pop('img'))
+    json.dump(side, open(os.path.join(dest, name + '.json'), 'w'), separators=(',', ':'))
+    glbs.append(name)
+    print(name, len(model['meshes']), 'meshes', len(model['materials']), 'materials')
+
+
 def convert(root, area, out_dir, slug):
     d = open(os.path.join(root, 'a/0/8/3/%04d.bin' % (area * 11 + 1)), 'rb').read()
     subs = bg(d)
@@ -57,24 +91,27 @@ def convert(root, area, out_dir, slug):
         for mi, md in enumerate(bg(subs[si])):
             if md[:4] != b'\x17\x21\x12\x15':
                 continue
-            model = um.read_model(md)
-            name = 'm%d_%d' % (si, mi)
-            path = os.path.join(dest, name + '.glb')
-            um.build_glb(model, textures, path, (), shaders)
-            # the sidecar's units point at glb images; give them files (PicaMaterial loads "file" units)
-            side = json.load(open(os.path.join(dest, name + '.json')))
-            imgs = glb_images(path)
-            for k, png in enumerate(imgs):
-                open(os.path.join(dest, '%s_img%d.png' % (name, k)), 'wb').write(png)
-            for p in side.get('pica', {}).values():
-                p['vcol'] = 'raw'
-                for u in p['units']:
-                    if u is not None and 'img' in u:
-                        u['file'] = '%s_img%d.png' % (name, u.pop('img'))
-            json.dump(side, open(os.path.join(dest, name + '.json'), 'w'), separators=(',', ':'))
-            glbs.append(name)
-            print(name, len(model['meshes']), 'meshes', len(model['materials']), 'materials')
-    json.dump({'name': slug, 'game': 'um', 'area': area, 'glbs': glbs, 'scale': 1.0, 'spawn': [0, 0],
+            add_model(um.read_model(md), 'm%d_%d' % (si, mi), dest, textures, shaders, glbs)
+    # detail chunks (a/0/8/6): buildings, plants, signs and finer ground, stored at world positions on a grid of
+    # 4200-unit squares, 7 per column (member = column * 7 + row on Melemele). Every chunk overlapping the area's terrain
+    # is added, its models taking the area's textures and shaders.
+    lo, hi = area_bounds(os.path.join(dest, glbs[-1] + '.glb')) if glbs else (None, None)
+    for cm in range(int(os.environ.get('CHUNKS', '70'))):
+        cp = os.path.join(root, 'a/0/8/6/%04d.bin' % cm)
+        if lo is None or not os.path.exists(cp):
+            continue
+        cd = open(cp, 'rb').read()
+        if cd[:2] != b'BG':
+            continue
+        cx, cz = (cm // 7) * 4200, (cm % 7) * 4200
+        if cx > hi[0] or cx + 4200 < lo[0] or cz > hi[2] or cz + 4200 < lo[2]:
+            continue
+        for si, md in enumerate(bg(cd)[:2]):
+            if md[:4] != b'\x17\x21\x12\x15':
+                continue
+            add_model(um.read_model(md), 'c%d_%d' % (cm, si), dest, textures, shaders, glbs)
+    json.dump({'name': slug, 'game': 'um', 'area': area, 'glbs': glbs, 'scale': SCALE, 'spawn': SPAWN.get(slug, [0, 0]),
+               'spawn_ray': 400.0, 'camera': CAMERA,
                'warps': [], 'objects': [], 'bg_events': []}, open(os.path.join(dest, 'map.json'), 'w'))
 
 

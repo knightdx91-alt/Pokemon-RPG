@@ -731,6 +731,11 @@ def build_glb(model, textures, out_path, motions=(), shaders=None):
                 attrs['TEXCOORD_0'] = G.accessor(uv.astype(np.float32), 5126, 'VEC2', 34962)
             if 'TexCoord1' in v:
                 attrs['TEXCOORD_1'] = G.accessor(v['TexCoord1'][:, :2].astype(np.float32), 5126, 'VEC2', 34962)
+            if 'TexCoord2' in v:
+                # a third UV set (field maps' lightmap-like masks): Godot imports it into CUSTOM0.xy
+                if 'TEXCOORD_1' not in attrs:
+                    attrs['TEXCOORD_1'] = G.accessor(np.zeros((len(v['TexCoord2']), 2), np.float32), 5126, 'VEC2', 34962)
+                attrs['TEXCOORD_2'] = G.accessor(v['TexCoord2'][:, :2].astype(np.float32), 5126, 'VEC2', 34962)
             if 'Tangent' in v and 'Normal' in v:
                 t = v['Tangent'][:, :3]
                 lt = np.linalg.norm(t, axis=1, keepdims=True); lt[lt == 0] = 1
@@ -804,6 +809,7 @@ def build_glb(model, textures, out_path, motions=(), shaders=None):
             'spec0': m['cols'][6], 'spec1': m['cols'][7], 'emission': m['cols'][9], 'ambient': m['cols'][10],
             'diffuse': m['cols'][11], 'units': units, 'luts': luts, 'bump': m['bump'],
             'blend': ((bf >> 16) & 15) == 6 and ((bf >> 20) & 15) == 7, 'atest': m['alpha_test'] or 0,
+            'blend_add': ((bf >> 16) & 15) == 6 and ((bf >> 20) & 15) == 1,
             'cull': m['cull'] if m['cull'] is not None else 2, 'stencil': m['stencil'], 'stencil_op': m['stencil_op'],
             'colormask': m['colormask'], 'depth': m['depthop'] if m['depthop'] is not None else 0x1f71, 'layer': m['layer'], 'prio': m['prio']}
     side['luts'] = {str(h): [round(x, 4) for x in model['luts'][h]] for h in used_luts}

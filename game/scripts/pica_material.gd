@@ -123,6 +123,8 @@ static func _code(p: Dictionary) -> String:
 		if u == null:
 			continue
 		var uvn := "UV2" if int(u.uv) == 1 else "UV"
+		if int(u.uv) == 2 and p.get("vcol", "") == "raw":
+			uvn = "rest_n.xy"     # field maps: the third UV set arrives in CUSTOM0 (Pokemon use CUSTOM0 for rest normals)
 		var tc := uvn
 		if u.env:
 			tc = "(NORMAL.xy * vec2(0.5, -0.5) + 0.5)"
@@ -186,8 +188,6 @@ static func _code(p: Dictionary) -> String:
 	var stages: Array = p.stages
 	for i in 6:
 		var st: Dictionary = stages[i]
-		if i > 0:
-			s += "\tbuf = nbuf;\n"
 		var ca := []
 		var aa := []
 		for j in 3:
@@ -200,6 +200,11 @@ static func _code(p: Dictionary) -> String:
 		if int(st.cc) == 7:
 			aexp = "clamp(4.0 * dot(%s - 0.5, %s - 0.5), 0.0, 1.0)" % [ca[0], ca[1]]
 		s += "\t{ vec3 c = clamp((%s) * %f, 0.0, 1.0);\n\t  float a = clamp((%s) * %f, 0.0, 1.0);\n" % [cexp, cs, aexp, as_]
+		# Citra's order: the stage reads the buffer, THEN the buffer takes the pending value, THEN (if this stage's update
+		# bit is set; stored on the next stage as "uc"/"ua") the pending value becomes this stage's output. So a stage's
+		# output reaches the buffer read two stages later (until Dec 2026 this ran a stage early: Melemele's grass
+		# material read its own mask instead of the grass, and drew black).
+		s += "\t  buf = nbuf;\n"
 		var upd_c: bool = i + 1 < 5 and stages[i + 1].get("uc", false)
 		var upd_a: bool = i + 1 < 5 and stages[i + 1].get("ua", false)
 		if upd_c:

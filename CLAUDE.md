@@ -406,16 +406,19 @@ git works).
 - Same ORAS camera. Not yet: Route 1 / the cells around, warps / people (ZO a/0/1/2), the lamps' glass, collision from the
   game's own data.
 
-## 🌺 Alola (Pokémon Ultra Moon) — in progress (owner, 1 Dec 2026: "Yes Ultra Moon, keep going")
+## 🌺 Iki Town (Alola, Pokémon Ultra Moon) — v0.4.26, waiting for the owner's sign-off
 - ROM: Drive id `1T9i0ItuNp8Ba0--MZhr5nna2rDswdren` (zip) -> 3ds_decomp -o /tmp/um (11 GB, ephemeral).
-- Field areas: a/0/8/3, 11 members per area (ED, BG models, TR, AC, AS, aa, AE, ZS, ZI, EA, BG small). Model BG: [0] GFTextures,
-  [1] GFShaders, [2] extra GFModels, [3]/[4] the terrain GFModel, [5]/[6] animations. Melemele Island = areas 0-12 (texture
-  prefix f0102); area 1 (member 12) holds Iki Town's round plaza and the path north; area 29 (f0102r0101) = the player's house
-  inside, 30-39 more interiors. a/0/8/6 (1500 'BG', GFModelPack 0x15122117 inside) = probably the buildings / props; the small
-  last BG of each group (records starting 00 05 12 ..) = probably their placements. Not decoded yet.
-- `tools/um_map.py <root> <area> <out> <slug>`: terrain + extra models through usum_models.build_glb (same GFL2 readers and
-  PicaMaterial shading as the Pokémon), images saved as PNG "file" units, `vcol: raw`; map.json `game: um`, `glbs` [...].
-  field.gd's ORAS loader takes several glbs (`glbs` + one sidecar each, with their LUTs).
-- Open problems seen on area 1: (1) shading: the ground materials blend 2-3 textures by vertex alpha and use the reflection
-  LUT / constants (the Pokémon fit doesn't suit maps: dark, orange paths); (2) scale: the area spans ~14,500 x 10,400 units,
-  the player is far too small (needs SM's tile size); (3) buildings and props are not placed (see above); (4) camera.
+- Field areas: a/0/8/3, 11 members per area (ED, BG models, TR, AC, AS, aa, AE, ZS, ZI, EA, BG small = collision: sub 2 starts
+  00 05 12 14 + count + vec4 vertices). Model BG: [0] GFTextures, [1] GFShaders, [2] extra GFModels, [3]/[4] the low-detail
+  terrain GFModel, [5]/[6] animations. Melemele Island = areas 0-12 (prefix f0102); area 1 = Iki Town; area 29 (f0102r0101) =
+  the player's house inside.
+- Detail chunks a/0/8/6: world-positioned, a grid of 4200-unit squares, member = column * 7 + row (Melemele). Each BG: [0] props
+  / buildings / plants (GFModel), [1] 'blcNN' finer ground blocks, [6] collision, [7] more. They use the area's textures and
+  shaders. `tools/um_map.py /tmp/um/unpacked 1 game/assets/field iki_town` takes the area terrain + every chunk overlapping it.
+- Scale 0.16 (UM units ~ cm; Platinum tile ~ 1 m). Same ORAS camera. Spawn in front of the stage. `spawn_ray` 400.
+- Fixes it needed: (1) PicaMaterial's combiner buffer ran a stage early (Citra: a stage's output reaches the buffer read two
+  stages later); the grass material read its own mask and drew black. Checked: none of 96 sample Pokémon materials changes.
+  (2) usum_models sidecars carry `blend_add` (the light-shaft overlay is additive). (3) A third UV set (TEXCOORD_2) is exported
+  and read from CUSTOM0.xy on map materials (striped ground otherwise).
+- Not yet: Route 1 / the other Melemele areas, warps / people, sampler filters for UM maps, the camera, collision from the
+  game's own data, the stage's banner panel shows a magenta edge.
