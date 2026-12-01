@@ -26,7 +26,7 @@ const RUN_AT := 0.85
 const RADIUS := 5.0            # feet half-width for collision
 
 static var next_map := "twinleaf_town"
-const MAPS := [["twinleaf_town", "Twinleaf Town"], ["new_bark", "New Bark Town"], ["pallet_town", "Pallet Town"], ["littleroot", "Littleroot Town"]]   # Menu -> pick a town (pipeline preview)
+const MAPS := [["twinleaf_town", "Twinleaf Town"], ["new_bark", "New Bark Town"], ["pallet_town", "Pallet Town"], ["littleroot", "Littleroot Town"], ["nuvema_town", "Nuvema Town"]]   # Menu -> pick a town (pipeline preview)
 var map_name := "twinleaf_town"
 var gender := "boy"
 var _map: Dictionary
@@ -178,6 +178,9 @@ func _load_map(name: String) -> void:
 	if _map.get("game", "") == "oras":
 		_load_oras(dir)
 		return
+	# Black / White (tools/bw_field.py): blocked tiles from the land grid like Platinum, but no BDHC plates: the
+	# height comes from the land model itself (a ray down).
+	_ray_height = _map.get("height", "") == "ray"
 	var c0: Dictionary = _map.cells[0]
 	for c in _map.cells:
 		var origin := Vector3((c.col - c0.col) * 2.0 * HALF, 0, (c.row - c0.row) * 2.0 * HALF)
@@ -185,6 +188,9 @@ func _load_map(name: String) -> void:
 		var land: Node3D = (load(dir + c.model + ".glb") as PackedScene).instantiate()
 		land.position = origin
 		_world.add_child(land)
+		if _ray_height:
+			for mi in land.find_children("*", "MeshInstance3D", true, false):
+				(mi as MeshInstance3D).create_trimesh_collision()
 		for p in c.props:
 			var node: Node3D = (load(dir + "prop_%d.glb" % int(p.id)) as PackedScene).instantiate()
 			node.position = origin + Vector3(p.pos[0], p.pos[1], p.pos[2])
@@ -200,6 +206,7 @@ func _load_map(name: String) -> void:
 var _oras := false
 var _oras_scale := 1.0
 var _need_spawn_height := false
+var _ray_height := false
 const STEP := 10.0
 
 func _load_oras(dir: String) -> void:
@@ -259,11 +266,16 @@ func blocked(p: Vector3) -> bool:
 	var l: Vector3 = p - c.origin
 	var tx := int(floor((l.x + HALF) / TILE))
 	var tz := int(floor((l.z + HALF) / TILE))
-	return (int(c.attrs[tz * 32 + tx]) & 0x8000) != 0
+	if (int(c.attrs[tz * 32 + tx]) & 0x8000) != 0:
+		return true
+	if _ray_height:            # no plates: also stop at a drop or a wall the grid doesn't mark (shore, ledges)
+		var g = _ray_ground(p, pos.y + STEP)
+		return g == null or absf(float(g) - pos.y) > STEP
+	return false
 
 ## BDHC: every plate holding the point gives a height; the one closest to `near` wins.
 func height_at(p: Vector3, near: float) -> float:
-	if _oras:
+	if _oras or _ray_height:
 		var g = _ray_ground(p, near + STEP)
 		return near if g == null else float(g)
 	var c := _cell_at(p)
@@ -282,6 +294,10 @@ func height_at(p: Vector3, near: float) -> float:
 
 func _spawn() -> void:
 	if _oras:
+		return
+	if _map.get("spawn") != null:
+		pos = Vector3(_map.spawn[0], 30.0, _map.spawn[1])
+		_need_spawn_height = true
 		return
 	# outside the player's house door for now (the morning in the room comes next)
 	for w in _map.warps:
