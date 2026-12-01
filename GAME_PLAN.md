@@ -28,8 +28,9 @@ Scarlet doesn't have, and keep every move ("Newest, bring moves back").
   regions 1-7.
 - **Effects:** Scarlet's event handlers (`decomp/scarlet/BATTLE.md`, handler map) are the spec for what each move / ability
   / item does; Ultra Moon's for the restored moves Scarlet no longer handles.
-- **Still the owner's call:** Terastallization (suggested: off at first or a late-game unlock; it isn't a Platinum-era
-  feature). The battle system itself is still to be written in GDScript (no battles in the game yet).
+- **Terastallization: a late-game unlock** (owner, 1 Dec 2026).
+- **Order: the world is built before battles** (owner, 1 Dec 2026: "let's get the world built before the battles"). The
+  battle system (GDScript, from this data and Scarlet's rules) comes after the world.
 
 ## ⚠️ Decisions of 30 Nov 2026 (override anything below that disagrees)
 
