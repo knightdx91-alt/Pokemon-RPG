@@ -537,3 +537,19 @@ git works).
   (picture = the object's `signpost` NCGR, 6x4 tiles at x-7) else (2,19) 27x4, fill colour 15, text 1 / 2. MessageBox
   `set_style()` + `instant`; FieldScript.signpost() slides it up 48 px at 16 a frame, instant text (scrolling signs print),
   tap, slides out.
+
+## 🎮 Scarlet / Violet (Switch) — exploring a Scarlet/Violet-style world (owner's question, 1 Dec 2026)
+- Owner asked whether the whole world could be built in Scarlet/Violet style; I proposed proving it first on Twinleaf +
+  Route 201 before any plan change (GAME_PLAN's "exactly like Platinum" rule stands until the owner decides).
+- Sources: GoFile folders (owner's uploads) — base XCIs https://gofile.io/d/Zv5pDN (Scarlet + Violet, v0, US) and the 4.0.0
+  updates https://gofile.io/d/JQZfAv (.rar of the update NSPs). GoFile hides its listing behind obfuscated JS: open the
+  link in Playwright, read the api.gofile.io/contents response + the `accountToken` cookie, then curl the file link with
+  that cookie (~55 MB/s). The rars are RAR5: Debian's 7zip can't, the official 7-Zip `7zz` (github ip7z/7zip release)
+  can. Keys: prod.keys / title.keys in the owner's Drive (link-shared on request; set back to private after) ->
+  ~/.switch/ (chmod 600), cleaned copy prod_clean.keys (hactool rejects some newer key lines). NEVER print hactool's
+  stderr (it echoes key values; it happened once on 1 Dec, disclosed to the owner).
+- hactool + `tools/hactool_bktr_newer_updates.patch` reads the 4.0.0 update over the base (see the patch header).
+  Result: romfs/arc/data.trpfs (8.0 GB, "ONEPACK") + data.trpfd (20 MB, FlatBuffer index naming every pack, e.g.
+  arc/worldscenepartsfield...town_t07...plants..._garden_tulip01_yellow.trins.trpak). Packs are Oodle-compressed.
+- NEXT for the test: readers for trpfd/trpfs/trpak (+ an Oodle Kraken decompressor), then trmdl/trmsh/trmbf/trmtr/trskl
+  models + BNTX textures (Switch block-linear swizzle, BCn), then trscn scene placement / terrain.
