@@ -208,10 +208,96 @@ def main_region():
     # put the start map's cells first (field.gd's spawn / warps work from cells[0])
     cells.sort(key=lambda c: (not c['start'], c['row'], c['col']))
     ev = json.load(open(os.path.join(field, 'maps', start_map, 'events.json')))
-    json.dump({'name': slug, 'region': True, 'cells': cells, 'warps': ev['warp_events'],
+    # every overworld map's warps (world tiles), so doors work anywhere in the region
+    warps = []
+    for hid in sorted(set(hdr[i] for i in areas)):
+        n = inv.get(hid, '')[len('MAP_HEADER_'):].lower()
+        ep = os.path.join(field, 'maps', n, 'events.json')
+        if n and os.path.exists(ep):
+            for wv in json.load(open(ep))['warp_events']:
+                wv['map'] = n
+                warps.append(wv)
+    json.dump({'name': slug, 'region': True, 'cells': cells, 'warps': warps,
                'objects': ev['object_events'], 'bg_events': ev['bg_events']},
               open(os.path.join(dest, 'map.json'), 'w'))
     print('region ->', dest, len(cells), 'cells,', len(props_used), 'prop models')
+
+
+def group_map(repo, field, map_name, dest, prop_names):
+    """One map whose header names a map group other than the overworld's (houses, shops, caves): the group's own grid
+    of land data (res/field/maps/groups.json: maps [["MAP_186"]] -> map_data_186.bin), its area data, events (local
+    tiles). Interior camera types come from field_camera.c."""
+    header = json.load(open(os.path.join(field, 'maps', map_name, 'header.json')))
+    area = json.load(open(os.path.join(field, 'area_data', header['areaData'] + '.json')))
+    groups = {g['id']: g for g in json.load(open(os.path.join(field, 'maps', 'groups.json')))}
+    g = groups[header['mapGroup']]
+    map_tex = os.path.join(field, 'mapmodels/texture_sets', area['mapTextureSet'] + '.nsbtx')
+    prop_tex = os.path.join(field, 'props/texture_sets', area['mapPropSet'].replace('model', 'texture') + '.nsbtx')
+    os.makedirs(dest, exist_ok=True)
+    cells, used = [], set()
+    for row, line in enumerate(g['maps']):
+        for col, mid in enumerate(line):
+            if not mid.startswith('MAP_') or not mid[4:].isdigit():
+                continue
+            d = open(os.path.join(field, 'mapmodels/data/map_data_%03d.bin' % int(mid[4:])), 'rb').read()
+            ao, p, m, b = struct.unpack_from('<4I', d, 0)
+            props = []
+            for k in range(p // 48):
+                o = 0x10 + ao + 48 * k
+                pid, = struct.unpack_from('<I', d, o)
+                props.append({'id': pid, 'pos': [v / FX for v in struct.unpack_from('<3i', d, o + 4)],
+                              'rot': [v * 360.0 / 65536 for v in struct.unpack_from('<3i', d, o + 16)],
+                              'scale': [v / FX for v in struct.unpack_from('<3i', d, o + 28)]})
+                used.add(pid)
+            tmp = tempfile.mkdtemp()
+            mp = os.path.join(tmp, 'land.nsbmd')
+            open(mp, 'wb').write(d[0x10 + ao + p:0x10 + ao + p + m])
+            model = 'land_%d_%d' % (col, row)
+            convert(mp, map_tex, dest, model)
+            shutil.rmtree(tmp)
+            cells.append({'col': col, 'row': row, 'model': model, 'attrs': list(struct.unpack_from('<1024H', d, 0x10)),
+                          'props': props, 'plates': bdhc(d[0x10 + ao + p + m:0x10 + ao + p + m + b])})
+    for pid in sorted(used):
+        convert(os.path.join(field, 'props/models', prop_names[pid]), prop_tex, dest, 'prop_%d' % pid)
+    ev = json.load(open(os.path.join(field, 'maps', map_name, 'events.json')))
+    cam = None
+    if header.get('cameraType') == 'CAMERA_TYPE_INTERIOR_ORTHOGRAPHIC':
+        # top = tan(fov) * distance (Camera_ComputeProjectionMatrix), Godot's size = the full height
+        import math
+        cam = {'ortho': 2 * math.tan(math.radians(3.5211181640625)) * 1563.537841796875,
+               'dist': 1563.537841796875, 'pitch': 50.086669921875, 'near': 150.0, 'far': 1735.0}
+    json.dump({'name': map_name, 'header': header, 'cells': cells, 'warps': ev['warp_events'],
+               'objects': ev['object_events'], 'bg_events': ev['bg_events'], 'camera': cam, 'interior': True},
+              open(os.path.join(dest, 'map.json'), 'w'))
+    return len(cells)
+
+
+def main_interiors():
+    """--interiors <pokeplatinum> <out_dir> <map,map,...|all>: group maps into <out_dir>/interiors/<map>/ ("all" = every
+    map a warp on the overworld or another interior can reach, starting from the overworld's warps)."""
+    repo, out, which = sys.argv[2:5]
+    field = os.path.join(repo, 'res/field')
+    prop_names = open(os.path.join(field, 'props/models/map_prop_models.order')).read().split()
+    groups = {g['id']: g for g in json.load(open(os.path.join(field, 'maps', 'groups.json')))}
+    names = which.split(',')
+    if which == 'all':
+        names = []
+        todo = json.load(open(os.path.join(out, 'sinnoh', 'map.json')))['warps']
+        seen = set()
+        while todo:
+            w = todo.pop()
+            n = w['dest_header_id'][len('MAP_HEADER_'):].lower()
+            if n in seen or not os.path.exists(os.path.join(field, 'maps', n, 'header.json')):
+                continue
+            seen.add(n)
+            hd = json.load(open(os.path.join(field, 'maps', n, 'header.json')))
+            if hd['mapGroup'] == 'TownsAndRoutes' or hd['mapGroup'] not in groups:
+                continue
+            names.append(n)
+            todo += json.load(open(os.path.join(field, 'maps', n, 'events.json')))['warp_events']
+    for n in names:
+        k = group_map(repo, field, n, os.path.join(out, 'interiors', n), prop_names)
+        print('interior', n, k, 'cell(s)')
 
 
 def main_hgss():
@@ -272,6 +358,9 @@ def main_hgss():
     print('field map ->', dest, len(cells), 'cell(s),', len(props_used), 'prop models')
 
 
+if __name__ == '__main__' and sys.argv[1] == '--interiors':
+    main_interiors()
+    sys.exit(0)
 if __name__ == '__main__' and sys.argv[1] == '--region':
     main_region()
     sys.exit(0)

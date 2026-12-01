@@ -452,3 +452,17 @@ git works).
 - Checked: Twinleaf -> Route 201 -> Sandgem -> Route 202 -> Jubilife join up with the right heights.
 - Not yet: doors / interiors, people, signs, grass encounters, water / ledges behaviour, the 2D toggle, seasonless Platinum
   details (texture animations), checking the north (Mt Coronet altitudes, Snowpoint).
+
+## 🚪 Doors and interiors (v0.4.30, step 2 item 2)
+- `python3 tools/compose_field.py --interiors /home/user/pokeplatinum game/assets/field all` converts every room the
+  Sinnoh overworld's warps lead to (crawled through warps, 395 maps -> `game/assets/field/interiors/<map>/`): a header's
+  `mapGroup` -> res/field/maps/groups.json -> map_data_NNN.bin; events in LOCAL tiles; map.json `interior: true` and, for
+  CAMERA_TYPE_INTERIOR_ORTHOGRAPHIC, `camera.ortho` = 2 tan(3.52°) x 1563.54 = 192.4 (dist 1563.54, pitch 50.09, near 150,
+  far 1735). `--region` now also writes every overworld map's warps into sinnoh/map.json (WORLD tiles, `map` = the map
+  they belong to; 293 warps).
+- field.gd: `_stepped()` (a new tile with a warp) and `_bumped()` (walking into a blocked door, or off a door mat into the
+  wall) -> `_go_through()`: 0.25 s fade to black, `next_map` = interiors/<dest> or sinnoh, `next_warp` / `next_warp_map`,
+  reload the scene; `_spawn_at_warp()` puts you on the matching warp (inside: on it, facing north; outside: one tile south,
+  facing south), `_arrival` keeps that tile from firing until you step off, then fades in. `_apply_map_camera` handles
+  `ortho` (PROJECTION_ORTHOGONAL). Checked: Twinleaf -> player house 1F -> stairs -> 2F -> back out.
+- Not yet: the morning scene (Mom, TV, Barry), people and signs, warps on the single-town preview maps, other regions.

@@ -26,6 +26,8 @@ const RUN_AT := 0.85
 const RADIUS := 5.0            # feet half-width for collision
 
 static var next_map := "sinnoh"
+static var next_warp := ""         # the warp to arrive at (set by a door) and the map it belongs to
+static var next_warp_map := ""
 const MAPS := [["sinnoh", "Sinnoh (whole region)"], ["twinleaf_town", "Twinleaf Town"], ["new_bark", "New Bark Town"], ["pallet_town", "Pallet Town"], ["littleroot", "Littleroot Town"], ["nuvema_town", "Nuvema Town"], ["vaniville_town", "Vaniville Town"], ["iki_town", "Iki Town"]]   # Menu -> pick a town (pipeline preview)
 var map_name := "twinleaf_town"
 var gender := "boy"
@@ -307,6 +309,10 @@ func height_at(p: Vector3, near: float) -> float:
 	return best + c.origin.y
 
 func _spawn() -> void:
+	var arrive := next_warp
+	next_warp = ""
+	if arrive != "" and _spawn_at_warp(arrive):
+		return
 	if _oras:
 		return
 	if _map.get("spawn") != null:
@@ -351,6 +357,7 @@ func _physics_process(_d: float) -> void:
 	else:
 		_anim = 0.0
 	_update_sprite(running and moving)
+	_stepped()
 	_history.push_back(pos)
 	while _history.size() > CAM_DELAY + 1:
 		_history.pop_front()
@@ -363,6 +370,7 @@ func _try_move(step: Vector3) -> void:
 	var ahead := n + step.normalized() * RADIUS
 	var side := Vector3(step.z, 0, step.x).normalized() * (RADIUS - 1.0)
 	if blocked(ahead + side) or blocked(ahead - side):
+		_bumped(ahead)
 		return
 	pos = n
 
@@ -380,7 +388,13 @@ var cam_lift := 0.0           # target height above the feet
 ## A map can bring its own camera (map.json "camera": {dist, pitch, fov, near, far, lift}); Omega Ruby's is lower,
 ## closer and wider than Platinum's.
 func _apply_map_camera() -> void:
-	var c: Dictionary = _map.get("camera", {})
+	var c = _map.get("camera")
+	if not (c is Dictionary):
+		c = {}
+	if c.has("ortho"):
+		# CAMERA_TYPE_INTERIOR_ORTHOGRAPHIC (most houses and shops): an orthographic view, 192.4 units tall
+		_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
+		_camera.size = float(c.ortho)
 	cam_dist = float(c.get("dist", CAM_DIST))
 	cam_pitch = float(c.get("pitch", CAM_PITCH))
 	cam_lift = float(c.get("lift", 0.0))
@@ -394,3 +408,100 @@ func _update_camera() -> void:
 	_camera.position = t + Vector3(0, sin(a), cos(a)) * cam_dist
 	_camera.rotation = Vector3(-a, 0, 0)
 	_camera.keep_aspect = Camera3D.KEEP_HEIGHT
+
+# --- doors and warps ------------------------------------------------------------------------------------------
+# Warps come from the maps' events (Platinum events.json): x / z in tiles, world tiles on the overworld (cells[0] sits at
+# its matrix column / row) and local tiles inside (cells[0] = (0, 0)). Stepping onto a warp tile, or walking into one
+# (doors and door mats sit on blocked tiles), fades to black and loads the destination at its matching warp, like the
+# games' short door fade. The overworld itself never has a loading screen (the whole region is loaded).
+const NO_TILE := Vector2i(-99999, -99999)
+var _arrival := NO_TILE      # the tile we arrived on: it doesn't fire until we've stepped off it
+var _warping := false
+static var _region_maps := {}
+
+func _tile_of(p: Vector3) -> Vector2i:
+	if _cells.is_empty():
+		return NO_TILE
+	var c0: Dictionary = _cells[0]
+	return Vector2i(int(c0.col) * 32 + int(floor((p.x + HALF) / TILE)), int(c0.row) * 32 + int(floor((p.z + HALF) / TILE)))
+
+func _warp_at(t: Vector2i):
+	if _oras or _warping:
+		return null
+	for w in _map.get("warps", []):
+		if int(w.x) == t.x and int(w.z) == t.y:
+			return w
+	return null
+
+func _stepped() -> void:
+	var t := _tile_of(pos)
+	if t == _arrival:
+		return
+	_arrival = NO_TILE
+	var w = _warp_at(t)
+	if w != null:
+		_go_through(w)
+
+func _bumped(ahead: Vector3) -> void:
+	# walking into a door (blocked tile), or off a door mat into the wall below it
+	var w = _warp_at(_tile_of(ahead))
+	if w == null:
+		w = _warp_at(_tile_of(pos))
+	if w != null:
+		_go_through(w)
+
+func _region_has(map_name: String) -> bool:
+	if _region_maps.is_empty():
+		var j = JSON.parse_string(FileAccess.get_file_as_string("res://assets/field/sinnoh/map.json"))
+		for w in j.get("warps", []):
+			_region_maps[String(w.get("map", ""))] = true
+	return _region_maps.has(map_name)
+
+func _go_through(w: Dictionary) -> void:
+	var dest := String(w.dest_header_id).trim_prefix("MAP_HEADER_").to_lower()
+	var slug := ""
+	if FileAccess.file_exists("res://assets/field/interiors/%s/map.json" % dest):
+		slug = "interiors/" + dest
+	elif _region_has(dest):
+		slug = "sinnoh"
+	if slug == "":
+		print("warp: no map for ", dest)
+		return
+	_warping = true
+	next_map = slug
+	next_warp = String(w.dest_warp_id)
+	next_warp_map = dest
+	var tw := create_tween()
+	tw.tween_property(_fade_rect(0.0), "color:a", 1.0, 0.25)
+	tw.tween_callback(func(): get_tree().reload_current_scene())
+
+func _fade_rect(a: float) -> ColorRect:
+	var layer := CanvasLayer.new()
+	layer.layer = 50
+	add_child(layer)
+	var r := ColorRect.new()
+	r.color = Color(0, 0, 0, a)
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	r.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(r)
+	return r
+
+func _spawn_at_warp(id: String) -> bool:
+	for w in _map.get("warps", []):
+		if String(w.id) != id or (w.has("map") and String(w.map) != next_warp_map):
+			continue
+		var c0: Dictionary = _cells[0]
+		var t := Vector2i(int(w.x), int(w.z))
+		if _map.get("interior", false):
+			facing = 0          # inside: on the mat (or the stairs), facing into the room
+		else:
+			t.y += 1            # outside: one step in front of the door, facing away from it
+			facing = 1
+		_arrival = t
+		pos = Vector3((t.x - int(c0.col) * 32) * TILE - HALF + TILE / 2.0, 0, (t.y - int(c0.row) * 32) * TILE - HALF + TILE / 2.0)
+		var cell := _cell_at(pos)
+		pos.y = height_at(pos, 16.0 + (float(cell.origin.y) if not cell.is_empty() else 0.0))
+		var tw := create_tween()
+		tw.tween_property(_fade_rect(1.0), "color:a", 0.0, 0.25)
+		return true
+	return false
