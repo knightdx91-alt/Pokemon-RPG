@@ -613,3 +613,11 @@ git works).
   slope <= 1.1, above the sea, not into houses or trunks. Region 640 x 640 m (X 2120..2760, Z -1210..-570): heights.bin
   (float16 corners at 1 m), splat.png + layers.png (imported lossless: the splat holds layer numbers), instances.bin (170 trees,
   ~600 town plants / props as matrices; ~137k ground-plant clumps as x y z yaw scale); chunked MultiMeshes, 64 m.
+- Lighting fix (v0.4.39, owner: "Fix the lighting"). Preview with the phone's renderer: `apt-get install -y mesa-vulkan-drivers`, then
+  `xvfb-run -a ~/tools/godot --rendering-driver vulkan --rendering-method mobile --path game -s <script>.gd` (opengl3 previews hid all
+  of this). Found on Forward Mobile: (1) `VISIBILITY_RANGE_FADE_SELF` MultiMeshes drew only their shadows (trees, grass invisible):
+  no fade now; (2) StandardMaterial3D surfaces got no sunlight (dark blue, sky light only): SvAssets now swaps every glTF material
+  for its own shader (`standard()`, STD_CODE; water = `water_material()`); (3) `BACKLIGHT` turned leaves and blades black: removed
+  from sv_wind.gdshader. (2) may be the software driver's alone, but custom shaders render right on both. Grass is lit with the
+  ground's normal (`ground_normal`, `root_dark`) and casts no shadow. Paldea environment: ACES 0.9, ambient 0.75, sun 1.15 warm,
+  sky deeper blue, fog kept off the sky (`fog_sky_affect` 0.1), shadow distance 80. Leaving a house puts back the outdoor ambient.

@@ -9,7 +9,12 @@ uniform float alpha_cut = 0.0;
 uniform float sway = 0.03;          // metres of sway per metre of height
 uniform float speed = 1.4;
 uniform bool use_instance_color = false;
+// Grass: lit with the ground's normal (straight up), as Scarlet's grass shader does, so a field of blades shades like the
+// ground under it instead of every blade catching the sun differently; darker toward the roots.
+uniform bool ground_normal = false;
+uniform float root_dark = 0.0;
 varying vec3 tint;
+varying float hgt;
 void vertex() {
 	vec3 o = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
 	float h = max(VERTEX.y, 0.0);
@@ -18,13 +23,17 @@ void vertex() {
 	vec2 d = vec2(sin(ph), sin(ph * 1.31 + 1.7) * 0.5) * sway * h * gust;
 	VERTEX.xz += d;
 	tint = use_instance_color ? COLOR.rgb : vec3(1.0);
+	hgt = h;
+	if (ground_normal) {
+		NORMAL = normalize((inverse(MODEL_MATRIX) * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
+	}
 }
 void fragment() {
 	vec4 c = has_tex ? texture(albedo_tex, UV) * albedo : albedo;
 	if (alpha_cut > 0.0 && c.a < alpha_cut) {
 		discard;
 	}
-	ALBEDO = c.rgb * tint;
+	ALBEDO = c.rgb * tint * mix(1.0 - root_dark, 1.0, smoothstep(0.0, 0.35, hgt));
 	ROUGHNESS = 0.9;
-	BACKLIGHT = vec3(0.25, 0.3, 0.15);
+	// no BACKLIGHT: on the Mobile renderer (the phone's) it turned every leaf and blade nearly black
 }

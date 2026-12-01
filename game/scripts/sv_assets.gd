@@ -16,6 +16,37 @@ signal progress(done: int, total: int)
 var _layered := preload("res://shaders/sv_layered.gdshader")
 var _wind := preload("res://shaders/sv_wind.gdshader")
 var _templates := {}          # name -> Node3D (materials already swapped), duplicated per use
+var _std_shaders := {}        # "cull|alpha" -> Shader (see _standard)
+
+## Every Scarlet surface is drawn with our own shader instead of Godot's StandardMaterial3D: on the Mobile renderer (the
+## phone's) StandardMaterial3D surfaces were seen to get no sunlight at all while custom shaders did, so the player, the
+## townsfolk and every prop came out dark blue (lit by the sky alone). One shader for all of them also keeps the light the
+## same on every renderer.
+const STD_CODE := """
+shader_type spatial;
+render_mode %s;
+uniform sampler2D albedo_tex : source_color, filter_linear_mipmap, repeat_enable;
+uniform bool has_tex = false;
+uniform vec4 albedo : source_color = vec4(1.0);
+uniform sampler2D normal_tex : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform bool has_normal = false;
+uniform sampler2D rough_tex : hint_default_white, filter_linear_mipmap, repeat_enable;
+uniform bool has_rough = false;
+uniform vec4 rough_channel = vec4(0.0, 1.0, 0.0, 0.0);
+uniform float roughness = 0.8;
+uniform float alpha_cut = 0.5;
+uniform vec4 uv = vec4(1.0, 1.0, 0.0, 0.0);
+void fragment() {
+	vec2 u = UV * uv.xy + uv.zw;
+	vec4 c = has_tex ? texture(albedo_tex, u) * albedo : albedo;
+	ALBEDO = c.rgb;
+	%s
+	ROUGHNESS = has_rough ? clamp(dot(texture(rough_tex, u), rough_channel) * roughness, 0.0, 1.0) : roughness;
+	if (has_normal) {
+		NORMAL_MAP = texture(normal_tex, u).rgb;
+	}
+}
+"""
 
 func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(DIR)
@@ -94,7 +125,10 @@ func _fix_mesh(mesh: Mesh, images: Array) -> void:
 		return
 	for i in mesh.get_surface_count():
 		var m := mesh.surface_get_material(i) as BaseMaterial3D
-		if m == null or not m.has_meta("extras"):
+		if m == null:
+			continue
+		if not m.has_meta("extras"):
+			mesh.surface_set_material(i, standard(m))
 			continue
 		var ex: Dictionary = m.get_meta("extras")
 		if ex.get("sv", "") == "layered":
@@ -116,6 +150,49 @@ func _fix_mesh(mesh: Mesh, images: Array) -> void:
 			mesh.surface_set_material(i, sm)
 		elif ex.has("wind"):
 			mesh.surface_set_material(i, wind_material(m, String(ex.wind)))
+		else:
+			mesh.surface_set_material(i, standard(m))
+
+## Our shader with a glTF material's settings (colour, texture, normal map, roughness map, alpha, culling, UV transform).
+func standard(m: BaseMaterial3D) -> ShaderMaterial:
+	var cull := m.cull_mode == BaseMaterial3D.CULL_DISABLED
+	var alpha := 0
+	if m.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR:
+		alpha = 1
+	elif m.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+		alpha = 2
+	var key := "%s|%d" % [cull, alpha]
+	if not _std_shaders.has(key):
+		var modes := ["cull_disabled" if cull else "cull_back"]
+		var a := ""
+		if alpha == 1:
+			a = "if (c.a < alpha_cut) { discard; }"
+		elif alpha == 2:
+			modes.append("blend_mix")
+			modes.append("depth_draw_opaque")
+			a = "ALPHA = c.a;"
+		var sh := Shader.new()
+		sh.code = STD_CODE % [", ".join(modes), a]
+		_std_shaders[key] = sh
+	var sm := ShaderMaterial.new()
+	sm.shader = _std_shaders[key]
+	sm.render_priority = m.render_priority
+	sm.set_shader_parameter("albedo", m.albedo_color)
+	sm.set_shader_parameter("has_tex", m.albedo_texture != null)
+	if m.albedo_texture:
+		sm.set_shader_parameter("albedo_tex", m.albedo_texture)
+	if m.normal_enabled and m.normal_texture:
+		sm.set_shader_parameter("normal_tex", m.normal_texture)
+		sm.set_shader_parameter("has_normal", true)
+	sm.set_shader_parameter("roughness", m.roughness)
+	if m.roughness_texture:
+		sm.set_shader_parameter("rough_tex", m.roughness_texture)
+		sm.set_shader_parameter("has_rough", true)
+		var ch := [Vector4(1, 0, 0, 0), Vector4(0, 1, 0, 0), Vector4(0, 0, 1, 0), Vector4(0, 0, 0, 1), Vector4(0.3, 0.59, 0.11, 0)]
+		sm.set_shader_parameter("rough_channel", ch[clampi(int(m.roughness_texture_channel), 0, 4)])
+	sm.set_shader_parameter("alpha_cut", m.alpha_scissor_threshold)
+	sm.set_shader_parameter("uv", Vector4(m.uv1_scale.x, m.uv1_scale.y, m.uv1_offset.x, m.uv1_offset.y))
+	return sm
 
 func wind_material(m: BaseMaterial3D, kind: String) -> ShaderMaterial:
 	var sm := ShaderMaterial.new()
@@ -126,4 +203,27 @@ func wind_material(m: BaseMaterial3D, kind: String) -> ShaderMaterial:
 	if m.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR:
 		sm.set_shader_parameter("alpha_cut", m.alpha_scissor_threshold)
 	sm.set_shader_parameter("sway", SWAY.get(kind, 0.02))
+	if kind == "grass":
+		sm.set_shader_parameter("ground_normal", true)
+		sm.set_shader_parameter("root_dark", 0.4)
+	return sm
+
+## The sea / pond surface: see-through blue with a sharp sun glint (our shader, for the same reason as standard()).
+func water_material(color: Color) -> ShaderMaterial:
+	var sh := Shader.new()
+	sh.code = """
+shader_type spatial;
+render_mode blend_mix, depth_draw_opaque, cull_back;
+uniform vec4 color : source_color;
+void fragment() {
+	ALBEDO = color.rgb;
+	ALPHA = color.a;
+	METALLIC = 0.2;
+	ROUGHNESS = 0.08;
+	SPECULAR = 0.6;
+}
+"""
+	var sm := ShaderMaterial.new()
+	sm.shader = sh
+	sm.set_shader_parameter("color", color)
 	return sm

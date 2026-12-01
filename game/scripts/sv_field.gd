@@ -68,6 +68,7 @@ var _interior: Node3D
 var _outdoor: Array = []
 var _env: WorldEnvironment
 var _sun: DirectionalLight3D
+var _out_ambient := 0.45             # the outdoor ambient light, put back on leaving a house
 var _fade: ColorRect
 var _busy := false
 
@@ -256,12 +257,7 @@ func _water() -> void:
 			st.add_vertex(v)
 	var mi := MeshInstance3D.new()
 	mi.mesh = st.commit()
-	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(0.18, 0.45, 0.62, 0.85)
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.metallic = 0.2
-	m.roughness = 0.08
-	mi.material_override = m
+	mi.material_override = SvAssets.water_material(Color(0.18, 0.45, 0.62, 0.85))
 	add_child(mi)
 
 func _model(name: String) -> Node3D:
@@ -533,6 +529,7 @@ func _go_in(key: String) -> void:
 		body.global_transform = (mi as MeshInstance3D).global_transform
 	inside = key
 	_sun.shadow_enabled = false             # the roof would shade the whole room
+	_out_ambient = _env.environment.ambient_light_energy
 	_env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	_env.environment.ambient_light_color = Color(1.0, 0.95, 0.88)
 	_env.environment.ambient_light_energy = 0.9
@@ -563,7 +560,7 @@ func _go_out() -> void:
 		n.visible = true
 	_sun.shadow_enabled = true
 	_env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	_env.environment.ambient_light_energy = 0.45
+	_env.environment.ambient_light_energy = _out_ambient
 	_env.environment.fog_enabled = true
 	for h in L.houses:
 		if String(h.key) == key:

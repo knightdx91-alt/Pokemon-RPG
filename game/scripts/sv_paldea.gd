@@ -164,22 +164,33 @@ void fragment() {
 
 func _environment() -> void:
 	super._environment()
-	_env.environment.fog_density = 0.0012        # Paldea's air is clear; the town test's haze washed out the cliffs
-	_env.environment.tonemap_exposure = 0.78     # the beaches and paths are pale materials: keep them from blowing out
-	_env.environment.ambient_light_energy = 0.4
+	var e := _env.environment
+	# A clear, sunny Paldea day: deep blue sky, warm sun, shadows lifted by the sky light (Scarlet's shadows are soft and
+	# bluish, never black), a little haze in the distance that doesn't grey out the sky.
+	var sm := e.sky.sky_material as ProceduralSkyMaterial
+	sm.sky_top_color = Color(0.16, 0.42, 0.86)
+	sm.sky_horizon_color = Color(0.62, 0.80, 0.97)
+	sm.ground_horizon_color = Color(0.62, 0.80, 0.97)
+	sm.ground_bottom_color = Color(0.50, 0.70, 0.90)      # below the horizon, past the sea plane: the far sea's colour
+	e.tonemap_mode = Environment.TONE_MAPPER_ACES
+	e.tonemap_exposure = 0.9
+	e.ambient_light_energy = 0.75
+	e.fog_density = 0.0012
+	e.fog_light_color = Color(0.66, 0.80, 0.95)
+	e.fog_sky_affect = 0.1
+	e.adjustment_enabled = true
+	e.adjustment_saturation = 1.08
+	_sun.light_energy = 1.15
+	_sun.light_color = Color(1.0, 0.95, 0.86)
+	_sun.directional_shadow_max_distance = 80.0
 
 func _water() -> void:
 	var pm := PlaneMesh.new()
-	pm.size = Vector2(rw + 800, rh + 800)
+	pm.size = Vector2(rw + 1600, rh + 1600)   # reaches past the camera's 400 m far plane from any edge
 	var mi := MeshInstance3D.new()
 	mi.mesh = pm
 	mi.position = Vector3(rx0 + rw * 0.5, float(P.sea), rz0 + rh * 0.5)
-	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(0.12, 0.42, 0.62, 0.82)
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.metallic = 0.3
-	m.roughness = 0.06
-	mi.material_override = m
+	mi.material_override = SvAssets.water_material(Color(0.12, 0.42, 0.62, 0.82))
 	add_child(mi)
 
 # --- trees, props, ground plants ------------------------------------------------------------------------------
@@ -209,10 +220,10 @@ func _trees() -> void:
 			var s := blob.decode_float(o + 16)
 			var b := Basis(Vector3.UP, blob.decode_float(o + 12)).scaled(Vector3(s, s, s))
 			xf.append(Transform3D(b, Vector3(blob.decode_float(o), blob.decode_float(o + 4), blob.decode_float(o + 8))))
-		_instance(String(name), xf, 70.0)
+		_instance(String(name), xf, 70.0, false)
 
-## One MultiMesh per model and 64 m chunk, faded out beyond `range_m`.
-func _instance(name: String, xf: Array[Transform3D], range_m: float) -> void:
+## One MultiMesh per model and 64 m chunk, hidden beyond `range_m`.
+func _instance(name: String, xf: Array[Transform3D], range_m: float, shadows := true) -> void:
 	var meshes := _meshes(name)
 	if meshes.is_empty() or xf.is_empty():
 		return
@@ -234,8 +245,10 @@ func _instance(name: String, xf: Array[Transform3D], range_m: float) -> void:
 			var mmi := MultiMeshInstance3D.new()
 			mmi.multimesh = mm
 			mmi.visibility_range_end = range_m
+			if not shadows:              # ground plants: blades shading each other made the fields dark
+				mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			mmi.visibility_range_end_margin = 10.0
-			mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+			# no fade: on the Mobile renderer (the phone) FADE_SELF left these invisible, drawing only their shadows
 			add_child(mmi)
 
 func _scatter(_tiles: Array, _models: Array, _per: int, _smin: float, _smax: float, _tint: Color) -> void:
