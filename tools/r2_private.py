@@ -6,6 +6,7 @@ the session's CLOUDFLARE_API_TOKEN (access key = the token's id, secret = sha256
 
     python3 tools/r2_private.py up   <local folder> <prefix>     e.g. up /tmp/sv/romfs scarlet/romfs
     python3 tools/r2_private.py down <prefix> <local folder>     e.g. down scarlet/romfs /tmp/sv/romfs
+    python3 tools/r2_private.py get <key> <local file>           e.g. get legends_za/za_romfs_v2.0.2.tar /tmp/za.tar
     python3 tools/r2_private.py ls   [prefix]
 Needs `pip install boto3`.
 """
@@ -72,6 +73,10 @@ def main():
             os.makedirs(os.path.dirname(p), exist_ok=True)
             print("down", o["Key"], o["Size"] >> 20, "MB", flush=True)
             s3.download_file(BUCKET, o["Key"], p, Config=transfer())
+    elif cmd == "get":                                    # one object: get <key> <local file>
+        os.makedirs(os.path.dirname(os.path.abspath(sys.argv[3])), exist_ok=True)
+        s3.download_file(BUCKET, sys.argv[2], sys.argv[3], Config=transfer())
+        print("got", sys.argv[2])
     elif cmd == "ls":
         tot = 0
         for o in objects(s3, sys.argv[2] if len(sys.argv) > 2 else ""):
