@@ -45,6 +45,19 @@ brackets above. Against Gen 7: Dream Ball (no effect in Gen 7) and Lure Ball (5x
 ## Stats (0x00e1415c and four copies)
 `(2 x base + IV + EV / 4) x level / 100 + 5` per non-HP stat: identical to Gen 7 (pml StatCalc.cpp).
 
+## Move, ability and item effects (handler map)
+The effects are event handlers, as in Gen 7. `tools/sv_battle_handlers.py` reads them from main's data (0x44f1000..0x4500000):
+three lookups of (key, getter) - items keyed by a hash of their name (210), abilities by id (308), moves by id (431) - and each
+getter returns a table of (event number, handler function). 253 abilities, 296 moves and 190 items have tables; the rest
+are checked inline elsewhere (e.g. Levitate) or have no battle effect. Output: `battle_handlers.json` in the private repo
+(Pokemon Scarlet/decomp/). Examples: Intimidate and Drizzle = events 114 + 180 (entering battle); Orichalcum Pulse = entry +
+event 76 handler 0x14c7810 (sun + physical: attack x5461/4096); Hadron Engine = event 76 handler 0x285f620 (Electric
+Terrain + special: same factor); Protosynthesis / Quark Drive = events 117 (weather / terrain changed) + 201 + 162 / 218.
+Event numbers were named by who uses them (71 base power, 72 power modifier, 76 attack stat, 95 final damage, 19 speed,
+42 type change, 58 absorb immunities, 100 after being hit, 110 switching out, 114 / 180 entering, 154 end of turn,
+170 after a KO, 202 / 205 field / side effects ...); the full list is in the JSON. Each handler's code is in decomp/cpp
+under its address. Reading the new (Gen 9) ones one by one is the remaining work.
+
 ## Built-in battle settings (data 0x3c60f80, 29 pairs of name hash -> value)
 Scarlet reads some of these numbers through a settings object (FUN_011521a0, getter = its virtual function +0x68) instead of
 hard-coding them. Names are hashed and not recovered; identified by use: 430b6491a6fe8b2c = 15 (random roll range),

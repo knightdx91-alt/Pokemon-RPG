@@ -76,7 +76,7 @@ def load(rf, path):
         labels = read_tbl(rf.file(path + ".tbl"))
     except Exception:
         labels = []
-    if len(labels) == len(lines):
+    if labels and 0 <= len(labels) - len(lines) <= 1:      # some .tbl files carry one extra label at the end
         return list(zip(labels, lines))
     return [(None, t) for t in lines]
 
