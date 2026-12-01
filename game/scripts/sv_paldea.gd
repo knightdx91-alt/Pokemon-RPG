@@ -168,11 +168,9 @@ func _environment() -> void:
 	var e := _env.environment
 	# A clear, sunny Paldea day: deep blue sky, warm sun, shadows lifted by the sky light (Scarlet's shadows are soft and
 	# bluish, never black), a little haze in the distance that doesn't grey out the sky.
-	var sm := e.sky.sky_material as ProceduralSkyMaterial
-	sm.sky_top_color = Color(0.16, 0.42, 0.86)
-	sm.sky_horizon_color = Color(0.62, 0.80, 0.97)
-	sm.ground_horizon_color = Color(0.62, 0.80, 0.97)
-	sm.ground_bottom_color = Color(0.50, 0.70, 0.90)      # below the horizon, past the sea plane: the far sea's colour
+	var sky := ShaderMaterial.new()
+	sky.shader = preload("res://shaders/sv_sky.gdshader")
+	e.sky.sky_material = sky
 	e.tonemap_mode = Environment.TONE_MAPPER_ACES
 	e.tonemap_exposure = 0.9
 	e.ambient_light_energy = 0.75
@@ -198,6 +196,14 @@ func _water() -> void:
 
 func _trees() -> void:
 	var blob := FileAccess.get_file_as_bytes(PDIR + "instances.bin")
+	# the raised garden beds: plants inside them stand on the beds' soil, not on the ground
+	var beds: Array[Vector2] = []
+	for name in P.instances.placed:
+		if String(name).contains("_farm"):
+			var e: Array = P.instances.placed[name]
+			for k in int(e[1]):
+				var o := int(e[0]) + k * 64
+				beds.append(Vector2(blob.decode_float(o + 48), blob.decode_float(o + 56)))
 	for name in P.instances.placed:
 		var e: Array = P.instances.placed[name]
 		var off := int(e[0]); var cnt := int(e[1])
@@ -207,7 +213,17 @@ func _trees() -> void:
 			var f := func(i): return blob.decode_float(o + i * 4)
 			var b := Basis(Vector3(f.call(0), f.call(1), f.call(2)), Vector3(f.call(4), f.call(5), f.call(6)),
 				Vector3(f.call(8), f.call(9), f.call(10)))
-			xf.append(Transform3D(b, Vector3(f.call(12), f.call(13), f.call(14))))
+			var at := Vector3(f.call(12), f.call(13), f.call(14))
+			if _settles(String(name)) and at.y - height_at(at.x, at.z) > 0.3:
+				var in_bed := false
+				for bd in beds:
+					if bd.distance_to(Vector2(at.x, at.z)) < 2.2:
+						in_bed = true
+						break
+				if not in_bed:
+					# stood on a wall, terrace or windowsill that isn't in this scene: put it on the ground
+					at.y = height_at(at.x, at.z)
+			xf.append(Transform3D(b, at))
 			if String(name).contains("tree") or String(name).contains("palm"):
 				var cell := Vector2i(int(floor(f.call(12) / 4.0)), int(floor(f.call(14) / 4.0)))
 				_trunks[cell] = _trunks.get(cell, []) + [Vector2(f.call(12), f.call(14))]
@@ -226,6 +242,14 @@ func _trees() -> void:
 			var b := Basis(Vector3.UP, blob.decode_float(o + 12)).scaled(Vector3(s, s, s))
 			xf.append(Transform3D(b, Vector3(blob.decode_float(o), blob.decode_float(o + 4), blob.decode_float(o + 8))))
 		_instance(String(name), xf, 70.0, false)
+
+## Small plants and pots (not trees, hedges, lamps or garden beds) that should sit on whatever is under them.
+func _settles(name: String) -> bool:
+	if name.contains("tree") or name.contains("palm") or name.contains("hedge") or name.contains("light") \
+			or name.contains("_farm"):
+		return false
+	return name.begins_with("plants_") or name.contains("pot_") or name.contains("bucket") or name.contains("bowl") \
+		or name.contains("_plant")
 
 ## One MultiMesh per model and 64 m chunk, hidden beyond `range_m`.
 func _instance(name: String, xf: Array[Transform3D], range_m: float, shadows := true) -> void:
@@ -339,6 +363,7 @@ func _wild_spawn() -> void:
 	if not pm.load_model(path):
 		pm.queue_free()
 		return
+	_lit(pm)
 	var b := pm.visible_aabb()
 	var s := float(sp.h) / maxf(b.size.y, 0.001)
 	var w := {"node": pm, "sp": sp, "target": spot, "wait": randf_range(0.5, 3.0), "walking": false,
@@ -413,3 +438,23 @@ func _wild_remove(w: Dictionary) -> void:
 	var tw := create_tween()
 	tw.tween_property(pm, "scale", Vector3.ONE * 0.001, 0.3)
 	tw.tween_callback(pm.queue_free)
+
+## The Ultra Moon materials are drawn "unshaded" with the 3DS's raw colours, right for the DS-style field and the intro
+## but pale and flat in a sunlit Paldea: here they're lit by the sun and the sky like everything else, with their colours
+## turned from the screen's colour space into Godot's light space (so a brown Bidoof stays brown).
+var _lit_shaders := {}
+
+func _lit(pm: Node3D) -> void:
+	for mi in pm.find_children("*", "MeshInstance3D", true, false):
+		var m := mi as MeshInstance3D
+		for i in m.mesh.get_surface_count():
+			var sm := m.get_surface_override_material(i) as ShaderMaterial
+			if sm == null or sm.shader == null or not sm.shader.code.contains("unshaded"):
+				continue
+			var key := sm.shader.get_rid()
+			if not _lit_shaders.has(key):
+				var sh := Shader.new()
+				sh.code = sm.shader.code.replace("unshaded, ", "").replace("ALBEDO = prev.rgb;",
+					"ALBEDO = pow(clamp(prev.rgb, 0.0, 1.0), vec3(2.2));\n\tROUGHNESS = 0.75;")
+				_lit_shaders[key] = sh
+			sm.shader = _lit_shaders[key]      # in place: PokemonModel keeps animating these materials' eye / mouth UVs

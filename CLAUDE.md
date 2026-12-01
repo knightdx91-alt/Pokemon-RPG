@@ -633,3 +633,11 @@ git works).
   Ultra Moon models (ModelCache), real height, up to 6, spawned 12-35 m away in 4 m cells with >= 6 main_grass clumps, wander,
   turn to face you within 6 m, touching one = "A wild X appeared!" + "battles aren't in the game yet" and it runs off.
   SvAssets VERSION 3 (R2 sv/v3). Software-renderer tests are slow (a few fps): print progress, keep frame counts short.
+- v0.4.41 (owner's phone shots: "pokemon too light coloured, the plants are floating, is the sky supposed to be that light?"):
+  Ultra Moon materials are `unshaded` with raw 3DS colours (right for the DS field / intro, pale in sunlit Paldea): sv_paldea
+  `_lit()` swaps each wild Pokemon's shader in place (PokemonModel keeps animating its UVs) for a lit copy with ALBEDO =
+  pow(raw, 2.2). Floating props: small plants / pots placed > 0.3 m above our ground (they stood on walls / terraces / sills
+  we don't have) are put on the ground (`_settles()`), except inside the raised garden beds (2.2 m from a `_farm` instance).
+  Sky: `shaders/sv_sky.gdshader` (deep blue overhead, pale haze at the horizon, the far sea's colour below it so no band,
+  fbm clouds, sun; no TIME so the sky renders once). Local tests: SvAssets VERSION changes mean copying build/sv/*.glb into
+  user://sv/v<N>/ first, or the scene sits on "Downloading the Scarlet models".
