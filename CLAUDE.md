@@ -340,7 +340,7 @@ git works).
   from user://intro.json when there is no save.json yet, so CONTINUE (-> the overworld) shows once the intro has been
   played. The title's opening already skips with a tap.
 
-## 🌳 Littleroot Town (Hoenn, Omega Ruby) — v0.4.21+, waiting for the owner's sign-off
+## 🌳 Littleroot Town (Hoenn, Omega Ruby) — v0.4.21–0.4.23, SIGNED OFF by the owner 1 Dec 2026 ("Looks good")
 - ROM: Drive id `1_amuM3N1RISg2bk7J0M_7f7jwUBPijb_` (zip, 1.6 GB) -> unzip the .3ds -> Pokemon-Game `tools/3ds_decomp.py`
   -o /tmp/or (6.7 GB, ephemeral; delete the zip / .3ds after). Background: Pokemon-Game "Reverse Engineering/Pokemon Omega
   Ruby/RECON.md" (earlier sessions' findings).
