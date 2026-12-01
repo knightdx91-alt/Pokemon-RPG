@@ -1,6 +1,7 @@
 """Scarlet / Violet-style test of Twinleaf Town + Route 201: Platinum's layout, Paldea's pieces.
 
-  python3 tools/sv_town.py <romfs> <game/assets/sv>
+  python3 tools/sv_town.py <romfs> <game/assets/sv> [<models dir, default build/sv>]
+  then: tools/r2_upload.sh build/sv sv/v1   (the game downloads the models on first use, scripts/sv_assets.gd)
 
 Reads the three Platinum cells (Twinleaf 3,27; Route 201 3,26 and 4,26) from game/assets/field/sinnoh/map.json and
 turns each 1-tile Platinum square into TILE metres: blocked border tiles -> trees, tall grass (behaviour 0x02) ->
@@ -12,6 +13,7 @@ import sys, os, json, random
 import numpy as np
 sys.path.insert(0, os.path.dirname(__file__))
 import sv_model, sv_bntx, sv_character
+import re
 import sv_fb as fb
 from sv_trinity import Romfs
 
@@ -47,16 +49,76 @@ def convert(rf, name, out_dir, max_tex):
         print('missing', name)
         return None
     sv_model.MAX_TEX = max_tex
-    dst = os.path.join(out_dir, 'models', name + '.glb')
+    dst = os.path.join(MODELS, name + '.glb')
     if not os.path.exists(dst):
         sv_model.convert(rf, path, dst, lod=0)
     lo, hi = bounds(rf, path)
-    return {'glb': 'models/%s.glb' % name, 'min': lo, 'max': hi}
+    return {'min': lo, 'max': hi}
+
+
+MODELS = 'build/sv'
+# Platinum person type -> a Paldea townsperson (chara/model_uq/<folder>)
+NPC_MODELS = {
+    'OBJ_EVENT_GFX_POKEMON_BREEDER_F': 'tr1510_villagerf', 'OBJ_EVENT_GFX_POKEMON_BREEDER_M': 'tr1500_villagerm',
+    'OBJ_EVENT_GFX_COLLECTOR': 'tr1500_villagerm', 'OBJ_EVENT_GFX_GUITARIST': 'tr1000_brother',
+    'OBJ_EVENT_GFX_SCHOOL_KID_M': 'tr1320_jchildm', 'OBJ_EVENT_GFX_LASS': 'tr1340_jyouthf',
+    'OBJ_EVENT_GFX_CASHIER_M': 'tr1000_brother',
+}
+SKIP_PEOPLE = ('LOCALID_RIVAL', 'LOCALID_PROF_ROWAN', 'LOCALID_COUNTERPART', 'LOCALID_BRIEFCASE')
+DIRS = {'DIR_NORTH': 3.14159, 'DIR_SOUTH': 0.0, 'DIR_WEST': -1.5708, 'DIR_EAST': 1.5708}
+
+
+def script_lines(game_dir, map_name, label):
+    """What someone says on a new game: walk their Platinum script from the label, taking every branch's
+    fall-through (the not-yet-happened state), collecting Message / NPCMessage / sign texts. {PLAYER} / {RIVAL}
+    mark the names (BufferPlayerName / BufferRivalName)."""
+    path = os.path.join(game_dir, 'data', 'scripts', map_name + '.json')
+    if not os.path.exists(path):
+        return [], None
+    d = json.load(open(path))
+    texts = {}
+    for b in (d.get('bank', ''), 'common_strings'):
+        tp = os.path.join(game_dir, 'data', 'text', b + '.json')
+        if b and os.path.exists(tp):
+            texts.update(json.load(open(tp)))
+    code, labels = d['code'], d['labels']
+    if label not in labels:
+        return [], None
+    pc, bufs, out, kind = labels[label], {}, [], None
+    for _ in range(60):
+        if pc >= len(code):
+            break
+        c = code[pc]; pc += 1
+        cmd = c[0]
+        if cmd in ('End', 'Return', 'ReleaseAll') and out:
+            break
+        if cmd == 'GoTo' and c[1] in labels:
+            pc = labels[c[1]]
+        elif cmd == 'BufferPlayerName':
+            bufs[int(c[1])] = '@PLAYER@'
+        elif cmd in ('BufferRivalName', 'BufferCounterpartName'):
+            bufs[int(c[1])] = '@RIVAL@'
+        elif cmd in ('Message', 'NPCMessage', 'EventMessage') or cmd.startswith('Show') and cmd.endswith('Sign'):
+            t = texts.get(c[1], '')
+            for k, v in bufs.items():
+                t = t.replace('{STRVAR_1 3, %d, 0}' % k, v)
+            import re as _re
+            t = _re.sub(r'\{[^}]*\}', '', t)
+            t = t.replace('@PLAYER@', '{PLAYER}').replace('@RIVAL@', '{RIVAL}')
+            pages = [p.replace('\n', ' ').replace('\f', ' ').strip() for p in t.split('\r')]
+            out += [p for p in pages if p]
+            kind = 'sign' if cmd.startswith('Show') else 'talk'
+            if cmd in ('NPCMessage', 'EventMessage') or kind == 'sign':
+                break
+        elif cmd.startswith('GoToIfCannot') or cmd.startswith('Give') or cmd.startswith('Start'):
+            break
+    return out, kind
 
 
 def main(romfs, out_dir):
     rf = Romfs(romfs)
-    os.makedirs(os.path.join(out_dir, 'models'), exist_ok=True)
+    os.makedirs(MODELS, exist_ok=True)
+    os.makedirs(out_dir, exist_ok=True)
     here = os.path.dirname(os.path.abspath(__file__))
     region = json.load(open(os.path.join(here, '..', 'game', 'assets', 'field', 'sinnoh', 'map.json')))
     cells = {(c['col'], c['row']): c for c in region['cells']}
@@ -69,7 +131,14 @@ def main(romfs, out_dir):
             models[name] = m
     # the player
     sv_model.MAX_TEX = 1024
-    speeds = sv_character.build(rf, os.path.join(out_dir, 'models', 'player.glb'))
+    # rooms (scripts/sv_field.gd INTERIORS): Cabo Poco's own house room is huge, so its textures are kept small
+    for room, tex in (('a_t01_i01', 256), ('a_com_house_a01', 1024), ('a_com_house_a02', 1024), ('a_com_house_a03', 1024)):
+        dst = os.path.join(MODELS, room + '.glb')
+        if not os.path.exists(dst):
+            sv_model.MAX_TEX = tex
+            sv_model.convert(rf, 'field_graphic/common_model/%s/%s.trmdl' % (room, room), dst)
+    for look, parts in sv_character.LOOKS.items():
+        speeds = sv_character.build(rf, os.path.join(MODELS, 'player_%s.glb' % look), parts)
     # ground textures from the splat array
     i = [k for k, n in enumerate(rf.names) if n.endswith('terrain_splat_texglobal_color_layer_arrayglobal_color_layer_array.bntx.trpak')][0]
     arr = [d for d in rf.pack(i).values() if d[:4] == b'BNTX'][0]
@@ -174,7 +243,84 @@ def main(romfs, out_dir):
         splat[t[1], t[0]] = 255
     from PIL import Image
     Image.fromarray(splat).save(os.path.join(out_dir, 'ground_paths.png'))
-    layout = {'tile': TILE, 'size': [W * TILE, H * TILE], 'origin_tiles': [ox, oz],
+    # terrain: flat where you walk, hills rising behind the forest edge, a dip under the pond. Heights at tile CORNERS of
+    # the grid padded by PAD tiles on every side (the ground mesh covers the padding too).
+    PAD = 16
+    PW, PH = W + 2 * PAD, H + 2 * PAD
+    fr = np.zeros((PH, PW), bool)
+    fr[PAD:PAD + H, PAD:PAD + W] = (grid >= 0) & (((grid & 0x8000) == 0) | ((grid & 0xFF) == 0x10))
+    dd = np.where(fr, 0.0, 99.0)
+    cur = fr.copy()
+    for d in range(1, 40):
+        g2 = cur.copy()
+        g2[1:, :] |= cur[:-1, :]; g2[:-1, :] |= cur[1:, :]; g2[:, 1:] |= cur[:, :-1]; g2[:, :-1] |= cur[:, 1:]
+        dd[g2 & ~cur] = d
+        cur = g2
+    rng = np.random.default_rng(201)
+    noise = rng.random((PH // 4 + 2, PW // 4 + 2))
+    big = np.kron(noise, np.ones((4, 4)))[:PH, :PW]
+    hts = np.where(dd <= 1.5, 0.0, np.minimum(18.0, np.maximum(dd - 1.5, 0) ** 1.25 * 1.1) + big * np.clip((dd - 1.5) / 3, 0, 1) * 3)
+    wat = np.zeros((PH, PW), bool)
+    wat[PAD:PAD + H, PAD:PAD + W] = (grid >= 0) & ((grid & 0xFF) == 0x10)
+    hts[wat] = -0.9
+    for _ in range(3):        # soften
+        hts[1:-1, 1:-1] = (hts[1:-1, 1:-1] * 4 + hts[:-2, 1:-1] + hts[2:, 1:-1] + hts[1:-1, :-2] + hts[1:-1, 2:]) / 8
+    walk_mask = np.zeros((PH, PW), bool)
+    walk_mask[PAD:PAD + H, PAD:PAD + W] = (grid >= 0) & ((grid & 0x8000) == 0) & ((grid & 0xFF) != 0x10)
+    hts[walk_mask] = np.minimum(hts[walk_mask], 0.0) * 0 + 0.0       # where you walk stays at 0
+    corners = np.zeros((PH + 1, PW + 1))
+    corners[:-1, :-1] += hts; corners[1:, :-1] += hts; corners[:-1, 1:] += hts; corners[1:, 1:] += hts
+    corners /= 4
+    for (tz, tx) in zip(*np.nonzero(walk_mask)):   # keep walkable tiles' corners flat
+        corners[tz:tz + 2, tx:tx + 2] = np.minimum(corners[tz:tz + 2, tx:tx + 2], 0.0) * 0
+    def height(x, z):
+        fx, fz = x / TILE + ox + PAD, z / TILE + oz + PAD
+        ix, iz = int(np.clip(np.floor(fx), 0, PW - 1)), int(np.clip(np.floor(fz), 0, PH - 1))
+        u, v = fx - ix, fz - iz
+        c = corners
+        return float((c[iz, ix] * (1 - u) + c[iz, ix + 1] * u) * (1 - v) + (c[iz + 1, ix] * (1 - u) + c[iz + 1, ix + 1] * u) * v)
+    for t in trees:
+        t['pos'][1] = round(height(t['pos'][0], t['pos'][2]) - 0.1, 3)
+    # trees on the hills too (sparser, further out), so the edge reads as forest, not a wall
+    for tz in range(PH):
+        for tx in range(PW):
+            if 4 <= dd[tz, tx] <= 14 and rnd.random() < 0.22:
+                x, z = (tx - PAD - ox + 0.5) * TILE + rnd.uniform(-1.5, 1.5), (tz - PAD - oz + 0.5) * TILE + rnd.uniform(-1.5, 1.5)
+                trees.append({'model': rnd.choice(TREES), 'pos': [x, round(height(x, z) - 0.1, 3), z],
+                              'rot': rnd.uniform(0, 360), 'scale': rnd.uniform(0.7, 1.05)})
+    # people and signs (Platinum's objects for these maps) -> townsfolk models + their lines
+    game_dir = os.path.join(here, '..', 'game')
+    people, signs, npc_models = [], [], {}
+    seen = set()
+    for o in region.get('objects', []):
+        if o.get('map') not in ('twinleaf_town', 'route_201') or o['id'] in SKIP_PEOPLE or (o['x'], o['z']) in seen:
+            continue
+        seen.add((o['x'], o['z']))       # the same person can be listed by both maps
+        tx, tz = o['x'] - ORIGIN[0] * 32 + ox, o['z'] - ORIGIN[1] * 32 + oz
+        p = metres(tx, tz)
+        lines, kind = script_lines(game_dir, o.get('script_map') or o['map'], o.get('script') or '')
+        if not lines:
+            continue
+        if kind == 'sign' or 'SIGN' in o['id'] or 'MAILBOX' in o['id']:
+            signs.append({'pos': [p[0], height(p[0], p[1]), p[1]], 'lines': lines})
+            continue
+        folder = NPC_MODELS.get(o.get('graphics_id'))
+        if not folder:
+            print('no model for', o['id'], o.get('graphics_id'))
+            continue
+        name = 'npc_' + folder
+        if name not in npc_models:
+            dst = os.path.join(MODELS, name + '.glb')
+            sv_character.townsperson(rf, dst, folder)
+            npc_models[name] = folder
+        people.append({'id': o['id'], 'model': name, 'pos': [p[0], height(p[0], p[1]), p[1]],
+                       'heading': DIRS.get(o.get('initial_dir'), 0.0), 'lines': lines,
+                       'wander': o.get('movement_type', '') == 'MOVEMENT_TYPE_WANDER_AROUND'})
+    sv_model.MAX_TEX = 1024
+    print('people', len(people), 'signs', len(signs))
+    layout_extra = {'pad': PAD, 'heights': np.round(corners, 2).tolist(), 'people': people, 'signs': signs,
+                    'people_models': sorted(npc_models)}
+    layout = {'tile': TILE, 'size': [W * TILE, H * TILE], 'origin_tiles': [ox, oz], **layout_extra,
               'models': models, 'houses': houses, 'trees': trees, 'grass_tiles': grass,
               'flower_tiles': flowers, 'water_tiles': water, 'walk_tiles': walk,
               'grid': grid.tolist(), 'player_speeds': speeds,
@@ -184,4 +330,6 @@ def main(romfs, out_dir):
 
 
 if __name__ == '__main__':
+    if len(sys.argv) > 3:
+        MODELS = sys.argv[3]
     main(sys.argv[1], sys.argv[2])

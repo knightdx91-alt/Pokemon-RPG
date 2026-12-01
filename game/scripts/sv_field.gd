@@ -1,6 +1,6 @@
 extends Node3D
 ## Scarlet / Violet-style test: Twinleaf Town + Route 201 rebuilt from Paldea's own pieces (tools/sv_town.py ->
-## assets/sv/: houses, trees, grass, ground textures, the player with idle / walk / run, twinleaf.json).
+## assets/sv/twinleaf.json + ground textures in the game; the models download on first use through SvAssets).
 ## A free 3D camera you turn by dragging on the right half of the screen; the stick (left half) moves relative to it.
 ## Collision: Platinum's own tile grid (blocked tiles, water) plus each house's footprint.
 
@@ -25,9 +25,59 @@ var _cam_touch := -1
 var _speeds := {"walk": 1.9, "run": 6.0}
 var _blockers: Array = []           # [Rect2] house footprints, metres (x, z)
 var _current := ""
+var _built := false
+var _loading: Label
+var heights: Array = []
+var pad := 0
 
 func _ready() -> void:
 	L = JSON.parse_string(FileAccess.get_file_as_string(DIR + "twinleaf.json"))
+	heights = L.heights
+	pad = int(L.pad)
+	_loading = Label.new()
+	_loading.text = "Loading..."
+	_loading.add_theme_font_size_override("font_size", 28)
+	_loading.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	var cl := CanvasLayer.new()
+	cl.add_child(_loading)
+	add_child(cl)
+	SvAssets.progress.connect(func(d, t): _loading.text = "Downloading the Scarlet models: %d / %d" % [d, t])
+	var names: Array = L.models.keys() + [_player_model()] + extra_models()
+	var ok: bool = await SvAssets.fetch_all(names)
+	if not ok:
+		_loading.text = "Couldn't download the models. Check the internet connection, then open this again."
+		TouchControls.enabled = true
+		TouchControls.menu_pressed.connect(_leave)
+		TouchControls.back_pressed.connect(_leave)
+		return
+	_loading.queue_free()
+	_build()
+
+## Inside the houses: Paldea's own rooms. "spawn" = just inside the front door (room coordinates); heading 0 faces +z.
+## Cabo Poco's house has its real room (living room, kitchen, stairs); the others use Paldea's generic house rooms.
+const INTERIORS := {
+	"player": {"model": "a_t01_i01", "spawn": Vector3(0.0, 0.0, -1.3), "heading": PI},
+	"rival": {"model": "a_com_house_a01", "spawn": Vector3(0.0, 0.0, -5.0), "heading": 0.0},
+	"northeast": {"model": "a_com_house_a02", "spawn": Vector3(0.0, 0.0, -5.0), "heading": 0.0},
+	"southwest": {"model": "a_com_house_a03", "spawn": Vector3(0.0, 0.0, -5.0), "heading": 0.0},
+}
+const IN_AT := Vector3(4000, 0, 4000)        # rooms are placed far from the town
+var inside := ""                             # the house you're in ("" = outdoors)
+var _interior: Node3D
+var _outdoor: Array = []
+var _env: WorldEnvironment
+var _sun: DirectionalLight3D
+var _fade: ColorRect
+var _busy := false
+
+## Models besides the town's: the rooms (and the townspeople, see _people).
+func extra_models() -> Array:
+	var out := []
+	for k in INTERIORS:
+		out.append(INTERIORS[k].model)
+	return out + people_models()
+
+func _build() -> void:
 	tile = float(L.tile)
 	ox = int(L.origin_tiles[0])
 	oz = int(L.origin_tiles[1])
@@ -50,6 +100,19 @@ func _ready() -> void:
 	var sp: Array = L.spawn
 	pos = Vector3(float(sp[0]), 0.0, float(sp[2]))
 	heading = 0.0
+	for c in get_children():
+		if c != cam and c != player and c != _env and c != _sun and not (c is CanvasLayer):
+			_outdoor.append(c)
+	var cl := CanvasLayer.new()
+	cl.layer = 5
+	_fade = ColorRect.new()
+	_fade.color = Color(0, 0, 0, 0)
+	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	cl.add_child(_fade)
+	add_child(cl)
+	_people()
+	_built = true
 	TouchControls.enabled = true
 	TouchControls.stick_left_only = true
 	TouchControls.menu_pressed.connect(_leave)
@@ -89,7 +152,9 @@ func _environment() -> void:
 	e.fog_density = 0.004
 	env.environment = e
 	add_child(env)
+	_env = env
 	var sun := DirectionalLight3D.new()
+	_sun = sun
 	sun.rotation_degrees = Vector3(-52, 35, 0)
 	sun.light_energy = 1.0
 	sun.light_color = Color(1.0, 0.97, 0.90)
@@ -100,18 +165,45 @@ func _environment() -> void:
 func _tex(name: String) -> Texture2D:
 	return load(DIR + name)
 
+## Ground height at a point (metres), from the corner heights in twinleaf.json (bilinear).
+func height_at(x: float, z: float) -> float:
+	if heights.is_empty():
+		return 0.0
+	var fx := x / tile + ox + pad
+	var fz := z / tile + oz + pad
+	var rows := heights.size() - 1
+	var cols := (heights[0] as Array).size() - 1
+	var ix := clampi(int(floor(fx)), 0, cols - 1)
+	var iz := clampi(int(floor(fz)), 0, rows - 1)
+	var u := clampf(fx - ix, 0.0, 1.0)
+	var v := clampf(fz - iz, 0.0, 1.0)
+	var r0: Array = heights[iz]
+	var r1: Array = heights[iz + 1]
+	return lerpf(lerpf(float(r0[ix]), float(r0[ix + 1]), u), lerpf(float(r1[ix]), float(r1[ix + 1]), u), v)
+
 func _ground() -> void:
 	var size: Array = L.size
 	var w := float(size[0])
 	var h := float(size[1])
-	var pm := PlaneMesh.new()
-	pm.size = Vector2(w + 160.0, h + 160.0)
-	pm.subdivide_width = 8
-	pm.subdivide_depth = 8
-	var mi := MeshInstance3D.new()
-	mi.mesh = pm
 	var origin := Vector2(-ox * tile, -oz * tile)          # where tile (0, 0) of the grid starts, metres
-	mi.position = Vector3(origin.x + w * 0.5, 0, origin.y + h * 0.5)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var rows := heights.size()
+	var cols := (heights[0] as Array).size()
+	var x0 := (-pad - ox) * tile
+	var z0 := (-pad - oz) * tile
+	for j in rows:
+		var row: Array = heights[j]
+		for i in cols:
+			st.add_vertex(Vector3(x0 + i * tile, float(row[i]), z0 + j * tile))
+	for j in rows - 1:
+		for i in cols - 1:
+			var a := j * cols + i
+			st.add_index(a); st.add_index(a + 1); st.add_index(a + cols)
+			st.add_index(a + 1); st.add_index(a + cols + 1); st.add_index(a + cols)
+	st.generate_normals()
+	var mi := MeshInstance3D.new()
+	mi.mesh = st.commit()
 	var sh := Shader.new()
 	sh.code = """
 shader_type spatial;
@@ -156,8 +248,8 @@ func _water() -> void:
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for p in tiles:
 		var x := float(p[0]); var z := float(p[1]); var hlf := tile * 0.5
-		var a := Vector3(x - hlf, 0.05, z - hlf); var b := Vector3(x + hlf, 0.05, z - hlf)
-		var c := Vector3(x + hlf, 0.05, z + hlf); var d := Vector3(x - hlf, 0.05, z + hlf)
+		var a := Vector3(x - hlf, -0.2, z - hlf); var b := Vector3(x + hlf, -0.2, z - hlf)
+		var c := Vector3(x + hlf, -0.2, z + hlf); var d := Vector3(x - hlf, -0.2, z + hlf)
 		for v in [a, b, c, a, c, d]:
 			st.set_normal(Vector3.UP)
 			st.add_vertex(v)
@@ -171,12 +263,12 @@ func _water() -> void:
 	mi.material_override = m
 	add_child(mi)
 
-func _model(name: String) -> PackedScene:
-	return load(DIR + "models/" + name + ".glb")
+func _model(name: String) -> Node3D:
+	return SvAssets.scene(name)
 
 func _houses() -> void:
 	for h in L.houses:
-		var n: Node3D = _model(h.model).instantiate()
+		var n: Node3D = _model(h.model)
 		n.position = Vector3(float(h.pos[0]), float(h.pos[1]), float(h.pos[2]))
 		add_child(n)
 		var m: Dictionary = L.models[h.model]
@@ -187,12 +279,7 @@ func _houses() -> void:
 
 ## The mesh(es) of a converted model, for instancing (MultiMesh needs a Mesh, not a scene).
 func _meshes(name: String) -> Array:
-	var root: Node = _model(name).instantiate()
-	var out := []
-	for mi in root.find_children("*", "MeshInstance3D", true, false):
-		out.append(mi.mesh)
-	root.free()
-	return out
+	return SvAssets.meshes(name)
 
 ## Trees in 32 m chunks, one MultiMesh per chunk and model, so the camera culls what it can't see.
 func _trees() -> void:
@@ -216,7 +303,7 @@ func _trees() -> void:
 				var t: Dictionary = list[i]
 				var s := float(t.scale)
 				var b := Basis(Vector3.UP, deg_to_rad(float(t.rot))).scaled(Vector3(s, s, s))
-				mm.set_instance_transform(i, Transform3D(b, Vector3(float(t.pos[0]), 0, float(t.pos[2]))))
+				mm.set_instance_transform(i, Transform3D(b, Vector3(float(t.pos[0]), float(t.pos[1]), float(t.pos[2]))))
 			var mmi := MultiMeshInstance3D.new()
 			mmi.multimesh = mm
 			mmi.visibility_range_end = 140.0
@@ -230,17 +317,18 @@ func _scatter(tiles: Array, models: Array, per_tile: int, smin: float, smax: flo
 	rng.seed = 201
 	var meshes := []
 	for m in models:
-		if ResourceLoader.exists(DIR + "models/" + m + ".glb"):
+		if SvAssets.has(m):
 			meshes.append(_meshes(m))
 	if meshes.is_empty():
 		return
-	var mat: StandardMaterial3D = null
-	if tint.a > 0:
-		mat = StandardMaterial3D.new()
-		mat.albedo_color = tint
-		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-		mat.roughness = 0.9
-		mat.vertex_color_use_as_albedo = true
+	var mat: ShaderMaterial = null
+	if tint.a > 0:            # one tint for all the grass, shaded per clump, swaying
+		mat = ShaderMaterial.new()
+		mat.shader = preload("res://shaders/sv_wind.gdshader")
+		mat.set_shader_parameter("has_tex", false)
+		mat.set_shader_parameter("albedo", tint)
+		mat.set_shader_parameter("sway", SvAssets.SWAY.grass)
+		mat.set_shader_parameter("use_instance_color", true)
 	for mi_list in meshes:
 		for mesh in mi_list:
 			var mm := MultiMesh.new()
@@ -255,7 +343,7 @@ func _scatter(tiles: Array, models: Array, per_tile: int, smin: float, smax: flo
 				var z := float(p[1]) + rng.randf_range(-tile * 0.5, tile * 0.5)
 				var s := rng.randf_range(smin, smax)
 				var b := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * rng.randf_range(0.9, 1.3), s))
-				mm.set_instance_transform(i, Transform3D(b, Vector3(x, 0, z)))
+				mm.set_instance_transform(i, Transform3D(b, Vector3(x, height_at(x, z), z)))
 				var v := rng.randf_range(0.75, 1.1)
 				mm.set_instance_color(i, Color(v * rng.randf_range(0.9, 1.05), v, v * rng.randf_range(0.85, 1.0)))
 			var mmi := MultiMeshInstance3D.new()
@@ -265,8 +353,17 @@ func _scatter(tiles: Array, models: Array, per_tile: int, smin: float, smax: flo
 			mmi.visibility_range_end = 90.0
 			add_child(mmi)
 
+## The Scarlet player matching the gender picked in the intro (user://intro.json), boy by default.
+func _player_model() -> String:
+	var g := "boy"
+	if FileAccess.file_exists("user://intro.json"):
+		var j = JSON.parse_string(FileAccess.get_file_as_string("user://intro.json"))
+		if j is Dictionary and String(j.get("gender", "boy")) == "girl":
+			g = "girl"
+	return "player_" + g
+
 func _player() -> void:
-	player = _model("player").instantiate()
+	player = _model(_player_model())
 	add_child(player)
 	anim = player.find_children("*", "AnimationPlayer", true, false)[0]
 	for n in anim.get_animation_list():
@@ -282,6 +379,8 @@ func _play(name: String, speed := 1.0) -> void:
 # --- input, movement, camera -------------------------------------------------------------------------------
 
 func _input(e: InputEvent) -> void:
+	if _box_input(e):
+		return
 	var half := get_viewport().get_visible_rect().size.x * 0.5
 	if e is InputEventScreenTouch:
 		var t := e as InputEventScreenTouch
@@ -308,12 +407,17 @@ func blocked_at(x: float, z: float) -> bool:
 	return false
 
 func _free(p: Vector3) -> bool:
+	for n in _npcs:
+		if Vector2(p.x, p.z).distance_to(Vector2(n.node.position.x, n.node.position.z)) < 0.7:
+			return false
 	for o in [Vector2(RADIUS, 0), Vector2(-RADIUS, 0), Vector2(0, RADIUS), Vector2(0, -RADIUS)]:
 		if blocked_at(p.x + o.x, p.z + o.y):
 			return false
 	return true
 
 func _physics_process(dt: float) -> void:
+	if not _built or _busy:
+		return
 	var v := TouchControls.vector()
 	if Input.is_physical_key_pressed(KEY_Q):
 		yaw += 90.0 * dt
@@ -327,18 +431,22 @@ func _physics_process(dt: float) -> void:
 		var fwd := Vector3(-sin(deg_to_rad(yaw)), 0, -cos(deg_to_rad(yaw)))
 		var right := Vector3(-fwd.z, 0, fwd.x)
 		var dir := (right * v.x + fwd * -v.y).normalized()
+		if inside != "":
+			speed = minf(speed, 3.0)          # no sprinting indoors
 		var step := dir * speed * dt
 		var nx := pos + Vector3(step.x, 0, 0)
-		if _free(nx):
+		if (_free_in(nx) if inside != "" else _free(nx)):
 			pos = nx
 		var nz := pos + Vector3(0, 0, step.z)
-		if _free(nz):
+		if (_free_in(nz) if inside != "" else _free(nz)):
 			pos = nz
 		heading = lerp_angle(heading, atan2(dir.x, dir.z), 1.0 - exp(-14.0 * dt))
 		_play("run" if running else "walk")
 	else:
 		_play("idle")
+	pos.y = _floor_in(pos) if inside != "" else height_at(pos.x, pos.z)
 	player.position = pos
+	_update_chips()
 	player.rotation = Vector3(0, heading, 0)
 	_update_camera(dt)
 
@@ -347,8 +455,20 @@ func _update_camera(dt: float) -> void:
 	var y := deg_to_rad(yaw)
 	var p := deg_to_rad(CAM_PITCH)
 	var back := Vector3(sin(y) * cos(p), sin(p), cos(y) * cos(p))
-	# pull the camera in front of trees and walls between it and the player (checked on the tile grid)
 	var d := cam_dist
+	if inside != "":            # indoors: closer, higher, and kept in front of walls by a ray
+		p = deg_to_rad(38.0)
+		back = Vector3(sin(y) * cos(p), sin(p), cos(y) * cos(p))
+		d = 4.5
+		var q := PhysicsRayQueryParameters3D.create(target, target + back * d)
+		var hit := get_world_3d().direct_space_state.intersect_ray(q)
+		if hit:
+			d = maxf(0.8, target.distance_to(hit.position) - 0.3)
+		var want_in := target + back * d
+		cam.position = cam.position.lerp(want_in, 1.0 - exp(-10.0 * dt)) if dt < 1.0 else want_in
+		cam.look_at(target, Vector3.UP)
+		return
+	# pull the camera in front of trees and walls between it and the player (checked on the tile grid)
 	var k := 1.5
 	while k <= cam_dist:
 		var q := target + back * k
@@ -359,3 +479,254 @@ func _update_camera(dt: float) -> void:
 	var want := target + back * d
 	cam.position = cam.position.lerp(want, 1.0 - exp(-10.0 * dt)) if dt < 1.0 else want
 	cam.look_at(target, Vector3.UP)
+
+# --- going inside ----------------------------------------------------------------------------------------------
+
+func _near_door() -> String:
+	for h in L.houses:
+		var d: Array = h.door
+		if Vector2(pos.x, pos.z).distance_to(Vector2(float(d[0]), float(d[1]))) < 3.0:
+			return String(h.key)
+	return ""
+
+func _update_chips() -> void:
+	if inside != "":
+		var sp: Vector3 = IN_AT + INTERIORS[inside].spawn
+		if Vector2(pos.x, pos.z).distance_to(Vector2(sp.x, sp.z)) < 2.0:
+			if not TouchControls.has_chip("door"):
+				TouchControls.show_chip("door", "Go out", _go_out)
+		elif TouchControls.has_chip("door"):
+			TouchControls.hide_chip("door")
+		return
+	var near := _near_door()
+	if near != "" and INTERIORS.has(near):
+		if not TouchControls.has_chip("door"):
+			TouchControls.show_chip("door", "Go in", _go_in.bind(near))
+	elif TouchControls.has_chip("door"):
+		TouchControls.hide_chip("door")
+	_update_talk()
+
+func _fade_to(a: float) -> void:
+	var tw := create_tween()
+	tw.tween_property(_fade, "color:a", a, 0.25)
+	await tw.finished
+
+func _go_in(key: String) -> void:
+	if _busy:
+		return
+	_busy = true
+	TouchControls.hide_chip("door")
+	_play("idle")
+	await _fade_to(1.0)
+	for n in _outdoor:
+		n.visible = false
+	_interior = _model(INTERIORS[key].model)
+	_interior.position = IN_AT
+	add_child(_interior)
+	for mi in _interior.find_children("*", "MeshInstance3D", true, false):
+		var body := StaticBody3D.new()
+		var cs := CollisionShape3D.new()
+		cs.shape = (mi as MeshInstance3D).mesh.create_trimesh_shape()
+		body.add_child(cs)
+		_interior.add_child(body)
+		body.global_transform = (mi as MeshInstance3D).global_transform
+	inside = key
+	_sun.shadow_enabled = false             # the roof would shade the whole room
+	_env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	_env.environment.ambient_light_color = Color(1.0, 0.95, 0.88)
+	_env.environment.ambient_light_energy = 0.9
+	_env.environment.fog_enabled = false
+	pos = IN_AT + INTERIORS[key].spawn
+	heading = float(INTERIORS[key].heading)
+	yaw = rad_to_deg(heading) + 180.0
+	await get_tree().physics_frame          # let the room's collision settle before standing on it
+	pos.y = _floor_in(pos)
+	player.position = pos
+	player.rotation = Vector3(0, heading, 0)
+	_update_camera(1.0)
+	await _fade_to(0.0)
+	_busy = false
+
+func _go_out() -> void:
+	if _busy or inside == "":
+		return
+	_busy = true
+	TouchControls.hide_chip("door")
+	_play("idle")
+	await _fade_to(1.0)
+	var key := inside
+	inside = ""
+	_interior.queue_free()
+	_interior = null
+	for n in _outdoor:
+		n.visible = true
+	_sun.shadow_enabled = true
+	_env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	_env.environment.ambient_light_energy = 0.45
+	_env.environment.fog_enabled = true
+	for h in L.houses:
+		if String(h.key) == key:
+			var d: Array = h.door
+			pos = Vector3(float(d[0]), 0.0, float(d[1]) + tile * 0.6)
+	heading = 0.0                             # facing south, away from the door
+	yaw = 180.0
+	pos.y = height_at(pos.x, pos.z)
+	player.position = pos
+	player.rotation = Vector3(0, heading, 0)
+	_update_camera(1.0)
+	await _fade_to(0.0)
+	_busy = false
+
+## Indoors: the room's own geometry blocks (a sphere at knee and chest height).
+func _free_in(p: Vector3) -> bool:
+	var space := get_world_3d().direct_space_state
+	var q := PhysicsShapeQueryParameters3D.new()
+	var sh := SphereShape3D.new()
+	sh.radius = 0.28
+	q.shape = sh
+	for hgt in [0.55, 1.2]:
+		q.transform = Transform3D(Basis(), Vector3(p.x, pos.y + hgt, p.z))
+		if not space.intersect_shape(q, 1).is_empty():
+			return false
+	return true
+
+func _floor_in(p: Vector3) -> float:
+	var q := PhysicsRayQueryParameters3D.create(Vector3(p.x, pos.y + 1.0, p.z), Vector3(p.x, pos.y - 3.0, p.z))
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	return float(hit.position.y) if hit else pos.y
+
+# --- people and signs ------------------------------------------------------------------------------------------
+
+var _npcs: Array = []           # [{node, anim, lines, heading}]
+var _box: PanelContainer
+var _box_text: Label
+var _pages: Array = []
+var _talking: Dictionary = {}
+
+func people_models() -> Array:
+	return L.get("people_models", [])
+
+func _names() -> Array:
+	var me := "Lucas"
+	var rival := "Barry"
+	if FileAccess.file_exists("user://intro.json"):
+		var j = JSON.parse_string(FileAccess.get_file_as_string("user://intro.json"))
+		if j is Dictionary:
+			me = String(j.get("name", "Dawn" if String(j.get("gender", "boy")) == "girl" else "Lucas"))
+			rival = String(j.get("rival", "Barry"))
+	return [me, rival]
+
+func _people() -> void:
+	for p in L.get("people", []):
+		var n := _model(String(p.model))
+		if n == null:
+			continue
+		n.position = Vector3(float(p.pos[0]), float(p.pos[1]), float(p.pos[2]))
+		n.rotation.y = float(p.heading)
+		add_child(n)
+		_outdoor.append(n)
+		var ap: AnimationPlayer = null
+		var aps := n.find_children("*", "AnimationPlayer", true, false)
+		if not aps.is_empty():
+			ap = aps[0]
+			for a in ap.get_animation_list():
+				ap.get_animation(a).loop_mode = Animation.LOOP_LINEAR
+			ap.play("idle")
+			ap.seek(randf() * 2.0, true)      # so they don't breathe in step
+		_npcs.append({"node": n, "anim": ap, "lines": p.lines, "heading": float(p.heading)})
+	# the speech box: bottom of the screen, tap to go on
+	var cl := CanvasLayer.new()
+	cl.layer = 4
+	_box = PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(1, 1, 1, 0.95)
+	sb.border_color = Color(0.18, 0.2, 0.28)
+	sb.set_border_width_all(3)
+	sb.set_corner_radius_all(18)
+	sb.set_content_margin_all(22)
+	_box.add_theme_stylebox_override("panel", sb)
+	_box.anchor_left = 0.05
+	_box.anchor_right = 0.95
+	_box.anchor_top = 0.72
+	_box.anchor_bottom = 0.95
+	_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_box_text = Label.new()
+	_box_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_box_text.add_theme_font_size_override("font_size", 30)
+	_box_text.add_theme_color_override("font_color", Color(0.2, 0.2, 0.25))
+	_box.add_child(_box_text)
+	_box.visible = false
+	cl.add_child(_box)
+	add_child(cl)
+
+func _nearest_talk() -> Dictionary:
+	if inside != "":
+		return {}
+	var me := Vector2(pos.x, pos.z)
+	var face := Vector2(sin(heading), cos(heading))
+	var best := {}
+	var bd := 2.4
+	for n in _npcs:
+		var q := Vector2(n.node.position.x, n.node.position.z)
+		var d := me.distance_to(q)
+		if d < bd and (q - me).normalized().dot(face) > 0.2:
+			bd = d
+			best = {"kind": "talk", "npc": n, "lines": n.lines}
+	for sgn in L.get("signs", []):
+		var q := Vector2(float(sgn.pos[0]), float(sgn.pos[2]))
+		var d := me.distance_to(q)
+		if d < minf(bd, 2.6) and (q - me).normalized().dot(face) > 0.2:
+			bd = d
+			best = {"kind": "read", "lines": sgn.lines}
+	return best
+
+func _update_talk() -> void:
+	if _box.visible:
+		return
+	var t := _nearest_talk()
+	if t.is_empty():
+		if TouchControls.has_chip("talk"):
+			TouchControls.hide_chip("talk")
+		return
+	var label := "Talk" if t.kind == "talk" else "Read"
+	TouchControls.show_chip("talk", label, _talk.bind(t))
+
+func _talk(t: Dictionary) -> void:
+	if _box.visible or _busy:
+		return
+	var nm := _names()
+	_pages = []
+	for l in t.lines:
+		_pages.append(String(l).replace("{PLAYER}", nm[0]).replace("{RIVAL}", nm[1]))
+	if t.kind == "talk":                     # turn to face the player
+		var n: Dictionary = t.npc
+		var to := Vector2(pos.x, pos.z) - Vector2(n.node.position.x, n.node.position.z)
+		n.node.rotation.y = atan2(to.x, to.y)
+	_talking = t
+	TouchControls.hide_chip("talk")
+	TouchControls.hide_chip("door")
+	_play("idle")
+	_busy = true
+	_next_page()
+
+func _next_page() -> void:
+	if _pages.is_empty():
+		_box.visible = false
+		if _talking.get("kind", "") == "talk":
+			var n: Dictionary = _talking.npc
+			n.node.rotation.y = n.heading
+		_talking = {}
+		_busy = false
+		return
+	_box_text.text = _pages.pop_front()
+	_box.visible = true
+
+func _box_input(e: InputEvent) -> bool:
+	if not _box or not _box.visible:
+		return false
+	var tap: bool = (e is InputEventScreenTouch and e.pressed) or (e is InputEventMouseButton and e.pressed) \
+		or e.is_action_pressed("ui_accept")
+	if tap:
+		get_viewport().set_input_as_handled()
+		_next_page()
+	return true

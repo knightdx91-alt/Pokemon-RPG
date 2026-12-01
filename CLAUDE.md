@@ -578,7 +578,19 @@ git works).
 - Paldea pieces: houses field_graphic/terrain_model/objects_un_<t01house01 ...>/, trees plants_me_tree_*, encounter grass
   plants_me_main_grass* (tiny clumps meant for instancing), ground = field_graphic/terrain_splat_tex global_color_layer_array
   (60 layers). Paldea's own terrain is tiled heightmaps (field_graphic/terrain/ter_XX_YY.trtrr + splat maps), not decoded.
-- The test (v0.4.35): `python3 tools/sv_town.py /tmp/sv/romfs game/assets/sv` (Platinum's Twinleaf + Route 201 tiles, 4 m a
-  tile) + scenes/sv_field.tscn (scripts/sv_field.gd); field Menu -> "Twinleaf, Scarlet style (test)". Not yet: the owner's
-  verdict, layered / custom shaders (houses' second texture layers, wind), the player's blend shapes, other genders / outfits,
-  interiors, NPCs. Renders here are software GL in xvfb, so phone frame rate is unmeasured.
+- The test (v0.4.35, extended v0.4.36): `python3 tools/sv_town.py /tmp/sv/romfs game/assets/sv build/sv` writes twinleaf.json +
+  ground PNGs into the game and the models into build/sv; `bash tools/r2_upload.sh build/sv sv/v1` uploads them; autoload
+  `SvAssets` (scripts/sv_assets.gd) downloads them on first use into user://sv/v1/ and loads them at run time (GLTFDocument;
+  raise VERSION when converted files change). Material extras (sv_model `extras`, read from Godot's material meta "extras"):
+  {"sv": "layered"} -> shaders/sv_layered.gdshader (base on UV0, weathering layer on UV0, mask on UV1 x LayerMaskScale1),
+  {"wind": leaves | trunk | grass} -> shaders/sv_wind.gdshader. Terrain: corner heights (flat where you walk, hills from the
+  distance to walkable tiles, a dip under the pond) in twinleaf.json `heights` / `pad`. Players: `sv_character.LOOKS` boy
+  (short hair hrs0001, long trousers drs00) / girl (hrs0000, shorts drs01 + legs lgw0000), picked from intro.json gender;
+  part bone slots hair 72, face 93, outfit 114; skin layers 1 (+3 when equal) take SKIN_TONE. Scarlet has ONE face model and
+  no face blend shapes (eyelashes / teeth have them; the face swaps mesh variants), so no blinking yet. Interiors:
+  sv_field INTERIORS (player = field_graphic/common_model/a_t01_i01, Cabo Poco's real room, 120k tris / 24 MB; others
+  a_com_house_a01..03), "Go in" / "Go out" chips, trimesh collision from the room's meshes. People: sv_town maps Platinum
+  graphics ids to Paldea townsfolk (`NPC_MODELS`, chara/model_uq/<trNNNN_name>/trNNNN_00.trmdl + motion_uq idle / walk via
+  `sv_character.townsperson`; `extra_mesh` drops masks, props and alternative hair) and pulls each person's / sign's new-game
+  lines statically from data/scripts (`script_lines`); "Talk" / "Read" chips and a speech box.
+  Not yet: the owner's verdict, blinking, the people walking about, sounds / music in the test, Paldea's own terrain.

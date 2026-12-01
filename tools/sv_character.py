@@ -9,7 +9,7 @@ bones and 72.. for the part's own extra bones (its trskl: hair strands, eyes...)
 Euler rotations are applied Z * Y * X (checked against all 72 inverse bind matrices).
 Animations (sv_anim) drive base bones by name; frames are at their own fps (60).
 """
-import sys, os, posixpath
+import sys, os, posixpath, re
 import numpy as np
 sys.path.insert(0, os.path.dirname(__file__))
 import sv_fb as fb
@@ -17,6 +17,19 @@ import sv_model, sv_skel, sv_anim
 from sv_trinity import Romfs
 
 BASE_SKEL = 'chara/model_pc_base/model/p0_base.trskl'
+LOOKS = {   # the player's gender (intro.json) -> parts; Scarlet has one face model, the look comes from hair and outfit
+    'boy': ['chara/model_pc/p0_face0000_heroine/p0_face0000_00_face00.trmdl',
+            'chara/model_pc/p0_hrs0001_defaultm/p0_hrs0001_00_hrs00.trmdl',
+            'chara/model_pc/p1_drs0000_uniform/p1_drs0000_00_drs00.trmdl',
+            'chara/model_pc/p0_ftw0000_schoolsneaker/p0_ftw0000_00_ftw00.trmdl',
+            'chara/model_pc/p0_glv0000_hand/p0_glv0000_00_glv00.trmdl'],
+    'girl': ['chara/model_pc/p0_face0000_heroine/p0_face0000_00_face00.trmdl',
+             'chara/model_pc/p0_hrs0000_defaultf/p0_hrs0000_00_hrs00.trmdl',
+             'chara/model_pc/p1_drs0000_uniform/p1_drs0000_00_drs01.trmdl',
+             'chara/model_pc/p0_ftw0000_schoolsneaker/p0_ftw0000_00_ftw00.trmdl',
+             'chara/model_pc/p0_glv0000_hand/p0_glv0000_00_glv00.trmdl',
+             'chara/model_pc/p0_lgw0000_barefoot/p0_lgw0000_00_lgw00.trmdl'],
+}
 DEFAULT_PARTS = [
     'chara/model_pc/p0_face0000_heroine/p0_face0000_00_face00.trmdl',
     'chara/model_pc/p0_hrs0000_defaultf/p0_hrs0000_00_hrs00.trmdl',
@@ -25,9 +38,10 @@ DEFAULT_PARTS = [
     'chara/model_pc/p0_glv0000_hand/p0_glv0000_00_glv00.trmdl',
 ]
 # where each part type's own bones start in the combined palette (hair 72.., face 93..; others 72..)
-PART_SLOT = {'_hrs': 72, '_face': 93}
+PART_SLOT = {'_hrs': 72, '_face': 93, '_drs': 114}
 MOTION = 'chara/motion_pc/base/p0_00_%s.tranm'
-DEFAULT_ANIMS = {'idle': '00000_defaultwait01_loop', 'walk': '00030_walk01_loop', 'run': '00070_run01_loop'}
+DEFAULT_ANIMS = {'idle': '00000_defaultwait01_loop', 'walk': '00030_walk01_loop', 'run': '00070_run01_loop',
+                 'surprise': '00561_surprise01_loop'}
 
 
 def mat_quat(R):
@@ -53,10 +67,10 @@ def ibm4(b):
     return m
 
 
-def build(rf, out, parts=DEFAULT_PARTS, anims=DEFAULT_ANIMS):
+def build(rf, out, parts=DEFAULT_PARTS, anims=DEFAULT_ANIMS, base_skel=BASE_SKEL, motion=MOTION, skip=None):
     g = sv_model.Glb()
     cache = {}
-    base = sv_skel.read(rf.file(BASE_SKEL))
+    base = sv_skel.read(rf.file(base_skel))
     bw = sv_skel.world_matrices(base['nodes'])
     node_of = {}                     # (owner, node index) -> glTF node
     name_node = {}
@@ -78,7 +92,7 @@ def build(rf, out, parts=DEFAULT_PARTS, anims=DEFAULT_ANIMS):
         dirn = mdl.rsplit('/', 1)[0] + '/'
         mr = fb.root(rf.file(mdl))
         skl = mr.table(2).string(0) if mr.table(2) else None
-        part = sv_skel.read(rf.file(dirn + skl)) if skl and rf.file(dirn + skl) else {'nodes': [], 'bones': []}
+        part = sv_skel.read(rf.file(dirn + skl)) if skl and rf.file(dirn + skl) and dirn + skl != base_skel else {'nodes': [], 'bones': []}
         pw = sv_skel.world_matrices(part['nodes'])
         # attach the part's roots to the base node whose world matrix explains their bind pose
         for i, n in enumerate(part['nodes']):
@@ -118,7 +132,7 @@ def build(rf, out, parts=DEFAULT_PARTS, anims=DEFAULT_ANIMS):
         g.skins = getattr(g, 'skins', [])
         g.skins.append({'joints': joints, 'inverseBindMatrices': ibm_acc, 'skeleton': scene_roots[0]})
         n_before = len(g.nodes)
-        sv_model.convert(rf, mdl, None, glb=g, tex_cache=cache, skinned=True)
+        sv_model.convert(rf, mdl, None, glb=g, tex_cache=cache, skinned=True, skip=skip)
         for k in range(n_before, len(g.nodes)):
             g.nodes[k]['skin'] = len(g.skins) - 1
             scene_roots.append(k)
@@ -126,7 +140,7 @@ def build(rf, out, parts=DEFAULT_PARTS, anims=DEFAULT_ANIMS):
     g.animations = []
     speeds = {}
     for aname, key in anims.items():
-        d = rf.file(MOTION % key)
+        d = rf.file(motion % key)
         if d is None:
             print('missing motion', key)
             continue
@@ -172,3 +186,27 @@ if __name__ == '__main__':
     import json
     json.dump({'speeds': sp}, open(sys.argv[2].rsplit('.', 1)[0] + '.json', 'w'), indent=1)
     print('root speeds (m/s):', sp)
+
+
+def townsperson(rf, out, folder, max_tex=512):
+    """A Paldea townsperson (chara/model_uq/<folder>/): one model on its own skeleton, idle + walk."""
+    num = folder.split('_')[0]
+    base = 'chara/model_uq/%s/%s_00' % (folder, num)
+    sv_model.MAX_TEX = max_tex
+    return build(rf, out, [base + '.trmdl'], {'idle': '00000_defaultwait01_loop', 'walk': '00030_walk01_loop'},
+                 base_skel=base + '.trskl', motion='chara/motion_uq/%s/%s_00_%%s.tranm' % (folder, num), skip=extra_mesh)
+
+
+def extra_mesh(name):
+    """Townsfolk models carry variations the game switches on: masks, props (obj_..., towel), alternative hair.
+    Keep the first of each: hair00 / hairstyle1 / front1 / sleeve01, drop the rest."""
+    n = name.replace('_mesh_shape', '')
+    if 'mask' in n or n.startswith('obj_') or 'towel' in n:
+        return True
+    if re.search(r'(hair|hairup|hairstyle|sleeve)0?[1-9]$', n) and not re.search(r'(hairstyle|hairup|hair|sleeve)(1|01)$', n):
+        return True
+    if re.search(r'(hair\d*|hairup\d*|hairstyle\d*)$', n) and re.search(r'0[1-9]$', n):
+        return True
+    if re.match(r'(front|back)[2-9]', n):
+        return True
+    return False

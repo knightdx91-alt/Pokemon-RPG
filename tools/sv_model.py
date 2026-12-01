@@ -90,15 +90,24 @@ class Glb:
         s.accs.append(a)
         return len(s.accs) - 1
 
-    def texture(s, key, img):
-        if key in s.tex_index:
-            return s.tex_index[key]
+    def image(s, key, img):
+        """An image in the glb (also ones no glTF material uses: layer textures read by the game's own shaders)."""
+        if not hasattr(s, 'img_index'):
+            s.img_index = {}
+        if key in s.img_index:
+            return s.img_index[key]
         if MAX_TEX and max(img.size) > MAX_TEX:
             f = MAX_TEX / max(img.size)
             img = img.resize((max(1, int(img.width * f)), max(1, int(img.height * f))), 1)
         bio = io.BytesIO(); img.save(bio, 'PNG')
         s.imgs.append({'bufferView': s.view(bio.getvalue()), 'mimeType': 'image/png', 'name': key})
-        s.texs.append({'source': len(s.imgs) - 1, 'sampler': 0})
+        s.img_index[key] = len(s.imgs) - 1
+        return s.img_index[key]
+
+    def texture(s, key, img):
+        if key in s.tex_index:
+            return s.tex_index[key]
+        s.texs.append({'source': s.image(key, img), 'sampler': 0})
         s.tex_index[key] = len(s.texs) - 1
         return s.tex_index[key]
 
@@ -109,7 +118,9 @@ class Glb:
              'samplers': [{'magFilter': 9729, 'minFilter': 9987, 'wrapS': 10497, 'wrapT': 10497}],
              'buffers': [{'byteLength': s.off}]}
         if s.imgs:
-            j['images'] = s.imgs; j['textures'] = s.texs
+            j['images'] = s.imgs
+            if s.texs:
+                j['textures'] = s.texs
         if getattr(s, 'skins', None):
             j['skins'] = s.skins
         if getattr(s, 'animations', None):
@@ -176,6 +187,8 @@ def mat_gltf(g, rf, base, name, info, cache):
         img = load_tex(rf, base, tx['BaseColorMap'], cache)
         layers = [info['vec4'].get('BaseColorLayer%d' % k) for k in range(1, 5)]
         if info.get('shader_name') == 'SSS' and layers[0] is not None:
+            if layers[2] is not None and np.allclose(layers[2][:3], layers[0][:3], atol=0.05):
+                layers[2] = SKIN_TONE + [1.0]      # layer 3 repeats the skin tone (knees, knuckles)
             layers[0] = SKIN_TONE + [1.0]      # one skin tone for face, arms and legs (the player picks it in the real game)
         if img is not None and 'LayerMaskMap' in tx and any(layers):
             mask = load_tex(rf, base, tx['LayerMaskMap'], cache)
@@ -209,10 +222,29 @@ def mat_gltf(g, rf, base, name, info, cache):
     if sh.get('EnableAlphaTest', 'False') == 'True':
         m['alphaMode'] = 'MASK'; m['alphaCutoff'] = info['floats'].get('DiscardValue', 0.5) or 0.5
         m['doubleSided'] = True
+    # what glTF can't say goes in extras, read by the game (scripts/sv_assets.gd)
+    ex = {}
+    if int(sh.get('NumMaterialLayer', '1') or 1) >= 2 and 'LayerMaskMap' in tx and 'BaseColorMap1' in tx \
+            and sh.get('LayerMaskSource', 'Texture') == 'Texture':
+        mask = load_tex(rf, base, tx['LayerMaskMap'], cache)
+        lay = load_tex(rf, base, tx['BaseColorMap1'], cache)
+        if mask is not None and lay is not None:
+            ex = {'sv': 'layered', 'mask': g.image(base + tx['LayerMaskMap'], mask),
+                  'layer': g.image(base + tx['BaseColorMap1'], lay),
+                  'mask_scale': float(info['floats'].get('LayerMaskScale1', 1.0)),
+                  'layer_color': (info['vec4'].get('BaseColorLayer1') or [1, 1, 1, 1])[:3],
+                  'layer_uv': list(info['vec4'].get('UVScaleOffset1') or [1, 1, 0, 0]),
+                  'uv': list(info['vec4'].get('UVScaleOffset') or [1, 1, 0, 0])}
+    if info.get('shader_name') in ('Tree', 'BGWind') or 'WindMaskMap' in tx:
+        ex['wind'] = 'leaves' if (sh.get('EnableAlphaTest') == 'True' or 'WindMaskMap' in tx) else 'trunk'
+    if info.get('shader_name') == 'Grass':
+        ex['wind'] = 'grass'
+    if ex:
+        m['extras'] = ex
     return m
 
 
-def convert(rf, mdl_path, out, lod=0, glb=None, transform=None, tex_cache=None, skinned=False):
+def convert(rf, mdl_path, out, lod=0, glb=None, transform=None, tex_cache=None, skinned=False, skip=None):
     """Add one model to `glb` (or a new one, written to `out`). `transform` = 4x4 world matrix for the node."""
     base = mdl_path.rsplit('/', 1)[0] + '/' if '/' in mdl_path else ''
     d = rf.file(mdl_path)
@@ -230,6 +262,8 @@ def convert(rf, mdl_path, out, lod=0, glb=None, transform=None, tex_cache=None, 
     mat_index = {}
     prims = []
     for me, bb in zip(msh.vec_table(1), buf.vec_table(1)):
+        if skip and skip(me.string(0)):
+            continue
         itype = me.scalar(2, 'I')
         idt = {0: np.uint8, 1: '<u2', 2: '<u4'}[itype]
         idx_all = np.frombuffer(bb.vec_table(0)[0].vec_bytes(0), idt).astype(np.uint32)
