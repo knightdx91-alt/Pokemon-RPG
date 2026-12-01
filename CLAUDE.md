@@ -405,3 +405,17 @@ git works).
   no mipmaps. Additive blending (src alpha, one: the wind-in-the-grass overlays) = `blend_add`.
 - Same ORAS camera. Not yet: Route 1 / the cells around, warps / people (ZO a/0/1/2), the lamps' glass, collision from the
   game's own data.
+
+## 🌺 Alola (Pokémon Ultra Moon) — in progress (owner, 1 Dec 2026: "Yes Ultra Moon, keep going")
+- ROM: Drive id `1T9i0ItuNp8Ba0--MZhr5nna2rDswdren` (zip) -> 3ds_decomp -o /tmp/um (11 GB, ephemeral).
+- Field areas: a/0/8/3, 11 members per area (ED, BG models, TR, AC, AS, aa, AE, ZS, ZI, EA, BG small). Model BG: [0] GFTextures,
+  [1] GFShaders, [2] extra GFModels, [3]/[4] the terrain GFModel, [5]/[6] animations. Melemele Island = areas 0-12 (texture
+  prefix f0102); area 1 (member 12) holds Iki Town's round plaza and the path north; area 29 (f0102r0101) = the player's house
+  inside, 30-39 more interiors. a/0/8/6 (1500 'BG', GFModelPack 0x15122117 inside) = probably the buildings / props; the small
+  last BG of each group (records starting 00 05 12 ..) = probably their placements. Not decoded yet.
+- `tools/um_map.py <root> <area> <out> <slug>`: terrain + extra models through usum_models.build_glb (same GFL2 readers and
+  PicaMaterial shading as the Pokémon), images saved as PNG "file" units, `vcol: raw`; map.json `game: um`, `glbs` [...].
+  field.gd's ORAS loader takes several glbs (`glbs` + one sidecar each, with their LUTs).
+- Open problems seen on area 1: (1) shading: the ground materials blend 2-3 textures by vertex alpha and use the reflection
+  LUT / constants (the Pokémon fit doesn't suit maps: dark, orange paths); (2) scale: the area spans ~14,500 x 10,400 units,
+  the player is far too small (needs SM's tile size); (3) buildings and props are not placed (see above); (4) camera.

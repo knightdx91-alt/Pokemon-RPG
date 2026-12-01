@@ -175,7 +175,7 @@ func _layout() -> void:
 func _load_map(name: String) -> void:
 	var dir := "res://assets/field/%s/" % name
 	_map = JSON.parse_string(FileAccess.get_file_as_string(dir + "map.json"))
-	if _map.get("game", "") == "oras":
+	if _map.get("game", "") in ["oras", "um"]:
 		_load_oras(dir)
 		return
 	# Black / White (tools/bw_field.py): blocked tiles from the land grid like Platinum, but no BDHC plates: the
@@ -215,10 +215,25 @@ func _load_oras(dir: String) -> void:
 	var root := Node3D.new()
 	root.scale = Vector3.ONE * _oras_scale
 	_world.add_child(root)
-	var land: Node3D = (load(dir + String(_map.glb)) as PackedScene).instantiate()
+	# Omega Ruby / X: one land.glb + land.json; Ultra Moon (tools/um_map.py): several glbs, each with its sidecar
+	var parts: Array = []
+	if _map.has("glbs"):
+		for g in _map.glbs:
+			parts.append([g + ".glb", g + ".json"])
+	else:
+		parts.append([String(_map.glb), "land.json"])
+	for part in parts:
+		_load_oras_part(root, dir, part[0], part[1])
+	var sp: Array = _map.get("spawn", [0, 0])
+	pos = Vector3(sp[0], 200.0, sp[1]) * Vector3(_oras_scale, 1, _oras_scale)
+	_need_spawn_height = true
+
+func _load_oras_part(root: Node3D, dir: String, glb: String, side_file: String) -> void:
+	var land: Node3D = (load(dir + glb) as PackedScene).instantiate()
 	root.add_child(land)
-	var side: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(dir + "land.json"))
+	var side: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(dir + side_file))
 	var pica: Dictionary = side.get("pica", {})
+	var luts: Dictionary = side.get("luts", {})
 	for mi in land.find_children("*", "MeshInstance3D", true, false):
 		var m := mi as MeshInstance3D
 		var solid := true
@@ -226,14 +241,11 @@ func _load_oras(dir: String) -> void:
 			var mat := m.mesh.surface_get_material(s)
 			var key: String = mat.resource_name if mat else ""
 			if pica.has(key):
-				m.set_surface_override_material(s, PicaMaterial.build(pica[key], {}, [], dir))
+				m.set_surface_override_material(s, PicaMaterial.build(pica[key], luts, [], dir))
 				if pica[key].get("blend", false):
 					solid = false
 		if solid:
 			m.create_trimesh_collision()
-	var sp: Array = _map.get("spawn", [0, 0])
-	pos = Vector3(sp[0], 200.0, sp[1]) * Vector3(_oras_scale, 1, _oras_scale)
-	_need_spawn_height = true
 
 func _ray_ground(p: Vector3, from_y: float) -> Variant:
 	var q := PhysicsRayQueryParameters3D.create(Vector3(p.x, from_y, p.z), Vector3(p.x, -500.0, p.z))
