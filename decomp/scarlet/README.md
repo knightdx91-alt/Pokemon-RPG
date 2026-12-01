@@ -17,10 +17,31 @@ is decrypted per session into /tmp/svx (steps in CLAUDE.md, "Scarlet's program d
    obfuscated: classes / statics `C` / `S` + 16 hex digits = FNV-1a 64 with Game Freak's basis (0xCBF29CE484222645) of the name;
    fields / methods `f` / `c` + 8 hex digits (scheme not found yet). The C++ side exposes ~10,000 functions to the scripts under
    the same names (name -> function pairs in .data). Text constants are plain.
-   - `lua_names.tsv`: 431 of 12,745 64-bit names recovered so far from a first dictionary (program strings + script constants).
+   - `lua_names.tsv` (hash, name): names recovered by hashing guesses. Prefixes in the scripts: C = class (full Haxe path,
+     e.g. `main.battle.BattleManager`), E = enum, F = field, S = static / method. Dictionary: the program's strings, the
+     scripts' own constants, their words, `get_` / `set_` forms, 2-word compounds, and package x word x word for classes
+     (`tools/fnv_gf_crack.c`, a threaded prefix x suffix hasher).
+
+## Decompiling everything (1 Dec 2026)
+Outputs stay in /tmp/svx (the repo is public; they are game code). Re-make them each session:
+- **Lua (all six scripts, 37,843 functions; 3 left as disassembly)**: unluac 1.2.3.569 (sourceforge, Sept 2025, Lua 5.4) at
+  `~/tools/unluac/unluac.jar`, plus `tools/unluac/UnluacBatch.java` compiled into `~/tools/unluac/driver/`
+  (`javac -cp ../unluac.jar UnluacBatch.java`): one JVM decompiles thousands of chunks. Then
+  `python3 tools/sv_luasplit.py <x.blua> <x.lua>` splits the bytecode into one chunk per function (unluac aborts a whole file
+  on one bad function; main.blua has three), each wrapped in a synthetic main that supplies `_ENV` and stands in for the
+  parent's locals, so every function decompiles on its own (main.blua: 12 s). Then
+  `python3 tools/sv_luanames.py decomp/scarlet/lua_names.tsv <x.lua> <named.lua>` labels every `-- @fn` section with the
+  class and method its parent stores it under (`-- @fn 4822 [ok]  main_battle_BattleManager.IsBattle`) and swaps in every
+  known name (about 22% of hashed identifiers so far). Locals are register names (L3_2, A0_2): debug info is stripped.
+- **C++ (`main`, 178,465 functions)**: Ghidra 11.4.2 headless (`~/tools/ghidra`, JDK 21), raw AArch64 image (sv_code's
+  relocated memory image, written with `bytes(m)`), no auto-analysis; `tools/ghidra/SvDecompileAll.java` makes every function
+  from sv_code's list with its recovered name, labels strings (`s_...`) and vtables, splits .text / .rodata / .data, then
+  decompiles on 4 threads into batches of 1,000 (`NNNNNN.c.gz`, each function under `// @ <address>`). About 1,800 functions
+  a minute on 4 cores (~1.7 h for all). Command: `analyzeHeadless <proj> full -import main.bin -loader BinaryLoader
+  -loader-baseAddr 0 -processor AARCH64:LE:64:v8A -noanalysis -scriptPath tools/ghidra -postScript SvDecompileAll.java
+  funcs.tsv <outdir> 4` (funcs.tsv = address, size, name; labels.tsv beside it).
 
 ## Next
-- A Lua 5.4 bytecode decompiler pass over main.blua (structure survives stripping), with recovered names substituted.
-- Bigger dictionaries for the name hashes (the 8,602 message tables' labels, flatbuffer schema field names, camelCase
-  compounds of known words), and the 32-bit field hash scheme.
+- More names: 3-word compounds for classes, the 8,602 message tables' labels, flatbuffer schema field names; the 32-bit
+  `f` / `c` scheme.
 - Per-system reading (grass placement, BGM selection, encounters, ...) with the tool, like the Ultra Moon decomp.
