@@ -340,7 +340,7 @@ git works).
   from user://intro.json when there is no save.json yet, so CONTINUE (-> the overworld) shows once the intro has been
   played. The title's opening already skips with a tap.
 
-## 🌳 Littleroot Town (Hoenn, Omega Ruby) — v0.4.21, waiting for the owner's sign-off
+## 🌳 Littleroot Town (Hoenn, Omega Ruby) — v0.4.21+, waiting for the owner's sign-off
 - ROM: Drive id `1_amuM3N1RISg2bk7J0M_7f7jwUBPijb_` (zip, 1.6 GB) -> unzip the .3ds -> Pokemon-Game `tools/3ds_decomp.py`
   -o /tmp/or (6.7 GB, ephemeral; delete the zip / .3ds after). Background: Pokemon-Game "Reverse Engineering/Pokemon Omega
   Ruby/RECON.md" (earlier sessions' findings).
@@ -363,5 +363,15 @@ git works).
   walls showed roof tiles), and map.json carries a per-map `camera` {pitch, fov, dist, lift, near, far} that field.gd's
   `_apply_map_camera()` uses (ORAS: pitch 38, fov 32, dist 300, lift 10, fitted to a Serebii in-game shot; Platinum / HGSS
   keep CAMERA_TYPE_DEFAULT). Spawn [0, -135] between the two houses.
+- Doors + placed models (v0.4.23): GR offset [2] = placements (u32 count, 0x2C each: u32 model = a/0/2/3 member, scale,
+  rotation, position in world units; the terrain is centred on its cell, world<NN>_<col>_<row> * 720 + 360). a/0/2/3 =
+  'MM' containers with a BCH at 0x80 (doors `t101_bm_door01/02`, the grass tufts `t101_bm_trees`, the moving truck,
+  skipped via SKIP_PROPS). Their meshes are rigid-skinned: vertices in their bone's space, skeleton at H3DModel +0x70
+  (H3DBone stride 0x64: flags, parent, scale, rotation, translation, ..., name @+0x5C); a bone scaled to 0 = hidden
+  (door night lights). Map lighting (`vcol: raw`) now comes from above and in front ((0,1,0.6), ambient 0.5, diffuse
+  0.7): the ground's fixed up-normal stays at full light, the doors' front-facing windows aren't black. Zone a/0/1/3/0006
+  = Littleroot (ZO: section 1 = signs 20 B, NPCs 48 B, warps 24 B, triggers 24 B; warp positions in world units).
+- Player shadow (all maps): Platinum's field_effects/shadow.nsbmd via apicula -> assets/field/player/kage.glb.
+- Measured 30 Nov 2026: our Littleroot grass and shadow colours match the in-game shot within a few levels.
 - Not yet: the real collision, the zone table (a/0/1/3) for warps / people / multi-cell towns, trees / props outside the
   terrain model, animated water, the north road cells.

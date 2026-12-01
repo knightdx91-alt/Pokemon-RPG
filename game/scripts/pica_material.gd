@@ -149,9 +149,14 @@ static func _code(p: Dictionary) -> String:
 	# lighting: one light at the eye (L = V, so H = V too)
 	s += "\tfloat ndv = dot(N, V);\n\tfloat dif = abs(ndv);\n"
 	if p.get("vcol", "") == "raw":
-		# field maps: the scene's light comes from overhead, not from the camera
-		s += "\tdif = clamp(dot(N, normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz)), 0.0, 1.0);\n"
-	s += "\tvec4 fpri = vec4(clamp(emission.rgb + ambient.rgb * %f + diffuse.rgb * %f * dif, 0.0, 1.0), diffuse.a);\n" % [LIGHT_AMB, LIGHT_DIF]
+		# field maps: the scene's light comes from above and in front (the camera's side, +Z). The ground pieces carry a
+		# fixed up-normal, so they get full light either way; this only matters for placed models with real normals
+		# (doors, windows), which face the camera. The game's scene light values aren't in the map files: chosen so
+		# up-facing surfaces stay at full light (0.5 + 0.7 * 0.86 > 1) and front faces at ~0.7.
+		s += "\tdif = clamp(dot(N, normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.6, 0.0)).xyz)), 0.0, 1.0);\n"
+		s += "\tvec4 fpri = vec4(clamp(emission.rgb + ambient.rgb * 0.5 + diffuse.rgb * 0.7 * dif, 0.0, 1.0), diffuse.a);\n"
+	else:
+		s += "\tvec4 fpri = vec4(clamp(emission.rgb + ambient.rgb * %f + diffuse.rgb * %f * dif, 0.0, 1.0), diffuse.a);\n" % [LIGHT_AMB, LIGHT_DIF]
 	var refl := []
 	for i in 3:
 		var l: Dictionary = luts[i]

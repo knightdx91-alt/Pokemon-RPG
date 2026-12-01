@@ -36,6 +36,7 @@ var _view: TextureRect
 var _world: Node3D
 var _camera: Camera3D
 var _player: Sprite3D
+var _shadow: Node3D
 var pos := Vector3.ZERO        # the player's feet, world units
 var facing := 1                # 0 N, 1 S, 2 W, 3 E
 var _anim := 0.0
@@ -112,6 +113,20 @@ func _ready() -> void:
 	_player.shaded = false
 	_player.pixel_size = 1.0
 	_world.add_child(_player)
+	# Platinum's shadow under the player: field_effects/shadow.nsbmd ("kage", a 16x16 quad at y 3, alpha 19/31),
+	# drawn at the object's position + (-0.5, -4, +1) with the sprite billboard at + (0, 0, 6) (ov5_021F134C.c,
+	# ov5_021ECE40.c). Our billboard stands at the feet and leans toward the camera, so at the DS offsets the sprite hides
+	# the shadow; it sits 2 units above the ground and 5 in front of the feet instead (placed by eye), drawn after
+	# every map layer.
+	_shadow = (load("res://assets/field/player/kage.glb") as PackedScene).instantiate()
+	for mi in _shadow.find_children("*", "MeshInstance3D", true, false):
+		var m := (mi as MeshInstance3D).mesh.surface_get_material(0) as BaseMaterial3D
+		if m:
+			m = m.duplicate()
+			m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST
+			m.render_priority = 120
+			(mi as MeshInstance3D).set_surface_override_material(0, m)
+	_world.add_child(_shadow)
 	_spawn()
 	var ui := CanvasLayer.new()
 	ui.layer = 40
@@ -326,6 +341,7 @@ func _update_sprite(running: bool) -> void:
 	var idx := facing * 4 + frame + (16 if running else 0)
 	_player.region_rect = Rect2(idx * 32, 0, 32, 32)
 	_player.position = pos + Vector3(0, 16, 0)
+	_shadow.position = pos + Vector3(-0.5, 2.0 - 3.0, 5.0)
 
 var cam_dist := CAM_DIST
 var cam_pitch := CAM_PITCH

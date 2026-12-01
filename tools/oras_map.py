@@ -352,10 +352,10 @@ def glb(prims, images, path):
         f.write(struct.pack('<II', len(b), 0x004E4942)); f.write(b)
 
 
-def convert(root, member, out_dir, slug):
-    raw = open(os.path.join(root, 'a/0/3/9/%04d.bin' % member), 'rb').read()
-    offs = [u32(raw, 8 + 4 * i) & 0x7fffffff for i in range(u16(raw, 2))]
-    model = bch.BCH(raw, offs[0])
+def model_prims(root, model, tag, xform=None, sources=None):
+    """One H3D model -> (prims, side, pngs, images). `tag` keeps material names unique when several models share a
+    glb; `xform(pos)` places the model (map placements); `sources` = extra texture tables searched first (a model's own
+    BCH)."""
     d = model.data
     info = model.find_map_model()
     desc = info['descriptor']
@@ -363,7 +363,14 @@ def convert(root, member, out_dir, slug):
     mesh_ptr, mesh_n = u32(d, desc + 0x40), u32(d, desc + 0x44)
     names = {n for m in mats for n in (m['tex0'], m['tex1'], m['tex2']) if n and n != 'projection_dummy'}
     images = {}
-    for n, (tdata, t, f) in pick_textures(root, names).items():
+    chosen = {}
+    for b, tt in (sources or []):
+        for n in names & set(tt):
+            chosen.setdefault(n, (b.data, tt[n], 'own'))
+    rest = names - set(chosen)
+    if rest:
+        chosen.update(pick_textures(root, rest))
+    for n, (tdata, t, f) in chosen.items():
         fmt = TEX_FMT.get(t['fmt'], 'ETC1')
         size = t['width'] * t['height'] * TEX_BPP[fmt] // 8
         try:
@@ -376,6 +383,7 @@ def convert(root, member, out_dir, slug):
     prims = []
     side, pngs = {}, {}
     idx16 = index16_targets(model)
+    bones = skeleton(d, desc)
     for i in range(mesh_n):
         rec = mesh_ptr + i * 0x38
         mi = u16(model.orig, rec)
@@ -409,15 +417,95 @@ def convert(root, member, out_dir, slug):
         pica['units'] = units
         pica['layer'] = (key >> 8) & 3
         pica['prio'] = key & 0xff
-        mname = '%s_%d' % (mat['name'] or 'mesh', i)
+        mname = '%s%s_%d' % (tag, mat['name'] or 'mesh', i)
         side[mname] = pica
-        for s in subs:
+        sp = u32(d, rec + 0x10)
+        for si, s in enumerate(subs):
+            pos = v['Position'][:, :3]
+            skin, bl = d[sp + 0x34 * si], u16(d, sp + 0x34 * si + 4)
+            if skin == 2 and bones and bl < len(bones):
+                # rigid skinning: the vertices are in their bone's space (SPICA H3DSubMeshSkinning.Rigid)
+                w = bones[bl]
+                if abs(np.linalg.det(w[:3, :3])) < 1e-6:
+                    continue        # a bone scaled to 0 is hidden (e.g. a door's night light)
+                pos = pos @ w[:3, :3].T + w[:3, 3]
+            if xform is not None:
+                pos = xform(pos)
             uv = v.get('TexCoord0')
             uv2 = v.get('TexCoord1')
-            prims.append({'pos': v['Position'], 'nrm': v.get('Normal'), 'uv': uv[:, :2] * np.array([1, -1]) + np.array([0, 1]) if (uv is not None and FLIPV) else (uv[:, :2] if uv is not None else None),
+            prims.append({'pos': pos, 'nrm': v.get('Normal'), 'uv': uv[:, :2] * np.array([1, -1]) + np.array([0, 1]) if (uv is not None and FLIPV) else (uv[:, :2] if uv is not None else None),
                           'uv2': uv2[:, :2] if uv2 is not None else None,
                           'col': np.clip(v['Color'][:, :4], 0, 1) if 'Color' in v else None,
                           'idx': s, 'mat': mname, 'tex': tex, 'alpha': alpha})
+    return info, prims, side, pngs, images
+
+
+def skeleton(d, desc):
+    """H3DModel skeleton (list at +0x70, count +0x74), H3DBone stride 0x64: u32 flags, s16 parent, pad, scale xyz,
+    rotation xyz (radians, applied X then Y then Z), translation xyz, inverse bind pose 3x4, name, metadata. Returns
+    each bone's world matrix (4x4)."""
+    bp, bn = u32(d, desc + 0x70), u32(d, desc + 0x74)
+    if not bp or bn > 512:
+        return []
+    out = []
+    for k in range(bn):
+        o = bp + 0x64 * k
+        parent = struct.unpack_from('<h', d, o + 4)[0]
+        sx, sy, sz, rx, ry, rz, tx, ty, tz = struct.unpack_from('<9f', d, o + 8)
+        cx, snx, cy, sny, cz, snz = np.cos(rx), np.sin(rx), np.cos(ry), np.sin(ry), np.cos(rz), np.sin(rz)
+        RX = np.array([[1, 0, 0], [0, cx, -snx], [0, snx, cx]])
+        RY = np.array([[cy, 0, sny], [0, 1, 0], [-sny, 0, cy]])
+        RZ = np.array([[cz, -snz, 0], [snz, cz, 0], [0, 0, 1]])
+        m = np.eye(4)
+        m[:3, :3] = RZ @ RY @ RX @ np.diag([sx, sy, sz])
+        m[:3, 3] = [tx, ty, tz]
+        out.append(out[parent] @ m if 0 <= parent < k else m)
+    return out
+
+
+# Map placements (GR offset [2]): u32 count, then 0x2C each: u32 model (a/0/2/3 member, 'MM' container with a BCH at
+# 0x80), scale xyz, rotation xyz, position xyz (world units; a cell is 720, the terrain is centred on its cell), u32.
+# Placed models whose names say they belong to a story event are left out (Littleroot's moving truck drives away).
+SKIP_PROPS = ('truck',)
+
+
+def placements(raw):
+    offs = [u32(raw, 8 + 4 * i) & 0x7fffffff for i in range(u16(raw, 2))]
+    o = offs[2]
+    out = []
+    for k in range(u32(raw, o)):
+        r = o + 4 + 0x2C * k
+        f = struct.unpack_from('<9f', raw, r + 4)
+        out.append({'model': u32(raw, r), 'scale': f[0:3], 'rot': f[3:6], 'pos': f[6:9]})
+    return out
+
+
+def convert(root, member, out_dir, slug):
+    raw = open(os.path.join(root, 'a/0/3/9/%04d.bin' % member), 'rb').read()
+    offs = [u32(raw, 8 + 4 * i) & 0x7fffffff for i in range(u16(raw, 2))]
+    model = bch.BCH(raw, offs[0])
+    info, prims, side, pngs, images = model_prims(root, model, '')
+    # the cell's centre in world units, from the map code world<NN>_<col>_<row>
+    import re
+    m = re.search(r'_(\d+)_(\d+)$', info['name'] or '')
+    centre = (int(m.group(1)) * 720 + 360, int(m.group(2)) * 720 + 360) if m else (360, 360)
+    for k, pl in enumerate(placements(raw)):
+        praw = open(os.path.join(root, 'a/0/2/3/%04d.bin' % pl['model']), 'rb').read()
+        pb = bch.BCH(praw, u32(praw, 4))
+        if any(t in s_ for s_ in pb.strings() for t in SKIP_PROPS):
+            print('skip placement', k, pl['model'])
+            continue
+        sc, rot, ps = np.array(pl['scale']), pl['rot'], np.array(pl['pos'])
+
+        def xf(p, sc=sc, rot=rot, ps=ps):
+            q = p * sc
+            c, s_ = np.cos(rot[1]), np.sin(rot[1])
+            q = np.stack([q[:, 0] * c + q[:, 2] * s_, q[:, 1], -q[:, 0] * s_ + q[:, 2] * c], 1)
+            return q + (ps - np.array([centre[0], 0, centre[1]]))
+        tt = pb.texture_table()
+        _, pp, ps2, pn, pi = model_prims(root, pb, 'p%d_' % k, xf, [(pb, tt)] if tt else None)
+        prims += pp; side.update(ps2); pngs.update(pn); images.update(pi)
+        print('placement', k, 'model', pl['model'], len(pp), 'primitives at', ps)
     dest = os.path.join(out_dir, slug)
     os.makedirs(dest, exist_ok=True)
     glb(prims, images, os.path.join(dest, 'land.glb'))
