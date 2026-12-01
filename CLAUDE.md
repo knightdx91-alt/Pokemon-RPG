@@ -478,5 +478,13 @@ git works).
   their NSBCAs (DOOR_ANIMS from ROM arc/bm_anime_list.narc); Godot plays them at speed 0.5 (apicula times frames at 60/s,
   map prop animations step once per field frame). Fade = a full-screen shader ColorRect (field.gd FADE_SHADER).
   Measured here: door in 59 frames (~1 s), door out 39.
-- Not yet: the morning scene (Mom, TV, Barry), people and signs, door sounds, warps on the single-town preview maps,
-  other regions, the elevator door (texture-pattern animation).
+- Sounds (v0.4.32): `tools/sdat_render.py <rom.nds> <out> NAME...` renders SSEQ sound effects from the ROM's SDAT to
+  WAV (a software DS sequencer: 192 Hz updates, tempo/240 ticks, NitroSDK attack / fall / square-law dB tables, pitch
+  bend = ndspy's "portamento" 0xC4 x range 0xC5, sweep pitch, vibrato, PCM8/16/IMA-ADPCM, PSG square + noise). Not checked
+  by ear here (no audio out): checked as waveforms / spectrograms. In `game/assets/sound/se/`: door open (creak), door
+  close, sliding door (DOOR10), Veilstone store chime (PL_DOOR_OPEN5), stairs / exit footsteps (KAIDAN2), played as
+  DoorAnimation_GetSoundEffectType picks them. Sound players live on the tree root so a sound outlives the map change.
+- Elevator door (model 75): its open / close are texture patterns (prop_animation_051 / 052.nsbtp); compose_field passes
+  them to apicula, which writes the four frames ele_door_1..4.png; field.gd swaps them (ELEVATOR_PATTERN keys).
+- Not yet: the morning scene (Mom, TV, Barry), people and signs, warps on the single-town preview maps, other regions,
+  music.

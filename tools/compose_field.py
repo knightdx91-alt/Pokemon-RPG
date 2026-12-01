@@ -68,11 +68,12 @@ def bdhc(d):
 # Door props (ov5_021D431C.c's list) and their animations (ROM arc/bm_anime_list.narc, member = prop model id: u8 has,
 # u8 flags, u8 bike slope, u8 pad, s32 anime ids x4 into res/field/props/animations/prop_animation_NNN). Hinged doors
 # have four: open going in, close behind you, open coming out, close after you; sliding ones open / close only. The
-# elevator door's are texture patterns (nsbtp), left out.
+# elevator door's (75) are texture patterns (nsbtp): apicula can't put them in a glb, but given them it writes all four
+# frames (ele_door_1..4.png), which field.gd swaps (ELEVATOR_PATTERN).
 DOOR_ANIMS = {66: (7, 8, 9, 10), 67: (7, 8, 9, 10), 68: (7, 8, 9, 10), 69: (7, 8, 9, 10), 70: (5, 6), 128: (33, 34),
               246: (7, 8, 9, 10), 260: (7, 8, 9, 10), 298: (27, 28), 312: (7, 8, 9, 10), 313: (7, 8, 9, 10),
               427: (5, 6), 438: (7, 8, 9, 10), 441: (29, 30), 442: (29, 30), 444: (7, 8, 9, 10), 456: (5, 6),
-              484: (27, 28), 527: (7, 8, 9, 10)}
+              484: (27, 28), 527: (7, 8, 9, 10), 75: (51, 52)}
 
 
 def door_anim_files(model):
@@ -81,7 +82,13 @@ def door_anim_files(model):
     order = open(os.path.join(props, 'models', 'map_prop_models.order')).read().split()
     base = os.path.basename(model)
     mid = order.index(base) if base in order else -1
-    return [os.path.join(props, 'animations', 'prop_animation_%03d.nsbca' % a) for a in DOOR_ANIMS.get(mid, ())]
+    out = []
+    for a in DOOR_ANIMS.get(mid, ()):
+        for ext in ('nsbca', 'nsbtp'):
+            f = os.path.join(props, 'animations', 'prop_animation_%03d.%s' % (a, ext))
+            if os.path.exists(f):
+                out.append(f)
+    return out
 
 
 def convert(model, textures, out_dir, name):

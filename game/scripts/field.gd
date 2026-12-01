@@ -176,6 +176,7 @@ func _layout() -> void:
 
 func _load_map(name: String) -> void:
 	var dir := "res://assets/field/%s/" % name
+	_map_dir = dir
 	_map = JSON.parse_string(FileAccess.get_file_as_string(dir + "map.json"))
 	if _map.get("game", "") in ["oras", "um"]:
 		_load_oras(dir)
@@ -453,7 +454,16 @@ const DOOR_ANIMS := {               # door prop model -> [open going in, close b
 	456: ["pc_door_op", "pc_door_cl", "pc_door_op", "pc_door_cl"], 298: ["gym_door00op", "gym_door00cl", "gym_door00op", "gym_door00cl"],
 	484: ["gym_door00op", "gym_door00cl", "gym_door00op", "gym_door00cl"], 441: ["d_door_op", "d_door_cl", "d_door_op", "d_door_cl"],
 	442: ["d_door_op", "d_door_cl", "d_door_op", "d_door_cl"], 128: ["c_pc04_op", "c_pc04_cl", "c_pc04_op", "c_pc04_cl"],
+	75: ["open", "close", "open", "close"],
 }
+# The elevator door is a texture pattern (prop_animation_051 / 052.nsbtp): [frame, ele_door_N.png] keys over 8 frames.
+const ELEVATOR_PATTERN := {"open": [[0, 1], [1, 2], [5, 3], [7, 4]], "close": [[0, 4], [1, 3], [3, 2], [7, 1]]}
+# DoorAnimation_GetSoundEffectType: sliding doors whoosh and close silently, the Veilstone store chimes, the rest creak
+# open and thud shut. Sounds rendered from the ROM's sound archive by tools/sdat_render.py.
+const DOOR_SLIDING := [70, 298, 456, 427, 484, 75]
+const DOOR_CHIME := 442
+var _map_dir := ""
+static var _sfx: Array = []          # kept on the tree root: a sound outlives the map change, as on the DS
 static var next_transition := -1    # unk_02056B30.c's transition index of the warp that brought us here
 static var next_facing := 0
 static var _region_maps := {}
@@ -577,11 +587,14 @@ func _transition(w: Dictionary, kind: int) -> void:
 	_busy = true
 	match kind:
 		4:      # ov5_021D4FA0: a circle closes on you while the camera zooms in
+			_sound("seq_se_dp_kaidan2")
 			await _fade_run(6, true, true)
 		5:      # ov5_021D4F14: the player disappears, fade to black, zoom in
+			_sound("seq_se_dp_kaidan2")
 			_show_player(false)
 			await _fade_run(0, true, true)
-		_:      # sub_02056DE4: fade to black
+		_:      # sub_02056DE4: footsteps on the stairs / out of the door, fade to black
+			_sound("seq_se_dp_kaidan2")
 			await _fade_run(0, true)
 	_leave(w, d, kind)
 
@@ -619,6 +632,7 @@ func _stairs_out(w: Dictionary) -> void:
 		return
 	_busy = true
 	await _walk_to(_tile_centre(_tile_of(pos) + DIRS[facing]), 16, false)
+	_sound("seq_se_dp_kaidan2")
 	await _fade_run(0, true)
 	_leave(w, d, 3)
 
@@ -629,7 +643,16 @@ func _door_near(t: Vector2i):
 	return null
 
 func _play_door(door: Dictionary, which: int) -> void:
-	var names: Array = DOOR_ANIMS.get(int(door.id), [])
+	var id := int(door.id)
+	var opening := which == 0 or which == 2
+	if opening:
+		_sound("seq_se_dp_door10" if id in DOOR_SLIDING else ("seq_se_pl_door_open5" if id == DOOR_CHIME else "seq_se_dp_door_open"))
+	elif not (id in DOOR_SLIDING or id == DOOR_CHIME):
+		_sound("seq_se_dp_door_close2")
+	if id == 75:
+		await _play_pattern(door, "open" if opening else "close")
+		return
+	var names: Array = DOOR_ANIMS.get(id, [])
 	var ap: AnimationPlayer = null
 	for a in (door.node as Node).find_children("*", "AnimationPlayer", true, false):
 		ap = a
@@ -639,6 +662,41 @@ func _play_door(door: Dictionary, which: int) -> void:
 	ap.play(anim, -1, 0.5)    # apicula times frames at 60 a second; map prop animations step once per field frame
 	await get_tree().create_timer(ap.get_animation(anim).length / 0.5, false, true).timeout
 	await get_tree().physics_frame
+
+func _play_pattern(door: Dictionary, which: String) -> void:
+	var keys: Array = ELEVATOR_PATTERN[which]
+	var mats: Array = []
+	for mi in (door.node as Node).find_children("*", "MeshInstance3D", true, false):
+		var m := mi as MeshInstance3D
+		for si in m.mesh.get_surface_count():
+			var mat := m.get_active_material(si) as BaseMaterial3D
+			if mat:
+				mat = mat.duplicate()
+				m.set_surface_override_material(si, mat)
+				mats.append(mat)
+	for f in 8:
+		for k in keys:
+			if int(k[0]) == f:
+				var tex := load(_map_dir + "ele_door_%d.png" % int(k[1])) as Texture2D
+				for mat in mats:
+					mat.albedo_texture = tex
+		await _ds_frames(1)
+
+## A sound effect (several can play at once, like the DS's channels).
+func _sound(sname: String) -> void:
+	var stream := load("res://assets/sound/se/%s.wav" % sname) as AudioStream
+	if stream == null:
+		return
+	var p: AudioStreamPlayer = null
+	for q in _sfx:
+		if is_instance_valid(q) and not q.playing:
+			p = q
+	if p == null:
+		p = AudioStreamPlayer.new()
+		get_tree().root.add_child(p)
+		_sfx.append(p)
+	p.stream = stream
+	p.play()
 
 ## MOVEMENT_ACTION_WALK_NORMAL_* (8 field frames a tile) / WALK_SLOW (16), straight to a tile centre.
 func _walk_to(target: Vector3, frames: int, zoom_in: bool) -> void:
