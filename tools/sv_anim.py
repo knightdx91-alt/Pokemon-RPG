@@ -2,7 +2,7 @@
 1/2 scale (union type, value), 3/4 rotation, 5/6 translation}]}.
 Union types: 1 fixed {0 value}, 2 per frame {0 [values]}, 3 keyed {0 [u16 frame], 1 [values]}, 4 keyed {0 [u8 frame], 1 [values]}.
 Vectors are 3 floats; rotations are packed "smallest three" quaternions in 3 u16 (48 bits: 2-bit index of the largest
-component, 1 sign bit, then three 15-bit components)."""
+component, 1 unused bit, then three 15-bit components)."""
 import struct, math
 import numpy as np
 import sv_fb as fb
@@ -12,10 +12,9 @@ def unpack_quat(x, y, z):
     def expand(i):
         return i * (math.pi / 2 / 0x7FFF) - math.pi / 4
     q = [expand((pack >> 3) & 0x7FFF), expand((pack >> 18) & 0x7FFF), expand((pack >> 33) & 0x7FFF)]
-    q = [math.sin(c) for c in q] if False else q
     w = math.sqrt(max(0.0, 1.0 - sum(c * c for c in q)))
-    if pack & 4:
-        w = -w
+    # the largest component is always stored positive; bit 2 is NOT its sign (reading it as one flipped arms and
+    # feet 180 degrees for a frame whenever the largest component changed: the arm flinging up mid-run)
     q.insert(pack & 3, w)
     return q            # x, y, z, w
 

@@ -572,15 +572,16 @@ git works).
   chara/model_pc_base/model/p0_base.trskl + parts chara/model_pc/<part>/<file>.trmdl (face, hair, outfit drs, shoes ftw,
   hands glv). Vertex joints: 0..71 = base bones; a part's own bones from a per-type slot (hair 72, face 93). tranm {0 info
   {loop, frames, fps 60}, 1 {0 tracks {0 bone, 1/2 scale, 3/4 rot, 5/6 pos}}}, track unions 1 fixed / 2 per frame /
-  3,4 keyed (u16 / u8 frames), rotations = 48-bit smallest-three quaternions. Player motions are chara/motion_pc/base/
+  3,4 keyed (u16 / u8 frames), rotations = 48-bit smallest-three quaternions (bits 0-1 = index of the largest
+  component, which is always positive; bit 2 is NOT a sign: reading it as one flipped arms / feet 180 degrees mid-run, v0.4.37). Player motions are chara/motion_pc/base/
   p0_00_<n>_<name>.tranm (00000 defaultwait01_loop, 00030 walk01_loop, 00070 run01_loop, ...; names found by hashing
   guesses). Root motion (track "origin") is stripped and kept as speed: walk 1.9, run 6.0 m/s.
 - Paldea pieces: houses field_graphic/terrain_model/objects_un_<t01house01 ...>/, trees plants_me_tree_*, encounter grass
   plants_me_main_grass* (tiny clumps meant for instancing), ground = field_graphic/terrain_splat_tex global_color_layer_array
   (60 layers). Paldea's own terrain is tiled heightmaps (field_graphic/terrain/ter_XX_YY.trtrr + splat maps), not decoded.
 - The test (v0.4.35, extended v0.4.36): `python3 tools/sv_town.py /tmp/sv/romfs game/assets/sv build/sv` writes twinleaf.json +
-  ground PNGs into the game and the models into build/sv; `bash tools/r2_upload.sh build/sv sv/v1` uploads them; autoload
-  `SvAssets` (scripts/sv_assets.gd) downloads them on first use into user://sv/v1/ and loads them at run time (GLTFDocument;
+  ground PNGs into the game and the models into build/sv; `bash tools/r2_upload.sh build/sv sv/v2` uploads them; autoload
+  `SvAssets` (scripts/sv_assets.gd) downloads them on first use into user://sv/v2/ and loads them at run time (GLTFDocument;
   raise VERSION when converted files change). Material extras (sv_model `extras`, read from Godot's material meta "extras"):
   {"sv": "layered"} -> shaders/sv_layered.gdshader (base on UV0, weathering layer on UV0, mask on UV1 x LayerMaskScale1),
   {"wind": leaves | trunk | grass} -> shaders/sv_wind.gdshader. Terrain: corner heights (flat where you walk, hills from the

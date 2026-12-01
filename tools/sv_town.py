@@ -1,7 +1,7 @@
 """Scarlet / Violet-style test of Twinleaf Town + Route 201: Platinum's layout, Paldea's pieces.
 
   python3 tools/sv_town.py <romfs> <game/assets/sv> [<models dir, default build/sv>]
-  then: tools/r2_upload.sh build/sv sv/v1   (the game downloads the models on first use, scripts/sv_assets.gd)
+  then: tools/r2_upload.sh build/sv sv/v2   (the game downloads the models on first use, scripts/sv_assets.gd)
 
 Reads the three Platinum cells (Twinleaf 3,27; Route 201 3,26 and 4,26) from game/assets/field/sinnoh/map.json and
 turns each 1-tile Platinum square into TILE metres: blocked border tiles -> trees, tall grass (behaviour 0x02) ->
