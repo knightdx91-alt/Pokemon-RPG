@@ -981,6 +981,12 @@ git works).
   a_com_house_* rooms: enter at (0, -1.3) facing -z. Outdoors the pull-in steps 0.25 m from 0.3 m behind the head, minimum
   0.45 m, through the virtual `cam_blocked(q)` (sv_world: building boxes + 0.75 m margin up to 14 m over the ground), so the
   camera no longer sits inside a wall showing a building's hollow inside.
+- Rides and Shield Pokémon look (v0.4.64): Shield (swsh) models kept glTF StandardMaterial3D, which gets no sunlight on the
+  phone's Mobile renderer (dull brown-grey, sky light only); PokemonModel now gives their plain surfaces
+  shaders/swsh_base.gdshader (uv_scale / uv_offset driven by the eye / mouth tracks; emissive, unshaded and blended ones
+  stay). The ride: drawn 1.5x real size, always its battle_00 stance (walk / run fold the wings), leaned forward TILT 20 deg,
+  seat point SEAT 0.65 of its height and SEAT_BACK 0.05 of its length behind the middle (models face +z), your feet
+  SEAT_SINK 0.5 under it (`_place_flyer` builds the transform). Kanto's fog 0.0005 (Paldea's 0.0012 washed the air out).
 - ⚠️ Update pop-up taps (0.4.59): sv_title read `UpdateUI.get("open")`, a property update_ui.gd never had, so the title's _input took
   every tap and "Download and install" / "Later" never worked on the Z-A title. update_ui.gd now has `open` (shade visible) and every
   _input that grabs taps (sv_title, touch_controls, za_menu, sv_field, message_box, field, sv_intro) returns while it's open.

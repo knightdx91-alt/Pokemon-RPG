@@ -13,6 +13,7 @@ var _mats: Dictionary = {}   # material name -> [BaseMaterial3D]
 var _meshes: Dictionary = {} # mesh name -> MeshInstance3D (visibility tracks)
 const ENV_SHADER := preload("res://shaders/pokemon_env.gdshader")
 const LAYER_SHADER := preload("res://shaders/swsh_layer.gdshader")
+const BASE_SHADER := preload("res://shaders/swsh_base.gdshader")
 var _scene: Node3D
 var _t := 0.0
 var aabb := AABB()
@@ -65,6 +66,19 @@ func load_model(glb_path: String) -> bool:
 				sm.resource_name = mat.resource_name
 				m.set_surface_override_material(s, sm)
 				_mats.get_or_add(sm.resource_name, []).append(sm)
+				continue
+			if String(_side.get("source", "")) == "swsh" and mat.transparency != BaseMaterial3D.TRANSPARENCY_ALPHA \
+					and not mat.emission_enabled and mat.shading_mode != BaseMaterial3D.SHADING_MODE_UNSHADED:
+				var bm := ShaderMaterial.new()
+				bm.shader = BASE_SHADER
+				bm.set_shader_parameter("tex", mat.albedo_texture)
+				bm.set_shader_parameter("has_tex", mat.albedo_texture != null)
+				bm.set_shader_parameter("albedo", mat.albedo_color)
+				if mat.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR:
+					bm.set_shader_parameter("alpha_cut", mat.alpha_scissor_threshold)
+				bm.resource_name = mat.resource_name
+				m.set_surface_override_material(s, bm)
+				_mats.get_or_add(bm.resource_name, []).append(bm)
 				continue
 			mat = mat.duplicate()
 			mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS

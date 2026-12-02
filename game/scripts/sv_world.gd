@@ -554,6 +554,12 @@ func _clear_fly_chips() -> void:
 	for id in ["rise", "dive", "dash", "flyto", "land", "fly"]:
 		TouchControls.hide_chip(id)
 
+var SEAT := 0.65          # the seat: this fraction of the ride's height (its battle stance)
+var SEAT_SINK := 0.5      # your feet go this far below the seat, so you sit astride (the player has no sitting motion)
+var TILT := 20.0          # degrees the ride leans forward: flyers' battle stance is upright, a ride's back is level
+var SEAT_BACK := 0.05     # how far behind its middle line the seat is, as a fraction of its length
+var _rider_seat := Vector3.ZERO
+
 func _take_off() -> void:
 	if flying or not _can_fly():
 		return
@@ -573,10 +579,13 @@ func _take_off() -> void:
 		return
 	_lit(pm)
 	var b := pm.visible_aabb()
-	var real := maxf(float(Save.sp(_rider_dex).get("height", 170)) / 100.0, 1.8)
+	# a ride is drawn bigger than life (Let's Go / Scarlet do the same) so you sit on its back, not on its head
+	var real := maxf(float(Save.sp(_rider_dex).get("height", 170)) / 100.0, 1.8) * 1.5
 	var s := real / maxf(b.size.y, 0.001)
 	pm.scale = Vector3.ONE * s
-	_rider_top = b.end.y * s * 0.78
+	# your feet go just under the middle of its body (its back), so you sit astride instead of standing on top
+	_rider_seat = Vector3(0, (b.position.y + b.size.y * SEAT) * s, -b.size.z * SEAT_BACK * s)   # behind the neck (it faces +z)
+	_rider_top = _rider_seat.y * cos(deg_to_rad(TILT)) - SEAT_SINK
 	pm.position = pos + Vector3(0, -b.position.y * s, 0)
 	pm.rotation.y = heading
 	_rider = pm
@@ -608,8 +617,10 @@ func _place_flyer() -> void:
 	player.position = pos
 	player.rotation = Vector3(0, heading, 0)
 	if _rider:
-		_rider.position = pos - Vector3(0, _rider_top, 0)
-		_rider.rotation.y = heading
+		# lean it forward and put its seat point under you
+		var bs := Basis(Vector3.UP, heading) * Basis(Vector3.RIGHT, deg_to_rad(TILT))
+		var sc: Vector3 = _rider.scale
+		_rider.transform = Transform3D(bs.scaled(sc), pos - Vector3(0, SEAT_SINK, 0) - bs * _rider_seat)
 
 func _land() -> void:
 	if not flying or not _landable(pos.x, pos.z):
@@ -667,7 +678,7 @@ func _fly_step(dt: float) -> void:
 	pos.y = clampf(pos.y, g + _rider_top + 1.5, g + FLY_MAX)
 	if dir.length() > 0.1:
 		heading = lerp_angle(heading, atan2(dir.x, dir.z), 1.0 - exp(-6.0 * dt))
-	_rider_anim("field_03" if dash else ("field_02" if dir.length() > 0.1 else "battle_00"))
+	_rider_anim("battle_00")             # its hovering battle stance is its flying pose (walk / run fold the wings)
 	_play("idle")
 	_place_flyer()
 	cam_dist = lerpf(cam_dist, 9.0 + speed * 0.25, 1.0 - exp(-2.0 * dt))
@@ -789,7 +800,7 @@ func _fly_to(f: Dictionary) -> void:
 		var dt := get_process_delta_time()
 		pos.y += 60.0 * dt
 		cloud.color.a = clampf((pos.y - (CLOUDS - 120.0)) / 120.0, 0.0, 0.95)
-		_rider_anim("field_03")
+		_rider_anim("battle_00")
 		_place_flyer()
 		_update_camera(dt)
 		await get_tree().process_frame
@@ -812,7 +823,7 @@ func _fly_to(f: Dictionary) -> void:
 		pos.z = lerpf(pos.z, target.z, 1.0 - exp(-1.5 * dt))
 		cloud.color.a = clampf((pos.y - (CLOUDS - 120.0)) / 120.0, 0.0, 0.95)
 		heading = PI
-		_rider_anim("field_02")
+		_rider_anim("battle_00")
 		_place_flyer()
 		_update_camera(dt)
 		await get_tree().process_frame
@@ -826,6 +837,11 @@ func _fly_to(f: Dictionary) -> void:
 ## Scarlet buildings where Let's Go has its buildings, turned the way their doors face; houses have rooms (Paldea's own),
 ## the Pokemon Center is Scarlet's open-air stand, shops and Gyms have no rooms yet.
 var _hbox := {}                     # Vector2i 16 m cell -> [[x, z, cos, sin, half x, half z]]
+
+## Kanto is far bigger than the Paldea test piece: Paldea's haze washed everything (and a ride) out from the air
+func _environment() -> void:
+	super._environment()
+	_env.environment.fog_density = 0.0005
 
 func _rooms() -> void:
 	INTERIORS = {}
