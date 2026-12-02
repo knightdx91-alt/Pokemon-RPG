@@ -857,3 +857,13 @@ git works).
   (scripts/portraits.gd): `await Portraits.face(dex, "joyous")` -> AtlasTexture or null (no portrait / offline), cached in
   user://portraits/v1/; EXPRESSIONS lists the 20 cells. Used in sv_intro: the candidate's face (normal) at "Is that your choice?"
   and the partner's (joyous) at "has chosen you as well!". 180 of the 348 partner species have one.
+
+## 🛡️ Pokémon Shield as a source (2 Dec 2026, owner's upload)
+- Base v0 NSP + update 1.3.2 (pixeldrain; the Expansion Pass download is only the unlock ticket, the DLC areas are in the update)
+  merged with tools/libhac_merge (title.keys built from both .tik files) -> romfs 13 GB, backed up in the PRIVATE bucket:
+  `python3 tools/r2_private.py down pokemon_shield/swsh_romfs_v1.3.2.tar /tmp/swsh/swsh_romfs_v132.tar`. Keys deleted after.
+- Pokémon: romfs/bin/archive/pokemon/pmNNNN_FF.gfpak (875 packs): GFBMDL models (normal + `_rare` = shiny textures), BNTX
+  textures (_col colour, _amb, _nor, _emi), animations. `tools/lge_model.py` converts the model with its colours (material
+  sampler Col0Tex; vertex colours of Poke* shaders are data and are left out; vertex format 8 = u8 unorm weights). Not yet: the
+  skeleton / skinning and animations (gfbanm), and the eye / mouth UV offsets (faces read from an atlas, like Ultra Moon's), so a
+  still model shows the mouth atlas wrong.

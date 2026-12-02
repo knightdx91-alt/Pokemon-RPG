@@ -10,7 +10,7 @@ GFBMDL is a FlatBuffer (read with sv_fb). Fields as found in the files (checked 
   Mesh:      0 polygons, 1 attributes, 2 vertex data (interleaved, attributes in order)
   Polygon:   0 material index, 1 faces (u16 triangle list)
   Attribute: 0 kind (0 position, 1 normal, 2 tangent, 3..6 uv 1..4, 7 colour 1, 8 colour 2, 11 bone index,
-             12 bone weight, 13 binormal), 1 format (0 f32, 1 f16, 3 u8 unorm, 5 u16 unorm, 2 u8 uint), 2 count
+             12 bone weight, 13 binormal), 1 format (0 f32, 1 f16, 3 u8 unorm (bone indices too), 8 u8 unorm weights, 5 u16 unorm, 2 u8 uint), 2 count
   Material:  0 name, 1 shader, 11 texture maps {0 sampler, 1 texture name index, ...}, 13 floats {0 name, 1 value},
              14 colours {0 name, 1 rgb}
   Bone:      0 name, 2 parent (-1 = root), 5 scale, 6 rotation (euler, radians), 7 translation
@@ -24,7 +24,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 import sv_fb, sv_bntx
 from sv_model import Glb
 
-FMT = {0: ('<f4', 4, False), 1: ('<f2', 2, False), 2: ('u1', 1, False), 3: ('u1', 1, True), 5: ('<u2', 2, True),
+FMT = {0: ('<f4', 4, False), 1: ('<f2', 2, False), 2: ('u1', 1, False), 3: ('u1', 1, True), 8: ('u1', 1, True), 5: ('<u2', 2, True),
        4: ('<u2', 2, False)}
 BASE_SAMPLERS = ('Texture01', 'TextureMap01', 'BaseColorMap', 'Col0Tex')
 
@@ -147,6 +147,7 @@ def convert(path, texsrc, out, scale=0.01):
         mat_index[mi] = len(g.mats) - 1
         return mat_index[mi]
 
+    pokemon = any((m.string(1) or '').startswith('Poke') for m in mats)
     meshes = r.vec_table(8)
     world = bone_world(r.vec_table(9))
     done = {}
@@ -166,7 +167,7 @@ def convert(path, texsrc, out, scale=0.01):
             if 3 in v:
                 uv = v[3][:, :2].copy(); uv[:, 1] = 1.0 - uv[:, 1]
                 attrs['TEXCOORD_0'] = g.acc(np.ascontiguousarray(uv), 5126, 'VEC2')
-            if 7 in v:
+            if 7 in v and not pokemon:        # Pokemon models carry data (not colour) in their vertex colours
                 attrs['COLOR_0'] = g.acc(np.ascontiguousarray(np.clip(v[7][:, :4], 0, 1)), 5126, 'VEC4')
             prims = [{'attributes': attrs, 'indices': g.acc(f, 5125, 'SCALAR', 34963), 'material': material(m)}
                      for m, f in polys if len(f)]
