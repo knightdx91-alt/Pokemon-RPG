@@ -1,0 +1,22 @@
+{
+"msg_baf972070bdce42c79906c6e853b3c04": "[VAR BDFF 0000]",
+"msg_e77a070bbe71bbae1eedc84977d84c6f": "[VAR BDFF 0001]",
+"msg_35bc1a307179fc0ea5f7f14d7afeaa86": "[VAR BDFF 0002]",
+"msg_20389a8dd8000de767fc575e3c43b71a": "[VAR BDFF 0003]",
+"msg_bc7549a0017d2242341793c6edac5b37": "[VAR BDFF 0004]",
+"msg_f722204aff06da15dc8b602e4d798f44": "[VAR BDFF 0005]",
+"msg_1cc09dfbc22fb535e11d47bfc1cab9c1": "[VAR BDFF 0006]",
+"msg_7ca3d7a3e3c303501ee354df14de315e": "[VAR BDFF 0007]",
+"msg_3dd76723554d61e4be34bfcd7d597eac": "[VAR BDFF 0008]",
+"msg_24f1ffb19322f357ff6977c91d9d663e": "[VAR BDFF 0009]",
+"hud_tips_001": "[VAR BD0A 0007]Stick_L: Move\n[VAR BD0A 0007]Stick_R: Control Camera",
+"hud_tips_002": "[VAR BD0A 0007]Stick_L: Move\n[VAR BD0A 0007]Stick_R: Control Camera\n[VAR BD0A 0001]L: Reset Camera",
+"hud_tips_003": "[VAR BD0A 0002]ZL: Focus on a Pokémon\n[VAR BD0A 0004]Sp_1[VAR BD0A 0006]Decide: Select Move",
+"hud_tips_004": "[VAR BD0A 0002]ZL: Focus on a Pokémon\nHold [VAR BD0A 0002]ZR: Ready Ball\nRelease [VAR BD0A 0002]ZR: Throw Ball",
+"hud_tips_005": "[VAR BD0A 0009]Button_Up: Send Pokémon Out\n[VAR BD0A 000B]Button_Down: Call Pokémon Back\n[VAR BD0A 000B]Button_Left/[VAR BD0A 000C]Button_Right: Select Pokémon",
+"hud_tips_006": "[VAR BD0A 0006]Cancel: Dash\n[VAR BD0A 0004]Sp_2: Roll\n[VAR BD0A 000C]Stick_L_Push: Crouch",
+"hud_tips_007": "[VAR BD0A 0004]Sp_1: Open Main Menu",
+"hud_tips_008": "[VAR BD0A 0004]Plus: Open Map",
+"hud_tips_009": "[VAR BD0A 0006]Decide (While Falling): Roto-Glide",
+"hud_tips_010": "[VAR BD0A 0002]ZL: Focus on a Pokémon\n[VAR BD0A 0004]Sp_2[VAR BD0A 0004]Sp_1[VAR BD0A 0006]Decide: Select Move"
+}

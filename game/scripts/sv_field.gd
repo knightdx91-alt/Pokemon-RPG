@@ -135,13 +135,17 @@ func _exit_tree() -> void:
 func _leave() -> void:
 	get_tree().change_scene_to_file("res://scenes/field.tscn")
 
-## Scarlet's X menu (scripts/sv_menu.gd): party, bag, Pokédex, map, profile, settings, save.
-var _menu: SvMenu
+## The field menu in Legends Z-A's layout (scripts/za_menu.gd); the Menu / Back button closes it again.
+var _menu: ZaMenu
 func _open_menu() -> void:
-	if not _built or _busy or _menu != null or (_box and _box.visible):
+	if _menu != null and is_instance_valid(_menu):
+		if _menu.visible and _menu._sub == null:
+			_menu.close()
+		return
+	if not _built or _busy or (_box and _box.visible):
 		return
 	_play("idle")
-	_menu = SvMenu.open(self)
+	_menu = ZaMenu.open(self)
 
 ## Called once the scene is built (a town can start you inside a house, put you back where you saved ...).
 func _after_build() -> void:

@@ -1,0 +1,8 @@
+{
+"trade_demo_01_01": "[VAR BD06 0000]Sending [VAR 1300 0000 0000][VAR 0102 0000] to\n[VAR 0100 0001].\n\nGoodbye,\n\n[VAR 0102 0000]!",
+"msg_593de8880919ac471861a35469d26be4": "[VAR BDFF 0001]",
+"trade_demo_02_01": "[VAR BD06 0000][VAR 0100 0001] sent over\n[VAR 1302 0002 0000][VAR 0102 0002].",
+"trade_demo_02_02": "Take good care of [VAR 1300 0002 0000][VAR 0102 0002]!",
+"msg_50083b68667ab73ed6e64c720eb0bcde": "[VAR BDFF 0004]",
+"msg_eb63d784e3e154744e74be3cd5055593": "[VAR BDFF 0005]"
+}

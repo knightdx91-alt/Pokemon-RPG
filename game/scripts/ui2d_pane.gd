@@ -24,23 +24,35 @@ var mat_name := ""
 var black := Color(0, 0, 0, 0)
 var white := Color.WHITE
 var tex: Texture2D
+var tex_wanted := false          # the material names a texture (a missing one is a runtime picture: draw nothing)
 var tex_srt := [0.0, 0.0, 0.0, 1.0, 1.0]
+var tex2: Texture2D                 # texture map 1: a mask (HP / EXP gauges slide it; Pokémon icons are cut out by it)
+var tex2_srt := [0.0, 0.0, 0.0, 1.0, 1.0]
+var tex2_mode := 0                  # 1 = gauge (map 1 picks black / white colour), 2 = cut-out (map 1 alpha)
 var uv := [Vector2(0, 0), Vector2(1, 0), Vector2(0, 1), Vector2(1, 1)]
 var text := "":
 	set(v):
 		text = v
 		queue_redraw()
+		if parent_pane and parent_pane.kind == "ali":
+			parent_pane.layout_align()
 var font_size := 24.0
 var text_color := Color.WHITE
 var text_pos := 0
 var text_align := 0
 var bold := false
 var parent_pane: Ui2dPane
+var force_hidden := false
+var align_h := 0
+var spacing := 0.0
+var vertical := false        # set by menu code: stays hidden whatever the animations say
 var _shader_mat: ShaderMaterial
 
 static var _shaders := {}
 
-func setup(p: Dictionary, parent: Ui2dPane) -> void:
+## `mat_from`: the layout whose materials / textures the pane's indices point into (a part's replacement panes come
+## from the outer layout).
+func setup(p: Dictionary, parent: Ui2dPane, mat_from: Ui2d = null) -> void:
 	parent_pane = parent
 	kind = String(p.type)
 	pane_name = String(p.name)
@@ -53,7 +65,7 @@ func setup(p: Dictionary, parent: Ui2dPane) -> void:
 	p_visible = bool(p.visible)
 	influence = bool(p.get("influence_alpha", false))
 	origin = int(p.origin)
-	var L: Dictionary = owner_layout.data
+	var L: Dictionary = (mat_from if mat_from else owner_layout).data
 	var mi := -1
 	var cols: Array = []
 	var uvs: Array = []
@@ -61,12 +73,26 @@ func setup(p: Dictionary, parent: Ui2dPane) -> void:
 		mi = int(p.material); cols = p.colors; uvs = p.get("uv", [])
 	elif kind == "wnd":
 		mi = int(p.content.material); cols = p.content.colors; uvs = p.content.get("uv", [])
+	elif kind == "ali":
+		align_h = int(p.get("align_h", 0))
+		spacing = float(p.get("spacing", 0.0))
+		var fl: Array = p.get("ali_flags", [0, 0])
+		vertical = fl.size() > 1 and int(fl[1]) != 0
 	elif kind == "txt":
 		mi = int(p.material)
-		text = String(p.get("text", ""))
+		# placeholder digits ("Lv.123", "１２３４５６") start empty; the menu code fills them. Z-A's own lines come from
+		# their message tables.
+		text = ""
+		var tid := String(p.get("text_id", ""))
+		if tid != "":
+			text = Ui2d.msg(tid)
 		font_size = float(p.font_size[1])
 		var tc: Array = p.colors[0]
 		text_color = Color8(int(tc[0]), int(tc[1]), int(tc[2]), int(tc[3]))
+		var tcs: Array = p.colors
+		for k in mini(2, tcs.size()):
+			var c2: Array = tcs[k]
+			colors[k] = Color8(int(c2[0]), int(c2[1]), int(c2[2]), int(c2[3]))
 		text_pos = int(p.get("text_pos", 0))
 		text_align = int(p.get("align", 0))
 		var fonts: Array = L.get("fonts", [])
@@ -91,9 +117,20 @@ func setup(p: Dictionary, parent: Ui2dPane) -> void:
 			var ti := int(maps[0].tex)
 			if ti < texs.size():
 				tex = Ui2d.texture(owner_layout.archive, String(texs[ti]))
+				tex_wanted = true
 		var srt: Array = mat.get("srt", [])
 		if not srt.is_empty():
 			tex_srt = (srt[0] as Array).duplicate()
+		if maps.size() > 1:
+			var texs2: Array = L.get("textures", [])
+			var t2 := int(maps[1].tex)
+			if t2 < texs2.size():
+				var n2 := String(texs2[t2])
+				tex2 = Ui2d.texture(owner_layout.archive, n2)
+				# gauge masks slide (the shader works the edge out); icon cut-out masks: the icon is drawn whole
+				tex2_mode = 1 if n2.contains("mask") else 0
+			if srt.size() > 1:
+				tex2_srt = (srt[1] as Array).duplicate()
 		_setup_material()
 
 func _setup_material() -> void:
@@ -118,16 +155,32 @@ uniform vec4 white_c : source_color = vec4(1.0);
 uniform bool has_tex = false;
 uniform vec4 srt = vec4(0.0, 0.0, 1.0, 1.0);   // translate xy, scale xy
 uniform float srt_rot = 0.0;
+uniform sampler2D tex2 : filter_linear, repeat_disable;
+uniform int tex2_mode = 0;
+uniform vec4 srt2 = vec4(0.0, 0.0, 1.0, 1.0);
+varying vec4 vcol;
+void vertex() {
+	vcol = COLOR;               // the corner colours alone (in fragment() Godot's COLOR already holds the texel too)
+}
+vec2 xf(vec2 uv0, vec4 m, float rot) {
+	vec2 uv = uv0 - 0.5;
+	float c = cos(radians(rot)), s = sin(radians(rot));
+	return mat2(vec2(c, s), vec2(-s, c)) * (uv * m.zw) + 0.5 + vec2(-m.x, m.y);
+}
 void fragment() {
 	vec4 t = vec4(1.0);
 	if (has_tex) {
-		vec2 uv = UV - 0.5;
-		float c = cos(radians(srt_rot)), s = sin(radians(srt_rot));
-		uv = mat2(vec2(c, s), vec2(-s, c)) * (uv * srt.zw) + 0.5 + vec2(-srt.x, srt.y);
-		t = texture(TEXTURE, uv);
+		t = texture(TEXTURE, xf(UV, srt, srt_rot));
 	}
 	vec4 col = mix(black_c, white_c, t);
-	COLOR = col * COLOR;
+	if (tex2_mode == 1) {
+		// the gauge masks are white on their left half, clear on the right: filled where the slid mask is white
+		float m = xf(UV, srt2, 0.0).x < 0.5 ? 1.0 : 0.0;
+		col = vec4(mix(black_c.rgb, white_c.rgb, m), mix(t.a, white_c.a, m));
+	} else if (tex2_mode == 2) {
+		col = vec4(t.rgb * white_c.rgb, t.a * white_c.a * texture(tex2, xf(UV, srt2, 0.0)).a);
+	}
+	COLOR = col * vcol;
 }
 """ % mode
 		_shaders[key] = sh
@@ -148,7 +201,7 @@ func apply() -> void:
 	position = anchor + Vector2(p_pos.x, -p_pos.y)
 	rotation = deg_to_rad(-p_rot.z)
 	scale = p_scale
-	visible = p_visible
+	visible = p_visible and not force_hidden
 	var a := p_alpha / 255.0
 	if influence:
 		modulate.a = a
@@ -160,13 +213,33 @@ func apply() -> void:
 		# a part's root is centred on the part pane
 		part_layout.position = _box_origin() + p_size * 0.5 - part_layout.size() * 0.5
 		part_layout.root_pane.position = part_layout.size() * 0.5
+	if kind == "ali":
+		layout_align.call_deferred()
+	elif parent_pane and parent_pane.kind == "ali":
+		parent_pane.layout_align.call_deferred()
 	if _shader_mat:
 		_shader_mat.set_shader_parameter("black_c", black)
 		_shader_mat.set_shader_parameter("white_c", white)
 		_shader_mat.set_shader_parameter("has_tex", tex != null)
 		_shader_mat.set_shader_parameter("srt", Vector4(tex_srt[0], tex_srt[1], tex_srt[3], tex_srt[4]))
 		_shader_mat.set_shader_parameter("srt_rot", tex_srt[2])
+		_shader_mat.set_shader_parameter("tex2_mode", tex2_mode)
+		if tex2:
+			_shader_mat.set_shader_parameter("tex2", tex2)
+			_shader_mat.set_shader_parameter("srt2", Vector4(tex2_srt[0], tex2_srt[1], tex2_srt[3], tex2_srt[4]))
 	queue_redraw()
+
+## The pane's box on the canvas (for touch hit tests).
+func global_rect() -> Rect2:
+	var t := get_global_transform()
+	var r := Rect2(_box_origin(), p_size)
+	var a := t * r.position
+	var b := t * r.end
+	return Rect2(Vector2(minf(a.x, b.x), minf(a.y, b.y)), (b - a).abs())
+
+func hide_pane() -> void:
+	force_hidden = true
+	visible = false
 
 func _box_origin() -> Vector2:
 	var ox: float = ORIGIN_X.get(origin & 3, 0.5)
@@ -177,7 +250,7 @@ func _draw() -> void:
 	var o := _box_origin()
 	var r := Rect2(o, p_size)
 	if kind == "pic" or kind == "wnd":
-		if p_size.x == 0.0 or p_size.y == 0.0:
+		if p_size.x == 0.0 or p_size.y == 0.0 or (tex_wanted and tex == null):
 			return
 		var pts := PackedVector2Array([r.position, r.position + Vector2(r.size.x, 0), r.end, r.position + Vector2(0, r.size.y)])
 		var cs := PackedColorArray([colors[0], colors[1], colors[3], colors[2]])
@@ -185,18 +258,79 @@ func _draw() -> void:
 		draw_polygon(pts, cs, uvs, tex)
 	elif kind == "txt" and text != "":
 		var f := SvUi.font(bold)
-		var fs := int(maxf(6.0, font_size))
+		var fs := font_px()
 		var lines := text.split("\n")
-		var lh := fs * 1.2
+		var lh := f.get_height(fs)
 		var total := lh * lines.size()
 		var vy: float = [0.5, 0.0, 1.0][(text_pos >> 2) & 3] if ((text_pos >> 2) & 3) < 3 else 0.5
 		var hx: float = [0.5, 0.0, 1.0][text_pos & 3] if (text_pos & 3) < 3 else 0.5
-		var y := r.position.y + (r.size.y - total) * vy + fs * 0.95
+		var y := r.position.y + (r.size.y - total) * vy + f.get_ascent(fs)
 		for line in lines:
 			var w := f.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 			var x := r.position.x + (r.size.x - w) * hx
-			draw_string(f, Vector2(x, y), line, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, text_color)
+			draw_string(f, Vector2(x, y), line, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, colors[0])
 			y += lh
+
+## The font size that makes a line as tall as the pane's glyph height (ui2d sizes a font by its line height).
+func font_px() -> int:
+	var f := SvUi.font(bold)
+	var k := f.get_height(100) / 100.0
+	return int(maxf(6.0, font_size / maxf(0.5, k)))
+
+func text_width() -> float:
+	if text == "":
+		return 0.0
+	var f := SvUi.font(bold)
+	var w := 0.0
+	for line in text.split("\n"):
+		w = maxf(w, f.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, font_px()).x)
+	return w
+
+## An alignment pane lines its visible children up in a row (or a column), packed with `spacing`; align_h 0 / 1 / 2
+## = starting at the pane / centred on it / ending at it.
+func layout_align() -> void:
+	if kind != "ali":
+		return
+	var kids: Array = []
+	var text_h := 0.0
+	for c in get_children():
+		if c is Ui2dPane and (c as Ui2dPane).kind == "txt":
+			text_h = maxf(text_h, (c as Ui2dPane).p_size.y)
+	for c in get_children():
+		if c is Ui2dPane and (c as Ui2dPane).visible:
+			var cp: Ui2dPane = c
+			# a backdrop wider than the text row (the HP numbers' plate) keeps its place; icons and text pack
+			if text_h > 0.0 and cp.kind != "txt" and cp.p_size.x > text_h * 1.6:
+				continue
+			kids.append(c)
+	if kids.is_empty():
+		return
+	var sizes: Array = []
+	var total := 0.0
+	for c in kids:
+		var cp: Ui2dPane = c
+		var w := cp.p_size.y if vertical else (cp.text_width() if cp.kind == "txt" else cp.p_size.x)
+		w *= absf(cp.p_scale.y if vertical else cp.p_scale.x)
+		sizes.append(w)
+		total += w
+	total += spacing * (kids.size() - 1)
+	var start: float = [0.0, -0.5, -1.0][align_h] * total if align_h < 3 else -0.5 * total
+	var cur := start
+	for i in kids.size():
+		var cp: Ui2dPane = kids[i]
+		var w: float = sizes[i]
+		if vertical:
+			var oy: float = ORIGIN_Y.get((cp.origin >> 2) & 3, 0.5)
+			cp.position.y = cur + oy * w
+		else:
+			var ox: float = ORIGIN_X.get(cp.origin & 3, 0.5)
+			# a text pane's glyphs sit inside its box by text_pos: place the box so the glyphs start at the cursor
+			if cp.kind == "txt":
+				var hx: float = [0.5, 0.0, 1.0][cp.text_pos & 3] if (cp.text_pos & 3) < 3 else 0.5
+				cp.position.x = cur - (cp.p_size.x - w) * hx + ox * cp.p_size.x
+			else:
+				cp.position.x = cur + ox * w
+		cur += w + spacing
 
 ## One animated value (see ui2d.gd for the tags).
 func anim_value(tag: String, index: int, target: int, v: float, anim: Dictionary) -> void:
@@ -230,6 +364,8 @@ func anim_value(tag: String, index: int, target: int, v: float, anim: Dictionary
 		"FLTS":
 			if index == 0 and target < 5:
 				tex_srt[target] = v
+			elif index == 1 and target < 5:
+				tex2_srt[target] = v
 		"FLTP":
 			if index == 0:
 				var names: Array = anim.get("textures", [])

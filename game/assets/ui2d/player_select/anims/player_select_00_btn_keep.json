@@ -1,0 +1,1 @@
+{"tag":{"name":"keep","start":0,"end":0,"groups":["G_keep"]},"frames":100,"loop":true,"textures":[],"panes":{"W_bg_glow_00":[{"tag":"FLVC","index":0,"target":16,"curve":2,"keys":[[0.0,255.0,0.0],[50.0,51.0,-10.85533618927002],[50.0,51.0,9.014837265014648],[100.0,255.0,0.0]]}],"N_keep_00":[{"tag":"FLVI","index":0,"target":0,"curve":1,"keys":[[0.0,1,0.0]]}]},"materials":{}}

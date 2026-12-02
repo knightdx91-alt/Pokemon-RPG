@@ -1,0 +1,12 @@
+{
+"msg_shinka_01_01": "[VAR BD06 0000]Oh! It looks like [VAR 0102 0000] is\nabout\n\nto\n\nevolve!",
+"msg_shinka_02_01": "Huh? [VAR 0102 0000] stopped evolving!",
+"msg_shinka_03_01": "[VAR BD06 0000]Congratulations! Your [VAR 0102 0000]\nevolved\n\ninto [VAR 0101 0001]!\n",
+"msg_shinka_04_01": "[VAR BD06 0000][VAR 0102 0000] learned\n[VAR 0107 0001]![VAR BE05 0004][VAR BE05 0001]",
+"msg_shinka_05_01": "[VAR BD06 0000][VAR 0102 0000] got the idea for a new\nmove:\n\n[VAR 0107 0001]!\n",
+"msg_67040f5027b175385b6c538c98b25b88": "[VAR BDFF 0005]",
+"msg_0da9cf270ec98fd03a7941d94ceeb668": "[VAR BDFF 0006]",
+"msg_d8f038dcbea4f4c55ee24aeea6ad7054": "[VAR BDFF 0007]",
+"msg_0ba7f6af2ba8ed346a3506541db5f46a": "[VAR BDFF 0008]",
+"msg_bbc93b26e8928b28697d8c3aed4f8bfb": "[VAR BDFF 0009]"
+}

@@ -1,0 +1,23 @@
+{
+"error_o_serial_0031": "An error has occurred on the\ncode-authentication server.\nPlease wait a little while, and then try again.",
+"error_o_serial_0091": "You can’t connect to the code-authentication\nserver due to ongoing maintenance.\nPlease wait a little while, and then try again.",
+"error_o_serial_0092": "The service has been discontinued.",
+"error_o_serial_0098": "An error has occurred on the\ncode-authentication server.\nPlease wait a little while, and then try again.",
+"error_o_serial_0099": "An error has occurred on the\ncode-authentication server.\nPlease wait a little while, and then try again.",
+"error_o_serial_http500": "The code-authentication server is busy.\nPlease wait a little while, and then try again.",
+"error_bcat_01": "Communication with the server was interrupted.",
+"error_comm_01": "Communication ended due to an error.",
+"error_comm_03": "Communication with the server was interrupted.",
+"error_comm_05": "Failed to connect with the other Trainer.\nPlease start again from the beginning.",
+"error_comm_07": "Communication with the other Trainer was\ninterrupted.",
+"error_comm_11": "A system error occurred.",
+"error_fatal_save_00": "An error occurred.\nThe Pokémon trade did not go through.\n\nPlease press the HOME Button to end the game.",
+"erro_fatal_storage": "Save data on your system couldn’t be recognized.\n\nPlease turn off the system, and then try again.",
+"error_comm_22": "You can’t participate because the entry session\nfor participation has been closed.",
+"error_comm_24": "You can’t participate because the number of\nallowed participants has been reached.",
+"error_comm_25": "No communication partner was found.",
+"error_comm_27": "Failed to connect to the internet.\n\nPlease try again.",
+"error_validation_common": "An error has occurred on the server.\nPlease try again.",
+"error_validation_http503": "The server is undergoing maintenance.\nPlease try again in a little while.",
+"error_btlstpot_01": "You’re already participating with other save data."
+}

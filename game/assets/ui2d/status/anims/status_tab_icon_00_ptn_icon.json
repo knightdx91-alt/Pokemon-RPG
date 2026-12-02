@@ -1,0 +1,1 @@
+{"tag":{"name":"ptn_icon","start":0,"end":0,"groups":["G_tab_icon_00"]},"frames":3,"loop":false,"textures":["status_tab_icon_00^s","status_tab_icon_01^s","status_tab_icon_02^s","status_tab_icon_03^s"],"panes":{},"materials":{"P_tab_icon_00":[{"tag":"FLTP","index":0,"target":0,"curve":1,"keys":[[0.0,0,0.0],[1.0,1,0.0],[2.0,2,0.0],[3.0,3,0.0]]}]}}

@@ -114,6 +114,10 @@ def pane_section(b, p, magic, version):
             frames.append({"material": mi, "flip": flip})
         pane.update({"inflation": list(infl), "frame_size": list(fsize), "window_flags": wflag, "content": content,
                      "frames": frames})
+    elif magic == "ali1":                             # alignment pane: lays its children out in a row
+        if struct.unpack_from("<I", b, p + 4)[0] >= 0x54 + 12:
+            ah, av, _, _, sp, fl0, fl1, _, _ = struct.unpack_from("<BBBBfBBBB", b, e)
+            pane.update({"align_h": ah, "align_v": av, "spacing": sp, "ali_flags": [fl0, fl1]})
     elif magic == "prt1":
         nprop, mx, my = struct.unpack_from("<Iff", b, e)
         props = []
@@ -260,11 +264,40 @@ def export(src, out, libs=()):
                 name, img, info = sv_bntx.read(b, tex=k)
             except Exception:
                 break
+            img = sv_bntx.apply_channels(img, info.get("channels", ()))
             img.save(os.path.join(out, "tex", name + ".png"))
             k += 1
             n_t += 1
     print("%s: %d layouts, %d animations, %d textures" % (os.path.basename(src.rstrip("/")), n_l, n_a, n_t))
 
 
+def index(root):
+    """Keep each texture once (first archive in name order that has it), drop textures no layout or animation names,
+    and write <root>/tex_index.json {texture: archive} for ui2d.gd."""
+    refs = set()
+    arcs = sorted(a for a in os.listdir(root) if os.path.isdir(os.path.join(root, a, "layouts")))
+    for a in arcs:
+        for f in os.listdir(os.path.join(root, a, "layouts")):
+            refs |= set(json.load(open(os.path.join(root, a, "layouts", f)))["textures"])
+        for f in os.listdir(os.path.join(root, a, "anims")):
+            refs |= set(json.load(open(os.path.join(root, a, "anims", f))).get("textures", []))
+    idx = {}
+    for a in arcs:
+        td = os.path.join(root, a, "tex")
+        for f in sorted(os.listdir(td)):
+            if not f.endswith(".png"):
+                continue
+            n = f[:-4]
+            if n not in refs or n in idx:
+                os.remove(os.path.join(td, f))
+                continue
+            idx[n] = a
+    json.dump(idx, open(os.path.join(root, "tex_index.json"), "w"), separators=(",", ":"), sort_keys=True)
+    print(len(idx), "textures indexed")
+
+
 if __name__ == "__main__":
-    export(sys.argv[1], sys.argv[2])
+    if sys.argv[1] == "--index":
+        index(sys.argv[2])
+    else:
+        export(sys.argv[1], sys.argv[2])

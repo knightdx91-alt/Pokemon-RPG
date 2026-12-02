@@ -1,0 +1,23 @@
+{
+"ryl_bonus_02_00": "[VAR 0201 0000]/[VAR 0201 0001]",
+"msg_d066b5e90993ec51b10b15e306c669b9": "[VAR BDFF 0001]",
+"ryl_m_title_01_01": "Sneak up and start battles\nbefore your opponent spots you!",
+"ryl_m_title_01_02": "Sneak up and start battles using\n[VAR 0103 0000]-type moves!",
+"ryl_m_title_01_03": "Immediately knock out unaware\nopponents with your first blow!",
+"ryl_m_title_02_01": "Use supereffective moves!\nDoesn’t matter what kind!",
+"ryl_m_title_04_01": "Land hits with [VAR 0103 0000]-type\nmoves!",
+"ryl_m_title_04_02": "Land supereffective hits with\n[VAR 0103 0000]-type moves!",
+"ryl_m_title_04_04": "Knock out opponents using\n[VAR 0103 0000]-type moves!",
+"ryl_m_title_11_01": "Paralyze opposing Pokémon!",
+"ryl_m_title_11_02": "Make opposing Pokémon\ndrowsy!",
+"ryl_m_title_11_03": "Freeze opposing Pokémon!",
+"ryl_m_title_11_04": "Burn opposing Pokémon!",
+"ryl_m_title_11_05": "Poison opposing Pokémon!",
+"ryl_m_title_12_01": "Confuse opposing Pokémon!",
+"ryl_m_title_13_01": "Land hits with a Mega-Evolved\nPokémon!",
+"ryl_m_title_13_02": "Knock opponents out with a\nMega-Evolved Pokémon!",
+"ryl_m_title_14_01": "Unleash Plus Moves on your\nopponents!",
+"ryl_m_title_14_02": "Deal supereffective damage with\nPlus Moves!",
+"ryl_m_title_14_03": "Knock out opposing Pokémon\nwith Plus Moves!",
+"ryl_m_title_15_01": "Defeat Trainers who are higher\nranked than you!"
+}

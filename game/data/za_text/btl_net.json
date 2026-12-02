@@ -1,0 +1,13 @@
+{
+"msg_59a3f668ed1d190a5646e693cf0bab84": "[VAR BDFF 0000]",
+"msg_feee9ca561153ccecc63c00d28943175": "[VAR BDFF 0001]",
+"btlnet_hud_01_01": "[VAR 0201 0000]:[VAR 0201 0001].[VAR 0201 0002]",
+"btlnet_hud_02_01": "[VAR 0100 0000]",
+"btlnet_hud_02_02": "[VAR 0201 0000]",
+"btlnet_hud_03_01": "[VAR 0200 0000] second[VAR 1101 0000 0100]s till you recover!",
+"btlnet_hud_04_01": "You defeated [VAR 0100 0000]!",
+"btlnet_announce_01_01": "[VAR 0200 0000] minute[VAR 1101 0000 0100]s remaining!",
+"btlnet_announce_01_02": "[VAR 0201 0000] second[VAR 1101 0000 0100]s remaining!",
+"btlnet_announce_02_01": "You can swap in different Pokémon [VAR 0200 0000] more time[VAR 1101 0000 0100]s!",
+"btlnet_announce_02_02": "You’ve swapped Pokémon the maximum number of times!"
+}

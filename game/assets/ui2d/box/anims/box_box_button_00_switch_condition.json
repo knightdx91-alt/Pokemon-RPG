@@ -1,0 +1,1 @@
+{"tag":{"name":"switch_condition","start":0,"end":0,"groups":["G_switch_condition_00"]},"frames":2,"loop":false,"textures":["box_icon_list_00^u","box_icon_list_01^u","box_icon_list_02^u"],"panes":{},"materials":{"P_icon_00":[{"tag":"FLTP","index":0,"target":0,"curve":1,"keys":[[0.0,0,0.0],[1.0,1,0.0],[2.0,2,0.0]]}]}}

@@ -1,0 +1,1 @@
+{"tag":{"name":"switch_btn_mode","start":0,"end":0,"groups":["G_switch_btn_mode_00"]},"frames":1,"loop":false,"textures":[],"panes":{"N_box_00":[{"tag":"FLVI","index":0,"target":0,"curve":1,"keys":[[0.0,1,0.0],[1.0,0,0.0]]}],"N_temochi_00":[{"tag":"FLVI","index":0,"target":0,"curve":1,"keys":[[0.0,0,0.0],[1.0,1,0.0]]}]},"materials":{}}

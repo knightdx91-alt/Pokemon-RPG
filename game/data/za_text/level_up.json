@@ -1,0 +1,21 @@
+{
+"msg_ui_lvup_00_01": "Lv. [VAR 0202 0000]",
+"msg_ui_lvup_00_02": "[VAR 0102 0000]",
+"msg_ui_lvup_01_01": "[VAR 0202 0000]",
+"msg_ui_lvup_01_02": "+[VAR 0202 0000]",
+"msg_ui_lvup_01_03": "HP",
+"msg_ui_lvup_01_04": "Attack",
+"msg_ui_lvup_01_05": "Defense",
+"msg_ui_lvup_01_06": "Sp. Atk",
+"msg_ui_lvup_01_07": "Sp. Def",
+"msg_ui_lvup_01_08": "Speed",
+"msg_ui_lvup_02_00": "+[VAR 0206 0001 002C]",
+"msg_ui_lvup_02_01": "Your Pokémon gained Exp. Points!\n",
+"msg_ui_lvup_02_02": "[VAR BE05 0005][VAR 0102 0000] grew to Lv. [VAR 0202 0001]![VAR BE05 0001]",
+"msg_ui_lvup_02_03": "[VAR BD06 0000][VAR 0102 0000] learned\n[VAR 0107 0001]![VAR BE05 0004][VAR BE05 0001]\n",
+"msg_ui_lvup_02_04": "[VAR BD06 0000][VAR 010C 0000] wants to learn the\nmove [VAR 0107 0001].\n\nShould another move be forgotten and replaced\nwith [VAR 0107 0001]?",
+"msg_ui_lvup_02_05": "One...[VAR BE02 000A]two...[VAR BE02 000A]and...[VAR BE02 0014]ta-da![VAR BE05 0003][VAR BE05 0005]\n\n[VAR 0102 0000] forgot [VAR 0107 0001]...\n[VAR BE05 0006]and it learned [VAR 0107 0002] instead![VAR BE05 0004]\n",
+"msg_ui_lvup_02_06": "[VAR BD06 0000][VAR 010C 0000] did not learn\n[VAR 0107 0001].\n",
+"msg_ui_lvup_03_01": "Forget a move",
+"msg_ui_lvup_03_02": "Keep current moves"
+}

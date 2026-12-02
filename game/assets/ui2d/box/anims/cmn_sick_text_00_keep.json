@@ -1,0 +1,1 @@
+{"tag":{"name":"keep","start":0,"end":0,"groups":["G_00"]},"frames":80,"loop":true,"textures":[],"panes":{"P_sick_text_00":[{"tag":"FLVC","index":0,"target":16,"curve":2,"keys":[[10.0,255.0,0.0],[30.0,0.0,-15.538239479064941],[30.0,0.0,0.0],[40.0,0.0,0.0],[40.0,0.0,12.75],[60.0,255.0,0.0]]}]},"materials":{}}

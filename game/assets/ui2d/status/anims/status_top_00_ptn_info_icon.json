@@ -1,0 +1,1 @@
+{"tag":{"name":"ptn_info_icon","start":0,"end":0,"groups":["G_ptn_info_icon_00"]},"frames":3,"loop":false,"textures":[],"panes":{"L_gen_00":[{"tag":"FLVI","index":0,"target":0,"curve":1,"keys":[[0.0,1,0.0],[1.0,0,0.0],[2.0,1,0.0],[3.0,0,0.0]]}],"L_lang_00":[{"tag":"FLVI","index":0,"target":0,"curve":1,"keys":[[0.0,0,0.0],[1.0,1,0.0],[2.0,1,0.0],[3.0,0,0.0]]}]},"materials":{}}

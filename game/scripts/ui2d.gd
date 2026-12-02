@@ -38,17 +38,30 @@ static func load_json(path: String) -> Dictionary:
 	_json_cache[path] = d
 	return d
 
+## Z-A's own English line for a text id "main_menu.mstxt:main_menu_01_01" (data/za_text/<table>.json); "" when missing.
+## Placeholders ([VAR ...]) come out empty; the menu code fills those panes.
+static func msg(text_id: String) -> String:
+	var bits := text_id.split(":")
+	if bits.size() != 2:
+		return ""
+	var t := load_json("res://data/za_text/" + bits[0].get_basename() + ".json")
+	var s := String(t.get(bits[1], ""))
+	if s == "ダミー":            # the layout's dummy line ("dummy"): nothing until the menu fills it
+		return ""
+	var re := RegEx.create_from_string("\\[VAR [^\\]]*\\]")
+	return re.sub(s, "", true).replace("\ue300", "₽")
+
 static func texture(archive_name: String, tex_name: String) -> Texture2D:
 	var key := archive_name + "/" + tex_name
 	if _tex_cache.has(key):
 		return _tex_cache[key]
-	var base := tex_name.split("^")[0].split("+")[0]
+	# each texture is kept once, in whichever archive the exporter met it first (assets/ui2d/tex_index.json)
+	var idx := load_json(BASE + "tex_index.json")
 	var t: Texture2D = null
-	for a in [archive_name, "cmn"]:
-		for nm in [tex_name, base]:
-			var p: String = BASE + String(a) + "/tex/" + String(nm) + ".png"
-			if t == null and ResourceLoader.exists(p):
-				t = load(p)
+	var a := String(idx.get(tex_name, archive_name))
+	var p: String = BASE + a + "/tex/" + tex_name + ".png"
+	if ResourceLoader.exists(p):
+		t = load(p)
 	_tex_cache[key] = t
 	return t
 
@@ -73,7 +86,7 @@ func _build() -> void:
 	# the layout's (0, 0) is the screen centre; place it at the node's origin + half the layout size
 	root_pane.position = size() * 0.5
 
-func _make_pane(p: Dictionary, parent: Ui2dPane, overrides := {}) -> Ui2dPane:
+func _make_pane(p: Dictionary, parent: Ui2dPane, overrides := {}, outer: Ui2d = null) -> Ui2dPane:
 	var ov: Dictionary = overrides.get(String(p.name), {})
 	var src: Dictionary = p
 	if ov.has("pane"):
@@ -81,14 +94,21 @@ func _make_pane(p: Dictionary, parent: Ui2dPane, overrides := {}) -> Ui2dPane:
 		src["children"] = p.children
 	var n := Ui2dPane.new()
 	n.owner_layout = self
-	n.setup(src, parent)
+	n.setup(src, parent, outer if ov.has("pane") else null)
 	if ov.has("basic"):
+		# usage byte 1 says which basic fields the part overrides: 8 translate, 16 size, 32 scale, 64 rotate, 128 alpha
 		var b: Dictionary = ov.basic
-		n.p_pos = Vector3(float(b.pos[0]), float(b.pos[1]), float(b.pos[2]))
-		n.p_rot = Vector3(float(b.rot[0]), float(b.rot[1]), float(b.rot[2]))
-		n.p_scale = Vector2(float(b.scale[0]), float(b.scale[1]))
-		n.p_size = Vector2(float(b.size[0]), float(b.size[1]))
-		n.p_alpha = int(b.alpha)
+		var u: int = int((ov.get("usage", [0, 0]) as Array)[1])
+		if u & 8:
+			n.p_pos = Vector3(float(b.pos[0]), float(b.pos[1]), float(b.pos[2]))
+		if u & 64:
+			n.p_rot = Vector3(float(b.rot[0]), float(b.rot[1]), float(b.rot[2]))
+		if u & 32:
+			n.p_scale = Vector2(float(b.scale[0]), float(b.scale[1]))
+		if u & 16:
+			n.p_size = Vector2(float(b.size[0]), float(b.size[1]))
+		if u & 128:
+			n.p_alpha = int(b.alpha)
 	panes[String(p.name)] = n
 	if String(src.type) == "prt":
 		var sub := Ui2d.new()
@@ -99,13 +119,13 @@ func _make_pane(p: Dictionary, parent: Ui2dPane, overrides := {}) -> Ui2dPane:
 			var ovs := {}
 			for prop in src.get("props", []):
 				ovs[String(prop.name)] = prop
-			sub.root_pane = sub._make_pane(sub.data.root, null, ovs)
+			sub.root_pane = sub._make_pane(sub.data.root, null, ovs, self)
 			sub.add_child(sub.root_pane)
 			n.add_child(sub)
 			n.part_layout = sub
 			parts[String(p.name)] = sub
 	for c in p.children:
-		n.add_child(_make_pane(c, n, overrides))
+		n.add_child(_make_pane(c, n, overrides, outer))
 	n.apply()
 	return n
 

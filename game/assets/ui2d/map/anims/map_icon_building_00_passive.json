@@ -1,0 +1,1 @@
+{"tag":{"name":"passive","start":0,"end":0,"groups":["G_active_passive_00"]},"frames":0,"loop":false,"textures":["map_icon_building_color_02^t"],"panes":{},"materials":{"P_icon_fly_00":[{"tag":"FLTP","index":1,"target":0,"curve":1,"keys":[[0.0,0,0.0]]}]}}

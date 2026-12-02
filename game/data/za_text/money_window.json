@@ -1,0 +1,8 @@
+{
+"money_window_01_00": "[VAR 0206 0000 002C]",
+"money_window_03_00": "+[VAR 0206 0000 002C]",
+"money_window_03_01": "−[VAR 0206 0000 002C]",
+"money_window_10_01": "[VAR 0203 0000 002C]",
+"money_window_10_02": "+[VAR 0203 0000 002C]",
+"money_window_10_03": "–[VAR 0203 0000 002C]"
+}

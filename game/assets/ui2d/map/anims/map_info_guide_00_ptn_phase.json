@@ -1,0 +1,1 @@
+{"tag":{"name":"ptn_phase","start":0,"end":0,"groups":["G_ptn_phase_00"]},"frames":2,"loop":false,"textures":[],"panes":{"S_scissor_00":[{"tag":"FLPA","index":0,"target":9,"curve":2,"keys":[[0.0,72.0,0.0],[1.0,72.0,0.0],[1.0,150.0,0.0]]}],"N_phase_00":[{"tag":"FLPA","index":0,"target":1,"curve":2,"keys":[[1.0,-81.0,0.0],[2.0,-81.0,0.0],[2.0,-3.0,0.0]]}]},"materials":{}}

@@ -1,0 +1,20 @@
+{
+"TYPENAME_000": "Normal",
+"TYPENAME_001": "Fighting",
+"TYPENAME_002": "Flying",
+"TYPENAME_003": "Poison",
+"TYPENAME_004": "Ground",
+"TYPENAME_005": "Rock",
+"TYPENAME_006": "Bug",
+"TYPENAME_007": "Ghost",
+"TYPENAME_008": "Steel",
+"TYPENAME_010": "Fire",
+"TYPENAME_011": "Water",
+"TYPENAME_012": "Grass",
+"TYPENAME_013": "Electric",
+"TYPENAME_014": "Psychic",
+"TYPENAME_015": "Ice",
+"TYPENAME_016": "Dragon",
+"TYPENAME_017": "Dark",
+"TYPENAME_018": "Fairy"
+}

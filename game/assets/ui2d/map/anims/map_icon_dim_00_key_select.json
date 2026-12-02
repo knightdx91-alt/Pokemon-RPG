@@ -1,0 +1,1 @@
+{"tag":{"name":"key_select","start":0,"end":0,"groups":["G_keep_debug_00"]},"frames":1,"loop":false,"textures":[],"panes":{"N_keep_00":[{"tag":"FLVI","index":0,"target":0,"curve":1,"keys":[[0.0,1,0.0]]},{"tag":"FLVC","index":0,"target":16,"curve":2,"keys":[[0.0,255.0,0.0]]}]},"materials":{}}

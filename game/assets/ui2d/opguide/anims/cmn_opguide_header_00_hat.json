@@ -1,0 +1,1 @@
+{"tag":{"name":"hat","start":0,"end":0,"groups":["G_hat_00"]},"frames":1,"loop":false,"textures":["hair_salon_key_icon_01^s","hair_salon_key_icon_02^s"],"panes":{},"materials":{"P_guide_icon_02":[{"tag":"FLTP","index":0,"target":0,"curve":1,"keys":[[0.0,0,0.0],[1.0,1,0.0]]}],"P_guide_icon_ds_02":[{"tag":"FLTP","index":0,"target":0,"curve":1,"keys":[[0.0,0,0.0],[1.0,1,0.0]]}]}}

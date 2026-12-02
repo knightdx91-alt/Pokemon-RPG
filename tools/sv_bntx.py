@@ -68,4 +68,16 @@ def read(path_or_bytes, layer=0, tex=0):
         img = Image.frombytes('RGBA' if dec in (1, 2, 3, 7) else ('RGB' if dec in (5, 6) else 'L'), (w_el * 4, h_el * 4), lin, 'bcn', *args)
         img = img.convert('RGBA')
     srgb = (fmt & 0xFF) == 0x06
-    return name, img.crop((0, 0, w, h)), {'format': hex(fmt), 'srgb': srgb, 'layers': arrays}
+    # BRTI +0x58: channel selectors for R, G, B, A (0 zero, 1 one, 2 red, 3 green, 4 blue, 5 alpha); the UI's one- and
+    # two-channel textures (BC4 / BC5) say e.g. (1, 1, 1, 2) = white with the red channel as alpha
+    chans = tuple(b[i + 0x58:i + 0x5C])
+    return name, img.crop((0, 0, w, h)), {'format': hex(fmt), 'srgb': srgb, 'layers': arrays, 'channels': chans}
+
+
+def apply_channels(img, chans):
+    """Apply a BRTI channel selector tuple (see read()) to a decoded RGBA image."""
+    a = np.asarray(img.convert('RGBA'))
+    src = [np.zeros_like(a[..., 0]), np.full_like(a[..., 0], 255), a[..., 0], a[..., 1], a[..., 2], a[..., 3]]
+    if len(chans) != 4 or any(c > 5 for c in chans) or tuple(chans) == (2, 3, 4, 5):
+        return img
+    return Image.fromarray(np.dstack([src[c] for c in chans]), 'RGBA')

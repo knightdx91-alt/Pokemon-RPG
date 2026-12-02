@@ -1,0 +1,1 @@
+{"tag":{"name":"guide_out","start":0,"end":0,"groups":["G_guide_inout_00"]},"frames":2,"loop":false,"textures":[],"panes":{"W_bg_00":[{"tag":"FLPA","index":0,"target":1,"curve":2,"keys":[[-1.0,-6.0,2.0],[2.0,0.0,0.0]]}],"N_guide_00":[{"tag":"FLVC","index":0,"target":16,"curve":2,"keys":[[-1.0,255.0,-85.0],[2.0,0.0,0.0]]}]},"materials":{}}

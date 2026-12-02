@@ -1,0 +1,1 @@
+{"tag":{"name":"ptn_dex","start":0,"end":0,"groups":["G_ptn_dex_00"]},"frames":2,"loop":false,"textures":["icon_dex^s","icon_dex_sa_00^s"],"panes":{},"materials":{"P_i_dex_00":[{"tag":"FLTP","index":0,"target":0,"curve":1,"keys":[[1.0,0,0.0],[2.0,1,0.0]]}]}}
