@@ -89,12 +89,29 @@ func _build() -> void:
 func _make_pane(p: Dictionary, parent: Ui2dPane, overrides := {}, outer: Ui2d = null) -> Ui2dPane:
 	var ov: Dictionary = overrides.get(String(p.name), {})
 	var src: Dictionary = p
+	var from_outer := false
 	if ov.has("pane"):
-		src = (ov.pane as Dictionary).duplicate()
-		src["children"] = p.children
+		# a part property replaces only what its usage byte 2 flags: pictures 1 / 2 = their material (+ colours, UVs),
+		# text 1 = its line; everything else (size, position, font) stays the part's own
+		var u2: int = int((ov.get("usage", [0, 0, 0, 0]) as Array)[2])
+		var op: Dictionary = ov.pane
+		src = p.duplicate()
+		if String(op.type) == String(p.type) and p.type == "pic" and (u2 & 3) != 0:
+			for k in ["material", "colors", "uv"]:
+				if op.has(k):
+					src[k] = op[k]
+			from_outer = true
+		elif String(op.type) == "txt" and p.type == "txt":
+			# a text property always carries its colours (dark text on light windows); its line only with flag 1
+			if op.has("colors"):
+				src["colors"] = op.colors
+			if (u2 & 1) != 0:
+				for k in ["text", "text_id"]:
+					if op.has(k):
+						src[k] = op[k]
 	var n := Ui2dPane.new()
 	n.owner_layout = self
-	n.setup(src, parent, outer if ov.has("pane") else null)
+	n.setup(src, parent, outer if from_outer else null)
 	if ov.has("basic"):
 		# usage byte 1 says which basic fields the part overrides: 8 translate, 16 size, 32 scale, 64 rotate, 128 alpha
 		var b: Dictionary = ov.basic

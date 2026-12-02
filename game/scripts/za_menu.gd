@@ -401,6 +401,11 @@ func _input(e: InputEvent) -> void:
 
 func _tap(pos: Vector2) -> void:
 	var sc := _top()
+	for g in sc.get("guides", []):
+		var gh: Ui2dPane = g.hit
+		if gh and gh.visible and gh.global_rect().has_point(pos):
+			(g.cb as Callable).call()
+			return
 	if sc.has("touch") and bool((sc.touch as Callable).call(pos)):
 		return
 	var rows: Array = sc.rows
@@ -419,6 +424,32 @@ func _tap(pos: Vector2) -> void:
 	if not r.grow(40).has_point(pos):
 		_pop()
 
+## Z-A's button-guide bar: [part name, button animation ("button_b", "button_plus" ...), label, callback]; the guides
+## sit where the layout puts them and a tap on one does what its button does.
+func _guides(sc: Dictionary, holder: String, items: Array) -> void:
+	var u: Ui2d = sc.L
+	var h := u.pane(holder)
+	if h:
+		h.force_hidden = false
+		h.force_shown = true
+		h.apply()
+	var gs: Array = []
+	for it in items:
+		var g := u.part(String(it[0]))
+		var gp := u.pane(String(it[0]))
+		if g == null or gp == null:
+			continue
+		gp.force_hidden = false
+		gp.force_shown = true
+		gp.apply()
+		g.play(String(it[1]), false, -1.0, true)
+		g.play("active", false, -1.0, true)
+		var t := g.pane("T_option_00")
+		if t:
+			t.text = String(it[2])
+		gs.append({"hit": gp, "cb": it[3]})
+	sc["guides"] = gs
+
 ## A row made from a button part of `u` named `part` (its box is the part pane's).
 static func row_of(u: Ui2d, part: String) -> Dictionary:
 	return {"ui": u.part(part), "hit": u.pane(part)}
@@ -429,7 +460,18 @@ func _main_screen() -> Dictionary:
 	var rows: Array = []
 	for i in BUTTONS.size():
 		rows.append(row_of(L, "L_menu_button_%02d" % i))
-	return {"L": L, "rows": rows, "sel": 0, "tap": _main_tap, "touch": _main_touch}
+	var sc := {"L": L, "rows": rows, "sel": 0, "tap": _main_tap, "touch": _main_touch}
+	# Z-A keeps this layout's button-guide bar (A_opguide_00) hidden here
+	return sc
+
+func _quick_save() -> void:
+	_store_location()
+	Save.save_game()
+	sfx("PLAY_UI_COMMON_REPORT")
+	_set_text("T_quest_00", "Your progress was saved.")
+	get_tree().create_timer(1.6).timeout.connect(func():
+		if is_instance_valid(L) and _screens.size() == 1:
+			_fill())
 
 func _refresh_main() -> void:
 	if _screens.size() == 1:
@@ -494,11 +536,9 @@ func _help_screen() -> Dictionary:
 		b.pane("T_option_top_00").text = String(HELP[i][0])
 		b.play("ptn_icon", false, float(HELP[i][1]), true)
 		rows.append(r)
-	for n in ["A_alignment_00"]:
-		var p := u.pane(n)
-		if p:
-			p.hide_pane()
-	return {"L": u, "rows": rows, "sel": 0, "tap": _help_tap}
+	var sc := {"L": u, "rows": rows, "sel": 0, "tap": _help_tap}
+	_guides(sc, "A_alignment_00", [["L_opg_00", "button_b", Ui2d.msg("option_top.mstxt:msg_ui_option_top_option_01"), _pop]])
+	return sc
 
 func _help_tap(i: int) -> void:
 	match i:
@@ -543,7 +583,7 @@ func _settings_screen() -> Dictionary:
 		var b: Ui2d = list.part("L_button_00") if i == 0 else list.clone_part("L_button_00", Vector2(0, 72.0 * i))
 		rows.append({"ui": b, "hit": b.pane("P_bg_00")})
 		_fill_setting(b, i)
-	for n in ["A_alignment_00", "N_switch_00"]:
+	for n in ["N_switch_00"]:
 		var p := u.pane(n)
 		if p:
 			p.hide_pane()
@@ -551,8 +591,19 @@ func _settings_screen() -> Dictionary:
 	if sb:
 		sb.hide_pane()
 	var sc := {"L": u, "rows": rows, "sel": 0, "tap": _setting_tap, "lr": _setting_lr, "touch": _setting_touch, "bg": true}
+	_guides(sc, "A_alignment_00", [["L_opg_00", "button_x", Ui2d.msg("option.mstxt:msg_ui_option_common_07"), _settings_defaults],
+		["L_opg_01", "button_b", Ui2d.msg("option.mstxt:msg_ui_option_common_04"), _pop]])
 	u.play("ptn_text", false, 1.0, true)      # the "save these settings?" line belongs to Z-A's leave prompt
 	return sc
+
+func _settings_defaults() -> void:
+	var d := {"text_speed": 1, "music": 80, "sfx": 80, "camera": 50, "invert_camera": false, "auto_run": false, "hints": true}
+	for k in d:
+		Save.settings[k] = d[k]
+	Save.save_settings()
+	sfx("PLAY_UI_CONFIG_SELECT")
+	for i in SETTINGS.size():
+		_fill_setting(_top().rows[i].ui, i)
 
 func _setting_value(i: int) -> int:
 	var d: Array = SETTINGS[i]
