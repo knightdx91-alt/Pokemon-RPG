@@ -39,7 +39,7 @@ const INFO := [
 	"On your travels, we hope you will meet countless people and, through them, grow as a person. This is the most important objective of this adventure.",
 ]
 const RIVAL_NAMES := {"boy": ["Blue", "Gary", "Trace"], "girl": ["Daisy", "Green", "Leaf"]}
-const OAK := "npc_oak"
+const OAK := "npc_oak2"
 const LAB := "t1_i006_2"            # Legends Z-A's lab room (Let's Go's art is never shown)
 ## Open floor in the middle of the lab (floor probe: clear from x -6 to 6, z -0.5 to 4.4); Oak, the three Pokémon and the
 ## boy / girl stand here, the camera up to 4.2 m south of it, in front of the entrance desk (at -5, 1.4 the camera sat
@@ -122,15 +122,87 @@ func _idle(n: Node3D) -> void:
 		if p.has_animation("idle"):
 			p.play("idle")
 
+## The camera frames whoever is on stage (_subj: centre, width, height in metres) inside the part of the screen the
+## speech box, the choice buttons and the portrait leave free, on any screen shape: it tries the strip left of the choices
+## and the band above them and keeps the one where the group shows bigger, then slides the view (h / v offset) so the group
+## sits in it. The lab's south desk and wall limit how far back it can go; past that it widens the lens.
+var _subj := [Vector3.ZERO, 1.0, 2.0]
+
 func _frame_oak() -> void:
-	var t := create_tween()
-	t.tween_property(cam, "position", SPOT + Vector3(0.0, 1.45, 3.1), 0.6)
-	await t.finished
-	cam.look_at(SPOT + Vector3(0.0, 1.35, 0.0))
+	_frame_on(SPOT + Vector3(0.0, 0.95, 0.0), 1.1, 2.1)
 
 func _frame_row() -> void:
-	cam.position = SPOT + Vector3(0.0, 1.35, 4.1)
-	cam.look_at(SPOT + Vector3(0.0, 0.6, 0.0))
+	_frame_on(SPOT + Vector3(0.0, 0.5, 0.0), 4.0, 1.1)
+
+func _frame_on(center: Vector3, gw: float, gh: float, secs := 0.45) -> void:
+	_subj = [center, gw, gh]
+	await _reframe(secs)
+
+func _free_rects() -> Array:
+	var W := maxf(R.size.x, 1.0)
+	var H := maxf(R.size.y, 1.0)
+	var bottom := (_box.position.y - 14.0) / H if _box.visible else 0.96
+	var rects := []
+	var left := 0.03
+	if _face.visible:
+		left = (_face.position.x + 190.0) / W
+	if _choices.get_child_count() > 0:
+		var cx := (_choices.position.x - 16.0) / W
+		var ctop := (_choices.position.y - 12.0) / H
+		rects.append(Rect2(left, 0.04, cx - left, bottom - 0.04))          # left of the buttons
+		if ctop > 0.25:
+			rects.append(Rect2(left, 0.04, 0.97 - left, ctop - 0.04))      # above them
+	else:
+		rects.append(Rect2(left, 0.04, 0.97 - left, bottom - 0.04))
+	return rects
+
+func _reframe(secs := 0.45) -> void:
+	if cam == null or R == null:
+		return
+	var center: Vector3 = _subj[0]
+	var gw: float = _subj[1] * 1.15
+	var gh: float = _subj[2] * 1.12
+	var a := maxf(R.size.x, 1.0) / maxf(R.size.y, 1.0)
+	const DMAX := 3.3                       # the desk chairs stand ~3.9 m south of SPOT (the camera sat inside one at 4)
+	var best := {}
+	for r in _free_rects():
+		var fr: Rect2 = r
+		if fr.size.x <= 0.05 or fr.size.y <= 0.05:
+			continue
+		var f := deg_to_rad(40.0)
+		var d := maxf(gw / (2.0 * tan(f / 2.0) * a * fr.size.x), gh / (2.0 * tan(f / 2.0) * fr.size.y))
+		if d > DMAX:
+			d = DMAX
+			f = minf(2.0 * atan(maxf(gw / (2.0 * d * a * fr.size.x), gh / (2.0 * d * fr.size.y))), deg_to_rad(80.0))
+		var score := f * 10.0 + d          # smaller = the group shows bigger
+		if best.is_empty() or score < float(best.score):
+			best = {"score": score, "d": d, "f": f, "r": fr}
+	if best.is_empty():
+		return
+	var d: float = best.d
+	var f: float = best.f
+	var fr: Rect2 = best.r
+	var pos := center + Vector3(0.0, d * 0.1, d)
+	pos.y = maxf(pos.y, SPOT.y + 1.35)          # eye height: above the chairs and desks
+	var xf := Transform3D(Basis.looking_at(center - pos, Vector3.UP), pos)
+	# an off-centre lens (frustum projection): the view stays aimed at the group and the picture is shifted so the group
+	# lands in the free part of the screen (Camera3D's h / v offset would move the camera itself, into walls / the floor)
+	var c := fr.get_center()
+	var want := Vector3(rad_to_deg(f), 0.5 - c.x, c.y - 0.5)     # fov, x shift, y shift as fractions of the screen
+	var from := _lens
+	var t := create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE)
+	t.tween_property(cam, "transform", xf, secs)
+	t.tween_method(_set_lens, from, want, secs)
+	await t.finished
+
+var _lens := Vector3(40.0, 0.0, 0.0)
+
+func _set_lens(v: Vector3) -> void:
+	_lens = v
+	var a := maxf(R.size.x, 1.0) / maxf(R.size.y, 1.0)
+	var near := 0.05
+	var size := 2.0 * near * tan(deg_to_rad(v.x) / 2.0)       # the frustum's height at the near plane
+	cam.set_frustum(size, Vector2(v.y * size * a, v.z * size), near, 400.0)
 
 # --- the screen: speech box, choices, fades -----------------------------------------------------------------
 
@@ -270,14 +342,30 @@ func _say(t: String, who := "Professor Oak", hold_last := false) -> void:
 var _mouth_want := {}
 var _mouth_now := {}
 
+var _last_speak := ""
+
+## "speak" picks one of Scarlet's five speaking motions for the page (never the same twice running), and plays it at
+## 70 % speed: at full speed the loop reads as the same quick gesture over and over.
 func _oak_anim(name: String) -> void:
 	if _oak == null:
 		return
 	for ap in _oak.find_children("*", "AnimationPlayer", true, false):
 		var p := ap as AnimationPlayer
-		if p.has_animation(name) and p.current_animation != name:
-			p.get_animation(name).loop_mode = Animation.LOOP_LINEAR
-			p.play(name, 0.3)
+		var pick := name
+		var rate := 1.0
+		if name == "speak":
+			var opts := []
+			for k in ["speak", "speak2", "speak3", "speak4", "speak5"]:
+				if p.has_animation(k) and k != _last_speak:
+					opts.append(k)
+			if opts.is_empty():
+				continue
+			pick = String(opts[randi() % opts.size()])
+			_last_speak = pick
+			rate = 0.7
+		if p.has_animation(pick) and p.current_animation != pick:
+			p.get_animation(pick).loop_mode = Animation.LOOP_LINEAR
+			p.play(pick, 0.4, rate)
 
 ## Which mouth shape a letter wants: open vowels a / e, i / y, o, u / w; lips-closed consonants shut it; others half open.
 func _mouth_target(ch: String) -> void:
@@ -325,12 +413,16 @@ func _choose(opts: Array) -> int:
 		var b := SvUi.button(String(opts[i]), func(): _chosen = i, 26, 62)
 		_choices.add_child(b)
 	_layout()
+	await get_tree().process_frame
+	_layout()
+	_reframe(0.3)                 # keep whoever is on stage clear of the buttons
 	# nothing is lit until you touch it (owner, 2 Dec 2026); a key or pad press lights the first one (see _input)
 	while _chosen < 0:
 		await get_tree().process_frame
 	for c in _choices.get_children():
 		c.queue_free()
 	await get_tree().process_frame
+	_reframe(0.3)
 	return _chosen
 
 # --- the story -----------------------------------------------------------------------------------------------
@@ -429,6 +521,11 @@ func _partner_quiz() -> void:
 			rerolled = true
 			_clear_shown()
 			continue
+		# the one you picked steps to the middle, alone
+		for i in _shown.size():
+			(_shown[i] as Node3D).visible = i == c
+		(_shown[c] as Node3D).position.x = SPOT.x
+		_frame_on(SPOT + Vector3(0.0, 0.5, 0.0), 1.3, 1.1)
 		_show_face(picks[c], "normal")
 		await _say(T.confirm.replace("{S}", quiz.species_name(picks[c])), "Professor Oak", true)
 		if await _choose(["Yes", "No"]) == 0:
@@ -457,10 +554,12 @@ func _show_face(dex: int, expression: String) -> void:
 		return            # hidden or replaced while it downloaded
 	_face_img.texture = t
 	_face.visible = t != null
+	_reframe(0.3)
 
 func _hide_face() -> void:
 	_face_ask += 1
 	_face.visible = false
+	_reframe(0.3)
 
 func _clear_shown() -> void:
 	for n in _shown:
@@ -492,8 +591,7 @@ func _gender_choice() -> void:
 			add_child(n)
 			_idle(n)
 			_shown.append(n)
-	cam.position = SPOT + Vector3(0.0, 1.2, 4.2)
-	cam.look_at(SPOT + Vector3(0.0, 0.9, 0.0))
+	_frame_on(SPOT + Vector3(0.0, 0.8, 0.0), 2.3, 1.7)
 	while true:
 		await _say(T.gender, "Professor Oak", true)
 		_gender = ["boy", "girl"][await _choose(["Boy", "Girl"])]

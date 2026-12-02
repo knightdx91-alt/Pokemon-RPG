@@ -208,7 +208,10 @@ def oak(rf, out, max_tex=1024):
     sv_model.MAX_TEX = max_tex
     return build(rf, out, [base + '.trmdl'],
                  {'idle': '00000_defaultwait01_loop', 'walk': '00030_walk01_loop', 'speak': '00531_speak01_loop',
-                  'glad': '00551_glad01_loop', 'laugh': '00571_laugh01_loop', 'think': '00567_think01_loop'},
+                  'speak2': '00534_speak02_loop', 'speak3': '04015_speak03_loop', 'speak4': '04232_speak04_loop',
+                  'speak5': '04024_speak02_loop', 'yes': '00340_yes01', 'listen': '04017_listen01_loop',
+                  'glad': '00551_glad01_loop', 'laugh': '00571_laugh01_loop', 'think': '00567_think01_loop',
+                  'surprise': '00561_surprise01_loop'},
                  base_skel=base + '.trskl', motion='chara/motion_cc_base/cc0004_adl_m/cc0004_adl_m_%s.tranm', skip=extra_mesh)
 
 

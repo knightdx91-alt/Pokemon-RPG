@@ -63,7 +63,7 @@ ROOMSPEC = {
     # Legends Z-A rooms (floor y 0; the way in is the gap in the +z wall; spots found with a floor probe)
     't1_i015': {"spawn": [0.1, 0, 5.6], "heading": PI, "staff": [3.1, 2.0, -PI / 2],
                 "spots": [[-3.2, -2.0, PI / 2], [-1.0, -8.0, 0.0], [2.5, -9.0, PI], [-3.0, 3.5, PI / 2]]},
-    't1_i006_2': {"spawn": [3.1, 0, 4.2], "heading": PI, "staff": [-0.4, -1.6, 0.0],
+    't1_i006_2': {"spawn": [0.4, 0, -3.2], "heading": 0.0, "staff": [-0.4, -1.6, 0.0],
                   "spots": [[-5.4, 1.4, PI / 2], [4.6, 2.4, -PI / 2]]},
     't1_i005': {"spawn": [-0.9, 0, 5.8], "heading": PI, "spots": [[1.0, 1.5, PI], [-2.5, 0.5, PI / 2], [3.0, -4.3, 0.0]]},
 }
@@ -310,10 +310,10 @@ def main():
 
     def person(folder):
         if folder == 'tr0350_researcher':           # Professor Oak: the trainer model with mouth shapes + speaking motions
-            dst = os.path.join(MODELS, 'npc_oak.glb')
+            dst = os.path.join(MODELS, 'npc_oak2.glb')
             if not os.path.exists(dst):
                 sv_character.oak(rf, dst)
-            return 'npc_oak'
+            return 'npc_oak2'
         name = 'npc_' + folder
         dst = os.path.join(MODELS, name + '.glb')
         if not os.path.exists(dst):

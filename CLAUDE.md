@@ -1050,3 +1050,13 @@ git works).
   (3) Rooms: beyond a Paldea / Lumiose room's walls is bare ground a step below the floor, drawn black, and you could walk onto it.
   `_dress_room()` hides every room surface lying wholly below the arrival floor, puts a lawn (`_yard`, procedural shader, fades to haze)
   at that height, keeps the sky as the background, and `_free_in` refuses floors below the arrival floor.
+- v0.4.70 (owner's phone shots: "choices / text box cover the Pokémon and the girl", "no door in Oak's lab, Go out in front of blinds",
+  "inside the Charizard", "Oak makes the same fast movement"): (1) sv_intro frames whoever is on stage (`_subj` centre / width / height)
+  inside the screen part the speech box, the choice buttons and the portrait leave free (`_free_rects`: left of the buttons or the band
+  above them, whichever shows the group bigger), reframed whenever buttons / a portrait appear or go (`_reframe`). The shift is an
+  off-centre lens (`cam.set_frustum`, `_set_lens`): Camera3D h_offset / v_offset MOVE the camera (it went into walls / under the floor).
+  Camera at most 3.3 m back and at eye height: the lab's desk chairs stand ~3.9 m south of SPOT (the camera sat inside one). The picked
+  partner steps to the middle alone before "Is that your choice?". (2) Oak = `npc_oak2` with Scarlet's five speaking motions (cc0004_adl_m
+  00531 / 00534 / 04015 / 04232 / 04024) + yes / listen / glad / laugh / think / surprise; each page picks a different one, played at 70 %.
+  (3) Oak's lab (t1_i006_2) has no doorway (Z-A enters labs by loading screen): you arrive in front of the X-framed door in the north alcove,
+  (0.4, 0, -3.2) facing +z, and "Go out" is there. (4) Rides: the seat is 0.1 x the ride's height above its back bone (`_seat_up`).

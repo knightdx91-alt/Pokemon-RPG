@@ -298,7 +298,7 @@ def main(game, models_dir="build/sv"):
         people.append({"id": o["id"], "model": pm[0], "pos": [x, TOWN_Y, z], "heading": 0.0, "lines": msg(pm[1]),
                        "wander": o["movement"] in (2, 3, 4, 5)})
     # Professor Oak in his lab (room coordinates of Legends Z-A's lab t1_i006_2: in front of the machines, the door at +z)
-    people.append({"id": "PROF_OAK", "model": "npc_oak", "room": "lab", "pos": [-0.4, 0.0, -1.6],
+    people.append({"id": "PROF_OAK", "model": "npc_oak2", "room": "lab", "pos": [-0.4, 0.0, -1.6],
                    "heading": 0.0, "wander": False,
                    "lines": ["Oak: Ah, {PLAYER}! Come in, come in.",
                              "Oak: Route 1 runs north out of town. Take your partner and see what's out there!"]})

@@ -215,7 +215,7 @@
    "room": "town001_t001r02"
   },
   {
-   "model": "npc_oak",
+   "model": "npc_oak2",
    "pos": [
     -0.4,
     0.0,
@@ -9460,7 +9460,7 @@
   }
  ],
  "people_models": [
-  "npc_oak",
+  "npc_oak2",
   "npc_tr1000_brother",
   "npc_tr1010_sister",
   "npc_tr1320_jchildm",
@@ -9861,11 +9861,11 @@
    "town": "town001",
    "room": "t1_i006_2",
    "room_spawn": [
-    3.1,
+    0.4,
     0,
-    4.2
+    -3.2
    ],
-   "room_heading": 3.1416
+   "room_heading": 0.0
   },
   {
    "key": "town001_extra00",

@@ -5,13 +5,13 @@ extends "res://scripts/sv_land.gd"
 func _init() -> void:
 	PDIR = "res://assets/sv/pallet/"
 	layout_file = "pallet/pallet.json"
-	INTERIORS["lab"] = {"model": "t1_i006_2", "spawn": Vector3(3.1, 0.0, 4.2), "heading": PI}   # inside the door, clear of the desk
+	INTERIORS["lab"] = {"model": "t1_i006_2", "spawn": Vector3(0.4, 0.0, -3.2), "heading": 0.0}   # in front of the X-framed door in the north alcove (the room has no other door), facing in
 
 func extra_models() -> Array:
-	return super.extra_models() + ["npc_oak"]
+	return super.extra_models() + ["npc_oak2"]
 
 func people_models() -> Array:
-	return super.people_models() + ["npc_oak"]
+	return super.people_models() + ["npc_oak2"]
 
 ## Pallet's own tune would be HeartGold's; until that is rendered, Platinum's town song.
 func update_music() -> void:

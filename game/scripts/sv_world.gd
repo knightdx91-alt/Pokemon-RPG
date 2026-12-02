@@ -611,6 +611,7 @@ func _take_off() -> void:
 				_seat_bone = i
 				_seat_rel = pm.global_transform.affine_inverse() * (c as Skeleton3D).global_transform
 				_seat_back = b.size.y * 0.12
+				_seat_up = b.size.y * 0.1
 				break
 		break
 	_rider_top = _rider_seat.y * cos(deg_to_rad(_rider_tilt)) - _sink()
@@ -648,6 +649,7 @@ var _seat_sk: Skeleton3D
 var _seat_bone := -1
 var _seat_rel := Transform3D()
 var _seat_back := 0.0
+var _seat_up := 0.0       # the back bone is inside the body: the seat is this far above it (the back's top)
 
 ## The seat on the ride's back, from its back bone as posed right now (model space x the ride's scale), a little behind
 ## the bone (the back's surface; the ride faces +z).
@@ -655,7 +657,7 @@ func _update_seat() -> void:
 	if _rider == null or _seat_bone < 0 or not is_instance_valid(_seat_sk):
 		return
 	var o: Vector3 = _seat_rel * _seat_sk.get_bone_global_pose(_seat_bone).origin
-	_rider_seat = (o + Vector3(0, 0, -_seat_back)) * float(_rider.scale.x)
+	_rider_seat = (o + Vector3(0, _seat_up, -_seat_back)) * float(_rider.scale.x)
 
 func _place_flyer() -> void:
 	player.position = pos
