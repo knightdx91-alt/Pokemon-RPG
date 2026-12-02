@@ -2,9 +2,10 @@ class_name ZaMenu
 extends CanvasLayer
 ## The field menu exactly as Legends Z-A lays it out (owner, 1 Dec 2026: "the menus need to be exactly like ... Legends
 ## Z-A"): Z-A's own main_menu_top_00 layout, buttons, party strip, money and info panel, played by Ui2d from the game's
-## files (assets/ui2d/, tools/ui2d.py). Z-A's six buttons carry our six menus with Z-A's icons: Pokémon (Boxes icon),
-## Bag (Satchel), Pokédex, Trainer Card, Map, Settings (Help & Settings). Mable's Research panel is hidden; the mission
-## panel shows where you are and your play time.
+## files (assets/ui2d/, tools/ui2d.py), driven the way Z-A's own menu code does it (decompile, 2 Dec 2026): the buttons
+## Boxes, Satchel, Pokédex (Z-A's other three, Mable's Research / Z-A Royale / Link Play, don't exist here, so their slots
+## show the empty plate), the bar − Outfit & Looks (our Trainer Card), L Help & Settings, R Save Progress, B Close.
+## Mable's Research panel is hidden; the mission panel shows where you are and your play time.
 ##
 ## Z-A is a 1920 x 1080 landscape game: the layout is scaled to fit the screen and centred (portrait = letterboxed).
 ## Touch first: tap a button, tap a party slot, tap outside / Back to close. Keys / pad: up / down, A / Enter, B / Esc.
@@ -14,15 +15,17 @@ signal closed
 
 const W := 1920.0
 const H := 1080.0
-## [label, icon texture (small), icon texture (big), what it opens]
+## The main menu's buttons as Z-A's code fills them (main menu class, sub_7331a4 / sub_7363fc / sub_736c5c): one slot per
+## unlocked entry, each with a kind 1..6 = Boxes, Satchel, Pokédex, Mable's Research, Z-A Royale, Link Play; the label is
+## main_menu_01_0<kind>, the icon is the button's own ptn_icon animation at frame kind - 1 (it swaps P_icon_00 / _01 and
+## P_deco_00), and an empty slot hides L_menu_button_NN and shows its P_menu_bg_NN plate (sub_7357c0). Our game has the
+## first three. [kind, what it opens]
 const BUTTONS := [
-	["Pokémon", "main_menu_list_icon_00^s", "main_menu_list_icon_big_00^s", "party"],
-	["Bag", "main_menu_list_icon_01^s", "main_menu_list_icon_big_01^s", "bag"],
-	["Pokédex", "main_menu_list_icon_02^s", "main_menu_list_icon_big_02^s", "dex"],
-	["Trainer Card", "icon_parent^s", "icon_parent^s", "profile"],
-	["Map", "icon_mresearch_rw^s", "icon_mresearch_rw^s", "map"],
-	["Settings", "icon_option_00^s", "icon_option_00^s", "settings"],
+	[1, "party"],	# Boxes: opens the party's Summary until the Box screen exists
+	[2, "bag"],
+	[3, "dex"],
 ]
+const MENU_SLOTS := 6
 
 var field: Node
 var stage: Node2D
@@ -129,23 +132,29 @@ func _button(i: int) -> Ui2d:
 	return L.part("L_menu_button_%02d" % i)
 
 func _fill() -> void:
-	for i in BUTTONS.size():
+	for i in MENU_SLOTS:
+		var used := i < BUTTONS.size()
+		var bp := L.pane("L_menu_button_%02d" % i)
+		if bp:
+			bp.force_hidden = not used
+			bp.apply()
+		var plate := L.pane("P_menu_bg_%02d" % i)
+		if plate:
+			plate.force_hidden = used
+			plate.force_shown = not used
+			plate.apply()
+		if not used:
+			continue
 		var b := _button(i)
 		if b == null:
 			continue
-		var d: Array = BUTTONS[i]
+		var kind := int(BUTTONS[i][0])
+		var label := Ui2d.msg("main_menu.mstxt:main_menu_01_%02d" % kind)
 		for t in ["T_00", "T_01"]:
 			var tp := b.pane(t)
 			if tp:
-				tp.text = String(d[0])
-		for ic in ["P_icon_00", "P_icon_01"]:
-			var p := b.pane(ic)
-			if p:
-				p.tex = Ui2d.texture("main_menu", String(d[1]))
-		for dc in ["P_deco_00", "P_deco_01", "P_deco_03"]:
-			var p := b.pane(dc)
-			if p:
-				p.tex = Ui2d.texture("main_menu", String(d[2]))
+				tp.text = label
+		b.play("ptn_icon", false, float(kind - 1), true)
 		b.play("active", false, -1.0, true)
 		b.play("unselect", false, -1.0, true)
 	# the menu list has the focus: its MENU title lit (white with the blue glow), the party title dimmed
@@ -554,9 +563,9 @@ func _main_screen() -> Dictionary:
 	var rows: Array = []
 	for i in BUTTONS.size():
 		rows.append(row_of(L, "L_menu_button_%02d" % i))
+	# Z-A's bar here: − Outfit & Looks, L Help & Settings, R Save Progress, B Close (main_menu_02_10 / 02_04 / 02_05 / 02_01)
 	var sc := {"L": L, "rows": rows, "sel": 0, "tap": _main_tap, "touch": _main_touch}
-	# the shared bar along the bottom (Z-A: L Help & Settings, R Save Progress, B Close)
-	sc["bar"] = {"items": [["button_l", "Help & Settings", func(): _push(_help_screen())],
+	sc["bar"] = {"items": [["button_minus", "Outfit & Looks", _card_open], ["button_l", "Help & Settings", func(): _push(_help_screen())],
 		["button_r", "Save Progress", _quick_save], ["button_b", "Close", close]]}
 	return sc
 
@@ -587,7 +596,7 @@ func _main_touch(pos: Vector2) -> bool:
 	return false
 
 func _main_tap(i: int) -> void:
-	match String(BUTTONS[i][3]):
+	match String(BUTTONS[i][1]):
 		"settings":
 			_push(_help_screen())
 		"bag":
@@ -601,7 +610,7 @@ func _main_tap(i: int) -> void:
 		"profile":
 			_card_open()
 		_:
-			_open_old(String(BUTTONS[i][3]))
+			_open_old(String(BUTTONS[i][1]))
 
 ## Screens not moved to Z-A's layouts yet open the earlier Scarlet-style page.
 func _open_old(id: String) -> void:
