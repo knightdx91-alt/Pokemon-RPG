@@ -405,6 +405,8 @@ func _main_tap(i: int) -> void:
 			_dex_open()
 		"map":
 			_map_open()
+		"profile":
+			_card_open()
 		_:
 			_open_old(String(BUTTONS[i][3]))
 
@@ -1312,3 +1314,81 @@ func _map_drag(rel: Vector2) -> void:
 		return
 	_map_sprite.position += rel / stage.scale.x
 	_map_place_marker()
+
+# --- Trainer Card (Z-A's player_select_confirm_00) ----------------------------------------------------------
+func _card_open() -> void:
+	var u := Ui2d.make("player_select", "player_select_confirm_00")
+	var d := Save.data
+	u.pane("T_heading_00").text = "Trainer Card"
+	u.pane("T_h_lang_00").text = "Name"
+	u.pane("T_v_lang_00").text = String(d.get("name", ""))
+	u.pane("T_h_name_00").text = "Play Time"
+	u.pane("T_v_name_00").text = Save.play_time()
+	u.pane("T_notice_00").text = "Money  ₽%s" % commas(int(d.get("money", 0)))
+	var lines := ["Pokédex  %d caught · %d seen" % [(d.get("caught", []) as Array).size(), (d.get("seen", []) as Array).size()],
+		"Badges  %d" % (d.get("badges", []) as Array).size()]
+	var rows: Array = []
+	for k in 2:
+		var b := u.part("L_btn_%02d" % [1, 2][k])
+		if b:
+			var t := b.pane("T_heading_00")
+			if t:
+				t.text = String(lines[k])
+			rows.append(b)
+	for n in ["N_opguide_00", "L_cmn_cursor_00", "L_btn_00", "P_title_text_00", "P_title_text_01", "P_title_sl_00"]:
+		var p := u.pane(n)
+		if p:
+			p.hide_pane()
+	var off := u.pane("P_off_screen_00")
+	var sc := {"L": u, "rows": [], "sel": 0, "tap": func(_i): pass, "bg": true, "dex": true}
+	_push(sc)
+	for r in rows:
+		(r as Ui2d).play("active", false, -1.0, true)
+		(r as Ui2d).play("unselect", false, -1.0, true)
+	if off:
+		_player_in(off)
+
+## Your own 3D trainer (Scarlet's player model) where the layout's offscreen picture is.
+func _player_in(off: Ui2dPane) -> void:
+	off.force_hidden = true
+	off.visible = false
+	var who := "player_girl" if String(Save.data.get("gender", "boy")) == "girl" else "player_boy"
+	var model: Node3D = SvAssets.scene(who) if SvAssets.has(who) else null
+	if model == null:
+		return
+	var vp := SubViewport.new()
+	vp.size = Vector2i(640, 900)
+	vp.transparent_bg = true
+	vp.own_world_3d = true
+	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(vp)
+	var cam := Camera3D.new()
+	cam.fov = 30.0
+	vp.add_child(cam)
+	cam.look_at_from_position(Vector3(0, 1.0, 4.4), Vector3(0, 0.85, 0))
+	var sun := DirectionalLight3D.new()
+	sun.rotation_degrees = Vector3(-35, 25, 0)
+	vp.add_child(sun)
+	var env := WorldEnvironment.new()
+	env.environment = Environment.new()
+	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.environment.ambient_light_color = Color(0.8, 0.82, 0.9)
+	env.environment.ambient_light_energy = 0.8
+	vp.add_child(env)
+	vp.add_child(model)
+	model.rotation.y = deg_to_rad(-15.0)
+	var ap := model.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if ap and ap.get_animation_list().size() > 0:
+		var idle := ""
+		for a in ap.get_animation_list():
+			if String(a).contains("wait") or String(a).contains("idle"):
+				idle = String(a)
+		ap.play(idle if idle != "" else String(ap.get_animation_list()[0]))
+	var spr := Sprite2D.new()
+	spr.texture = vp.get_texture()
+	off.get_parent().add_child(spr)
+	spr.position = off.position
+	spr.scale = Vector2.ONE * (maxf(off.p_size.y, 600.0) / 900.0)
+	tree_exiting.connect(vp.queue_free)
+	_top()["extra"] = vp
+	vp.tree_exiting.connect(spr.queue_free)
