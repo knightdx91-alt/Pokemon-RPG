@@ -1071,3 +1071,11 @@ git works).
   motion, target_skel, seated=False)` generalises the ride retarget: standing motions keep the waist's rise and fall (scaled by
   hip height, relative to Origin) and map the fingers (Let's Go finger A..E = thumb..pinky). `_oak_anim("speak")` plays speak
   start into the loop, `"idle"` plays speak end back into the wait, as Let's Go does per line; mouth shapes as before.
+- v0.4.72 (owner's screen recording: the intro showed Hawlucha labelled "Bounsweet"): Scarlet's and Z-A's model folders are NOT
+  dex numbers from Gen 6 on (Scarlet pm0761 = Hawlucha 701, Bounsweet 761 = pm0753...). The game's own table
+  `<data root>/catalog/catalog/poke_resource_table.trpmcatalog` (pokemon/... in Scarlet, ik_pokemon/... in Z-A; entries {0 info
+  {0 species, 1 form, 2 gender}, 1 .trmdl path, ...}) says which folder holds each species: `sv_pokemon.catalog()` reads it and
+  `base(dex)` goes through it. The 48 Scarlet + 31 Z-A species whose folder differs were re-converted to R2 models/v3/sv2 / za2
+  (game/data/sv2_models.json, za2_models.json, first in ModelCache.SOURCES); the wrongly numbered entries were taken out of
+  sv_models / sv_fly / za_models / za_fly. Species whose right folder has no standing motion fall back to Shield / Ultra Moon.
+  Intro: after "Show me others" Oak stays on screen with "Getting them ready…" while the new three download.

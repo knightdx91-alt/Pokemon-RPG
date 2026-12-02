@@ -530,8 +530,10 @@ func _partner_quiz() -> void:
 	while true:
 		var picks := quiz.suggest()
 		var paths := []
+		_status.text = "Getting them ready…"     # downloads can take a moment; Oak stays on screen meanwhile
 		for id in picks:
 			paths.append(await ModelCache.fetch(ModelCache.key_for(id)))
+		_status.text = ""
 		if "" in paths:
 			await _say(T.offline)
 			continue
@@ -558,6 +560,8 @@ func _partner_quiz() -> void:
 		if c == 3:
 			rerolled = true
 			_clear_shown()
+			_oak.visible = true
+			_frame_oak()
 			continue
 		for i in _shown.size():
 			(_shown[i] as Node3D).visible = i == c

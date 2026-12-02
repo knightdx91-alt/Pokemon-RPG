@@ -37,11 +37,38 @@ class Shiny:
 PREFIX = os.environ.get('SV_PREFIX', 'pokemon/data')   # Legends Z-A: ik_pokemon/data (same layout and motion names)
 
 
+FOLDER = {}     # national dex -> model folder number, from the game's catalogue (catalog())
+
+
+def catalog(rf):
+    """The game's poke_resource_table: which pmNNNN folder holds each species' base form. The folders are NOT dex
+    numbers from Gen 6 on (Scarlet's pm0761 is Hawlucha, 701; Bounsweet 761 is pm0753...), so a model is always looked up
+    through this table (2 Dec 2026: the intro showed Hawlucha labelled Bounsweet). Entry: {0 info {0 species, 1 form,
+    2 gender}, 1 .trmdl path relative to the data folder, ...}."""
+    if FOLDER:
+        return FOLDER
+    import sv_fb
+    root = PREFIX.rsplit('/', 1)[0]
+    d = rf.file(root + '/catalog/catalog/poke_resource_table.trpmcatalog')
+    for e in sv_fb.root(d).vec_table(1):
+        t = e.table(0)
+        n = t.vlen // 2 - 2
+        vals = [t.scalar(i, 'H') for i in range(n)]
+        sp = vals[0] if n > 0 else 0
+        form = vals[1] if n > 1 else 0
+        path = e.string(1) or ''
+        if sp and form == 0 and sp not in FOLDER and path.startswith('pm'):
+            FOLDER[sp] = int(path[2:6])
+    return FOLDER
+
+
 def base(dex):
-    return PREFIX + '/pm%04d/pm%04d_00_00/pm%04d_00_00' % (dex, dex, dex)
+    f = FOLDER.get(dex, dex)
+    return PREFIX + '/pm%04d/pm%04d_00_00/pm%04d_00_00' % (f, f, f)
 
 
 def species(rf):
+    catalog(rf)
     return [d for d in range(1, 1026) if fnv1a(base(d) + '.trmdl') in rf.file_index]
 
 
