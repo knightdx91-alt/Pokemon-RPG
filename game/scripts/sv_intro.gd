@@ -337,6 +337,7 @@ func _say(t: String, who := "Professor Oak", hold_last := false) -> void:
 		var acc := 0.0
 		var talking := who == "Professor Oak" and _oak != null and _oak.visible
 		if talking:
+			_quiet_ask += 1          # still talking: a pending "back to standing" is called off
 			_oak_anim("speak")
 		var mt := 0.0
 		while n < page.length():
@@ -360,15 +361,28 @@ func _say(t: String, who := "Professor Oak", hold_last := false) -> void:
 		_text.visible_characters = -1
 		if talking:
 			_mouth_target(" ")
-			_oak_anim("idle")
 			_close_mouth()
 		if hold_last and i == pages.size() - 1:
+			_oak_quiet()
 			return
 		_arrow.visible = true
 		_tapped = false
 		while not _tapped:
 			await get_tree().process_frame
 		_tapped = false
+	_oak_quiet()
+
+## Oak keeps his talking motion for the whole conversation, as Let's Go does, and goes back to standing only when no
+## new line follows within 1.5 s (owner, 2 Dec 2026: starting and stopping on every page made the same quick gesture
+## repeat over and over).
+var _quiet_ask := 0
+
+func _oak_quiet() -> void:
+	_quiet_ask += 1
+	var ask := _quiet_ask
+	await get_tree().create_timer(1.5).timeout
+	if ask == _quiet_ask:
+		_oak_anim("idle")
 
 # --- Oak talking: Scarlet's speaking motion and his face's mouth shapes (a, i, u, o) -----------------------------------
 var _mouth_want := {}
@@ -389,13 +403,15 @@ func _oak_anim(name: String) -> void:
 			if cur == "speak" or cur == "speak_start":
 				continue
 			if p.has_animation("speak_start"):
-				p.play("speak_start", 0.2)
+				p.play("speak_start", 0.25)
 				p.queue("speak")
 			elif p.has_animation("speak"):
 				p.play("speak", 0.3)
+			p.speed_scale = 0.85     # a touch slower than Let's Go's own, so the 2.8 s gesture reads calm
 		elif name == "idle":
 			if cur == "idle" or cur == "speak_end":
 				continue
+			p.speed_scale = 1.0
 			if (cur == "speak" or cur == "speak_start") and p.has_animation("speak_end"):
 				p.play("speak_end", 0.15)
 				p.queue("idle")

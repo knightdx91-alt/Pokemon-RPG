@@ -1079,3 +1079,6 @@ git works).
   (game/data/sv2_models.json, za2_models.json, first in ModelCache.SOURCES); the wrongly numbered entries were taken out of
   sv_models / sv_fly / za_models / za_fly. Species whose right folder has no standing motion fall back to Shield / Ultra Moon.
   Intro: after "Show me others" Oak stays on screen with "Getting them ready…" while the new three download.
+- v0.4.73 (owner: "Oak's animations kept repeating fast"): Oak no longer starts / stops talking on every page. `_say` starts
+  the speak motion and `_oak_quiet()` returns him to standing only when no new line follows within 1.5 s, so a conversation
+  is one long talking motion as in Let's Go; the speak loop plays at 0.85 speed.
