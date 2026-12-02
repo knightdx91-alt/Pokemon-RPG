@@ -316,6 +316,15 @@ def main():
     roll = (fbm(40, 21) * 0.75 + fbm(12, 22) * 0.3) * amp       # gentle rises and dips, ~1 m, long and soft
     h = np.where(known & ~ocean, h + roll, h)
     h = np.where(known & (dwet > 2), blur(h, 1.3), h)            # rounded ledge edges instead of hard steps
+    # Let's Go's dirt paths grew with the map (x9): a 3 m path is a 27 m field. Outside towns keep dirt only along the
+    # middle of a wide path (a track 5-9 m wide with ragged edges); the rest goes back to grass
+    pth = grd & (share > 0.5) & ~town
+    d_in = ndimage.distance_transform_edt(pth)
+    dmax = ndimage.maximum_filter(d_in, size=61)
+    half = 3.0 + 1.2 * fbm(18, 28)
+    keep = np.clip(1.0 - (dmax - d_in - half) / 2.5, 0, 1)
+    share = np.where(pth, share * keep, np.where(grd & ~town, share * np.clip(1.0 - (dmax - half) / 2.5, 0, 1)
+                                                 * (share <= 0.5), share))
     # ground layers (per metre: two layers + weights)
     gy, gx = np.gradient(h)
     steep = np.hypot(gx, gy) > 0.9
