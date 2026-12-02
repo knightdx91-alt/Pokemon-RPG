@@ -30,8 +30,11 @@ from sv_model import Glb
 from sv_character import mat_quat
 from lge_model import read_mesh, euler_q
 
-MOTIONS = {'battle_00': 'ba10_waitA01', 'field_00': 'ba10_waitA01', 'field_02': 'fi20_walk01',
-           'field_03': 'fi21_run01', 'happy': 'kw32_happyA01'}
+# our motion -> Shield's, first one the pack has (field_00 = standing about: Pokémon Camp's calm kw01_wait01 when the
+# species has one, not the crouched battle stance)
+# (about half the species have kw01_wait01; the rest stand in their battle idle, as Shield's own Wild Area shows them)
+MOTIONS = {'battle_00': ['ba10_waitA01'], 'field_00': ['kw01_wait01', 'ba10_waitA01'],
+           'field_02': ['fi20_walk01'], 'field_03': ['fi21_run01'], 'happy': ['kw32_happyA01', 'kw32_happyB01']}
 SKIP_ROOT_MOTION = 1        # bones 0 (the model's root) and 1 (Origin) keep their rest translation
 MAX_TEX = 1024
 PIVOT = 0.0
@@ -317,8 +320,8 @@ def convert(pack_path, out_glb, shiny=False):
             'layers': layers}
     g.animations = []
     by_name = {b.string(0): i for i, b in enumerate(bones)}
-    for ours, theirs in MOTIONS.items():
-        d = find(pack, '%s_%s.gfbanm' % (stem, theirs))
+    for ours, choices in MOTIONS.items():
+        d = next((x for x in (find(pack, '%s_%s.gfbanm' % (stem, c)) for c in choices) if x is not None), None)
         if d is None:
             continue
         a = sv_anim.read(d)

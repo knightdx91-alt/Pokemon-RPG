@@ -5,6 +5,7 @@ Public access is off on this bucket: nothing in it has a URL. It is reached thro
 the session's CLOUDFLARE_API_TOKEN (access key = the token's id, secret = sha256 of the token), multipart for big files.
 
     python3 tools/r2_private.py up   <local folder> <prefix>     e.g. up /tmp/sv/romfs scarlet/romfs
+    python3 tools/r2_private.py up   <local file> <key>          e.g. up /tmp/x.tar legends_za/x.tar
     python3 tools/r2_private.py down <prefix> <local folder>     e.g. down scarlet/romfs /tmp/sv/romfs
     python3 tools/r2_private.py get <key> <local file>           e.g. get legends_za/za_romfs_v2.0.2.tar /tmp/za.tar
     python3 tools/r2_private.py ls   [prefix]
@@ -55,7 +56,18 @@ def main():
     s3 = client()
     if cmd == "up":
         src, prefix = sys.argv[2], sys.argv[3].strip("/")
+        if os.path.isfile(src):                  # one file: the prefix is its key (it used to upload nothing, silently)
+            have = {o["Key"]: o["Size"] for o in objects(s3, prefix)}
+            if have.get(prefix) != os.path.getsize(src):
+                print("up", prefix, os.path.getsize(src) >> 20, "MB", flush=True)
+                s3.upload_file(src, BUCKET, prefix, Config=transfer())
+            print("done")
+            return
+        if not os.path.isdir(src):
+            sys.exit("no such file or folder: " + src)
         have = {o["Key"]: o["Size"] for o in objects(s3, prefix + "/")}
+        if not any(files for _, _, files in os.walk(src)):
+            sys.exit("nothing to upload in " + src)
         for root, _, files in os.walk(src):
             for f in sorted(files):
                 p = os.path.join(root, f)

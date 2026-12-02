@@ -829,7 +829,10 @@ git works).
 ## 🟡 Let's Go Eevee as a source (2 Dec 2026, owner's upload; Oak's lab, v0.4.51)
 - v0 NSP from the owner's pixeldrain link (rar, stored) -> PFS0 split in Python -> program NCA with hactool, prod_clean.keys +
   `--titlekey` from the .tik (bytes 0x180..0x190, never printed). romfs 4.3 GB + exefs in the PRIVATE bucket:
-  `python3 tools/r2_private.py down lets_go_eevee/lge_romfs_v0.tar /tmp/lge/lge_romfs_v0.tar`. Keys deleted afterwards.
+  `python3 tools/r2_private.py down lets_go_eevee/romfs /tmp/lge/romfs`. Keys deleted afterwards. (⚠️ 2 Dec 2026: the first
+  "backups" of Let's Go, Mystery Dungeon and Shield uploaded NOTHING: `up` was given a .tar file and only walked folders. Fixed:
+  `up` now takes a file too and refuses an empty source. Redone as folders: lets_go_eevee/romfs, mystery_dungeon_dx/romfs,
+  pokemon_shield/romfs_v1.3.2.)
 - Field maps: romfs/bin/field/model/<map>/<map>NN_00.gfbmdl (+ _floor/_wall/_zone .gfbcol collision), textures in
   romfs/bin/archive/field/<map>.gfpak (GFLXPACK, BNTX; la_gfpak reads it, needs `pip install lz4`). Pallet Town = town001
   (area02), its rooms t001r01 (player house), t001r02 (rival), t001r03 (Oak's lab, model t001r0301_00).
@@ -844,7 +847,7 @@ git works).
 
 ## 🦊 Mystery Dungeon Rescue Team DX as a source (2 Dec 2026, owner's upload; not used in the game yet)
 - Base v0 NSP (pixeldrain) decrypted like Let's Go; the 1.0.2 update was not applied (assets only). romfs 2.1 GB + exefs in the
-  PRIVATE bucket: `python3 tools/r2_private.py down mystery_dungeon_dx/mdx_romfs_v0.tar /tmp/mdx/mdx_romfs_v0.tar`.
+  PRIVATE bucket: `python3 tools/r2_private.py down mystery_dungeon_dx/romfs /tmp/mdx/romfs`.
 - It is a Unity game: romfs/Data/StreamingAssets/ab/*.ab are asset bundles (`pip install UnityPy`). Names are Japanese romaji
   (pikachuu, fushigidane, rizaadon). Per species (~496 incl. Unown letters and Megas): `<name>.ab` = the face portrait sheet
   (1024 x 1024, 6 x 6 cells of 160 px, ~20 expressions, the rest placeholders marked 特殊NN), `<name>_00.ab` = the 3D model
@@ -861,7 +864,7 @@ git works).
 ## 🛡️ Pokémon Shield as a source (2 Dec 2026, owner's upload)
 - Base v0 NSP + update 1.3.2 (pixeldrain; the Expansion Pass download is only the unlock ticket, the DLC areas are in the update)
   merged with tools/libhac_merge (title.keys built from both .tik files) -> romfs 13 GB, backed up in the PRIVATE bucket:
-  `python3 tools/r2_private.py down pokemon_shield/swsh_romfs_v1.3.2.tar /tmp/swsh/swsh_romfs_v132.tar`. Keys deleted after.
+  `python3 tools/r2_private.py down pokemon_shield/romfs_v1.3.2 /tmp/swsh/romfs`. Keys deleted after.
 - Pokémon: romfs/bin/archive/pokemon/pmNNNN_FF.gfpak (875 packs): GFBMDL models (normal + `_rare` = shiny textures), BNTX
   textures (_col colour, _amb, _nor, _emi), animations. `tools/lge_model.py` converts the model with its colours (material
   sampler Col0Tex; vertex colours of Poke* shaders are data and are left out; vertex format 8 = u8 unorm weights).
@@ -879,3 +882,14 @@ git works).
   flame) have no texture: drawn as an orange glow; materials double-sided (wing membranes are single surfaces). Motions:
   battle_00 / field_00 = ba10_waitA01, field_02 = fi20_walk01, field_03 = fi21_run01, happy = kw32_happyA01 (Pokémon Camp emotes
   kw* are all there for later). Not yet: the eyes' iris look-around tracks, emission maps, the outline pass.
+
+## 🌍 OWNER'S RULE (2 Dec 2026): every region is OPEN WORLD, like Paldea / Hisui
+- Kanto first (all of it), then every other region we build: one continuous, seamless land per region (no town / route maps
+  joined by screens), built the way Paldea is: a height-map terrain with Scarlet's ground layers, Scarlet / Legends Arceus trees,
+  grass, rocks and water, towns at their real places with Scarlet-style buildings. Layout comes from the region's own games
+  (Kanto: Let's Go's field models and collision for where every town, route, building, fence and tree line goes; HGSS / FRLG for
+  anything Let's Go lacks), rebuilt in the Scarlet / Z-A look (Let's Go's own art is never shown directly). The land around the
+  player streams in as they move (a phone can't hold a whole region), no loading screens.
+- Flying = the mix the owner picked: ride your own large flying Pokémon and fly freely over the land, landing anywhere
+  (Let's Go); glide off heights, climb and dash on the ride, and tap a visited place on the map to fly there with a short take-off
+  / landing instead of a loading screen (Scarlet). Riders: Flying types over a size threshold plus some Dragons.

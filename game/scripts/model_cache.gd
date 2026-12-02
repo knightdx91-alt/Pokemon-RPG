@@ -32,6 +32,7 @@ func _ready() -> void:
 ## Species with a Sword / Shield model (tools/swsh_models.py -> models/v<N>/sw/, the newer Switch look) use it; the rest
 ## keep Ultra Moon's. Only base forms for now.
 static var _swsh: Dictionary = {}
+const SWSH_DIR := "sw2"     # raise when the converted Shield files change (sw = first upload; sw2 = calm field idle)
 
 static func key_for(dex: int, form := 0, shiny := false) -> String:
 	if _swsh.is_empty():
@@ -41,7 +42,7 @@ static func key_for(dex: int, form := 0, shiny := false) -> String:
 			for x in d:
 				_swsh[int(x)] = true
 	if form == 0 and _swsh.has(dex):
-		return "sw/%03d_0%s" % [dex, "s" if shiny else ""]
+		return "%s/%03d_0%s" % [SWSH_DIR, dex, "s" if shiny else ""]
 	return "%03d_%d%s" % [dex, form, "s" if shiny else ""]
 
 func path_for(key: String) -> String:
