@@ -184,7 +184,7 @@ def main():
             lo, hi = tm.get(piece[:7], (np.full(3, 1e9), np.full(3, -1e9)))
             tm[piece[:7]] = (np.minimum(lo, q.min(0)), np.maximum(hi, q.max(0)))
     _towns_m = [[round(float(lo[0] + hi[0]) / 2, 2), round(float(lo[2] + hi[2]) / 2, 2),
-                 round(float(min(hi[0] - lo[0], hi[2] - lo[2])) / 2, 2)] for lo, hi in tm.values()]
+                 round(float((hi[0] - lo[0]) + (hi[2] - lo[2])) / 4, 2)] for lo, hi in tm.values()]
     os.makedirs(os.path.dirname(WARP_FILE), exist_ok=True)
     json.dump({"towns": _towns_m, "names": list(tm)}, open(WARP_FILE, 'w'), indent=1)
     print('towns (Let\'s Go m: x, z, r):', dict(zip(tm, _towns_m)), flush=True)
@@ -260,14 +260,16 @@ def main():
     dist, (iz, ix) = ndimage.distance_transform_edt(~known, return_indices=True)
     base = height[iz, ix]
     rng = np.random.default_rng(7)
-    noise = blur(rng.standard_normal((N + 1, N + 1)).astype(np.float32), 24)
+    k = SCALE / 3.0                  # the made-up land's distances were tuned at x3: keep its look at any scale
+    dist = dist / k
+    noise = blur(rng.standard_normal((N + 1, N + 1)).astype(np.float32), 24 * k)
     noise = noise / max(float(noise.std()), 1e-6) * 0.705          # the std a full-size sigma-24 blur of white noise x 60 has
     rise = np.minimum(dist * 0.22, 6.0) + np.minimum(np.maximum(dist - 25, 0) * 0.3, 45.0) \
         + np.maximum(noise, -2) * np.minimum(dist / 40, 1)
     hill = base + rise
     # past a coast the sea goes on: a made-up cell is ocean when most of the real ground within ~120 m is under water
-    kf = blur(known.astype(np.float32), 120)
-    wf = blur((known & wet).astype(np.float32), 120)
+    kf = blur(known.astype(np.float32), 120 * k)
+    wf = blur((known & wet).astype(np.float32), 120 * k)
     sea_share = np.where(kf > 1e-4, wf / np.maximum(kf, 1e-4), 0)
     ocean = ~known & (sea_share > 0.3)
     ocean = ndimage.binary_opening(ocean, iterations=4)
@@ -277,7 +279,7 @@ def main():
     wet = wet | ocean
     h = np.where(known, height, hill)
     # smooth the made-up land, more the further it is from real ground (no ridges, no steps at the shore)
-    soft = [blur(h, s_) for s_ in (4, 12, 30)]
+    soft = [blur(h, s_ * k) for s_ in (4, 12, 30)]
     t = np.clip(dist / 120, 0, 1)
     made = np.where(t < 0.5, soft[0] * (1 - 2 * t) + soft[1] * 2 * t, soft[1] * (2 - 2 * t) + soft[2] * (2 * t - 1))
     h = np.where(known, h, made)
