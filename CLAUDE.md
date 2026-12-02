@@ -1014,3 +1014,17 @@ git works).
   back" and the mouse copy hit "Go back" (same spot as New Game). sv_title, za_menu, sv_intro and sv_field's speech box now ignore
   emulated mouse events; sv_title also ignores a second choice within 350 ms. Any new screen reading both touch and mouse must do
   the same. Test: parse a ScreenTouch AND a MouseButton with device = DEVICE_ID_EMULATION (scratchpad ng2.gd pattern).
+- v0.4.67 (owner's phone shots: "town ground bland, I'm standing on Charizard, his wings don't flap, should sit / straddle like
+  Let's Go, the land is empty, no roaming Pokémon like Arceus"): (1) Rides: `tools/sv_pokemon.py` adds fly_00 / fly_02 / fly_03 =
+  Scarlet's in-air set (20000_defaultwait01_loop hover with wings beating, 20030_walk01_loop, 20100_run01_loop); FLYERS_ONLY=1
+  converts only species that have them -> models/v3/sv1f (42 species, game/data/sv_fly.json) and za1f (10, za_fly.json), first in
+  ModelCache.SOURCES. sv_world uses fly_00 / fly_02 (moving) / fly_03 (dash), no forward tilt for those (_rider_tilt). (2) The
+  rider straddles: Scarlet's player has no riding motion (Koraidon's is in code), Let's Go's hero has one per ride
+  (tr0001_00_ri<dex>_wait01_loop in bin/archive/chara/data/tr/tr0001_00_hero.gfpak: ri0006 Charizard, ri0142, ri0149...);
+  `tools/lge_ride.py` moves it onto Scarlet's skeleton by world rotation per mapped bone (MAP), the waist's 1.69 m height dropped;
+  sv_character.build takes a ready animation dict. Player models are now player2_boy / player2_girl (sv/v4, anims + "ride" + "sit");
+  hips 0.82 m up = SIT_SINK. (3) Wild Pokémon roam: sv_paldea `_spawn_ok` / `_roam_ok` hooks, wild_max / wild_near / wild_far /
+  wild_keep vars; sv_world 12 Pokémon, 15-60 m, half anywhere dry and walkable outside towns, wandering anywhere. (4) Land:
+  lge_kanto groves + lone trees + bushes on open middles, town trees / bushes, flower patches (npz `flowers` -> lge_kanto_towns decor,
+  capped 20k patches); towns keep 6 m paved streets (layer 52) with lawns; lge_kanto_towns paints a paved disc before every door and a
+  footpath to the nearest street straight into kanto.npz's splat (then world_tiles cuts the tiles).
