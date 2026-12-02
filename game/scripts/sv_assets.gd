@@ -221,6 +221,8 @@ func wind_material(m: BaseMaterial3D, kind: String) -> ShaderMaterial:
 	sm.set_shader_parameter("sway", SWAY.get(kind, 0.02))
 	if kind == "grass":
 		sm.set_shader_parameter("ground_normal", true)
+	if kind == "leaves":
+		sm.set_shader_parameter("foliage", true)
 	return sm
 
 ## Scarlet's Grass shader settings for one grass model (see shaders/sv_wind.gdshader).

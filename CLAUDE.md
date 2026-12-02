@@ -1085,3 +1085,7 @@ git works).
 - v0.4.74 (owner: Oak's motion "repeating every second"): sv_intro `_idle()` set EVERY animation to loop, so Oak's
   half-second speak_start looped forever and the queued speak / idle never started. One-shot pieces (`*_start`, `*_end`,
   yes / no / give) now stay LOOP_NONE. Rule: never loop all of a model's animations blindly when it has one-shot pieces.
+- v0.4.75 (owner's recording: black patches on tree leaves; whole leaf cards black on the phone, never in the software
+  renderer here): sv_wind.gdshader `foliage` (SvAssets sets it for wind "leaves"): the normal is mirrored into the upper
+  hemisphere and leaned 60 % toward the sky (the usual foliage lighting), so no leaf card faces away from the sky light; ALBEDO
+  is clamped and the gust pow() guarded so no NaN reaches the lighting. Not verified on the phone's GPU from here.
