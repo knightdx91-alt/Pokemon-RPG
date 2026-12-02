@@ -320,15 +320,15 @@ def main():
     # middle of a wide path (a track 5-9 m wide with ragged edges); the rest goes back to grass
     pth = grd & (share > 0.5) & ~town
     d_in = ndimage.distance_transform_edt(pth)
-    dmax = ndimage.maximum_filter(d_in, size=61)
-    half = 3.0 + 1.2 * fbm(18, 28)
+    dmax = blur(ndimage.maximum_filter(d_in, size=41), 10)        # the path's half width nearby, smooth (no boxy ends)
+    half = 3.2 + 1.4 * fbm(18, 28) + 0.8 * fbm(5, 29)
     keep = np.clip(1.0 - (dmax - d_in - half) / 2.5, 0, 1)
     share = np.where(pth, share * keep, np.where(grd & ~town, share * np.clip(1.0 - (dmax - half) / 2.5, 0, 1)
                                                  * (share <= 0.5), share))
     # ground layers (per metre: two layers + weights)
     gy, gx = np.gradient(h)
     steep = np.hypot(gx, gy) > 0.9
-    l0 = np.where(grd, L_GRASS, L_GRASS2)
+    l0 = np.where(grd, L_LUSH, L_GRASS2)                                    # Scarlet's deeper field green (one base: no seams)
     l0 = np.where(known & ~grd, L_ROCK, l0)                                 # cliffs and rocks
     l1 = np.where(grd, np.where(gl > 0, gl, L_PATH), L_DARK)
     w1 = np.where(grd, share, 0.0)
@@ -337,9 +337,9 @@ def main():
     road = ndimage.binary_dilation(grd & (share > 0.02), iterations=3)
     droad = np.clip(ndimage.distance_transform_edt(~road) / 5.0, 0, 1)
     pick = fbm(30, 23)
-    kind = np.where(pick > 0.45, L_MEADOW, np.where(pick < -0.45, L_WORN, L_LUSH))
+    kind = np.where(pick > 0.45, L_MEADOW, np.where(pick < -0.45, L_WORN, L_GRASS))
     edge = np.clip((np.abs(np.abs(pick) - 0.45)) * 5, 0, 1)
-    pw = np.clip(fbm(9, 24) * 0.35 + 0.35, 0, 0.8) * edge * droad
+    pw = np.clip(fbm(9, 24) * 0.3 + 0.3, 0, 0.7) * edge * droad
     pat = grd & ~road
     l1 = np.where(pat, kind, l1); w1 = np.where(pat, pw, w1)
     w1 = np.where(~known, np.clip((dist - 30) / 60, 0, 0.7), w1)            # hills darken toward the tops
