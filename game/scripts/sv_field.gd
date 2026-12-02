@@ -5,8 +5,29 @@ extends Node3D
 ## Collision: Platinum's own tile grid (blocked tiles, water) plus each house's footprint.
 
 const DIR := "res://assets/sv/"
-var cam_dist := 7.0
-const CAM_PITCH := 20.0
+## Legends Z-A's field camera: the numbers come from Z-A's own camera file (world/ik_data/field/camera/field_camera,
+## FlatBuffers ik.camera.FieldCamera, decoded 2 Dec 2026): look-at point 1.5 m up, stick turn 120 / 75 degrees a second,
+## pitch -60..60, auto-turn behind you at 67.5 degrees a second once you've moved 0.35 m without touching the camera for
+## 0.7 s, pitch back at 90 degrees a second, wall push-in at speed 10, never closer than 0.3 m to water. The base distance
+## and field of view aren't in the file (set in the game's code): matched to Z-A footage.
+const ZA_DIST := 4.6
+const ZA_FOV := 50.0
+const ZA_TARGET_Y := 1.5
+const ZA_YAW_SPEED := 120.0
+const ZA_PITCH_SPEED := 75.0
+const ZA_PITCH_MIN := -30.0         # Z-A allows -60; the ground stops it long before that
+const ZA_PITCH_MAX := 60.0
+const ZA_PITCH_REST := 14.0
+const ZA_AUTO_YAW := 67.5
+const ZA_AUTO_PITCH := 90.0
+const ZA_AUTO_WAIT := 0.7
+const ZA_MOVE_TOL := 0.35
+const ZA_RESOLVE := 10.0
+const ZA_WATER_GAP := 0.3
+var cam_dist := ZA_DIST
+var pitch := ZA_PITCH_REST          # degrees, camera above the look-at point
+var _since_turn := 9.0              # seconds since the player last turned the camera
+var _moved := 0.0                   # metres walked since then
 const TURN := 0.35                  # degrees of camera turn per pixel dragged
 const RADIUS := 0.35                # the player's foot radius, metres
 
@@ -453,9 +474,15 @@ func _input(e: InputEvent) -> void:
 		elif not t.pressed and t.index == _cam_touch:
 			_cam_touch = -1
 	elif e is InputEventScreenDrag and (e as InputEventScreenDrag).index == _cam_touch:
-		yaw -= (e as InputEventScreenDrag).relative.x * TURN
+		_turn_cam((e as InputEventScreenDrag).relative)
 	elif e is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
-		yaw -= (e as InputEventMouseMotion).relative.x * TURN
+		_turn_cam((e as InputEventMouseMotion).relative)
+
+func _turn_cam(rel: Vector2) -> void:
+	yaw -= rel.x * TURN
+	pitch = clampf(pitch + rel.y * TURN * ZA_PITCH_SPEED / ZA_YAW_SPEED, ZA_PITCH_MIN, ZA_PITCH_MAX)
+	_since_turn = 0.0
+	_moved = 0.0
 
 func blocked_at(x: float, z: float) -> bool:
 	var tx := int(floor(x / tile)) + ox
@@ -484,9 +511,11 @@ func _physics_process(dt: float) -> void:
 		return
 	var v := TouchControls.vector()
 	if Input.is_physical_key_pressed(KEY_Q):
-		yaw += 90.0 * dt
+		yaw += ZA_YAW_SPEED * dt
+		_since_turn = 0.0
 	if Input.is_physical_key_pressed(KEY_E):
-		yaw -= 90.0 * dt
+		yaw -= ZA_YAW_SPEED * dt
+		_since_turn = 0.0
 	var moving := v.length() > 0.15
 	if moving:
 		var running := TouchControls.running()
@@ -514,22 +543,46 @@ func _physics_process(dt: float) -> void:
 	player.rotation = Vector3(0, heading, 0)
 	_update_camera(dt)
 
+var _cam_last := Vector3.INF
+
+## Z-A's orbit: once you've walked 0.35 m without touching the camera for 0.7 s it swings round behind you.
+func _auto_orbit(dt: float) -> void:
+	if dt >= 1.0:
+		return
+	_since_turn += dt
+	if _cam_last != Vector3.INF:
+		_moved += Vector2(pos.x - _cam_last.x, pos.z - _cam_last.z).length()
+	_cam_last = pos
+	if _cam_touch != -1 or _since_turn < ZA_AUTO_WAIT or _moved < ZA_MOVE_TOL:
+		return
+	if TouchControls.vector().length() < 0.15:
+		_moved = 0.0
+		return
+	var behind := rad_to_deg(heading) + 180.0
+	var diff := wrapf(behind - yaw, -180.0, 180.0)
+	yaw += clampf(diff, -ZA_AUTO_YAW * dt, ZA_AUTO_YAW * dt) * minf(1.0, absf(diff) / 45.0)
+	pitch = move_toward(pitch, ZA_PITCH_REST, ZA_AUTO_PITCH * dt * 0.25)
+
 func _update_camera(dt: float) -> void:
-	var target := pos + Vector3(0, 1.3, 0)
+	if cam.fov != ZA_FOV and inside == "":
+		cam.fov = ZA_FOV
+	_auto_orbit(dt)
+	var target := pos + Vector3(0, ZA_TARGET_Y, 0)
 	var y := deg_to_rad(yaw)
-	var p := deg_to_rad(CAM_PITCH)
+	var p := deg_to_rad(pitch)
 	var back := Vector3(sin(y) * cos(p), sin(p), cos(y) * cos(p))
 	var d := cam_dist
-	if inside != "":            # indoors: closer, higher, and kept in front of walls by a ray
-		p = deg_to_rad(38.0)
+	var ease := 1.0 - exp(-ZA_RESOLVE * dt)
+	if inside != "":            # indoors: a little closer and higher, kept in front of walls by a ray (Z-A's collision)
+		p = deg_to_rad(maxf(pitch, 28.0))
 		back = Vector3(sin(y) * cos(p), sin(p), cos(y) * cos(p))
-		d = 4.5
+		d = 4.0
 		var q := PhysicsRayQueryParameters3D.create(target, target + back * d)
 		var hit := get_world_3d().direct_space_state.intersect_ray(q)
 		if hit:
 			d = maxf(0.8, target.distance_to(hit.position) - 0.3)
 		var want_in := target + back * d
-		cam.position = cam.position.lerp(want_in, 1.0 - exp(-10.0 * dt)) if dt < 1.0 else want_in
+		cam.position = cam.position.lerp(want_in, ease) if dt < 1.0 else want_in
 		cam.look_at(target, Vector3.UP)
 		return
 	# pull the camera in front of trees and walls between it and the player (checked on the tile grid)
@@ -541,8 +594,15 @@ func _update_camera(dt: float) -> void:
 			break
 		k += 0.5
 	var want := target + back * d
-	cam.position = cam.position.lerp(want, 1.0 - exp(-10.0 * dt)) if dt < 1.0 else want
+	var wy := water_at(want.x, want.z)
+	if not is_nan(wy) and not is_inf(wy):
+		want.y = maxf(want.y, wy + ZA_WATER_GAP)
+	cam.position = cam.position.lerp(want, ease) if dt < 1.0 else want
 	cam.look_at(target, Vector3.UP)
+
+## The water surface under a point (-INF where there's none); maps with water override it.
+func water_at(_x: float, _z: float) -> float:
+	return -INF
 
 # --- going inside ----------------------------------------------------------------------------------------------
 

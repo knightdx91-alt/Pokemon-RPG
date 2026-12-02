@@ -1,195 +1,195 @@
 {
-"tile": 4.0,
-"size": [
-128.0,
-128.0
-],
-"origin_tiles": [
-0,
-0
-],
-"pad": 0,
-"people": [
-{
-"id": "obj_T01_gswoman1",
-"model": "npc_tr1510_villagerf",
-"pos": [
-66.0,
-3.0,
-62.0
-],
-"heading": 0.0,
-"lines": [
-"I\u2019m raising Pok\u00e9mon, too. They serve as my private guards."
-],
-"wander": true
-},
-{
-"id": "obj_T01_gsbigman",
-"model": "npc_tr1500_villagerm",
-"pos": [
-82.0,
-3.0,
-114.0
-],
-"heading": 0.0,
-"lines": [
-"Technology is incredible!",
-"You can now trade Pok\u00e9mon overseas like email."
-],
-"wander": true
-},
-{
-"id": "PROF_OAK",
-"model": "npc_tr0350_researcher",
-"room": "lab",
-"pos": [
-8.7,
-0.0,
-4.7
-],
-"heading": 0.0,
-"wander": false,
-"lines": [
-"Oak: Ah, {PLAYER}! Come in, come in.",
-"Oak: Route 1 runs north out of town. Take your partner and see what's out there!"
-]
-}
-],
-"signs": [
-{
-"pos": [
-74.0,
-3.0,
-46.0
-],
-"lines": [
-"{RIVAL}'s House"
-]
-},
-{
-"pos": [
-30.0,
-3.0,
-46.0
-],
-"lines": [
-"{PLAYER}'s House"
-]
-},
-{
-"pos": [
-86.0,
-3.0,
-106.0
-],
-"lines": [
-"Oak Pok\u00e9mon Research Lab"
-]
-},
-{
-"pos": [
-50.0,
-3.0,
-70.0
-],
-"lines": [
-"Pallet Town A Pure White Beginning"
-]
-}
-],
-"people_models": [
-"npc_tr0350_researcher",
-"npc_tr1500_villagerm",
-"npc_tr1510_villagerf"
-],
-"models": {
-"objects_un_t01house01": {
-"min": [
--10.175113677978516,
--0.08643344044685364,
--5.4520487785339355
-],
-"max": [
-9.73471450805664,
-10.554727554321289,
-5.579479694366455
-]
-},
-"objects_un_t02house01": {
-"min": [
--6.257962703704834,
--0.15301209688186646,
--3.496344566345215
-],
-"max": [
-6.257330894470215,
-7.441008567810059,
-5.1291303634643555
-]
-},
-"objects_un_t01house02": {
-"min": [
--12.23746109008789,
--2.0000030994415283,
--7.318822860717773
-],
-"max": [
-12.23746109008789,
-14.210850715637207,
-10.31973934173584
-]
-}
-},
-"houses": [
-{
-"key": "player",
-"model": "objects_un_t01house01",
-"pos": [
-38.0,
-3.0,
-41.920520305633545
-],
-"door": [
-38.0,
-46.0
-]
-},
-{
-"key": "rival",
-"model": "objects_un_t02house01",
-"pos": [
-82.0,
-3.0,
-42.370869636535645
-],
-"door": [
-82.0,
-46.0
-]
-},
-{
-"key": "lab",
-"model": "objects_un_t01house02",
-"pos": [
-86.0,
-3.0,
-77.18026065826416
-],
-"door": [
-86.0,
-86.0
-]
-}
-],
-"player_speeds": {
-"walk": 1.9,
-"run": 6.0
-},
-"spawn": [
-38.0,
-3.0,
-50.0
-],
-"paldea": true
+ "tile": 4.0,
+ "size": [
+  128.0,
+  128.0
+ ],
+ "origin_tiles": [
+  0,
+  0
+ ],
+ "pad": 0,
+ "people": [
+  {
+   "id": "obj_T01_gswoman1",
+   "model": "npc_tr1510_villagerf",
+   "pos": [
+    66.0,
+    3.0,
+    62.0
+   ],
+   "heading": 0.0,
+   "lines": [
+    "I\u2019m raising Pok\u00e9mon, too. They serve as my private guards."
+   ],
+   "wander": true
+  },
+  {
+   "id": "obj_T01_gsbigman",
+   "model": "npc_tr1500_villagerm",
+   "pos": [
+    82.0,
+    3.0,
+    114.0
+   ],
+   "heading": 0.0,
+   "lines": [
+    "Technology is incredible!",
+    "You can now trade Pok\u00e9mon overseas like email."
+   ],
+   "wander": true
+  },
+  {
+   "id": "PROF_OAK",
+   "model": "npc_tr0350_researcher",
+   "room": "lab",
+   "pos": [
+    -0.4,
+    0.0,
+    -1.6
+   ],
+   "heading": 0.0,
+   "wander": false,
+   "lines": [
+    "Oak: Ah, {PLAYER}! Come in, come in.",
+    "Oak: Route 1 runs north out of town. Take your partner and see what's out there!"
+   ]
+  }
+ ],
+ "signs": [
+  {
+   "pos": [
+    74.0,
+    3.0,
+    46.0
+   ],
+   "lines": [
+    "{RIVAL}'s House"
+   ]
+  },
+  {
+   "pos": [
+    30.0,
+    3.0,
+    46.0
+   ],
+   "lines": [
+    "{PLAYER}'s House"
+   ]
+  },
+  {
+   "pos": [
+    86.0,
+    3.0,
+    106.0
+   ],
+   "lines": [
+    "Oak Pok\u00e9mon Research Lab"
+   ]
+  },
+  {
+   "pos": [
+    50.0,
+    3.0,
+    70.0
+   ],
+   "lines": [
+    "Pallet Town A Pure White Beginning"
+   ]
+  }
+ ],
+ "people_models": [
+  "npc_tr0350_researcher",
+  "npc_tr1500_villagerm",
+  "npc_tr1510_villagerf"
+ ],
+ "models": {
+  "objects_un_t01house01": {
+   "min": [
+    -10.175113677978516,
+    -0.08643344044685364,
+    -5.4520487785339355
+   ],
+   "max": [
+    9.73471450805664,
+    10.554727554321289,
+    5.579479694366455
+   ]
+  },
+  "objects_un_t02house01": {
+   "min": [
+    -6.257962703704834,
+    -0.15301209688186646,
+    -3.496344566345215
+   ],
+   "max": [
+    6.257330894470215,
+    7.441008567810059,
+    5.1291303634643555
+   ]
+  },
+  "objects_un_t01house02": {
+   "min": [
+    -12.23746109008789,
+    -2.0000030994415283,
+    -7.318822860717773
+   ],
+   "max": [
+    12.23746109008789,
+    14.210850715637207,
+    10.31973934173584
+   ]
+  }
+ },
+ "houses": [
+  {
+   "key": "player",
+   "model": "objects_un_t01house01",
+   "pos": [
+    38.0,
+    3.0,
+    41.920520305633545
+   ],
+   "door": [
+    38.0,
+    46.0
+   ]
+  },
+  {
+   "key": "rival",
+   "model": "objects_un_t02house01",
+   "pos": [
+    82.0,
+    3.0,
+    42.370869636535645
+   ],
+   "door": [
+    82.0,
+    46.0
+   ]
+  },
+  {
+   "key": "lab",
+   "model": "objects_un_t01house02",
+   "pos": [
+    86.0,
+    3.0,
+    77.18026065826416
+   ],
+   "door": [
+    86.0,
+    86.0
+   ]
+  }
+ ],
+ "player_speeds": {
+  "walk": 1.9,
+  "run": 6.0
+ },
+ "spawn": [
+  38.0,
+  3.0,
+  50.0
+ ],
+ "paldea": true
 }

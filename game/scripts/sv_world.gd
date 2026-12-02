@@ -54,6 +54,9 @@ func extra_models() -> Array:
 	for k in INTERIORS:
 		if not out.has(INTERIORS[k].model):
 			out.append(INTERIORS[k].model)
+	for d in L.get("decor", []):
+		if not out.has(String(d.model)):
+			out.append(String(d.model))
 	for name in ["plants_me_tree_oak02", "plants_me_tree_beech04", "plants_me_tree_oak03", "plants_me_tree_beech10_cv00",
 			"plants_me_tree_oak06", "plants_me_tree_cypress01", "plants_me_tree_palm01", "plants_me_tree_palm02"]:
 		out.append(name)
@@ -169,6 +172,9 @@ func blocked_at(x: float, z: float) -> bool:
 		for dx in range(-1, 2):
 			for tr in _trunks.get(cell + Vector2i(dx, dz), []):
 				if (tr as Vector2).distance_to(Vector2(x, z)) < 1.0:
+					return true
+			for b in _dblock.get(cell + Vector2i(dx, dz), []):
+				if Vector2(b.x, b.y).distance_to(Vector2(x, z)) < b.z:
 					return true
 	return false
 
@@ -631,6 +637,7 @@ func _physics_process(dt: float) -> void:
 	elif gliding:
 		_glide_step(dt)
 	else:
+		cam_dist = lerpf(cam_dist, ZA_DIST, 1.0 - exp(-2.0 * dt))   # back to Z-A's distance after flying
 		super._physics_process(dt)
 		_visit_check()
 
@@ -879,6 +886,30 @@ func _houses() -> void:
 				if not _hbox.has(k):
 					_hbox[k] = []
 				_hbox[k].append(box)
+
+	_decor()
+
+## The towns' flowers, grass tufts, street lamps and cuttable trees, where Let's Go places its own (layout "decor"; Scarlet
+## plants, Legends Z-A lamps), as one MultiMesh per model and chunk. Trees and lamps block like trunks.
+var _dblock := {}                   # Vector2i 4 m cell -> [Vector3(x, z, radius)] (kept when tiles stream out)
+
+func _decor() -> void:
+	var by := {}
+	for d in L.get("decor", []):
+		var m := String(d.model)
+		if not by.has(m):
+			by[m] = [] as Array[Transform3D]
+		var s := float(d.get("scale", 1.0))
+		var p := Vector3(float(d.pos[0]), float(d.pos[1]), float(d.pos[2]))
+		(by[m] as Array[Transform3D]).append(Transform3D(Basis(Vector3.UP, float(d.get("rot", 0.0))).scaled(Vector3.ONE * s), p))
+		if d.has("block"):
+			var cell := Vector2i(int(floor(p.x / 4.0)), int(floor(p.z / 4.0)))
+			if not _dblock.has(cell):
+				_dblock[cell] = []
+			_dblock[cell].append(Vector3(p.x, p.z, float(d.block)))
+	for m in by:
+		_instance(m, by[m], 160.0 if m.begins_with("plants_me_tree") or m.begins_with("za_") else 70.0,
+			not m.contains("cosmos") and not m.contains("amapola") and not m.contains("purslane") and not m.contains("flower"))
 
 func _in_building(x: float, z: float, margin := 0.0) -> bool:
 	for b in _hbox.get(Vector2i(int(floor(x / 16.0)), int(floor(z / 16.0))), []):

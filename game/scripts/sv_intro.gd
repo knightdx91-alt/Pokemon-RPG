@@ -39,10 +39,10 @@ const INFO := [
 ]
 const RIVAL_NAMES := ["Blue", "Gary", "Green"]
 const OAK := "npc_tr0350_researcher"
-const LAB := "lge_t001r0301"
-## The open floor south of the room's middle (the model's origin is the console under the pipes, so everything stood
-## inside it, out of sight, until 2 Dec 2026); Oak, the three Pokémon and the boy / girl stand here, the camera south of it.
-const SPOT := Vector3(6.0, 0.0, 5.0)
+const LAB := "t1_i006_2"            # Legends Z-A's lab room (Let's Go's art is never shown)
+## Open floor in the lab's west half (found with a floor probe); Oak, the three Pokémon and the boy / girl stand here,
+## the camera south of it.
+const SPOT := Vector3(-5.0, 0.0, 1.4)
 
 var R: SvRoot
 var _box: PanelContainer

@@ -945,6 +945,22 @@ git works).
   table: pokefirered slots 20 20 10 10 10 10 5 5 4 4 1 1, levels, real heights from Pokemon-Game data/pokemon/pokedex.json)}};
   sv_world `route_here()` = nearest sample point within 250 m, `_wild_pick` uses its table; towns (circles around their doors +
   15 m) have no tall grass and no wild Pokémon.
+- Legends Z-A camera + rooms + town decor (v0.4.60, owner: "use Z-A's camera", "pull missing interiors from Z-A, Violet,
+  Arceus", "fix prop placements"). Camera: Z-A's own numbers from world/ik_data/field/camera/field_camera (pack
+  `arc/worldik_datafieldcamerafield_camerakillCamera.bin.trpak`: 4 BFBS schemas + 4 FieldCamera FlatBuffers; read them with
+  the schema's field order, scratchpad zacam.py pattern; the 772-byte file is the player's camera): look-at 1.5 m
+  (collision.trackingTargetOffset), turn 120 / 75 deg/s, pitch -60..60, auto-turn behind 67.5 deg/s after 0.35 m and 0.7 s,
+  pull-in speed 10, 0.3 m over water. The base distance / FOV are in code, not data: ZA_DIST 4.6, ZA_FOV 50 (sv_field.gd
+  ZA_* consts, `pitch` var, drag turns pitch too, `water_at` hook). Rooms: Z-A's t1_i rooms come furnished (props baked in);
+  `field/model/t1/t1_i/<r>/<r>.trmdl` exists for t1_i001(_2.._6), 003, 004a-d, 005, 006_1-3, 007a, 008_1, 011, 012_1/2,
+  014_1/2, 015 (found by hashing guesses). Used: t1_i015 = Poké Marts + Indigo (counter right, clerk at (3.1, 2.0)),
+  t1_i006_2 = Oak's lab (world, sv_pallet, sv_intro: the Let's Go lab is gone), t1_i005 / t1_i001_3 / t1_i001_5 mixed with
+  Scarlet's three house rooms (ROOMS). All floors y 0, entrance gap in the +z wall; spawns found with a floor probe
+  (raycast grid, scratchpad za/probe.gd). `lge_kanto_towns.py <lge> <sv> <za>` converts them (MAX_TEX 512, ~9-15 MB each).
+  Decor: Let's Go zone sections 2 / 5 (flowers*, grass0N, iaigiri_tree, town011_lamp) -> layout "decor" (flower patch = 5
+  Scarlet flowers, grass -> pampas / bush, cut tree -> bushtree (blocks 0.8 m), lamp -> Z-A t1_b_justice_lamp01 (za_lamp01,
+  blocks)); never within 2 m of a door; sv_world `_decor()` = MultiMeshes via `_instance`, blockers in `_dblock` (kept when
+  tiles stream out). Most of a Let's Go town's fences / ledges are baked into its map mesh, not placed, so they aren't props.
 - ⚠️ Update pop-up taps (0.4.59): sv_title read `UpdateUI.get("open")`, a property update_ui.gd never had, so the title's _input took
   every tap and "Download and install" / "Later" never worked on the Z-A title. update_ui.gd now has `open` (shade visible) and every
   _input that grabs taps (sv_title, touch_controls, za_menu, sv_field, message_box, field, sv_intro) returns while it's open.

@@ -297,8 +297,8 @@ def main(game, models_dir="build/sv"):
         x, z = (o["x"] - CELL[0] * 32 + 0.5) * TILE, (o["z"] - CELL[1] * 32 + 0.5) * TILE
         people.append({"id": o["id"], "model": pm[0], "pos": [x, TOWN_Y, z], "heading": 0.0, "lines": msg(pm[1]),
                        "wander": o["movement"] in (2, 3, 4, 5)})
-    # Professor Oak in his lab (room coordinates of Let's Go's lab: beside the Poke Ball table, the door at +z)
-    people.append({"id": "PROF_OAK", "model": "npc_tr0350_researcher", "room": "lab", "pos": [8.7, 0.0, 4.7],
+    # Professor Oak in his lab (room coordinates of Legends Z-A's lab t1_i006_2: in front of the machines, the door at +z)
+    people.append({"id": "PROF_OAK", "model": "npc_tr0350_researcher", "room": "lab", "pos": [-0.4, 0.0, -1.6],
                    "heading": 0.0, "wander": False,
                    "lines": ["Oak: Ah, {PLAYER}! Come in, come in.",
                              "Oak: Route 1 runs north out of town. Take your partner and see what's out there!"]})

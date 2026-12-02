@@ -1,11 +1,11 @@
 extends "res://scripts/sv_land.gd"
 ## Pallet Town in Scarlet's style (tools/sv_pallet.py -> assets/sv/pallet/): HeartGold's layout on Scarlet-style land,
-## your house, your rival's house and Professor Oak's lab (Let's Go Eevee's own Oak's lab, t001r0301, converted by tools/lge_model.py), Oak inside.
+## your house, your rival's house and Professor Oak's lab (Legends Z-A's lab room t1_i006_2; Let's Go's art is never shown), Oak inside.
 
 func _init() -> void:
 	PDIR = "res://assets/sv/pallet/"
 	layout_file = "pallet/pallet.json"
-	INTERIORS["lab"] = {"model": "lge_t001r0301", "spawn": Vector3(6.0, 0.0, 10.3), "heading": PI}
+	INTERIORS["lab"] = {"model": "t1_i006_2", "spawn": Vector3(-1.6, 0.0, 5.6), "heading": PI}
 
 func extra_models() -> Array:
 	return super.extra_models() + ["npc_tr0350_researcher"]

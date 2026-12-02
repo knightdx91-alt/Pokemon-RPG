@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Kanto's towns in Scarlet's look: buildings, people and signs where Let's Go has them (WORLD_PLAN.md).
 
-    python3 tools/lge_kanto_towns.py <Let's Go romfs> <Scarlet romfs>
+    python3 tools/lge_kanto_towns.py <Let's Go romfs> <Scarlet romfs> [<Legends Z-A romfs>]
+
+Rooms come from Scarlet (field_graphic/common_model) and Legends Z-A (field/model/t1/t1_i: furnished Lumiose rooms; Z-A's
+romfs is only needed to convert those the first time).
 
 Reads, per town zone (Let's Go bin/archive/field/placement.gfpak: one FlatBuffer per area, root field 0 = the area's
 zones; a zone's section 4 = doors {transform, 9 destination room, 10 door model}, section 1 = people, section 17 = things
@@ -38,7 +41,10 @@ STYLE = {
     'town011': ('Saffron City', ['c03building02', 'c03building03', 't06building01', 't06building02'], 'c03building04'),
 }
 SPECIAL = {'t001r03': 't01house02'}           # Oak's lab: Nemona's white-and-blue house
-ROOMS = ['a_com_house_a01', 'a_com_house_a02', 'a_com_house_a03']
+# house rooms in turn: Scarlet's three and Legends Z-A's furnished flats (t1_i005, t1_i001_3, t1_i001_5)
+ROOMS = ['a_com_house_a01', 't1_i005', 'a_com_house_a02', 't1_i001_3', 'a_com_house_a03', 't1_i001_5']
+LAB_ROOM = 't1_i006_2'                         # Z-A's lab (machines, terminals) for Oak's lab
+ZA_ROOM = re.compile(r't1_i\d')
 PI = math.pi
 # Scarlet rooms for the Kanto buildings, in room coordinates (front door at the room's spawn): where you arrive and which
 # way you face, and where the staff / leader / guide / visitors stand ([x, z] or [x, z, heading]; heading 0 faces +z).
@@ -54,17 +60,33 @@ ROOMSPEC = {
                    "spots": [[-4.2, -1.8, PI / 2], [-3.8, 1.4, PI / 2], [2.0, -2.8, -PI / 2]]},
     'a_t01_i01': {"spawn": [0, 0, -1.3], "heading": PI, "spots": [[2, -4.5], [-2, -4.5], [0, -6.5]]},
     'a_com_house_a01': {"spawn": [0, 0, -5], "heading": 0, "spots": [[2, -2.5], [-2, -2.5], [0, -1]]},
+    # Legends Z-A rooms (floor y 0; the way in is the gap in the +z wall; spots found with a floor probe)
+    't1_i015': {"spawn": [0.1, 0, 5.6], "heading": PI, "staff": [3.1, 2.0, -PI / 2],
+                "spots": [[-3.2, -2.0, PI / 2], [-1.0, -8.0, 0.0], [2.5, -9.0, PI], [-3.0, 3.5, PI / 2]]},
+    't1_i006_2': {"spawn": [-1.6, 0, 5.6], "heading": PI, "staff": [-0.4, -1.6, 0.0],
+                  "spots": [[-5.4, 1.4, PI / 2], [4.6, 2.4, -PI / 2]]},
+    't1_i005': {"spawn": [-0.9, 0, 5.8], "heading": PI, "spots": [[1.0, 1.5, PI], [-2.5, 0.5, PI / 2], [3.0, -4.3, 0.0]]},
 }
+ROOMSPEC['t1_i001_3'] = ROOMSPEC['t1_i001_5'] = ROOMSPEC['t1_i005']
 ROOMSPEC['a_com_house_a02'] = ROOMSPEC['a_com_house_a03'] = ROOMSPEC['a_com_house_a01']
 # Gym lobby by the Gym's type (Scarlet tints its generic lobby per Gym); Pewter gets the League-crest lobby
 GYM_ROOM = {'town002': 'a_com_building_a01', 'town003': 'a_t03_g01', 'town004': 'a_com_building_a04',
             'town006': 'a_com_building_a02', 'town007': 'a_com_building_a03', 'town008': 'a_com_building_a02',
             'town009': 'a_com_building_a03', 'town011': 'a_com_building_a01'}
-SHOP_ROOM = 'a_t10_i01'
+SHOP_ROOM = 't1_i015'                          # Legends Z-A's shop: counter on the right, shelves
 # Legends Z-A's Pokémon Center (tools/za_pokecen.py -> build/sv/za_pokecen.glb): the same corner building outside and in
 PC_ROOM = PC_BUILDING = 'za_pokecen'
 PC_DOOR = (2.7, 2.7)                 # the entrance arch (model coordinates), facing (1, 1)
 PC_BOUNDS = {"min": [-6.05, 0.0, -6.06], "max": [3.0, 5.9, 3.0]}     # walls only: the arch corner stays reachable
+# Let's Go's placed decor (zone sections 2 and 5) -> Scarlet plants / Legends Z-A street pieces in the same spots.
+# A Let's Go flower patch is ~1.5 m across; Scarlet's flowers are single plants, so each patch becomes a small cluster.
+FLOWERS = ['plants_me_cosmos02_pink', 'plants_me_amapola02_red', 'plants_me_cosmos01_yellow', 'plants_un_geranium02_red',
+           'plants_me_cosmos02_blue', 'plants_me_rockpurslane01_purple', 'plants_me_amapola01_white',
+           'plants_un_garden_cosmos02_orange', 'plants_me_rockpurslane01_yellow', 'plants_gardenflower01']
+DECOR = [(r'flowers?(\d+)', 'flowers'), (r'flowers_arran', 'flowers'), (r'grass0[23]', 'plants_me_pampasgrass01'),
+         (r'grass0[45]', 'plants_me_bush01'), (r'iaigiri_tree', 'plants_me_tree_bushtree01'), (r'_lamp0', 'za_lamp01')]
+BLOCKS = {'plants_me_tree_bushtree01': 0.8, 'za_lamp01': 0.3}       # radius in metres; flowers and grass don't block
+ZA_LAMP = 'field/model/t1/t1_b/t1_b_justice/t1_b_justice_lamp01.trmdl'
 # Poké Mart stock (item ids of data/sv/items.json): more as you go further from Pallet
 MART_BASIC = [4, 17, 18, 22, 21]
 MART_MID = [4, 3, 17, 26, 18, 22, 21, 19, 20]
@@ -260,6 +282,7 @@ def route_wild(name):
 
 def main():
     lge, svr = sys.argv[1], sys.argv[2]
+    zar = sys.argv[3] if len(sys.argv) > 3 else None
     lay = json.load(open(os.path.join(ROOT, 'game/data/kanto_layout.json')))['areas']
     world = json.load(open(os.path.join(ROOT, 'game/data/world.json')))
     reg = next(r for r in world['regions'] if r['id'] == 'kanto')
@@ -353,6 +376,11 @@ def main():
             visitors(script_lines(dest, exact=True), spec["spots"], key, y=fy)
         elif kind == 'house':
             visitors(script_lines(dest), spec["spots"], key, i0=len(key))
+        elif kind == 'lab':     # Professor Oak and his aides (Let's Go's lab text)
+            st = spec["staff"]
+            add('tr0350_researcher', [st[0], 0.0, st[1]], st[2], ["Ah, there you are! The world of Pokémon awaits.",
+                "Come and see me whenever you like. I'm always glad to hear how your Pokédex is coming along."], key)
+            visitors(script_lines(dest), spec["spots"], key)
 
     pc_parts = [model('pokecen01_circle01'), model('pokecen01_machine01'), model('pokecen01_tablet01')]
     gym = model('gym01')
@@ -404,6 +432,8 @@ def main():
                 hs["room"] = SHOP_ROOM
             elif kind == 'pc':
                 hs["room"] = PC_ROOM
+            elif kind == 'lab':
+                hs["room"] = LAB_ROOM
             houses.append(hs)
             if "room" in hs:
                 spec = ROOMSPEC[hs["room"]]
@@ -452,10 +482,17 @@ def main():
             sum(1 for hh in houses if hh['town'] == town), len(spots), len(talk),
             sum(1 for s in signs if s['town'] == town)), flush=True)
     import sv_model
+    zrf = None
     for room in sorted({hh["room"] for hh in houses if "room" in hh}):      # the rooms' own models
         dst = os.path.join(MODELS, room + '.glb')
         if room == PC_ROOM:
             continue                     # made by tools/za_pokecen.py from Legends Z-A
+        if ZA_ROOM.match(room):
+            if not os.path.exists(dst):
+                zrf = zrf or sv_trinity.Romfs(zar)
+                sv_model.MAX_TEX = 512
+                sv_model.convert(zrf, 'field/model/t1/t1_i/%s/%s.trmdl' % (room, room), dst)
+            continue
         if not os.path.exists(dst):
             sv_model.MAX_TEX = 256 if room in ('a_t01_i01', SHOP_ROOM) else 1024
             sv_model.convert(rf, 'field_graphic/common_model/%s/%s.trmdl' % (room, room), dst)
@@ -475,7 +512,41 @@ def main():
             r["pts"].append([round(w[0], 1), round(w[2], 1)])
     routes = {k: v for k, v in routes.items() if v["pts"] and v["wild"]}
     print('routes with wild tables:', ', '.join(sorted(routes)))
+    # decor
+    decor = []
+    for area, town, z in zones(lge):
+        for sec in (2, 5):
+            for i, e in enumerate(vec(z, sec)):
+                ss = find_strings(e)
+                src = next((x for x in ss if 'buildmodel/' in x), '')
+                m = next((mm for pat, mm in DECOR if re.search(pat, src)), None)
+                if not m:
+                    continue
+                (x, y, zz), rot = transform(e)
+                w = to_world(area, x, zz)
+                a = round(float(np.radians(rot[1])), 3)
+                if any(np.hypot(w[0] - hh['door'][0], w[2] - hh['door'][1]) < 2.0 for hh in houses if 'door' in hh):
+                    continue                                   # never on a doorstep
+                if m == 'flowers':
+                    num = int((re.search(r'(\d+)', src.split('/')[-1]) or [0, len(decor)])[1])
+                    rng = np.random.default_rng(int(abs(x * 7 + zz * 13)) % 100000)
+                    for k in range(5):
+                        dx, dz = rng.uniform(-0.7, 0.7, 2)
+                        decor.append({"model": FLOWERS[(num + k // 3) % len(FLOWERS)], "pos": [round(w[0] + dx, 2), w[1],
+                                      round(w[2] + dz, 2)], "rot": round(float(rng.uniform(0, 6.28)), 2),
+                                      "scale": round(float(rng.uniform(0.9, 1.2)), 2), "town": town})
+                else:
+                    d = {"model": m, "pos": w, "rot": a, "town": town}
+                    if m in BLOCKS:
+                        d["block"] = BLOCKS[m]
+                    decor.append(d)
+    if not os.path.exists(os.path.join(MODELS, 'za_lamp01.glb')) and zar:
+        zrf = zrf or sv_trinity.Romfs(zar)
+        sv_model.MAX_TEX = 512
+        sv_model.convert(zrf, ZA_LAMP, os.path.join(MODELS, 'za_lamp01.glb'))
+    print('decor:', len(decor), dict(__import__('collections').Counter(d['model'] for d in decor)))
     L = json.load(open(LAYOUT))
+    L["decor"] = decor
     L["routes"] = routes
     L["room_props"] = room_props
     L.update({"houses": houses, "people": people, "people_models": sorted(npc_models), "signs": signs, "models": models,

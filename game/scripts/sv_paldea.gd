@@ -300,7 +300,7 @@ func _update_camera(dt: float) -> void:
 		var floor_y := height_at(cam.position.x, cam.position.z) + 0.8
 		if cam.position.y < floor_y:
 			cam.position.y = floor_y
-			cam.look_at(pos + Vector3(0, 1.3, 0), Vector3.UP)
+			cam.look_at(pos + Vector3(0, ZA_TARGET_Y, 0), Vector3.UP)
 
 # --- wild Pokémon in the tall grass ----------------------------------------------------------------------------
 ## Scarlet shows wild Pokémon walking about in the grass. Which ones and how often: Route 201's Platinum table
