@@ -126,10 +126,15 @@ def main():
              "regions": regions, "planned": PLANNED, "tiles": index, "plants": PLANT_SPECS, "fly_points": fly,
              "spawn": spawn, "layers": 60}
     json.dump(world, open(os.path.join(ROOT, 'game/data/world.json'), 'w'), indent=1)
-    # the layout scripts/sv_world.gd's base scene reads (spawn, walking speeds); towns, people, signs come later per tile
-    json.dump({"tile": 4.0, "size": [float(WIDTH), float(HEIGHT)], "origin_tiles": [0, 0], "pad": 0, "people": [],
+    # the layout scripts/sv_world.gd's base scene reads (spawn, walking speeds, towns)
+    lp = os.path.join(ROOT, 'game/assets/sv/world_layout.json')
+    keep = {}
+    if os.path.exists(lp):        # towns, people and signs come from tools/lge_kanto_towns.py: keep them
+        old = json.load(open(lp))
+        keep = {k: old[k] for k in ('people', 'signs', 'people_models', 'models', 'houses', 'rooms') if k in old}
+    json.dump(dict({"tile": 4.0, "size": [float(WIDTH), float(HEIGHT)], "origin_tiles": [0, 0], "pad": 0, "people": [],
                "signs": [], "people_models": [], "models": {}, "houses": [], "player_speeds": {"walk": 1.9, "run": 6.0},
-               "spawn": spawn, "paldea": True}, open(os.path.join(ROOT, 'game/assets/sv/world_layout.json'), 'w'), indent=1)
+               "spawn": spawn, "paldea": True}, **keep), open(lp, 'w'), indent=1)
     print(len(index), 'tiles ->', outdir, '; world.json written; fly points', [f['name'] for f in fly])
 
 

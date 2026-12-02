@@ -914,6 +914,18 @@ git works).
   climb steep slopes, "Fly to..." visited towns (within 90 m = visited, Save flags visited_<town>) through a cloud layer at 350 m while
   the target tiles stream in. Not yet: floating origin + x wrap (needed past ~8 km), towns' buildings, people, signs, per-route wild
   tables, the Z-A map screen for flying, flying motions per species.
+- Kanto's towns (v0.4.56): `python3 tools/lge_kanto_towns.py <Let's Go romfs> <Scarlet romfs>` reads Let's Go's
+  bin/archive/field/placement.gfpak (per zone: section 4 doors (field 9 = destination t001r01 / pc / fs / gym, field 10 = door
+  model), 1 people, 17 look-at spots, 5 decor; transform = .table(0).table(0) fields 0-8 position cm / rotation deg / scale) and
+  the town scripts' text (bin/message/English/script/townNNN.dat + .tbl labels; Gen 7 cipher, 0x0010 commands, 0x000A / 0xE000
+  line breaks), and writes houses / people / signs / models / rooms + the spawn (player's doorstep) into
+  game/assets/sv/world_layout.json (tools/world_tiles.py keeps them): one Scarlet building per Let's Go door (STYLE per town,
+  lab = t01house02, Pokemon Center = Scarlet's open-air stand + machine / tablet props), placed door - facing x model depth,
+  turned with the door (`rot`, radians, front = +z); houses get a Paldea room (player a_t01_i01, others a_com_house_a01..03);
+  people = townsfolk by role from the label, with the town's own lines; signs at the look-at spots. 93 buildings, 155 people,
+  51 signs (Indigo Plateau has none yet). sv_world.gd: rotated buildings, oriented boxes in blocked_at (`_in_building`, 16 m
+  cells; trees inside / within 3 m skipped), INTERIORS from the rooms, doors only for buildings with rooms, `_exit_at` (new
+  hook in sv_field) leaves along the door's facing, streaming and the sea pause indoors. Models in R2 sv/v4.
 - Shield idle: 273 of our 488 species have Pokemon Camp's kw01_wait01; the other 215 have only the battle idle in Shield AND Let's
   Go (Let's Go's kw01/fi01 for them are the battle idle byte for byte), so swsh_models eases it 65 % toward the rest pose on body
   and legs (CALM) for field_00. Models in R2 models/v3/sw3.

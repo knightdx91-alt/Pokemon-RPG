@@ -49,7 +49,11 @@ func _load_paldea() -> void:
 
 func extra_models() -> Array:
 	_load_paldea()
-	var out := ["plants_me_main_grass01", "plants_me_level_grass01"]
+	_rooms()
+	var out := ["plants_me_main_grass01", "plants_me_level_grass01"] + people_models()
+	for k in INTERIORS:
+		if not out.has(INTERIORS[k].model):
+			out.append(INTERIORS[k].model)
 	for name in ["plants_me_tree_oak02", "plants_me_tree_beech04", "plants_me_tree_oak03", "plants_me_tree_beech10_cv00",
 			"plants_me_tree_oak06", "plants_me_tree_cypress01", "plants_me_tree_palm01", "plants_me_tree_palm02"]:
 		out.append(name)
@@ -158,6 +162,8 @@ func blocked_at(x: float, z: float) -> bool:
 	var w := water_at(x, z)
 	if not is_nan(w) and h < w - 0.3:
 		return true
+	if _in_building(x, z):
+		return true
 	var cell := Vector2i(int(floor(x / 4.0)), int(floor(z / 4.0)))
 	for dz in range(-1, 2):
 		for dx in range(-1, 2):
@@ -251,6 +257,8 @@ func _tile_ready(c: Vector2i) -> void:
 		for k in a.size() / 16:
 			var m := k * 16
 			var at := Vector3(a[m + 12], a[m + 13], a[m + 14]) + o
+			if _in_building(at.x, at.z, 3.0):
+				continue                     # Let's Go's trees didn't know where Scarlet's buildings would stand
 			xf.append(Transform3D(Basis(Vector3(a[m], a[m + 1], a[m + 2]), Vector3(a[m + 4], a[m + 5], a[m + 6]),
 				Vector3(a[m + 8], a[m + 9], a[m + 10])), at))
 			var cell := Vector2i(int(floor(at.x / 4.0)), int(floor(at.z / 4.0)))
@@ -391,8 +399,11 @@ func _trees() -> void:
 	pass                                 # per tile (_tile_ready)
 
 func _process(dt: float) -> void:
-	if _built:
+	if _built and inside == "":
 		_stream(dt)
+	if _sea:
+		_sea.visible = inside == ""
+		_floor.visible = inside == ""
 	super._process(dt)
 
 # --- grass from the tiles ---------------------------------------------------------------------------------------
@@ -500,6 +511,8 @@ func _can_fly() -> bool:
 
 func _update_chips() -> void:
 	super._update_chips()
+	if inside != "" and TouchControls.has_chip("fly"):
+		TouchControls.hide_chip("fly")           # no flying indoors
 	if not _built or inside != "":
 		return
 	if flying:
@@ -791,3 +804,71 @@ func _fly_to(f: Dictionary) -> void:
 	_travel = false
 	if _landable(pos.x, pos.z):
 		await _land()
+
+# --- towns (tools/lge_kanto_towns.py -> world_layout.json) ---------------------------------------------------------
+## Scarlet buildings where Let's Go has its buildings, turned the way their doors face; houses have rooms (Paldea's own),
+## the Pokemon Center is Scarlet's open-air stand, shops and Gyms have no rooms yet.
+var _hbox := {}                     # Vector2i 16 m cell -> [[x, z, cos, sin, half x, half z]]
+
+func _rooms() -> void:
+	INTERIORS = {}
+	for h in L.get("houses", []):
+		if h.has("room"):
+			var player_home := String(h.room) == "a_t01_i01"
+			INTERIORS[String(h.key)] = {"model": String(h.room),
+				"spawn": Vector3(0.0, 0.0, -1.3) if player_home else Vector3(0.0, 0.0, -5.0),
+				"heading": PI if player_home else 0.0}
+
+func _houses() -> void:
+	for h in L.get("houses", []):
+		var n: Node3D = _model(String(h.model))
+		if n == null:
+			continue
+		var a := float(h.get("rot", 0.0))
+		n.position = Vector3(float(h.pos[0]), float(h.pos[1]), float(h.pos[2]))
+		n.rotation.y = a
+		add_child(n)
+		if String(h.get("kind", "")) == "prop" and not String(h.model).contains("lighthouse"):
+			continue                     # the Center's machine and screen don't block
+		var m: Dictionary = L.models[h.model]
+		var mn: Array = m.min; var mx: Array = m.max
+		var c := Vector2((float(mn[0]) + float(mx[0])) * 0.5, (float(mn[2]) + float(mx[2])) * 0.5)
+		var hx := (float(mx[0]) - float(mn[0])) * 0.5 - 0.3
+		var hz := (float(mx[2]) - float(mn[2])) * 0.5 - 0.3
+		var ca := cos(a); var sa := sin(a)
+		var wx := n.position.x + c.x * ca + c.y * sa
+		var wz := n.position.z - c.x * sa + c.y * ca
+		var r := maxf(hx, hz)
+		var box := [wx, wz, ca, sa, hx, hz]
+		for cz in range(int(floor((wz - r) / 16.0)), int(floor((wz + r) / 16.0)) + 1):
+			for cx in range(int(floor((wx - r) / 16.0)), int(floor((wx + r) / 16.0)) + 1):
+				var k := Vector2i(cx, cz)
+				if not _hbox.has(k):
+					_hbox[k] = []
+				_hbox[k].append(box)
+
+func _in_building(x: float, z: float, margin := 0.0) -> bool:
+	for b in _hbox.get(Vector2i(int(floor(x / 16.0)), int(floor(z / 16.0))), []):
+		var dx := x - float(b[0]); var dz := z - float(b[1])
+		var u := dx * float(b[2]) - dz * float(b[3])
+		var v := dx * float(b[3]) + dz * float(b[2])
+		if absf(u) < float(b[4]) + margin and absf(v) < float(b[5]) + margin:
+			return true
+	return false
+
+func _near_door() -> String:
+	for h in L.get("houses", []):
+		if not h.has("room"):
+			continue
+		var d: Array = h.door
+		if Vector2(pos.x, pos.z).distance_to(Vector2(float(d[0]), float(d[1]))) < 3.0:
+			return String(h.key)
+	return ""
+
+func _exit_at(key: String) -> Array:
+	for h in L.get("houses", []):
+		if String(h.key) == key:
+			var d: Array = h.door
+			var a := float(h.get("rot", 0.0))
+			return [Vector3(float(d[0]) + sin(a), 0.0, float(d[1]) + cos(a)), a]
+	return [pos, 0.0]

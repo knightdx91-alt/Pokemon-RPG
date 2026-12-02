@@ -582,6 +582,7 @@ func _go_in(key: String) -> void:
 	se("seq_se_dp_door_open")
 	await _fade_to(1.0)
 	se("seq_se_dp_door_close2")
+	_outdoor = _outdoor.filter(func(o): return is_instance_valid(o))   # streamed land can be gone by now
 	for n in _outdoor:
 		n.visible = false
 	_interior = _model(INTERIORS[key].model)
@@ -632,18 +633,17 @@ func _go_out() -> void:
 	inside = ""
 	_interior.queue_free()
 	_interior = null
+	_outdoor = _outdoor.filter(func(o): return is_instance_valid(o))
 	for n in _outdoor:
 		n.visible = true
 	_sun.shadow_enabled = true
 	_env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	_env.environment.ambient_light_energy = _out_ambient
 	_env.environment.fog_enabled = true
-	for h in L.houses:
-		if String(h.key) == key:
-			var d: Array = h.door
-			pos = Vector3(float(d[0]), 0.0, float(d[1]) + tile * 0.6)
-	heading = 0.0                             # facing south, away from the door
-	yaw = 180.0
+	var out := _exit_at(key)
+	pos = out[0]
+	heading = out[1]                          # facing away from the door
+	yaw = rad_to_deg(heading) + 180.0
 	pos.y = height_at(pos.x, pos.z)
 	player.position = pos
 	player.rotation = Vector3(0, heading, 0)
@@ -651,6 +651,14 @@ func _go_out() -> void:
 	se("seq_se_dp_door_close2")
 	await _fade_to(0.0)
 	_busy = false
+
+## Where you stand after leaving a building: [position, heading]. Twinleaf's doors all face south.
+func _exit_at(key: String) -> Array:
+	for h in L.houses:
+		if String(h.key) == key:
+			var d: Array = h.door
+			return [Vector3(float(d[0]), 0.0, float(d[1]) + tile * 0.6), 0.0]
+	return [pos, 0.0]
 
 ## Indoors: the room's own geometry blocks. Stairs (Cabo Poco's house: 0.25 m steps, 0.4 m deep) are climbed like a
 ## character controller does it: the floor ahead may be up to STEP_UP higher (one step; a table or a stair's side wall is
