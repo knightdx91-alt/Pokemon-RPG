@@ -44,9 +44,9 @@
 "model": "npc_tr0350_researcher",
 "room": "lab",
 "pos": [
+8.7,
 0.0,
-0.0,
--2.5
+4.7
 ],
 "heading": 0.0,
 "wander": false,

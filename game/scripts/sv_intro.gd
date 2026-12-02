@@ -1,6 +1,6 @@
 extends Node3D
-## The New Game intro in Scarlet's style (owner, 1 Dec 2026: "Oak in Pallet"): Professor Oak in his lab (Blueberry
-## Academy's lab room, the researcher model), one screen, Scarlet's speech box and choice buttons. The steps are Rowan's
+## The New Game intro in Scarlet's style (owner, 1 Dec 2026: "Oak in Pallet"): Professor Oak in his lab (Let's Go
+## Eevee's Oak's lab, the researcher model), one screen, Scarlet's speech box and choice buttons. The steps are Rowan's
 ## intro (rowan_intro.gd: the welcome, ADVENTURE INFO, the world, the partner questionnaire and its three suggestions,
 ## boy / girl, your name, your rival's name, the send-off) with the words rewritten for Oak; the rival is Oak's grandson.
 ## Ends in your house in Pallet Town (sv_pallet.gd start = {"inside": "player"}).
@@ -39,10 +39,10 @@ const INFO := [
 ]
 const RIVAL_NAMES := ["Blue", "Gary", "Green"]
 const OAK := "npc_tr0350_researcher"
-const LAB := "a_w23_i14"
+const LAB := "lge_t001r0301"
 ## The open floor south of the room's middle (the model's origin is the console under the pipes, so everything stood
 ## inside it, out of sight, until 2 Dec 2026); Oak, the three Pokémon and the boy / girl stand here, the camera south of it.
-const SPOT := Vector3(0.0, 0.0, 5.0)
+const SPOT := Vector3(6.0, 0.0, 5.0)
 
 var R: SvRoot
 var _box: PanelContainer

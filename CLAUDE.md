@@ -825,3 +825,19 @@ git works).
   the middle 40 x 32). Icon files are NOT in dex order: the game's table (read by app::tool::PokeIcon::GetResourceIndex, VA
   0x5bdd50, file = VA - 0x100000, 16 B per species: icon, female icon, form table, female form table, counts) says which file is
   which. BFLIM footer byte imag+0x0F = 4 means stored rotated. ZaMenu.poke_icon uses them where Scarlet has no icon.
+
+## 🟡 Let's Go Eevee as a source (2 Dec 2026, owner's upload; Oak's lab, v0.4.51)
+- v0 NSP from the owner's pixeldrain link (rar, stored) -> PFS0 split in Python -> program NCA with hactool, prod_clean.keys +
+  `--titlekey` from the .tik (bytes 0x180..0x190, never printed). romfs 4.3 GB + exefs in the PRIVATE bucket:
+  `python3 tools/r2_private.py down lets_go_eevee/lge_romfs_v0.tar /tmp/lge/lge_romfs_v0.tar`. Keys deleted afterwards.
+- Field maps: romfs/bin/field/model/<map>/<map>NN_00.gfbmdl (+ _floor/_wall/_zone .gfbcol collision), textures in
+  romfs/bin/archive/field/<map>.gfpak (GFLXPACK, BNTX; la_gfpak reads it, needs `pip install lz4`). Pallet Town = town001
+  (area02), its rooms t001r01 (player house), t001r02 (rival), t001r03 (Oak's lab, model t001r0301_00).
+- `tools/lge_model.py <gfbmdl> <gfpak> <out.glb>`: the GFBMDL FlatBuffer (fields in its docstring; Sword / Shield use the same
+  format), groups placed at their bone's world transform, output in metres (the files are cm), base texture from sampler
+  Texture01 / TextureMap01 (Reflection_tex / HighlightMap / lightToonTable are the game's shader inputs, not the colour), drop
+  shadows (shadow01) as black alpha, light cones (bm_comlight) as faint glows. Uploaded as R2 `sv/v4/lge_t001r0301.glb`.
+- The lab replaces the Area Zero stand-in: room floor x 1..11, z 1..12, door mat (6, 11.4), Poke Ball table x 7.7..10 z 3..4.
+  sv_pallet spawn (6, 0, 10.3), field Oak (8.7, 0, 4.7); sv_intro SPOT (6, 0, 5) in the aisle between the bookshelves.
+  Indoor collision skips blended meshes (`_see_through`). Let's Go's look is flatter than Scarlet's; the room is used as is
+  for now (owner to judge). Emission maps aren't drawn yet (SvAssets' standard shader has no emission).

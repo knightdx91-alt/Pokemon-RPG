@@ -588,6 +588,8 @@ func _go_in(key: String) -> void:
 	_interior.position = IN_AT
 	add_child(_interior)
 	for mi in _interior.find_children("*", "MeshInstance3D", true, false):
+		if _see_through(mi as MeshInstance3D):
+			continue          # glows, drop shadows and glass are pictures, not walls
 		var body := StaticBody3D.new()
 		var cs := CollisionShape3D.new()
 		cs.shape = (mi as MeshInstance3D).mesh.create_trimesh_shape()
@@ -656,6 +658,15 @@ func _go_out() -> void:
 ## put a ball at a fixed height over the CURRENT floor, which touched the step after next, so stairs were a wall.
 const STEP_UP := 0.45
 const STEP_DOWN := 0.6
+
+func _see_through(mi: MeshInstance3D) -> bool:
+	for i in mi.mesh.get_surface_count():
+		var m := mi.mesh.surface_get_material(i)
+		var blended := (m is ShaderMaterial and (m as ShaderMaterial).shader and "blend_mix" in (m as ShaderMaterial).shader.code) \
+			or (m is BaseMaterial3D and (m as BaseMaterial3D).transparency == BaseMaterial3D.TRANSPARENCY_ALPHA)
+		if not blended:
+			return false
+	return mi.mesh.get_surface_count() > 0
 
 func _free_in(p: Vector3) -> bool:
 	var f := _floor_at(p, pos.y + STEP_UP + 0.05)
