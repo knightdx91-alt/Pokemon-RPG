@@ -295,42 +295,50 @@ def _morph_names(me):
     return out
 
 
-def blink_number(msh):
-    """The number of the "eye_close" shape among a face's eye shapes (the eyelashes name theirs; the face's own eye
-    regions keep the same order), or None."""
+def shape_number(msh, prefix):
+    """The number of a named face shape ("eye_close_", "mouth_a_" ...) among the face's shapes: the eyelashes, teeth and
+    tongue name theirs (field 11), and the face's own regions keep the same numbers. None when no mesh names it."""
     for me in msh.vec_table(1):
         for k, nm in _morph_names(me).items():
-            if nm.startswith('eye_close_'):
+            if nm.startswith(prefix):
                 return k
     return None
 
 
-def blink_delta(me, bb, pos, number):
-    """Position offsets that close the eyes, for one mesh, or None. Eyelashes: their "eye_close" layout holds the closed
-    positions. The face: its trmbf entry (field 2) holds regions m1 (mouth), m2 and m3 (the eyes), m4 (brows), each a
-    list of vertex numbers (u32, ending 0xFFFFFFFF) then one 28-byte record per vertex and shape (position offset
-    3 x f32, normal and tangent offsets 8 x f16)."""
+def blink_number(msh):
+    return shape_number(msh, 'eye_close_')
+
+
+def shape_delta(me, bb, pos, number, prefix, regions):
+    """Position offsets of one face shape for one mesh, or None. Meshes that name their shapes (eyelashes, teeth,
+    tongue): that layout holds the shape's absolute positions. The face: its trmbf entry (field 2) holds regions m1
+    (mouth), m2 and m3 (the eyes), m4 (brows), each a list of vertex numbers (u32, ending 0xFFFFFFFF) then one 28-byte
+    record per vertex and shape (position offset 3 x f32, normal and tangent offsets 8 x f16). `regions` picks them
+    (blink: 1, 2; mouth: 0)."""
     names = _morph_names(me)
     for k, nm in names.items():
-        if nm.startswith('eye_close_'):
+        if nm.startswith(prefix):
             lay = me.vec_table(3)
             vb = bb.vec_table(1)
             if k < len(lay) and k < len(vb):
-                closed = read_vertices(vb[k].vec_bytes(0), lay[k])['pos'][:, :3]
-                if len(closed) == len(pos):
-                    return (closed - pos).astype(np.float32)
-    if number is None or not bb.has(2):
+                shaped = read_vertices(vb[k].vec_bytes(0), lay[k])['pos'][:, :3]
+                if len(shaped) == len(pos):
+                    return (shaped - pos).astype(np.float32)
+    if number is None or not bb.has(2) or names:
         return None
     try:
-        regions = bb.vec_table(2)
+        regs = bb.vec_table(2)
     except Exception:
-        return None
-    if len(regions) < 3:
         return None
     d = np.zeros((len(pos), 3), np.float32)
     found = False
-    for reg in regions[1:3]:
-        v = reg.vec_table(0)
+    if regions == 'm1':
+        # the mouth: the region with one record per shape the teeth / tongue name (m1), plus the vertex list
+        regions = [i for i, r in enumerate(regs) if len(r.vec_table(0)) - 1 == M1_COUNT[0]][:1]
+    for ri in regions:
+        if ri >= len(regs):
+            continue
+        v = regs[ri].vec_table(0)
         if number >= len(v):
             continue
         idx = np.frombuffer(v[0].vec_bytes(0), '<u4')
@@ -342,6 +350,16 @@ def blink_delta(me, bb, pos, number):
         d[idx[ok]] += off[ok]
         found = True
     return d if found else None
+
+
+def blink_delta(me, bb, pos, number):
+    return shape_delta(me, bb, pos, number, 'eye_close_', (1, 2))
+
+
+# the face shapes exported as glTF morph targets: (target name, shape name prefix, face regions)
+FACE_SHAPES = [('blink', 'eye_close_', (1, 2)), ('mouth_a', 'mouth_a_', 'm1'), ('mouth_i', 'mouth_i_', 'm1'),
+               ('mouth_u', 'mouth_u_', 'm1'), ('mouth_o', 'mouth_o_', 'm1')]
+M1_COUNT = [0]     # how many mouth (m1) shapes the current model's teeth / tongue name
 
 
 def convert(rf, mdl_path, out, lod=0, glb=None, transform=None, tex_cache=None, skinned=False, skip=None):
@@ -361,7 +379,9 @@ def convert(rf, mdl_path, out, lod=0, glb=None, transform=None, tex_cache=None, 
     buf = fb.root(rf.file(base + msh.string(2)))
     mat_index = {}
     prims = []
-    blink_no = blink_number(msh)
+    shape_nos = [shape_number(msh, pre) for _, pre, _ in FACE_SHAPES]
+    M1_COUNT[0] = max([len(_morph_names(me)) for me in msh.vec_table(1)
+                       if any('_m1_' in x for x in _morph_names(me).values())] or [0])
     for me, bb in zip(msh.vec_table(1), buf.vec_table(1)):
         if skip and skip(me.string(0)):
             continue
@@ -373,7 +393,7 @@ def convert(rf, mdl_path, out, lod=0, glb=None, transform=None, tex_cache=None, 
         # layout 0 = the mesh; any further layouts are blend shapes (morph targets), not used yet
         verts = read_vertices(bb.vec_table(1)[0].vec_bytes(0), layouts[0])
         pos = verts['pos'][:, :3]
-        blink = blink_delta(me, bb, pos, blink_no)
+        shapes = [shape_delta(me, bb, pos, no, pre, regs) for no, (_, pre, regs) in zip(shape_nos, FACE_SHAPES)]
         attrs = {'POSITION': g.acc(pos.astype(np.float32), 5126, 'VEC3', minmax=True)}
         if 'nrm' in verts:
             n = verts['nrm'][:, :3]
@@ -411,24 +431,25 @@ def convert(rf, mdl_path, out, lod=0, glb=None, transform=None, tex_cache=None, 
                 continue
             idx = idx_all[first:first + cnt]
             prims.append({'attributes': attrs, 'indices': g.acc(idx, 5125, 'SCALAR', 34963), 'material': mat_index[mname],
-                          '_blink': (blink, len(pos))})
+                          '_shapes': (shapes, len(pos))})
     if not prims:
         return g
-    # the eyes closing ("blink"): one morph target for the whole mesh (glTF wants the same targets on every primitive)
-    has_blink = any(p['_blink'][0] is not None for p in prims)
+    # face shapes (eyes closing = "blink", the mouth's a / i / u / o for talking): one morph target each for the whole
+    # mesh (glTF wants the same targets on every primitive); only the shapes some primitive has
+    used = [j for j in range(len(FACE_SHAPES)) if any(p['_shapes'][0][j] is not None for p in prims)]
     tacc = {}
     for p in prims:
-        d, n = p.pop('_blink')
-        if has_blink:
+        ds, n = p.pop('_shapes')
+        if used:
             k = id(p['attributes'])
             if k not in tacc:
-                arr = d if d is not None else np.zeros((n, 3), np.float32)
-                tacc[k] = g.acc(arr.astype(np.float32), 5126, 'VEC3', minmax=True)
-            p['targets'] = [{'POSITION': tacc[k]}]
+                tacc[k] = [g.acc((ds[j] if ds[j] is not None else np.zeros((n, 3), np.float32)).astype(np.float32),
+                                 5126, 'VEC3', minmax=True) for j in used]
+            p['targets'] = [{'POSITION': a} for a in tacc[k]]
     mesh = {'name': mdl_path.rsplit('/', 1)[-1], 'primitives': prims}
-    if has_blink:
-        mesh['weights'] = [0.0]
-        mesh['extras'] = {'targetNames': ['blink']}
+    if used:
+        mesh['weights'] = [0.0] * len(used)
+        mesh['extras'] = {'targetNames': [FACE_SHAPES[j][0] for j in used]}
     g.meshes.append(mesh)
     node = {'mesh': len(g.meshes) - 1, 'name': mdl_path.rsplit('/', 1)[-1]}
     if transform is not None:

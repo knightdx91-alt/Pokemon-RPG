@@ -1038,3 +1038,15 @@ git works).
   Scarlet's hover lifts Charizard's body 0.7 m, so the rider floated in front of it: the seat now follows the ride's back bone
   (spine_02, else spine_01 / waist / hips) every frame (`_update_seat`, 0.12 x height behind the bone), and the ride is placed
   so your origin is `_sink()` BELOW the seat (it was added above: you stood a leg-length over the ride).
+- v0.4.69 (owner: "Oak lip syncing", "rival male or female", "the black area in rooms, see outside"): (1) Professor Oak =
+  `npc_oak` (sv/v4; new name so phones download it): Scarlet's researcher TRAINER model chara/model_tr/tr0350_researcher (not
+  model_uq) with the adult man's common motions chara/motion_cc_base/cc0004_adl_m (idle 00000_defaultwait01_loop, speak
+  00531_speak01_loop, glad 00551, laugh 00571, think 00567, walk 00030; names found by hashing), built by `sv_character.oak()`.
+  sv_model exports face shapes as morph targets (`FACE_SHAPES`: blink + mouth_a / i / u / o): the teeth / tongue name the mouth
+  shapes (field 11, "mouth_a_m1_..." = number 7), and the face's own offsets are in the trmbf region whose record count - 1 equals
+  that name count (region 3 on Oak, not region 0). sv_intro `_say`: Oak plays "speak" while a page types and his mouth follows the
+  letters (`_mouth_target` vowel -> shape, ~12 a second, eased), closes and goes back to idle after. (2) Rival: Oak asks grandson or
+  granddaughter (names Blue / Gary / Trace or Daisy / Green / Leaf), "{their}" in his lines; Save / intro.json `rival_gender`.
+  (3) Rooms: beyond a Paldea / Lumiose room's walls is bare ground a step below the floor, drawn black, and you could walk onto it.
+  `_dress_room()` hides every room surface lying wholly below the arrival floor, puts a lawn (`_yard`, procedural shader, fades to haze)
+  at that height, keeps the sky as the background, and `_free_in` refuses floors below the arrival floor.

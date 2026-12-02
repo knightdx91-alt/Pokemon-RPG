@@ -200,6 +200,18 @@ def townsperson(rf, out, folder, max_tex=512):
                  base_skel=base + '.trskl', motion='chara/motion_uq/%s/%s_00_%%s.tranm' % (folder, num), skip=extra_mesh)
 
 
+def oak(rf, out, max_tex=1024):
+    """Professor Oak = Scarlet's researcher trainer (chara/model_tr/tr0350_researcher), with the adult man's common
+    motions (chara/motion_cc_base/cc0004_adl_m: wait, walk, speak, glad, laugh, think) and the face's mouth shapes
+    (mouth_a / i / u / o morph targets, sv_model.FACE_SHAPES) for lip sync."""
+    base = 'chara/model_tr/tr0350_researcher/tr0350_00'
+    sv_model.MAX_TEX = max_tex
+    return build(rf, out, [base + '.trmdl'],
+                 {'idle': '00000_defaultwait01_loop', 'walk': '00030_walk01_loop', 'speak': '00531_speak01_loop',
+                  'glad': '00551_glad01_loop', 'laugh': '00571_laugh01_loop', 'think': '00567_think01_loop'},
+                 base_skel=base + '.trskl', motion='chara/motion_cc_base/cc0004_adl_m/cc0004_adl_m_%s.tranm', skip=extra_mesh)
+
+
 def extra_mesh(name):
     """Townsfolk models carry variations the game switches on: masks, props (obj_..., towel), alternative hair.
     Keep the first of each: hair00 / hairstyle1 / front1 / sleeve01, drop the rest."""

@@ -2,7 +2,7 @@ extends Node3D
 ## The New Game intro in Scarlet's style (owner, 1 Dec 2026: "Oak in Pallet"): Professor Oak in his lab (Let's Go
 ## Eevee's Oak's lab, the researcher model), one screen, Scarlet's speech box and choice buttons. The steps are Rowan's
 ## intro (rowan_intro.gd: the welcome, ADVENTURE INFO, the world, the partner questionnaire and its three suggestions,
-## boy / girl, your name, your rival's name, the send-off) with the words rewritten for Oak; the rival is Oak's grandson.
+## boy / girl, your name, your rival's name, the send-off) with the words rewritten for Oak; the rival is Oak's grandson or granddaughter (you pick).
 ## Ends in your house in Pallet Town (sv_pallet.gd start = {"inside": "player"}).
 
 const T := {
@@ -23,8 +23,9 @@ const T := {
 	"girl": "All right, so you're a girl?",
 	"name_ask": "Tell me, what is your name?",
 	"name_confirm": "Your name is {P}?",
-	"so_youre": "Right! So your name is {P}!\rA fine name that is!\rNow... this is my grandson. He's been your rival since you were both babies.",
-	"rival_ask": "...Erm, what was his name again?",
+	"so_youre": "Right! So your name is {P}!\rA fine name that is!\rNow... my grandchild has been your rival since you were both babies.",
+	"rival_kind": "Remind an old man... is your rival my grandson, or my granddaughter?",
+	"rival_ask": "...Erm, what was {their} name again?",
 	"rival_confirm": "{R}, is it? That's right! I remember now!",
 	"end": "{P}! Your very own Pokémon legend is about to unfold!\rOn your journey you will meet countless Pokémon and people.\rI'm sure that along the way you'll discover many things... perhaps even something about yourself.\rGet some rest tonight. A world of dreams and adventures with Pokémon awaits!",
 	"offline": "Hm... My lab's records can't be reached just now. Please check your connection.",
@@ -37,8 +38,8 @@ const INFO := [
 	"However, your adventure is not solely about becoming powerful.",
 	"On your travels, we hope you will meet countless people and, through them, grow as a person. This is the most important objective of this adventure.",
 ]
-const RIVAL_NAMES := ["Blue", "Gary", "Green"]
-const OAK := "npc_tr0350_researcher"
+const RIVAL_NAMES := {"boy": ["Blue", "Gary", "Trace"], "girl": ["Daisy", "Green", "Leaf"]}
+const OAK := "npc_oak"
 const LAB := "t1_i006_2"            # Legends Z-A's lab room (Let's Go's art is never shown)
 ## Open floor in the middle of the lab (floor probe: clear from x -6 to 6, z -0.5 to 4.4); Oak, the three Pokémon and the
 ## boy / girl stand here, the camera up to 4.2 m south of it, in front of the entrance desk (at -5, 1.4 the camera sat
@@ -61,6 +62,7 @@ var _chosen := -1
 var _gender := "boy"
 var _name := ""
 var _rival := ""
+var _rival_gender := "boy"
 var _partner := 0
 var _face: PanelContainer
 var _face_img: TextureRect
@@ -213,7 +215,7 @@ func _fade_to(a: float, secs := 0.5, color := Color.BLACK) -> void:
 	await t.finished
 
 func _sub(t: String) -> String:
-	return t.replace("{P}", _name).replace("{R}", _rival)
+	return t.replace("{P}", _name).replace("{R}", _rival).replace("{their}", "his" if _rival_gender == "boy" else "her")
 
 ## Oak speaks: pages split by \r, typed out at the text speed (Settings), a tap shows the rest / goes on.
 func _say(t: String, who := "Professor Oak", hold_last := false) -> void:
@@ -229,17 +231,33 @@ func _say(t: String, who := "Professor Oak", hold_last := false) -> void:
 		var per: float = [0.05, 0.025, 0.008][clampi(int(Save.settings.get("text_speed", 1)), 0, 2)]
 		var n := 0
 		var acc := 0.0
+		var talking := who == "Professor Oak" and _oak != null and _oak.visible
+		if talking:
+			_oak_anim("speak")
+		var mt := 0.0
 		while n < page.length():
 			await get_tree().process_frame
 			if _tapped:
 				_tapped = false
 				break
-			acc += get_process_delta_time()
+			var dt := get_process_delta_time()
+			acc += dt
 			while acc >= per and n < page.length():
 				acc -= per
 				n += 1
 			_text.visible_characters = n
+			if talking:
+				# lip sync: the mouth follows the letters being typed, at most ~12 shapes a second so it reads as speech
+				mt += dt
+				if mt >= 0.08:
+					mt = 0.0
+					_mouth_target(page.substr(maxi(n - 1, 0), 1))
+				_mouth_step(dt)
 		_text.visible_characters = -1
+		if talking:
+			_mouth_target(" ")
+			_oak_anim("idle")
+			_close_mouth()
 		if hold_last and i == pages.size() - 1:
 			return
 		_arrow.visible = true
@@ -247,6 +265,55 @@ func _say(t: String, who := "Professor Oak", hold_last := false) -> void:
 		while not _tapped:
 			await get_tree().process_frame
 		_tapped = false
+
+# --- Oak talking: Scarlet's speaking motion and his face's mouth shapes (a, i, u, o) -----------------------------------
+var _mouth_want := {}
+var _mouth_now := {}
+
+func _oak_anim(name: String) -> void:
+	if _oak == null:
+		return
+	for ap in _oak.find_children("*", "AnimationPlayer", true, false):
+		var p := ap as AnimationPlayer
+		if p.has_animation(name) and p.current_animation != name:
+			p.get_animation(name).loop_mode = Animation.LOOP_LINEAR
+			p.play(name, 0.3)
+
+## Which mouth shape a letter wants: open vowels a / e, i / y, o, u / w; lips-closed consonants shut it; others half open.
+func _mouth_target(ch: String) -> void:
+	var c := ch.to_lower()
+	_mouth_want = {}
+	if c in ["a", "e"]:
+		_mouth_want = {"mouth_a": 0.75 if c == "a" else 0.5, "mouth_i": 0.0 if c == "a" else 0.35}
+	elif c in ["i", "y"]:
+		_mouth_want = {"mouth_i": 0.8}
+	elif c == "o":
+		_mouth_want = {"mouth_o": 0.8}
+	elif c in ["u", "w"]:
+		_mouth_want = {"mouth_u": 0.8}
+	elif c in ["m", "b", "p", " ", ".", ",", "!", "?", "\n"]:
+		_mouth_want = {}
+	else:
+		_mouth_want = {"mouth_a": 0.3}
+
+func _mouth_step(dt: float) -> void:
+	var k := 1.0 - exp(-22.0 * dt)
+	for nm in ["mouth_a", "mouth_i", "mouth_u", "mouth_o"]:
+		var v: float = lerpf(float(_mouth_now.get(nm, 0.0)), float(_mouth_want.get(nm, 0.0)), k)
+		_mouth_now[nm] = v
+		_set_shape(nm, v)
+
+func _close_mouth() -> void:
+	_mouth_now = {}
+	for nm in ["mouth_a", "mouth_i", "mouth_u", "mouth_o"]:
+		_set_shape(nm, 0.0)
+
+func _set_shape(nm: String, v: float) -> void:
+	for m in _oak.find_children("*", "MeshInstance3D", true, false):
+		var mi := m as MeshInstance3D
+		var i := mi.find_blend_shape_by_name(nm)
+		if i >= 0:
+			mi.set_blend_shape_value(i, v)
 
 ## Scarlet's choice buttons on the right; returns the index tapped.
 func _choose(opts: Array) -> int:
@@ -292,7 +359,7 @@ func _run() -> void:
 	await _say(T.end)
 	_box.visible = false
 	await _fade_to(1.0, 1.2, Color.WHITE)
-	Save.new_game(_name, _gender, _rival, _partner, _shiny)
+	Save.new_game(_name, _gender, _rival, _partner, _shiny, _rival_gender)
 	var scr = load("res://scripts/sv_pallet.gd")
 	scr.start = {"inside": "player"}
 	get_tree().change_scene_to_file("res://scenes/sv_pallet.tscn")
@@ -477,10 +544,13 @@ func _names() -> void:
 		if await _choose(["Yes", "No"]) == 0:
 			break
 	await _say(T.so_youre)
+	await _say(T.rival_kind, "Professor Oak", true)
+	_rival_gender = ["boy", "girl"][await _choose(["Grandson", "Granddaughter"])]
+	var names: Array = RIVAL_NAMES[_rival_gender]
 	while true:
 		await _say(T.rival_ask, "Professor Oak", true)
-		var c := await _choose(["New name"] + RIVAL_NAMES)
-		_rival = await _type_name("Your rival's name", "Blue") if c == 0 else String(RIVAL_NAMES[c - 1])
+		var c := await _choose(["New name"] + names)
+		_rival = await _type_name("Your rival's name", String(names[0])) if c == 0 else String(names[c - 1])
 		await _say(T.rival_confirm, "Professor Oak", true)
 		if await _choose(["Yes", "No"]) == 0:
 			break

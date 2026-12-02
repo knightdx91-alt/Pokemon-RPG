@@ -683,6 +683,8 @@ func _go_in(key: String) -> void:
 	yaw = rad_to_deg(heading) + 180.0
 	await get_tree().physics_frame          # let the room's collision settle before standing on it
 	pos.y = _floor_in(pos)
+	_room_floor = pos.y
+	_dress_room()
 	_unstick()
 	player.position = pos
 	player.rotation = Vector3(0, heading, 0)
@@ -705,6 +707,9 @@ func _go_out() -> void:
 	inside = ""
 	_interior.queue_free()
 	_interior = null
+	_room_floor = -INF
+	if _yard:
+		_yard.visible = false
 	_outdoor = _outdoor.filter(func(o): return is_instance_valid(o))
 	for n in _outdoor:
 		n.visible = true
@@ -738,9 +743,7 @@ func _light_inside(on: bool) -> void:
 		e.ambient_light_energy = 0.62
 		e.fog_enabled = false
 		e.tonemap_exposure = 0.85
-		_out_light["bg"] = e.background_mode
-		e.background_mode = Environment.BG_COLOR     # no sky through a room's open top: a warm indoor shade
-		e.background_color = Color(0.36, 0.32, 0.28)
+		_out_light["bg"] = e.background_mode         # the sky stays: rooms look out on it (and on _yard's lawn)
 		if _room_light == null:
 			_room_light = DirectionalLight3D.new()
 			_room_light.rotation_degrees = Vector3(-72, 20, 0)
@@ -803,9 +806,62 @@ func _unstick() -> void:
 				pos = p
 				return
 
+var _room_floor := -INF
+var _yard: MeshInstance3D
+
+## Paldea / Lumiose rooms are built for a camera that never looks outside their walls: beyond them is a bare ground a
+## step below the floor, drawn black. It is hidden (any surface lying wholly below the arrival floor), and a lawn at that
+## height under the open sky takes its place, so open sides, windows and the view down from a loft show outdoors; the
+## walking tests never go below the arrival floor (_free_in), so you can't step out onto it.
+func _dress_room() -> void:
+	var low := _room_floor - 0.3
+	var hide := ShaderMaterial.new()
+	hide.shader = Shader.new()
+	hide.shader.code = "shader_type spatial;\nrender_mode unshaded, cull_disabled;\nvoid fragment() { discard; }\n"
+	for m in _interior.find_children("*", "MeshInstance3D", true, false):
+		var mi := m as MeshInstance3D
+		for i in mi.mesh.get_surface_count():
+			var a: Array = mi.mesh.surface_get_arrays(i)
+			var vs: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+			if vs.is_empty():
+				continue
+			var top := -INF
+			var bot := INF
+			for v in vs:
+				var w := mi.global_transform * v
+				top = maxf(top, w.y)
+				bot = minf(bot, w.y)
+			if top < _room_floor - 0.12:
+				mi.set_surface_override_material(i, hide)
+				low = minf(low, bot)
+	if _yard == null:
+		_yard = MeshInstance3D.new()
+		var pm := PlaneMesh.new()
+		pm.size = Vector2(600, 600)
+		_yard.mesh = pm
+		var sm := ShaderMaterial.new()
+		sm.shader = Shader.new()
+		sm.shader.code = """shader_type spatial;
+render_mode unshaded;
+varying vec3 wp;
+float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float n(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+void fragment() {
+	float g = n(wp.xz * 0.35) * 0.55 + n(wp.xz * 2.1) * 0.3 + n(wp.xz * 9.0) * 0.15;
+	vec3 c = mix(vec3(0.22, 0.42, 0.16), vec3(0.42, 0.62, 0.26), g);
+	float far = clamp(length(wp.xz - CAMERA_POSITION_WORLD.xz) / 220.0, 0.0, 1.0);
+	ALBEDO = mix(c, vec3(0.62, 0.74, 0.82), far * far);
+}"""
+		_yard.material_override = sm
+		add_child(_yard)
+	_yard.position = Vector3(IN_AT.x, low - 0.02, IN_AT.z)
+	_yard.visible = true
+
 func _free_in(p: Vector3) -> bool:
 	var f := _floor_at(p, pos.y + STEP_UP + 0.05)
-	if is_nan(f) or f - pos.y > STEP_UP or pos.y - f > STEP_DOWN:
+	if is_nan(f) or f - pos.y > STEP_UP or pos.y - f > STEP_DOWN or f < _room_floor - 0.12:
 		return false
 	var space := get_world_3d().direct_space_state
 	var q := PhysicsShapeQueryParameters3D.new()

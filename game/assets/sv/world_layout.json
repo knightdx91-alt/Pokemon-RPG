@@ -215,7 +215,7 @@
    "room": "town001_t001r02"
   },
   {
-   "model": "npc_tr0350_researcher",
+   "model": "npc_oak",
    "pos": [
     -0.4,
     0.0,
@@ -9460,7 +9460,7 @@
   }
  ],
  "people_models": [
-  "npc_tr0350_researcher",
+  "npc_oak",
   "npc_tr1000_brother",
   "npc_tr1010_sister",
   "npc_tr1320_jchildm",

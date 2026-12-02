@@ -8,10 +8,10 @@ func _init() -> void:
 	INTERIORS["lab"] = {"model": "t1_i006_2", "spawn": Vector3(3.1, 0.0, 4.2), "heading": PI}   # inside the door, clear of the desk
 
 func extra_models() -> Array:
-	return super.extra_models() + ["npc_tr0350_researcher"]
+	return super.extra_models() + ["npc_oak"]
 
 func people_models() -> Array:
-	return super.people_models() + ["npc_tr0350_researcher"]
+	return super.people_models() + ["npc_oak"]
 
 ## Pallet's own tune would be HeartGold's; until that is rendered, Platinum's town song.
 func update_music() -> void:
