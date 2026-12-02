@@ -752,3 +752,33 @@ git works).
 - ⚠️ 1 Dec 2026: hactool run WITHOUT `-k` on a romfs image loaded ~/.switch/prod.keys and its warnings (key names AND values)
   were grepped into the chat; a later `--listromfs` output also showed the update's title key. Always send hactool's
   stdout AND stderr to files and filter hex before showing any line.
+
+## 🧭 Menus exactly like Legends Z-A (v0.4.46, owner 1 Dec 2026: "the menus need to be exactly like ... Legends Z-A")
+- `tools/ui2d.py`: Nintendo ui2d (BFLYT v9 / BFLAN) -> JSON + PNG. Z-A's UI packs hold SEVERAL SARCs (one per view): extract
+  every SARC in a pack (`rf.pack(i)`, magic SARC), export each into the same archive dir, then `python3 tools/ui2d.py --index
+  game/assets/ui2d` (keeps each texture once, drops unreferenced ones, writes tex_index.json {texture: archive}). Archives:
+  main_menu, bag, box, status, pokedex_list / pokedex_top, map, option_top, option, title_menu, player_select, common_bg,
+  information, msg_itemget, opguide (23 MB). BRTI +0x58 = channel selectors (BC4 ^s = white + red as alpha, BC5 ^t = grey R +
+  alpha G): `sv_bntx.apply_channels`. ali1 extra = u8 align_h (0 left, 1 centre, 2 right, inside the pane's box), u8 align_v,
+  f32 spacing, u8 flags[2] (flags[1] = vertical). Part property usage byte 1: 8 translate, 16 size, 32 scale, 64 rotate,
+  128 alpha; a replacement pane's material indices point into the OUTER layout. Text: `tools/za_text.py` -> game/data/za_text
+  (Z-A's English common tables; text_id "table.mstxt:label"; "ダミー" = empty).
+- Runtime `game/scripts/ui2d.gd` (Ui2d: make, part, pane, play(name, loop, at, hold), settle, clone_part for list rows,
+  msg, texture via the index) + `ui2d_pane.gd` (Ui2dPane: canvas shader lerp(black, white, texel) x corner colours, gauge
+  masks as a slid edge (tex2_mode 1), blend add / mul; windows lay children out from their left edge; long text shrinks to its
+  box; "dummy" textures are runtime placeholders; force_hidden / force_shown / tex_lock for menu code). Godot's fragment COLOR
+  already holds the texel: use the vertex colour (varying) or textures apply twice.
+- `game/scripts/za_menu.gd` (ZaMenu, opened by sv_field `_open_menu`, Menu / Back closes or goes back): screen stack
+  {L, rows, tap, lr, touch, drag, bg, scroll}; backdrop pages use common_bg with a blurred capture of the field (Z-A's
+  C_capture). Main menu (6 buttons: Pokémon, Bag, Pokédex, Trainer Card, Map, Settings with Z-A icons; party strip with HP /
+  EXP gauges; money; info panel = location / play time / dex / badges), Help & Settings (Settings, Save Progress, Back to
+  Title), Settings (option_gamesetting rows cloned; choices + 0..10 gauges), Bag (satchel: 9 tabs carry our pockets, item
+  list scrolls, use Potions on a party slot), Summary (status_top: party row, 3D model in a SubViewport via ModelCache, info /
+  moves / stats radar from base stats / memo), Pokédex (pokedex_list 7x5 cards over Kanto 151, seen / caught, 3D model of the
+  selected one), Map (map frame over assets/sv/pallet/map.png, Z-A player marker, drag), Trainer Card (player_select_confirm
+  with the Scarlet player model).
+- Title (`sv_title.gd`): Z-A's title_menu_00 glows over title_bg.jpg; Z-A's logo is NOT used (trademark): "The Wayfarer's
+  Road" drawn in its place; the list window = option_top layout (Continue / New Game / Test areas).
+- Gaps: Pokémon icons only for species Scarlet has (others show a Poké Ball; Ultra Moon's a/0/6/2 holds all icons as FLIM
+  RGBA5551 64x32, two per file, index != dex: not decoded yet); boxes; item detail art; the info popups.
+- Test scripts: /tmp/la/gt/zmenu.gd (args out w h [down|help|settings|bag|status0-3|dex|map|card]), tshot.gd (title).

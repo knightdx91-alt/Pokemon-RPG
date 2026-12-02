@@ -1,125 +1,173 @@
 extends Control
-## The title screen in Scarlet's style (owner, 1 Dec 2026): "The Wayfarer's Road" over a slow pan across Pallet Town,
-## "Tap to start", then Scarlet's save-select panel: Continue (your save's card), New Game (Oak's intro), Settings,
-## and the old test areas. One screen, any orientation (SvRoot), keys / pad work too.
+## The title screen in Legends Z-A's layout (owner, 1 Dec 2026: menus exactly like Z-A): Z-A's title_menu_00 (colour
+## glows, dot pattern, fades) over our Pallet Town picture, with "The Wayfarer's Road" where Z-A's own logo sits (its
+## logo and the logo effects shaped around it are not used). Tap / any key -> Z-A's list window (the Help & Settings
+## layout) with Continue (your save), New Game (Oak's intro) and the old test areas. Any orientation: the 1920 x 1080
+## layout is scaled to fit and the picture fills the screen behind it.
 
-var R: SvRoot
+const W := 1920.0
+const H := 1080.0
+
 var _bg: TextureRect
-var _logo: VBoxContainer
+var _stage: Node2D
+var _clip: Control
+var L: Ui2d
+var _logo: Node2D
 var _press: Label
-var _panel: VBoxContainer
+var _list: Ui2d
+var _rows: Array = []       # [{ui, hit, cb}]
+var _sel := 0
 var _t := 0.0
 var _started := false
+var _confirm := false
 
 func _ready() -> void:
 	TouchControls.enabled = false
 	var cl := CanvasLayer.new()
 	add_child(cl)
-	R = SvUi.root(cl)
 	_bg = TextureRect.new()
 	if ResourceLoader.exists("res://assets/sv_ui/title_bg.jpg"):
 		_bg.texture = load("res://assets/sv_ui/title_bg.jpg")
 	_bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	R.add_child(_bg)
-	var shade := ColorRect.new()
-	var sh := Shader.new()
-	sh.code = "shader_type canvas_item;\nvoid fragment() { float v = smoothstep(0.35, 1.0, UV.y); COLOR = vec4(0.03, 0.05, 0.1, 0.15 + v * 0.55); }"
-	var sm := ShaderMaterial.new(); sm.shader = sh
-	shade.material = sm
-	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
-	R.add_child(shade)
-	_logo = VBoxContainer.new()
-	_logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var small := SvUi.label("THE", 40, Color(1, 0.86, 0.45), true, HORIZONTAL_ALIGNMENT_CENTER)
-	var big := SvUi.label("WAYFARER'S ROAD", 96, Color.WHITE, true, HORIZONTAL_ALIGNMENT_CENTER)
-	for l in [small, big]:
-		l.add_theme_color_override("font_outline_color", SvUi.ORANGE_DARK)
-		l.add_theme_constant_override("outline_size", 18)
-		l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.5))
-		l.add_theme_constant_override("shadow_offset_y", 6)
-	_logo.add_child(small)
-	_logo.add_child(big)
-	var bar := ColorRect.new()
-	bar.color = SvUi.ORANGE
-	bar.custom_minimum_size = Vector2(0, 6)
-	_logo.add_child(bar)
-	R.add_child(_logo)
-	_press = SvUi.label("Tap to start", 34, Color.WHITE, true, HORIZONTAL_ALIGNMENT_CENTER)
-	_press.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.6))
-	_press.add_theme_constant_override("outline_size", 8)
-	R.add_child(_press)
-	var ver := SvUi.label("v" + Version.NAME, 20, Color(1, 1, 1, 0.7), false, HORIZONTAL_ALIGNMENT_RIGHT)
-	ver.name = "Ver"
-	R.add_child(ver)
-	_panel = VBoxContainer.new()
-	_panel.add_theme_constant_override("separation", 14)
-	_panel.visible = false
-	R.add_child(_panel)
-	R.resized.connect(_layout)
-	_layout()
+	cl.add_child(_bg)
+	_clip = Control.new()
+	_clip.clip_contents = true
+	_clip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cl.add_child(_clip)
+	_stage = Node2D.new()
+	_clip.add_child(_stage)
+	L = Ui2d.make("title_menu", "title_menu_00")
+	_stage.add_child(L)
+	# Z-A's own logo, its key-guide picture and the effects drawn around the logo stay out
+	for n in ["N_logo_00", "N_text_00", "P_black_00", "P_ofsc_00", "N_banner_00", "N_banner_01", "N_banner_02"]:
+		var p := L.pane(n)
+		if p:
+			p.hide_pane()
+	L.play("in")
+	L.play("keep", true)
+	_logo = TitleLogo.new()
+	_logo.position = Vector2(W * 0.5, H * 0.42)
+	_stage.add_child(_logo)
+	_press = Label.new()
+	_press.text = "Tap to start"
+	_press.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_press.add_theme_font_override("font", SvUi.font(true))
+	_press.add_theme_font_size_override("font_size", 44)
+	_press.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.55))
+	_press.add_theme_constant_override("outline_size", 10)
+	_press.size = Vector2(W, 60)
+	_press.position = Vector2(0, H * 0.78)
+	_stage.add_child(_press)
+	var ver := Label.new()
+	ver.text = "v" + Version.NAME
+	ver.add_theme_font_override("font", SvUi.font(false))
+	ver.add_theme_font_size_override("font_size", 24)
+	ver.modulate = Color(1, 1, 1, 0.7)
+	ver.position = Vector2(W - 220, H - 54)
+	_stage.add_child(ver)
+	get_viewport().size_changed.connect(_fit)
+	_fit()
 	Music.play("seq_town01_d")
 
-func _layout() -> void:
-	_bg.size = R.size * 1.12
-	var w := minf(R.size.x - 60.0, 1000.0)
-	_logo.size = Vector2(w, 0)
-	_logo.position = Vector2((R.size.x - w) * 0.5, R.size.y * (0.18 if not _started else 0.08))
-	var big: Label = _logo.get_child(1)
-	big.add_theme_font_size_override("font_size", int(clampf(R.size.x / 12.0, 54.0, 104.0)))
-	_press.size = Vector2(R.size.x, 50)
-	_press.position = Vector2(0, R.size.y * 0.78)
-	var ver: Label = R.get_node("Ver")
-	ver.size = Vector2(300, 30)
-	ver.position = Vector2(R.size.x - 320, R.size.y - 40)
-	var pw := minf(R.size.x - 60.0, 620.0)
-	_panel.size = Vector2(pw, 0)
-	_panel.position = Vector2((R.size.x - pw) * 0.5, R.size.y * 0.4)
+func _fit() -> void:
+	var vp := get_viewport().get_visible_rect().size
+	_bg.size = vp * 1.12
+	var s := minf(vp.x / W, vp.y / H)
+	_stage.scale = Vector2(s, s)
+	_clip.position = (vp - Vector2(W, H) * s) * 0.5
+	_clip.size = Vector2(W, H) * s
 
 func _process(dt: float) -> void:
 	_t += dt
-	# a slow drift across the town, like Scarlet's title pan
-	_bg.position = Vector2(-R.size.x * 0.06 * (1.0 + sin(_t * 0.05)), -R.size.y * 0.04 * (1.0 + cos(_t * 0.04)))
+	var vp := get_viewport().get_visible_rect().size
+	_bg.position = Vector2(-vp.x * 0.06 * (1.0 + sin(_t * 0.05)), -vp.y * 0.04 * (1.0 + cos(_t * 0.04)))
 	_press.modulate.a = 0.55 + 0.45 * sin(_t * 3.0)
 
 func _input(e: InputEvent) -> void:
-	if _started:
+	if UpdateUI.get("open"):
 		return
-	var tap := (e is InputEventScreenTouch and (e as InputEventScreenTouch).pressed) \
-		or (e is InputEventMouseButton and (e as InputEventMouseButton).pressed) \
-		or (e is InputEventKey and (e as InputEventKey).pressed and not (e as InputEventKey).echo) \
+	var pos := Vector2(-1, -1)
+	if e is InputEventScreenTouch and (e as InputEventScreenTouch).pressed:
+		pos = (e as InputEventScreenTouch).position
+	elif e is InputEventMouseButton and (e as InputEventMouseButton).pressed:
+		pos = (e as InputEventMouseButton).position
+	var key := (e is InputEventKey and (e as InputEventKey).pressed and not (e as InputEventKey).echo) \
 		or (e is InputEventJoypadButton and (e as InputEventJoypadButton).pressed)
-	if tap and not UpdateUI.get("open"):
+	if not _started:
+		if pos.x >= 0.0 or key:
+			get_viewport().set_input_as_handled()
+			_start()
+		return
+	if pos.x >= 0.0:
+		get_viewport().set_input_as_handled()
+		for i in _rows.size():
+			var h: Ui2dPane = _rows[i].hit
+			if h and h.global_rect().has_point(pos):
+				_focus(i)
+				(_rows[i].cb as Callable).call()
+				return
+		return
+	if e.is_action_pressed("ui_down") or e.is_action_pressed("ui_up"):
+		get_viewport().set_input_as_handled()
+		_focus(posmod(_sel + (1 if e.is_action_pressed("ui_down") else -1), _rows.size()))
+	elif e.is_action_pressed("ui_accept"):
+		get_viewport().set_input_as_handled()
+		(_rows[_sel].cb as Callable).call()
+	elif e.is_action_pressed("ui_cancel") and _confirm:
 		get_viewport().set_input_as_handled()
 		_start()
 
+## Z-A's list window (option_top_top_00) with our choices.
+func _show_list(items: Array) -> void:
+	if _list:
+		_list.queue_free()
+	_list = Ui2d.make("option_top", "option_top_top_00")
+	_list.position = Vector2(0, 150)
+	_stage.add_child(_list)
+	for n in ["L_cursor_00", "A_alignment_00", "P_title_00", "P_icon_option_00", "P_bg_00", "P_eff_00", "P_eff_01",
+			"P_dot_01", "P_dot_02"]:
+		var p := _list.pane(n)
+		if p:
+			p.hide_pane()
+	_rows = []
+	for i in 3:
+		var b := _list.part("L_button_%02d" % i)
+		if b == null:
+			continue
+		b.visible = i < items.size()
+		if i >= items.size():
+			continue
+		b.pane("T_option_top_00").text = String(items[i][0])
+		b.play("ptn_icon", false, float(items[i][2]), true)
+		b.play("active", false, -1.0, true)
+		b.play("unselect", false, -1.0, true)
+		_rows.append({"ui": b, "hit": _list.pane("L_button_%02d" % i), "cb": items[i][1]})
+	_list.play("in")
+	_sel = 0
+	_focus(0, true)
+
+func _focus(i: int, first := false) -> void:
+	if not first and _sel != i and _sel < _rows.size():
+		(_rows[_sel].ui as Ui2d).play("unselect")
+	_sel = i
+	(_rows[i].ui as Ui2d).play("select")
+
 func _start() -> void:
 	_started = true
+	_confirm = false
 	_press.visible = false
-	_layout()
-	for c in _panel.get_children():
-		c.queue_free()
+	var tw := create_tween()
+	tw.tween_property(_logo, "position:y", H * 0.17, 0.35).set_trans(Tween.TRANS_CUBIC)
+	tw.parallel().tween_property(_logo, "scale", Vector2(0.62, 0.62), 0.35)
+	var items: Array = []
 	if Save.has_save() and Save.load_game():
 		var d := Save.data
-		var card := SvUi.button("", _continue, 26, 150)
-		var v := VBoxContainer.new()
-		v.set_anchors_preset(Control.PRESET_FULL_RECT)
-		v.offset_left = 22; v.offset_top = 14; v.offset_right = -22
-		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		v.add_child(SvUi.label("Continue", 32, SvUi.INK, true))
-		v.add_child(SvUi.label("%s    Play time %s" % [String(d.get("name", "")), Save.play_time()], 24, SvUi.INK))
-		v.add_child(SvUi.label("Pokédex %d    Badges %d    %s" % [(d.get("caught", []) as Array).size(), (d.get("badges", []) as Array).size(), "Pallet Town"], 22, Color(0.35, 0.37, 0.45)))
-		for l in v.get_children():
-			(l as Label).add_theme_color_override("font_color", SvUi.INK)
-		card.add_child(v)
-		_panel.add_child(card)
-	_panel.add_child(SvUi.button("New Game", _new_game, 30, 72))
-	_panel.add_child(SvUi.button("Test areas", func(): get_tree().change_scene_to_file("res://scenes/field.tscn"), 26, 60))
-	_panel.visible = true
-	await get_tree().process_frame
-	(_panel.get_child(0) as Button).grab_focus()
+		items.append(["Continue  ·  %s  ·  %s" % [String(d.get("name", "")), Save.play_time()], _continue, 1])
+	items.append(["New Game", _new_game, 0])
+	items.append(["Test areas", func(): get_tree().change_scene_to_file("res://scenes/field.tscn"), 2])
+	_show_list(items)
 
 func _continue() -> void:
 	var scr = load("res://scripts/sv_pallet.gd")
@@ -127,15 +175,26 @@ func _continue() -> void:
 	get_tree().change_scene_to_file("res://scenes/sv_pallet.tscn")
 
 func _new_game() -> void:
-	if Save.has_save():
-		for c in _panel.get_children():
-			c.queue_free()
-		var card := SvUi.panel(SvUi.CARD, 20, 22)
-		card.add_child(SvUi.wrap_label("Starting a new game will erase your saved adventure the next time you save. Start over?", 26, SvUi.INK))
-		_panel.add_child(card)
-		_panel.add_child(SvUi.button("Start a new game", func(): get_tree().change_scene_to_file("res://scenes/sv_intro.tscn"), 28, 66))
-		_panel.add_child(SvUi.button("Go back", _start, 28, 66))
-		await get_tree().process_frame
-		(_panel.get_child(2) as Button).grab_focus()
+	if Save.has_save() and not _confirm:
+		_confirm = true
+		_show_list([["Start over (your save is replaced when you save)", func(): get_tree().change_scene_to_file("res://scenes/sv_intro.tscn"), 0],
+			["Go back", _start, 1]])
 		return
 	get_tree().change_scene_to_file("res://scenes/sv_intro.tscn")
+
+## "The Wayfarer's Road" in Z-A's title style: white heavy letters with a green glow and a thin rule.
+class TitleLogo extends Node2D:
+	func _draw() -> void:
+		var f := SvUi.font(true)
+		var small := "THE"
+		var big := "WAYFARER'S ROAD"
+		var bs := 150
+		var w := f.get_string_size(big, HORIZONTAL_ALIGNMENT_LEFT, -1, bs).x
+		var sw := f.get_string_size(small, HORIZONTAL_ALIGNMENT_LEFT, -1, 64).x
+		for k in range(6, 0, -1):
+			var a := 0.05 * (7 - k)
+			draw_string_outline(f, Vector2(-w * 0.5, 40), big, HORIZONTAL_ALIGNMENT_LEFT, -1, bs, k * 6, Color(0.71, 0.84, 0.3, a))
+		draw_string(f, Vector2(-w * 0.5 + 6, 46), big, HORIZONTAL_ALIGNMENT_LEFT, -1, bs, Color(0, 0, 0, 0.35))
+		draw_string(f, Vector2(-w * 0.5, 40), big, HORIZONTAL_ALIGNMENT_LEFT, -1, bs, Color.WHITE)
+		draw_string(f, Vector2(-sw * 0.5, -100), small, HORIZONTAL_ALIGNMENT_LEFT, -1, 64, Color(0.82, 0.95, 0.4))
+		draw_rect(Rect2(-w * 0.5, 80, w, 8), Color(0.71, 0.84, 0.3))
