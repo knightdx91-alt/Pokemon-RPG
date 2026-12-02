@@ -103,8 +103,17 @@ static func poke_icon(dex: int) -> Texture2D:
 	var img := atlas.get_image().get_region(Rect2i(((dex - 1) % 32) * 64, ((dex - 1) / 32) * 64, 64, 64))
 	var t: Texture2D = ImageTexture.create_from_image(img)
 	if img.is_invisible():
-		# Scarlet has no icon for this species (Pidgey, Rattata ...): Z-A's Poké Ball until the full icon set is in
-		t = Ui2d.texture("main_menu", "icon_ball_big_00^t")
+		# Scarlet has no icon for this species (Pidgey, Rattata ...): Ultra Moon's (assets/sv_ui/um_icons.png from
+		# tools/usum_icons.py, 64 x 32 cells by dex, the figure in the middle 40 x 32), scaled into a 64 px cell
+		var um: Texture2D = load("res://assets/sv_ui/um_icons.png")
+		if um != null and dex >= 1 and dex <= 807:
+			var src := um.get_image().get_region(Rect2i(((dex - 1) % 32) * 64 + 12, ((dex - 1) / 32) * 32, 40, 32))
+			src.resize(60, 48, Image.INTERPOLATE_NEAREST)
+			var cell := Image.create(64, 64, false, Image.FORMAT_RGBA8)
+			cell.blit_rect(src, Rect2i(0, 0, 60, 48), Vector2i(2, 8))
+			t = ImageTexture.create_from_image(cell)
+		else:
+			t = Ui2d.texture("main_menu", "icon_ball_big_00^t")
 	_icons[dex] = t
 	return t
 
