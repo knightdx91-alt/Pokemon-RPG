@@ -206,10 +206,18 @@ func _apply_anim(a: Dictionary, f: float) -> void:
 		touched[n] = true
 	for mname in a.materials:
 		for n in panes.values():
-			if (n as Ui2dPane).mat_name == mname:
+			var np := n as Ui2dPane
+			if np.mat_name == mname:
 				for t in a.materials[mname]:
-					(n as Ui2dPane).anim_value(String(t.tag), int(t.index), int(t.target), _eval(t, f), a)
-				touched[n] = true
+					np.anim_value(String(t.tag), int(t.index), int(t.target), _eval(t, f), a)
+				touched[np] = true
+			# a window's frames have materials of their own (W_..._LT / RT ...)
+			for fr in np.frames:
+				var fp := fr as Ui2dPane
+				if fp.mat_name == mname:
+					for t in a.materials[mname]:
+						fp.anim_value(String(t.tag), int(t.index), int(t.target), _eval(t, f), a)
+					fp.apply_material()
 	for n in touched:
 		(n as Ui2dPane).apply()
 

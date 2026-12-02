@@ -114,6 +114,12 @@ func setup(p: Dictionary, parent: Ui2dPane, mat_from: Ui2d = null) -> void:
 	if not uvs.is_empty():
 		var u: Array = uvs[0]
 		uv = [Vector2(u[0], u[1]), Vector2(u[2], u[3]), Vector2(u[4], u[5]), Vector2(u[6], u[7])]
+	_load_material(L, mi)
+	if kind == "wnd":
+		_make_frames(p, L)
+
+## A material: black / white colours, texture maps 0 / 1 and their SRTs, blend.
+func _load_material(L: Dictionary, mi: int) -> void:
 	var mats: Array = L.get("materials", [])
 	if mi >= 0 and mi < mats.size():
 		mat = mats[mi]
@@ -126,7 +132,7 @@ func setup(p: Dictionary, parent: Ui2dPane, mat_from: Ui2d = null) -> void:
 			var ti := int(maps[0].tex)
 			if ti < texs.size():
 				var tn := String(texs[ti])
-				# "dummy_..." pictures are filled at run time by the game (3D renders, icons): none until the menu sets one
+				# "dummy" pictures are filled at run time by the game (3D renders, icons): none until the menu sets one
 				tex = null if tn.contains("dummy") else Ui2d.texture(owner_layout.archive, tn)
 				tex_wanted = true
 		var srt: Array = mat.get("srt", [])
@@ -143,6 +149,104 @@ func setup(p: Dictionary, parent: Ui2dPane, mat_from: Ui2d = null) -> void:
 			if srt.size() > 1:
 				tex2_srt = (srt[1] as Array).duplicate()
 		_setup_material()
+
+# --- windows ----------------------------------------------------------------------------------------------------
+# ui2d window frame modes (window flags bits 2-3): 0 around (corners + edges + content), 1 horizontal (left / right caps
+# + content between), 2 horizontal without content (the left cap's inner edge stretches to the right cap). Frame size =
+# left, right, top, bottom. One frame = the same texture mirrored for the other corners / the right cap.
+# Flips: 0 none, 1 horizontal, 2 vertical, 3 90, 4 180, 5 270 degrees.
+var wnd_mode := 0
+var frame_size := [0, 0, 0, 0]
+var frames: Array = []          # Ui2dPane (kind "frame"), one per frame material
+var pieces: Array = []          # for a frame: [[Rect2 local, Rect2 uv (before flip), flip]]
+var frame_flip := 0
+
+func _make_frames(p: Dictionary, L: Dictionary) -> void:
+	wnd_mode = (int(p.get("window_flags", 0)) >> 2) & 3
+	frame_size = p.get("frame_size", [0, 0, 0, 0])
+	for fr in p.get("frames", []):
+		var f := Ui2dPane.new()
+		f.owner_layout = owner_layout
+		f.kind = "frame"
+		f.name = "frame"
+		f.frame_flip = int(fr.flip)
+		f._load_material(L, int(fr.material))
+		f.apply_material()
+		add_child(f)
+		frames.append(f)
+
+func _layout_frames() -> void:
+	if frames.is_empty():
+		return
+	var r := Rect2(_box_origin(), p_size)
+	var W := r.size.x
+	var H := r.size.y
+	var l := float(frame_size[0])
+	var rr := float(frame_size[1])
+	var t := float(frame_size[2])
+	var bb := float(frame_size[3])
+	var o := r.position
+	var full := Rect2(0, 0, 1, 1)
+	var e := 0.98   # the inner texel column / row a stretched edge repeats
+	for f in frames:
+		(f as Ui2dPane).pieces = []
+	var f0: Ui2dPane = frames[0]
+	if wnd_mode == 0:
+		var corners := [Rect2(o, Vector2(l, t)), Rect2(o + Vector2(W - rr, 0), Vector2(rr, t)),
+			Rect2(o + Vector2(0, H - bb), Vector2(l, bb)), Rect2(o + Vector2(W - rr, H - bb), Vector2(rr, bb))]
+		var mirror := [0, 1, 2, 4]
+		for k in 4:
+			var f: Ui2dPane = frames[k] if frames.size() >= 4 else f0
+			var fl: int = f.frame_flip if frames.size() >= 4 else mirror[k]
+			f.pieces.append([corners[k], full, fl])
+		if frames.size() >= 8:
+			var edges := [Rect2(o + Vector2(0, t), Vector2(l, H - t - bb)), Rect2(o + Vector2(W - rr, t), Vector2(rr, H - t - bb)),
+				Rect2(o + Vector2(l, 0), Vector2(W - l - rr, t)), Rect2(o + Vector2(l, H - bb), Vector2(W - l - rr, bb))]
+			for k in 4:
+				var f: Ui2dPane = frames[4 + k]
+				f.pieces.append([edges[k], full, f.frame_flip])
+		else:
+			# edges: the corner pictures' inner row / column stretched (top / left from LT, right / bottom mirrored)
+			var lt: Ui2dPane = f0
+			var lb: Ui2dPane = frames[2] if frames.size() >= 4 else f0
+			var rtp: Ui2dPane = frames[1] if frames.size() >= 4 else f0
+			lt.pieces.append([Rect2(o + Vector2(l, 0), Vector2(W - l - rr, t)), Rect2(e, 0, 1.0 - e, 1), lt.frame_flip if frames.size() >= 4 else 0])
+			lt.pieces.append([Rect2(o + Vector2(0, t), Vector2(l, H - t - bb)), Rect2(0, e, 1, 1.0 - e), lt.frame_flip if frames.size() >= 4 else 0])
+			lb.pieces.append([Rect2(o + Vector2(l, H - bb), Vector2(W - l - rr, bb)), Rect2(e, 0, 1.0 - e, 1), lb.frame_flip if frames.size() >= 4 else 2])
+			rtp.pieces.append([Rect2(o + Vector2(W - rr, t), Vector2(rr, H - t - bb)), Rect2(0, e, 1, 1.0 - e), rtp.frame_flip if frames.size() >= 4 else 1])
+	else:
+		var right: Ui2dPane = frames[1] if frames.size() >= 2 else f0
+		var rflip: int = right.frame_flip if frames.size() >= 2 else 1
+		f0.pieces.append([Rect2(o, Vector2(l, H)), full, f0.frame_flip])
+		right.pieces.append([Rect2(o + Vector2(W - rr, 0), Vector2(rr, H)), full, rflip])
+		if wnd_mode == 2:
+			f0.pieces.append([Rect2(o + Vector2(l, 0), Vector2(maxf(0.0, W - l - rr), H)), Rect2(e, 0, 1.0 - e, 1), f0.frame_flip])
+	for f in frames:
+		(f as Ui2dPane).queue_redraw()
+
+## The content's box inside a window (between the frames).
+func _content_rect() -> Rect2:
+	var r := Rect2(_box_origin(), p_size)
+	if frames.is_empty():
+		return r
+	var l := float(frame_size[0])
+	var rr := float(frame_size[1])
+	if wnd_mode == 0:
+		var t := float(frame_size[2])
+		var bb := float(frame_size[3])
+		return Rect2(r.position + Vector2(l, t), r.size - Vector2(l + rr, t + bb))
+	if wnd_mode == 1:
+		return Rect2(r.position + Vector2(l, 0), r.size - Vector2(l + rr, 0))
+	return Rect2()
+
+static func _flip_uv(u: Vector2, fl: int) -> Vector2:
+	match fl:
+		1: return Vector2(1.0 - u.x, u.y)
+		2: return Vector2(u.x, 1.0 - u.y)
+		3: return Vector2(u.y, 1.0 - u.x)
+		4: return Vector2(1.0 - u.x, 1.0 - u.y)
+		5: return Vector2(1.0 - u.y, u.x)
+	return u
 
 func _setup_material() -> void:
 	if kind == "txt":
@@ -227,6 +331,11 @@ func apply() -> void:
 		# a part's root is centred on the part pane
 		part_layout.position = _box_origin() + p_size * 0.5 - part_layout.size() * 0.5
 		part_layout.root_pane.position = part_layout.size() * 0.5
+	if kind == "wnd":
+		_layout_frames()
+		# the pane's own alpha (self_modulate) covers its frames too
+		for f in frames:
+			(f as Ui2dPane).self_modulate.a = self_modulate.a
 	if kind == "ali":
 		layout_align.call_deferred()
 	elif parent_pane and parent_pane.kind == "ali":
@@ -241,6 +350,16 @@ func apply() -> void:
 		if tex2:
 			_shader_mat.set_shader_parameter("tex2", tex2)
 			_shader_mat.set_shader_parameter("srt2", Vector4(tex2_srt[0], tex2_srt[1], tex2_srt[3], tex2_srt[4]))
+	queue_redraw()
+
+## Push the material's colours / texture SRT to the shader (frames, which have no transform of their own).
+func apply_material() -> void:
+	if _shader_mat:
+		_shader_mat.set_shader_parameter("black_c", black)
+		_shader_mat.set_shader_parameter("white_c", white)
+		_shader_mat.set_shader_parameter("has_tex", tex != null)
+		_shader_mat.set_shader_parameter("srt", Vector4(tex_srt[0], tex_srt[1], tex_srt[3], tex_srt[4]))
+		_shader_mat.set_shader_parameter("srt_rot", tex_srt[2])
 	queue_redraw()
 
 ## The pane's box on the canvas (for touch hit tests).
@@ -272,6 +391,26 @@ func _draw() -> void:
 		# a scissor pane: its box is the mask its children are cut to (CLIP_CHILDREN_ONLY: the box itself is not shown)
 		draw_rect(r, Color.WHITE)
 		return
+	if kind == "frame":
+		if tex_wanted and tex == null:
+			return
+		for pc in pieces:
+			var pr: Rect2 = pc[0]
+			var ur: Rect2 = pc[1]
+			var fl: int = pc[2]
+			if pr.size.x <= 0.0 or pr.size.y <= 0.0:
+				continue
+			var q := PackedVector2Array([pr.position, pr.position + Vector2(pr.size.x, 0), pr.end, pr.position + Vector2(0, pr.size.y)])
+			var cu := [ur.position, ur.position + Vector2(ur.size.x, 0), ur.end, ur.position + Vector2(0, ur.size.y)]
+			var uvq := PackedVector2Array()
+			for c in cu:
+				uvq.append(_flip_uv(c, fl))
+			draw_polygon(q, PackedColorArray([Color.WHITE, Color.WHITE, Color.WHITE, Color.WHITE]), uvq, tex)
+		return
+	if kind == "wnd" and not frames.is_empty():
+		r = _content_rect()
+		if r.size.x <= 0.0 or r.size.y <= 0.0 or (tex_wanted and tex == null) or wnd_mode == 2:
+			return
 	if kind == "pic" or kind == "wnd":
 		if p_size.x == 0.0 or p_size.y == 0.0 or (tex_wanted and tex == null):
 			return
