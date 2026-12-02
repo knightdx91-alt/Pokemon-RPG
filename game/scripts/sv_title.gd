@@ -106,6 +106,8 @@ func _input(e: InputEvent) -> void:
 			var h: Ui2dPane = _rows[i].hit
 			if h and h.global_rect().has_point(pos):
 				_focus(i)
+				ZaMenu.sfx("PLAY_UI_COMMON_DECIDE")
+				(_rows[i].ui as Ui2d).play("key_select")
 				(_rows[i].cb as Callable).call()
 				return
 		return
@@ -114,6 +116,7 @@ func _input(e: InputEvent) -> void:
 		_focus(posmod(_sel + (1 if e.is_action_pressed("ui_down") else -1), _rows.size()))
 	elif e.is_action_pressed("ui_accept"):
 		get_viewport().set_input_as_handled()
+		ZaMenu.sfx("PLAY_UI_COMMON_DECIDE")
 		(_rows[_sel].cb as Callable).call()
 	elif e.is_action_pressed("ui_cancel") and _confirm:
 		get_viewport().set_input_as_handled()
@@ -151,10 +154,12 @@ func _show_list(items: Array) -> void:
 func _focus(i: int, first := false) -> void:
 	if not first and _sel != i and _sel < _rows.size():
 		(_rows[_sel].ui as Ui2d).play("unselect")
+		ZaMenu.sfx("PLAY_UI_COMMON_SELECT")
 	_sel = i
 	(_rows[i].ui as Ui2d).play("select")
 
 func _start() -> void:
+	ZaMenu.sfx("PLAY_UI_TITLE_OPEN" if not _started else "PLAY_UI_COMMON_CANCEL")
 	_started = true
 	_confirm = false
 	_press.visible = false

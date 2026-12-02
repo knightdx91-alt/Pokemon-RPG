@@ -782,3 +782,12 @@ git works).
 - Gaps: Pokémon icons only for species Scarlet has (others show a Poké Ball; Ultra Moon's a/0/6/2 holds all icons as FLIM
   RGBA5551 64x32, two per file, index != dex: not decoded yet); boxes; item detail art; the info popups.
 - Test scripts: /tmp/la/gt/zmenu.gd (args out w h [down|help|settings|bag|status0-3|dex|map|card]), tshot.gd (title).
+- v0.4.47 fidelity pass (owner: "perfect replicas of how they act and look"): Z-A's fonts per pane (`tools/za_fonts.py` ->
+  Univers Next Pro Cond / BoldCond + or_font_eng, `tools/za_bmpfont.py` -> DIN bitmap sheets in assets/fonts/za_din; BFFNT v4
+  sheets are a BNTX stored bottom row first; system*.fcpx = Univers, bmp_din_* / bmp_num = DIN; `scripts/za_font.gd`), never
+  committed. Z-A's menu sounds (`tools/za_ui_sounds.py`: UI.bnk HIRC event -> action -> sound -> embedded WEM, vgmstream built
+  from source at /tmp/vgmstream, -> assets/sound/za_ui/*.ogg; cursor move = PLAY_UI_COMMON_SELECT, found by hashing names,
+  FNV-1 32 of the lower-cased event name). ZaMenu.sfx(event). Cursor part pinned to the focused button's N_cursor anchor,
+  layout + button "keep" loops, key_select + DECIDE before an action, scissor panes clip (CLIP_CHILDREN_ONLY).
+  The .truiv view files (FlatBuffers of UIKit Body / GridPanel / Button / Cursor / Gauge / Shortcut / OptionGuide + sound
+  event names) describe each screen's controls; not parsed field by field yet.

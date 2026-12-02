@@ -34,6 +34,20 @@ var _sub: SvMenu
 
 static var _icons := {}
 
+## One of Z-A's menu sounds (assets/sound/za_ui/<event>.ogg, tools/za_ui_sounds.py), on the tree root so it outlives
+## the screen that played it.
+static func sfx(ev: String) -> void:
+	var p := "res://assets/sound/za_ui/%s.ogg" % ev
+	if not ResourceLoader.exists(p):
+		return
+	var tree := Engine.get_main_loop() as SceneTree
+	var a := AudioStreamPlayer.new()
+	a.stream = load(p)
+	a.volume_db = linear_to_db(maxf(0.001, float(Save.settings.get("sfx", 80)) / 100.0))
+	tree.root.add_child(a)
+	a.finished.connect(a.queue_free)
+	a.play()
+
 static func open(f: Node) -> ZaMenu:
 	var m := ZaMenu.new()
 	m.field = f
@@ -70,6 +84,7 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_fit)
 	_fit()
 	_push(_main_screen())
+	sfx("PLAY_UI_COMMON_OPEN")
 
 func _fit() -> void:
 	var vp := get_viewport().get_visible_rect().size
@@ -262,6 +277,7 @@ func _pop() -> void:
 	if _screens.size() <= 1:
 		close()
 		return
+	sfx("PLAY_UI_COMMON_CANCEL")
 	var sc: Dictionary = _screens.pop_back()
 	if sc.has("mons") or sc.has("dex"):
 		_mv_key = ""
@@ -289,6 +305,7 @@ func _focus(i: int, first := false) -> void:
 	sc["sel"] = sel
 	if not first and old != sel:
 		(sc.rows[old].ui as Ui2d).play("unselect")
+		sfx(String(sc.get("sel_sfx", "PLAY_UI_COMMON_SELECT")))
 	(sc.rows[sel].ui as Ui2d).play("select")
 	(sc.rows[sel].ui as Ui2d).play_keep()
 	_place_cursor.call_deferred()
@@ -316,6 +333,8 @@ func _activate(i: int) -> void:
 	var b: Ui2d = sc.rows[i].ui if i < (sc.rows as Array).size() else null
 	if b and b != sc.L:
 		b.play("key_select")
+	if not sc.get("no_decide", false):
+		sfx("PLAY_UI_COMMON_DECIDE")
 	var cur := (sc.L as Ui2d).part("L_cursor_00")
 	if cur:
 		cur.play("select")
@@ -328,6 +347,7 @@ func close() -> void:
 	if _closing:
 		return
 	_closing = true
+	sfx("PLAY_UI_COMMON_CLOSE")
 	var t := _top()
 	if not t.is_empty():
 		(t.L as Ui2d).play("out")
@@ -487,6 +507,7 @@ func _help_tap(i: int) -> void:
 		1:
 			_store_location()
 			Save.save_game()
+			sfx("PLAY_UI_COMMON_REPORT")
 			var b: Ui2d = _top().rows[1].ui
 			b.pane("T_option_top_00").text = "Progress saved!"
 			get_tree().create_timer(1.6).timeout.connect(func():
@@ -582,6 +603,7 @@ func _set_setting(i: int, v: int) -> void:
 	else:
 		Save.settings[key] = clampi(v, 0, choices.size() - 1)
 	Save.save_settings()
+	sfx("PLAY_UI_CONFIG_SLIDE" if choices.is_empty() else "PLAY_UI_CONFIG_SELECT")
 	var mus := AudioServer.get_bus_index("Master")
 	AudioServer.set_bus_volume_db(mus, linear_to_db(maxf(0.001, float(Save.settings.get("music", 80)) / 100.0)))
 	_fill_setting(_top().rows[i].ui, i)
@@ -680,6 +702,8 @@ func _bag_open() -> void:
 	_bag_set_tab(_bag_tab)
 
 func _bag_set_tab(t: int) -> void:
+	if posmod(t, BAG_TABS.size()) != _bag_tab:
+		sfx("PLAY_UI_COMMON_TAB")
 	_bag_tab = posmod(t, BAG_TABS.size())
 	var sc := _top()
 	var u: Ui2d = sc.L
@@ -846,6 +870,7 @@ func _bag_use_on(i: int) -> void:
 		var before := int(p.hp)
 		p.hp = mini(mx, int(p.hp) + int(it.heal))
 		msg = "%s's HP was restored by %d points." % [Save.display_name(p), int(p.hp) - before]
+		sfx("PLAY_UI_COMMON_RECOVERY")
 		Save.add_item(_bag_item, -1)
 	_bag_using = false
 	_bag_fill_party(_top().L)
@@ -944,6 +969,8 @@ func _status_touch(pos: Vector2) -> bool:
 	return pos.y > 0.0     # anything else on this page does nothing (Back closes it)
 
 func _status_page(k: int) -> void:
+	if posmod(k, 4) != _st_page:
+		sfx("PLAY_UI_COMMON_RADERCHART" if posmod(k, 4) == 2 else "PLAY_UI_COMMON_TAB")
 	_st_page = posmod(k, 4)
 	var sc := _top()
 	var u: Ui2d = sc.L
@@ -958,6 +985,8 @@ func _status_mon(i: int) -> void:
 	var party: Array = Save.data.get("party", [])
 	if party.is_empty():
 		return
+	if posmod(i, party.size()) != _st_mon and _top().has("mons"):
+		sfx("PLAY_UI_COMMON_SELECT_POKE")
 	_st_mon = posmod(i, party.size())
 	var sc := _top()
 	var u: Ui2d = sc.L
@@ -1218,6 +1247,8 @@ func _dex_open() -> void:
 
 func _dex_set_page(pg: int) -> void:
 	var pages := int(ceil(DEX_MAX / float(DEX_PAGE)))
+	if posmod(pg, pages) != _dex_page:
+		sfx("PLAY_UI_PAGE_SCROLL")
 	_dex_page = posmod(pg, pages)
 	var sc := _top()
 	var seen: Array = Save.data.get("seen", [])

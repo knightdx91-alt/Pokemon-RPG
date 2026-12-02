@@ -78,6 +78,8 @@ func setup(p: Dictionary, parent: Ui2dPane, mat_from: Ui2d = null) -> void:
 		mi = int(p.material); cols = p.colors; uvs = p.get("uv", [])
 	elif kind == "wnd":
 		mi = int(p.content.material); cols = p.content.colors; uvs = p.content.get("uv", [])
+	elif kind == "scr":
+		clip_children = CanvasItem.CLIP_CHILDREN_ONLY
 	elif kind == "ali":
 		align_h = int(p.get("align_h", 0))
 		spacing = float(p.get("spacing", 0.0))
@@ -266,6 +268,10 @@ func _box_origin() -> Vector2:
 
 func _draw() -> void:
 	var r := draw_rect_local()
+	if kind == "scr":
+		# a scissor pane: its box is the mask its children are cut to (CLIP_CHILDREN_ONLY: the box itself is not shown)
+		draw_rect(r, Color.WHITE)
+		return
 	if kind == "pic" or kind == "wnd":
 		if p_size.x == 0.0 or p_size.y == 0.0 or (tex_wanted and tex == null):
 			return
