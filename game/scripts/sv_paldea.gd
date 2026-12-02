@@ -234,6 +234,10 @@ func _trees() -> void:
 					# stood on a wall, terrace or windowsill that isn't in this scene: put it on the ground
 					at.y = height_at(at.x, at.z)
 			xf.append(Transform3D(b, at))
+			if String(name).contains("hedge"):
+				# Scarlet's garden hedge (4.35 x 3.4 m): solid, as its box turned with the instance (a bit inside the leaves)
+				var ex := (b * Vector3(1.95, 0, 0)).abs() + (b * Vector3(0, 0, 1.5)).abs()
+				_blockers.append(Rect2(at.x - ex.x, at.z - ex.z, ex.x * 2.0, ex.z * 2.0))
 			if String(name).contains("tree") or String(name).contains("palm"):
 				var cell := Vector2i(int(floor(f.call(12) / 4.0)), int(floor(f.call(14) / 4.0)))
 				_trunks[cell] = _trunks.get(cell, []) + [Vector2(f.call(12), f.call(14))]

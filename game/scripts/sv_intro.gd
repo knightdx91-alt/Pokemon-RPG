@@ -40,9 +40,10 @@ const INFO := [
 const RIVAL_NAMES := ["Blue", "Gary", "Green"]
 const OAK := "npc_tr0350_researcher"
 const LAB := "t1_i006_2"            # Legends Z-A's lab room (Let's Go's art is never shown)
-## Open floor in the lab's west half (found with a floor probe); Oak, the three Pokémon and the boy / girl stand here,
-## the camera south of it.
-const SPOT := Vector3(-5.0, 0.0, 1.4)
+## Open floor in the middle of the lab (floor probe: clear from x -6 to 6, z -0.5 to 4.4); Oak, the three Pokémon and the
+## boy / girl stand here, the camera up to 4.2 m south of it, in front of the entrance desk (at -5, 1.4 the camera sat
+## inside the window blinds of the south wall).
+const SPOT := Vector3(0.4, 0.0, 0.3)
 
 var R: SvRoot
 var _box: PanelContainer

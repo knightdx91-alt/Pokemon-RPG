@@ -584,7 +584,7 @@ func _update_camera(dt: float) -> void:
 		var q := PhysicsRayQueryParameters3D.create(target, target + back * d)
 		var hit := space.intersect_ray(q)
 		if hit:
-			d = maxf(0.8, target.distance_to(hit.position) - 0.3)
+			d = maxf(0.4, target.distance_to(hit.position) - 0.3)
 		if target.y + sin(p) * d > top:
 			p = asin(clampf((top - target.y) / d, 0.08, 1.0))
 			back = Vector3(sin(y) * cos(p), sin(p), cos(y) * cos(p))
@@ -663,9 +663,11 @@ func _go_in(key: String) -> void:
 	_interior.position = IN_AT
 	add_child(_interior)
 	for mi in _interior.find_children("*", "MeshInstance3D", true, false):
-		if _see_through(mi as MeshInstance3D):
-			continue          # glows, drop shadows and glass are pictures, not walls
 		var body := StaticBody3D.new()
+		if _see_through(mi as MeshInstance3D):
+			# glows, drop shadows, glass and blinds are pictures, not walls: they only stop the camera (layer 2, which
+			# the walking tests leave out), so it never ends up behind the window blinds
+			body.collision_layer = 2
 		var cs := CollisionShape3D.new()
 		cs.shape = (mi as MeshInstance3D).mesh.create_trimesh_shape()
 		body.add_child(cs)
@@ -681,6 +683,7 @@ func _go_in(key: String) -> void:
 	yaw = rad_to_deg(heading) + 180.0
 	await get_tree().physics_frame          # let the room's collision settle before standing on it
 	pos.y = _floor_in(pos)
+	_unstick()
 	player.position = pos
 	player.rotation = Vector3(0, heading, 0)
 	_update_camera(1.0)
@@ -767,10 +770,10 @@ func _exit_at(key: String) -> Array:
 	return [pos, 0.0]
 
 ## Indoors: the room's own geometry blocks. Stairs (Cabo Poco's house: 0.25 m steps, 0.4 m deep) are climbed like a
-## character controller does it: the floor ahead may be up to STEP_UP higher (one step; a table or a stair's side wall is
-## taller) or up to STEP_DOWN lower (never off the loft's edge), and the body is tested above that floor. The old test
+## character controller does it: the floor ahead may be up to STEP_UP higher (one step; a sofa seat, a TV stand or a
+## loft's low wall is taller) or up to STEP_DOWN lower (never off the loft's edge), and the body is tested above that floor. The old test
 ## put a ball at a fixed height over the CURRENT floor, which touched the step after next, so stairs were a wall.
-const STEP_UP := 0.45
+const STEP_UP := 0.32
 const STEP_DOWN := 0.6
 
 func _see_through(mi: MeshInstance3D) -> bool:
@@ -782,6 +785,24 @@ func _see_through(mi: MeshInstance3D) -> bool:
 			return false
 	return mi.mesh.get_surface_count() > 0
 
+## A room's arrival spot can touch furniture (a desk, a sofa): step to the nearest free floor around it (rings of 0.25 m).
+func _unstick() -> void:
+	if _free_in(pos):
+		return
+	var y := pos.y
+	for ring in range(1, 13):
+		var r := ring * 0.25
+		for k in 16:
+			var a := TAU * k / 16.0
+			var p := Vector3(pos.x + cos(a) * r, y, pos.z + sin(a) * r)
+			var f := _floor_at(p, y + STEP_UP + 0.05)
+			if is_nan(f) or absf(f - y) > STEP_UP:
+				continue
+			p.y = f
+			if _free_in(p):
+				pos = p
+				return
+
 func _free_in(p: Vector3) -> bool:
 	var f := _floor_at(p, pos.y + STEP_UP + 0.05)
 	if is_nan(f) or f - pos.y > STEP_UP or pos.y - f > STEP_DOWN:
@@ -791,6 +812,7 @@ func _free_in(p: Vector3) -> bool:
 	var sh := SphereShape3D.new()
 	sh.radius = 0.25
 	q.shape = sh
+	q.collision_mask = 1
 	for hgt in [0.8, 1.4]:
 		q.transform = Transform3D(Basis(), Vector3(p.x, f + hgt, p.z))
 		if not space.intersect_shape(q, 1).is_empty():
@@ -799,7 +821,7 @@ func _free_in(p: Vector3) -> bool:
 
 ## The highest surface under (x, z) starting from `top` (NAN = nothing below: the void around a room).
 func _floor_at(p: Vector3, top: float) -> float:
-	var q := PhysicsRayQueryParameters3D.create(Vector3(p.x, top, p.z), Vector3(p.x, top - 6.0, p.z))
+	var q := PhysicsRayQueryParameters3D.create(Vector3(p.x, top, p.z), Vector3(p.x, top - 6.0, p.z), 1)
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
 	return float(hit.position.y) if hit else NAN
 

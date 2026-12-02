@@ -5,7 +5,7 @@ extends "res://scripts/sv_land.gd"
 func _init() -> void:
 	PDIR = "res://assets/sv/pallet/"
 	layout_file = "pallet/pallet.json"
-	INTERIORS["lab"] = {"model": "t1_i006_2", "spawn": Vector3(-2.6, 0.0, 4.6), "heading": PI}
+	INTERIORS["lab"] = {"model": "t1_i006_2", "spawn": Vector3(3.1, 0.0, 4.2), "heading": PI}   # inside the door, clear of the desk
 
 func extra_models() -> Array:
 	return super.extra_models() + ["npc_tr0350_researcher"]

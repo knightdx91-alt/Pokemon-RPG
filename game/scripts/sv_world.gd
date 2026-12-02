@@ -599,10 +599,26 @@ func _take_off() -> void:
 	pm.scale = Vector3.ONE * s
 	# your feet go just under the middle of its body (its back), so you sit astride instead of standing on top
 	_rider_seat = Vector3(0, (b.position.y + b.size.y * SEAT) * s, -b.size.z * SEAT_BACK * s)   # behind the neck (it faces +z)
+	# Scarlet's in-air motions lift and lean the body far from its rest place (Charizard's hover: 0.7 m up), which the
+	# mesh box doesn't follow: the seat follows the back bone (spine_02, below the shoulders) every frame instead
+	_seat_sk = null
+	_seat_bone = -1
+	for c in pm.find_children("*", "Skeleton3D", true, false):
+		for bn in ["spine_02", "spine_01", "waist", "hips"]:
+			var i := (c as Skeleton3D).find_bone(bn)
+			if i >= 0:
+				_seat_sk = c
+				_seat_bone = i
+				_seat_rel = pm.global_transform.affine_inverse() * (c as Skeleton3D).global_transform
+				_seat_back = b.size.y * 0.12
+				break
+		break
 	_rider_top = _rider_seat.y * cos(deg_to_rad(_rider_tilt)) - _sink()
 	pm.position = pos + Vector3(0, -b.position.y * s, 0)
 	pm.rotation.y = heading
 	_rider = pm
+	_update_seat()
+	_rider_top = _rider_seat.y * cos(deg_to_rad(_rider_tilt)) - _sink()
 	_rider_anim("fly_00")
 	_ride_pose()
 	# climb onto it and lift off (2 s)
@@ -628,14 +644,28 @@ func _rider_anim(name: String) -> void:
 	if ms.has(name) and pm.motion != name:
 		pm.play(name)
 
+var _seat_sk: Skeleton3D
+var _seat_bone := -1
+var _seat_rel := Transform3D()
+var _seat_back := 0.0
+
+## The seat on the ride's back, from its back bone as posed right now (model space x the ride's scale), a little behind
+## the bone (the back's surface; the ride faces +z).
+func _update_seat() -> void:
+	if _rider == null or _seat_bone < 0 or not is_instance_valid(_seat_sk):
+		return
+	var o: Vector3 = _seat_rel * _seat_sk.get_bone_global_pose(_seat_bone).origin
+	_rider_seat = (o + Vector3(0, 0, -_seat_back)) * float(_rider.scale.x)
+
 func _place_flyer() -> void:
 	player.position = pos
 	player.rotation = Vector3(0, heading, 0)
 	if _rider:
+		_update_seat()
 		# lean it forward and put its seat point under you
 		var bs := Basis(Vector3.UP, heading) * Basis(Vector3.RIGHT, deg_to_rad(_rider_tilt))
 		var sc: Vector3 = _rider.scale
-		_rider.transform = Transform3D(bs.scaled(sc), pos - Vector3(0, _sink(), 0) - bs * _rider_seat)
+		_rider.transform = Transform3D(bs.scaled(sc), pos + Vector3(0, _sink(), 0) - bs * _rider_seat)   # your origin is _sink() below the seat
 
 func _land() -> void:
 	if not flying or not _landable(pos.x, pos.z):

@@ -1028,3 +1028,13 @@ git works).
   lge_kanto groves + lone trees + bushes on open middles, town trees / bushes, flower patches (npz `flowers` -> lge_kanto_towns decor,
   capped 20k patches); towns keep 6 m paved streets (layer 52) with lawns; lge_kanto_towns paints a paved disc before every door and a
   footpath to the nearest street straight into kanto.npz's splat (then world_tiles cuts the tiles).
+- v0.4.68 (owner's phone shots): (1) Oak's lab (Z-A t1_i006_2) arrival moved to (3.1, 0, 4.2) (the old (-2.6, 4.6) touched the
+  entrance desk: stuck; z 5.7 put the camera behind the south wall's blinds); `_unstick()` after every room arrival steps to the
+  nearest free floor (0.25 m rings) if the spot touches furniture. (2) Indoors STEP_UP 0.45 -> 0.32: sofas, TV stands and the loft's
+  low brick wall can't be climbed any more (stairs are 0.25). (3) See-through room meshes (glass, blinds, glows) get collision on
+  layer 2: the camera ray hits them, the walking tests (`_floor_at`, `_free_in`, mask 1) don't. (4) Pallet's garden hedges
+  (objects_un_t01hedge01, 4.35 x 3.4 m) are `_blockers` (sv_paldea instance loader). (5) Intro SPOT (0.4, 0, 0.3), the open middle
+  of the lab (the old (-5, 1.4) put the camera inside the blinds). (6) Rides: Godot's skinned mesh box doesn't follow the pose, and
+  Scarlet's hover lifts Charizard's body 0.7 m, so the rider floated in front of it: the seat now follows the ride's back bone
+  (spine_02, else spine_01 / waist / hips) every frame (`_update_seat`, 0.12 x height behind the bone), and the ride is placed
+  so your origin is `_sink()` BELOW the seat (it was added above: you stood a leg-length over the ride).
