@@ -1,0 +1,16 @@
+{
+ "view": "view_onepicture_ev_m08_6010_01a",
+ "path": "ui/data/onepicture/view_onepicture_ev_m08_6010_01a.truiv",
+ "components": [
+  {
+   "type": "UikitBody",
+   "name": "Body_00",
+   "class": "[GF]BodyLayout",
+   "settings": {
+    "3": "",
+    "4": ""
+   },
+   "children": []
+  }
+ ]
+}

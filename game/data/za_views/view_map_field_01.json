@@ -1,0 +1,16 @@
+{
+ "view": "view_map_field_01",
+ "path": "ui/data/map/view_map_field_01.truiv",
+ "components": [
+  {
+   "type": "UikitBody",
+   "name": "Body_00",
+   "class": "[GF]BodyLayout",
+   "settings": {
+    "3": "",
+    "4": ""
+   },
+   "children": []
+  }
+ ]
+}

@@ -1,0 +1,1 @@
+{"tag":{"name":"damage","start":0,"end":0,"groups":["G_damage_00"]},"frames":9,"loop":false,"textures":[],"panes":{"N_damage_00":[{"tag":"FLPA","index":0,"target":0,"curve":2,"keys":[[0.0,0.0,0.0]]},{"tag":"FLPA","index":0,"target":1,"curve":2,"keys":[[0.0,-8.0,2.5],[1.0,5.0,1.3333333730697632],[3.0,-4.0,-0.5],[5.0,3.0,0.6666666865348816],[9.0,0.0,0.0]]}]},"materials":{}}

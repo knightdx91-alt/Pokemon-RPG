@@ -1,0 +1,1 @@
+{"tag":{"name":"switch_level","start":0,"end":0,"groups":["level_00"]},"frames":2,"loop":false,"textures":["cmn_donut_power_icon_lv_00^t","cmn_donut_power_icon_lv_01^t","cmn_donut_power_icon_lv_02^t"],"panes":{},"materials":{"P_lv_00":[{"tag":"FLTP","index":0,"target":0,"curve":1,"keys":[[0.0,0,0.0],[1.0,1,0.0],[2.0,2,0.0]]}]}}

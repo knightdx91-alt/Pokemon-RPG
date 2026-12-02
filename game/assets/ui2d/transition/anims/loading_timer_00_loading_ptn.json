@@ -1,0 +1,1 @@
+{"tag":{"name":"loading_ptn","start":0,"end":0,"groups":["G_loading_ptn"]},"frames":1,"loop":false,"textures":[],"panes":{"P_timer_00":[{"tag":"FLVI","index":0,"target":0,"curve":1,"keys":[[0.0,1,0.0],[1.0,0,0.0]]}]},"materials":{}}

@@ -1,0 +1,744 @@
+{
+ "view": "view_status_top_00",
+ "path": "ui/data/status/view_status_top_00.truiv",
+ "components": [
+  {
+   "type": "UikitBody",
+   "name": "Body_00",
+   "class": "[GF]BodyLayout",
+   "settings": {
+    "3": "",
+    "4": "",
+    "6": 1
+   },
+   "children": []
+  },
+  {
+   "type": "UikitGridPanel",
+   "name": "GridPanel_00",
+   "class": "Cursor_00",
+   "settings": {
+    "2": [
+     3,
+     3
+    ],
+    "3": 2,
+    "4": [
+     {
+      "0": "Button_01",
+      "1": [
+       0,
+       0
+      ],
+      "2": [
+       3,
+       1
+      ]
+     },
+     {
+      "0": "Button_02",
+      "1": [
+       2,
+       1
+      ],
+      "2": [
+       1,
+       1
+      ]
+     },
+     {
+      "0": "Button_03",
+      "1": [
+       0,
+       1
+      ],
+      "2": [
+       1,
+       1
+      ]
+     },
+     {
+      "0": "Button_04",
+      "1": [
+       0,
+       2
+      ],
+      "2": [
+       3,
+       1
+      ]
+     }
+    ],
+    "5": "",
+    "6": "",
+    "8": 1,
+    "9": "",
+    "10": "",
+    "11": "",
+    "12": 1,
+    "13": 1,
+    "14": 1,
+    "16": 1
+   },
+   "children": [
+    {
+     "type": "UikitButton",
+     "name": "Button_01",
+     "class": "[GF]UIKitButton",
+     "settings": {
+      "2": 10,
+      "3": "",
+      "6": "",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": ""
+     },
+     "children": []
+    },
+    {
+     "type": "UikitButton",
+     "name": "Button_02",
+     "class": "[GF]UIKitButton",
+     "settings": {
+      "2": 11,
+      "3": "",
+      "6": "",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": ""
+     },
+     "children": []
+    },
+    {
+     "type": "UikitButton",
+     "name": "Button_03",
+     "class": "[GF]UIKitButton",
+     "settings": {
+      "2": {
+       "0": "",
+       "1": "",
+       "2": "",
+       "3": "",
+       "6": 0,
+       "7": 0,
+       "8": 0,
+       "9": 0,
+       "10": 0,
+       "11": 0
+      },
+      "3": "",
+      "6": "",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": ""
+     },
+     "children": []
+    },
+    {
+     "type": "UikitButton",
+     "name": "Button_04",
+     "class": "[GF]UIKitButton",
+     "settings": {
+      "2": 13,
+      "3": "",
+      "6": "",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": ""
+     },
+     "children": []
+    }
+   ]
+  },
+  {
+   "type": "UikitScrollPanel",
+   "name": "ScrollPanel_00",
+   "class": "[GF]UIKitScrollPanel",
+   "settings": {
+    "3": "",
+    "4": 2,
+    "5": 1,
+    "6": 12,
+    "12": "",
+    "13": "",
+    "14": "",
+    "17": 1,
+    "18": "",
+    "19": "",
+    "20": "",
+    "21": "",
+    "23": 1,
+    "24": 1,
+    "25": 1
+   },
+   "children": [
+    {
+     "type": "UikitButton",
+     "name": "Button_00",
+     "class": "[GF]UIKitButton",
+     "settings": {
+      "2": 3,
+      "3": "",
+      "6": "",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": 1
+     },
+     "children": []
+    }
+   ]
+  },
+  {
+   "type": "UikitSwitch",
+   "name": "Switch_00",
+   "class": "[GF]UIKitSwitch",
+   "settings": {
+    "3": 4,
+    "4": 1,
+    "5": [
+     "SwitchItem_00",
+     "SwitchItem_01",
+     "SwitchItem_02",
+     "SwitchItem_03"
+    ],
+    "6": "",
+    "7": ""
+   },
+   "children": [
+    {
+     "type": "UikitSwitchItem",
+     "name": "SwitchItem_00",
+     "class": "[GF]UIKitSwitchItem",
+     "settings": {
+      "3": "",
+      "4": "",
+      "5": "",
+      "6": "",
+      "7": "",
+      "8": "",
+      "9": ""
+     },
+     "children": []
+    },
+    {
+     "type": "UikitSwitchItem",
+     "name": "SwitchItem_01",
+     "class": "[GF]UIKitSwitchItem",
+     "settings": {
+      "2": 1,
+      "3": "",
+      "4": "",
+      "5": "",
+      "6": "",
+      "7": "",
+      "8": "",
+      "9": ""
+     },
+     "children": []
+    },
+    {
+     "type": "UikitSwitchItem",
+     "name": "SwitchItem_02",
+     "class": "[GF]UIKitSwitchItem",
+     "settings": {
+      "2": 2,
+      "3": "",
+      "4": "",
+      "5": "",
+      "6": "",
+      "7": "",
+      "8": "",
+      "9": ""
+     },
+     "children": []
+    },
+    {
+     "type": "UikitSwitchItem",
+     "name": "SwitchItem_03",
+     "class": "[GF]UIKitSwitchItem",
+     "settings": {
+      "2": 3,
+      "3": "",
+      "4": "",
+      "5": "",
+      "6": "",
+      "7": "",
+      "8": "",
+      "9": ""
+     },
+     "children": []
+    }
+   ]
+  },
+  {
+   "type": "UikitGridPanel",
+   "name": "GridPanel_01",
+   "class": "",
+   "settings": {
+    "2": [
+     3,
+     1
+    ],
+    "3": 2,
+    "4": [
+     {
+      "0": "Button_05",
+      "1": [
+       0,
+       0
+      ],
+      "2": [
+       1,
+       1
+      ]
+     },
+     {
+      "0": "Button_06",
+      "1": [
+       1,
+       0
+      ],
+      "2": [
+       1,
+       1
+      ]
+     },
+     {
+      "0": "Button_07",
+      "1": [
+       2,
+       0
+      ],
+      "2": [
+       1,
+       1
+      ]
+     }
+    ],
+    "5": "",
+    "6": "",
+    "9": "",
+    "10": "",
+    "11": ""
+   },
+   "children": [
+    {
+     "type": "UikitButton",
+     "name": "Button_05",
+     "class": "[GF]UIKitButton",
+     "settings": {
+      "3": "",
+      "6": "",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": ""
+     },
+     "children": []
+    },
+    {
+     "type": "UikitButton",
+     "name": "Button_06",
+     "class": "[GF]UIKitButton",
+     "settings": {
+      "2": 1,
+      "3": "",
+      "6": "",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": ""
+     },
+     "children": []
+    },
+    {
+     "type": "UikitButton",
+     "name": "Button_07",
+     "class": "[GF]UIKitButton",
+     "settings": {
+      "2": 2,
+      "3": "",
+      "6": "",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": ""
+     },
+     "children": []
+    }
+   ]
+  },
+  {
+   "type": "UikitGridPanel",
+   "name": "GridPanel_02",
+   "class": "Cursor_00",
+   "settings": {
+    "2": [
+     6,
+     1
+    ],
+    "3": 2,
+    "4": [
+     {
+      "0": "Button_08",
+      "1": [
+       0,
+       0
+      ],
+      "2": [
+       1,
+       1
+      ],
+      "3": 1
+     },
+     {
+      "0": "Button_09",
+      "1": [
+       1,
+       0
+      ],
+      "2": [
+       1,
+       1
+      ],
+      "3": 1
+     },
+     {
+      "0": "Button_10",
+      "1": [
+       2,
+       0
+      ],
+      "2": [
+       1,
+       1
+      ],
+      "3": 1
+     },
+     {
+      "0": "Button_11",
+      "1": [
+       3,
+       0
+      ],
+      "2": [
+       1,
+       1
+      ],
+      "3": 1
+     },
+     {
+      "0": "Button_12",
+      "1": [],
+      "2": [
+       1,
+       1
+      ],
+      "3": 1
+     },
+     {
+      "0": "Button_13",
+      "1": [
+       5,
+       0
+      ],
+      "2": [
+       1,
+       1
+      ],
+      "3": 1
+     }
+    ],
+    "5": "",
+    "6": "",
+    "9": "",
+    "10": "",
+    "11": ""
+   },
+   "children": [
+    {
+     "type": "UikitButton",
+     "name": "Button_08",
+     "class": "[GF]UIKitButton",
+     "settings": {
+      "2": 4,
+      "3": "",
+      "6": "PLAY_UI_COMMON_MARKING",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": 1
+     },
+     "children": []
+    },
+    {
+     "type": "UikitButton",
+     "name": "Button_09",
+     "class": "[GF]UIKitButton",
+     "settings": {
+      "2": 5,
+      "3": "",
+      "6": "PLAY_UI_COMMON_MARKING",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": 1
+     },
+     "children": []
+    },
+    {
+     "type": "UikitButton",
+     "name": "Button_10",
+     "class": "[GF]UIKitButton",
+     "settings": {
+      "2": 6,
+      "3": "",
+      "6": "PLAY_UI_COMMON_MARKING",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": 1
+     },
+     "children": []
+    },
+    {
+     "type": "UikitButton",
+     "name": "Button_11",
+     "class": "[GF]UIKitButton",
+     "settings": {
+      "2": 7,
+      "3": "",
+      "6": "PLAY_UI_COMMON_MARKING",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": 1
+     },
+     "children": []
+    },
+    {
+     "type": "UikitButton",
+     "name": "Button_12",
+     "class": "[GF]UIKitButton",
+     "settings": {
+      "2": 8,
+      "3": "",
+      "6": "PLAY_UI_COMMON_MARKING",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": 1
+     },
+     "children": []
+    },
+    {
+     "type": "UikitButton",
+     "name": "Button_13",
+     "class": "[GF]UIKitButton",
+     "settings": {
+      "2": 9,
+      "3": "",
+      "6": "PLAY_UI_COMMON_MARKING",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": "",
+      "12": 1
+     },
+     "children": []
+    }
+   ]
+  },
+  {
+   "type": "UikitGauge",
+   "name": "Gauge_00",
+   "class": "[GF]UIKitGauge",
+   "settings": {
+    "3": 1
+   },
+   "children": []
+  },
+  {
+   "type": "UikitCursor",
+   "name": "Cursor_00",
+   "class": "[GF]UIKitCursor",
+   "settings": {},
+   "children": []
+  },
+  {
+   "type": "UikitShortcut",
+   "name": "Shortcut_00",
+   "class": null,
+   "settings": {
+    "3": "",
+    "4": "PLAY_UI_COMMON_DECIDE",
+    "5": 1
+   },
+   "children": []
+  },
+  {
+   "type": "UikitShortcut",
+   "name": "Shortcut_01",
+   "class": null,
+   "settings": {
+    "3": "",
+    "4": "PLAY_UI_COMMON_SELECT",
+    "5": 1
+   },
+   "children": []
+  },
+  {
+   "type": "UikitShortcut",
+   "name": "Shortcut_02",
+   "class": null,
+   "settings": {
+    "3": "",
+    "4": "PLAY_UI_COMMON_SELECT",
+    "5": 1
+   },
+   "children": []
+  },
+  {
+   "type": "UikitShortcut",
+   "name": "Shortcut_03",
+   "class": null,
+   "settings": {
+    "3": "",
+    "4": "PLAY_UI_COMMON_SELECT",
+    "5": 1
+   },
+   "children": []
+  },
+  {
+   "type": "UikitShortcut",
+   "name": "Shortcut_04",
+   "class": null,
+   "settings": {
+    "3": "",
+    "4": "PLAY_UI_COMMON_SELECT",
+    "5": 1
+   },
+   "children": []
+  },
+  {
+   "type": "UikitShortcut",
+   "name": "Shortcut_05",
+   "class": null,
+   "settings": {
+    "3": "",
+    "4": "PLAY_UI_COMMON_DECIDE",
+    "5": 1
+   },
+   "children": []
+  },
+  {
+   "type": "UikitShortcut",
+   "name": "Shortcut_06",
+   "class": null,
+   "settings": {
+    "3": "",
+    "4": "PLAY_UI_COMMON_SELECT",
+    "5": 1
+   },
+   "children": []
+  },
+  {
+   "type": "UikitShortcut",
+   "name": "Shortcut_07",
+   "class": null,
+   "settings": {
+    "3": "",
+    "4": "PLAY_UI_COMMON_SELECT",
+    "5": 1
+   },
+   "children": []
+  },
+  {
+   "type": "UikitShortcut",
+   "name": "Shortcut_08",
+   "class": null,
+   "settings": {
+    "3": "",
+    "4": ""
+   },
+   "children": []
+  },
+  {
+   "type": "UikitShortcut",
+   "name": "Shortcut_09",
+   "class": null,
+   "settings": {
+    "3": "",
+    "4": ""
+   },
+   "children": []
+  },
+  {
+   "type": "UikitShortcut",
+   "name": "Shortcut_10",
+   "class": null,
+   "settings": {
+    "3": "",
+    "4": ""
+   },
+   "children": []
+  },
+  {
+   "type": "UikitShortcut",
+   "name": "Shortcut_11",
+   "class": null,
+   "settings": {
+    "3": "",
+    "4": ""
+   },
+   "children": []
+  },
+  {
+   "type": "UikitShortcut",
+   "name": "Shortcut_12",
+   "class": null,
+   "settings": {
+    "3": "",
+    "4": "PLAY_UI_COMMON_SELECT_POKE",
+    "5": 1
+   },
+   "children": []
+  },
+  {
+   "type": "UikitShortcut",
+   "name": "Shortcut_13",
+   "class": null,
+   "settings": {
+    "3": "",
+    "4": "PLAY_UI_COMMON_SELECT_POKE",
+    "5": 1
+   },
+   "children": []
+  }
+ ]
+}

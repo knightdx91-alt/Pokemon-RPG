@@ -1,0 +1,18 @@
+{
+ "view": "view_common_bg_shop_01",
+ "path": "ui/data/common_bg/view_common_bg_shop_01.truiv",
+ "components": [
+  {
+   "type": "UikitBody",
+   "name": "Body_00",
+   "class": "[GF]BodyLayout",
+   "settings": {
+    "3": "",
+    "4": "",
+    "5": 1,
+    "6": 1
+   },
+   "children": []
+  }
+ ]
+}

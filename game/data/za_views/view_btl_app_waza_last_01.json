@@ -1,0 +1,50 @@
+{
+ "view": "view_btl_app_waza_last_01",
+ "path": "ui/data/btl_app/view_btl_app_waza_last_01.truiv",
+ "components": [
+  {
+   "type": "UikitShortcut",
+   "name": "Shortcut_00",
+   "class": null,
+   "settings": {
+    "3": "",
+    "4": "PLAY_UI_BATTLE_DECIDE",
+    "5": 1
+   },
+   "children": []
+  },
+  {
+   "type": "UikitShortcut",
+   "name": "Shortcut_01",
+   "class": null,
+   "settings": {
+    "3": "",
+    "4": "PLAY_UI_BATTLE_DECIDE",
+    "5": 1
+   },
+   "children": []
+  },
+  {
+   "type": "UikitShortcut",
+   "name": "Shortcut_02",
+   "class": null,
+   "settings": {
+    "3": "",
+    "4": "PLAY_UI_BATTLE_DECIDE",
+    "5": 1
+   },
+   "children": []
+  },
+  {
+   "type": "UikitShortcut",
+   "name": "Shortcut_03",
+   "class": null,
+   "settings": {
+    "3": "",
+    "4": "PLAY_UI_BATTLE_DECIDE",
+    "5": 1
+   },
+   "children": []
+  }
+ ]
+}

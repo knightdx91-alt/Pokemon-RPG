@@ -1,0 +1,16 @@
+{
+ "view": "view_hud_ryl_time_end_00",
+ "path": "ui/data/hud_ryl/view_hud_ryl_time_end_00.truiv",
+ "components": [
+  {
+   "type": "UikitShortcut",
+   "name": "Shortcut_00",
+   "class": 5,
+   "settings": {
+    "3": "",
+    "4": ""
+   },
+   "children": []
+  }
+ ]
+}

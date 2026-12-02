@@ -1,0 +1,106 @@
+{
+ "view": "view_donut_select_top_00",
+ "path": "ui/data/donut_select/view_donut_select_top_00.truiv",
+ "components": [
+  {
+   "type": "UikitCursor",
+   "name": "Cursor_00",
+   "class": "[GF]UIKitCursor",
+   "settings": {},
+   "children": []
+  },
+  {
+   "type": "UikitScrollPanel",
+   "name": "ScrollPanel_00",
+   "class": "[GF]UIKitScrollPanel",
+   "settings": {
+    "3": "Cursor_00",
+    "4": 2,
+    "7": 12,
+    "12": "",
+    "13": "",
+    "14": "",
+    "18": "",
+    "19": "",
+    "20": "",
+    "21": ""
+   },
+   "children": [
+    {
+     "type": "UikitButton",
+     "name": "Button_00",
+     "class": "[GF]UIKitButton",
+     "settings": {
+      "3": "",
+      "6": "",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": ""
+     },
+     "children": []
+    }
+   ]
+  },
+  {
+   "type": "UikitOptionGuide",
+   "name": "OptionGuide_00",
+   "class": "[GF]UIKitOptionGuide",
+   "settings": {
+    "3": "",
+    "6": "",
+    "8": ""
+   },
+   "children": []
+  },
+  {
+   "type": "UikitOptionGuide",
+   "name": "OptionGuide_01",
+   "class": "[GF]UIKitOptionGuide",
+   "settings": {
+    "2": 1,
+    "3": "",
+    "6": 3,
+    "7": 10.0,
+    "8": ""
+   },
+   "children": []
+  },
+  {
+   "type": "UikitOptionGuide",
+   "name": "OptionGuide_02",
+   "class": "[GF]UIKitOptionGuide",
+   "settings": {
+    "2": 2,
+    "3": "",
+    "6": 1,
+    "7": 10.0,
+    "8": "PLAY_UI_COMMON_CANCEL",
+    "9": 1
+   },
+   "children": []
+  },
+  {
+   "type": "UikitShortcut",
+   "name": "Shortcut_00",
+   "class": null,
+   "settings": {
+    "3": "",
+    "4": "PLAY_UI_COMMON_SORT_COMPLETION",
+    "5": 1
+   },
+   "children": []
+  },
+  {
+   "type": "UikitShortcut",
+   "name": "Shortcut_01",
+   "class": null,
+   "settings": {
+    "3": "",
+    "4": ""
+   },
+   "children": []
+  }
+ ]
+}

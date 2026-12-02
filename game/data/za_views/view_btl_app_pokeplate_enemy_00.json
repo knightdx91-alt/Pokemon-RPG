@@ -1,0 +1,184 @@
+{
+ "view": "view_btl_app_pokeplate_enemy_00",
+ "path": "ui/data/btl_app/view_btl_app_pokeplate_enemy_00.truiv",
+ "components": [
+  {
+   "type": "UikitGauge",
+   "name": "Gauge_00",
+   "class": "[GF]UIKitGauge",
+   "settings": {},
+   "children": []
+  },
+  {
+   "type": "UikitGauge",
+   "name": "Gauge_01",
+   "class": "[GF]UIKitGauge",
+   "settings": {
+    "2": 1
+   },
+   "children": []
+  },
+  {
+   "type": "UikitGauge",
+   "name": "Gauge_02",
+   "class": "[GF]UIKitGauge",
+   "settings": {
+    "2": 2
+   },
+   "children": []
+  },
+  {
+   "type": "UikitGauge",
+   "name": "Gauge_03",
+   "class": "[GF]UIKitGauge",
+   "settings": {
+    "2": 3
+   },
+   "children": []
+  },
+  {
+   "type": "UikitGauge",
+   "name": "Gauge_04",
+   "class": "[GF]UIKitGauge",
+   "settings": {
+    "2": "[GF]UIKitGauge"
+   },
+   "children": []
+  },
+  {
+   "type": "UikitGauge",
+   "name": "Gauge_05",
+   "class": "[GF]UIKitGauge",
+   "settings": {
+    "2": 5
+   },
+   "children": []
+  },
+  {
+   "type": "UikitGauge",
+   "name": "Gauge_06",
+   "class": "[GF]UIKitGauge",
+   "settings": {
+    "2": 6
+   },
+   "children": []
+  },
+  {
+   "type": "UikitGauge",
+   "name": "Gauge_07",
+   "class": "[GF]UIKitGauge",
+   "settings": {
+    "2": 7
+   },
+   "children": []
+  },
+  {
+   "type": "UikitGauge",
+   "name": "Gauge_08",
+   "class": "[GF]UIKitGauge",
+   "settings": {
+    "2": 8
+   },
+   "children": []
+  },
+  {
+   "type": "UikitGauge",
+   "name": "Gauge_09",
+   "class": "[GF]UIKitGauge",
+   "settings": {
+    "2": 9
+   },
+   "children": []
+  },
+  {
+   "type": "UikitGauge",
+   "name": "Gauge_10",
+   "class": "[GF]UIKitGauge",
+   "settings": {
+    "2": 10
+   },
+   "children": []
+  },
+  {
+   "type": "UikitGauge",
+   "name": "Gauge_11",
+   "class": "[GF]UIKitGauge",
+   "settings": {
+    "2": 11
+   },
+   "children": []
+  },
+  {
+   "type": "UikitGauge",
+   "name": "Gauge_12",
+   "class": "[GF]UIKitGauge",
+   "settings": {
+    "2": 12
+   },
+   "children": []
+  },
+  {
+   "type": "UikitGauge",
+   "name": "Gauge_13",
+   "class": "[GF]UIKitGauge",
+   "settings": {
+    "2": 13
+   },
+   "children": []
+  },
+  {
+   "type": "UikitGauge",
+   "name": "Gauge_14",
+   "class": "[GF]UIKitGauge",
+   "settings": {
+    "2": 14
+   },
+   "children": []
+  },
+  {
+   "type": "UikitGauge",
+   "name": "Gauge_15",
+   "class": "[GF]UIKitGauge",
+   "settings": {
+    "2": 15
+   },
+   "children": []
+  },
+  {
+   "type": "UikitGauge",
+   "name": "Gauge_16",
+   "class": "[GF]UIKitGauge",
+   "settings": {
+    "2": 16
+   },
+   "children": []
+  },
+  {
+   "type": "UikitGauge",
+   "name": "Gauge_17",
+   "class": "[GF]UIKitGauge",
+   "settings": {
+    "2": 17
+   },
+   "children": []
+  },
+  {
+   "type": "UikitGauge",
+   "name": "Gauge_18",
+   "class": "[GF]UIKitGauge",
+   "settings": {
+    "2": 18
+   },
+   "children": []
+  },
+  {
+   "type": "UikitGauge",
+   "name": "Gauge_19",
+   "class": "[GF]UIKitGauge",
+   "settings": {
+    "2": 19
+   },
+   "children": []
+  }
+ ]
+}

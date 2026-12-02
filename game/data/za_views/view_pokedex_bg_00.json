@@ -1,0 +1,18 @@
+{
+ "view": "view_pokedex_bg_00",
+ "path": "ui/data/pokedex/view_pokedex_bg_00.truiv",
+ "components": [
+  {
+   "type": "UikitBody",
+   "name": "Body_00",
+   "class": "[GF]BodyLayout",
+   "settings": {
+    "3": "",
+    "4": "",
+    "5": 1,
+    "6": 1
+   },
+   "children": []
+  }
+ ]
+}

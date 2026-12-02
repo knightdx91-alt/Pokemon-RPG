@@ -1,0 +1,26 @@
+{
+ "view": "view_mystery_popup_00",
+ "path": "ui/data/mystery/view_mystery_popup_00.truiv",
+ "components": [
+  {
+   "type": "UikitBody",
+   "name": "Body_00",
+   "class": "[GF]BodyLayout",
+   "settings": {
+    "3": "",
+    "4": ""
+   },
+   "children": []
+  },
+  {
+   "type": "UikitShortcut",
+   "name": "Shortcut_00",
+   "class": null,
+   "settings": {
+    "3": "",
+    "4": ""
+   },
+   "children": []
+  }
+ ]
+}

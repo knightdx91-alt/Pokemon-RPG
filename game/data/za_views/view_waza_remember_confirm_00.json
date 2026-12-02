@@ -1,0 +1,27 @@
+{
+ "view": "view_waza_remember_confirm_00",
+ "path": "ui/data/waza_remember/view_waza_remember_confirm_00.truiv",
+ "components": [
+  {
+   "type": "UikitBody",
+   "name": "Body_00",
+   "class": "[GF]BodyLayout",
+   "settings": {
+    "3": "",
+    "4": ""
+   },
+   "children": []
+  },
+  {
+   "type": "UikitOptionGuide",
+   "name": "OptionGuide_00",
+   "class": "[GF]UIKitOptionGuide",
+   "settings": {
+    "3": "",
+    "7": 226.0,
+    "8": ""
+   },
+   "children": []
+  }
+ ]
+}

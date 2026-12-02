@@ -1,0 +1,1 @@
+{"tag":{"name":"timer","start":0,"end":0,"groups":["timer"]},"frames":29,"loop":true,"textures":[],"panes":{"N_timer_00":[{"tag":"FLVC","index":0,"target":16,"curve":2,"keys":[[0.0,30.0,0.0],[6.0,255.0,0.0],[7.0,30.0,0.0],[15.0,255.0,28.125]]}]},"materials":{}}

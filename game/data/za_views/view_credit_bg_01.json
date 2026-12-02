@@ -1,0 +1,17 @@
+{
+ "view": "view_credit_bg_01",
+ "path": "ui/data/credit/view_credit_bg_01.truiv",
+ "components": [
+  {
+   "type": "UikitShortcut",
+   "name": "Shortcut_00",
+   "class": null,
+   "settings": {
+    "3": "",
+    "4": "PLAY_ED_BUTTON",
+    "5": 1
+   },
+   "children": []
+  }
+ ]
+}

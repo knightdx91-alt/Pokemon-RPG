@@ -1,0 +1,37 @@
+{
+ "view": "view_donut_shop_result_00",
+ "path": "ui/data/donut_shop/view_donut_shop_result_00.truiv",
+ "components": [
+  {
+   "type": "UikitBody",
+   "name": "Body_00",
+   "class": "[GF]BodyLayout",
+   "settings": {
+    "3": "",
+    "4": ""
+   },
+   "children": []
+  },
+  {
+   "type": "UikitOptionGuide",
+   "name": "OptionGuide_00",
+   "class": "[GF]UIKitOptionGuide",
+   "settings": {
+    "3": "",
+    "6": 1,
+    "8": ""
+   },
+   "children": []
+  },
+  {
+   "type": "UikitShortcut",
+   "name": "Shortcut_00",
+   "class": null,
+   "settings": {
+    "3": "",
+    "4": ""
+   },
+   "children": []
+  }
+ ]
+}

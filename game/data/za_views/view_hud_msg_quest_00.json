@@ -1,0 +1,15 @@
+{
+ "view": "view_hud_msg_quest_00",
+ "path": "ui/data/hud_msg/view_hud_msg_quest_00.truiv",
+ "components": [
+  {
+   "type": "UikitGauge",
+   "name": "Gauge_00",
+   "class": "[GF]UIKitGauge",
+   "settings": {
+    "3": 2
+   },
+   "children": []
+  }
+ ]
+}

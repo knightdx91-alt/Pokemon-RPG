@@ -1,0 +1,13 @@
+{
+ "view": "view_hud_zi_pokeplate_enemy_00",
+ "path": "ui/data/hud_zi/view_hud_zi_pokeplate_enemy_00.truiv",
+ "components": [
+  {
+   "type": "UikitGauge",
+   "name": "Gauge_00",
+   "class": "[GF]UIKitGauge",
+   "settings": {},
+   "children": []
+  }
+ ]
+}

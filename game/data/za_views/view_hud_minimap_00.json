@@ -1,0 +1,758 @@
+{
+ "view": "view_hud_minimap_00",
+ "path": "ui/data/hud_minimap/view_hud_minimap_00.truiv",
+ "components": [
+  {
+   "type": "UikitBody",
+   "name": "Body_00",
+   "class": "[GF]BodyLayout",
+   "settings": {
+    "3": "",
+    "4": "",
+    "5": 1,
+    "6": 1
+   },
+   "children": []
+  },
+  {
+   "type": "UikitGridPanel",
+   "name": "GP_Holov_00",
+   "class": "",
+   "settings": {
+    "2": [
+     1,
+     1
+    ],
+    "4": [
+     {
+      "0": "Holov_00",
+      "1": [
+       0,
+       0
+      ],
+      "2": [
+       1,
+       1
+      ]
+     }
+    ],
+    "5": "",
+    "6": "",
+    "9": "",
+    "10": "",
+    "11": "",
+    "15": ""
+   },
+   "children": [
+    {
+     "type": "UikitButton",
+     "name": "Holov_00",
+     "class": "[GF]UIKitButton",
+     "settings": {
+      "3": "",
+      "6": "",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": ""
+     },
+     "children": []
+    }
+   ]
+  },
+  {
+   "type": "UikitGridPanel",
+   "name": "GP_shop_00",
+   "class": "",
+   "settings": {
+    "2": [
+     1,
+     1
+    ],
+    "4": [
+     {
+      "0": "Shop_00",
+      "1": [
+       0,
+       0
+      ],
+      "2": [
+       1,
+       1
+      ]
+     }
+    ],
+    "5": "",
+    "6": ""
+   },
+   "children": [
+    {
+     "type": "UikitButton",
+     "name": "Shop_00",
+     "class": "[GF]UIKitButton",
+     "settings": {
+      "2": 1,
+      "3": "",
+      "6": "",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": ""
+     },
+     "children": []
+    }
+   ]
+  },
+  {
+   "type": "UikitGridPanel",
+   "name": "GP_zone_btl_00",
+   "class": "",
+   "settings": {
+    "2": [
+     1,
+     1
+    ],
+    "4": [
+     {
+      "0": "Zone_btl_00",
+      "1": [
+       0,
+       0
+      ],
+      "2": [
+       1,
+       1
+      ]
+     }
+    ],
+    "5": "",
+    "6": "",
+    "9": "",
+    "10": "",
+    "11": ""
+   },
+   "children": [
+    {
+     "type": "UikitButton",
+     "name": "Zone_btl_00",
+     "class": "[GF]UIKitButton",
+     "settings": {
+      "2": 2,
+      "3": "",
+      "6": "",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": ""
+     },
+     "children": []
+    }
+   ]
+  },
+  {
+   "type": "UikitGridPanel",
+   "name": "GP_zone_wild_00",
+   "class": "",
+   "settings": {
+    "2": [
+     1,
+     1
+    ],
+    "4": [
+     {
+      "0": "Zone_wild_00",
+      "1": [
+       0,
+       0
+      ],
+      "2": [
+       1,
+       1
+      ]
+     }
+    ],
+    "5": "",
+    "6": "",
+    "9": "",
+    "10": "",
+    "11": ""
+   },
+   "children": [
+    {
+     "type": "UikitButton",
+     "name": "Zone_wild_00",
+     "class": "[GF]UIKitButton",
+     "settings": {
+      "2": 3,
+      "3": "",
+      "6": "",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": ""
+     },
+     "children": []
+    }
+   ]
+  },
+  {
+   "type": "UikitGridPanel",
+   "name": "GP_Dim_00",
+   "class": "",
+   "settings": {
+    "2": [
+     1,
+     1
+    ],
+    "4": [
+     {
+      "0": "Dim_00",
+      "1": [
+       0,
+       0
+      ],
+      "2": [
+       1,
+       1
+      ]
+     }
+    ],
+    "5": "",
+    "6": "",
+    "9": "",
+    "10": "",
+    "11": "",
+    "15": ""
+   },
+   "children": [
+    {
+     "type": "UikitButton",
+     "name": "Dim_00",
+     "class": "[GF]UIKitButton",
+     "settings": {
+      "2": 4,
+      "3": "",
+      "6": "",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": ""
+     },
+     "children": []
+    }
+   ]
+  },
+  {
+   "type": "UikitGridPanel",
+   "name": "GP_Cafe_00",
+   "class": "",
+   "settings": {
+    "2": [
+     1,
+     1
+    ],
+    "4": [
+     {
+      "0": "Cafe_00",
+      "1": [
+       0,
+       0
+      ],
+      "2": [
+       1,
+       1
+      ]
+     }
+    ],
+    "5": "",
+    "6": "",
+    "9": "",
+    "10": "",
+    "11": "",
+    "15": ""
+   },
+   "children": [
+    {
+     "type": "UikitButton",
+     "name": "Cafe_00",
+     "class": "[GF]UIKitButton",
+     "settings": {
+      "2": 5,
+      "3": "",
+      "6": "",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": ""
+     },
+     "children": []
+    }
+   ]
+  },
+  {
+   "type": "UikitGridPanel",
+   "name": "GP_building_00",
+   "class": "",
+   "settings": {
+    "2": [
+     1,
+     1
+    ],
+    "4": [
+     {
+      "0": "Building_00",
+      "1": [
+       0,
+       0
+      ],
+      "2": [
+       1,
+       1
+      ]
+     }
+    ],
+    "5": "",
+    "6": ""
+   },
+   "children": [
+    {
+     "type": "UikitButton",
+     "name": "Building_00",
+     "class": "[GF]UIKitButton",
+     "settings": {
+      "2": 6,
+      "3": "",
+      "6": "",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": ""
+     },
+     "children": []
+    }
+   ]
+  },
+  {
+   "type": "UikitGridPanel",
+   "name": "GP_Center_00",
+   "class": "",
+   "settings": {
+    "2": [
+     1,
+     1
+    ],
+    "4": [
+     {
+      "0": "Center_00",
+      "1": [
+       0,
+       0
+      ],
+      "2": [
+       1,
+       1
+      ]
+     }
+    ],
+    "5": "",
+    "6": ""
+   },
+   "children": [
+    {
+     "type": "UikitButton",
+     "name": "Center_00",
+     "class": "[GF]UIKitButton",
+     "settings": {
+      "2": 7,
+      "3": "",
+      "6": "",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": ""
+     },
+     "children": []
+    }
+   ]
+  },
+  {
+   "type": "UikitGridPanel",
+   "name": "GP_Quest_sub_00",
+   "class": "",
+   "settings": {
+    "2": [
+     1,
+     1
+    ],
+    "4": [
+     {
+      "0": "Quest_sub_00",
+      "1": [
+       0,
+       0
+      ],
+      "2": [
+       1,
+       1
+      ]
+     }
+    ],
+    "5": "",
+    "6": ""
+   },
+   "children": [
+    {
+     "type": "UikitButton",
+     "name": "Quest_sub_00",
+     "class": "[GF]UIKitButton",
+     "settings": {
+      "2": 8,
+      "3": "",
+      "6": "",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": ""
+     },
+     "children": []
+    }
+   ]
+  },
+  {
+   "type": "UikitGridPanel",
+   "name": "GP_Poke_mark_00",
+   "class": "",
+   "settings": {
+    "2": [
+     1,
+     1
+    ],
+    "4": [
+     {
+      "0": "Poke_mark_00",
+      "1": [
+       0,
+       0
+      ],
+      "2": [
+       1,
+       1
+      ]
+     }
+    ],
+    "5": "",
+    "6": ""
+   },
+   "children": [
+    {
+     "type": "UikitButton",
+     "name": "Poke_mark_00",
+     "class": "[GF]UIKitButton",
+     "settings": {
+      "2": 9,
+      "3": "",
+      "6": "",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": ""
+     },
+     "children": []
+    }
+   ]
+  },
+  {
+   "type": "UikitGridPanel",
+   "name": "GP_Quest_dim_00",
+   "class": "",
+   "settings": {
+    "2": [
+     1,
+     1
+    ],
+    "4": [
+     {
+      "0": "Quest_dim_00",
+      "1": [
+       0,
+       0
+      ],
+      "2": [
+       1,
+       1
+      ]
+     }
+    ],
+    "5": "",
+    "6": "",
+    "9": "",
+    "10": "",
+    "11": "",
+    "15": ""
+   },
+   "children": [
+    {
+     "type": "UikitButton",
+     "name": "Quest_dim_00",
+     "class": "[GF]UIKitButton",
+     "settings": {
+      "2": 10,
+      "3": "",
+      "6": "",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": ""
+     },
+     "children": []
+    }
+   ]
+  },
+  {
+   "type": "UikitGridPanel",
+   "name": "GP_Quest_main_00",
+   "class": "",
+   "settings": {
+    "2": [
+     1,
+     1
+    ],
+    "4": [
+     {
+      "0": "Quest_main_00",
+      "1": [
+       0,
+       0
+      ],
+      "2": [
+       1,
+       1
+      ]
+     }
+    ],
+    "5": "",
+    "6": ""
+   },
+   "children": [
+    {
+     "type": "UikitButton",
+     "name": "Quest_main_00",
+     "class": "[GF]UIKitButton",
+     "settings": {
+      "2": 11,
+      "3": "",
+      "6": "",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": ""
+     },
+     "children": []
+    }
+   ]
+  },
+  {
+   "type": "UikitGridPanel",
+   "name": "GP_Guide_sub_00",
+   "class": "",
+   "settings": {
+    "2": [
+     1,
+     1
+    ],
+    "4": [
+     {
+      "0": "Guide_sub_00",
+      "1": [
+       0,
+       0
+      ],
+      "2": [
+       1,
+       1
+      ]
+     }
+    ],
+    "5": "",
+    "6": ""
+   },
+   "children": [
+    {
+     "type": "UikitButton",
+     "name": "Guide_sub_00",
+     "class": "[GF]UIKitButton",
+     "settings": {
+      "2": {
+       "0": "",
+       "1": "",
+       "2": "",
+       "3": "",
+       "6": 0,
+       "7": 0,
+       "8": 0,
+       "9": 0,
+       "10": 0,
+       "11": 0
+      },
+      "3": "",
+      "6": "",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": ""
+     },
+     "children": []
+    }
+   ]
+  },
+  {
+   "type": "UikitGridPanel",
+   "name": "GP_Guide_dim_00",
+   "class": "",
+   "settings": {
+    "2": [
+     1,
+     1
+    ],
+    "4": [
+     {
+      "0": "Guide_dim_00",
+      "1": [
+       0,
+       0
+      ],
+      "2": [
+       1,
+       1
+      ]
+     }
+    ],
+    "5": "",
+    "6": "",
+    "9": "",
+    "10": "",
+    "11": "",
+    "15": ""
+   },
+   "children": [
+    {
+     "type": "UikitButton",
+     "name": "Guide_dim_00",
+     "class": "[GF]UIKitButton",
+     "settings": {
+      "2": 13,
+      "3": "",
+      "6": "",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": ""
+     },
+     "children": []
+    }
+   ]
+  },
+  {
+   "type": "UikitGridPanel",
+   "name": "GP_Guide_main_00",
+   "class": "",
+   "settings": {
+    "2": [
+     1,
+     1
+    ],
+    "4": [
+     {
+      "0": "Guide_main_00",
+      "1": [
+       0,
+       0
+      ],
+      "2": [
+       1,
+       1
+      ]
+     }
+    ],
+    "5": "",
+    "6": ""
+   },
+   "children": [
+    {
+     "type": "UikitButton",
+     "name": "Guide_main_00",
+     "class": "[GF]UIKitButton",
+     "settings": {
+      "2": 14,
+      "3": "",
+      "6": "",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": ""
+     },
+     "children": []
+    }
+   ]
+  },
+  {
+   "type": "UikitGridPanel",
+   "name": "GP_Pin_00",
+   "class": "",
+   "settings": {
+    "2": [
+     1,
+     1
+    ],
+    "4": [
+     {
+      "0": "Pin_00",
+      "1": [
+       0,
+       0
+      ],
+      "2": [
+       1,
+       1
+      ]
+     }
+    ],
+    "5": "",
+    "6": ""
+   },
+   "children": [
+    {
+     "type": "UikitButton",
+     "name": "Pin_00",
+     "class": "[GF]UIKitButton",
+     "settings": {
+      "2": 15,
+      "3": "",
+      "6": "",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": ""
+     },
+     "children": []
+    }
+   ]
+  }
+ ]
+}

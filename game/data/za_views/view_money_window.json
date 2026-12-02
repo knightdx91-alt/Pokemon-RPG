@@ -1,0 +1,16 @@
+{
+ "view": "view_money_window",
+ "path": "ui/data/money_window/view_money_window.truiv",
+ "components": [
+  {
+   "type": "UikitBody",
+   "name": "Body_00",
+   "class": "[GF]BodyLayout",
+   "settings": {
+    "3": "",
+    "4": ""
+   },
+   "children": []
+  }
+ ]
+}

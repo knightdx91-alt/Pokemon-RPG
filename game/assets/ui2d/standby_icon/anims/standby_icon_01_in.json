@@ -1,0 +1,1 @@
+{"tag":{"name":"in","start":0,"end":0,"groups":["G_inout_00"]},"frames":3,"loop":false,"textures":[],"panes":{"N_inout_00":[{"tag":"FLPA","index":0,"target":0,"curve":2,"keys":[[-1.0,980.0,0.0],[3.0,960.0,-8.53023910522461]]},{"tag":"FLVC","index":0,"target":16,"curve":2,"keys":[[-1.0,0.0,63.75],[3.0,255.0,63.75]]}]},"materials":{}}

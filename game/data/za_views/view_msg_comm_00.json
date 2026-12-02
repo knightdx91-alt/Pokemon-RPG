@@ -1,0 +1,15 @@
+{
+ "view": "view_msg_comm_00",
+ "path": "ui/data/msg_comm/view_msg_comm_00.truiv",
+ "components": [
+  {
+   "type": "UikitMessageWindow",
+   "name": "MessageWindow_00",
+   "class": "[GF]UIKitMessageWindow",
+   "settings": {
+    "3": ""
+   },
+   "children": []
+  }
+ ]
+}

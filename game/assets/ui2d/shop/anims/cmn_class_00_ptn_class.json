@@ -1,0 +1,1 @@
+{"tag":{"name":"ptn_class","start":0,"end":0,"groups":["G_ptn_class_00"]},"frames":2,"loop":false,"textures":["cmn_class_00^s","cmn_class_01^s","cmn_class_02^s"],"panes":{},"materials":{"P_class_00":[{"tag":"FLTP","index":0,"target":0,"curve":1,"keys":[[0.0,0,0.0],[1.0,1,0.0],[2.0,2,0.0]]}]}}

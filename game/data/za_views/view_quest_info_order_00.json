@@ -1,0 +1,38 @@
+{
+ "view": "view_quest_info_order_00",
+ "path": "ui/data/quest_info/view_quest_info_order_00.truiv",
+ "components": [
+  {
+   "type": "UikitShortcut",
+   "name": "Shortcut_00",
+   "class": null,
+   "settings": {
+    "3": "",
+    "4": ""
+   },
+   "children": []
+  },
+  {
+   "type": "UikitShortcut",
+   "name": "Shortcut_01",
+   "class": null,
+   "settings": {
+    "3": "",
+    "4": "PLAY_UI_HUD_QUESTGUIDE_SET",
+    "5": 1
+   },
+   "children": []
+  },
+  {
+   "type": "UikitShortcut",
+   "name": "Shortcut_02",
+   "class": null,
+   "settings": {
+    "3": "",
+    "4": "PLAY_UI_COMMON_CANCEL",
+    "5": 1
+   },
+   "children": []
+  }
+ ]
+}

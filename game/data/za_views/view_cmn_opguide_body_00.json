@@ -1,0 +1,13 @@
+{
+ "view": "view_cmn_opguide_body_00",
+ "path": "ui/data/cmn_opguide/view_cmn_opguide_body_00.truiv",
+ "components": [
+  {
+   "type": "UikitOptionBar",
+   "name": "OptionBar_00",
+   "class": "[GF]UIKitOptionBar",
+   "settings": {},
+   "children": []
+  }
+ ]
+}

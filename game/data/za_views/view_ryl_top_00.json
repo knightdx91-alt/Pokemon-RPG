@@ -1,0 +1,85 @@
+{
+ "view": "view_ryl_top_00",
+ "path": "ui/data/ryl/view_ryl_top_00.truiv",
+ "components": [
+  {
+   "type": "UikitBody",
+   "name": "Body_00",
+   "class": "[GF]BodyLayout",
+   "settings": {
+    "3": "PLAY_UI_APP_ROYAL_OPEN",
+    "4": "",
+    "5": 1,
+    "6": 1
+   },
+   "children": []
+  },
+  {
+   "type": "UikitGauge",
+   "name": "Gauge_00",
+   "class": "[GF]UIKitGauge",
+   "settings": {
+    "3": 2
+   },
+   "children": []
+  },
+  {
+   "type": "UikitSwitch",
+   "name": "Switch_00",
+   "class": "[GF]UIKitSwitch",
+   "settings": {
+    "3": 2,
+    "4": 2,
+    "5": [
+     "SwitchItem_00",
+     "SwitchItem_01"
+    ],
+    "8": 1,
+    "11": 1
+   },
+   "children": [
+    {
+     "type": "UikitSwitchItem",
+     "name": "SwitchItem_00",
+     "class": "[GF]UIKitSwitchItem",
+     "settings": {
+      "3": "",
+      "4": "",
+      "5": "",
+      "6": "",
+      "7": "",
+      "8": "",
+      "9": ""
+     },
+     "children": []
+    },
+    {
+     "type": "UikitSwitchItem",
+     "name": "SwitchItem_01",
+     "class": "[GF]UIKitSwitchItem",
+     "settings": {
+      "2": 1,
+      "3": "",
+      "4": "",
+      "5": "",
+      "6": "",
+      "7": "",
+      "8": "",
+      "9": ""
+     },
+     "children": []
+    }
+   ]
+  },
+  {
+   "type": "UikitShortcut",
+   "name": "Shortcut_00",
+   "class": null,
+   "settings": {
+    "3": "",
+    "4": ""
+   },
+   "children": []
+  }
+ ]
+}

@@ -1,0 +1,16 @@
+{
+ "view": "view_gflogo_00",
+ "path": "ui/data/gflogo/view_gflogo_00.truiv",
+ "components": [
+  {
+   "type": "UikitBody",
+   "name": "Body_00",
+   "class": "[GF]BodyLayout",
+   "settings": {
+    "3": "",
+    "4": ""
+   },
+   "children": []
+  }
+ ]
+}

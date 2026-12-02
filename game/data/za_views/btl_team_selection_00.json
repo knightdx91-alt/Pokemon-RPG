@@ -1,0 +1,124 @@
+{
+ "view": "btl_team_selection_00",
+ "path": "ui/data/btl_team/btl_team_selection_00.truiv",
+ "components": [
+  {
+   "type": "UikitBody",
+   "name": "Body_00",
+   "class": "[GF]BodyLayout",
+   "settings": {
+    "3": "",
+    "4": ""
+   },
+   "children": []
+  },
+  {
+   "type": "UikitButton",
+   "name": "Button_00",
+   "class": "[GF]UIKitButton",
+   "settings": {
+    "3": "",
+    "6": "",
+    "7": "",
+    "8": "",
+    "9": "",
+    "10": "",
+    "11": ""
+   },
+   "children": []
+  },
+  {
+   "type": "UikitButton",
+   "name": "Button_01",
+   "class": "[GF]UIKitButton",
+   "settings": {
+    "2": 1,
+    "3": "",
+    "6": "",
+    "7": "",
+    "8": "",
+    "9": "",
+    "10": "",
+    "11": ""
+   },
+   "children": []
+  },
+  {
+   "type": "UikitButton",
+   "name": "Button_02",
+   "class": "[GF]UIKitButton",
+   "settings": {
+    "2": 2,
+    "3": "",
+    "6": "",
+    "7": "",
+    "8": "",
+    "9": "",
+    "10": "",
+    "11": ""
+   },
+   "children": []
+  },
+  {
+   "type": "UikitButton",
+   "name": "Button_03",
+   "class": "[GF]UIKitButton",
+   "settings": {
+    "2": 3,
+    "3": "",
+    "6": "",
+    "7": "",
+    "8": "",
+    "9": "",
+    "10": "",
+    "11": ""
+   },
+   "children": []
+  },
+  {
+   "type": "UikitButton",
+   "name": "Button_04",
+   "class": "[GF]UIKitButton",
+   "settings": {
+    "2": 4,
+    "3": "",
+    "6": "",
+    "7": "",
+    "8": "",
+    "9": "",
+    "10": "",
+    "11": ""
+   },
+   "children": []
+  },
+  {
+   "type": "UikitCursor",
+   "name": "Cursor_00",
+   "class": "[GF]UIKitCursor",
+   "settings": {},
+   "children": []
+  },
+  {
+   "type": "UikitShortcut",
+   "name": "Shortcut_00",
+   "class": null,
+   "settings": {
+    "3": "",
+    "4": "PLAY_UI_COMMON_SELECT",
+    "5": 1
+   },
+   "children": []
+  },
+  {
+   "type": "UikitShortcut",
+   "name": "Shortcut_01",
+   "class": null,
+   "settings": {
+    "3": "",
+    "4": "PLAY_UI_COMMON_SELECT",
+    "5": 1
+   },
+   "children": []
+  }
+ ]
+}

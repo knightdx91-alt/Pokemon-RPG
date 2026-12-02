@@ -1,0 +1,189 @@
+{
+ "view": "view_photomode_top_00",
+ "path": "ui/data/photomode/view_photomode_top_00.truiv",
+ "components": [
+  {
+   "type": "UikitBody",
+   "name": "Body_00",
+   "class": "[GF]BodyLayout",
+   "settings": {
+    "3": "",
+    "4": ""
+   },
+   "children": []
+  },
+  {
+   "type": "UikitOptionGuide",
+   "name": "OptionGuide_00",
+   "class": "[GF]UIKitOptionGuide",
+   "settings": {
+    "3": "",
+    "8": ""
+   },
+   "children": []
+  },
+  {
+   "type": "UikitOptionGuide",
+   "name": "OptionGuide_01",
+   "class": "[GF]UIKitOptionGuide",
+   "settings": {
+    "2": 1,
+    "3": "",
+    "8": ""
+   },
+   "children": []
+  },
+  {
+   "type": "UikitOptionGuide",
+   "name": "OptionGuide_02",
+   "class": "[GF]UIKitOptionGuide",
+   "settings": {
+    "2": 2,
+    "3": "",
+    "8": ""
+   },
+   "children": []
+  },
+  {
+   "type": "UikitOptionGuide",
+   "name": "OptionGuide_03",
+   "class": "[GF]UIKitOptionGuide",
+   "settings": {
+    "2": 3,
+    "3": "",
+    "8": ""
+   },
+   "children": []
+  },
+  {
+   "type": "UikitOptionGuide",
+   "name": "OptionGuide_04",
+   "class": "[GF]UIKitOptionGuide",
+   "settings": {
+    "2": 4,
+    "3": "",
+    "8": "PLAY_UI_PHOTO_RESET",
+    "9": 1
+   },
+   "children": []
+  },
+  {
+   "type": "UikitOptionGuide",
+   "name": "OptionGuide_05",
+   "class": "[GF]UIKitOptionGuide",
+   "settings": {
+    "2": 5,
+    "3": "",
+    "8": "PLAY_UI_COMMON_CANCEL",
+    "9": 1
+   },
+   "children": []
+  },
+  {
+   "type": "UikitGauge",
+   "name": "Gauge_00",
+   "class": "[GF]UIKitGauge",
+   "settings": {
+    "3": 2
+   },
+   "children": []
+  },
+  {
+   "type": "UikitShortcut",
+   "name": "Shortcut_00",
+   "class": null,
+   "settings": {
+    "3": "",
+    "4": "PLAY_UI_COMMON_TAB",
+    "5": 1
+   },
+   "children": []
+  },
+  {
+   "type": "UikitShortcut",
+   "name": "Shortcut_01",
+   "class": null,
+   "settings": {
+    "3": "",
+    "4": "PLAY_UI_COMMON_TAB",
+    "5": 1
+   },
+   "children": []
+  },
+  {
+   "type": "UikitShortcut",
+   "name": "Shortcut_02",
+   "class": null,
+   "settings": {
+    "3": "",
+    "4": "PLAY_UI_PHOTO_FILTER_SELECT",
+    "5": 1
+   },
+   "children": []
+  },
+  {
+   "type": "UikitShortcut",
+   "name": "Shortcut_03",
+   "class": null,
+   "settings": {
+    "3": "",
+    "4": "PLAY_UI_PHOTO_FILTER_SELECT",
+    "5": 1
+   },
+   "children": []
+  },
+  {
+   "type": "UikitShortcut",
+   "name": "Shortcut_04",
+   "class": null,
+   "settings": {
+    "3": "",
+    "4": ""
+   },
+   "children": []
+  },
+  {
+   "type": "UikitShortcut",
+   "name": "Shortcut_05",
+   "class": null,
+   "settings": {
+    "3": "",
+    "4": "PLAY_UI_PHOTO_SHUTTER",
+    "5": 1
+   },
+   "children": []
+  },
+  {
+   "type": "UikitShortcut",
+   "name": "Shortcut_06",
+   "class": null,
+   "settings": {
+    "3": "",
+    "4": "PLAY_UI_PHOTO_MOOD_SELECT",
+    "5": 1
+   },
+   "children": []
+  },
+  {
+   "type": "UikitShortcut",
+   "name": "Shortcut_07",
+   "class": null,
+   "settings": {
+    "3": "",
+    "4": "PLAY_UI_PHOTO_GUIDE",
+    "5": 1
+   },
+   "children": []
+  },
+  {
+   "type": "UikitShortcut",
+   "name": "Shortcut_08",
+   "class": null,
+   "settings": {
+    "3": "",
+    "4": ""
+   },
+   "children": []
+  }
+ ]
+}

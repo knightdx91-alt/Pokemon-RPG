@@ -1,0 +1,28 @@
+{
+ "view": "view_hud_ball_00",
+ "path": "ui/data/hud_ball/view_hud_ball_00.truiv",
+ "components": [
+  {
+   "type": "UikitShortcut",
+   "name": "Shortcut_00",
+   "class": 1,
+   "settings": {
+    "3": "",
+    "4": "PLAY_UI_HUD_BALL_SELECT",
+    "5": 1
+   },
+   "children": []
+  },
+  {
+   "type": "UikitShortcut",
+   "name": "Shortcut_01",
+   "class": 2,
+   "settings": {
+    "3": "",
+    "4": "PLAY_UI_HUD_BALL_SELECT",
+    "5": 1
+   },
+   "children": []
+  }
+ ]
+}

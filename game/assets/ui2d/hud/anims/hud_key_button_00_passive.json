@@ -1,0 +1,1 @@
+{"tag":{"name":"passive","start":0,"end":0,"groups":["G_passive_00"]},"frames":0,"loop":false,"textures":[],"panes":{"P_btn_ds_00":[{"tag":"FLVC","index":0,"target":16,"curve":2,"keys":[[0.0,128.0,0.0]]}],"N_passive":[{"tag":"FLVC","index":0,"target":16,"curve":2,"keys":[[0.0,0.0,-255.0]]}]},"materials":{}}

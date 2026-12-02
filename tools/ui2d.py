@@ -256,7 +256,7 @@ def export(src, out, libs=()):
             A = parse_anim(open(os.path.join(src, "anim", f), "rb").read())
             json.dump(A, open(os.path.join(out, "anims", f[:-6] + ".json"), "w"), separators=(",", ":"))
             n_a += 1
-    for f in os.listdir(os.path.join(src, "timg")):
+    for f in (os.listdir(os.path.join(src, "timg")) if os.path.isdir(os.path.join(src, "timg")) else []):
         b = open(os.path.join(src, "timg", f), "rb").read()
         k = 0
         while True:

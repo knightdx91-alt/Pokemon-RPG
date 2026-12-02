@@ -1,0 +1,1 @@
+{"tag":{"name":"switch_sub","start":0,"end":0,"groups":["sub_00"]},"frames":1,"loop":false,"textures":[],"panes":{"N_sub_01":[{"tag":"FLPA","index":0,"target":0,"curve":2,"keys":[[0.0,-12.0,0.0],[1.0,-12.0,0.0],[1.0,0.0,0.0]]}],"N_sub_00":[{"tag":"FLVI","index":0,"target":0,"curve":1,"keys":[[0.0,0,0.0],[1.0,1,0.0]]}]},"materials":{}}

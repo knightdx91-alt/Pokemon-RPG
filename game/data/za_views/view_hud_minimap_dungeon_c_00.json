@@ -1,0 +1,16 @@
+{
+ "view": "view_hud_minimap_dungeon_c_00",
+ "path": "ui/data/hud_minimap_dungeon/view_hud_minimap_dungeon_c_00.truiv",
+ "components": [
+  {
+   "type": "UikitBody",
+   "name": "Body_00",
+   "class": "[GF]BodyLayout",
+   "settings": {
+    "3": "",
+    "4": ""
+   },
+   "children": []
+  }
+ ]
+}

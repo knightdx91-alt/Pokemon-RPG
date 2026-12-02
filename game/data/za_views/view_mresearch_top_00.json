@@ -1,0 +1,166 @@
+{
+ "view": "view_mresearch_top_00",
+ "path": "ui/data/mresearch/view_mresearch_top_00.truiv",
+ "components": [
+  {
+   "type": "UikitBody",
+   "name": "Body_00",
+   "class": "[GF]BodyLayout",
+   "settings": {
+    "3": "PLAY_UI_MRESEARCH_OPEN",
+    "4": "",
+    "5": 1,
+    "6": 1
+   },
+   "children": []
+  },
+  {
+   "type": "UikitScrollPanel",
+   "name": "ScrollPanel_00",
+   "class": "[GF]UIKitScrollPanel",
+   "settings": {
+    "3": "Cursor_00",
+    "4": 2,
+    "7": {},
+    "10": 1,
+    "11": 2,
+    "12": "",
+    "13": "",
+    "14": "",
+    "18": "",
+    "19": "",
+    "20": "",
+    "21": ""
+   },
+   "children": [
+    {
+     "type": "UikitButton",
+     "name": "Button_00",
+     "class": "[GF]UIKitButton",
+     "settings": {
+      "3": "",
+      "6": "",
+      "7": "",
+      "8": "",
+      "9": "",
+      "10": "",
+      "11": ""
+     },
+     "children": []
+    }
+   ]
+  },
+  {
+   "type": "UikitSwitch",
+   "name": "Switch_00",
+   "class": "[GF]UIKitSwitch",
+   "settings": {
+    "3": 2,
+    "4": 2,
+    "5": [
+     "SwitchItem_00",
+     "SwitchItem_01"
+    ],
+    "6": "",
+    "7": "",
+    "8": 1,
+    "11": 1
+   },
+   "children": [
+    {
+     "type": "UikitSwitchItem",
+     "name": "SwitchItem_00",
+     "class": "[GF]UIKitSwitchItem",
+     "settings": {
+      "3": "",
+      "4": "",
+      "5": "",
+      "6": "",
+      "7": "",
+      "8": "",
+      "9": ""
+     },
+     "children": []
+    },
+    {
+     "type": "UikitSwitchItem",
+     "name": "SwitchItem_01",
+     "class": "[GF]UIKitSwitchItem",
+     "settings": {
+      "2": 1,
+      "3": "",
+      "4": "",
+      "5": "",
+      "6": "",
+      "7": "",
+      "8": "",
+      "9": ""
+     },
+     "children": []
+    }
+   ]
+  },
+  {
+   "type": "UikitCursor",
+   "name": "Cursor_00",
+   "class": "[GF]UIKitCursor",
+   "settings": {},
+   "children": []
+  },
+  {
+   "type": "UikitShortcut",
+   "name": "Shortcut_00",
+   "class": null,
+   "settings": {
+    "3": "",
+    "4": "PLAY_UI_COMMON_SELECT",
+    "5": 1
+   },
+   "children": []
+  },
+  {
+   "type": "UikitShortcut",
+   "name": "Shortcut_01",
+   "class": null,
+   "settings": {
+    "3": "",
+    "4": "PLAY_UI_COMMON_SELECT",
+    "5": 1
+   },
+   "children": []
+  },
+  {
+   "type": "UikitShortcut",
+   "name": "Shortcut_02",
+   "class": null,
+   "settings": {
+    "3": "",
+    "4": "PLAY_UI_COMMON_SORT_COMPLETION",
+    "5": 1
+   },
+   "children": []
+  },
+  {
+   "type": "UikitShortcut",
+   "name": "Shortcut_03",
+   "class": null,
+   "settings": {
+    "3": "",
+    "4": "PLAY_UI_COMMON_PAGE_SWTICH",
+    "5": 1
+   },
+   "children": []
+  },
+  {
+   "type": "UikitShortcut",
+   "name": "Shortcut_04",
+   "class": null,
+   "settings": {
+    "3": "",
+    "4": "PLAY_UI_COMMON_PAGE_SWTICH",
+    "5": 1
+   },
+   "children": []
+  }
+ ]
+}

@@ -1,0 +1,1 @@
+{"tag":{"name":"to_ball","start":0,"end":0,"groups":["G_switch_00"]},"frames":5,"loop":false,"textures":[],"panes":{"N_switch_00":[{"tag":"FLVC","index":0,"target":16,"curve":2,"keys":[[0.0,255.0,-51.0],[5.0,0.0,-51.0]]}]},"materials":{}}
