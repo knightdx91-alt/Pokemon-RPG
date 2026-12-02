@@ -53,14 +53,21 @@ func _ready() -> void:
 	_go = Button.new()
 	_go.text = "Download and install"
 	_go.pressed.connect(func():
+		# the pop-up becomes the download screen: no buttons, just what's happening and the bar
 		_go.disabled = true
+		(_panel.get_node("V/H") as Control).visible = false
+		_bar.value = 0
 		_bar.visible = true
-		_text.text = "Downloading…"
+		_text.text = "Downloading the update…"
 		Updater.download_and_install(_info))
 	h.add_child(_go)
 	Updater.update_available.connect(_on_update)
 	Updater.progress.connect(_on_progress)
-	Updater.failed.connect(func(m): _text.text = m; _go.disabled = false; _go.text = "Try again")
+	Updater.failed.connect(func(m):
+		_text.text = m
+		(_panel.get_node("V/H") as Control).visible = true
+		_go.disabled = false
+		_go.text = "Try again")
 	get_viewport().size_changed.connect(_fit)
 	_fit()
 
@@ -102,6 +109,7 @@ func _on_update(info: Dictionary) -> void:
 		_text.text += "\n\nWhat's in it:\n" + notes
 	_go.disabled = false
 	_go.text = "Download and install"
+	(_panel.get_node("V/H") as Control).visible = true
 	_bar.visible = false
 	_shade.visible = true
 
@@ -111,7 +119,7 @@ func _on_progress(read: int, total: int) -> void:
 	if total > 0:
 		_bar.max_value = total
 		_bar.value = read
-		_text.text = "%.1f MB of %.1f MB" % [read / 1048576.0, total / 1048576.0]
+		_text.text = "Downloading the update…\n%.1f MB of %.1f MB" % [read / 1048576.0, total / 1048576.0]
 	else:
 		_text.text = "%.1f MB" % (read / 1048576.0)
 	if total > 0 and read >= total:
