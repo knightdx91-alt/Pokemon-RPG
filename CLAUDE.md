@@ -961,6 +961,15 @@ git works).
   Scarlet flowers, grass -> pampas / bush, cut tree -> bushtree (blocks 0.8 m), lamp -> Z-A t1_b_justice_lamp01 (za_lamp01,
   blocks)); never within 2 m of a door; sv_world `_decor()` = MultiMeshes via `_instance`, blockers in `_dblock` (kept when
   tiles stream out). Most of a Let's Go town's fences / ledges are baked into its map mesh, not placed, so they aren't props.
+- Bigger Kanto (v0.4.60, owner: "routes and towns too small, like Sword and Shield"): tools/lge_kanto.py `warp()` maps Let's
+  Go cm to grid metres at SCALE 9 on routes and TOWN_SCALE 6 inside each town's area (town middle + mean half extent of its
+  Ground, cosine blend over BLEND 30 Let's Go m; written to build/world/kanto_warp.json and read by lge_kanto_towns.py's
+  to_world, so run lge_kanto -> world_tiles -> lge_kanto_towns -> world_tiles). N 6144 (144 tiles), VSCALE 3. Big blurs go
+  through `blur()` (downsampled) and the made-up land's distances are divided by SCALE / 3. Extra houses (`add_extras`):
+  Scarlet houses of the town's style on flat dry ground off tall grass within max door distance + 12 m, clear of buildings,
+  doors and Let's Go's street people / signs, front toward the town's middle, each with a room and two residents (town
+  lines). Town ground is paved / soil almost everywhere, so the splat can't tell streets apart. 144 buildings in all.
+  Z-A's t1_i015 is a café, so the Marts stay in Scarlet's a_t10_i01.
 - ⚠️ Update pop-up taps (0.4.59): sv_title read `UpdateUI.get("open")`, a property update_ui.gd never had, so the title's _input took
   every tap and "Download and install" / "Later" never worked on the Z-A title. update_ui.gd now has `open` (shade visible) and every
   _input that grabs taps (sv_title, touch_controls, za_menu, sv_field, message_box, field, sv_intro) returns while it's open.

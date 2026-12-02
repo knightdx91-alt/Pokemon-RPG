@@ -396,6 +396,7 @@ def main():
                 return False
         ca, sa = np.cos(a), np.sin(a)
         hs_ = []
+        on_path = 0
         for u in np.linspace(-hx, hx, 7):
             for v in np.linspace(-hz, hz + 3.0, 8):          # +3 m: the doorstep in front stays clear too
                 gx, gz = x - rox_ + u * ca + v * sa, z - roz_ - u * sa + v * ca
@@ -408,11 +409,11 @@ def main():
                     return False
                 sp_ = splat[min(i, splat.shape[0] - 1), min(j, splat.shape[1] - 1)]
                 if int(sp_[1]) in PATHS and int(sp_[3]) > 110:
-                    return False
+                    on_path += 1
                 if tall[min(i * 2, tall.shape[0] - 1), min(j * 2, tall.shape[1] - 1)] > 0:
                     return False
                 hs_.append(hv)
-        return max(hs_) - min(hs_) < 1.2
+        return max(hs_) - min(hs_) < 1.2      # (towns are paved / soil almost everywhere, so paths can't be told apart)
 
     def add_extras(town, tname, styles, talk):
         """More houses than Let's Go has (owner: "make the towns bigger, add more buildings"), each with a room and residents."""
@@ -420,7 +421,7 @@ def main():
         if not mine or town in ('town010',):
             return
         cx = float(np.mean([hh['door'][0] for hh in mine])); cz = float(np.mean([hh['door'][1] for hh in mine]))
-        rad = max(np.hypot(hh['door'][0] - cx, hh['door'][1] - cz) for hh in mine) + 30.0
+        rad = max(np.hypot(hh['door'][0] - cx, hh['door'][1] - cz) for hh in mine) + 12.0
         others = []
         for hh in houses:
             if hh['town'] == town:
@@ -428,6 +429,9 @@ def main():
                 others.append((hh['pos'][0], hh['pos'][2], np.hypot(b['max'][0] - b['min'][0], b['max'][2] - b['min'][2]) / 2 + 2))
                 if 'door' in hh:
                     others.append((hh['door'][0], hh['door'][1], 4.0))
+        for p_ in people + signs:            # keep clear of where Let's Go puts its people and signs (they mark the streets)
+            if p_.get('town') == town and 'room' not in p_:
+                others.append((p_['pos'][0], p_['pos'][2], 3.0))
         want = max(4, len(mine))
         rng = np.random.default_rng(int(town[4:]) * 31)
         pts = [(cx + r_ * np.cos(t_), cz + r_ * np.sin(t_)) for r_ in np.arange(14.0, rad, 7.0)
@@ -531,7 +535,6 @@ def main():
         post_txt = [(l, t) for l, t in lines if '_post_' in l]
         talk = [(l, t) for l, t in lines if not re.search(r'_(kanban|post|test|dummy)_', l) and t.strip() and
                 not t.startswith('뷿') and len(pages(t)) <= 4]
-        add_extras(town, name, styles, talk)
         # people: each Let's Go person spot gets a townsperson and the town's lines in turn
         spots = vec(z, 1)
         for i, e in enumerate(spots):
@@ -559,6 +562,7 @@ def main():
                     signs.append({"pos": to_world(area, looks[far][0], looks[far][2]), "lines": pages(t), "town": town})
                 for j, t in zip(order[:-1], [t for t in rest if pages(t)]):
                     signs.append({"pos": to_world(area, looks[j][0], looks[j][2]), "lines": pages(t), "town": town})
+        add_extras(town, name, styles, talk)
         print(town, name, '%d buildings, %d people, %d lines, %d signs' % (
             sum(1 for hh in houses if hh['town'] == town), len(spots), len(talk),
             sum(1 for s in signs if s['town'] == town)), flush=True)
