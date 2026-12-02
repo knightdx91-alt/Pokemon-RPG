@@ -40,6 +40,9 @@ const INFO := [
 const RIVAL_NAMES := ["Blue", "Gary", "Green"]
 const OAK := "npc_tr0350_researcher"
 const LAB := "a_w23_i14"
+## The open floor south of the room's middle (the model's origin is the console under the pipes, so everything stood
+## inside it, out of sight, until 2 Dec 2026); Oak, the three Pokémon and the boy / girl stand here, the camera south of it.
+const SPOT := Vector3(0.0, 0.0, 5.0)
 
 var R: SvRoot
 var _box: PanelContainer
@@ -97,7 +100,7 @@ func _stage() -> void:
 		add_child(lab)
 	_oak = SvAssets.scene(OAK)
 	if _oak:
-		_oak.position = Vector3(0, 0, -1.5)
+		_oak.position = SPOT
 		add_child(_oak)
 		_idle(_oak)
 	cam = Camera3D.new()
@@ -115,13 +118,13 @@ func _idle(n: Node3D) -> void:
 
 func _frame_oak() -> void:
 	var t := create_tween()
-	t.tween_property(cam, "position", Vector3(0.0, 1.45, 1.6), 0.6)
+	t.tween_property(cam, "position", SPOT + Vector3(0.0, 1.45, 3.1), 0.6)
 	await t.finished
-	cam.look_at(Vector3(0.0, 1.35, -1.5))
+	cam.look_at(SPOT + Vector3(0.0, 1.35, 0.0))
 
 func _frame_row() -> void:
-	cam.position = Vector3(0.0, 1.3, 3.4)
-	cam.look_at(Vector3(0.0, 0.6, 0.0))
+	cam.position = SPOT + Vector3(0.0, 1.35, 4.1)
+	cam.look_at(SPOT + Vector3(0.0, 0.6, 0.0))
 
 # --- the screen: speech box, choices, fades -----------------------------------------------------------------
 
@@ -176,6 +179,11 @@ func _input(e: InputEvent) -> void:
 		or e.is_action_pressed("ui_accept")
 	if tap and _box.visible and _choices.get_child_count() == 0:
 		_tapped = true
+	# keys / a pad: the first press of up / down / accept lights the first choice; touch never lights one early
+	if _choices.get_child_count() > 0 and get_viewport().gui_get_focus_owner() == null \
+			and (e.is_action_pressed("ui_up") or e.is_action_pressed("ui_down") or e.is_action_pressed("ui_accept")):
+		(_choices.get_child(0) as Control).grab_focus()
+		get_viewport().set_input_as_handled()
 
 func _fade_to(a: float, secs := 0.5, color := Color.BLACK) -> void:
 	_fade.color = Color(color.r, color.g, color.b, _fade.color.a)
@@ -229,8 +237,7 @@ func _choose(opts: Array) -> int:
 		var b := SvUi.button(String(opts[i]), func(): _chosen = i, 26, 62)
 		_choices.add_child(b)
 	_layout()
-	await get_tree().process_frame
-	(_choices.get_child(0) as Button).grab_focus()
+	# nothing is lit until you touch it (owner, 2 Dec 2026); a key or pad press lights the first one (see _input)
 	while _chosen < 0:
 		await get_tree().process_frame
 	for c in _choices.get_children():
@@ -284,7 +291,6 @@ func _info_card(text: String) -> void:
 	b.alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_choices.add_child(b)
 	_layout()
-	b.grab_focus()
 	while not _tapped:
 		await get_tree().process_frame
 	b.queue_free()
@@ -320,7 +326,7 @@ func _partner_quiz() -> void:
 			var b := pm.visible_aabb()
 			var s := 0.9 / maxf(maxf(b.size.y, b.size.x), 0.001)
 			pm.scale = Vector3.ONE * s
-			pm.position = Vector3((i - 1) * 1.3, -b.position.y * s, 0)
+			pm.position = SPOT + Vector3((i - 1) * 1.3, -b.position.y * s, 0)
 			pm.rotation.y = 0.0
 			pm.play("field_00" if pm.motions().has("field_00") else "battle_00")
 			_shown.append(pm)
@@ -376,12 +382,12 @@ func _gender_choice() -> void:
 	for pair in [[boy, -0.7], [girl, 0.7]]:
 		var n: Node3D = pair[0]
 		if n:
-			n.position = Vector3(float(pair[1]), 0, 0)
+			n.position = SPOT + Vector3(float(pair[1]), 0, 0)
 			add_child(n)
 			_idle(n)
 			_shown.append(n)
-	cam.position = Vector3(0.0, 1.2, 4.2)
-	cam.look_at(Vector3(0.0, 0.9, 0.0))
+	cam.position = SPOT + Vector3(0.0, 1.2, 4.2)
+	cam.look_at(SPOT + Vector3(0.0, 0.9, 0.0))
 	while true:
 		await _say(T.gender, "Professor Oak", true)
 		_gender = ["boy", "girl"][await _choose(["Boy", "Girl"])]

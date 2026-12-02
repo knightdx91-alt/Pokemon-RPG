@@ -650,23 +650,37 @@ func _go_out() -> void:
 	await _fade_to(0.0)
 	_busy = false
 
-## Indoors: the room's own geometry blocks (a sphere at knee and chest height).
+## Indoors: the room's own geometry blocks. Stairs (Cabo Poco's house: 0.25 m steps, 0.4 m deep) are climbed like a
+## character controller does it: the floor ahead may be up to STEP_UP higher (one step; a table or a stair's side wall is
+## taller) or up to STEP_DOWN lower (never off the loft's edge), and the body is tested above that floor. The old test
+## put a ball at a fixed height over the CURRENT floor, which touched the step after next, so stairs were a wall.
+const STEP_UP := 0.45
+const STEP_DOWN := 0.6
+
 func _free_in(p: Vector3) -> bool:
+	var f := _floor_at(p, pos.y + STEP_UP + 0.05)
+	if is_nan(f) or f - pos.y > STEP_UP or pos.y - f > STEP_DOWN:
+		return false
 	var space := get_world_3d().direct_space_state
 	var q := PhysicsShapeQueryParameters3D.new()
 	var sh := SphereShape3D.new()
-	sh.radius = 0.28
+	sh.radius = 0.25
 	q.shape = sh
-	for hgt in [0.55, 1.2]:
-		q.transform = Transform3D(Basis(), Vector3(p.x, pos.y + hgt, p.z))
+	for hgt in [0.8, 1.4]:
+		q.transform = Transform3D(Basis(), Vector3(p.x, f + hgt, p.z))
 		if not space.intersect_shape(q, 1).is_empty():
 			return false
 	return true
 
-func _floor_in(p: Vector3) -> float:
-	var q := PhysicsRayQueryParameters3D.create(Vector3(p.x, pos.y + 1.0, p.z), Vector3(p.x, pos.y - 3.0, p.z))
+## The highest surface under (x, z) starting from `top` (NAN = nothing below: the void around a room).
+func _floor_at(p: Vector3, top: float) -> float:
+	var q := PhysicsRayQueryParameters3D.create(Vector3(p.x, top, p.z), Vector3(p.x, top - 6.0, p.z))
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
-	return float(hit.position.y) if hit else pos.y
+	return float(hit.position.y) if hit else NAN
+
+func _floor_in(p: Vector3) -> float:
+	var f := _floor_at(p, pos.y + STEP_UP + 0.05)
+	return pos.y if is_nan(f) else f
 
 # --- people and signs ------------------------------------------------------------------------------------------
 

@@ -59,7 +59,7 @@ func _show(builder: Callable, push := true) -> void:
 	_page.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	await get_tree().process_frame
 	var b := _first_button(_page)
-	if b:
+	if b and not DisplayServer.is_touchscreen_available():
 		b.grab_focus()
 
 func _first_button(n: Node) -> Button:
