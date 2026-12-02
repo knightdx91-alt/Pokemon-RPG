@@ -388,6 +388,8 @@ func close() -> void:
 func _input(e: InputEvent) -> void:
 	if UpdateUI.open:
 		return                         # the update pop-up keeps its own taps
+	if e is InputEventMouseButton and e.device == InputEvent.DEVICE_ID_EMULATION:
+		return                         # Android's mouse copy of a touch: the touch already counted
 	if not visible or _closing or _sub != null or _screens.is_empty():
 		return
 	var pos := Vector2(-1, -1)

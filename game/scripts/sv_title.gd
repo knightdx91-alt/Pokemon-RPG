@@ -85,6 +85,8 @@ func _process(dt: float) -> void:
 	_bg.position = Vector2(-vp.x * 0.06 * (1.0 + sin(_t * 0.05)), -vp.y * 0.04 * (1.0 + cos(_t * 0.04)))
 	_press.modulate.a = 0.55 + 0.45 * sin(_t * 3.0)
 
+var _last_act := -1000
+
 func _input(e: InputEvent) -> void:
 	if UpdateUI.open:
 		return
@@ -92,9 +94,15 @@ func _input(e: InputEvent) -> void:
 	if e is InputEventScreenTouch and (e as InputEventScreenTouch).pressed:
 		pos = (e as InputEventScreenTouch).position
 	elif e is InputEventMouseButton and (e as InputEventMouseButton).pressed:
+		if e.device == InputEvent.DEVICE_ID_EMULATION:
+			return               # the mouse copy Android makes of a touch: the touch itself already counted
 		pos = (e as InputEventMouseButton).position
 	var key := (e is InputEventKey and (e as InputEventKey).pressed and not (e as InputEventKey).echo) \
 		or (e is InputEventJoypadButton and (e as InputEventJoypadButton).pressed)
+	if (pos.x >= 0.0 or key) and Time.get_ticks_msec() - _last_act < 350:
+		return                   # one tap = one choice (a new list opens under the finger)
+	if pos.x >= 0.0 or key:
+		_last_act = Time.get_ticks_msec()
 	if not _started:
 		if pos.x >= 0.0 or key:
 			get_viewport().set_input_as_handled()

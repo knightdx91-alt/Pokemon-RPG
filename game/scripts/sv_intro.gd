@@ -192,6 +192,8 @@ func _layout() -> void:
 func _input(e: InputEvent) -> void:
 	if UpdateUI.open:
 		return                         # the update pop-up keeps its own taps
+	if e is InputEventMouseButton and e.device == InputEvent.DEVICE_ID_EMULATION:
+		return                         # Android's mouse copy of a touch: the touch already counted
 	var tap := (e is InputEventScreenTouch and (e as InputEventScreenTouch).pressed) \
 		or (e is InputEventMouseButton and (e as InputEventMouseButton).pressed and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT) \
 		or e.is_action_pressed("ui_accept")

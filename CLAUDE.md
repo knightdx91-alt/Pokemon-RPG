@@ -1009,3 +1009,8 @@ git works).
   decor / room_props (0.4.60-0.4.64 shipped without route wild tables, flowers and lamps); it now keeps everything lge_kanto_towns wrote.
   Testing new tiles locally: copy build/world/v1/*.wt into user://world/v1/ AND write each <key>.wt.v with world.json's hash, or the
   game silently downloads the old tiles from R2.
+- ⚠️ Taps count twice on Android (v0.4.66, owner: "Clicking new game doesn't do anything"): Godot's emulate_mouse_from_touch sends a
+  mouse click (device InputEvent.DEVICE_ID_EMULATION) after every touch. On the title with a save, the touch opened "Start over / Go
+  back" and the mouse copy hit "Go back" (same spot as New Game). sv_title, za_menu, sv_intro and sv_field's speech box now ignore
+  emulated mouse events; sv_title also ignores a second choice within 350 ms. Any new screen reading both touch and mouse must do
+  the same. Test: parse a ScreenTouch AND a MouseButton with device = DEVICE_ID_EMULATION (scratchpad ng2.gd pattern).

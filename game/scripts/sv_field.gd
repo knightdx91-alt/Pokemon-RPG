@@ -990,6 +990,8 @@ func _say(lines: Array) -> void:
 		await get_tree().process_frame
 
 func _box_input(e: InputEvent) -> bool:
+	if e is InputEventMouseButton and e.device == InputEvent.DEVICE_ID_EMULATION:
+		return false
 	if not _box or not _box.visible:
 		return false
 	var tap: bool = (e is InputEventScreenTouch and e.pressed) or (e is InputEventMouseButton and e.pressed) \
