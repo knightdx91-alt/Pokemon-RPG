@@ -21,6 +21,7 @@ ModelCache="*res://scripts/model_cache.gd"
 SvAssets="*res://scripts/sv_assets.gd"
 Music="*res://scripts/music.gd"
 Save="*res://scripts/save.gd"
+Portraits="*res://scripts/portraits.gd"
 
 [display]
 window/size/viewport_width=512

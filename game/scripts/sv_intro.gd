@@ -61,6 +61,9 @@ var _gender := "boy"
 var _name := ""
 var _rival := ""
 var _partner := 0
+var _face: PanelContainer
+var _face_img: TextureRect
+var _face_ask := 0
 var _shiny := false
 var _shown: Array = []      # 3D models put up for a choice
 var _done := false
@@ -157,6 +160,18 @@ func _ui() -> void:
 	_box.add_child(v)
 	_box.visible = false
 	R.add_child(_box)
+	# a Pokémon's face beside the speech box (Mystery Dungeon DX's portraits, Portraits autoload)
+	_face = PanelContainer.new()
+	_face.add_theme_stylebox_override("panel", SvUi.style(Color(0.07, 0.1, 0.17, 0.95), 18, 3, Color(0.95, 0.75, 0.2), 6))
+	_face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_face_img = TextureRect.new()
+	_face_img.custom_minimum_size = Vector2(150, 150)
+	_face_img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_face_img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_face_img.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_face.add_child(_face_img)
+	_face.visible = false
+	R.add_child(_face)
 	_choices = VBoxContainer.new()
 	_choices.add_theme_constant_override("separation", 12)
 	R.add_child(_choices)
@@ -170,6 +185,7 @@ func _layout() -> void:
 	_box.custom_minimum_size = Vector2(w, 200)
 	_choices.size = Vector2(minf(380.0, R.size.x * 0.45), 0)
 	_choices.position = Vector2(R.size.x - _choices.size.x - 30.0, maxf(30.0, R.size.y - 260.0 - _choices.get_combined_minimum_size().y))
+	_face.position = Vector2(_box.position.x + 10.0, _box.position.y - 176.0)
 	_status.position = Vector2(R.size.x * 0.5 - 300, R.size.y * 0.45)
 	_status.size = Vector2(600, 60)
 
@@ -341,6 +357,7 @@ func _partner_quiz() -> void:
 			rerolled = true
 			_clear_shown()
 			continue
+		_show_face(picks[c], "normal")
 		await _say(T.confirm.replace("{S}", quiz.species_name(picks[c])), "Professor Oak", true)
 		if await _choose(["Yes", "No"]) == 0:
 			_partner = picks[c]
@@ -349,12 +366,29 @@ func _partner_quiz() -> void:
 			for i in _shown.size():
 				if i != c:
 					(_shown[i] as Node3D).visible = false
+			_show_face(_partner, "joyous")
 			await _say(T.chosen.replace("{S}", quiz.species_name(_partner)))
+			_hide_face()
 			_clear_shown()
 			break
+		_hide_face()
 		_clear_shown()
 	_oak.visible = true
 	_frame_oak()
+
+## Shows a species' face (when Mystery Dungeon DX has one) above the speech box.
+func _show_face(dex: int, expression: String) -> void:
+	_face_ask += 1
+	var ask := _face_ask
+	var t: Texture2D = await Portraits.face(dex, expression)
+	if ask != _face_ask:
+		return            # hidden or replaced while it downloaded
+	_face_img.texture = t
+	_face.visible = t != null
+
+func _hide_face() -> void:
+	_face_ask += 1
+	_face.visible = false
 
 func _clear_shown() -> void:
 	for n in _shown:

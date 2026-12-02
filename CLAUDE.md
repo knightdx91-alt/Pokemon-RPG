@@ -850,3 +850,10 @@ git works).
   (1024 x 1024, 6 x 6 cells of 160 px, ~20 expressions, the rest placeholders marked 特殊NN), `<name>_00.ab` = the 3D model
   (SkinnedMesh, body / eye / mouth textures, event animations), `_10` = an alternate. `pegawde_cNNN_<name>.ab` = small pixel
   sticker sprites (a few frames, ~250 species; NNN is not the dex number).
+- Portraits in the game (v0.4.52): `python3 tools/mdx_portraits.py /tmp/mdx/romfs <out>` -> <dex>.webp (960 x 640, 6 x 4 cells of
+  160 px) for 413 species, uploaded to R2 `portraits/v1/` (`bash tools/r2_upload.sh <out> portraits/v1`). Bundle -> dex comes from
+  the names (Game Freak romaji of the Japanese names; katakana from PokeAPI's pokemon_species_names.csv converted once, 11 by hand)
+  in tools/mdx_dex.json: DX's pokemon_data_info.bin numbers species in its own order, NOT the dex. Autoload `Portraits`
+  (scripts/portraits.gd): `await Portraits.face(dex, "joyous")` -> AtlasTexture or null (no portrait / offline), cached in
+  user://portraits/v1/; EXPRESSIONS lists the 20 cells. Used in sv_intro: the candidate's face (normal) at "Is that your choice?"
+  and the partner's (joyous) at "has chosen you as well!". 180 of the 348 partner species have one.
