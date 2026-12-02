@@ -976,6 +976,11 @@ git works).
   BaseColorMap: colour = BaseColorMap1 x `Tiling` on UV0, baked shading = GrayAlbedoMap's RED channel on UV1 (G / B hold
   other data: using RGB gave a rainbow floor). sv_model exports extras {"sv": "tiled", tiling, gray, gray_strength};
   shaders/sv_tiled.gdshader. Room tour script: scratchpad kanto/tour.gd (goes into one building per room model, screenshots).
+- Cameras (v0.4.62): indoors the camera stays under the ceiling (ray up from the head; rooms with no ceiling, Scarlet's
+  a_com_house_*, count 1.4 m over the head) by lowering the pitch, and the background is a warm indoor colour, not sky.
+  a_com_house_* rooms: enter at (0, -1.3) facing -z. Outdoors the pull-in steps 0.25 m from 0.3 m behind the head, minimum
+  0.45 m, through the virtual `cam_blocked(q)` (sv_world: building boxes + 0.75 m margin up to 14 m over the ground), so the
+  camera no longer sits inside a wall showing a building's hollow inside.
 - ⚠️ Update pop-up taps (0.4.59): sv_title read `UpdateUI.get("open")`, a property update_ui.gd never had, so the title's _input took
   every tap and "Download and install" / "Later" never worked on the Z-A title. update_ui.gd now has `open` (shade visible) and every
   _input that grabs taps (sv_title, touch_controls, za_menu, sv_field, message_box, field, sv_intro) returns while it's open.

@@ -911,6 +911,15 @@ func _decor() -> void:
 		_instance(m, by[m], 160.0 if m.begins_with("plants_me_tree") or m.begins_with("za_") else 70.0,
 			not m.contains("cosmos") and not m.contains("amapola") and not m.contains("purslane") and not m.contains("flower"))
 
+## Outdoors the camera keeps out of buildings with room to spare (their boxes are drawn 0.3 m inside the walls) and out
+## of tree trunks / lamps; open ground, sea and slopes don't stop it.
+func cam_blocked(q: Vector3) -> bool:
+	if inside != "":
+		return false
+	if q.y < height_at(q.x, q.z) + 14.0 and _in_building(q.x, q.z, 0.75):     # (hills: sv_paldea lifts the camera)
+		return true
+	return false
+
 func _in_building(x: float, z: float, margin := 0.0) -> bool:
 	for b in _hbox.get(Vector2i(int(floor(x / 16.0)), int(floor(z / 16.0))), []):
 		var dx := x - float(b[0]); var dz := z - float(b[1])

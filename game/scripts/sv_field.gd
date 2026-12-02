@@ -577,28 +577,40 @@ func _update_camera(dt: float) -> void:
 		p = deg_to_rad(maxf(pitch, 32.0))
 		back = Vector3(sin(y) * cos(p), sin(p), cos(y) * cos(p))
 		d = 3.2
+		# stay under the ceiling; rooms without one (Scarlet's house rooms) count their wall tops, ~1.5 m over the head
+		var space := get_world_3d().direct_space_state
+		var up := space.intersect_ray(PhysicsRayQueryParameters3D.create(target, target + Vector3.UP * 6.0))
+		var top: float = (float(up.position.y) - 0.3) if up else target.y + 1.4
 		var q := PhysicsRayQueryParameters3D.create(target, target + back * d)
-		var hit := get_world_3d().direct_space_state.intersect_ray(q)
+		var hit := space.intersect_ray(q)
 		if hit:
 			d = maxf(0.8, target.distance_to(hit.position) - 0.3)
+		if target.y + sin(p) * d > top:
+			p = asin(clampf((top - target.y) / d, 0.08, 1.0))
+			back = Vector3(sin(y) * cos(p), sin(p), cos(y) * cos(p))
 		var want_in := target + back * d
 		cam.position = cam.position.lerp(want_in, ease) if dt < 1.0 else want_in
 		cam.look_at(target, Vector3.UP)
 		return
 	# pull the camera in front of trees and walls between it and the player (checked on the tile grid)
-	var k := 1.5
+	# fine steps from right behind the head, so the camera never ends up inside a wall (and shows a building's hollow inside)
+	var k := 0.3
 	while k <= cam_dist:
 		var q := target + back * k
-		if blocked_at(q.x, q.z) and q.y < 9.0:
-			d = maxf(1.6, k - 0.6)
+		if cam_blocked(q):
+			d = maxf(0.45, k - 0.4)
 			break
-		k += 0.5
+		k += 0.25
 	var want := target + back * d
 	var wy := water_at(want.x, want.z)
 	if not is_nan(wy) and not is_inf(wy):
 		want.y = maxf(want.y, wy + ZA_WATER_GAP)
 	cam.position = cam.position.lerp(want, ease) if dt < 1.0 else want
 	cam.look_at(target, Vector3.UP)
+
+## Would the camera be inside something solid here? (Towns override it with their buildings' boxes.)
+func cam_blocked(q: Vector3) -> bool:
+	return blocked_at(q.x, q.z) and q.y < 9.0
 
 ## The water surface under a point (-INF where there's none); maps with water override it.
 func water_at(_x: float, _z: float) -> float:
@@ -723,6 +735,9 @@ func _light_inside(on: bool) -> void:
 		e.ambient_light_energy = 0.62
 		e.fog_enabled = false
 		e.tonemap_exposure = 0.85
+		_out_light["bg"] = e.background_mode
+		e.background_mode = Environment.BG_COLOR     # no sky through a room's open top: a warm indoor shade
+		e.background_color = Color(0.36, 0.32, 0.28)
 		if _room_light == null:
 			_room_light = DirectionalLight3D.new()
 			_room_light.rotation_degrees = Vector3(-72, 20, 0)
@@ -741,6 +756,7 @@ func _light_inside(on: bool) -> void:
 			e.ambient_light_color = _out_light.amb_col
 			e.fog_enabled = _out_light.fog
 			e.tonemap_exposure = _out_light.exp
+			e.background_mode = _out_light.get("bg", Environment.BG_SKY)
 
 ## Where you stand after leaving a building: [position, heading]. Twinleaf's doors all face south.
 func _exit_at(key: String) -> Array:

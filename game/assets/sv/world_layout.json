@@ -455,9 +455,9 @@
   {
    "model": "npc_tr1340_jyouthf",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -470,11 +470,11 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "Technology is incredible!",
     "Now you can connect your smartphone to your game console and send data between them!"
@@ -515,9 +515,9 @@
   {
    "model": "npc_tr1340_jyouthf",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -530,11 +530,11 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "Technology is incredible!",
     "Now you can connect your smartphone to your game console and send data between them!"
@@ -575,9 +575,9 @@
   {
    "model": "npc_tr1340_jyouthf",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -590,11 +590,11 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "Technology is incredible!",
     "Now you can connect your smartphone to your game console and send data between them!"
@@ -692,9 +692,9 @@
   {
    "model": "npc_tr1360_grandmother",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -706,11 +706,11 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "OK, everyone!",
     "Where can you find information that is useful for Trainers?",
@@ -723,11 +723,11 @@
   {
    "model": "npc_tr1320_jchildm",
    "pos": [
-    0,
+    1.4,
     0.0,
-    -1
+    -2.6
    ],
-   "heading": 0.0,
+   "heading": -1.5708,
    "lines": [
     "If you walk around with your Pok\u00e9mon or let them battle, they\u2019ll grow to love you even more!"
    ],
@@ -1071,9 +1071,9 @@
   {
    "model": "npc_tr1340_jyouthf",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -1086,11 +1086,11 @@
   {
    "model": "npc_tr1320_jchildm",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "The Viridian City Gym Leader has returned!"
    ],
@@ -1129,9 +1129,9 @@
   {
    "model": "npc_tr1350_grandfather",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -1143,11 +1143,11 @@
   {
    "model": "npc_tr1360_grandmother",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "ODDISH: Compaaah!"
    ],
@@ -1185,9 +1185,9 @@
   {
    "model": "npc_tr1320_jchildm",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -1200,11 +1200,11 @@
   {
    "model": "npc_tr1510_villagerf",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "This Pok\u00e9mon Gym is always closed...",
     "I wonder who the Gym Leader is..."
@@ -1243,9 +1243,9 @@
   {
    "model": "npc_tr1000_brother",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -1258,11 +1258,11 @@
   {
    "model": "npc_tr1010_sister",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "Oh, then good!"
    ],
@@ -1316,9 +1316,9 @@
   {
    "model": "npc_tr1320_jchildm",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -1331,11 +1331,11 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "\u201cDiary: July 5 We discovered a new Pok\u00e9mon deep in",
     "the jungle.\u201d"
@@ -1346,11 +1346,11 @@
   {
    "model": "npc_tr1510_villagerf",
    "pos": [
-    0,
+    1.4,
     0.0,
-    -1
+    -2.6
    ],
-   "heading": 0.0,
+   "heading": -1.5708,
    "lines": [
     "\u201cDiary: July 10 We christened the newly discovered",
     "Pok\u00e9mon \u2018Mew.\u2019\u201d"
@@ -1609,9 +1609,9 @@
   {
    "model": "npc_tr1340_jyouthf",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -1623,11 +1623,11 @@
   {
    "model": "npc_tr1320_jchildm",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "MAGMAR: Mamama!"
    ],
@@ -1668,9 +1668,9 @@
   {
    "model": "npc_tr1340_jyouthf",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -1683,11 +1683,11 @@
   {
    "model": "npc_tr1360_grandmother",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "Scientists sometimes go into the Pok\u00e9mon Mansion to carry out different experiments."
    ],
@@ -1725,9 +1725,9 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -1742,11 +1742,11 @@
   {
    "model": "npc_tr1340_jyouthf",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "The Cinnabar Island Gym\u2019s Blaine is an odd one.",
     "He\u2019s lived on the island since way before the Pok\u00e9mon Lab was built."
@@ -1785,9 +1785,9 @@
   {
    "model": "npc_tr1000_brother",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -1799,11 +1799,11 @@
   {
    "model": "npc_tr1010_sister",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "The door is locked!",
     "There\u2019s a message written in small letters on the door...",
@@ -1861,9 +1861,9 @@
   {
    "model": "npc_tr1360_grandmother",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -1875,11 +1875,11 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "It\u2019s full of old Pok\u00e9mon goods and merchandise!"
    ],
@@ -1889,11 +1889,11 @@
   {
    "model": "npc_tr1510_villagerf",
    "pos": [
-    0,
+    1.4,
     0.0,
-    -1
+    -2.6
    ],
-   "heading": 0.0,
+   "heading": -1.5708,
    "lines": [
     "DIGLETT: Dig?"
    ],
@@ -2042,9 +2042,9 @@
   {
    "model": "npc_tr1360_grandmother",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -2058,11 +2058,11 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "There are ways you can get special bonuses when you catch a Pok\u00e9mon!",
     "Number one! Time your throw to land when the ring is small!",
@@ -2075,11 +2075,11 @@
   {
    "model": "npc_tr1510_villagerf",
    "pos": [
-    0,
+    1.4,
     0.0,
-    -1
+    -2.6
    ],
-   "heading": 0.0,
+   "heading": -1.5708,
    "lines": [
     "If you catch the same Pok\u00e9mon species over and over, you\u2019ll get a Catch Combo.",
     "If you can keep it going, I hear you\u2019ll be more likely to run into Shiny Pok\u00e9mon!"
@@ -2138,9 +2138,9 @@
   {
    "model": "npc_tr1360_grandmother",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -2153,11 +2153,11 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "Hmm? You\u2019ve met Bill?",
     "He\u2019s my grandson!",
@@ -2169,11 +2169,11 @@
   {
    "model": "npc_tr1510_villagerf",
    "pos": [
-    0,
+    1.4,
     0.0,
-    -1
+    -2.6
    ],
-   "heading": 0.0,
+   "heading": -1.5708,
    "lines": [
     "My big brother Bill\u2019s job is transferring Pok\u00e9mon so people can send Pok\u00e9mon to one another!",
     "He\u2019s the one who developed the Box system.",
@@ -2488,9 +2488,9 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -2503,11 +2503,11 @@
   {
    "model": "npc_tr1320_jchildm",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "That Pok\u00e9 Ball over there... Were you wanting that?",
     "Well, so was I!",
@@ -2547,9 +2547,9 @@
   {
    "model": "npc_tr1350_grandfather",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -2561,11 +2561,11 @@
   {
    "model": "npc_tr1360_grandmother",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "SLOWPOKE: Slooow?"
    ],
@@ -2603,9 +2603,9 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -2617,11 +2617,11 @@
   {
    "model": "npc_tr1510_villagerf",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "LAPRAS: Wa! Wa!"
    ],
@@ -2659,9 +2659,9 @@
   {
    "model": "npc_tr1000_brother",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -2673,11 +2673,11 @@
   {
    "model": "npc_tr1010_sister",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "This empty house was borrowed and repurposed as a place to share information, but...",
     "With all these experts around, the place feels a little tense."
@@ -2716,9 +2716,9 @@
   {
    "model": "npc_tr1320_jchildm",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -2731,11 +2731,11 @@
   {
    "model": "npc_tr1320_jchildm",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "The Safari Zone has the Playful Park out in front!",
     "Out back is the GO Park complex!"
@@ -2777,9 +2777,9 @@
   {
    "model": "npc_tr1350_grandfather",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -2791,11 +2791,11 @@
   {
    "model": "npc_tr1360_grandmother",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "VOLTORB: No orb..."
    ],
@@ -2833,9 +2833,9 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -2847,11 +2847,11 @@
   {
    "model": "npc_tr1510_villagerf",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "KABUTO: Kabu..."
    ],
@@ -2908,9 +2908,9 @@
   {
    "model": "npc_tr1360_grandmother",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -2923,11 +2923,11 @@
   {
    "model": "npc_tr1400_breseacher",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "We have two Fossils of rare, prehistoric Pok\u00e9mon on exhibit."
    ],
@@ -2937,11 +2937,11 @@
   {
    "model": "npc_tr1510_villagerf",
    "pos": [
-    0,
+    1.4,
     0.0,
-    -1
+    -2.6
    ],
-   "heading": 0.0,
+   "heading": -1.5708,
    "lines": [
     "It\u2019s a piece of amber with a beautiful gold color."
    ],
@@ -2994,9 +2994,9 @@
   {
    "model": "npc_tr1360_grandmother",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -3008,11 +3008,11 @@
   {
    "model": "npc_tr1320_jchildm",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "Nidoran, sit!"
    ],
@@ -3022,11 +3022,11 @@
   {
    "model": "npc_tr1510_villagerf",
    "pos": [
-    0,
+    1.4,
     0.0,
-    -1
+    -2.6
    ],
-   "heading": 0.0,
+   "heading": -1.5708,
    "lines": [
     "We got our Pok\u00e9mon in a trade, so it\u2019s finicky and hard to handle.",
     "Pok\u00e9mon that you get from trades grow faster, but they won\u2019t listen to a weak Trainer in battle.",
@@ -3414,9 +3414,9 @@
   {
    "model": "npc_tr1320_jchildm",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -3428,11 +3428,11 @@
   {
    "model": "npc_tr1320_jchildm",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "The display of those Fossils found on Mt. Moon was really something, wasn\u2019t it?"
    ],
@@ -3470,9 +3470,9 @@
   {
    "model": "npc_tr1380_villagefs",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -3484,11 +3484,11 @@
   {
    "model": "npc_tr1380_villagefs",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "I\u2019m spraying Repel around to keep wild Pok\u00e9mon out of my flower beds!"
    ],
@@ -3526,9 +3526,9 @@
   {
    "model": "npc_tr1380_villagefs",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -3540,11 +3540,11 @@
   {
    "model": "npc_tr1510_villagerf",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "CATERPIE: Pi?"
    ],
@@ -3583,9 +3583,9 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -3598,11 +3598,11 @@
   {
    "model": "npc_tr1010_sister",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "GEODUDE: Duuude..."
    ],
@@ -3641,9 +3641,9 @@
   {
    "model": "npc_tr1340_jyouthf",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -3656,11 +3656,11 @@
   {
    "model": "npc_tr1320_jchildm",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "There aren\u2019t many serious Pok\u00e9mon Trainers here in Pewter City.",
     "They\u2019re all Bug Catchers and the like. You know, just hobbyists.",
@@ -3700,9 +3700,9 @@
   {
    "model": "npc_tr1360_grandmother",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -3716,11 +3716,11 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "Oh, you retrieved the TM? Thank you very much!",
     "You can keep that, though. I\u2019ve decided to take my time training Diglett and have them learn Dig",
@@ -3732,11 +3732,11 @@
   {
    "model": "npc_tr1510_villagerf",
    "pos": [
-    0,
+    1.4,
     0.0,
-    -1
+    -2.6
    ],
-   "heading": 0.0,
+   "heading": -1.5708,
    "lines": [
     "Team Rocket must be trying to dig their way into something no good!"
    ],
@@ -3904,9 +3904,9 @@
   {
    "model": "npc_tr1360_grandmother",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -3920,11 +3920,11 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "ONIXIE: Jam jam."
    ],
@@ -3962,9 +3962,9 @@
   {
    "model": "npc_tr1360_grandmother",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -3976,11 +3976,11 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "SANDSHREW: Shoo..."
    ],
@@ -4347,9 +4347,9 @@
   {
    "model": "npc_tr1340_jyouthf",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -4361,11 +4361,11 @@
   {
    "model": "npc_tr1320_jchildm",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "What a shame... The people here were robbed!",
     "Someone even saw the thieves escape, and they say it was none other than Team Rocket!",
@@ -4408,9 +4408,9 @@
   {
    "model": "npc_tr1340_jyouthf",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -4424,11 +4424,11 @@
   {
    "model": "npc_tr1360_grandmother",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "Electrode is taking a snooze..."
    ],
@@ -4466,9 +4466,9 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -4480,11 +4480,11 @@
   {
    "model": "npc_tr1320_jchildm",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "You know the guy who lives in that house there?",
     "He\u2019s collected bikes from all over the world!"
@@ -4526,9 +4526,9 @@
   {
    "model": "npc_tr1320_jchildm",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -4541,11 +4541,11 @@
   {
    "model": "npc_tr1010_sister",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "You\u2019re making some sort of encyclopedia of Pok\u00e9mon? That sounds like a fun time!"
    ],
@@ -4587,9 +4587,9 @@
   {
    "model": "npc_tr1340_jyouthf",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -4602,11 +4602,11 @@
   {
    "model": "npc_tr1340_jyouthf",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "Electrode! Use Swift!",
     "No, no, not that move! Oooh, Pok\u00e9mon are so hard to control!",
@@ -4646,9 +4646,9 @@
   {
    "model": "npc_tr1350_grandfather",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -4660,11 +4660,11 @@
   {
    "model": "npc_tr1360_grandmother",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "Electrode is ignoring orders..."
    ],
@@ -4705,9 +4705,9 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -4720,11 +4720,11 @@
   {
    "model": "npc_tr1320_jchildm",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "There\u2019s a tree growing in front of the Pok\u00e9 Mart. It\u2019s blocking the way to the route to the south!",
     "I think there\u2019s a long way around, though..."
@@ -4766,9 +4766,9 @@
   {
    "model": "npc_tr1340_jyouthf",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -4781,11 +4781,11 @@
   {
    "model": "npc_tr1340_jyouthf",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "Electrode! Use Tackle! Now!",
     "D\u2019aww... Failed again?"
@@ -4870,9 +4870,9 @@
   {
    "model": "npc_tr1360_grandmother",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -4884,11 +4884,11 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "CLEFAIRY: Pi pippippi!"
    ],
@@ -4898,11 +4898,11 @@
   {
    "model": "npc_tr1510_villagerf",
    "pos": [
-    0,
+    1.4,
     0.0,
-    -1
+    -2.6
    ],
-   "heading": 0.0,
+   "heading": -1.5708,
    "lines": [
     "NIDORAN\u2640: Kaaaoooh!"
    ],
@@ -5022,9 +5022,9 @@
   {
    "model": "npc_tr1360_grandmother",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -5036,11 +5036,11 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "That game where the Pok\u00e9mon fly through the sky is a huge hit!",
     "We\u2019re positively raking in the cash now! I feel like I\u2019m on cloud nine!"
@@ -5051,11 +5051,11 @@
   {
    "model": "npc_tr1510_villagerf",
    "pos": [
-    0,
+    1.4,
     0.0,
-    -1
+    -2.6
    ],
-   "heading": 0.0,
+   "heading": -1.5708,
    "lines": [
     "Maybe if we offered Pok\u00e9mon as prizes to the top scorers, we could make even more money...",
     "Huh? What? I wasn\u2019t talking to you, kid!"
@@ -5110,9 +5110,9 @@
   {
    "model": "npc_tr1360_grandmother",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -5125,11 +5125,11 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "Whew! Thank goodness this department store has benches!",
     "...You\u2019ll know exactly what I mean when you get older."
@@ -5140,11 +5140,11 @@
   {
    "model": "npc_tr1510_villagerf",
    "pos": [
-    0,
+    1.4,
     0.0,
-    -1
+    -2.6
    ],
-   "heading": 0.0,
+   "heading": -1.5708,
    "lines": [
     "It\u2019s not like I need anything here. I just come to meet up with friends."
    ],
@@ -5198,9 +5198,9 @@
   {
    "model": "npc_tr1360_grandmother",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -5213,11 +5213,11 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "My Pok\u00e9mon are weak, so I often buy medicines at the department store."
    ],
@@ -5227,11 +5227,11 @@
   {
    "model": "npc_tr1510_villagerf",
    "pos": [
-    0,
+    1.4,
     0.0,
-    -1
+    -2.6
    ],
-   "heading": 0.0,
+   "heading": -1.5708,
    "lines": [
     "Hey, you... Mmm...nmm...nom... Y\u2019know what I heard?",
     "Seems there\u2019re several floors hidden below the Game Corner..."
@@ -5284,9 +5284,9 @@
   {
    "model": "npc_tr1360_grandmother",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -5302,11 +5302,11 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "I sometimes see suspicious-looking people in this Game Corner.",
     "I wonder what they\u2019re up to."
@@ -5317,11 +5317,11 @@
   {
    "model": "npc_tr1350_grandfather",
    "pos": [
-    0,
+    1.4,
     0.0,
-    -1
+    -2.6
    ],
-   "heading": 0.0,
+   "heading": -1.5708,
    "lines": [
     "Gahaha! I broke my high score! If only every day were like this..."
    ],
@@ -5660,9 +5660,9 @@
   {
    "model": "npc_tr1010_sister",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -5675,11 +5675,11 @@
   {
    "model": "npc_tr1340_jyouthf",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "Haha! This Gym is great! It\u2019s full of strong Trainers!"
    ],
@@ -5719,9 +5719,9 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -5734,11 +5734,11 @@
   {
    "model": "npc_tr1350_grandfather",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "POLIWRATH: Ribi ribit!"
    ],
@@ -5776,9 +5776,9 @@
   {
    "model": "npc_tr1360_grandmother",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -5792,11 +5792,11 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "JIGGLYPUFF: Fhun fhun!"
    ],
@@ -5834,9 +5834,9 @@
   {
    "model": "npc_tr1510_villagerf",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -5848,11 +5848,11 @@
   {
    "model": "npc_tr1320_jchildm",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "Grandma, I\u2019m hungry!"
    ],
@@ -5890,9 +5890,9 @@
   {
    "model": "npc_tr1010_sister",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -5904,11 +5904,11 @@
   {
    "model": "npc_tr1340_jyouthf",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "Handmade Pok\u00e9mon accessories! Go take a look on the fifth floor of the department store!"
    ],
@@ -5947,9 +5947,9 @@
   {
    "model": "npc_tr1320_jchildm",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -5962,11 +5962,11 @@
   {
    "model": "npc_tr1350_grandfather",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "Awww... I lost again at the Game Corner!",
     "I guess the people who are so good at the games there must be putting in more effort than I do..."
@@ -6006,9 +6006,9 @@
   {
    "model": "npc_tr1360_grandmother",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -6020,11 +6020,11 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "What d\u2019you think you\u2019re doing running around here?! We\u2019re Team Rocket, don\u2019t you know!"
    ],
@@ -6064,9 +6064,9 @@
   {
    "model": "npc_tr1510_villagerf",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -6078,11 +6078,11 @@
   {
    "model": "npc_tr1000_brother",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "It\u2019s a strange vehicle with a bunch of balloons attached to it!"
    ],
@@ -6120,9 +6120,9 @@
   {
    "model": "npc_tr1340_jyouthf",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -6134,11 +6134,11 @@
   {
    "model": "npc_tr1340_jyouthf",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "RATTATA: Gnaw gnaw!"
    ],
@@ -6176,9 +6176,9 @@
   {
    "model": "npc_tr1320_jchildm",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -6191,11 +6191,11 @@
   {
    "model": "npc_tr1350_grandfather",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "Haha! This Gym is great! It\u2019s full of strong Trainers!"
    ],
@@ -6205,9 +6205,9 @@
   {
    "model": "npc_tr1360_grandmother",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -6220,11 +6220,11 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "My daughter likes to mimic people. It\u2019s rather vexing.",
     "In fact, people now call her the Copycat because of her mimicry!"
@@ -6235,11 +6235,11 @@
   {
    "model": "npc_tr1510_villagerf",
    "pos": [
-    0,
+    1.4,
     0.0,
-    -1
+    -2.6
    ],
-   "heading": 0.0,
+   "heading": -1.5708,
    "lines": [
     "CHANSEY: Chaan! Sii!"
    ],
@@ -6293,9 +6293,9 @@
   {
    "model": "npc_tr1360_grandmother",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -6308,11 +6308,11 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "PIDGEY: Krrrkoo!"
    ],
@@ -6322,11 +6322,11 @@
   {
    "model": "npc_tr1510_villagerf",
    "pos": [
-    0,
+    1.4,
     0.0,
-    -1
+    -2.6
    ],
-   "heading": 0.0,
+   "heading": -1.5708,
    "lines": [
     "The Copycat is cute!",
     "I hear she really likes Clefairy, so I\u2019m gonna go show it to her once I catch one!"
@@ -6923,9 +6923,9 @@
   {
    "model": "npc_tr1340_jyouthf",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -6937,11 +6937,11 @@
   {
    "model": "npc_tr1320_jchildm",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "Saffron City belongs to Team Rocket!"
    ],
@@ -6979,9 +6979,9 @@
   {
    "model": "npc_tr1350_grandfather",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -6994,11 +6994,11 @@
   {
    "model": "npc_tr1400_breseacher",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "You two young friends beat Team Rocket? That\u2019s amazing!"
    ],
@@ -7037,9 +7037,9 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -7053,11 +7053,11 @@
   {
    "model": "npc_tr1510_villagerf",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "PIDGEOT: Pi piii!"
    ],
@@ -7096,9 +7096,9 @@
   {
    "model": "npc_tr1000_brother",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -7111,11 +7111,11 @@
   {
    "model": "npc_tr1010_sister",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "You wouldn\u2019t believe how much power Saffron City burns through. It\u2019s through the roof!",
     "We\u2019ve got to keep up the maintenance!"
@@ -7155,9 +7155,9 @@
   {
    "model": "npc_tr1400_breseacher",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -7170,11 +7170,11 @@
   {
    "model": "npc_tr1320_jchildm",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "MAGNEMITE: Teeel!"
    ],
@@ -7212,9 +7212,9 @@
   {
    "model": "npc_tr1350_grandfather",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -7226,11 +7226,11 @@
   {
    "model": "npc_tr1360_grandmother",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "Saffron City belongs to Team Rocket!"
    ],
@@ -7268,9 +7268,9 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -7283,11 +7283,11 @@
   {
    "model": "npc_tr1400_breseacher",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "You two young friends beat Team Rocket? That\u2019s amazing!"
    ],
@@ -7297,9 +7297,9 @@
   {
    "model": "npc_tr1360_grandmother",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -7311,11 +7311,11 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "Did you come to pay respects? Bless your Pok\u00e9mon-loving heart, son."
    ],
@@ -7325,11 +7325,11 @@
   {
    "model": "npc_tr1510_villagerf",
    "pos": [
-    0,
+    1.4,
     0.0,
-    -1
+    -2.6
    ],
-   "heading": 0.0,
+   "heading": -1.5708,
    "lines": [
     "Did you come to pay respects? Bless your Pok\u00e9mon-loving heart, girl."
    ],
@@ -7474,9 +7474,9 @@
   {
    "model": "npc_tr1340_jyouthf",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -7491,11 +7491,11 @@
   {
    "model": "npc_tr1340_jyouthf",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "The ghost of the Pok\u00e9mon Tower is gone! Someone must have soothed its restless spirit!",
     "And a Trainer adopted that young Cubone. I\u2019m so glad everything worked out in the end."
@@ -7679,9 +7679,9 @@
   {
    "model": "npc_tr1010_sister",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -7693,11 +7693,11 @@
   {
    "model": "npc_tr1340_jyouthf",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "Really? So there are believers..."
    ],
@@ -7737,9 +7737,9 @@
   {
    "model": "npc_tr1320_jchildm",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -7752,11 +7752,11 @@
   {
    "model": "npc_tr1350_grandfather",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "Ahhh... The smell of incense is so refreshing."
    ],
@@ -7794,9 +7794,9 @@
   {
    "model": "npc_tr1360_grandmother",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -7808,11 +7808,11 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "Really? So there are believers..."
    ],
@@ -7852,9 +7852,9 @@
   {
    "model": "npc_tr1320_jchildm",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -7867,11 +7867,11 @@
   {
    "model": "npc_tr1000_brother",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "Ahhh... The smell of incense is so refreshing."
    ],
@@ -7909,9 +7909,9 @@
   {
    "model": "npc_tr1010_sister",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -7923,11 +7923,11 @@
   {
    "model": "npc_tr1340_jyouthf",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "Really? So there are believers..."
    ],
@@ -7982,9 +7982,9 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -7996,11 +7996,11 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "Hmph!",
     "My Pikachu is twice as cute as that one!"
@@ -8011,11 +8011,11 @@
   {
    "model": "npc_tr1340_jyouthf",
    "pos": [
-    0,
+    1.4,
     0.0,
-    -1
+    -2.6
    ],
-   "heading": 0.0,
+   "heading": -1.5708,
    "lines": [
     "I just adore my Seel! It\u2019s so lovable!",
     "It squeals \u201cKeeew!\u201d when I hug it!"
@@ -8070,9 +8070,9 @@
   {
    "model": "npc_tr1360_grandmother",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -8085,11 +8085,11 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "DUX: Fetch\u2019d!"
    ],
@@ -8473,9 +8473,9 @@
   {
    "model": "npc_tr1340_jyouthf",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -8488,11 +8488,11 @@
   {
    "model": "npc_tr1320_jchildm",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "This is my land. All of it. I own eeeeverything in this square area here!",
     "I\u2019m having my Pok\u00e9mon use Bulldoze to prepare the site so I can build something here!"
@@ -8531,9 +8531,9 @@
   {
    "model": "npc_tr1350_grandfather",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -8546,11 +8546,11 @@
   {
    "model": "npc_tr1320_jchildm",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "Some Pok\u00e9mon don\u2019t just want to walk with you. Some would rather give their Trainer a ride!",
     "I bet it would be pretty great to take a ride with a Pok\u00e9mon that could swim across the water or",
@@ -8591,9 +8591,9 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -8607,11 +8607,11 @@
   {
    "model": "npc_tr1510_villagerf",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "Did you see it? The S.S. Anne is in the harbor right now!"
    ],
@@ -8651,9 +8651,9 @@
   {
    "model": "npc_tr1000_brother",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -8665,11 +8665,11 @@
   {
    "model": "npc_tr1010_sister",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "A Machop is stomping the land flat."
    ],
@@ -8710,9 +8710,9 @@
   {
    "model": "npc_tr1340_jyouthf",
    "pos": [
-    2,
+    1.3,
     0.0,
-    -2.5
+    -4.6
    ],
    "heading": 0.0,
    "lines": [
@@ -8724,11 +8724,11 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    -2,
+    -1.3,
     0.0,
-    -2.5
+    -3.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "This thing here isn\u2019t for resting your feet on, you know.",
     "It\u2019s for tying up your boat!"
@@ -9909,9 +9909,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town001_extra02",
@@ -9955,9 +9955,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town001_extra04",
@@ -10001,9 +10001,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town002_t002fs01",
@@ -10071,9 +10071,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town002_t002r02",
@@ -10163,9 +10163,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town002_extra02",
@@ -10209,9 +10209,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town002_extra04",
@@ -10255,9 +10255,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town002_extra06",
@@ -10301,9 +10301,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town009_t009gym",
@@ -10347,9 +10347,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town009_t009r01",
@@ -10463,9 +10463,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town009_extra02",
@@ -10509,9 +10509,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town009_extra04",
@@ -10555,9 +10555,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town009_extra06",
@@ -10601,9 +10601,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town008_t008gym",
@@ -10647,9 +10647,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town008_t008pc01",
@@ -10740,9 +10740,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town008_t008r03",
@@ -10786,9 +10786,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town008_t008r05",
@@ -10855,9 +10855,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town008_extra02",
@@ -10901,9 +10901,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town008_extra04",
@@ -10947,9 +10947,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town008_extra06",
@@ -10993,9 +10993,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town008_extra08",
@@ -11039,9 +11039,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town008_extra10",
@@ -11085,9 +11085,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town008_extra12",
@@ -11131,9 +11131,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town003_t003gym",
@@ -11177,9 +11177,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town003_t003r01",
@@ -11223,9 +11223,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town003_t003r03",
@@ -11339,9 +11339,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town003_extra02",
@@ -11385,9 +11385,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town003_extra04",
@@ -11431,9 +11431,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town003_extra06",
@@ -11477,9 +11477,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town003_extra08",
@@ -11523,9 +11523,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town003_extra10",
@@ -11569,9 +11569,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town004_t004r01",
@@ -11662,9 +11662,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town004_t004r04",
@@ -11708,9 +11708,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town004_t004fs01",
@@ -11777,9 +11777,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town004_t004r06",
@@ -11846,9 +11846,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town004_extra02",
@@ -11892,9 +11892,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town004_extra04",
@@ -11938,9 +11938,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town004_extra06",
@@ -11984,9 +11984,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town004_extra08",
@@ -12030,9 +12030,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town004_extra10",
@@ -12076,9 +12076,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town004_extra12",
@@ -12122,9 +12122,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town004_extra14",
@@ -12168,9 +12168,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town004_extra16",
@@ -12237,9 +12237,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town007_t007r06",
@@ -12307,9 +12307,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town007_t007r05",
@@ -12353,9 +12353,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town007_t007r04",
@@ -12399,9 +12399,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town007_t007r01",
@@ -12445,9 +12445,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town007_t007r01",
@@ -12491,9 +12491,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town007_extra01",
@@ -12537,9 +12537,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town007_extra03",
@@ -12583,9 +12583,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town007_extra05",
@@ -12629,9 +12629,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town007_extra07",
@@ -12675,9 +12675,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town007_extra09",
@@ -12721,9 +12721,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town007_extra11",
@@ -12767,9 +12767,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town007_extra13",
@@ -12813,9 +12813,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town007_extra15",
@@ -12859,9 +12859,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town007_extra17",
@@ -12905,9 +12905,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town011_t011r01",
@@ -12928,9 +12928,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town011_t011r02",
@@ -12974,9 +12974,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town011_t011r06",
@@ -13020,9 +13020,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town011_t011gym",
@@ -13159,9 +13159,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town011_extra02",
@@ -13205,9 +13205,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town011_extra04",
@@ -13251,9 +13251,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town011_extra06",
@@ -13297,9 +13297,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town011_extra08",
@@ -13343,9 +13343,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town011_extra10",
@@ -13389,9 +13389,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town011_extra12",
@@ -13435,9 +13435,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town005_t005r03",
@@ -13458,9 +13458,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town005_t005r01",
@@ -13551,9 +13551,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town005_t005r04",
@@ -13597,9 +13597,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town005_extra01",
@@ -13643,9 +13643,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town005_extra03",
@@ -13689,9 +13689,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town005_extra05",
@@ -13735,9 +13735,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town005_extra07",
@@ -13781,9 +13781,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town006_t006gym",
@@ -13827,9 +13827,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town006_t006r02",
@@ -13873,9 +13873,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town006_t006r04",
@@ -14001,9 +14001,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town006_extra02",
@@ -14047,9 +14047,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town006_extra04",
@@ -14093,9 +14093,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town006_extra06",
@@ -14139,9 +14139,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town006_extra08",
@@ -14185,9 +14185,9 @@
    "room_spawn": [
     0,
     0,
-    -5
+    -1.3
    ],
-   "room_heading": 0
+   "room_heading": 3.1416
   },
   {
    "key": "town006_extra10",
