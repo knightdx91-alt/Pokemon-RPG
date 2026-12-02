@@ -163,6 +163,12 @@ func play(name: String, loop := false, at := -1.0, hold := false) -> bool:
 		_anims.append(e)
 	return true
 
+## Start the layout's idle loop ("keep"), as the game does while a screen is up.
+func play_keep() -> void:
+	var a := load_json(BASE + archive + "/anims/" + layout_name + "_keep.json")
+	if not a.is_empty():
+		play("keep", bool(a.get("loop", false)))
+
 ## Jump an animation to its last frame (the state it leaves the layout in).
 func settle(name: String) -> void:
 	var a := load_json(BASE + archive + "/anims/" + layout_name + "_" + name + ".json")

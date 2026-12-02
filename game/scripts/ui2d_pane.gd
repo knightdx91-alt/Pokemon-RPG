@@ -41,9 +41,12 @@ var text_color := Color.WHITE
 var text_pos := 0
 var text_align := 0
 var bold := false
+var font_name := ""
+var line_space := 0.0
 var parent_pane: Ui2dPane
 var force_hidden := false
-var force_shown := false         # the menu code shows it whatever the animations say
+var force_shown := false
+var pos_override = null            # a Vector2 in the parent's space (menu code pins a cursor to a button)         # the menu code shows it whatever the animations say
 var tex_lock := false            # set by menu code that gave the pane its own picture: pattern animations keep off
 var align_h := 0
 var spacing := 0.0
@@ -100,6 +103,8 @@ func setup(p: Dictionary, parent: Ui2dPane, mat_from: Ui2d = null) -> void:
 		var fonts: Array = L.get("fonts", [])
 		var fi := int(p.get("font", 0))
 		bold = fi < fonts.size() and String(fonts[fi]).contains("bold")
+		font_name = String(fonts[fi]) if fi < fonts.size() else ""
+		line_space = float(p.get("line_space", 0.0))
 	if not cols.is_empty():
 		for k in 4:
 			var c: Array = cols[k]
@@ -205,7 +210,7 @@ func apply() -> void:
 		if parent_pane.kind == "wnd":
 			# a window's children are laid out from its left edge (Z-A's label chips: icon, label, number)
 			anchor.x = (0.0 - pox) * ps.x
-	position = anchor + Vector2(p_pos.x, -p_pos.y)
+	position = anchor + Vector2(p_pos.x, -p_pos.y) if pos_override == null else pos_override
 	rotation = deg_to_rad(-p_rot.z)
 	scale = p_scale
 	visible = (p_visible or force_shown) and not force_hidden
@@ -244,6 +249,12 @@ func global_rect() -> Rect2:
 	var b := t * r.end
 	return Rect2(Vector2(minf(a.x, b.x), minf(a.y, b.y)), (b - a).abs())
 
+## Keep this pane at a canvas point (Z-A's cursor sits on the focused button's N_cursor anchor).
+func pin_to(global_point: Vector2) -> void:
+	var par := get_parent() as Node2D
+	pos_override = par.get_global_transform().affine_inverse() * global_point if par else global_point
+	position = pos_override
+
 func hide_pane() -> void:
 	force_hidden = true
 	visible = false
@@ -263,45 +274,51 @@ func _draw() -> void:
 		var uvs := PackedVector2Array([uv[0], uv[1], uv[3], uv[2]])
 		draw_polygon(pts, cs, uvs, tex)
 	elif kind == "txt" and text != "":
-		var f := SvUi.font(bold)
-		var fs := font_px()
+		var f := zfont()
+		var h := text_h()
 		var lines := text.split("\n")
-		var lh := f.get_height(fs)
-		var total := lh * lines.size()
+		var lh := h + line_space
+		var total := lh * lines.size() - line_space
 		var vy: float = [0.5, 0.0, 1.0][(text_pos >> 2) & 3] if ((text_pos >> 2) & 3) < 3 else 0.5
 		var hx: float = [0.5, 0.0, 1.0][text_pos & 3] if (text_pos & 3) < 3 else 0.5
-		var y := r.position.y + (r.size.y - total) * vy + f.get_ascent(fs)
+		var y := r.position.y + (r.size.y - total) * vy
 		for line in lines:
-			var w := f.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-			var x := r.position.x + (r.size.x - w) * hx
-			draw_string(f, Vector2(x, y), line, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, colors[0])
+			var w := f.width(line, h)
+			f.draw(self, Vector2(r.position.x + (r.size.x - w) * hx, y), line, h, colors[0])
 			y += lh
 
-## The box this pane draws: its own, or for a window as wide as the text inside it (Z-A's label windows grow).
+## The box this pane draws.
 func draw_rect_local() -> Rect2:
 	return Rect2(_box_origin(), p_size)
 
-## The font size that makes a line as tall as the pane's glyph height (ui2d sizes a font by its line height).
-func font_px() -> int:
-	var f := SvUi.font(bold)
-	var k := f.get_height(100) / 100.0
-	var px := maxf(6.0, font_size / maxf(0.5, k))
-	# a line wider than its box is drawn smaller to fit (the layouts' boxes are sized for the longest line)
+## Z-A's font this text pane names (Univers Condensed / the DIN bitmaps).
+func zfont() -> ZaFont:
+	return ZaFont.by_name(font_name)
+
+## The line height to draw at: the pane's font height, smaller when a line would overflow its box (the layouts' boxes
+## are sized for the longest line the game puts there).
+func text_h() -> float:
+	var h := maxf(4.0, font_size)
 	if text != "" and p_size.x > 0.0:
+		var f := zfont()
 		var w := 0.0
 		for line in text.split("\n"):
-			w = maxf(w, f.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, int(px)).x)
+			w = maxf(w, f.width(line, h))
 		if w > p_size.x:
-			px = maxf(6.0, px * p_size.x / w)
-	return int(px)
+			h = maxf(4.0, h * p_size.x / w)
+	return h
+
+func font_px() -> int:
+	return zfont().px(text_h())
 
 func text_width() -> float:
 	if text == "":
 		return 0.0
-	var f := SvUi.font(bold)
+	var f := zfont()
+	var h := text_h()
 	var w := 0.0
 	for line in text.split("\n"):
-		w = maxf(w, f.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, font_px()).x)
+		w = maxf(w, f.width(line, h))
 	return w
 
 ## An alignment pane lines its visible children up in a row (or a column), packed with `spacing`; align_h 0 / 1 / 2

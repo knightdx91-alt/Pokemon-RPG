@@ -129,7 +129,7 @@ func _fill() -> void:
 	if money:
 		money.text = commas(int(Save.data.get("money", 0)))
 	# Mable's Research -> hidden; the mission panel says where you are
-	for n in ["N_mresearch_00", "N_flavor_01", "N_flavor_02", "N_flavor_03", "A_opguide_01", "L_cursor_00"]:
+	for n in ["N_mresearch_00", "N_flavor_01", "N_flavor_02", "N_flavor_03", "A_opguide_01"]:
 		var p := L.pane(n)
 		if p:
 			p.hide_pane()
@@ -242,10 +242,20 @@ func _push(sc: Dictionary) -> void:
 		stage.move_child(nl, -1)
 	nl.visible = true
 	nl.play("in")
+	nl.play_keep()
 	for r in sc.rows:
 		var u: Ui2d = r.ui
 		u.play("active", false, -1.0, true)
 		u.play("unselect", false, -1.0, true)
+	var cur := nl.part("L_cursor_00")
+	if cur and not (sc.rows as Array).is_empty() and not sc.get("no_cursor", false):
+		var cp := nl.pane("L_cursor_00")
+		cp.force_hidden = false
+		cp.force_shown = true
+		cp.apply()
+		cur.play("active", false, -1.0, true)
+		cur.play("normal", false, -1.0, true)
+		cur.play("keep", true)
 	_focus(int(sc.get("sel", 0)), true)
 
 func _pop() -> void:
@@ -280,12 +290,37 @@ func _focus(i: int, first := false) -> void:
 	if not first and old != sel:
 		(sc.rows[old].ui as Ui2d).play("unselect")
 	(sc.rows[sel].ui as Ui2d).play("select")
+	(sc.rows[sel].ui as Ui2d).play_keep()
+	_place_cursor.call_deferred()
 	if sc.has("on_focus"):
 		(sc.on_focus as Callable).call(sel)
+
+## Z-A's cursor sits on the focused button's N_cursor anchor.
+func _place_cursor() -> void:
+	var sc := _top()
+	if sc.is_empty() or (sc.rows as Array).is_empty():
+		return
+	var L2: Ui2d = sc.L
+	var cp := L2.pane("L_cursor_00")
+	var b: Ui2d = sc.rows[int(sc.get("sel", 0))].ui
+	var anchor: Ui2dPane = b.pane("N_cursor") if b else null
+	if cp == null or anchor == null or not cp.visible:
+		return
+	cp.pin_to(anchor.global_position)
 
 func _activate(i: int) -> void:
 	var sc := _top()
 	if _closing or sc.is_empty():
+		return
+	# the press: the button's key_select and the cursor's select, then the action (Z-A's decide)
+	var b: Ui2d = sc.rows[i].ui if i < (sc.rows as Array).size() else null
+	if b and b != sc.L:
+		b.play("key_select")
+	var cur := (sc.L as Ui2d).part("L_cursor_00")
+	if cur:
+		cur.play("select")
+	await get_tree().create_timer(4.0 / 60.0).timeout
+	if _screens.is_empty() or _top() != sc:
 		return
 	(sc.tap as Callable).call(i)
 
@@ -439,7 +474,7 @@ func _help_screen() -> Dictionary:
 		b.pane("T_option_top_00").text = String(HELP[i][0])
 		b.play("ptn_icon", false, float(HELP[i][1]), true)
 		rows.append(r)
-	for n in ["L_cursor_00", "A_alignment_00"]:
+	for n in ["A_alignment_00"]:
 		var p := u.pane(n)
 		if p:
 			p.hide_pane()
@@ -487,7 +522,7 @@ func _settings_screen() -> Dictionary:
 		var b: Ui2d = list.part("L_button_00") if i == 0 else list.clone_part("L_button_00", Vector2(0, 72.0 * i))
 		rows.append({"ui": b, "hit": b.pane("P_bg_00")})
 		_fill_setting(b, i)
-	for n in ["L_cursor_00", "A_alignment_00", "N_switch_00"]:
+	for n in ["A_alignment_00", "N_switch_00"]:
 		var p := u.pane(n)
 		if p:
 			p.hide_pane()
@@ -620,7 +655,7 @@ func _bag_screen() -> Dictionary:
 	for i in BAG_ROWS:
 		var b: Ui2d = list.part("L_button_item_00") if i == 0 else list.clone_part("L_button_item_00", Vector2(0, 108.0 * i))
 		rows.append({"ui": b, "hit": b.pane("P_bg_00")})
-	for n in ["N_sort", "L_scrollbar_00", "L_numselect_00", "L_cursor_00"]:
+	for n in ["N_sort", "L_scrollbar_00", "L_numselect_00"]:
 		var p := u.pane(n)
 		if p:
 			p.hide_pane()
