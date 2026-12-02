@@ -110,9 +110,9 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    -2166.69,
+    -2179.17,
     12.66,
-    -1511.82
+    -1479.87
    ],
    "heading": 0.0,
    "lines": [
@@ -260,9 +260,9 @@
   {
    "model": "npc_tr1340_jyouthf",
    "pos": [
-    -1250.73,
+    -1237.23,
     0.66,
-    1057.23
+    1061.73
    ],
    "heading": 4.7124,
    "lines": [
@@ -275,9 +275,9 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    -1409.73,
-    3.73,
-    949.23
+    -1475.73,
+    6.17,
+    899.73
    ],
    "heading": 0.0,
    "lines": [
@@ -290,9 +290,9 @@
   {
    "model": "npc_tr1340_jyouthf",
    "pos": [
-    -1266.33,
+    -1260.63,
     0.66,
-    959.43
+    915.03
    ],
    "heading": 3.1416,
    "lines": [
@@ -305,9 +305,9 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    -1295.73,
+    -1304.73,
     0.66,
-    1030.23
+    1021.23
    ],
    "heading": 0.0,
    "lines": [
@@ -320,9 +320,9 @@
   {
    "model": "npc_tr1340_jyouthf",
    "pos": [
-    -1385.73,
-    5.88,
-    949.23
+    -1439.73,
+    6.17,
+    899.73
    ],
    "heading": 0.0,
    "lines": [
@@ -335,9 +335,9 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    -1385.73,
-    5.88,
-    949.23
+    -1439.73,
+    6.17,
+    899.73
    ],
    "heading": 0.0,
    "lines": [
@@ -350,9 +350,9 @@
   {
    "model": "npc_tr1340_jyouthf",
    "pos": [
-    -1385.73,
-    5.88,
-    949.23
+    -1439.73,
+    6.17,
+    899.73
    ],
    "heading": 0.0,
    "lines": [
@@ -365,9 +365,9 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    -1385.73,
-    5.88,
-    949.23
+    -1439.73,
+    6.17,
+    899.73
    ],
    "heading": 0.0,
    "lines": [
@@ -380,9 +380,9 @@
   {
    "model": "npc_tr1340_jyouthf",
    "pos": [
-    -1385.73,
-    5.88,
-    949.23
+    -1439.73,
+    6.17,
+    899.73
    ],
    "heading": 0.0,
    "lines": [
@@ -395,9 +395,9 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    -1271.73,
+    -1268.73,
     0.66,
-    989.61
+    960.3
    ],
    "heading": 0.0,
    "lines": [
@@ -410,9 +410,9 @@
   {
    "model": "npc_tr1340_jyouthf",
    "pos": [
-    -1287.57,
+    -1292.49,
     0.66,
-    1010.31
+    991.35
    ],
    "heading": 0.0,
    "lines": [
@@ -541,6 +541,66 @@
    ],
    "wander": false,
    "room": "town001_extra03"
+  },
+  {
+   "model": "npc_tr1340_jyouthf",
+   "pos": [
+    1.0,
+    0.0,
+    1.5
+   ],
+   "heading": 3.1416,
+   "lines": [
+    "I\u2019m raising Pok\u00e9mon, too.",
+    "When they get strong, they\u2019ll be able to protect me."
+   ],
+   "wander": false,
+   "room": "town001_extra04"
+  },
+  {
+   "model": "npc_tr1500_villagerm",
+   "pos": [
+    -2.5,
+    0.0,
+    0.5
+   ],
+   "heading": 1.5708,
+   "lines": [
+    "Technology is incredible!",
+    "Now you can connect your smartphone to your game console and send data between them!"
+   ],
+   "wander": false,
+   "room": "town001_extra04"
+  },
+  {
+   "model": "npc_tr1340_jyouthf",
+   "pos": [
+    2,
+    0.0,
+    -2.5
+   ],
+   "heading": 0.0,
+   "lines": [
+    "I\u2019m raising Pok\u00e9mon, too.",
+    "When they get strong, they\u2019ll be able to protect me."
+   ],
+   "wander": false,
+   "room": "town001_extra05"
+  },
+  {
+   "model": "npc_tr1500_villagerm",
+   "pos": [
+    -2,
+    0.0,
+    -2.5
+   ],
+   "heading": 0.0,
+   "lines": [
+    "Technology is incredible!",
+    "Now you can connect your smartphone to your game console and send data between them!"
+   ],
+   "wander": false,
+   "room": "town001_extra05"
   },
   {
    "model": "npc_tr1380_villagefs",
@@ -766,9 +826,9 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    -1323.99,
+    -1387.62,
     11.16,
-    401.04
+    425.7
    ],
    "heading": 0.0,
    "lines": [
@@ -780,9 +840,9 @@
   {
    "model": "npc_tr1320_jchildm",
    "pos": [
-    -1282.65,
+    -1325.61,
     11.16,
-    354.36
+    355.68
    ],
    "heading": 0.0,
    "lines": [
@@ -795,9 +855,9 @@
   {
    "model": "npc_tr1000_brother",
    "pos": [
-    -1170.39,
+    -1157.22,
     11.16,
-    409.2
+    437.94
    ],
    "heading": 0.0,
    "lines": [
@@ -810,9 +870,9 @@
   {
    "model": "npc_tr1010_sister",
    "pos": [
-    -1150.83,
+    -1127.88,
     12.66,
-    281.4
+    246.24
    ],
    "heading": 3.1416,
    "lines": [
@@ -824,9 +884,9 @@
   {
    "model": "npc_tr1340_jyouthf",
    "pos": [
-    -1280.13,
+    -1321.83,
     11.16,
-    384.84
+    401.4
    ],
    "heading": 0.0,
    "lines": [
@@ -838,9 +898,9 @@
   {
    "model": "npc_tr1320_jchildm",
    "pos": [
-    -1187.13,
+    -1182.33,
     9.66,
-    441.06
+    485.73
    ],
    "heading": 4.7124,
    "lines": [
@@ -853,9 +913,9 @@
   {
    "model": "npc_tr1350_grandfather",
    "pos": [
-    -1231.83,
+    -1249.38,
     9.66,
-    438.06
+    481.23
    ],
    "heading": 0.0,
    "lines": [
@@ -867,9 +927,9 @@
   {
    "model": "npc_tr1360_grandmother",
    "pos": [
-    -1082.73,
+    -1025.73,
     12.66,
-    319.86
+    303.93
    ],
    "heading": 0.0,
    "lines": [
@@ -881,9 +941,9 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    -1160.79,
+    -1142.82,
     11.16,
-    348.06
+    346.23
    ],
    "heading": 0.0,
    "lines": [
@@ -895,9 +955,9 @@
   {
    "model": "npc_tr1510_villagerf",
    "pos": [
-    -1252.83,
+    -1280.88,
     11.16,
-    327.06
+    314.73
    ],
    "heading": 3.1416,
    "lines": [
@@ -909,9 +969,9 @@
   {
    "model": "npc_tr1320_jchildm",
    "pos": [
-    -1242.03,
+    -1264.68,
     11.16,
-    327.06
+    314.73
    ],
    "heading": 3.1416,
    "lines": [
@@ -924,9 +984,9 @@
   {
    "model": "npc_tr1010_sister",
    "pos": [
-    -1247.73,
+    -1273.23,
     11.16,
-    330.06
+    319.23
    ],
    "heading": 3.1416,
    "lines": [
@@ -939,9 +999,9 @@
   {
    "model": "npc_tr1340_jyouthf",
    "pos": [
-    -1212.27,
+    -1220.04,
     11.16,
-    280.2
+    244.44
    ],
    "heading": 1.5708,
    "lines": [
@@ -953,9 +1013,9 @@
   {
    "model": "npc_tr1320_jchildm",
    "pos": [
-    -1207.65,
+    -1213.11,
     11.16,
-    280.2
+    244.44
    ],
    "heading": 4.7124,
    "lines": [
@@ -967,9 +1027,9 @@
   {
    "model": "npc_tr1350_grandfather",
    "pos": [
-    -1180.05,
+    -1171.71,
     11.16,
-    331.74
+    321.75
    ],
    "heading": 0.0,
    "lines": [
@@ -1121,6 +1181,93 @@
    ],
    "wander": false,
    "room": "town002_extra04"
+  },
+  {
+   "model": "npc_tr1320_jchildm",
+   "pos": [
+    2,
+    0.0,
+    -2.5
+   ],
+   "heading": 0.0,
+   "lines": [
+    "Those Pok\u00e9 Balls you\u2019ve got! You have Pok\u00e9mon, don\u2019t you.",
+    "It\u2019s great that you can carry and use your Pok\u00e9mon anytime, anywhere."
+   ],
+   "wander": false,
+   "room": "town002_extra05"
+  },
+  {
+   "model": "npc_tr1510_villagerf",
+   "pos": [
+    -2,
+    0.0,
+    -2.5
+   ],
+   "heading": 0.0,
+   "lines": [
+    "This Pok\u00e9mon Gym is always closed...",
+    "I wonder who the Gym Leader is..."
+   ],
+   "wander": false,
+   "room": "town002_extra05"
+  },
+  {
+   "model": "npc_tr1510_villagerf",
+   "pos": [
+    1.0,
+    0.0,
+    1.5
+   ],
+   "heading": 3.1416,
+   "lines": [
+    "The Viridian City Gym Leader has returned!"
+   ],
+   "wander": false,
+   "room": "town002_extra06"
+  },
+  {
+   "model": "npc_tr1000_brother",
+   "pos": [
+    -2.5,
+    0.0,
+    0.5
+   ],
+   "heading": 1.5708,
+   "lines": [
+    "Did you know there are actually two kinds of caterpillar Pok\u00e9mon?"
+   ],
+   "wander": false,
+   "room": "town002_extra06"
+  },
+  {
+   "model": "npc_tr1000_brother",
+   "pos": [
+    2,
+    0.0,
+    -2.5
+   ],
+   "heading": 0.0,
+   "lines": [
+    "Caterpie has no poison, but Weedle does.",
+    "Watch that your Pok\u00e9mon aren\u2019t hit with Weedle\u2019s Poison Sting."
+   ],
+   "wander": false,
+   "room": "town002_extra07"
+  },
+  {
+   "model": "npc_tr1010_sister",
+   "pos": [
+    -2,
+    0.0,
+    -2.5
+   ],
+   "heading": 0.0,
+   "lines": [
+    "Oh, then good!"
+   ],
+   "wander": false,
+   "room": "town002_extra07"
   },
   {
    "model": "npc_tr1500_villagerm",
@@ -1356,9 +1503,9 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    -1256.13,
+    -1236.33,
     0.66,
-    2069.82
+    2065.23
    ],
    "heading": 3.1416,
    "lines": [
@@ -1373,9 +1520,9 @@
   {
    "model": "npc_tr1340_jyouthf",
    "pos": [
-    -1276.35,
+    -1266.66,
     0.66,
-    2154.06
+    2191.59
    ],
    "heading": 1.5708,
    "lines": [
@@ -1388,9 +1535,9 @@
   {
    "model": "npc_tr1000_brother",
    "pos": [
-    -1301.43,
+    -1304.28,
     0.66,
-    2063.82
+    2056.23
    ],
    "heading": -3.0563,
    "lines": [
@@ -1402,9 +1549,9 @@
   {
    "model": "npc_tr1010_sister",
    "pos": [
-    -1268.07,
+    -1254.24,
     0.66,
-    2152.5
+    2189.25
    ],
    "heading": 4.7124,
    "lines": [
@@ -1416,9 +1563,9 @@
   {
    "model": "npc_tr1340_jyouthf",
    "pos": [
-    -1295.43,
+    -1295.28,
     0.66,
-    2063.82
+    2056.23
    ],
    "heading": -0.6671,
    "lines": [
@@ -1458,6 +1605,213 @@
    ],
    "wander": false,
    "room": "town009_extra00"
+  },
+  {
+   "model": "npc_tr1340_jyouthf",
+   "pos": [
+    2,
+    0.0,
+    -2.5
+   ],
+   "heading": 0.0,
+   "lines": [
+    "Scientists sometimes go into the Pok\u00e9mon Mansion to carry out different experiments."
+   ],
+   "wander": false,
+   "room": "town009_extra01"
+  },
+  {
+   "model": "npc_tr1320_jchildm",
+   "pos": [
+    -2,
+    0.0,
+    -2.5
+   ],
+   "heading": 0.0,
+   "lines": [
+    "MAGMAR: Mamama!"
+   ],
+   "wander": false,
+   "room": "town009_extra01"
+  },
+  {
+   "model": "npc_tr1320_jchildm",
+   "pos": [
+    1.0,
+    0.0,
+    1.5
+   ],
+   "heading": 3.1416,
+   "lines": [
+    "STARYU: Yuuu..."
+   ],
+   "wander": false,
+   "room": "town009_extra02"
+  },
+  {
+   "model": "npc_tr1350_grandfather",
+   "pos": [
+    -2.5,
+    0.0,
+    0.5
+   ],
+   "heading": 1.5708,
+   "lines": [
+    "The door is locked!",
+    "There\u2019s a message written in small letters on the door...",
+    "\u201cQuiz time! Where\u2019s the key that\u2019ll let you into this Gym?",
+    "\u201cHint: The answer can be found somewhere in a building that is overgrown with greenery!\u201d"
+   ],
+   "wander": false,
+   "room": "town009_extra02"
+  },
+  {
+   "model": "npc_tr1340_jyouthf",
+   "pos": [
+    2,
+    0.0,
+    -2.5
+   ],
+   "heading": 0.0,
+   "lines": [
+    "The Cinnabar Island Gym\u2019s Blaine is an odd one.",
+    "He\u2019s lived on the island since way before the Pok\u00e9mon Lab was built."
+   ],
+   "wander": false,
+   "room": "town009_extra03"
+  },
+  {
+   "model": "npc_tr1360_grandmother",
+   "pos": [
+    -2,
+    0.0,
+    -2.5
+   ],
+   "heading": 0.0,
+   "lines": [
+    "Scientists sometimes go into the Pok\u00e9mon Mansion to carry out different experiments."
+   ],
+   "wander": false,
+   "room": "town009_extra03"
+  },
+  {
+   "model": "npc_tr1360_grandmother",
+   "pos": [
+    1.0,
+    0.0,
+    1.5
+   ],
+   "heading": 3.1416,
+   "lines": [
+    "MAGMAR: Mamama!"
+   ],
+   "wander": false,
+   "room": "town009_extra04"
+  },
+  {
+   "model": "npc_tr1500_villagerm",
+   "pos": [
+    -2.5,
+    0.0,
+    0.5
+   ],
+   "heading": 1.5708,
+   "lines": [
+    "STARYU: Yuuu..."
+   ],
+   "wander": false,
+   "room": "town009_extra04"
+  },
+  {
+   "model": "npc_tr1500_villagerm",
+   "pos": [
+    2,
+    0.0,
+    -2.5
+   ],
+   "heading": 0.0,
+   "lines": [
+    "The door is locked!",
+    "There\u2019s a message written in small letters on the door...",
+    "\u201cQuiz time! Where\u2019s the key that\u2019ll let you into this Gym?",
+    "\u201cHint: The answer can be found somewhere in a building that is overgrown with greenery!\u201d"
+   ],
+   "wander": false,
+   "room": "town009_extra05"
+  },
+  {
+   "model": "npc_tr1340_jyouthf",
+   "pos": [
+    -2,
+    0.0,
+    -2.5
+   ],
+   "heading": 0.0,
+   "lines": [
+    "The Cinnabar Island Gym\u2019s Blaine is an odd one.",
+    "He\u2019s lived on the island since way before the Pok\u00e9mon Lab was built."
+   ],
+   "wander": false,
+   "room": "town009_extra05"
+  },
+  {
+   "model": "npc_tr1510_villagerf",
+   "pos": [
+    1.0,
+    0.0,
+    1.5
+   ],
+   "heading": 3.1416,
+   "lines": [
+    "Scientists sometimes go into the Pok\u00e9mon Mansion to carry out different experiments."
+   ],
+   "wander": false,
+   "room": "town009_extra06"
+  },
+  {
+   "model": "npc_tr1000_brother",
+   "pos": [
+    -2.5,
+    0.0,
+    0.5
+   ],
+   "heading": 1.5708,
+   "lines": [
+    "MAGMAR: Mamama!"
+   ],
+   "wander": false,
+   "room": "town009_extra06"
+  },
+  {
+   "model": "npc_tr1000_brother",
+   "pos": [
+    2,
+    0.0,
+    -2.5
+   ],
+   "heading": 0.0,
+   "lines": [
+    "STARYU: Yuuu..."
+   ],
+   "wander": false,
+   "room": "town009_extra07"
+  },
+  {
+   "model": "npc_tr1010_sister",
+   "pos": [
+    -2,
+    0.0,
+    -2.5
+   ],
+   "heading": 0.0,
+   "lines": [
+    "The door is locked!",
+    "There\u2019s a message written in small letters on the door...",
+    "\u201cQuiz time! Where\u2019s the key that\u2019ll let you into this Gym?",
+    "\u201cHint: The answer can be found somewhere in a building that is overgrown with greenery!\u201d"
+   ],
+   "wander": false,
+   "room": "town009_extra07"
   },
   {
    "model": "npc_tr1500_villagerm",
@@ -1860,9 +2214,9 @@
   {
    "model": "npc_tr1320_jchildm",
    "pos": [
-    -38.79,
+    -71.73,
     0.66,
-    1409.73
+    1426.23
    ],
    "heading": 1.3536,
    "lines": [
@@ -1875,9 +2229,9 @@
   {
    "model": "npc_tr1510_villagerf",
    "pos": [
-    -22.59,
+    -47.43,
     3.66,
-    1413.93
+    1432.53
    ],
    "heading": 4.7124,
    "lines": [
@@ -1890,9 +2244,9 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    -65.79,
+    -112.23,
     0.66,
-    1364.73
+    1358.73
    ],
    "heading": 0.0,
    "lines": [
@@ -1905,9 +2259,9 @@
   {
    "model": "npc_tr1010_sister",
    "pos": [
-    -65.79,
+    -112.23,
     0.66,
-    1364.73
+    1358.73
    ],
    "heading": 0.0,
    "lines": [
@@ -1921,9 +2275,9 @@
   {
    "model": "npc_tr1340_jyouthf",
    "pos": [
-    10.53,
+    2.25,
     3.66,
-    1372.77
+    1370.79
    ],
    "heading": -1.5708,
    "lines": [
@@ -1935,9 +2289,9 @@
   {
    "model": "npc_tr1320_jchildm",
    "pos": [
-    55.89,
+    70.29,
     3.66,
-    1372.23
+    1369.98
    ],
    "heading": -0.7508,
    "lines": [
@@ -1949,9 +2303,9 @@
   {
    "model": "npc_tr1350_grandfather",
    "pos": [
-    153.21,
+    216.27,
     3.66,
-    1331.73
+    1309.23
    ],
    "heading": 0.0,
    "lines": [
@@ -1963,9 +2317,9 @@
   {
    "model": "npc_tr1360_grandmother",
    "pos": [
-    90.21,
+    121.77,
     3.66,
-    1337.97
+    1318.59
    ],
    "heading": 0.0,
    "lines": [
@@ -1977,9 +2331,9 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    138.21,
+    193.77,
     3.66,
-    1388.73
+    1394.73
    ],
    "heading": -0.6962,
    "lines": [
@@ -1991,9 +2345,9 @@
   {
    "model": "npc_tr1510_villagerf",
    "pos": [
-    135.21,
+    189.27,
     3.66,
-    1506.99
+    1572.12
    ],
    "heading": 0.0,
    "lines": [
@@ -2005,9 +2359,9 @@
   {
    "model": "npc_tr1000_brother",
    "pos": [
-    -92.31,
+    -152.01,
     3.66,
-    1385.73
+    1390.23
    ],
    "heading": 3.1416,
    "lines": [
@@ -2019,9 +2373,9 @@
   {
    "model": "npc_tr1010_sister",
    "pos": [
-    108.93,
+    149.85,
     3.66,
-    1365.33
+    1359.63
    ],
    "heading": 0.6823,
    "lines": [
@@ -2033,9 +2387,9 @@
   {
    "model": "npc_tr1340_jyouthf",
    "pos": [
-    117.93,
+    163.35,
     3.66,
-    1364.73
+    1358.73
    ],
    "heading": -0.3723,
    "lines": [
@@ -2047,9 +2401,9 @@
   {
    "model": "npc_tr1320_jchildm",
    "pos": [
-    -17.79,
+    -40.23,
     5.16,
-    1522.71
+    1595.7
    ],
    "heading": 1.5204,
    "lines": [
@@ -2061,9 +2415,9 @@
   {
    "model": "npc_tr1350_grandfather",
    "pos": [
-    46.53,
+    56.25,
     3.66,
-    1417.83
+    1438.38
    ],
    "heading": 0.0,
    "lines": [
@@ -2075,9 +2429,9 @@
   {
    "model": "npc_tr1360_grandmother",
    "pos": [
-    -68.79,
-    1.48,
-    1409.73
+    -116.73,
+    1.25,
+    1426.23
    ],
    "heading": 1.5708,
    "lines": [
@@ -2090,9 +2444,9 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    154.23,
+    217.8,
     3.66,
-    1362.03
+    1354.68
    ],
    "heading": 3.1416,
    "lines": [
@@ -2358,6 +2712,151 @@
    ],
    "wander": false,
    "room": "town008_extra08"
+  },
+  {
+   "model": "npc_tr1320_jchildm",
+   "pos": [
+    2,
+    0.0,
+    -2.5
+   ],
+   "heading": 0.0,
+   "lines": [
+    "Did you check out the Play Yard?",
+    "It\u2019s so cute to see so many Pok\u00e9mon gathered all around you like that!"
+   ],
+   "wander": false,
+   "room": "town008_extra09"
+  },
+  {
+   "model": "npc_tr1320_jchildm",
+   "pos": [
+    -2,
+    0.0,
+    -2.5
+   ],
+   "heading": 0.0,
+   "lines": [
+    "The Safari Zone has the Playful Park out in front!",
+    "Out back is the GO Park complex!"
+   ],
+   "wander": false,
+   "room": "town008_extra09"
+  },
+  {
+   "model": "npc_tr1500_villagerm",
+   "pos": [
+    1.0,
+    0.0,
+    1.5
+   ],
+   "heading": 3.1416,
+   "lines": [
+    "ERIK: Where\u2019s Sara? I said I\u2019d meet her here to catch Pok\u00e9mon...",
+    "But all I\u2019m catching are some weird looks!"
+   ],
+   "wander": false,
+   "room": "town008_extra10"
+  },
+  {
+   "model": "npc_tr1350_grandfather",
+   "pos": [
+    -2.5,
+    0.0,
+    0.5
+   ],
+   "heading": 1.5708,
+   "lines": [
+    "That Pok\u00e9 Ball over there... Were you wanting that?",
+    "Well, so was I!",
+    "...Huh? That\u2019s actually a Pok\u00e9mon?"
+   ],
+   "wander": false,
+   "room": "town008_extra10"
+  },
+  {
+   "model": "npc_tr1350_grandfather",
+   "pos": [
+    2,
+    0.0,
+    -2.5
+   ],
+   "heading": 0.0,
+   "lines": [
+    "CHANSEY: Seeee!"
+   ],
+   "wander": false,
+   "room": "town008_extra11"
+  },
+  {
+   "model": "npc_tr1360_grandmother",
+   "pos": [
+    -2,
+    0.0,
+    -2.5
+   ],
+   "heading": 0.0,
+   "lines": [
+    "VOLTORB: No orb..."
+   ],
+   "wander": false,
+   "room": "town008_extra11"
+  },
+  {
+   "model": "npc_tr1360_grandmother",
+   "pos": [
+    1.0,
+    0.0,
+    1.5
+   ],
+   "heading": 3.1416,
+   "lines": [
+    "KANGASKHAN: Mamaaa!"
+   ],
+   "wander": false,
+   "room": "town008_extra12"
+  },
+  {
+   "model": "npc_tr1500_villagerm",
+   "pos": [
+    -2.5,
+    0.0,
+    0.5
+   ],
+   "heading": 1.5708,
+   "lines": [
+    "SLOWPOKE: Slooow?"
+   ],
+   "wander": false,
+   "room": "town008_extra12"
+  },
+  {
+   "model": "npc_tr1500_villagerm",
+   "pos": [
+    2,
+    0.0,
+    -2.5
+   ],
+   "heading": 0.0,
+   "lines": [
+    "OMANYTE: Ommm."
+   ],
+   "wander": false,
+   "room": "town008_extra13"
+  },
+  {
+   "model": "npc_tr1510_villagerf",
+   "pos": [
+    -2,
+    0.0,
+    -2.5
+   ],
+   "heading": 0.0,
+   "lines": [
+    "KABUTO: Kabu..."
+   ],
+   "wander": false,
+   "room": "town008_extra13"
   },
   {
    "model": "npc_tr1500_villagerm",
@@ -2655,9 +3154,9 @@
   {
    "model": "npc_tr1340_jyouthf",
    "pos": [
-    -1375.86,
-    3.94,
-    -1749.09
+    -1350.36,
+    4.16,
+    -1716.3
    ],
    "heading": 0.0,
    "lines": [
@@ -2670,9 +3169,9 @@
   {
    "model": "npc_tr1320_jchildm",
    "pos": [
-    -1516.86,
+    -1561.86,
     8.16,
-    -1869.09
+    -1896.3
    ],
    "heading": 0.0,
    "lines": [
@@ -2686,9 +3185,9 @@
   {
    "model": "npc_tr1320_jchildm",
    "pos": [
-    -1307.16,
-    3.97,
-    -1752.09
+    -1247.31,
+    4.11,
+    -1720.8
    ],
    "heading": 0.0,
    "lines": [
@@ -2700,9 +3199,9 @@
   {
    "model": "npc_tr1320_jchildm",
    "pos": [
-    -1476.66,
-    5.42,
-    -1794.09
+    -1501.56,
+    5.13,
+    -1783.8
    ],
    "heading": 0.0,
    "lines": [
@@ -2714,9 +3213,9 @@
   {
    "model": "npc_tr1320_jchildm",
    "pos": [
-    -1429.86,
-    3.75,
-    -1710.09
+    -1431.36,
+    3.78,
+    -1657.8
    ],
    "heading": 0.0,
    "lines": [
@@ -2728,9 +3227,9 @@
   {
    "model": "npc_tr1380_villagefs",
    "pos": [
-    -1261.2,
+    -1178.37,
     3.66,
-    -1753.29
+    -1722.6
    ],
    "heading": 0.0,
    "lines": [
@@ -2742,9 +3241,9 @@
   {
    "model": "npc_tr1380_villagefs",
    "pos": [
-    -1318.86,
+    -1264.86,
     5.16,
-    -1707.69
+    -1654.2
    ],
    "heading": 1.5708,
    "lines": [
@@ -2756,9 +3255,9 @@
   {
    "model": "npc_tr1380_villagefs",
    "pos": [
-    -1336.86,
+    -1291.86,
     5.16,
-    -1707.69
+    -1654.2
    ],
    "heading": 4.7124,
    "lines": [
@@ -2770,9 +3269,9 @@
   {
    "model": "npc_tr1380_villagefs",
    "pos": [
-    -1360.86,
+    -1327.86,
     3.66,
-    -1821.09
+    -1824.3
    ],
    "heading": 0.0,
    "lines": [
@@ -2784,9 +3283,9 @@
   {
    "model": "npc_tr1380_villagefs",
    "pos": [
-    -1336.86,
+    -1291.86,
     5.16,
-    -1701.69
+    -1645.2
    ],
    "heading": 3.1416,
    "lines": [
@@ -2798,9 +3297,9 @@
   {
    "model": "npc_tr1380_villagefs",
    "pos": [
-    -1354.86,
+    -1318.86,
     3.66,
-    -1821.09
+    -1824.3
    ],
    "heading": 0.0,
    "lines": [
@@ -2812,9 +3311,9 @@
   {
    "model": "npc_tr1010_sister",
    "pos": [
-    -1459.86,
+    -1476.36,
     5.16,
-    -1851.09
+    -1869.3
    ],
    "heading": 4.7124,
    "lines": [
@@ -2826,9 +3325,9 @@
   {
    "model": "npc_tr1320_jchildm",
    "pos": [
-    -1468.86,
+    -1489.86,
     5.16,
-    -1854.09
+    -1873.8
    ],
    "heading": -0.7854,
    "lines": [
@@ -2841,9 +3340,9 @@
   {
    "model": "npc_tr1320_jchildm",
    "pos": [
-    -1320.06,
+    -1266.66,
     3.66,
-    -1785.75
+    -1771.29
    ],
    "heading": 0.0,
    "lines": [
@@ -2855,9 +3354,9 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    -1312.86,
+    -1255.86,
     3.66,
-    -1773.09
+    -1752.3
    ],
    "heading": 0.0,
    "lines": [
@@ -2870,9 +3369,9 @@
   {
    "model": "npc_tr1360_grandmother",
    "pos": [
-    -1471.86,
-    4.21,
-    -1680.09
+    -1494.36,
+    4.02,
+    -1612.8
    ],
    "heading": -0.449,
    "lines": [
@@ -3080,6 +3579,123 @@
    ],
    "wander": false,
    "room": "town003_extra06"
+  },
+  {
+   "model": "npc_tr1500_villagerm",
+   "pos": [
+    2,
+    0.0,
+    -2.5
+   ],
+   "heading": 0.0,
+   "lines": [
+    "Ahhh, it\u2019s so refreshing...",
+    "Pewter City stays lovely and cool since it lies at the base of the mountain."
+   ],
+   "wander": false,
+   "room": "town003_extra07"
+  },
+  {
+   "model": "npc_tr1010_sister",
+   "pos": [
+    -2,
+    0.0,
+    -2.5
+   ],
+   "heading": 0.0,
+   "lines": [
+    "GEODUDE: Duuude..."
+   ],
+   "wander": false,
+   "room": "town003_extra07"
+  },
+  {
+   "model": "npc_tr1010_sister",
+   "pos": [
+    1.0,
+    0.0,
+    1.5
+   ],
+   "heading": 3.1416,
+   "lines": [
+    "You should be careful with your money. Don\u2019t go blowing it all in one place.",
+    "But it\u2019s also fun sometimes to buy a whole bunch of Pok\u00e9 Balls at once! Hahaha!"
+   ],
+   "wander": false,
+   "room": "town003_extra08"
+  },
+  {
+   "model": "npc_tr1320_jchildm",
+   "pos": [
+    -2.5,
+    0.0,
+    0.5
+   ],
+   "heading": 1.5708,
+   "lines": [
+    "Wow... I wanna do that! I wanna ride on a Pok\u00e9mon!"
+   ],
+   "wander": false,
+   "room": "town003_extra08"
+  },
+  {
+   "model": "npc_tr1340_jyouthf",
+   "pos": [
+    2,
+    0.0,
+    -2.5
+   ],
+   "heading": 0.0,
+   "lines": [
+    "Have you heard the stories that say Clefairy come from the moon?",
+    "People started seeing them after Moon Stones fell on Mt. Moon."
+   ],
+   "wander": false,
+   "room": "town003_extra09"
+  },
+  {
+   "model": "npc_tr1320_jchildm",
+   "pos": [
+    -2,
+    0.0,
+    -2.5
+   ],
+   "heading": 0.0,
+   "lines": [
+    "There aren\u2019t many serious Pok\u00e9mon Trainers here in Pewter City.",
+    "They\u2019re all Bug Catchers and the like. You know, just hobbyists.",
+    "But Brock at the Pewter City Gym isn\u2019t like that\u2014 not one bit."
+   ],
+   "wander": false,
+   "room": "town003_extra09"
+  },
+  {
+   "model": "npc_tr1320_jchildm",
+   "pos": [
+    1.0,
+    0.0,
+    1.5
+   ],
+   "heading": 3.1416,
+   "lines": [
+    "Did you check out the museum already?"
+   ],
+   "wander": false,
+   "room": "town003_extra10"
+  },
+  {
+   "model": "npc_tr1320_jchildm",
+   "pos": [
+    -2.5,
+    0.0,
+    0.5
+   ],
+   "heading": 1.5708,
+   "lines": [
+    "The display of those Fossils found on Mt. Moon was really something, wasn\u2019t it?"
+   ],
+   "wander": false,
+   "room": "town003_extra10"
   },
   {
    "model": "npc_tr1360_grandmother",
@@ -3431,9 +4047,9 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    908.25,
-    0.86,
-    -1529.91
+    915.84,
+    0.97,
+    -1489.5
    ],
    "heading": 4.7124,
    "lines": [
@@ -3446,9 +4062,9 @@
   {
    "model": "npc_tr1320_jchildm",
    "pos": [
-    729.43,
+    648.36,
     0.66,
-    -1651.05
+    -1671.03
    ],
    "heading": 0.0,
    "lines": [
@@ -3461,9 +4077,9 @@
   {
    "model": "npc_tr1000_brother",
    "pos": [
-    782.01,
-    1.04,
-    -1521.87
+    726.48,
+    1.03,
+    -1477.44
    ],
    "heading": 1.5708,
    "lines": [
@@ -3475,9 +4091,9 @@
   {
    "model": "npc_tr1010_sister",
    "pos": [
-    780.75,
-    1.03,
-    -1556.61
+    724.59,
+    1.08,
+    -1529.55
    ],
    "heading": 0.0,
    "lines": [
@@ -3492,9 +4108,9 @@
   {
    "model": "npc_tr1340_jyouthf",
    "pos": [
-    798.39,
-    1.04,
-    -1590.33
+    751.05,
+    1.21,
+    -1580.13
    ],
    "heading": 0.0,
    "lines": [
@@ -3507,9 +4123,9 @@
   {
    "model": "npc_tr1340_jyouthf",
    "pos": [
-    950.97,
-    1.06,
-    -1574.19
+    979.92,
+    1.15,
+    -1555.92
    ],
    "heading": 0.0,
    "lines": [
@@ -3522,9 +4138,9 @@
   {
    "model": "npc_tr1340_jyouthf",
    "pos": [
-    920.25,
-    2.31,
-    -1635.93
+    933.84,
+    2.55,
+    -1648.53
    ],
    "heading": 0.0,
    "lines": [
@@ -3538,9 +4154,9 @@
   {
    "model": "npc_tr1360_grandmother",
    "pos": [
-    900.75,
-    0.86,
-    -1529.61
+    904.59,
+    0.98,
+    -1489.05
    ],
    "heading": 1.5708,
    "lines": [
@@ -3552,9 +4168,9 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    966.75,
-    2.33,
-    -1655.91
+    1003.59,
+    2.37,
+    -1678.5
    ],
    "heading": 3.1416,
    "lines": [
@@ -3566,9 +4182,9 @@
   {
    "model": "npc_tr1510_villagerf",
    "pos": [
-    914.25,
-    2.33,
-    -1635.93
+    924.84,
+    2.55,
+    -1648.53
    ],
    "heading": 0.0,
    "lines": [
@@ -3580,9 +4196,9 @@
   {
    "model": "npc_tr1000_brother",
    "pos": [
-    972.75,
-    2.15,
-    -1599.81
+    1012.59,
+    2.51,
+    -1594.35
    ],
    "heading": 0.0,
    "lines": [
@@ -3594,9 +4210,9 @@
   {
    "model": "npc_tr1320_jchildm",
    "pos": [
-    851.13,
-    0.96,
-    -1575.63
+    830.16,
+    1.17,
+    -1558.08
    ],
    "heading": -0.7854,
    "lines": [
@@ -3609,9 +4225,9 @@
   {
    "model": "npc_tr1340_jyouthf",
    "pos": [
-    846.93,
-    0.97,
-    -1572.51
+    823.86,
+    1.2,
+    -1553.4
    ],
    "heading": 2.0944,
    "lines": [
@@ -3625,9 +4241,9 @@
   {
    "model": "npc_tr1320_jchildm",
    "pos": [
-    856.41,
-    0.91,
-    -1530.81
+    838.08,
+    1.03,
+    -1490.85
    ],
    "heading": 0.0,
    "lines": [
@@ -3640,9 +4256,9 @@
   {
    "model": "npc_tr1320_jchildm",
    "pos": [
-    852.45,
-    0.99,
-    -1584.21
+    832.14,
+    1.22,
+    -1570.95
    ],
    "heading": 0.0,
    "lines": [
@@ -3655,9 +4271,9 @@
   {
    "model": "npc_tr1360_grandmother",
    "pos": [
-    853.05,
-    0.99,
-    -1584.21
+    833.04,
+    1.22,
+    -1570.95
    ],
    "heading": 0.0,
    "lines": [
@@ -3669,9 +4285,9 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    855.75,
-    0.99,
-    -1584.21
+    837.09,
+    1.22,
+    -1570.95
    ],
    "heading": 0.0,
    "lines": [
@@ -3686,9 +4302,9 @@
   {
    "model": "npc_tr1340_jyouthf",
    "pos": [
-    858.75,
-    0.99,
-    -1584.21
+    841.59,
+    1.23,
+    -1570.95
    ],
    "heading": 0.0,
    "lines": [
@@ -4026,6 +4642,186 @@
    ],
    "wander": false,
    "room": "town004_extra10"
+  },
+  {
+   "model": "npc_tr1350_grandfather",
+   "pos": [
+    2,
+    0.0,
+    -2.5
+   ],
+   "heading": 0.0,
+   "lines": [
+    "Electrode turned away!"
+   ],
+   "wander": false,
+   "room": "town004_extra11"
+  },
+  {
+   "model": "npc_tr1360_grandmother",
+   "pos": [
+    -2,
+    0.0,
+    -2.5
+   ],
+   "heading": 0.0,
+   "lines": [
+    "Electrode is ignoring orders..."
+   ],
+   "wander": false,
+   "room": "town004_extra11"
+  },
+  {
+   "model": "npc_tr1320_jchildm",
+   "pos": [
+    1.0,
+    0.0,
+    1.5
+   ],
+   "heading": 3.1416,
+   "lines": [
+    "You know the guy who lives in that house there?",
+    "He\u2019s collected bikes from all over the world!"
+   ],
+   "wander": false,
+   "room": "town004_extra12"
+  },
+  {
+   "model": "npc_tr1500_villagerm",
+   "pos": [
+    -2.5,
+    0.0,
+    0.5
+   ],
+   "heading": 1.5708,
+   "lines": [
+    "This is the Cerulean Cave. Frightfully strong Pok\u00e9mon live inside.",
+    "You\u2019d have to be a very special Trainer to be allowed in\u2014a Champion recognized by",
+    "the Pok\u00e9mon League, in fact!"
+   ],
+   "wander": false,
+   "room": "town004_extra12"
+  },
+  {
+   "model": "npc_tr1500_villagerm",
+   "pos": [
+    2,
+    0.0,
+    -2.5
+   ],
+   "heading": 0.0,
+   "lines": [
+    "You\u2019re a Trainer, too?",
+    "Collecting Pok\u00e9mon, battling with Pok\u00e9mon... It\u2019s a tough life, isn\u2019t it?"
+   ],
+   "wander": false,
+   "room": "town004_extra13"
+  },
+  {
+   "model": "npc_tr1320_jchildm",
+   "pos": [
+    -2,
+    0.0,
+    -2.5
+   ],
+   "heading": 0.0,
+   "lines": [
+    "There\u2019s a tree growing in front of the Pok\u00e9 Mart. It\u2019s blocking the way to the route to the south!",
+    "I think there\u2019s a long way around, though..."
+   ],
+   "wander": false,
+   "room": "town004_extra13"
+  },
+  {
+   "model": "npc_tr1510_villagerf",
+   "pos": [
+    1.0,
+    0.0,
+    1.5
+   ],
+   "heading": 3.1416,
+   "lines": [
+    "You\u2019re making some sort of encyclopedia of Pok\u00e9mon? That sounds like a fun time!"
+   ],
+   "wander": false,
+   "room": "town004_extra14"
+  },
+  {
+   "model": "npc_tr1000_brother",
+   "pos": [
+    -2.5,
+    0.0,
+    0.5
+   ],
+   "heading": 1.5708,
+   "lines": [
+    "What a shame... The people here were robbed!",
+    "Someone even saw the thieves escape, and they say it was none other than Team Rocket!",
+    "To protect the poor owners of this house from further harm, I won\u2019t be letting anyone in!",
+    "Not even a little Rattata will sneak past me!"
+   ],
+   "wander": false,
+   "room": "town004_extra14"
+  },
+  {
+   "model": "npc_tr1340_jyouthf",
+   "pos": [
+    2,
+    0.0,
+    -2.5
+   ],
+   "heading": 0.0,
+   "lines": [
+    "OK, Electrode! Use Sonic Boom!",
+    "Awww, come on, Elec! I wish you\u2019d listen to my orders!"
+   ],
+   "wander": false,
+   "room": "town004_extra15"
+  },
+  {
+   "model": "npc_tr1340_jyouthf",
+   "pos": [
+    -2,
+    0.0,
+    -2.5
+   ],
+   "heading": 0.0,
+   "lines": [
+    "Electrode! Use Tackle! Now!",
+    "D\u2019aww... Failed again?"
+   ],
+   "wander": false,
+   "room": "town004_extra15"
+  },
+  {
+   "model": "npc_tr1340_jyouthf",
+   "pos": [
+    1.0,
+    0.0,
+    1.5
+   ],
+   "heading": 3.1416,
+   "lines": [
+    "Electrode! Use Swift!",
+    "No, no, not that move! Oooh, Pok\u00e9mon are so hard to control!",
+    "They say it\u2019s up to your skill as a Trainer whether your Pok\u00e9mon listen to you or not."
+   ],
+   "wander": false,
+   "room": "town004_extra16"
+  },
+  {
+   "model": "npc_tr1340_jyouthf",
+   "pos": [
+    -2.5,
+    0.0,
+    0.5
+   ],
+   "heading": 1.5708,
+   "lines": [
+    "Electrode is taking a snooze..."
+   ],
+   "wander": false,
+   "room": "town004_extra16"
   },
   {
    "model": "npc_tr1500_villagerm",
@@ -4577,9 +5373,9 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    -165.48,
-    2.87,
-    -495.15
+    -116.37,
+    4.09,
+    -488.88
    ],
    "heading": 4.7124,
    "lines": [
@@ -4592,9 +5388,9 @@
   {
    "model": "npc_tr1510_villagerf",
    "pos": [
-    -209.76,
-    -1.97,
-    -366.09
+    -182.79,
+    -3.72,
+    -295.29
    ],
    "heading": 1.5708,
    "lines": [
@@ -4606,9 +5402,9 @@
   {
    "model": "npc_tr1000_brother",
    "pos": [
-    -224.16,
-    2.25,
-    -512.49
+    -204.39,
+    3.42,
+    -514.89
    ],
    "heading": 0.0,
    "lines": [
@@ -4621,9 +5417,9 @@
   {
    "model": "npc_tr1010_sister",
    "pos": [
-    -291.96,
-    -2.65,
-    -366.33
+    -306.09,
+    -3.83,
+    -295.65
    ],
    "heading": 4.7124,
    "lines": [
@@ -4636,9 +5432,9 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    -376.08,
-    -1.68,
-    -457.41
+    -432.27,
+    -2.46,
+    -432.27
    ],
    "heading": 4.7124,
    "lines": [
@@ -4651,9 +5447,9 @@
   {
    "model": "npc_tr1320_jchildm",
    "pos": [
-    -383.64,
-    -1.02,
-    -377.67
+    -443.61,
+    -1.18,
+    -312.66
    ],
    "heading": 3.1416,
    "lines": [
@@ -4665,9 +5461,9 @@
   {
    "model": "npc_tr1350_grandfather",
    "pos": [
-    -259.02,
-    0.4,
-    -434.55
+    -256.68,
+    -2.75,
+    -397.98
    ],
    "heading": 0.0,
    "lines": [
@@ -4679,9 +5475,9 @@
   {
    "model": "npc_tr1360_grandmother",
    "pos": [
-    -287.7,
+    -299.7,
     0.66,
-    -465.69
+    -444.69
    ],
    "heading": 0.0,
    "lines": [
@@ -4693,9 +5489,9 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    -410.53,
+    -483.57,
     0.66,
-    -349.92
+    -271.44
    ],
    "heading": 0.0,
    "lines": [
@@ -4709,9 +5505,9 @@
   {
    "model": "npc_tr1510_villagerf",
    "pos": [
-    -404.9,
+    -475.2,
     0.66,
-    -345.7
+    -265.05
    ],
    "heading": -0.512,
    "lines": [
@@ -4723,9 +5519,9 @@
   {
    "model": "npc_tr1000_brother",
    "pos": [
-    -234.36,
-    2.2,
-    -509.49
+    -219.69,
+    3.33,
+    -510.39
    ],
    "heading": 0.3491,
    "lines": [
@@ -4737,9 +5533,9 @@
   {
    "model": "npc_tr1010_sister",
    "pos": [
-    -380.46,
-    -1.41,
-    -461.73
+    -438.84,
+    -2.39,
+    -438.75
    ],
    "heading": 0.5585,
    "lines": [
@@ -4751,9 +5547,9 @@
   {
    "model": "npc_tr1340_jyouthf",
    "pos": [
-    -222.9,
-    2.89,
-    -436.17
+    -202.5,
+    1.52,
+    -400.41
    ],
    "heading": 0.0,
    "lines": [
@@ -4765,9 +5561,9 @@
   {
    "model": "npc_tr1320_jchildm",
    "pos": [
-    -260.88,
-    1.68,
-    -514.59
+    -259.47,
+    2.34,
+    -518.04
    ],
    "heading": 0.0,
    "lines": [
@@ -4779,9 +5575,9 @@
   {
    "model": "npc_tr1340_jyouthf",
    "pos": [
-    -230.7,
-    -2.73,
-    -369.69
+    -214.2,
+    -4.48,
+    -300.69
    ],
    "heading": -1.5708,
    "lines": [
@@ -4793,9 +5589,9 @@
   {
    "model": "npc_tr1360_grandmother",
    "pos": [
-    -236.7,
-    -2.85,
-    -369.69
+    -223.2,
+    -4.49,
+    -300.69
    ],
    "heading": 1.5708,
    "lines": [
@@ -4807,9 +5603,9 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    -176.7,
+    -133.2,
     0.66,
-    -330.69
+    -242.19
    ],
    "heading": -1.5708,
    "lines": [
@@ -4821,9 +5617,9 @@
   {
    "model": "npc_tr1510_villagerf",
    "pos": [
-    -173.22,
+    -127.98,
     0.66,
-    -334.65
+    -248.13
    ],
    "heading": -1.2411,
    "lines": [
@@ -4835,9 +5631,9 @@
   {
    "model": "npc_tr1000_brother",
    "pos": [
-    -344.7,
-    -2.09,
-    -465.69
+    -385.2,
+    -3.53,
+    -444.69
    ],
    "heading": -0.7447,
    "lines": [
@@ -4850,9 +5646,9 @@
   {
    "model": "npc_tr1010_sister",
    "pos": [
-    -348.42,
-    -2.25,
-    -459.69
+    -390.78,
+    -2.99,
+    -435.69
    ],
    "heading": 1.4835,
    "lines": [
@@ -5216,6 +6012,205 @@
    ],
    "heading": 0.0,
    "lines": [
+    "What\u2019re you staring at? Get lost. Either you leave or I\u2019ll make you leave!"
+   ],
+   "wander": false,
+   "room": "town007_extra12"
+  },
+  {
+   "model": "npc_tr1500_villagerm",
+   "pos": [
+    -2,
+    0.0,
+    -2.5
+   ],
+   "heading": 0.0,
+   "lines": [
+    "What d\u2019you think you\u2019re doing running around here?! We\u2019re Team Rocket, don\u2019t you know!"
+   ],
+   "wander": false,
+   "room": "town007_extra12"
+  },
+  {
+   "model": "npc_tr1500_villagerm",
+   "pos": [
+    1.0,
+    0.0,
+    1.5
+   ],
+   "heading": 3.1416,
+   "lines": [
+    "My Jigglypuff has an Adamant Nature!",
+    "It\u2019s easy to raise its Attack stat but not so easy to raise its Sp. Atk.",
+    "Its Double Slap is a real slap in the face!"
+   ],
+   "wander": false,
+   "room": "town007_extra13"
+  },
+  {
+   "model": "npc_tr1510_villagerf",
+   "pos": [
+    -2.5,
+    0.0,
+    0.5
+   ],
+   "heading": 1.5708,
+   "lines": [
+    "JIGGLYPUFF: Fhun fhun!"
+   ],
+   "wander": false,
+   "room": "town007_extra13"
+  },
+  {
+   "model": "npc_tr1510_villagerf",
+   "pos": [
+    2,
+    0.0,
+    -2.5
+   ],
+   "heading": 0.0,
+   "lines": [
+    "KOFFING: Gasss..."
+   ],
+   "wander": false,
+   "room": "town007_extra14"
+  },
+  {
+   "model": "npc_tr1000_brother",
+   "pos": [
+    -2,
+    0.0,
+    -2.5
+   ],
+   "heading": 0.0,
+   "lines": [
+    "It\u2019s a strange vehicle with a bunch of balloons attached to it!"
+   ],
+   "wander": false,
+   "room": "town007_extra14"
+  },
+  {
+   "model": "npc_tr1000_brother",
+   "pos": [
+    1.0,
+    0.0,
+    1.5
+   ],
+   "heading": 3.1416,
+   "lines": [
+    "All right. Let\u2019s go to the restaurant, shall we?"
+   ],
+   "wander": false,
+   "room": "town007_extra15"
+  },
+  {
+   "model": "npc_tr1320_jchildm",
+   "pos": [
+    -2.5,
+    0.0,
+    0.5
+   ],
+   "heading": 1.5708,
+   "lines": [
+    "Grandma, I\u2019m hungry!"
+   ],
+   "wander": false,
+   "room": "town007_extra15"
+  },
+  {
+   "model": "npc_tr1340_jyouthf",
+   "pos": [
+    2,
+    0.0,
+    -2.5
+   ],
+   "heading": 0.0,
+   "lines": [
+    "Oh? Shouldn\u2019t I be able to reach the Gym from here?"
+   ],
+   "wander": false,
+   "room": "town007_extra16"
+  },
+  {
+   "model": "npc_tr1340_jyouthf",
+   "pos": [
+    -2,
+    0.0,
+    -2.5
+   ],
+   "heading": 0.0,
+   "lines": [
+    "RATTATA: Gnaw gnaw!"
+   ],
+   "wander": false,
+   "room": "town007_extra16"
+  },
+  {
+   "model": "npc_tr1340_jyouthf",
+   "pos": [
+    1.0,
+    0.0,
+    1.5
+   ],
+   "heading": 3.1416,
+   "lines": [
+    "GLOOM: Mehhh..."
+   ],
+   "wander": false,
+   "room": "town007_extra17"
+  },
+  {
+   "model": "npc_tr1320_jchildm",
+   "pos": [
+    -2.5,
+    0.0,
+    0.5
+   ],
+   "heading": 1.5708,
+   "lines": [
+    "Handmade Pok\u00e9mon accessories! Go take a look on the fifth floor of the department store!"
+   ],
+   "wander": false,
+   "room": "town007_extra17"
+  },
+  {
+   "model": "npc_tr1320_jchildm",
+   "pos": [
+    2,
+    0.0,
+    -2.5
+   ],
+   "heading": 0.0,
+   "lines": [
+    "My Koffing is the best partner ever! It spews out Poison Gas when it gets angry...",
+    "but it\u2019s usually very sweet\u2014I promise!"
+   ],
+   "wander": false,
+   "room": "town007_extra18"
+  },
+  {
+   "model": "npc_tr1350_grandfather",
+   "pos": [
+    -2,
+    0.0,
+    -2.5
+   ],
+   "heading": 0.0,
+   "lines": [
+    "Haha! This Gym is great! It\u2019s full of strong Trainers!"
+   ],
+   "wander": false,
+   "room": "town007_extra18"
+  },
+  {
+   "model": "npc_tr1360_grandmother",
+   "pos": [
+    2,
+    0.0,
+    -2.5
+   ],
+   "heading": 0.0,
+   "lines": [
     "My daughter is so self-centered. She has but a few friends.",
     "Maybe she\u2019ll mellow down a little if you show her a Pok\u00e9mon she likes?"
    ],
@@ -5527,9 +6522,9 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    565.74,
-    2.06,
-    -791.63
+    500.22,
+    2.04,
+    -865.53
    ],
    "heading": 0.0,
    "lines": [
@@ -5541,9 +6536,9 @@
   {
    "model": "npc_tr1510_villagerf",
    "pos": [
-    917.22,
-    2.95,
-    -576.87
+    977.22,
+    4.26,
+    -600.03
    ],
    "heading": 0.0,
    "lines": [
@@ -5555,9 +6550,9 @@
   {
    "model": "npc_tr1000_brother",
    "pos": [
-    722.52,
-    2.84,
-    -384.57
+    685.17,
+    3.68,
+    -311.58
    ],
    "heading": -0.6206,
    "lines": [
@@ -5569,9 +6564,9 @@
   {
    "model": "npc_tr1010_sister",
    "pos": [
-    716.22,
-    2.82,
-    -384.87
+    675.72,
+    3.73,
+    -312.03
    ],
    "heading": 0.7762,
    "lines": [
@@ -5584,8 +6579,8 @@
    "model": "npc_tr1340_jyouthf",
    "pos": [
     797.22,
-    7.73,
-    -441.87
+    12.06,
+    -397.53
    ],
    "heading": 3.1416,
    "lines": [
@@ -5597,9 +6592,9 @@
   {
    "model": "npc_tr1320_jchildm",
    "pos": [
-    803.22,
-    7.74,
-    -441.87
+    806.22,
+    12.04,
+    -397.53
    ],
    "heading": 3.1416,
    "lines": [
@@ -5611,9 +6606,9 @@
   {
    "model": "npc_tr1350_grandfather",
    "pos": [
-    800.22,
-    7.74,
-    -441.87
+    801.72,
+    12.05,
+    -397.53
    ],
    "heading": 3.1416,
    "lines": [
@@ -5626,9 +6621,9 @@
   {
    "model": "npc_tr1400_breseacher",
    "pos": [
-    800.22,
-    8.25,
-    -447.87
+    801.72,
+    12.92,
+    -406.53
    ],
    "heading": 0.0,
    "lines": [
@@ -5640,9 +6635,9 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    878.22,
-    2.81,
-    -585.87
+    918.72,
+    3.92,
+    -613.53
    ],
    "heading": 0.0,
    "lines": [
@@ -5654,9 +6649,9 @@
   {
    "model": "npc_tr1510_villagerf",
    "pos": [
-    716.22,
-    3.46,
-    -573.87
+    675.72,
+    4.93,
+    -595.53
    ],
    "heading": 0.0,
    "lines": [
@@ -5669,9 +6664,9 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    902.22,
-    4.79,
-    -501.87
+    954.72,
+    7.27,
+    -487.53
    ],
    "heading": 0.0,
    "lines": [
@@ -5685,9 +6680,9 @@
   {
    "model": "npc_tr1010_sister",
    "pos": [
-    848.22,
-    2.14,
-    -375.87
+    873.72,
+    2.74,
+    -298.53
    ],
    "heading": 1.5708,
    "lines": [
@@ -5699,9 +6694,9 @@
   {
    "model": "npc_tr1340_jyouthf",
    "pos": [
-    839.22,
-    7.16,
-    -438.87
+    860.22,
+    11.08,
+    -393.03
    ],
    "heading": 4.7124,
    "lines": [
@@ -5714,9 +6709,9 @@
   {
    "model": "npc_tr1320_jchildm",
    "pos": [
-    755.22,
-    8.04,
-    -507.87
+    734.22,
+    12.94,
+    -496.53
    ],
    "heading": 0.0,
    "lines": [
@@ -5728,9 +6723,9 @@
   {
    "model": "npc_tr1350_grandfather",
    "pos": [
-    725.22,
-    2.21,
-    -375.87
+    689.22,
+    2.76,
+    -298.53
    ],
    "heading": 1.5708,
    "lines": [
@@ -5743,9 +6738,9 @@
   {
    "model": "npc_tr1360_grandmother",
    "pos": [
-    686.22,
-    2.91,
-    -546.87
+    630.72,
+    4.03,
+    -555.03
    ],
    "heading": 0.0,
    "lines": [
@@ -5758,9 +6753,9 @@
   {
    "model": "npc_tr1340_jyouthf",
    "pos": [
-    830.22,
-    8.28,
-    -450.87
+    846.72,
+    12.92,
+    -411.03
    ],
    "heading": 0.0,
    "lines": [
@@ -5772,9 +6767,9 @@
   {
    "model": "npc_tr1510_villagerf",
    "pos": [
-    713.22,
-    4.91,
-    -519.87
+    671.22,
+    7.77,
+    -514.53
    ],
    "heading": 3.1416,
    "lines": [
@@ -5787,9 +6782,9 @@
   {
    "model": "npc_tr1400_breseacher",
    "pos": [
-    757.8,
-    3.5,
-    -576.87
+    738.09,
+    4.91,
+    -600.03
    ],
    "heading": 1.5708,
    "lines": [
@@ -5802,9 +6797,9 @@
   {
    "model": "npc_tr1010_sister",
    "pos": [
-    900.78,
-    4.73,
-    -455.13
+    952.56,
+    6.94,
+    -417.42
    ],
    "heading": -2.0323,
    "lines": [
@@ -5816,9 +6811,9 @@
   {
    "model": "npc_tr1340_jyouthf",
    "pos": [
-    893.1,
-    3.36,
-    -396.09
+    941.04,
+    4.57,
+    -328.86
    ],
    "heading": 0.0,
    "lines": [
@@ -5830,9 +6825,9 @@
   {
    "model": "npc_tr1320_jchildm",
    "pos": [
-    826.2,
-    3.33,
-    -390.87
+    840.69,
+    4.48,
+    -321.03
    ],
    "heading": -0.8533,
    "lines": [
@@ -5844,9 +6839,9 @@
   {
    "model": "npc_tr1350_grandfather",
    "pos": [
-    920.22,
-    3.41,
-    -480.87
+    981.72,
+    4.66,
+    -456.03
    ],
    "heading": 0.0,
    "lines": [
@@ -5858,9 +6853,9 @@
   {
    "model": "npc_tr1360_grandmother",
    "pos": [
-    749.22,
-    7.42,
-    -447.87
+    725.22,
+    11.75,
+    -406.53
    ],
    "heading": 0.0,
    "lines": [
@@ -5872,9 +6867,9 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    766.68,
-    3.53,
-    -576.87
+    751.41,
+    4.93,
+    -600.03
    ],
    "heading": -0.6678,
    "lines": [
@@ -5886,9 +6881,9 @@
   {
    "model": "npc_tr1510_villagerf",
    "pos": [
-    920.22,
-    3.39,
-    -475.53
+    981.72,
+    4.61,
+    -448.02
    ],
    "heading": 3.1416,
    "lines": [
@@ -6156,6 +7151,148 @@
    ],
    "wander": false,
    "room": "town011_extra08"
+  },
+  {
+   "model": "npc_tr1400_breseacher",
+   "pos": [
+    2,
+    0.0,
+    -2.5
+   ],
+   "heading": 0.0,
+   "lines": [
+    "There\u2019s no Steel-type Gym, but I love it anyway! Yes, the Steel type!",
+    "Steel-type moves are strong against Fairy types!"
+   ],
+   "wander": false,
+   "room": "town011_extra09"
+  },
+  {
+   "model": "npc_tr1320_jchildm",
+   "pos": [
+    -2,
+    0.0,
+    -2.5
+   ],
+   "heading": 0.0,
+   "lines": [
+    "MAGNEMITE: Teeel!"
+   ],
+   "wander": false,
+   "room": "town011_extra09"
+  },
+  {
+   "model": "npc_tr1320_jchildm",
+   "pos": [
+    1.0,
+    0.0,
+    1.5
+   ],
+   "heading": 3.1416,
+   "lines": [
+    "What do you want? Get lost, you little squirt!"
+   ],
+   "wander": false,
+   "room": "town011_extra10"
+  },
+  {
+   "model": "npc_tr1350_grandfather",
+   "pos": [
+    -2.5,
+    0.0,
+    0.5
+   ],
+   "heading": 1.5708,
+   "lines": [
+    "Boss said he\u2019ll take this town in the name of Team Rocket!"
+   ],
+   "wander": false,
+   "room": "town011_extra10"
+  },
+  {
+   "model": "npc_tr1350_grandfather",
+   "pos": [
+    2,
+    0.0,
+    -2.5
+   ],
+   "heading": 0.0,
+   "lines": [
+    "Don\u2019t you go thinking you can stand up to us, or I\u2019ll have to hurt you!"
+   ],
+   "wander": false,
+   "room": "town011_extra11"
+  },
+  {
+   "model": "npc_tr1360_grandmother",
+   "pos": [
+    -2,
+    0.0,
+    -2.5
+   ],
+   "heading": 0.0,
+   "lines": [
+    "Saffron City belongs to Team Rocket!"
+   ],
+   "wander": false,
+   "room": "town011_extra11"
+  },
+  {
+   "model": "npc_tr1360_grandmother",
+   "pos": [
+    1.0,
+    0.0,
+    1.5
+   ],
+   "heading": 3.1416,
+   "lines": [
+    "My life as a criminal makes me feel so alive!"
+   ],
+   "wander": false,
+   "room": "town011_extra12"
+  },
+  {
+   "model": "npc_tr1500_villagerm",
+   "pos": [
+    -2.5,
+    0.0,
+    0.5
+   ],
+   "heading": 1.5708,
+   "lines": [
+    "Ow! You jerk! Watch where you\u2019re walking!"
+   ],
+   "wander": false,
+   "room": "town011_extra12"
+  },
+  {
+   "model": "npc_tr1500_villagerm",
+   "pos": [
+    2,
+    0.0,
+    -2.5
+   ],
+   "heading": 0.0,
+   "lines": [
+    "With Silph Co. under our control, we can sell Pok\u00e9mon for profit all around the world!",
+    "We\u2019ll get stinking rich. Yee-haw!"
+   ],
+   "wander": false,
+   "room": "town011_extra13"
+  },
+  {
+   "model": "npc_tr1400_breseacher",
+   "pos": [
+    -2,
+    0.0,
+    -2.5
+   ],
+   "heading": 0.0,
+   "lines": [
+    "You two young friends beat Team Rocket? That\u2019s amazing!"
+   ],
+   "wander": false,
+   "room": "town011_extra13"
   },
   {
    "model": "npc_tr1360_grandmother",
@@ -6369,9 +7506,9 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    2127.18,
+    2172.33,
     9.66,
-    -323.7
+    -335.25
    ],
    "heading": 0.0,
    "lines": [
@@ -6383,9 +7520,9 @@
   {
    "model": "npc_tr1510_villagerf",
    "pos": [
-    2075.73,
+    2096.73,
     0.66,
-    -323.79
+    -335.79
    ],
    "heading": 1.5708,
    "lines": [
@@ -6397,9 +7534,9 @@
   {
    "model": "npc_tr1000_brother",
    "pos": [
-    1972.89,
+    1942.47,
     0.66,
-    -318.75
+    -328.23
    ],
    "heading": 0.0,
    "lines": [
@@ -6412,9 +7549,9 @@
   {
    "model": "npc_tr1010_sister",
    "pos": [
-    2034.51,
+    2034.9,
     0.66,
-    -289.77
+    -284.76
    ],
    "heading": 0.0,
    "lines": [
@@ -6427,9 +7564,9 @@
   {
    "model": "npc_tr1320_jchildm",
    "pos": [
-    2084.73,
+    2110.23,
     0.66,
-    -284.79
+    -277.29
    ],
    "heading": 3.1416,
    "lines": [
@@ -6442,9 +7579,9 @@
   {
    "model": "npc_tr1320_jchildm",
    "pos": [
-    2126.94,
+    2172.33,
     9.66,
-    -311.89
+    -317.79
    ],
    "heading": 0.0,
    "lines": [
@@ -6456,9 +7593,9 @@
   {
    "model": "npc_tr1350_grandfather",
    "pos": [
-    1962.93,
+    1927.53,
     0.66,
-    -298.59
+    -297.99
    ],
    "heading": 3.1416,
    "lines": [
@@ -6470,9 +7607,9 @@
   {
    "model": "npc_tr1320_jchildm",
    "pos": [
-    1963.53,
+    1928.43,
     0.66,
-    -311.79
+    -317.79
    ],
    "heading": 0.0,
    "lines": [
@@ -6484,9 +7621,9 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    1966.83,
+    1933.38,
     0.66,
-    -305.01
+    -307.62
    ],
    "heading": -1.5708,
    "lines": [
@@ -6498,9 +7635,9 @@
   {
    "model": "npc_tr1510_villagerf",
    "pos": [
-    2064.33,
+    2079.63,
     0.66,
-    -248.19
+    -222.39
    ],
    "heading": 0.0,
    "lines": [
@@ -6512,9 +7649,9 @@
   {
    "model": "npc_tr1000_brother",
    "pos": [
-    2060.73,
+    2074.23,
     0.66,
-    -245.79
+    -218.79
    ],
    "heading": 1.5708,
    "lines": [
@@ -6527,9 +7664,9 @@
   {
    "model": "npc_tr1010_sister",
    "pos": [
-    2054.73,
+    2065.23,
     0.66,
-    -332.79
+    -349.29
    ],
    "heading": 0.0,
    "lines": [
@@ -6711,6 +7848,91 @@
    ],
    "wander": false,
    "room": "town005_extra05"
+  },
+  {
+   "model": "npc_tr1320_jchildm",
+   "pos": [
+    2,
+    0.0,
+    -2.5
+   ],
+   "heading": 0.0,
+   "lines": [
+    "There\u2019s talk about ghosts appearing lately in the Pok\u00e9mon Tower.",
+    "I think they\u2019re the spirits of Pok\u00e9mon kidnapped by Team Rocket and never seen again..."
+   ],
+   "wander": false,
+   "room": "town005_extra06"
+  },
+  {
+   "model": "npc_tr1000_brother",
+   "pos": [
+    -2,
+    0.0,
+    -2.5
+   ],
+   "heading": 0.0,
+   "lines": [
+    "Ahhh... The smell of incense is so refreshing."
+   ],
+   "wander": false,
+   "room": "town005_extra06"
+  },
+  {
+   "model": "npc_tr1000_brother",
+   "pos": [
+    1.0,
+    0.0,
+    1.5
+   ],
+   "heading": 3.1416,
+   "lines": [
+    "NIDORAN\u2640: Dorann."
+   ],
+   "wander": false,
+   "room": "town005_extra07"
+  },
+  {
+   "model": "npc_tr1320_jchildm",
+   "pos": [
+    -2.5,
+    0.0,
+    0.5
+   ],
+   "heading": 1.5708,
+   "lines": [
+    "Don\u2019t go disturbing things in the Pok\u00e9mon Tower!"
+   ],
+   "wander": false,
+   "room": "town005_extra07"
+  },
+  {
+   "model": "npc_tr1010_sister",
+   "pos": [
+    2,
+    0.0,
+    -2.5
+   ],
+   "heading": 0.0,
+   "lines": [
+    "Do you believe in ghosts?"
+   ],
+   "wander": false,
+   "room": "town005_extra08"
+  },
+  {
+   "model": "npc_tr1340_jyouthf",
+   "pos": [
+    -2,
+    0.0,
+    -2.5
+   ],
+   "heading": 0.0,
+   "lines": [
+    "Really? So there are believers..."
+   ],
+   "wander": false,
+   "room": "town005_extra08"
   },
   {
    "model": "npc_tr1500_villagerm",
@@ -7013,9 +8235,9 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    804.93,
+    778.05,
     0.66,
-    557.52
+    565.38
    ],
    "heading": 0.0,
    "lines": [
@@ -7029,9 +8251,9 @@
   {
    "model": "npc_tr1510_villagerf",
    "pos": [
-    882.51,
-    1.83,
-    520.98
+    894.42,
+    1.61,
+    510.57
    ],
    "heading": 0.0,
    "lines": [
@@ -7043,9 +8265,9 @@
   {
    "model": "npc_tr1000_brother",
    "pos": [
-    808.29,
-    0.66,
-    526.8
+    783.09,
+    0.67,
+    519.3
    ],
    "heading": 4.7124,
    "lines": [
@@ -7058,9 +8280,9 @@
   {
    "model": "npc_tr1010_sister",
    "pos": [
-    762.57,
-    0.66,
-    504.78
+    714.51,
+    0.4,
+    486.27
    ],
    "heading": 0.0,
    "lines": [
@@ -7073,9 +8295,9 @@
   {
    "model": "npc_tr1340_jyouthf",
    "pos": [
-    774.09,
+    731.79,
     0.66,
-    488.4
+    461.7
    ],
    "heading": 0.0,
    "lines": [
@@ -7087,9 +8309,9 @@
   {
    "model": "npc_tr1320_jchildm",
    "pos": [
-    778.29,
+    738.09,
     0.66,
-    488.4
+    461.7
    ],
    "heading": 0.0,
    "lines": [
@@ -7101,9 +8323,9 @@
   {
    "model": "npc_tr1350_grandfather",
    "pos": [
-    768.69,
+    723.69,
     0.66,
-    607.8
+    640.8
    ],
    "heading": 3.1416,
    "lines": [
@@ -7116,9 +8338,9 @@
   {
    "model": "npc_tr1320_jchildm",
    "pos": [
-    718.65,
+    648.63,
     0.4,
-    505.74
+    487.71
    ],
    "heading": -0.6981,
    "lines": [
@@ -7132,9 +8354,9 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    861.51,
+    862.92,
     0.66,
-    508.8
+    492.3
    ],
    "heading": 0.0,
    "lines": [
@@ -7146,9 +8368,9 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    755.73,
+    704.25,
     0.66,
-    547.8
+    550.8
    ],
    "heading": 0.0,
    "lines": [
@@ -7161,9 +8383,9 @@
   {
    "model": "npc_tr1000_brother",
    "pos": [
-    755.73,
+    704.25,
     0.66,
-    547.8
+    550.8
    ],
    "heading": 0.0,
    "lines": [
@@ -7177,9 +8399,9 @@
   {
    "model": "npc_tr1010_sister",
    "pos": [
-    707.49,
+    631.89,
     0.66,
-    565.8
+    577.8
    ],
    "heading": 4.7124,
    "lines": [
@@ -7191,9 +8413,9 @@
   {
    "model": "npc_tr1340_jyouthf",
    "pos": [
-    707.49,
+    631.89,
     0.66,
-    571.8
+    586.8
    ],
    "heading": 4.7124,
    "lines": [
@@ -7206,9 +8428,9 @@
   {
    "model": "npc_tr1320_jchildm",
    "pos": [
-    807.21,
+    781.47,
     0.66,
-    612.78
+    648.27
    ],
    "heading": -0.7835,
    "lines": [
@@ -7336,14 +8558,221 @@
    ],
    "wander": false,
    "room": "town006_extra03"
+  },
+  {
+   "model": "npc_tr1360_grandmother",
+   "pos": [
+    1.0,
+    0.0,
+    1.5
+   ],
+   "heading": 3.1416,
+   "lines": [
+    "MAGIKARP: Karp karp karp!"
+   ],
+   "wander": false,
+   "room": "town006_extra04"
+  },
+  {
+   "model": "npc_tr1500_villagerm",
+   "pos": [
+    -2.5,
+    0.0,
+    0.5
+   ],
+   "heading": 1.5708,
+   "lines": [
+    "This thing here isn\u2019t for resting your feet on, you know.",
+    "It\u2019s for tying up your boat!"
+   ],
+   "wander": false,
+   "room": "town006_extra04"
+  },
+  {
+   "model": "npc_tr1500_villagerm",
+   "pos": [
+    2,
+    0.0,
+    -2.5
+   ],
+   "heading": 0.0,
+   "lines": [
+    "I get so sweaty after doing sports that I end up feeling all grimy!",
+    "Speaking of which...you know Grimer? It\u2019s born from ocean sludge.",
+    "Not sweat, I guess."
+   ],
+   "wander": false,
+   "room": "town006_extra05"
+  },
+  {
+   "model": "npc_tr1510_villagerf",
+   "pos": [
+    -2,
+    0.0,
+    -2.5
+   ],
+   "heading": 0.0,
+   "lines": [
+    "Did you see it? The S.S. Anne is in the harbor right now!"
+   ],
+   "wander": false,
+   "room": "town006_extra05"
+  },
+  {
+   "model": "npc_tr1510_villagerf",
+   "pos": [
+    1.0,
+    0.0,
+    1.5
+   ],
+   "heading": 3.1416,
+   "lines": [
+    "So the S.S. Anne has departed?",
+    "I guess she\u2019ll be back in Vermilion Port about this time next year..."
+   ],
+   "wander": false,
+   "room": "town006_extra06"
+  },
+  {
+   "model": "npc_tr1000_brother",
+   "pos": [
+    -2.5,
+    0.0,
+    0.5
+   ],
+   "heading": 1.5708,
+   "lines": [
+    "This is my land. All of it. I own eeeeverything in this square area here!",
+    "I\u2019m having my Pok\u00e9mon use Bulldoze to prepare the site so I can build something here!"
+   ],
+   "wander": false,
+   "room": "town006_extra06"
+  },
+  {
+   "model": "npc_tr1000_brother",
+   "pos": [
+    2,
+    0.0,
+    -2.5
+   ],
+   "heading": 0.0,
+   "lines": [
+    "MACHOP: Guoh! Gogogoh!"
+   ],
+   "wander": false,
+   "room": "town006_extra07"
+  },
+  {
+   "model": "npc_tr1010_sister",
+   "pos": [
+    -2,
+    0.0,
+    -2.5
+   ],
+   "heading": 0.0,
+   "lines": [
+    "A Machop is stomping the land flat."
+   ],
+   "wander": false,
+   "room": "town006_extra07"
+  },
+  {
+   "model": "npc_tr1010_sister",
+   "pos": [
+    1.0,
+    0.0,
+    1.5
+   ],
+   "heading": 3.1416,
+   "lines": [
+    "If you\u2019re new to training Pok\u00e9mon, you should give my place a little visit.",
+    "It\u2019s an empty house, but I\u2019ve rented it so people can use it as a place to gather and share tips!"
+   ],
+   "wander": false,
+   "room": "town006_extra08"
+  },
+  {
+   "model": "npc_tr1320_jchildm",
+   "pos": [
+    -2.5,
+    0.0,
+    0.5
+   ],
+   "heading": 1.5708,
+   "lines": [
+    "Some Pok\u00e9mon don\u2019t just want to walk with you. Some would rather give their Trainer a ride!",
+    "I bet it would be pretty great to take a ride with a Pok\u00e9mon that could swim across the water or",
+    "fly through the air..."
+   ],
+   "wander": false,
+   "room": "town006_extra08"
+  },
+  {
+   "model": "npc_tr1340_jyouthf",
+   "pos": [
+    2,
+    0.0,
+    -2.5
+   ],
+   "heading": 0.0,
+   "lines": [
+    "MAGIKARP: Karp karp karp!"
+   ],
+   "wander": false,
+   "room": "town006_extra09"
+  },
+  {
+   "model": "npc_tr1500_villagerm",
+   "pos": [
+    -2,
+    0.0,
+    -2.5
+   ],
+   "heading": 0.0,
+   "lines": [
+    "This thing here isn\u2019t for resting your feet on, you know.",
+    "It\u2019s for tying up your boat!"
+   ],
+   "wander": false,
+   "room": "town006_extra09"
+  },
+  {
+   "model": "npc_tr1320_jchildm",
+   "pos": [
+    1.0,
+    0.0,
+    1.5
+   ],
+   "heading": 3.1416,
+   "lines": [
+    "I get so sweaty after doing sports that I end up feeling all grimy!",
+    "Speaking of which...you know Grimer? It\u2019s born from ocean sludge.",
+    "Not sweat, I guess."
+   ],
+   "wander": false,
+   "room": "town006_extra10"
+  },
+  {
+   "model": "npc_tr1350_grandfather",
+   "pos": [
+    -2.5,
+    0.0,
+    0.5
+   ],
+   "heading": 1.5708,
+   "lines": [
+    "Did you see it? The S.S. Anne is in the harbor right now!"
+   ],
+   "wander": false,
+   "room": "town006_extra10"
   }
  ],
  "signs": [
   {
    "pos": [
-    -1276.53,
+    -1275.93,
     0.66,
-    1009.23
+    989.73
    ],
    "lines": [
     "Pallet Town: Shades of Your Journey Await!"
@@ -7352,9 +8781,9 @@
   },
   {
    "pos": [
-    -1252.23,
+    -1239.48,
     0.66,
-    991.23
+    962.73
    ],
    "lines": [
     "Oak Pok\u00e9mon Research Lab"
@@ -7363,9 +8792,9 @@
   },
   {
    "pos": [
-    -1300.53,
+    -1311.93,
     0.66,
-    991.23
+    962.73
    ],
    "lines": [
     "{PLAYER}\u2019s House"
@@ -7374,9 +8803,9 @@
   },
   {
    "pos": [
-    -1229.73,
+    -1205.73,
     0.66,
-    1047.03
+    1046.43
    ],
    "lines": [
     "{PLAYER}\u2019s House"
@@ -7397,9 +8826,9 @@
   },
   {
    "pos": [
-    -1264.17,
+    -1297.89,
     11.16,
-    336.06
+    328.23
    ],
    "lines": [
     "Viridian City: The Eternally Green Paradise"
@@ -7408,9 +8837,9 @@
   },
   {
    "pos": [
-    -1163.73,
+    -1147.23,
     12.66,
-    273.06
+    233.73
    ],
    "lines": [
     "Viridian City Pok\u00e9mon Gym"
@@ -7419,9 +8848,9 @@
   },
   {
    "pos": [
-    -1230.33,
+    -1247.13,
     11.16,
-    348.06
+    346.23
    ],
    "lines": [
     "Trainer Tips",
@@ -7431,9 +8860,9 @@
   },
   {
    "pos": [
-    -1181.13,
+    -1173.33,
     12.66,
-    282.06
+    247.23
    ],
    "lines": [
     "Trainers\u2019 School: Get Schooled in School!"
@@ -7455,9 +8884,9 @@
   },
   {
    "pos": [
-    -1258.83,
+    -1240.38,
     0.66,
-    2056.62
+    2045.43
    ],
    "lines": [
     "Cinnabar Island: The Fiery Town of Burning Desire"
@@ -7466,9 +8895,9 @@
   },
   {
    "pos": [
-    -1232.73,
+    -1201.23,
     0.66,
-    2061.42
+    2052.63
    ],
    "lines": [
     "Cinnabar Lab"
@@ -7477,9 +8906,9 @@
   },
   {
    "pos": [
-    -1217.73,
+    -1178.73,
     0.66,
-    2062.62
+    2054.43
    ],
    "lines": [
     "Cinnabar Island Pok\u00e9mon Gym Gym Leader: Blaine",
@@ -7502,9 +8931,9 @@
   },
   {
    "pos": [
-    152.91,
-    1.54,
-    1420.53
+    215.82,
+    0.72,
+    1442.43
    ],
    "lines": [
     "Fuchsia City: Behold! It\u2019s Passion Pink!"
@@ -7513,9 +8942,9 @@
   },
   {
    "pos": [
-    84.33,
+    112.95,
     3.66,
-    1506.57
+    1571.49
    ],
    "lines": [
     "Fuchsia City Pok\u00e9mon Gym Gym Leader: Koga",
@@ -7525,9 +8954,9 @@
   },
   {
    "pos": [
-    54.51,
+    68.22,
     3.66,
-    1342.83
+    1325.88
    ],
    "lines": [
     "Safari Zone: It\u2019s Brimming Full of Different Pok\u00e9mon!"
@@ -7536,9 +8965,9 @@
   },
   {
    "pos": [
-    108.21,
+    148.77,
     3.66,
-    1342.53
+    1325.43
    ],
    "lines": [
     "GO Park complex ahead!",
@@ -7548,9 +8977,9 @@
   },
   {
    "pos": [
-    108.21,
+    148.77,
     3.66,
-    1348.53
+    1334.43
    ],
    "lines": [
     "Home of the Safari Zone Warden"
@@ -7559,9 +8988,9 @@
   },
   {
    "pos": [
-    54.51,
+    68.22,
     3.66,
-    1348.83
+    1334.88
    ],
    "lines": [
     "Safari Zone Playful Park Office"
@@ -7583,9 +9012,9 @@
   },
   {
    "pos": [
-    -1273.86,
-    4.47,
-    -1749.09
+    -1197.36,
+    4.49,
+    -1716.3
    ],
    "lines": [
     "Pewter City: A Stone Gray City"
@@ -7594,9 +9023,9 @@
   },
   {
    "pos": [
-    -1399.86,
-    4.58,
-    -1827.09
+    -1386.36,
+    4.55,
+    -1833.3
    ],
    "lines": [
     "Pewter Museum of Science"
@@ -7605,9 +9034,9 @@
   },
   {
    "pos": [
-    -1447.86,
+    -1458.36,
     3.66,
-    -1776.69
+    -1757.7
    ],
    "lines": [
     "Pewter City Pok\u00e9mon Gym Gym Leader: Brock",
@@ -7617,9 +9046,9 @@
   },
   {
    "pos": [
-    -1447.86,
-    3.89,
-    -1770.69
+    -1458.36,
+    3.98,
+    -1748.7
    ],
    "lines": [
     "Trainer Tips",
@@ -7630,9 +9059,9 @@
   },
   {
    "pos": [
-    -1393.86,
+    -1377.36,
     3.66,
-    -1692.09
+    -1630.8
    ],
    "lines": [
     "There\u2019s a notice posted here...",
@@ -7656,9 +9085,9 @@
   },
   {
    "pos": [
-    771.15,
-    0.58,
-    -1590.81
+    710.19,
+    0.84,
+    -1580.85
    ],
    "lines": [
     "Cerulean City: A Mysterious Blue Aura Surrounds It"
@@ -7667,9 +9096,9 @@
   },
   {
    "pos": [
-    802.95,
-    0.93,
-    -1530.81
+    757.89,
+    1.08,
+    -1490.85
    ],
    "lines": [
     "Trainer Tips",
@@ -7679,9 +9108,9 @@
   },
   {
    "pos": [
-    900.33,
-    0.95,
-    -1578.81
+    903.96,
+    1.06,
+    -1562.85
    ],
    "lines": [
     "Home of the Bike Maniac"
@@ -7690,9 +9119,9 @@
   },
   {
    "pos": [
-    905.55,
-    0.83,
-    -1514.61
+    911.79,
+    0.92,
+    -1466.55
    ],
    "lines": [
     "Cerulean City Pok\u00e9mon Gym Gym Leader: Misty",
@@ -7715,9 +9144,9 @@
   },
   {
    "pos": [
-    -213.0,
-    2.47,
-    -508.59
+    -187.65,
+    3.55,
+    -509.04
    ],
    "lines": [
     "Celadon City: The City of Rainbow Dreams"
@@ -7726,9 +9155,9 @@
   },
   {
    "pos": [
-    -358.92,
-    -1.14,
-    -376.59
+    -406.53,
+    -1.41,
+    -311.04
    ],
    "lines": [
     "Celadon City Pok\u00e9mon Gym Gym Leader: Erika",
@@ -7738,9 +9167,9 @@
   },
   {
    "pos": [
-    -358.92,
+    -406.53,
     2.16,
-    -370.59
+    -302.04
    ],
    "lines": [
     "Celadon Condominiums"
@@ -7749,9 +9178,9 @@
   },
   {
    "pos": [
-    -272.7,
-    1.64,
-    -510.93
+    -277.2,
+    2.38,
+    -512.55
    ],
    "lines": [
     "Celadon Department Store: You\u2019ll Be Sure to Find Whatever You Need!"
@@ -7760,9 +9189,9 @@
   },
   {
    "pos": [
-    -248.7,
-    0.85,
-    -442.23
+    -241.2,
+    -1.05,
+    -409.5
    ],
    "lines": [
     "Trainer Tips",
@@ -7773,9 +9202,9 @@
   },
   {
    "pos": [
-    -248.7,
-    0.69,
-    -436.23
+    -241.2,
+    -2.28,
+    -400.5
    ],
    "lines": [
     "Trainer Tips",
@@ -7786,9 +9215,9 @@
   },
   {
    "pos": [
-    -332.7,
-    1.74,
-    -501.93
+    -367.2,
+    1.68,
+    -499.05
    ],
    "lines": [
     "Rocket Game Corner: A Playground for Grown-Ups and Kids Alike!"
@@ -7810,9 +9239,9 @@
   },
   {
    "pos": [
-    711.12,
-    5.06,
-    -453.87
+    668.07,
+    7.84,
+    -415.53
    ],
    "lines": [
     "Saffron City: Shining Golden Land of Commerce"
@@ -7821,9 +9250,9 @@
   },
   {
    "pos": [
-    854.22,
-    2.76,
-    -586.17
+    882.72,
+    3.88,
+    -613.98
    ],
    "lines": [
     "Fighting Dojo"
@@ -7832,9 +9261,9 @@
   },
   {
    "pos": [
-    891.84,
-    2.79,
-    -585.87
+    939.15,
+    3.93,
+    -613.53
    ],
    "lines": [
     "Saffron City Pok\u00e9mon Gym Gym Leader: Sabrina",
@@ -7844,9 +9273,9 @@
   },
   {
    "pos": [
-    897.12,
-    5.07,
-    -518.37
+    947.07,
+    7.89,
+    -512.28
    ],
    "lines": [
     "Trainer Tips",
@@ -7858,9 +9287,9 @@
   },
   {
    "pos": [
-    854.22,
-    3.2,
-    -580.17
+    882.72,
+    4.57,
+    -604.98
    ],
    "lines": [
     "Trainer Tips",
@@ -7871,9 +9300,9 @@
   },
   {
    "pos": [
-    891.84,
-    3.19,
-    -579.87
+    939.15,
+    4.58,
+    -604.53
    ],
    "lines": [
     "Silph Co. Head Office"
@@ -7882,9 +9311,9 @@
   },
   {
    "pos": [
-    782.22,
-    8.38,
-    -450.87
+    774.72,
+    13.27,
+    -411.03
    ],
    "lines": [
     "Mr. Psychic\u2019s House"
@@ -7893,9 +9322,9 @@
   },
   {
    "pos": [
-    782.22,
-    7.91,
-    -444.87
+    774.72,
+    12.49,
+    -402.03
    ],
    "lines": [
     "Check out the latest from Silph! It\u2019s the product everyone wants! (Release date not yet decided.)"
@@ -7904,9 +9333,9 @@
   },
   {
    "pos": [
-    842.88,
-    3.45,
-    -393.99
+    865.71,
+    4.68,
+    -325.71
    ],
    "lines": [
     "Trainer Fan Club: Come Talk about All Your Favorite Trainers Here!"
@@ -7915,9 +9344,9 @@
   },
   {
    "pos": [
-    2069.73,
+    2087.73,
     0.66,
-    -283.89
+    -275.94
    ],
    "lines": [
     "Lavender Town: The Noble Purple Town"
@@ -7926,9 +9355,9 @@
   },
   {
    "pos": [
-    1996.23,
+    1977.48,
     0.66,
-    -292.59
+    -288.99
    ],
    "lines": [
     "Make the Invisible Plain to See! Get the new Silph Scope!     \u2014 Silph Co."
@@ -7937,9 +9366,9 @@
   },
   {
    "pos": [
-    2018.73,
+    2011.23,
     0.66,
-    -342.99
+    -364.59
    ],
    "lines": [
     "Pok\u00e9mon House: Where Love Is Volunteered Freely"
@@ -7948,9 +9377,9 @@
   },
   {
    "pos": [
-    2093.73,
+    2123.73,
     0.66,
-    -324.99
+    -337.59
    ],
    "lines": [
     "Pok\u00e9mon Tower: Becalm the Spirits of Pok\u00e9mon"
@@ -7972,9 +9401,9 @@
   },
   {
    "pos": [
-    931.29,
+    967.59,
     0.66,
-    551.4
+    556.2
    ],
    "lines": [
     "Vermilion City: The Port of Exquisite Sunsets"
@@ -7983,9 +9412,9 @@
   },
   {
    "pos": [
-    753.69,
+    701.19,
     0.66,
-    615.6
+    652.5
    ],
    "lines": [
     "There\u2019s a notice posted by the Vermilion Police...",
@@ -7997,9 +9426,9 @@
   },
   {
    "pos": [
-    714.99,
+    643.14,
     0.66,
-    549.6
+    553.5
    ],
    "lines": [
     "Pok\u00e9mon Fan Club: All Pok\u00e9mon Fans Welcome!"
@@ -8008,9 +9437,9 @@
   },
   {
    "pos": [
-    714.99,
+    643.14,
     0.4,
-    555.6
+    562.5
    ],
    "lines": [
     "Vermilion City Pok\u00e9mon Gym Gym Leader: Lt. Surge",
@@ -8020,9 +9449,9 @@
   },
   {
    "pos": [
-    865.29,
+    868.59,
     0.66,
-    552.6
+    558.0
    ],
    "lines": [
     "Vermilion Port"
@@ -8350,14 +9779,14 @@
    "key": "town010_t010champ",
    "model": "objects_un_c01newcity1building01",
    "pos": [
-    -2144.73,
+    -2146.23,
     12.66,
-    -1523.87
+    -1497.89
    ],
    "rot": 0.0,
    "door": [
-    -2144.73,
-    -1522.26
+    -2146.23,
+    -1496.28
    ],
    "kind": "league",
    "town": "town010",
@@ -8373,14 +9802,14 @@
    "key": "town001_t001r01",
    "model": "objects_un_t02house01",
    "pos": [
-    -1290.45,
+    -1296.81,
     0.66,
-    979.8
+    948.15
    ],
    "rot": 0.0,
    "door": [
-    -1290.45,
-    986.43
+    -1296.81,
+    954.78
    ],
    "kind": "house",
    "town": "town001",
@@ -8396,14 +9825,14 @@
    "key": "town001_t001r02",
    "model": "objects_un_t02house02",
    "pos": [
-    -1242.57,
+    -1224.99,
     0.66,
-    979.96
+    948.31
    ],
    "rot": 0.0,
    "door": [
-    -1242.57,
-    986.43
+    -1224.99,
+    954.78
    ],
    "kind": "house",
    "town": "town001",
@@ -8419,14 +9848,14 @@
    "key": "town001_t001r03",
    "model": "objects_un_t01house02",
    "pos": [
-    -1227.99,
+    -1203.12,
     0.66,
-    1016.01
+    1005.06
    ],
    "rot": 0.0,
    "door": [
-    -1227.99,
-    1027.83
+    -1203.12,
+    1016.88
    ],
    "kind": "lab",
    "town": "town001",
@@ -8442,14 +9871,14 @@
    "key": "town001_extra00",
    "model": "objects_un_t02house01",
    "pos": [
-    -1251.89,
+    -1275.65,
     0.66,
-    1042.19
+    1010.76
    ],
-   "rot": -3.0991,
+   "rot": 2.3745,
    "door": [
-    -1252.17,
-    1035.57
+    -1271.05,
+    1005.98
    ],
    "kind": "house",
    "town": "town001",
@@ -8465,14 +9894,14 @@
    "key": "town001_extra01",
    "model": "objects_un_t02house02",
    "pos": [
-    -1260.67,
+    -1221.91,
     0.66,
-    1012.35
+    982.66
    ],
-   "rot": 3.1416,
+   "rot": -1.9199,
    "door": [
-    -1260.67,
-    1005.89
+    -1227.99,
+    980.45
    ],
    "kind": "house",
    "town": "town001",
@@ -8488,14 +9917,14 @@
    "key": "town001_extra02",
    "model": "objects_un_t02house01",
    "pos": [
-    -1275.09,
+    -1248.64,
     0.66,
-    1027.91
+    987.6
    ],
-   "rot": 3.1416,
+   "rot": 2.618,
    "door": [
-    -1275.09,
-    1021.28
+    -1245.33,
+    981.86
    ],
    "kind": "house",
    "town": "town001",
@@ -8511,14 +9940,14 @@
    "key": "town001_extra03",
    "model": "objects_un_t02house02",
    "pos": [
-    -1212.8,
+    -1259.19,
     0.66,
-    973.19
+    1043.25
    ],
-   "rot": -1.5708,
+   "rot": 3.1416,
    "door": [
-    -1219.27,
-    973.19
+    -1259.19,
+    1036.78
    ],
    "kind": "house",
    "town": "town001",
@@ -8531,17 +9960,63 @@
    "room_heading": 0
   },
   {
+   "key": "town001_extra04",
+   "model": "objects_un_t02house01",
+   "pos": [
+    -1214.31,
+    0.66,
+    1032.24
+   ],
+   "rot": -2.6928,
+   "door": [
+    -1217.18,
+    1026.27
+   ],
+   "kind": "house",
+   "town": "town001",
+   "room": "t1_i005",
+   "room_spawn": [
+    -0.9,
+    0,
+    5.8
+   ],
+   "room_heading": 3.1416
+  },
+  {
+   "key": "town001_extra05",
+   "model": "objects_un_t02house02",
+   "pos": [
+    -1188.53,
+    0.66,
+    929.88
+   ],
+   "rot": -1.5708,
+   "door": [
+    -1195.0,
+    929.88
+   ],
+   "kind": "house",
+   "town": "town001",
+   "room": "a_com_house_a02",
+   "room_spawn": [
+    0,
+    0,
+    -5
+   ],
+   "room_heading": 0
+  },
+  {
    "key": "town002_t002fs01",
    "model": "objects_un_c01newcity1building01",
    "pos": [
-    -1160.73,
+    -1142.73,
     11.16,
-    342.97
+    338.65
    ],
    "rot": 0.0,
    "door": [
-    -1160.73,
-    344.58
+    -1142.73,
+    340.26
    ],
    "kind": "shop",
    "town": "town002",
@@ -8557,14 +10032,14 @@
    "key": "town002_t002pc01",
    "model": "za_pokecen",
    "pos": [
-    -1217.73,
+    -1228.23,
     11.16,
-    398.24
+    423.41
    ],
    "rot": -0.7854,
    "door": [
-    -1217.73,
-    403.56
+    -1228.23,
+    428.73
    ],
    "kind": "pc",
    "town": "town002",
@@ -8581,14 +10056,14 @@
    "key": "town002_t002r01",
    "model": "objects_un_t02house03",
    "pos": [
-    -1220.73,
+    -1232.73,
     11.16,
-    338.21
+    333.74
    ],
    "rot": 0.0,
    "door": [
-    -1220.73,
-    344.28
+    -1232.73,
+    339.81
    ],
    "kind": "house",
    "town": "town002",
@@ -8604,14 +10079,14 @@
    "key": "town002_t002r02",
    "model": "objects_un_t02house01",
    "pos": [
-    -1220.73,
+    -1232.73,
     11.16,
-    271.65
+    234.18
    ],
    "rot": 0.0,
    "door": [
-    -1220.73,
-    278.28
+    -1232.73,
+    240.81
    ],
    "kind": "house",
    "town": "town002",
@@ -8627,14 +10102,14 @@
    "key": "town002_t002gym",
    "model": "objects_un_gym01",
    "pos": [
-    -1163.73,
+    -1147.23,
     12.66,
-    259.53
+    219.45
    ],
    "rot": 0.0,
    "door": [
-    -1163.73,
-    273.06
+    -1147.23,
+    232.98
    ],
    "kind": "gym",
    "town": "town002",
@@ -8650,14 +10125,14 @@
    "key": "town002_extra00",
    "model": "objects_un_t02house03",
    "pos": [
-    -1219.13,
+    -1110.43,
     11.16,
-    372.33
+    387.91
    ],
-   "rot": 3.1416,
+   "rot": -1.5708,
    "door": [
-    -1219.13,
-    366.26
+    -1116.5,
+    387.91
    ],
    "kind": "house",
    "town": "town002",
@@ -8673,14 +10148,14 @@
    "key": "town002_extra01",
    "model": "objects_un_t02house01",
    "pos": [
-    -1184.46,
+    -1233.76,
     11.16,
-    411.85
+    375.92
    ],
-   "rot": -3.1416,
+   "rot": 3.1416,
    "door": [
-    -1184.46,
-    405.22
+    -1233.76,
+    369.29
    ],
    "kind": "house",
    "town": "town002",
@@ -8696,14 +10171,14 @@
    "key": "town002_extra02",
    "model": "objects_un_t02house02",
    "pos": [
-    -1246.67,
+    -1194.95,
     11.16,
-    270.14
+    358.48
    ],
-   "rot": 0.7057,
+   "rot": -3.1416,
    "door": [
-    -1242.48,
-    275.07
+    -1194.95,
+    352.01
    ],
    "kind": "house",
    "town": "town002",
@@ -8719,14 +10194,14 @@
    "key": "town002_extra03",
    "model": "objects_un_t02house03",
    "pos": [
-    -1169.4,
+    -1128.16,
     11.16,
-    385.51
+    302.43
    ],
-   "rot": -3.1416,
+   "rot": -1.5708,
    "door": [
-    -1169.4,
-    379.44
+    -1134.23,
+    302.43
    ],
    "kind": "house",
    "town": "town002",
@@ -8742,14 +10217,14 @@
    "key": "town002_extra04",
    "model": "objects_un_t02house01",
    "pos": [
-    -1144.17,
+    -1166.72,
     11.16,
-    385.03
+    363.8
    ],
-   "rot": -2.3903,
+   "rot": -3.1416,
    "door": [
-    -1148.7,
-    380.18
+    -1166.72,
+    357.17
    ],
    "kind": "house",
    "town": "town002",
@@ -8762,17 +10237,86 @@
    "room_heading": 3.1416
   },
   {
-   "key": "town009_t009gym",
-   "model": "objects_un_gym01",
+   "key": "town002_extra05",
+   "model": "objects_un_t02house02",
    "pos": [
-    -1232.73,
-    0.66,
-    2047.89
+    -1134.45,
+    11.16,
+    401.05
+   ],
+   "rot": -3.1416,
+   "door": [
+    -1134.45,
+    394.58
+   ],
+   "kind": "house",
+   "town": "town002",
+   "room": "a_com_house_a03",
+   "room_spawn": [
+    0,
+    0,
+    -5
+   ],
+   "room_heading": 0
+  },
+  {
+   "key": "town002_extra06",
+   "model": "objects_un_t02house03",
+   "pos": [
+    -1267.64,
+    11.16,
+    212.36
    ],
    "rot": 0.0,
    "door": [
-    -1232.73,
-    2061.42
+    -1267.64,
+    218.44
+   ],
+   "kind": "house",
+   "town": "town002",
+   "room": "t1_i001_5",
+   "room_spawn": [
+    -0.9,
+    0,
+    5.8
+   ],
+   "room_heading": 3.1416
+  },
+  {
+   "key": "town002_extra07",
+   "model": "objects_un_t02house01",
+   "pos": [
+    -1274.6,
+    11.16,
+    246.09
+   ],
+   "rot": 1.5708,
+   "door": [
+    -1267.97,
+    246.09
+   ],
+   "kind": "house",
+   "town": "town002",
+   "room": "a_com_house_a01",
+   "room_spawn": [
+    0,
+    0,
+    -5
+   ],
+   "room_heading": 0
+  },
+  {
+   "key": "town009_t009gym",
+   "model": "objects_un_gym01",
+   "pos": [
+    -1201.23,
+    0.66,
+    2038.35
+   ],
+   "rot": 0.0,
+   "door": [
+    -1201.23,
+    2051.88
    ],
    "kind": "gym",
    "town": "town009",
@@ -8788,14 +10332,14 @@
    "key": "town009_t009r02",
    "model": "objects_un_t07shophouse01",
    "pos": [
-    -1313.73,
+    -1322.73,
     0.66,
-    2047.7
+    2033.81
    ],
    "rot": 0.0,
    "door": [
-    -1313.73,
-    2052.72
+    -1322.73,
+    2038.83
    ],
    "kind": "house",
    "town": "town009",
@@ -8811,14 +10355,14 @@
    "key": "town009_t009r01",
    "model": "objects_un_t02house01",
    "pos": [
-    -1319.73,
+    -1331.73,
     0.66,
-    2119.23
+    2141.91
    ],
    "rot": 0.0,
    "door": [
-    -1319.73,
-    2125.86
+    -1331.73,
+    2148.54
    ],
    "kind": "house",
    "town": "town009",
@@ -8834,14 +10378,14 @@
    "key": "town009_t009pc01",
    "model": "za_pokecen",
    "pos": [
-    -1268.73,
+    -1255.23,
     0.66,
-    2120.0
+    2142.41
    ],
    "rot": -0.7854,
    "door": [
-    -1268.73,
-    2125.32
+    -1255.23,
+    2147.73
    ],
    "kind": "pc",
    "town": "town009",
@@ -8858,14 +10402,14 @@
    "key": "town009_t009fs01",
    "model": "objects_un_c01newcity1building02",
    "pos": [
-    -1238.73,
+    -1210.23,
     0.66,
-    2118.61
+    2138.47
    ],
    "rot": 0.0,
    "door": [
-    -1238.73,
-    2120.22
+    -1210.23,
+    2140.08
    ],
    "kind": "shop",
    "town": "town009",
@@ -8881,14 +10425,14 @@
    "key": "town009_extra00",
    "model": "objects_un_t07shophouse01",
    "pos": [
-    -1295.54,
+    -1295.06,
     0.66,
-    2037.64
+    2168.26
    ],
-   "rot": 0.0,
+   "rot": 3.1416,
    "door": [
-    -1295.54,
-    2042.66
+    -1295.06,
+    2163.24
    ],
    "kind": "house",
    "town": "town009",
@@ -8901,17 +10445,178 @@
    "room_heading": 3.1416
   },
   {
-   "key": "town008_t008gym",
-   "model": "objects_un_gym01",
+   "key": "town009_extra01",
+   "model": "objects_un_t02house01",
    "pos": [
-    -59.79,
-    2.2,
-    1488.9
+    -1332.8,
+    0.66,
+    2119.5
+   ],
+   "rot": 1.5708,
+   "door": [
+    -1326.17,
+    2119.5
+   ],
+   "kind": "house",
+   "town": "town009",
+   "room": "a_com_house_a01",
+   "room_spawn": [
+    0,
+    0,
+    -5
+   ],
+   "room_heading": 0
+  },
+  {
+   "key": "town009_extra02",
+   "model": "objects_un_t07shophouse01",
+   "pos": [
+    -1283.14,
+    0.66,
+    2067.91
    ],
    "rot": 0.0,
    "door": [
-    -59.79,
-    1502.43
+    -1283.14,
+    2072.93
+   ],
+   "kind": "house",
+   "town": "town009",
+   "room": "t1_i005",
+   "room_spawn": [
+    -0.9,
+    0,
+    5.8
+   ],
+   "room_heading": 3.1416
+  },
+  {
+   "key": "town009_extra03",
+   "model": "objects_un_t02house01",
+   "pos": [
+    -1348.16,
+    0.66,
+    2101.89
+   ],
+   "rot": 1.5708,
+   "door": [
+    -1341.53,
+    2101.89
+   ],
+   "kind": "house",
+   "town": "town009",
+   "room": "a_com_house_a02",
+   "room_spawn": [
+    0,
+    0,
+    -5
+   ],
+   "room_heading": 0
+  },
+  {
+   "key": "town009_extra04",
+   "model": "objects_un_t07shophouse01",
+   "pos": [
+    -1258.96,
+    0.66,
+    2021.58
+   ],
+   "rot": 0.0,
+   "door": [
+    -1258.96,
+    2026.6
+   ],
+   "kind": "house",
+   "town": "town009",
+   "room": "t1_i001_3",
+   "room_spawn": [
+    -0.9,
+    0,
+    5.8
+   ],
+   "room_heading": 3.1416
+  },
+  {
+   "key": "town009_extra05",
+   "model": "objects_un_t02house01",
+   "pos": [
+    -1290.33,
+    0.66,
+    2018.23
+   ],
+   "rot": 0.0,
+   "door": [
+    -1290.33,
+    2024.86
+   ],
+   "kind": "house",
+   "town": "town009",
+   "room": "a_com_house_a03",
+   "room_spawn": [
+    0,
+    0,
+    -5
+   ],
+   "room_heading": 0
+  },
+  {
+   "key": "town009_extra06",
+   "model": "objects_un_t07shophouse01",
+   "pos": [
+    -1244.5,
+    0.66,
+    2112.59
+   ],
+   "rot": -1.5708,
+   "door": [
+    -1249.52,
+    2112.59
+   ],
+   "kind": "house",
+   "town": "town009",
+   "room": "t1_i001_5",
+   "room_spawn": [
+    -0.9,
+    0,
+    5.8
+   ],
+   "room_heading": 3.1416
+  },
+  {
+   "key": "town009_extra07",
+   "model": "objects_un_t02house01",
+   "pos": [
+    -1299.03,
+    0.66,
+    2081.89
+   ],
+   "rot": 1.5708,
+   "door": [
+    -1292.4,
+    2081.89
+   ],
+   "kind": "house",
+   "town": "town009",
+   "room": "a_com_house_a01",
+   "room_spawn": [
+    0,
+    0,
+    -5
+   ],
+   "room_heading": 0
+  },
+  {
+   "key": "town008_t008gym",
+   "model": "objects_un_gym01",
+   "pos": [
+    -103.23,
+    0.99,
+    1551.0
+   ],
+   "rot": 0.0,
+   "door": [
+    -103.23,
+    1564.53
    ],
    "kind": "gym",
    "town": "town008",
@@ -8927,14 +10632,14 @@
    "key": "town008_t008r02",
    "model": "objects_un_t09house01",
    "pos": [
-    95.43,
+    129.6,
     3.66,
-    1496.75
+    1558.73
    ],
    "rot": 0.0,
    "door": [
-    95.43,
-    1502.19
+    129.6,
+    1564.17
    ],
    "kind": "house",
    "town": "town008",
@@ -8950,14 +10655,14 @@
    "key": "town008_t008pc01",
    "model": "za_pokecen",
    "pos": [
-    36.21,
-    1.33,
-    1495.91
+    40.77,
+    -0.08,
+    1557.41
    ],
    "rot": -0.7854,
    "door": [
-    36.21,
-    1501.23
+    40.77,
+    1562.73
    ],
    "kind": "pc",
    "town": "town008",
@@ -8974,14 +10679,14 @@
    "key": "town008_t008fs01",
    "model": "objects_un_t09shop01",
    "pos": [
-    24.21,
-    1.95,
-    1431.89
+    22.77,
+    1.53,
+    1459.49
    ],
    "rot": 0.0,
    "door": [
-    24.21,
-    1433.43
+    22.77,
+    1461.03
    ],
    "kind": "shop",
    "town": "town008",
@@ -8997,14 +10702,14 @@
    "key": "town008_t008r01",
    "model": "objects_un_t09house02",
    "pos": [
-    126.09,
+    175.59,
     3.66,
-    1340.48
+    1324.28
    ],
    "rot": 0.0,
    "door": [
-    126.09,
-    1345.83
+    175.59,
+    1329.63
    ],
    "kind": "house",
    "town": "town008",
@@ -9020,14 +10725,14 @@
    "key": "town008_t008r03",
    "model": "objects_un_t09house01",
    "pos": [
-    125.43,
+    174.6,
     3.66,
-    1496.75
+    1558.73
    ],
    "rot": 0.0,
    "door": [
-    125.43,
-    1502.19
+    174.6,
+    1564.17
    ],
    "kind": "house",
    "town": "town008",
@@ -9043,14 +10748,14 @@
    "key": "town008_t008r03",
    "model": "objects_un_t09house02",
    "pos": [
-    127.41,
+    177.57,
     3.66,
-    1479.08
+    1532.18
    ],
    "rot": 0.0,
    "door": [
-    127.41,
-    1484.43
+    177.57,
+    1537.53
    ],
    "kind": "house",
    "town": "town008",
@@ -9066,14 +10771,14 @@
    "key": "town008_t008r04",
    "model": "objects_un_t09house01",
    "pos": [
-    -24.57,
+    -50.4,
     5.16,
-    1490.75
+    1549.73
    ],
    "rot": 0.0,
    "door": [
-    -24.57,
-    1496.19
+    -50.4,
+    1555.17
    ],
    "kind": "house",
    "town": "town008",
@@ -9089,14 +10794,14 @@
    "key": "town008_t008r05",
    "model": "objects_un_t09house02",
    "pos": [
-    5.43,
+    -5.4,
     5.16,
-    1490.84
+    1549.82
    ],
    "rot": 0.0,
    "door": [
-    5.43,
-    1496.19
+    -5.4,
+    1555.17
    ],
    "kind": "house",
    "town": "town008",
@@ -9112,14 +10817,14 @@
    "key": "town008_extra00",
    "model": "objects_un_t09house01",
    "pos": [
-    -20.74,
+    -20.35,
     3.66,
-    1387.49
+    1359.49
    ],
    "rot": 0.0,
    "door": [
-    -20.74,
-    1392.93
+    -20.35,
+    1364.92
    ],
    "kind": "house",
    "town": "town008",
@@ -9135,14 +10840,14 @@
    "key": "town008_extra01",
    "model": "objects_un_t09house02",
    "pos": [
-    102.68,
+    4.31,
     3.66,
-    1390.74
+    1664.18
    ],
-   "rot": 0.0,
+   "rot": 2.7546,
    "door": [
-    102.68,
-    1396.1
+    6.33,
+    1659.22
    ],
    "kind": "house",
    "town": "town008",
@@ -9158,14 +10863,14 @@
    "key": "town008_extra02",
    "model": "objects_un_t09house01",
    "pos": [
-    88.76,
+    92.1,
     3.66,
-    1361.06
+    1299.54
    ],
-   "rot": 0.0,
+   "rot": -0.1329,
    "door": [
-    88.76,
-    1366.5
+    91.38,
+    1304.93
    ],
    "kind": "house",
    "town": "town008",
@@ -9181,14 +10886,14 @@
    "key": "town008_extra03",
    "model": "objects_un_t09house02",
    "pos": [
-    34.91,
-    3.66,
-    1556.3
+    57.15,
+    3.37,
+    1661.47
    ],
    "rot": 3.1416,
    "door": [
-    34.91,
-    1550.95
+    57.15,
+    1656.12
    ],
    "kind": "house",
    "town": "town008",
@@ -9204,14 +10909,14 @@
    "key": "town008_extra04",
    "model": "objects_un_t09house01",
    "pos": [
-    50.65,
-    2.34,
-    1585.79
+    -98.44,
+    3.66,
+    1397.76
    ],
-   "rot": 3.1416,
+   "rot": 1.5708,
    "door": [
-    50.65,
-    1580.35
+    -93.01,
+    1397.76
    ],
    "kind": "house",
    "town": "town008",
@@ -9227,14 +10932,14 @@
    "key": "town008_extra05",
    "model": "objects_un_t09house02",
    "pos": [
-    16.04,
-    3.66,
-    1580.31
+    259.8,
+    5.16,
+    1641.59
    ],
-   "rot": 3.1416,
+   "rot": -1.5708,
    "door": [
-    16.04,
-    1574.95
+    254.45,
+    1641.59
    ],
    "kind": "house",
    "town": "town008",
@@ -9250,14 +10955,14 @@
    "key": "town008_extra06",
    "model": "objects_un_t09house01",
    "pos": [
-    38.41,
+    154.78,
     3.66,
-    1348.39
+    1389.69
    ],
-   "rot": 0.0,
+   "rot": -0.6109,
    "door": [
-    38.41,
-    1353.82
+    151.66,
+    1394.14
    ],
    "kind": "house",
    "town": "town008",
@@ -9273,14 +10978,14 @@
    "key": "town008_extra07",
    "model": "objects_un_t09house02",
    "pos": [
-    47.14,
+    23.98,
     0.66,
-    1627.75
+    1735.14
    ],
-   "rot": 3.1416,
+   "rot": 2.9635,
    "door": [
-    47.14,
-    1622.4
+    24.93,
+    1729.87
    ],
    "kind": "house",
    "town": "town008",
@@ -9296,14 +11001,14 @@
    "key": "town008_extra08",
    "model": "objects_un_t09house01",
    "pos": [
-    129.99,
+    50.18,
     3.66,
-    1375.91
+    1347.0
    ],
-   "rot": -0.6811,
+   "rot": 0.07,
    "door": [
-    126.57,
-    1380.13
+    50.56,
+    1352.42
    ],
    "kind": "house",
    "town": "town008",
@@ -9316,17 +11021,132 @@
    "room_heading": 3.1416
   },
   {
+   "key": "town008_extra09",
+   "model": "objects_un_t09house02",
+   "pos": [
+    177.47,
+    3.66,
+    1380.54
+   ],
+   "rot": -0.6842,
+   "door": [
+    174.08,
+    1384.68
+   ],
+   "kind": "house",
+   "town": "town008",
+   "room": "a_com_house_a01",
+   "room_spawn": [
+    0,
+    0,
+    -5
+   ],
+   "room_heading": 0
+  },
+  {
+   "key": "town008_extra10",
+   "model": "objects_un_t09house01",
+   "pos": [
+    32.83,
+    3.66,
+    1651.24
+   ],
+   "rot": 3.1416,
+   "door": [
+    32.83,
+    1645.8
+   ],
+   "kind": "house",
+   "town": "town008",
+   "room": "t1_i005",
+   "room_spawn": [
+    -0.9,
+    0,
+    5.8
+   ],
+   "room_heading": 3.1416
+  },
+  {
+   "key": "town008_extra11",
+   "model": "objects_un_t09house02",
+   "pos": [
+    36.4,
+    5.16,
+    1531.88
+   ],
+   "rot": 1.5708,
+   "door": [
+    41.75,
+    1531.88
+   ],
+   "kind": "house",
+   "town": "town008",
+   "room": "a_com_house_a02",
+   "room_spawn": [
+    0,
+    0,
+    -5
+   ],
+   "room_heading": 0
+  },
+  {
+   "key": "town008_extra12",
+   "model": "objects_un_t09house01",
+   "pos": [
+    134.41,
+    3.66,
+    1331.76
+   ],
+   "rot": -0.3625,
+   "door": [
+    132.49,
+    1336.85
+   ],
+   "kind": "house",
+   "town": "town008",
+   "room": "t1_i001_3",
+   "room_spawn": [
+    -0.9,
+    0,
+    5.8
+   ],
+   "room_heading": 3.1416
+  },
+  {
+   "key": "town008_extra13",
+   "model": "objects_un_t09house02",
+   "pos": [
+    203.29,
+    6.66,
+    1677.32
+   ],
+   "rot": -3.1416,
+   "door": [
+    203.29,
+    1671.96
+   ],
+   "kind": "house",
+   "town": "town008",
+   "room": "a_com_house_a03",
+   "room_spawn": [
+    0,
+    0,
+    -5
+   ],
+   "room_heading": 0
+  },
+  {
    "key": "town003_t003gym",
    "model": "objects_un_gym01",
    "pos": [
-    -1423.86,
-    3.85,
-    -1786.92
+    -1422.36,
+    3.98,
+    -1767.03
    ],
    "rot": 0.0,
    "door": [
-    -1423.86,
-    -1773.39
+    -1422.36,
+    -1753.5
    ],
    "kind": "gym",
    "town": "town003",
@@ -9342,14 +11162,14 @@
    "key": "town003_t003r01",
    "model": "objects_un_t04house01",
    "pos": [
-    -1411.86,
-    5.1,
-    -1843.85
+    -1404.36,
+    5.29,
+    -1857.86
    ],
    "rot": 0.0,
    "door": [
-    -1411.86,
-    -1841.19
+    -1404.36,
+    -1855.2
    ],
    "kind": "house",
    "town": "town003",
@@ -9365,14 +11185,14 @@
    "key": "town003_t003r01",
    "model": "objects_un_t04house02",
    "pos": [
-    -1360.86,
+    -1327.86,
     5.16,
-    -1854.05
+    -1873.16
    ],
    "rot": 0.0,
    "door": [
-    -1360.86,
-    -1851.39
+    -1327.86,
+    -1870.5
    ],
    "kind": "house",
    "town": "town003",
@@ -9388,14 +11208,14 @@
    "key": "town003_t003r02",
    "model": "objects_un_t04house01",
    "pos": [
-    -1456.26,
+    -1470.96,
     3.66,
-    -1699.25
+    -1640.96
    ],
    "rot": 0.0,
    "door": [
-    -1456.26,
-    -1696.59
+    -1470.96,
+    -1638.3
    ],
    "kind": "house",
    "town": "town003",
@@ -9411,14 +11231,14 @@
    "key": "town003_t003r03",
    "model": "objects_un_t04house02",
    "pos": [
-    -1312.26,
+    -1254.96,
     3.66,
-    -1819.25
+    -1820.96
    ],
    "rot": 0.0,
    "door": [
-    -1312.26,
-    -1816.59
+    -1254.96,
+    -1818.3
    ],
    "kind": "house",
    "town": "town003",
@@ -9434,14 +11254,14 @@
    "key": "town003_t003pc01",
    "model": "za_pokecen",
    "pos": [
-    -1411.86,
-    3.83,
-    -1720.21
+    -1404.36,
+    4.01,
+    -1671.07
    ],
    "rot": -0.7854,
    "door": [
-    -1411.86,
-    -1714.89
+    -1404.36,
+    -1665.75
    ],
    "kind": "pc",
    "town": "town003",
@@ -9458,14 +11278,14 @@
    "key": "town003_t003fs01",
    "model": "objects_un_c01newcity1building01",
    "pos": [
-    -1348.86,
-    3.85,
-    -1763.3
+    -1309.86,
+    3.92,
+    -1737.56
    ],
    "rot": 0.0,
    "door": [
-    -1348.86,
-    -1761.69
+    -1309.86,
+    -1735.95
    ],
    "kind": "shop",
    "town": "town003",
@@ -9481,14 +11301,14 @@
    "key": "town003_extra00",
    "model": "objects_un_t04house01",
    "pos": [
-    -1377.01,
-    3.88,
-    -1731.98
+    -1348.22,
+    4.08,
+    -1688.85
    ],
-   "rot": -2.8859,
+   "rot": -3.1416,
    "door": [
-    -1377.68,
-    -1734.55
+    -1348.22,
+    -1691.5
    ],
    "kind": "house",
    "town": "town003",
@@ -9504,14 +11324,14 @@
    "key": "town003_extra01",
    "model": "objects_un_t04house02",
    "pos": [
-    -1417.26,
-    6.66,
-    -1887.87
+    -1212.02,
+    4.65,
+    -1817.75
    ],
-   "rot": 0.2513,
+   "rot": -1.5708,
    "door": [
-    -1416.6,
-    -1885.3
+    -1214.68,
+    -1817.75
    ],
    "kind": "house",
    "town": "town003",
@@ -9527,14 +11347,14 @@
    "key": "town003_extra02",
    "model": "objects_un_t04house01",
    "pos": [
-    -1438.48,
+    -1409.95,
     3.66,
-    -1752.41
+    -1811.76
    ],
-   "rot": 1.5708,
+   "rot": 0.0,
    "door": [
-    -1435.82,
-    -1752.41
+    -1409.95,
+    -1809.1
    ],
    "kind": "house",
    "town": "town003",
@@ -9550,14 +11370,14 @@
    "key": "town003_extra03",
    "model": "objects_un_t04house02",
    "pos": [
-    -1373.74,
-    3.96,
-    -1704.0
+    -1442.6,
+    4.08,
+    -1818.25
    ],
-   "rot": -3.1416,
+   "rot": 1.5708,
    "door": [
-    -1373.74,
-    -1706.66
+    -1439.94,
+    -1818.25
    ],
    "kind": "house",
    "town": "town003",
@@ -9573,14 +11393,14 @@
    "key": "town003_extra04",
    "model": "objects_un_t04house01",
    "pos": [
-    -1450.61,
-    3.66,
-    -1813.36
+    -1353.21,
+    4.12,
+    -1658.96
    ],
-   "rot": 1.0641,
+   "rot": -2.9745,
    "door": [
-    -1448.28,
-    -1812.07
+    -1353.65,
+    -1661.58
    ],
    "kind": "house",
    "town": "town003",
@@ -9596,14 +11416,14 @@
    "key": "town003_extra05",
    "model": "objects_un_t04house02",
    "pos": [
-    -1329.94,
-    3.9,
-    -1800.2
+    -1427.44,
+    4.11,
+    -1735.17
    ],
-   "rot": -1.5708,
+   "rot": 2.0196,
    "door": [
-    -1332.59,
-    -1800.2
+    -1425.04,
+    -1736.32
    ],
    "kind": "house",
    "town": "town003",
@@ -9619,14 +11439,14 @@
    "key": "town003_extra06",
    "model": "objects_un_t04house01",
    "pos": [
-    -1423.41,
+    -1308.07,
     3.66,
-    -1814.67
+    -1769.55
    ],
-   "rot": 0.0,
+   "rot": -1.5708,
    "door": [
-    -1423.41,
-    -1812.01
+    -1310.73,
+    -1769.55
    ],
    "kind": "house",
    "town": "town003",
@@ -9639,17 +11459,109 @@
    "room_heading": 3.1416
   },
   {
-   "key": "town004_t004r01",
+   "key": "town003_extra07",
    "model": "objects_un_t04house02",
    "pos": [
-    923.25,
-    2.27,
-    -1643.57
+    -1210.29,
+    4.7,
+    -1776.53
+   ],
+   "rot": -1.4835,
+   "door": [
+    -1212.93,
+    -1776.3
+   ],
+   "kind": "house",
+   "town": "town003",
+   "room": "a_com_house_a02",
+   "room_spawn": [
+    0,
+    0,
+    -5
+   ],
+   "room_heading": 0
+  },
+  {
+   "key": "town003_extra08",
+   "model": "objects_un_t04house01",
+   "pos": [
+    -1415.59,
+    3.87,
+    -1615.19
+   ],
+   "rot": 2.8456,
+   "door": [
+    -1414.81,
+    -1617.74
+   ],
+   "kind": "house",
+   "town": "town003",
+   "room": "t1_i001_3",
+   "room_spawn": [
+    -0.9,
+    0,
+    5.8
+   ],
+   "room_heading": 3.1416
+  },
+  {
+   "key": "town003_extra09",
+   "model": "objects_un_t04house02",
+   "pos": [
+    -1350.94,
+    4.07,
+    -1755.32
+   ],
+   "rot": -1.9199,
+   "door": [
+    -1353.44,
+    -1756.23
+   ],
+   "kind": "house",
+   "town": "town003",
+   "room": "a_com_house_a03",
+   "room_spawn": [
+    0,
+    0,
+    -5
+   ],
+   "room_heading": 0
+  },
+  {
+   "key": "town003_extra10",
+   "model": "objects_un_t04house01",
+   "pos": [
+    -1381.18,
+    5.16,
+    -1866.97
    ],
    "rot": 0.0,
    "door": [
-    923.25,
-    -1640.91
+    -1381.18,
+    -1864.32
+   ],
+   "kind": "house",
+   "town": "town003",
+   "room": "t1_i001_5",
+   "room_spawn": [
+    -0.9,
+    0,
+    5.8
+   ],
+   "room_heading": 3.1416
+  },
+  {
+   "key": "town004_t004r01",
+   "model": "objects_un_t04house02",
+   "pos": [
+    938.34,
+    2.38,
+    -1659.41
+   ],
+   "rot": 0.0,
+   "door": [
+    938.34,
+    -1656.75
    ],
    "kind": "house",
    "town": "town004",
@@ -9665,14 +11577,14 @@
    "key": "town004_t004r01",
    "model": "objects_un_t04house01",
    "pos": [
-    950.55,
+    979.29,
     2.16,
-    -1652.27
+    -1672.46
    ],
    "rot": 0.0,
    "door": [
-    950.55,
-    -1649.61
+    979.29,
+    -1669.8
    ],
    "kind": "house",
    "town": "town004",
@@ -9688,14 +11600,14 @@
    "key": "town004_t004gym",
    "model": "objects_un_gym01",
    "pos": [
-    918.75,
-    0.93,
-    -1594.14
+    931.59,
+    1.03,
+    -1579.83
    ],
    "rot": 0.0,
    "door": [
-    918.75,
-    -1580.61
+    931.59,
+    -1566.3
    ],
    "kind": "gym",
    "town": "town004",
@@ -9711,14 +11623,14 @@
    "key": "town004_t004pc01",
    "model": "za_pokecen",
    "pos": [
-    865.35,
-    1.02,
-    -1593.43
+    851.49,
+    1.2,
+    -1582.87
    ],
    "rot": -0.7854,
    "door": [
-    865.35,
-    -1588.11
+    851.49,
+    -1577.55
    ],
    "kind": "pc",
    "town": "town004",
@@ -9735,14 +11647,14 @@
    "key": "town004_t004r03",
    "model": "objects_un_t02house03",
    "pos": [
-    833.25,
-    2.29,
-    -1646.98
+    803.34,
+    2.4,
+    -1662.82
    ],
    "rot": 0.0,
    "door": [
-    833.25,
-    -1640.91
+    803.34,
+    -1656.75
    ],
    "kind": "house",
    "town": "town004",
@@ -9758,14 +11670,14 @@
    "key": "town004_t004r04",
    "model": "objects_un_t04house02",
    "pos": [
-    819.75,
-    0.87,
-    -1535.87
+    783.09,
+    0.96,
+    -1497.86
    ],
    "rot": 0.0,
    "door": [
-    819.75,
-    -1533.21
+    783.09,
+    -1495.2
    ],
    "kind": "house",
    "town": "town004",
@@ -9781,14 +11693,14 @@
    "key": "town004_t004r05",
    "model": "objects_un_t04house01",
    "pos": [
-    821.25,
-    0.98,
-    -1595.57
+    785.34,
+    0.99,
+    -1587.41
    ],
    "rot": 0.0,
    "door": [
-    821.25,
-    -1592.91
+    785.34,
+    -1584.75
    ],
    "kind": "house",
    "town": "town004",
@@ -9804,14 +11716,14 @@
    "key": "town004_t004fs01",
    "model": "objects_un_c01newcity1building02",
    "pos": [
-    926.55,
-    0.83,
-    -1534.82
+    943.29,
+    0.91,
+    -1496.81
    ],
    "rot": 0.0,
    "door": [
-    926.55,
-    -1533.21
+    943.29,
+    -1495.2
    ],
    "kind": "shop",
    "town": "town004",
@@ -9827,14 +11739,14 @@
    "key": "town004_t004r02",
    "model": "objects_un_t02house03",
    "pos": [
-    791.25,
-    2.01,
-    -1646.98
+    740.34,
+    2.47,
+    -1662.82
    ],
    "rot": 0.0,
    "door": [
-    791.25,
-    -1640.91
+    740.34,
+    -1656.75
    ],
    "kind": "house",
    "town": "town004",
@@ -9850,14 +11762,14 @@
    "key": "town004_t004r02",
    "model": "objects_un_t04house02",
    "pos": [
-    788.25,
-    1.55,
-    -1661.57
+    735.84,
+    2.18,
+    -1686.41
    ],
    "rot": 0.0,
    "door": [
-    788.25,
-    -1658.91
+    735.84,
+    -1683.75
    ],
    "kind": "house",
    "town": "town004",
@@ -9873,14 +11785,14 @@
    "key": "town004_t004r06",
    "model": "objects_un_t04house01",
    "pos": [
-    890.55,
-    0.82,
-    -1535.57
+    889.29,
+    0.9,
+    -1497.41
    ],
    "rot": 0.0,
    "door": [
-    890.55,
-    -1532.91
+    889.29,
+    -1494.75
    ],
    "kind": "house",
    "town": "town004",
@@ -9896,14 +11808,14 @@
    "key": "town004_extra00",
    "model": "objects_un_t04house02",
    "pos": [
-    878.41,
-    2.42,
-    -1632.11
+    734.98,
+    1.35,
+    -1549.77
    ],
-   "rot": 0.0,
+   "rot": 1.5708,
    "door": [
-    878.41,
-    -1629.46
+    737.64,
+    -1549.77
    ],
    "kind": "house",
    "town": "town004",
@@ -9919,14 +11831,14 @@
    "key": "town004_extra01",
    "model": "objects_un_t04house01",
    "pos": [
-    932.04,
-    0.66,
-    -1559.28
+    824.33,
+    2.48,
+    -1634.17
    ],
-   "rot": -1.5708,
+   "rot": 0.0,
    "door": [
-    929.38,
-    -1559.28
+    824.33,
+    -1631.52
    ],
    "kind": "house",
    "town": "town004",
@@ -9942,14 +11854,14 @@
    "key": "town004_extra02",
    "model": "objects_un_t02house03",
    "pos": [
-    881.92,
-    2.19,
-    -1674.68
+    901.07,
+    2.55,
+    -1645.06
    ],
    "rot": 0.0,
    "door": [
-    881.92,
-    -1668.61
+    901.07,
+    -1638.99
    ],
    "kind": "house",
    "town": "town004",
@@ -9965,14 +11877,14 @@
    "key": "town004_extra03",
    "model": "objects_un_t04house02",
    "pos": [
-    843.66,
-    0.91,
-    -1518.39
+    989.15,
+    0.94,
+    -1539.29
    ],
-   "rot": 2.8693,
+   "rot": -1.5708,
    "door": [
-    844.38,
-    -1520.94
+    986.49,
+    -1539.29
    ],
    "kind": "house",
    "town": "town004",
@@ -9988,14 +11900,14 @@
    "key": "town004_extra04",
    "model": "objects_un_t04house01",
    "pos": [
-    955.19,
-    0.66,
-    -1558.14
+    1004.29,
+    2.55,
+    -1622.21
    ],
-   "rot": -2.0041,
+   "rot": -1.5708,
    "door": [
-    952.78,
-    -1559.26
+    1001.64,
+    -1622.21
    ],
    "kind": "house",
    "town": "town004",
@@ -10011,14 +11923,14 @@
    "key": "town004_extra05",
    "model": "objects_un_t02house03",
    "pos": [
-    871.52,
-    0.84,
-    -1515.46
+    861.59,
+    0.96,
+    -1468.63
    ],
    "rot": -3.1416,
    "door": [
-    871.52,
-    -1521.53
+    861.59,
+    -1474.7
    ],
    "kind": "house",
    "town": "town004",
@@ -10034,14 +11946,14 @@
    "key": "town004_extra06",
    "model": "objects_un_t04house02",
    "pos": [
-    960.19,
-    2.35,
-    -1627.21
+    868.5,
+    2.56,
+    -1633.29
    ],
-   "rot": -1.5708,
+   "rot": -0.3821,
    "door": [
-    957.53,
-    -1627.21
+    867.51,
+    -1630.83
    ],
    "kind": "house",
    "town": "town004",
@@ -10057,14 +11969,14 @@
    "key": "town004_extra07",
    "model": "objects_un_t04house01",
    "pos": [
-    907.07,
-    0.66,
-    -1560.96
+    950.99,
+    1.01,
+    -1540.37
    ],
    "rot": -1.5708,
    "door": [
-    904.42,
-    -1560.96
+    948.33,
+    -1540.37
    ],
    "kind": "house",
    "town": "town004",
@@ -10080,14 +11992,14 @@
    "key": "town004_extra08",
    "model": "objects_un_t02house03",
    "pos": [
-    827.47,
-    0.66,
-    -1569.34
+    737.93,
+    1.22,
+    -1491.8
    ],
-   "rot": 1.5708,
+   "rot": 2.2993,
    "door": [
-    833.54,
-    -1569.34
+    742.46,
+    -1495.84
    ],
    "kind": "house",
    "town": "town004",
@@ -10103,14 +12015,14 @@
    "key": "town004_extra09",
    "model": "objects_un_t04house02",
    "pos": [
-    848.7,
-    2.14,
-    -1667.06
+    803.84,
+    0.97,
+    -1509.45
    ],
-   "rot": 0.0,
+   "rot": 3.1416,
    "door": [
-    848.7,
-    -1664.4
+    803.84,
+    -1512.11
    ],
    "kind": "house",
    "town": "town004",
@@ -10126,14 +12038,152 @@
    "key": "town004_extra10",
    "model": "objects_un_t04house01",
    "pos": [
-    839.69,
-    2.09,
-    -1622.09
+    875.54,
+    2.64,
+    -1682.45
+   ],
+   "rot": -0.2521,
+   "door": [
+    874.88,
+    -1679.87
+   ],
+   "kind": "house",
+   "town": "town004",
+   "room": "t1_i001_3",
+   "room_spawn": [
+    -0.9,
+    0,
+    5.8
+   ],
+   "room_heading": 3.1416
+  },
+  {
+   "key": "town004_extra11",
+   "model": "objects_un_t02house03",
+   "pos": [
+    799.5,
+    1.17,
+    -1560.8
    ],
    "rot": 1.5708,
    "door": [
-    842.35,
-    -1622.09
+    805.57,
+    -1560.8
+   ],
+   "kind": "house",
+   "town": "town004",
+   "room": "a_com_house_a03",
+   "room_spawn": [
+    0,
+    0,
+    -5
+   ],
+   "room_heading": 0
+  },
+  {
+   "key": "town004_extra12",
+   "model": "objects_un_t04house02",
+   "pos": [
+    859.87,
+    2.37,
+    -1706.1
+   ],
+   "rot": -0.0628,
+   "door": [
+    859.71,
+    -1703.45
+   ],
+   "kind": "house",
+   "town": "town004",
+   "room": "t1_i001_5",
+   "room_spawn": [
+    -0.9,
+    0,
+    5.8
+   ],
+   "room_heading": 3.1416
+  },
+  {
+   "key": "town004_extra13",
+   "model": "objects_un_t04house01",
+   "pos": [
+    912.67,
+    0.66,
+    -1525.76
+   ],
+   "rot": -3.1416,
+   "door": [
+    912.67,
+    -1528.42
+   ],
+   "kind": "house",
+   "town": "town004",
+   "room": "a_com_house_a01",
+   "room_spawn": [
+    0,
+    0,
+    -5
+   ],
+   "room_heading": 0
+  },
+  {
+   "key": "town004_extra14",
+   "model": "objects_un_t02house03",
+   "pos": [
+    819.95,
+    1.1,
+    -1472.69
+   ],
+   "rot": 3.1416,
+   "door": [
+    819.95,
+    -1478.76
+   ],
+   "kind": "house",
+   "town": "town004",
+   "room": "t1_i005",
+   "room_spawn": [
+    -0.9,
+    0,
+    5.8
+   ],
+   "room_heading": 3.1416
+  },
+  {
+   "key": "town004_extra15",
+   "model": "objects_un_t04house02",
+   "pos": [
+    821.73,
+    2.15,
+    -1694.61
+   ],
+   "rot": 0.0,
+   "door": [
+    821.73,
+    -1691.95
+   ],
+   "kind": "house",
+   "town": "town004",
+   "room": "a_com_house_a02",
+   "room_spawn": [
+    0,
+    0,
+    -5
+   ],
+   "room_heading": 0
+  },
+  {
+   "key": "town004_extra16",
+   "model": "objects_un_t04house01",
+   "pos": [
+    922.81,
+    1.14,
+    -1547.84
+   ],
+   "rot": -1.5708,
+   "door": [
+    920.15,
+    -1547.84
    ],
    "kind": "house",
    "town": "town004",
@@ -10149,14 +12199,14 @@
    "key": "town007_t007gym",
    "model": "objects_un_gym01",
    "pos": [
-    -370.5,
-    -1.54,
-    -390.72
+    -423.9,
+    -2.3,
+    -326.22
    ],
    "rot": 0.0,
    "door": [
-    -370.5,
-    -377.19
+    -423.9,
+    -312.69
    ],
    "kind": "gym",
    "town": "town007",
@@ -10172,14 +12222,14 @@
    "key": "town007_t007r01",
    "model": "objects_un_c01newcity1building01",
    "pos": [
-    -260.7,
-    1.64,
-    -519.2
+    -259.2,
+    2.24,
+    -524.9
    ],
    "rot": 0.0,
    "door": [
-    -260.7,
-    -517.59
+    -259.2,
+    -523.29
    ],
    "kind": "house",
    "town": "town007",
@@ -10195,14 +12245,14 @@
    "key": "town007_t007r06",
    "model": "objects_un_c01newcity1building02",
    "pos": [
-    -237.9,
-    2.0,
-    -452.48
+    -225.0,
+    2.17,
+    -424.82
    ],
    "rot": 0.0,
    "door": [
-    -237.9,
-    -450.87
+    -225.0,
+    -423.21
    ],
    "kind": "house",
    "town": "town007",
@@ -10218,14 +12268,14 @@
    "key": "town007_t007pc01",
    "model": "za_pokecen",
    "pos": [
-    -152.4,
-    1.68,
-    -518.11
+    -96.75,
+    2.25,
+    -521.41
    ],
    "rot": -0.7854,
    "door": [
-    -152.4,
-    -512.79
+    -96.75,
+    -516.09
    ],
    "kind": "pc",
    "town": "town007",
@@ -10242,14 +12292,14 @@
    "key": "town007_t007r07",
    "model": "objects_un_c01newcity1building05",
    "pos": [
-    -193.08,
-    0.06,
-    -382.44
+    -157.77,
+    -5.52,
+    -319.44
    ],
    "rot": 0.0,
    "door": [
-    -193.08,
-    -380.19
+    -157.77,
+    -317.19
    ],
    "kind": "house",
    "town": "town007",
@@ -10265,14 +12315,14 @@
    "key": "town007_t007r05",
    "model": "objects_un_c01newcity1building06",
    "pos": [
-    -359.7,
-    0.54,
-    -501.84
+    -407.7,
+    -1.84,
+    -498.54
    ],
    "rot": 0.0,
    "door": [
-    -359.7,
-    -499.59
+    -407.7,
+    -496.29
    ],
    "kind": "house",
    "town": "town007",
@@ -10288,14 +12338,14 @@
    "key": "town007_t007r05",
    "model": "objects_un_c01newcity1building01",
    "pos": [
-    -395.7,
+    -461.7,
     2.16,
-    -501.2
+    -497.9
    ],
    "rot": 0.0,
    "door": [
-    -395.7,
-    -499.59
+    -461.7,
+    -496.29
    ],
    "kind": "house",
    "town": "town007",
@@ -10311,14 +12361,14 @@
    "key": "town007_t007r04",
    "model": "objects_un_c01newcity1building02",
    "pos": [
-    -148.5,
-    2.29,
-    -381.8
+    -90.9,
+    -1.71,
+    -318.8
    ],
    "rot": 0.0,
    "door": [
-    -148.5,
-    -380.19
+    -90.9,
+    -317.19
    ],
    "kind": "house",
    "town": "town007",
@@ -10334,14 +12384,14 @@
    "key": "town007_t007r03",
    "model": "objects_un_c01newcity1building05",
    "pos": [
-    -220.5,
-    -2.42,
-    -382.44
+    -198.9,
+    -6.47,
+    -319.44
    ],
    "rot": 0.0,
    "door": [
-    -220.5,
-    -380.19
+    -198.9,
+    -317.19
    ],
    "kind": "house",
    "town": "town007",
@@ -10357,14 +12407,14 @@
    "key": "town007_t007r01",
    "model": "objects_un_c01newcity1building06",
    "pos": [
-    -260.7,
+    -259.2,
     0.66,
-    -548.04
+    -567.84
    ],
    "rot": 0.0,
    "door": [
-    -260.7,
-    -545.79
+    -259.2,
+    -565.59
    ],
    "kind": "house",
    "town": "town007",
@@ -10380,14 +12430,14 @@
    "key": "town007_t007r06",
    "model": "objects_un_c01newcity1building01",
    "pos": [
-    -210.0,
-    3.7,
-    -452.48
+    -183.15,
+    5.26,
+    -424.82
    ],
    "rot": 0.0,
    "door": [
-    -210.0,
-    -450.87
+    -183.15,
+    -423.21
    ],
    "kind": "house",
    "town": "town007",
@@ -10403,14 +12453,14 @@
    "key": "town007_t007r01",
    "model": "objects_un_c01newcity1building02",
    "pos": [
-    -260.7,
+    -259.2,
     0.66,
-    -538.4
+    -553.7
    ],
    "rot": 0.0,
    "door": [
-    -260.7,
-    -536.79
+    -259.2,
+    -552.09
    ],
    "kind": "house",
    "town": "town007",
@@ -10426,14 +12476,14 @@
    "key": "town007_extra00",
    "model": "objects_un_c01newcity1building01",
    "pos": [
-    -312.36,
-    2.16,
-    -549.47
+    -288.22,
+    2.48,
+    -529.4
    ],
-   "rot": 0.5682,
+   "rot": 0.0,
    "door": [
-    -311.5,
-    -548.12
+    -288.22,
+    -527.79
    ],
    "kind": "house",
    "town": "town007",
@@ -10449,14 +12499,14 @@
    "key": "town007_extra01",
    "model": "objects_un_c01newcity1building02",
    "pos": [
-    -151.8,
-    2.95,
-    -474.97
+    -130.07,
+    0.66,
+    -563.95
    ],
-   "rot": -1.4371,
+   "rot": -0.7704,
    "door": [
-    -153.4,
-    -474.75
+    -131.2,
+    -562.79
    ],
    "kind": "house",
    "town": "town007",
@@ -10472,14 +12522,14 @@
    "key": "town007_extra02",
    "model": "objects_un_c01newcity1building05",
    "pos": [
-    -351.75,
-    2.16,
-    -553.13
+    -161.34,
+    3.75,
+    -504.19
    ],
-   "rot": 0.8052,
+   "rot": -1.5708,
    "door": [
-    -350.13,
-    -551.58
+    -163.58,
+    -504.19
    ],
    "kind": "house",
    "town": "town007",
@@ -10495,14 +12545,14 @@
    "key": "town007_extra03",
    "model": "objects_un_c01newcity1building06",
    "pos": [
-    -305.81,
-    1.75,
-    -519.58
+    -120.52,
+    4.95,
+    -390.11
    ],
-   "rot": 0.7057,
+   "rot": -1.5708,
    "door": [
-    -304.35,
-    -517.87
+    -122.77,
+    -390.11
    ],
    "kind": "house",
    "town": "town007",
@@ -10518,14 +12568,14 @@
    "key": "town007_extra04",
    "model": "objects_un_c01newcity1building01",
    "pos": [
-    -233.17,
-    2.16,
-    -549.09
+    -107.64,
+    4.25,
+    -466.39
    ],
-   "rot": 0.0,
+   "rot": -1.3789,
    "door": [
-    -233.17,
-    -547.48
+    -109.22,
+    -466.08
    ],
    "kind": "house",
    "town": "town007",
@@ -10541,14 +12591,14 @@
    "key": "town007_extra05",
    "model": "objects_un_c01newcity1building02",
    "pos": [
-    -191.54,
-    3.58,
-    -488.57
+    -137.04,
+    1.36,
+    -540.88
    ],
-   "rot": -1.1654,
+   "rot": -1.5708,
    "door": [
-    -193.02,
-    -487.94
+    -138.64,
+    -540.88
    ],
    "kind": "house",
    "town": "town007",
@@ -10564,14 +12614,14 @@
    "key": "town007_extra06",
    "model": "objects_un_c01newcity1building05",
    "pos": [
-    -166.92,
-    3.88,
-    -419.82
+    -147.88,
+    6.48,
+    -452.36
    ],
-   "rot": -2.0041,
+   "rot": -1.5708,
    "door": [
-    -168.96,
-    -420.76
+    -150.13,
+    -452.36
    ],
    "kind": "house",
    "town": "town007",
@@ -10587,14 +12637,14 @@
    "key": "town007_extra07",
    "model": "objects_un_c01newcity1building06",
    "pos": [
-    -186.15,
-    1.77,
-    -519.46
+    -412.82,
+    2.16,
+    -562.17
    ],
-   "rot": -1.5708,
+   "rot": 1.5708,
    "door": [
-    -188.4,
-    -519.46
+    -410.58,
+    -562.17
    ],
    "kind": "house",
    "town": "town007",
@@ -10610,14 +12660,14 @@
    "key": "town007_extra08",
    "model": "objects_un_c01newcity1building01",
    "pos": [
-    -158.12,
-    3.35,
-    -453.9
+    -311.56,
+    2.16,
+    -565.04
    ],
-   "rot": -1.5708,
+   "rot": 0.4398,
    "door": [
-    -159.73,
-    -453.9
+    -310.87,
+    -563.58
    ],
    "kind": "house",
    "town": "town007",
@@ -10633,14 +12683,14 @@
    "key": "town007_extra09",
    "model": "objects_un_c01newcity1building02",
    "pos": [
-    -231.75,
-    2.49,
-    -486.34
+    -64.52,
+    0.66,
+    -533.07
    ],
-   "rot": 0.0,
+   "rot": -1.5708,
    "door": [
-    -231.75,
-    -484.73
+    -66.13,
+    -533.07
    ],
    "kind": "house",
    "town": "town007",
@@ -10656,14 +12706,14 @@
    "key": "town007_extra10",
    "model": "objects_un_c01newcity1building05",
    "pos": [
-    -197.98,
-    0.66,
-    -540.05
+    -47.67,
+    1.21,
+    -487.04
    ],
-   "rot": 0.0,
+   "rot": -1.5708,
    "door": [
-    -197.98,
-    -537.8
+    -49.91,
+    -487.04
    ],
    "kind": "house",
    "town": "town007",
@@ -10679,14 +12729,14 @@
    "key": "town007_extra11",
    "model": "objects_un_c01newcity1building06",
    "pos": [
-    -190.07,
-    4.13,
-    -420.96
+    -165.32,
+    0.66,
+    -614.18
    ],
-   "rot": -1.5708,
+   "rot": 0.0,
    "door": [
-    -192.32,
-    -420.96
+    -165.32,
+    -611.93
    ],
    "kind": "house",
    "town": "town007",
@@ -10699,17 +12749,178 @@
    "room_heading": 3.1416
   },
   {
-   "key": "town011_t011r01",
-   "model": "objects_un_c03building02",
+   "key": "town007_extra12",
+   "model": "objects_un_c01newcity1building01",
    "pos": [
-    736.74,
-    2.33,
-    -594.97
+    -398.3,
+    2.17,
+    -534.31
+   ],
+   "rot": 0.9905,
+   "door": [
+    -396.95,
+    -533.43
+   ],
+   "kind": "house",
+   "town": "town007",
+   "room": "a_com_house_a01",
+   "room_spawn": [
+    0,
+    0,
+    -5
+   ],
+   "room_heading": 0
+  },
+  {
+   "key": "town007_extra13",
+   "model": "objects_un_c01newcity1building02",
+   "pos": [
+    -107.64,
+    4.24,
+    -410.33
+   ],
+   "rot": -1.5708,
+   "door": [
+    -109.25,
+    -410.33
+   ],
+   "kind": "house",
+   "town": "town007",
+   "room": "t1_i005",
+   "room_spawn": [
+    -0.9,
+    0,
+    5.8
+   ],
+   "room_heading": 3.1416
+  },
+  {
+   "key": "town007_extra14",
+   "model": "objects_un_c01newcity1building05",
+   "pos": [
+    -473.73,
+    2.16,
+    -406.95
+   ],
+   "rot": 1.5708,
+   "door": [
+    -471.49,
+    -406.95
+   ],
+   "kind": "house",
+   "town": "town007",
+   "room": "a_com_house_a02",
+   "room_spawn": [
+    0,
+    0,
+    -5
+   ],
+   "room_heading": 0
+  },
+  {
+   "key": "town007_extra15",
+   "model": "objects_un_c01newcity1building06",
+   "pos": [
+    -192.48,
+    4.89,
+    -459.17
+   ],
+   "rot": -1.5708,
+   "door": [
+    -194.73,
+    -459.17
+   ],
+   "kind": "house",
+   "town": "town007",
+   "room": "t1_i001_3",
+   "room_spawn": [
+    -0.9,
+    0,
+    5.8
+   ],
+   "room_heading": 3.1416
+  },
+  {
+   "key": "town007_extra16",
+   "model": "objects_un_c01newcity1building01",
+   "pos": [
+    -119.44,
+    0.66,
+    -618.96
    ],
    "rot": 0.0,
    "door": [
-    736.74,
-    -592.29
+    -119.44,
+    -617.35
+   ],
+   "kind": "house",
+   "town": "town007",
+   "room": "a_com_house_a03",
+   "room_spawn": [
+    0,
+    0,
+    -5
+   ],
+   "room_heading": 0
+  },
+  {
+   "key": "town007_extra17",
+   "model": "objects_un_c01newcity1building02",
+   "pos": [
+    -338.45,
+    2.16,
+    -574.15
+   ],
+   "rot": 0.0,
+   "door": [
+    -338.45,
+    -572.54
+   ],
+   "kind": "house",
+   "town": "town007",
+   "room": "t1_i001_5",
+   "room_spawn": [
+    -0.9,
+    0,
+    5.8
+   ],
+   "room_heading": 3.1416
+  },
+  {
+   "key": "town007_extra18",
+   "model": "objects_un_c01newcity1building05",
+   "pos": [
+    -126.14,
+    5.65,
+    -445.36
+   ],
+   "rot": -1.5708,
+   "door": [
+    -128.39,
+    -445.36
+   ],
+   "kind": "house",
+   "town": "town007",
+   "room": "a_com_house_a01",
+   "room_spawn": [
+    0,
+    0,
+    -5
+   ],
+   "room_heading": 0
+  },
+  {
+   "key": "town011_t011r01",
+   "model": "objects_un_c03building02",
+   "pos": [
+    706.5,
+    3.07,
+    -626.59
+   ],
+   "rot": 0.0,
+   "door": [
+    706.5,
+    -623.91
    ],
    "kind": "house",
    "town": "town011",
@@ -10725,14 +12936,14 @@
    "key": "town011_t011r02",
    "model": "objects_un_c03building03",
    "pos": [
-    886.74,
-    5.7,
-    -529.03
+    931.5,
+    9.15,
+    -527.68
    ],
    "rot": 0.0,
    "door": [
-    886.74,
-    -526.35
+    931.5,
+    -525.0
    ],
    "kind": "house",
    "town": "town011",
@@ -10748,14 +12959,14 @@
    "key": "town011_t011r03",
    "model": "objects_un_t06building01",
    "pos": [
-    742.74,
-    6.53,
-    -533.79
+    715.5,
+    10.57,
+    -532.41
    ],
    "rot": 0.0,
    "door": [
-    742.74,
-    -526.29
+    715.5,
+    -524.91
    ],
    "kind": "house",
    "town": "town011",
@@ -10771,14 +12982,14 @@
    "key": "town011_t011r06",
    "model": "objects_un_t06building02",
    "pos": [
-    863.34,
-    3.5,
-    -401.85
+    896.4,
+    4.81,
+    -334.47
    ],
    "rot": 0.0,
    "door": [
-    863.34,
-    -394.29
+    896.4,
+    -326.91
    ],
    "kind": "house",
    "town": "town011",
@@ -10794,14 +13005,14 @@
    "key": "town011_t011r05",
    "model": "objects_un_c03building02",
    "pos": [
-    845.22,
-    2.42,
-    -593.11
+    869.22,
+    3.22,
+    -623.8
    ],
    "rot": 0.0,
    "door": [
-    845.22,
-    -590.43
+    869.22,
+    -621.12
    ],
    "kind": "house",
    "town": "town011",
@@ -10817,14 +13028,14 @@
    "key": "town011_t011gym",
    "model": "objects_un_gym01",
    "pos": [
-    878.28,
-    2.6,
-    -600.12
+    918.81,
+    3.7,
+    -628.89
    ],
    "rot": 0.0,
    "door": [
-    878.28,
-    -586.59
+    918.81,
+    -615.36
    ],
    "kind": "gym",
    "town": "town011",
@@ -10840,14 +13051,14 @@
    "key": "town011_t011r04",
    "model": "objects_un_c03building03",
    "pos": [
-    800.22,
-    8.7,
-    -455.05
+    801.72,
+    13.72,
+    -416.71
    ],
    "rot": 0.0,
    "door": [
-    800.22,
-    -452.37
+    801.72,
+    -414.03
    ],
    "kind": "house",
    "town": "town011",
@@ -10863,14 +13074,14 @@
    "key": "town011_t011pc01",
    "model": "za_pokecen",
    "pos": [
-    746.22,
-    3.34,
-    -394.69
+    720.72,
+    4.48,
+    -324.85
    ],
    "rot": -0.7854,
    "door": [
-    746.22,
-    -389.37
+    720.72,
+    -319.53
    ],
    "kind": "pc",
    "town": "town011",
@@ -10887,14 +13098,14 @@
    "key": "town011_t011fs01",
    "model": "objects_un_c03building04",
    "pos": [
-    863.58,
-    6.85,
-    -529.64
+    896.76,
+    11.04,
+    -528.59
    ],
    "rot": 0.0,
    "door": [
-    863.58,
-    -526.95
+    896.76,
+    -525.9
    ],
    "kind": "shop",
    "town": "town011",
@@ -10910,14 +13121,14 @@
    "key": "town011_extra00",
    "model": "objects_un_c03building02",
    "pos": [
-    816.35,
-    9.69,
-    -474.48
+    812.75,
+    15.52,
+    -453.25
    ],
-   "rot": 3.0909,
+   "rot": 3.1416,
    "door": [
-    816.48,
-    -477.15
+    812.75,
+    -455.93
    ],
    "kind": "house",
    "town": "town011",
@@ -10933,14 +13144,14 @@
    "key": "town011_extra01",
    "model": "objects_un_c03building03",
    "pos": [
-    773.92,
-    1.79,
-    -604.68
+    667.7,
+    3.11,
+    -623.44
    ],
-   "rot": 0.0,
+   "rot": 1.5708,
    "door": [
-    773.92,
-    -602.01
+    670.37,
+    -623.44
    ],
    "kind": "house",
    "town": "town011",
@@ -10956,14 +13167,14 @@
    "key": "town011_extra02",
    "model": "objects_un_t06building01",
    "pos": [
-    788.52,
+    1043.75,
     0.66,
-    -639.1
+    -471.6
    ],
-   "rot": 0.0,
+   "rot": -1.5708,
    "door": [
-    788.52,
-    -631.6
+    1036.25,
+    -471.6
    ],
    "kind": "house",
    "town": "town011",
@@ -10979,14 +13190,14 @@
    "key": "town011_extra03",
    "model": "objects_un_t06building02",
    "pos": [
-    760.67,
-    8.63,
-    -469.45
+    864.27,
+    14.52,
+    -456.48
    ],
-   "rot": 1.5708,
+   "rot": -3.1416,
    "door": [
-    768.23,
-    -469.45
+    864.27,
+    -464.04
    ],
    "kind": "house",
    "town": "town011",
@@ -11002,14 +13213,14 @@
    "key": "town011_extra04",
    "model": "objects_un_c03building02",
    "pos": [
-    944.04,
-    1.69,
-    -570.63
+    804.03,
+    1.36,
+    -665.83
    ],
-   "rot": -1.5708,
+   "rot": 0.1466,
    "door": [
-    941.36,
-    -570.63
+    804.42,
+    -663.18
    ],
    "kind": "house",
    "town": "town011",
@@ -11025,14 +13236,14 @@
    "key": "town011_extra05",
    "model": "objects_un_c03building03",
    "pos": [
-    913.66,
-    0.66,
-    -621.16
+    821.57,
+    15.12,
+    -487.51
    ],
-   "rot": -0.7075,
+   "rot": 3.1416,
    "door": [
-    911.92,
-    -619.13
+    821.57,
+    -490.18
    ],
    "kind": "house",
    "town": "town011",
@@ -11048,14 +13259,14 @@
    "key": "town011_extra06",
    "model": "objects_un_t06building01",
    "pos": [
-    840.14,
-    9.11,
-    -473.67
+    866.73,
+    1.53,
+    -648.83
    ],
-   "rot": -3.1416,
+   "rot": 0.0,
    "door": [
-    840.14,
-    -481.17
+    866.73,
+    -641.33
    ],
    "kind": "house",
    "town": "town011",
@@ -11071,14 +13282,14 @@
    "key": "town011_extra07",
    "model": "objects_un_t06building02",
    "pos": [
-    912.61,
-    2.25,
-    -592.79
+    783.27,
+    15.14,
+    -466.71
    ],
-   "rot": -1.5708,
+   "rot": 1.5708,
    "door": [
-    905.05,
-    -592.79
+    790.83,
+    -466.71
    ],
    "kind": "house",
    "town": "town011",
@@ -11094,14 +13305,14 @@
    "key": "town011_extra08",
    "model": "objects_un_c03building02",
    "pos": [
-    964.95,
-    0.66,
-    -502.39
+    767.15,
+    14.71,
+    -485.61
    ],
-   "rot": -1.5708,
+   "rot": 1.7952,
    "door": [
-    962.28,
-    -502.39
+    769.76,
+    -486.21
    ],
    "kind": "house",
    "town": "town011",
@@ -11114,17 +13325,132 @@
    "room_heading": 3.1416
   },
   {
-   "key": "town005_t005r03",
-   "model": "objects_un_t08house01",
+   "key": "town011_extra09",
+   "model": "objects_un_c03building03",
    "pos": [
-    2078.73,
-    0.66,
-    -349.8
+    828.57,
+    14.97,
+    -436.63
+   ],
+   "rot": 3.1416,
+   "door": [
+    828.57,
+    -439.31
+   ],
+   "kind": "house",
+   "town": "town011",
+   "room": "a_com_house_a01",
+   "room_spawn": [
+    0,
+    0,
+    -5
+   ],
+   "room_heading": 0
+  },
+  {
+   "key": "town011_extra10",
+   "model": "objects_un_t06building01",
+   "pos": [
+    636.68,
+    3.8,
+    -600.95
+   ],
+   "rot": 1.5708,
+   "door": [
+    644.18,
+    -600.95
+   ],
+   "kind": "house",
+   "town": "town011",
+   "room": "t1_i005",
+   "room_spawn": [
+    -0.9,
+    0,
+    5.8
+   ],
+   "room_heading": 3.1416
+  },
+  {
+   "key": "town011_extra11",
+   "model": "objects_un_t06building02",
+   "pos": [
+    669.04,
+    1.8,
+    -646.74
+   ],
+   "rot": 1.5708,
+   "door": [
+    676.6,
+    -646.74
+   ],
+   "kind": "house",
+   "town": "town011",
+   "room": "a_com_house_a02",
+   "room_spawn": [
+    0,
+    0,
+    -5
+   ],
+   "room_heading": 0
+  },
+  {
+   "key": "town011_extra12",
+   "model": "objects_un_c03building02",
+   "pos": [
+    780.16,
+    1.67,
+    -653.18
    ],
    "rot": 0.0,
    "door": [
-    2078.73,
-    -343.89
+    780.16,
+    -650.5
+   ],
+   "kind": "house",
+   "town": "town011",
+   "room": "t1_i001_3",
+   "room_spawn": [
+    -0.9,
+    0,
+    5.8
+   ],
+   "room_heading": 3.1416
+  },
+  {
+   "key": "town011_extra13",
+   "model": "objects_un_c03building03",
+   "pos": [
+    941.57,
+    0.66,
+    -676.64
+   ],
+   "rot": 0.0,
+   "door": [
+    941.57,
+    -673.96
+   ],
+   "kind": "house",
+   "town": "town011",
+   "room": "a_com_house_a03",
+   "room_spawn": [
+    0,
+    0,
+    -5
+   ],
+   "room_heading": 0
+  },
+  {
+   "key": "town005_t005r03",
+   "model": "objects_un_t08house01",
+   "pos": [
+    2101.23,
+    0.66,
+    -372.6
+   ],
+   "rot": 0.0,
+   "door": [
+    2101.23,
+    -366.69
    ],
    "kind": "house",
    "town": "town005",
@@ -11140,14 +13466,14 @@
    "key": "town005_t005r01",
    "model": "objects_un_t08house02",
    "pos": [
-    2017.41,
+    2009.25,
     0.66,
-    -302.23
+    -299.83
    ],
    "rot": 0.0,
    "door": [
-    2017.41,
-    -293.49
+    2009.25,
+    -291.09
    ],
    "kind": "house",
    "town": "town005",
@@ -11163,14 +13489,14 @@
    "key": "town005_t005pc01",
    "model": "za_pokecen",
    "pos": [
-    1994.73,
+    1975.23,
     0.66,
-    -348.61
+    -371.11
    ],
    "rot": -0.7854,
    "door": [
-    1994.73,
-    -343.29
+    1975.23,
+    -365.79
    ],
    "kind": "pc",
    "town": "town005",
@@ -11187,14 +13513,14 @@
    "key": "town005_t005fs01",
    "model": "objects_un_c01newcity1building02",
    "pos": [
-    2087.73,
+    2114.73,
     0.66,
-    -248.0
+    -222.05
    ],
    "rot": 0.0,
    "door": [
-    2087.73,
-    -246.39
+    2114.73,
+    -220.44
    ],
    "kind": "shop",
    "town": "town005",
@@ -11210,14 +13536,14 @@
    "key": "town005_t005r02",
    "model": "objects_un_t08house01",
    "pos": [
-    1991.97,
+    1971.09,
     0.66,
-    -251.4
+    -225.0
    ],
    "rot": 0.0,
    "door": [
-    1991.97,
-    -245.49
+    1971.09,
+    -219.09
    ],
    "kind": "house",
    "town": "town005",
@@ -11233,14 +13559,14 @@
    "key": "town005_t005r04",
    "model": "objects_un_t08house02",
    "pos": [
-    2023.41,
+    2018.25,
     0.66,
-    -254.23
+    -227.83
    ],
    "rot": 0.0,
    "door": [
-    2023.41,
-    -245.49
+    2018.25,
+    -219.09
    ],
    "kind": "house",
    "town": "town005",
@@ -11256,14 +13582,14 @@
    "key": "town005_extra00",
    "model": "objects_un_t08house01",
    "pos": [
-    2044.45,
+    2056.17,
     0.66,
-    -279.34
+    -293.85
    ],
-   "rot": -2.0944,
+   "rot": -1.5708,
    "door": [
-    2039.34,
-    -282.29
+    2050.26,
+    -293.85
    ],
    "kind": "house",
    "town": "town005",
@@ -11279,14 +13605,14 @@
    "key": "town005_extra01",
    "model": "objects_un_t08house02",
    "pos": [
-    1976.33,
+    2092.83,
     0.66,
-    -286.34
+    -246.39
    ],
-   "rot": 1.5708,
+   "rot": -1.5708,
    "door": [
-    1985.07,
-    -286.34
+    2084.1,
+    -246.39
    ],
    "kind": "house",
    "town": "town005",
@@ -11302,14 +13628,14 @@
    "key": "town005_extra02",
    "model": "objects_un_t08house01",
    "pos": [
-    2006.3,
+    2015.89,
     0.66,
-    -276.03
+    -197.85
    ],
-   "rot": 1.5708,
+   "rot": 3.1416,
    "door": [
-    2012.2,
-    -276.03
+    2015.89,
+    -203.76
    ],
    "kind": "house",
    "town": "town005",
@@ -11325,14 +13651,14 @@
    "key": "town005_extra03",
    "model": "objects_un_t08house02",
    "pos": [
-    2034.11,
+    2062.97,
     0.66,
-    -328.3
+    -318.03
    ],
-   "rot": -0.0425,
+   "rot": 0.0,
    "door": [
-    2033.74,
-    -319.57
+    2062.97,
+    -309.29
    ],
    "kind": "house",
    "town": "town005",
@@ -11348,14 +13674,14 @@
    "key": "town005_extra04",
    "model": "objects_un_t08house01",
    "pos": [
-    2042.93,
+    1949.47,
     0.66,
-    -355.53
+    -297.83
    ],
-   "rot": 0.0,
+   "rot": 1.3614,
    "door": [
-    2042.93,
-    -349.63
+    1955.24,
+    -296.6
    ],
    "kind": "house",
    "town": "town005",
@@ -11371,14 +13697,14 @@
    "key": "town005_extra05",
    "model": "objects_un_t08house02",
    "pos": [
-    2052.74,
+    1948.29,
     0.66,
-    -305.51
+    -269.84
    ],
-   "rot": -0.8168,
+   "rot": 1.5708,
    "door": [
-    2046.37,
-    -299.53
+    1957.03,
+    -269.84
    ],
    "kind": "house",
    "town": "town005",
@@ -11391,17 +13717,86 @@
    "room_heading": 3.1416
   },
   {
-   "key": "town006_t006gym",
-   "model": "objects_un_gym01",
+   "key": "town005_extra06",
+   "model": "objects_un_t08house01",
    "pos": [
-    739.29,
+    1986.33,
     0.66,
-    600.57
+    -313.28
+   ],
+   "rot": 1.5708,
+   "door": [
+    1992.23,
+    -313.28
+   ],
+   "kind": "house",
+   "town": "town005",
+   "room": "a_com_house_a01",
+   "room_spawn": [
+    0,
+    0,
+    -5
+   ],
+   "room_heading": 0
+  },
+  {
+   "key": "town005_extra07",
+   "model": "objects_un_t08house02",
+   "pos": [
+    1972.86,
+    0.66,
+    -340.38
    ],
    "rot": 0.0,
    "door": [
-    739.29,
-    614.1
+    1972.86,
+    -331.65
+   ],
+   "kind": "house",
+   "town": "town005",
+   "room": "t1_i005",
+   "room_spawn": [
+    -0.9,
+    0,
+    5.8
+   ],
+   "room_heading": 3.1416
+  },
+  {
+   "key": "town005_extra08",
+   "model": "objects_un_t08house01",
+   "pos": [
+    2121.77,
+    0.66,
+    -358.05
+   ],
+   "rot": -1.5708,
+   "door": [
+    2115.87,
+    -358.05
+   ],
+   "kind": "house",
+   "town": "town005",
+   "room": "a_com_house_a02",
+   "room_spawn": [
+    0,
+    0,
+    -5
+   ],
+   "room_heading": 0
+  },
+  {
+   "key": "town006_t006gym",
+   "model": "objects_un_gym01",
+   "pos": [
+    679.59,
+    0.66,
+    635.97
+   ],
+   "rot": 0.0,
+   "door": [
+    679.59,
+    649.5
    ],
    "kind": "gym",
    "town": "town006",
@@ -11417,14 +13812,14 @@
    "key": "town006_t006r01",
    "model": "objects_un_t01house01",
    "pos": [
-    733.29,
+    670.59,
     0.66,
-    543.42
+    547.02
    ],
    "rot": 0.0,
    "door": [
-    733.29,
-    550.5
+    670.59,
+    554.1
    ],
    "kind": "house",
    "town": "town006",
@@ -11440,14 +13835,14 @@
    "key": "town006_t006r02",
    "model": "objects_un_t02house03",
    "pos": [
-    721.29,
+    652.59,
     0.66,
-    482.03
+    454.43
    ],
    "rot": 0.0,
    "door": [
-    721.29,
-    488.1
+    652.59,
+    460.5
    ],
    "kind": "house",
    "town": "town006",
@@ -11463,14 +13858,14 @@
    "key": "town006_t006r05",
    "model": "objects_un_t02house02",
    "pos": [
-    778.29,
+    738.09,
     0.66,
-    544.63
+    548.53
    ],
    "rot": 0.0,
    "door": [
-    778.29,
-    551.1
+    738.09,
+    555.0
    ],
    "kind": "house",
    "town": "town006",
@@ -11486,14 +13881,14 @@
    "key": "town006_t006r04",
    "model": "objects_un_t01house01",
    "pos": [
-    835.29,
+    823.59,
     0.66,
-    595.02
+    624.42
    ],
    "rot": 0.0,
    "door": [
-    835.29,
-    602.1
+    823.59,
+    631.5
    ],
    "kind": "house",
    "town": "town006",
@@ -11509,14 +13904,14 @@
    "key": "town006_t006fs01",
    "model": "objects_un_c01newcity1building01",
    "pos": [
-    826.29,
+    810.09,
     0.66,
-    548.59
+    552.04
    ],
    "rot": 0.0,
    "door": [
-    826.29,
-    550.2
+    810.09,
+    553.65
    ],
    "kind": "shop",
    "town": "town006",
@@ -11532,14 +13927,14 @@
    "key": "town006_t006pc01",
    "model": "za_pokecen",
    "pos": [
-    746.79,
+    690.84,
     0.66,
-    486.98
+    461.48
    ],
    "rot": -0.7854,
    "door": [
-    746.79,
-    492.3
+    690.84,
+    466.8
    ],
    "kind": "pc",
    "town": "town006",
@@ -11556,9 +13951,9 @@
    "key": "town006_lighthouse",
    "model": "objects_un_lighthouse01",
    "pos": [
-    889.29,
+    904.59,
     -6.6,
-    666.6
+    729.0
    ],
    "rot": 0.0,
    "kind": "prop",
@@ -11568,14 +13963,14 @@
    "key": "town006_extra00",
    "model": "objects_un_t01house01",
    "pos": [
-    772.29,
+    762.54,
     0.66,
-    570.45
+    478.57
    ],
-   "rot": -2.9671,
+   "rot": -0.4817,
    "door": [
-    771.06,
-    563.48
+    759.26,
+    484.84
    ],
    "kind": "house",
    "town": "town006",
@@ -11591,14 +13986,14 @@
    "key": "town006_extra01",
    "model": "objects_un_t02house03",
    "pos": [
-    819.43,
+    809.37,
     0.66,
-    482.86
+    600.47
    ],
-   "rot": -0.6493,
+   "rot": -2.0763,
    "door": [
-    815.76,
-    487.7
+    804.05,
+    597.53
    ],
    "kind": "house",
    "town": "town006",
@@ -11614,14 +14009,14 @@
    "key": "town006_extra02",
    "model": "objects_un_t02house02",
    "pos": [
-    828.11,
+    788.59,
     0.66,
-    570.58
+    489.29
    ],
-   "rot": -1.5708,
+   "rot": -0.7951,
    "door": [
-    821.64,
-    570.58
+    783.97,
+    493.82
    ],
    "kind": "house",
    "town": "town006",
@@ -11637,14 +14032,14 @@
    "key": "town006_extra03",
    "model": "objects_un_t01house01",
    "pos": [
-    829.85,
+    835.63,
     0.66,
-    515.8
+    553.01
    ],
    "rot": -1.5708,
    "door": [
-    822.77,
-    515.8
+    828.55,
+    553.01
    ],
    "kind": "house",
    "town": "town006",
@@ -11655,6 +14050,167 @@
     -5
    ],
    "room_heading": 0
+  },
+  {
+   "key": "town006_extra04",
+   "model": "objects_un_t02house03",
+   "pos": [
+    820.29,
+    0.66,
+    512.02
+   ],
+   "rot": -1.1697,
+   "door": [
+    814.7,
+    514.39
+   ],
+   "kind": "house",
+   "town": "town006",
+   "room": "t1_i001_5",
+   "room_spawn": [
+    -0.9,
+    0,
+    5.8
+   ],
+   "room_heading": 3.1416
+  },
+  {
+   "key": "town006_extra05",
+   "model": "objects_un_t02house02",
+   "pos": [
+    675.4,
+    0.66,
+    603.74
+   ],
+   "rot": 3.1416,
+   "door": [
+    675.4,
+    597.27
+   ],
+   "kind": "house",
+   "town": "town006",
+   "room": "a_com_house_a01",
+   "room_spawn": [
+    0,
+    0,
+    -5
+   ],
+   "room_heading": 0
+  },
+  {
+   "key": "town006_extra06",
+   "model": "objects_un_t01house01",
+   "pos": [
+    803.95,
+    0.66,
+    465.2
+   ],
+   "rot": -0.7409,
+   "door": [
+    799.17,
+    470.43
+   ],
+   "kind": "house",
+   "town": "town006",
+   "room": "t1_i005",
+   "room_spawn": [
+    -0.9,
+    0,
+    5.8
+   ],
+   "room_heading": 3.1416
+  },
+  {
+   "key": "town006_extra07",
+   "model": "objects_un_t02house03",
+   "pos": [
+    651.78,
+    0.66,
+    596.52
+   ],
+   "rot": 1.5708,
+   "door": [
+    657.85,
+    596.52
+   ],
+   "kind": "house",
+   "town": "town006",
+   "room": "a_com_house_a02",
+   "room_spawn": [
+    0,
+    0,
+    -5
+   ],
+   "room_heading": 0
+  },
+  {
+   "key": "town006_extra08",
+   "model": "objects_un_t02house02",
+   "pos": [
+    714.85,
+    0.66,
+    469.47
+   ],
+   "rot": 0.0,
+   "door": [
+    714.85,
+    475.94
+   ],
+   "kind": "house",
+   "town": "town006",
+   "room": "t1_i001_3",
+   "room_spawn": [
+    -0.9,
+    0,
+    5.8
+   ],
+   "room_heading": 3.1416
+  },
+  {
+   "key": "town006_extra09",
+   "model": "objects_un_t01house01",
+   "pos": [
+    713.13,
+    0.66,
+    571.19
+   ],
+   "rot": 2.618,
+   "door": [
+    716.67,
+    565.06
+   ],
+   "kind": "house",
+   "town": "town006",
+   "room": "a_com_house_a03",
+   "room_spawn": [
+    0,
+    0,
+    -5
+   ],
+   "room_heading": 0
+  },
+  {
+   "key": "town006_extra10",
+   "model": "objects_un_t02house03",
+   "pos": [
+    779.18,
+    0.66,
+    545.99
+   ],
+   "rot": -1.5708,
+   "door": [
+    773.11,
+    545.99
+   ],
+   "kind": "house",
+   "town": "town006",
+   "room": "t1_i001_5",
+   "room_spawn": [
+    -0.9,
+    0,
+    5.8
+   ],
+   "room_heading": 3.1416
   }
  ],
  "player_speeds": {
@@ -11662,9 +14218,9 @@
   "run": 6.0
  },
  "spawn": [
-  -1389.0,
-  7.34,
-  1044.0
+  -1399.0,
+  9.09,
+  1050.0
  ],
  "paldea": true,
  "rooms": [

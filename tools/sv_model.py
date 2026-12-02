@@ -198,6 +198,20 @@ def mat_gltf(g, rf, base, name, info, cache):
                 img = bake_layers(img, mask, layers)
         if img is not None:
             m['pbrMetallicRoughness']['baseColorTexture'] = {'index': g.texture(base + tx['BaseColorMap'] + '#' + name, img)}
+    tiled = None
+    if 'baseColorTexture' not in m['pbrMetallicRoughness'] and 'BaseColorMap1' in tx \
+            and int(sh.get('NumMaterialLayer', '1') or 1) < 2:
+        # Legends Z-A's BuildingTiling* shaders: the colour is a tiling texture (BaseColorMap1, x Tiling) and the
+        # surface's baked light / AO is a grey map (GrayAlbedoMap) on the second UV set; no BaseColorMap at all
+        img = load_tex(rf, base, tx['BaseColorMap1'], cache)
+        if img is not None:
+            m['pbrMetallicRoughness']['baseColorTexture'] = {'index': g.texture(base + tx['BaseColorMap1'] + '#' + name, img)}
+            tiled = {'sv': 'tiled', 'tiling': float(info['floats'].get('Tiling', 1.0) or 1.0)}
+            if sh.get('EnableGrayAlbedoMap', 'False') == 'True' and 'GrayAlbedoMap' in tx:
+                ao = load_tex(rf, base, tx['GrayAlbedoMap'], cache)
+                if ao is not None:
+                    tiled['gray'] = g.image(base + tx['GrayAlbedoMap'], ao)
+                    tiled['gray_strength'] = float(info['floats'].get('AOIntensity', 1.0))
     bc = info['vec4'].get('BaseColor')
     if bc:
         m['pbrMetallicRoughness']['baseColorFactor'] = [min(1.0, max(0.0, c)) for c in bc[:3]] + [1.0]
@@ -244,6 +258,8 @@ def mat_gltf(g, rf, base, name, info, cache):
                   'layer_color': (info['vec4'].get('BaseColorLayer1') or [1, 1, 1, 1])[:3],
                   'layer_uv': list(info['vec4'].get('UVScaleOffset1') or [1, 1, 0, 0]),
                   'uv': list(info['vec4'].get('UVScaleOffset') or [1, 1, 0, 0])}
+    if tiled:
+        ex = tiled
     if info.get('shader_name') in ('Tree', 'BGWind') or 'WindMaskMap' in tx:
         ex['wind'] = 'leaves' if (sh.get('EnableAlphaTest') == 'True' or 'WindMaskMap' in tx) else 'trunk'
     if info.get('shader_name') == 'Grass':

@@ -432,7 +432,7 @@ def main():
         for p_ in people + signs:            # keep clear of where Let's Go puts its people and signs (they mark the streets)
             if p_.get('town') == town and 'room' not in p_:
                 others.append((p_['pos'][0], p_['pos'][2], 3.0))
-        want = max(4, len(mine))
+        want = max(6, int(len(mine) * 1.6))
         rng = np.random.default_rng(int(town[4:]) * 31)
         pts = [(cx + r_ * np.cos(t_), cz + r_ * np.sin(t_)) for r_ in np.arange(14.0, rad, 7.0)
                for t_ in np.linspace(0, 2 * PI, max(8, int(2 * PI * r_ / 7.0)), endpoint=False)]

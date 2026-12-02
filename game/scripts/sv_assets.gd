@@ -14,6 +14,7 @@ const SWAY := {"leaves": 0.035, "trunk": 0.006, "grass": 0.14}
 signal progress(done: int, total: int)
 
 var _layered := preload("res://shaders/sv_layered.gdshader")
+var _tiled := preload("res://shaders/sv_tiled.gdshader")
 var _wind := preload("res://shaders/sv_wind.gdshader")
 var _templates := {}          # name -> Node3D (materials already swapped), duplicated per use
 var _std_shaders := {}        # "cull|alpha" -> Shader (see _standard)
@@ -131,6 +132,18 @@ func _fix_mesh(mesh: Mesh, images: Array) -> void:
 			mesh.surface_set_material(i, standard(m))
 			continue
 		var ex: Dictionary = m.get_meta("extras")
+		if ex.get("sv", "") == "tiled":
+			var tm := ShaderMaterial.new()
+			tm.shader = _tiled
+			tm.set_shader_parameter("base_tex", m.albedo_texture)
+			tm.set_shader_parameter("tiling", float(ex.get("tiling", 1.0)))
+			tm.set_shader_parameter("roughness", m.roughness)
+			if ex.has("gray"):
+				tm.set_shader_parameter("gray_tex", images[int(ex.gray)])
+				tm.set_shader_parameter("has_gray", true)
+				tm.set_shader_parameter("gray_strength", float(ex.get("gray_strength", 1.0)))
+			mesh.surface_set_material(i, tm)
+			continue
 		if ex.get("sv", "") == "layered":
 			var sm := ShaderMaterial.new()
 			sm.shader = _layered

@@ -663,12 +663,7 @@ func _go_in(key: String) -> void:
 	for n in _npcs + _rprops:
 		if String(n.get("room", "")) != "":
 			(n.node as Node3D).visible = String(n.room) == key
-	_sun.shadow_enabled = false             # the roof would shade the whole room
-	_out_ambient = _env.environment.ambient_light_energy
-	_env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	_env.environment.ambient_light_color = Color(1.0, 0.95, 0.88)
-	_env.environment.ambient_light_energy = 0.9
-	_env.environment.fog_enabled = false
+	_light_inside(true)
 	pos = IN_AT + INTERIORS[key].spawn
 	heading = float(INTERIORS[key].heading)
 	yaw = rad_to_deg(heading) + 180.0
@@ -698,10 +693,7 @@ func _go_out() -> void:
 	_outdoor = _outdoor.filter(func(o): return is_instance_valid(o))
 	for n in _outdoor:
 		n.visible = true
-	_sun.shadow_enabled = true
-	_env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	_env.environment.ambient_light_energy = _out_ambient
-	_env.environment.fog_enabled = true
+	_light_inside(false)
 	var out := _exit_at(key)
 	pos = out[0]
 	heading = out[1]                          # facing away from the door
@@ -713,6 +705,42 @@ func _go_out() -> void:
 	se("seq_se_dp_door_close2")
 	await _fade_to(0.0)
 	_busy = false
+
+## Rooms are lit like Scarlet / Z-A interiors: no sun (it came through the roof and blew white floors out), a soft
+## ceiling light from above and in front, warm even ambient light, a touch less exposure. Outdoors gets its own back.
+var _room_light: DirectionalLight3D
+var _out_light := {}
+
+func _light_inside(on: bool) -> void:
+	var e := _env.environment
+	if on:
+		_out_light = {"amb_src": e.ambient_light_source, "amb": e.ambient_light_energy, "amb_col": e.ambient_light_color,
+			"fog": e.fog_enabled, "exp": e.tonemap_exposure}
+		_out_ambient = e.ambient_light_energy
+		_sun.visible = false
+		e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		e.ambient_light_color = Color(1.0, 0.96, 0.9)
+		e.ambient_light_energy = 0.62
+		e.fog_enabled = false
+		e.tonemap_exposure = 0.85
+		if _room_light == null:
+			_room_light = DirectionalLight3D.new()
+			_room_light.rotation_degrees = Vector3(-72, 20, 0)
+			_room_light.light_energy = 0.55
+			_room_light.light_color = Color(1.0, 0.97, 0.92)
+			_room_light.shadow_enabled = false
+			add_child(_room_light)
+		_room_light.visible = true
+	else:
+		_sun.visible = true
+		if _room_light:
+			_room_light.visible = false
+		if not _out_light.is_empty():
+			e.ambient_light_source = _out_light.amb_src
+			e.ambient_light_energy = _out_light.amb
+			e.ambient_light_color = _out_light.amb_col
+			e.fog_enabled = _out_light.fog
+			e.tonemap_exposure = _out_light.exp
 
 ## Where you stand after leaving a building: [position, heading]. Twinleaf's doors all face south.
 func _exit_at(key: String) -> Array:

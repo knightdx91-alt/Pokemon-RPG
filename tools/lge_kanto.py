@@ -33,7 +33,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 N = 6144                       # region grid, metres (a multiple of the 512 m world tile)
 # Let's Go's Kanto is ~545 m across. Owner, 2 Dec 2026: x3 first, then "bigger, like Sword and Shield": routes x9 and
 # towns x6 (owner: "make the towns bigger too, add more buildings"), joined smoothly (warp()), so the walk between towns is two to three times longer while a town keeps its buildings together.
-SCALE, TOWN_SCALE, VSCALE = 9.0, 6.0, 3.0
+SCALE, TOWN_SCALE, VSCALE = 9.0, 9.0, 3.0   # one scale: towns smaller than routes pinched the land between routes (Fuchsia)
 U0 = 341.33                    # Let's Go metres (from X0 / Z0) at the grid's middle
 BLEND = 30.0                   # Let's Go metres over which a town's scale eases into the route scale
 WARP_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'build/world/kanto_warp.json')
@@ -50,9 +50,13 @@ def warp(x_cm, z_cm):
     v = (np.asarray(z_cm, np.float64) - Z0) / 100.0
     gx = N / 2 + SCALE * (u - U0)
     gz = N / 2 + SCALE * (v - U0)
-    for cx, cz, r in _towns_m:
-        d = np.hypot(u - cx, v - cz)
-        w = np.where(d <= r, 1.0, np.where(d >= r + BLEND, 0.0, 0.5 + 0.5 * np.cos(np.pi * (d - r) / BLEND)))
+    for t in _towns_m:
+        cx, cz, rx, rz = t if len(t) == 4 else (t[0], t[1], t[2], t[2])
+        # 1 on the edge of the town's rounded rectangle (a power-6 superellipse: an oval missed the corners of wide
+        # towns like Fuchsia, whose ends then stretched into a bow tie)
+        e = ((np.abs(u - cx) / rx) ** 6 + (np.abs(v - cz) / rz) ** 6) ** (1.0 / 6.0)
+        d = (e - 1.0) * min(rx, rz)                          # roughly metres past it
+        w = np.where(d <= 0, 1.0, np.where(d >= BLEND, 0.0, 0.5 + 0.5 * np.cos(np.pi * d / BLEND)))
         gx = gx + w * (TOWN_SCALE - SCALE) * (u - cx)
         gz = gz + w * (TOWN_SCALE - SCALE) * (v - cz)
     return gx, gz
@@ -184,10 +188,10 @@ def main():
             lo, hi = tm.get(piece[:7], (np.full(3, 1e9), np.full(3, -1e9)))
             tm[piece[:7]] = (np.minimum(lo, q.min(0)), np.maximum(hi, q.max(0)))
     _towns_m = [[round(float(lo[0] + hi[0]) / 2, 2), round(float(lo[2] + hi[2]) / 2, 2),
-                 round(float((hi[0] - lo[0]) + (hi[2] - lo[2])) / 4, 2)] for lo, hi in tm.values()]
+                 round(float(hi[0] - lo[0]) / 2, 2), round(float(hi[2] - lo[2]) / 2, 2)] for lo, hi in tm.values()]
     os.makedirs(os.path.dirname(WARP_FILE), exist_ok=True)
     json.dump({"towns": _towns_m, "names": list(tm)}, open(WARP_FILE, 'w'), indent=1)
-    print('towns (Let\'s Go m: x, z, r):', dict(zip(tm, _towns_m)), flush=True)
+    print('towns (Let\'s Go m: x, z, rx, rz):', dict(zip(tm, _towns_m)), flush=True)
     NEG = -1e9
     height = np.full((N + 1, N + 1), NEG, np.float32)           # walkable ground + cliffs (corners)
     mix = np.zeros((N + 1, N + 1, 2), np.float32)                # [ground share, ground layer]

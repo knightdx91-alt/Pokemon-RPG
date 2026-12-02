@@ -962,7 +962,7 @@ git works).
   blocks)); never within 2 m of a door; sv_world `_decor()` = MultiMeshes via `_instance`, blockers in `_dblock` (kept when
   tiles stream out). Most of a Let's Go town's fences / ledges are baked into its map mesh, not placed, so they aren't props.
 - Bigger Kanto (v0.4.60, owner: "routes and towns too small, like Sword and Shield"): tools/lge_kanto.py `warp()` maps Let's
-  Go cm to grid metres at SCALE 9 on routes and TOWN_SCALE 6 inside each town's area (town middle + mean half extent of its
+  Go cm to grid metres at SCALE 9 (0.4.61: towns too, TOWN_SCALE 9; with towns smaller than routes the land between two wide routes pinched into a bow tie at Fuchsia; the warp code and the per-town rounded rectangles in kanto_warp.json stay for a later per-town scale) (town middle + mean half extent of its
   Ground, cosine blend over BLEND 30 Let's Go m; written to build/world/kanto_warp.json and read by lge_kanto_towns.py's
   to_world, so run lge_kanto -> world_tiles -> lge_kanto_towns -> world_tiles). N 6144 (144 tiles), VSCALE 3. Big blurs go
   through `blur()` (downsampled) and the made-up land's distances are divided by SCALE / 3. Extra houses (`add_extras`):
@@ -970,6 +970,12 @@ git works).
   doors and Let's Go's street people / signs, front toward the town's middle, each with a room and two residents (town
   lines). Town ground is paved / soil almost everywhere, so the splat can't tell streets apart. 144 buildings in all.
   Z-A's t1_i015 is a café, so the Marts stay in Scarlet's a_t10_i01.
+- Interior lighting (v0.4.61): rooms used the outdoor sun (through the roof) + ambient 0.9, so white floors blew out.
+  sv_field `_light_inside(on)`: sun off, a soft shadowless DirectionalLight from above (0.55), warm ambient 0.62, exposure
+  0.85, all restored on leaving. Z-A's BuildingTilingColorAdjust materials (Center walls / floor / ceiling) have no
+  BaseColorMap: colour = BaseColorMap1 x `Tiling` on UV0, baked shading = GrayAlbedoMap's RED channel on UV1 (G / B hold
+  other data: using RGB gave a rainbow floor). sv_model exports extras {"sv": "tiled", tiling, gray, gray_strength};
+  shaders/sv_tiled.gdshader. Room tour script: scratchpad kanto/tour.gd (goes into one building per room model, screenshots).
 - ⚠️ Update pop-up taps (0.4.59): sv_title read `UpdateUI.get("open")`, a property update_ui.gd never had, so the title's _input took
   every tap and "Download and install" / "Later" never worked on the Z-A title. update_ui.gd now has `open` (shade visible) and every
   _input that grabs taps (sv_title, touch_controls, za_menu, sv_field, message_box, field, sv_intro) returns while it's open.
