@@ -29,20 +29,26 @@ func _ready() -> void:
 					dd.remove(f)
 			d.remove(sub)
 
-## Species with a Sword / Shield model (tools/swsh_models.py -> models/v<N>/sw/, the newer Switch look) use it; the rest
-## keep Ultra Moon's. Only base forms for now.
-static var _swsh: Dictionary = {}
-const SWSH_DIR := "sw3"     # raise when the converted Shield files change (sw = first upload; sw2 = camp idle; sw3 = eased stance for the rest)
+## Species Scarlet has use Scarlet's own model and motions (tools/sv_pokemon.py -> models/v<N>/sv1/), then Legends
+## Z-A's (same converter, models/v<N>/za1/), then Sword / Shield's (tools/swsh_models.py -> sw3/); the rest keep Ultra
+## Moon's. Only base forms for now.
+static var _lists: Dictionary = {}
+const SOURCES := [["sv1", "res://data/sv_models.json"], ["za1", "res://data/za_models.json"],
+	["sw3", "res://data/swsh_models.json"]]   # raise a folder name when its converted files change
 
 static func key_for(dex: int, form := 0, shiny := false) -> String:
-	if _swsh.is_empty():
-		var d = JSON.parse_string(FileAccess.get_file_as_string("res://data/swsh_models.json"))
-		_swsh = {"_": true}
-		if d is Array:
-			for x in d:
-				_swsh[int(x)] = true
-	if form == 0 and _swsh.has(dex):
-		return "%s/%03d_0%s" % [SWSH_DIR, dex, "s" if shiny else ""]
+	if _lists.is_empty():
+		for s in SOURCES:
+			var set := {}
+			var d = JSON.parse_string(FileAccess.get_file_as_string(s[1])) if FileAccess.file_exists(s[1]) else null
+			if d is Array:
+				for x in d:
+					set[int(x)] = true
+			_lists[s[0]] = set
+	if form == 0:
+		for s in SOURCES:
+			if _lists[s[0]].has(dex):
+				return "%s/%03d_0%s" % [s[0], dex, "s" if shiny else ""]
 	return "%03d_%d%s" % [dex, form, "s" if shiny else ""]
 
 func path_for(key: String) -> String:

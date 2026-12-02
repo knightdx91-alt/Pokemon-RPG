@@ -65,9 +65,11 @@ X0, Z0 = -18133.0, -44133.0    # Let's Go cm (in the stitched layout) at grid (0
 EDGE = 220.0                   # the last metres before the grid's edge slope down into the open sea
 # Scarlet layer numbers (assets/sv/paldea/layers.png)
 L_GRASS, L_GRASS2, L_DARK, L_PATH, L_SOIL, L_SAND, L_ROCK, L_PAVE = 0, 1, 3, 20, 14, 16, 42, 52
+L_MEADOW, L_LUSH, L_WORN, L_ROCK2 = 5, 11, 21, 43
 TREES = ['plants_me_tree_oak02', 'plants_me_tree_beech04', 'plants_me_tree_oak03', 'plants_me_tree_beech10_cv00',
          'plants_me_tree_oak06', 'plants_me_tree_cypress01']
 SEASIDE_TREES = ['plants_me_tree_palm01', 'plants_me_tree_palm02']
+BUSHES = ['plants_me_bush01', 'plants_me_bush01_02', 'plants_me_bush03_02']
 
 
 def blur(a, sigma):
@@ -296,17 +298,45 @@ def main():
     coast = ~known & (h < -0.3)
     W[np.isnan(W) & coast[:N:2, :N:2]] = 0.0
     wet = wet | coast
+    # --- livelier real ground: Let's Go's routes are flat terraces with knife-edged steps (x3 tall here) ---
+    share = mix[..., 0]
+    gl = mix[..., 1].astype(np.int32)
+    grd = ground_h > NEG / 2
+
+    def fbm(sigma, seed):
+        n_ = blur(np.random.default_rng(seed).standard_normal((N + 1, N + 1)).astype(np.float32), sigma)
+        return n_ / max(float(n_.std()), 1e-6)
+    town = np.zeros((N + 1, N + 1), bool)            # towns stay level (buildings, streets)
+    for piece, (ax, az, bx, bz) in names.items():
+        if piece.startswith('town'):
+            town[max(int(az) - 15, 0):int(bz) + 16, max(int(ax) - 15, 0):int(bx) + 16] = True
+    tsoft = blur(town.astype(np.float32), 20)
+    dwet = ndimage.distance_transform_edt(~wet)
+    amp = np.clip((dwet - 6) / 30, 0, 1) * np.clip(1 - tsoft * 1.5, 0, 1)
+    roll = (fbm(40, 21) * 0.75 + fbm(12, 22) * 0.3) * amp       # gentle rises and dips, ~1 m, long and soft
+    h = np.where(known & ~ocean, h + roll, h)
+    h = np.where(known & (dwet > 2), blur(h, 1.3), h)            # rounded ledge edges instead of hard steps
     # ground layers (per metre: two layers + weights)
     gy, gx = np.gradient(h)
     steep = np.hypot(gx, gy) > 0.9
-    share = mix[..., 0]
-    gl = mix[..., 1].astype(np.int32)
-    l0 = np.where(ground_h > NEG / 2, L_GRASS, L_GRASS2)
-    l0 = np.where(known & ~(ground_h > NEG / 2), L_ROCK, l0)                  # cliffs and rocks
-    l1 = np.where(ground_h > NEG / 2, np.where(gl > 0, gl, L_PATH), L_DARK)
-    w1 = np.where(ground_h > NEG / 2, share, 0.0)
+    l0 = np.where(grd, L_GRASS, L_GRASS2)
+    l0 = np.where(known & ~grd, L_ROCK, l0)                                 # cliffs and rocks
+    l1 = np.where(grd, np.where(gl > 0, gl, L_PATH), L_DARK)
+    w1 = np.where(grd, share, 0.0)
+    # open grass: patches of meadow, lush and worn grass (the second layer where no path is), faded to nothing at a
+    # patch's border and near paths, so the layer number changes only where its weight is zero
+    road = ndimage.binary_dilation(grd & (share > 0.02), iterations=3)
+    droad = np.clip(ndimage.distance_transform_edt(~road) / 5.0, 0, 1)
+    pick = fbm(30, 23)
+    kind = np.where(pick > 0.45, L_MEADOW, np.where(pick < -0.45, L_WORN, L_LUSH))
+    edge = np.clip((np.abs(np.abs(pick) - 0.45)) * 5, 0, 1)
+    pw = np.clip(fbm(9, 24) * 0.35 + 0.35, 0, 0.8) * edge * droad
+    pat = grd & ~road
+    l1 = np.where(pat, kind, l1); w1 = np.where(pat, pw, w1)
     w1 = np.where(~known, np.clip((dist - 30) / 60, 0, 0.7), w1)            # hills darken toward the tops
-    l0 = np.where(steep, L_ROCK, l0); w1 = np.where(steep, 0.0, w1)
+    l0 = np.where(steep, L_ROCK, l0)
+    l1 = np.where(steep, L_ROCK2, l1)
+    w1 = np.where(steep, np.clip(fbm(6, 25) * 0.4 + 0.3, 0, 0.7), w1)      # two rocks mixed on cliff faces
     l0 = np.where(wet & known & (h < 0.6), L_SAND, l0)                       # shores
     sp = np.stack([l0, l1, (1 - w1) * 255, w1 * 255], 2)[:N, :N].astype(np.uint8)
     # trees: Let's Go's canopies, refilled with Scarlet trees about 6 m apart (jittered), on dry ground
@@ -325,7 +355,24 @@ def main():
             if not known[int(jz), int(jx)] and dist[int(jz), int(jx)] > 6 and rng.random() < 0.35 \
                     and not steep[int(jz), int(jx)] and h[int(jz), int(jx)] > 0.6 and not wet[int(jz), int(jx)]:
                 pts.append((jx, jz))
-    names_t = sorted(set(TREES + SEASIDE_TREES))
+    # groves and bushes on the routes' open grass, near the walkable area's edges (the middles and paths stay open)
+    rim = steep | ~known | wet
+    drim = ndimage.distance_transform_edt(~rim)
+    grove = fbm(25, 26)
+    bush_pts = []
+    for z in range(0, N, 4):
+        for x in range(0, N, 4):
+            jx, jz = min(x + rng.uniform(0, 3.5), N - 1), min(z + rng.uniform(0, 3.5), N - 1)
+            iz_, ix_ = int(jz), int(jx)
+            if not (grd[iz_, ix_] and not road[iz_, ix_] and not town[iz_, ix_] and not steep[iz_, ix_]
+                    and 3 < drim[iz_, ix_] < 16 and droad[iz_, ix_] >= 1 and grass[min(iz_ * 2, N * 2 - 1), min(ix_ * 2, N * 2 - 1)] <= NEG / 2):
+                continue
+            g_ = grove[iz_, ix_]
+            if g_ > 1.0 and rng.random() < 0.45:
+                pts.append((jx, jz))
+            elif g_ > 0.2 and rng.random() < 0.10:
+                bush_pts.append((jx, jz))
+    names_t = sorted(set(TREES + SEASIDE_TREES + BUSHES))
     tree_rows = []
     for (x, z) in pts:
         sea_near = wet[max(int(z) - 12, 0):int(z) + 12, max(int(x) - 12, 0):int(x) + 12].any()
@@ -333,10 +380,14 @@ def main():
         name = pool[int(rng.integers(len(pool)))]
         tree_rows.append([x, float(h[int(z), int(x)]) - 0.15, z, float(rng.uniform(0, 6.283)),
                           float(rng.uniform(0.85, 1.2)), names_t.index(name)])
+    for (x, z) in bush_pts:
+        tree_rows.append([x, float(h[int(z), int(x)]) - 0.05, z, float(rng.uniform(0, 6.283)),
+                          float(rng.uniform(0.8, 1.3)), names_t.index(BUSHES[int(rng.integers(len(BUSHES)))])])
     # tall grass: Let's Go's encounter grass at 0.5 m, plus short grass over the open grass ground
     tall = (grass > NEG / 2).astype(np.uint8) * 255
     tall = ndimage.binary_dilation(tall > 0, iterations=1).astype(np.uint8) * 230
-    short = np.kron(((ground_h > NEG / 2) & (share < 0.35))[:N, :N], np.ones((2, 2), bool)).astype(np.uint8) * 90
+    dens = np.clip(70 + fbm(14, 27) * 55, 15, 170) * ((ground_h > NEG / 2) & (share < 0.35) & ~town)
+    short = np.kron(dens[:N, :N], np.ones((2, 2), np.float32)).astype(np.uint8)
     # spawn: Pallet Town, on flat dry ground near its middle
     px0, pz0, px1, pz1 = names.get('town001_00', [400, 800, 450, 840])
     cx, cz = (px0 + px1) / 2, (pz0 + pz1) / 2

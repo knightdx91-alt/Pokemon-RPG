@@ -67,7 +67,7 @@ func load_model(glb_path: String) -> bool:
 				m.set_surface_override_material(s, sm)
 				_mats.get_or_add(sm.resource_name, []).append(sm)
 				continue
-			if String(_side.get("source", "")) == "swsh" and mat.transparency != BaseMaterial3D.TRANSPARENCY_ALPHA \
+			if String(_side.get("source", "")) in ["swsh", "sv"] and mat.transparency != BaseMaterial3D.TRANSPARENCY_ALPHA \
 					and not mat.emission_enabled and mat.shading_mode != BaseMaterial3D.SHADING_MODE_UNSHADED:
 				var bm := ShaderMaterial.new()
 				bm.shader = BASE_SHADER

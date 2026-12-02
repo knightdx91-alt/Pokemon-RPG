@@ -131,7 +131,8 @@ def main():
     keep = {}
     if os.path.exists(lp):        # towns, people and signs come from tools/lge_kanto_towns.py: keep them
         old = json.load(open(lp))
-        keep = {k: old[k] for k in ('people', 'signs', 'people_models', 'models', 'houses', 'rooms') if k in old}
+        # everything tools/lge_kanto_towns.py wrote (houses, people, signs, rooms, routes, decor, the doorstep spawn...)
+        keep = {k: v for k, v in old.items() if k not in ('tile', 'size', 'origin_tiles', 'pad', 'player_speeds', 'paldea')}
     json.dump(dict({"tile": 4.0, "size": [float(WIDTH), float(HEIGHT)], "origin_tiles": [0, 0], "pad": 0, "people": [],
                "signs": [], "people_models": [], "models": {}, "houses": [], "player_speeds": {"walk": 1.9, "run": 6.0},
                "spawn": spawn, "paldea": True}, **keep), open(lp, 'w'), indent=1)
