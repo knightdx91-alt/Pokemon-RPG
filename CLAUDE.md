@@ -791,3 +791,11 @@ git works).
   layout + button "keep" loops, key_select + DECIDE before an action, scissor panes clip (CLIP_CHILDREN_ONLY).
   The .truiv view files (FlatBuffers of UIKit Body / GridPanel / Button / Cursor / Gauge / Shortcut / OptionGuide + sound
   event names) describe each screen's controls; not parsed field by field yet.
+- v0.4.48: window panes drawn as ui2d does (window flags bits 2-3 = frame mode: 0 around, 1 horizontal caps + content, 2 caps
+  with the left cap's inner edge stretched; one frame = mirrored for the other corners / the right cap; flips 0 none, 1 H,
+  2 V, 3/4/5 = 90/180/270; frames are child "frame" panes with their own materials, animated through the material
+  tracks). Part properties: usage byte 2 says what a replacement pane brings (pictures 1 / 2 = material + colours + UVs;
+  text 1 = the line); text replacements always bring their colours. Button-guide bars (cmn_opguide_parts_00, animations
+  button_a / b / x / plus / minus pick the glyph) shown on Help & Settings and Settings and tappable; the main menu's bar
+  (A_opguide_00) stays hidden as the layout has it. `tools/za_truiv.py` dumps .truiv views (grid sizes, cells, per-panel
+  sounds); buttons are bound to parts by the screen code, not in the file.
