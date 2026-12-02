@@ -1,0 +1,1 @@
+{"tag":{"name":"keep","start":0,"end":0,"groups":["G_keep_00"]},"frames":20,"loop":true,"textures":[],"panes":{"P_lvup_ds_00":[{"tag":"FLPA","index":0,"target":6,"curve":2,"keys":[[0.0,1.0,0.0],[10.0,1.0499999523162842,0.0],[20.0,1.0,0.0]]},{"tag":"FLPA","index":0,"target":7,"curve":2,"keys":[[0.0,1.0,0.0],[10.0,1.0499999523162842,0.0],[20.0,1.0,0.0]]}]},"materials":{}}
