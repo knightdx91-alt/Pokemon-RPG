@@ -1060,3 +1060,14 @@ git works).
   00531 / 00534 / 04015 / 04232 / 04024) + yes / listen / glad / laugh / think / surprise; each page picks a different one, played at 70 %.
   (3) Oak's lab (t1_i006_2) has no doorway (Z-A enters labs by loading screen): you arrive in front of the X-framed door in the north alcove,
   (0.4, 0, -3.2) facing +z, and "Go out" is there. (4) Rides: the seat is 0.1 x the ride's height above its back bone (`_seat_up`).
+- v0.4.71 (owner: "still can't see every pokemon, maybe scroll between them", "use the motions from the Let's Go Eevee one"):
+  (1) The partner suggestion shows ONE Pokémon at a time in the middle (`_carousel` in sv_intro.gd): a bar at the top "‹ Name
+  1 / 3 ›", arrows, a sideways swipe of 80 px or ui_left / ui_right go to the next (it slides in from that side); buttons
+  "Choose <Name>" + "Show me others"; `_free_rects` keeps the camera's picture below the bar. (2) Oak = `npc_oak3`: the Scarlet
+  researcher model with LET'S GO's own Oak motions (`sv_character.oak_lge`, `LGE_OAK_MOTIONS`: tr0004_00_doctor.gfpak
+  fi0001_wait01_loop, fi0010_walk01_loop, fi0024/25/26_speak01_start/loop/end, ev9999_yes01 / no01 / get01 /
+  surprised01_start/loop/end, zz9999 eye / mouth). Let's Go trainer motion names are listed as strings in the pack's
+  animation-state file (member 18 of the doctor pack; hash `tr0004_00_<name>.gfbanm`). `lge_ride.retarget(lge, sv, pack,
+  motion, target_skel, seated=False)` generalises the ride retarget: standing motions keep the waist's rise and fall (scaled by
+  hip height, relative to Origin) and map the fingers (Let's Go finger A..E = thumb..pinky). `_oak_anim("speak")` plays speak
+  start into the loop, `"idle"` plays speak end back into the wait, as Let's Go does per line; mouth shapes as before.

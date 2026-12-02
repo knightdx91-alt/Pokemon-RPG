@@ -14,7 +14,7 @@ const T := {
 	"yourself": "Now, why don't you tell me a little bit about yourself?",
 	"quiz1": "My lab matches every new Trainer with a suitable partner.\rI'll ask you a few questions. Answer as honestly as you can. There are no wrong answers.",
 	"quiz_done": "Thank you. That will do nicely.",
-	"suggest": "Your answers suggest these three. Choose one, if you please.",
+	"suggest": "Your answers suggest these three. Swipe or tap the arrows to meet each one, then choose, if you please.",
 	"confirm": "{S}, then? Is that your choice?",
 	"chosen": "It seems your {S} has chosen you as well!\rPokémon keep faith with people. I've never known one to break it.",
 	"more": "Now, a little more about you.",
@@ -39,7 +39,7 @@ const INFO := [
 	"On your travels, we hope you will meet countless people and, through them, grow as a person. This is the most important objective of this adventure.",
 ]
 const RIVAL_NAMES := {"boy": ["Blue", "Gary", "Trace"], "girl": ["Daisy", "Green", "Leaf"]}
-const OAK := "npc_oak2"
+const OAK := "npc_oak3"
 const LAB := "t1_i006_2"            # Legends Z-A's lab room (Let's Go's art is never shown)
 ## Open floor in the middle of the lab (floor probe: clear from x -6 to 6, z -0.5 to 4.4); Oak, the three Pokémon and the
 ## boy / girl stand here, the camera up to 4.2 m south of it, in front of the entrance desk (at -5, 1.4 the camera sat
@@ -143,17 +143,20 @@ func _free_rects() -> Array:
 	var H := maxf(R.size.y, 1.0)
 	var bottom := (_box.position.y - 14.0) / H if _box.visible else 0.96
 	var rects := []
+	var top := 0.04
+	if _car_bar != null:
+		top = (_car_bar.position.y + _car_bar.size.y + 14.0) / H
 	var left := 0.03
 	if _face.visible:
 		left = (_face.position.x + 190.0) / W
 	if _choices.get_child_count() > 0:
 		var cx := (_choices.position.x - 16.0) / W
 		var ctop := (_choices.position.y - 12.0) / H
-		rects.append(Rect2(left, 0.04, cx - left, bottom - 0.04))          # left of the buttons
-		if ctop > 0.25:
-			rects.append(Rect2(left, 0.04, 0.97 - left, ctop - 0.04))      # above them
+		rects.append(Rect2(left, top, cx - left, bottom - top))          # left of the buttons
+		if ctop > top + 0.2:
+			rects.append(Rect2(left, top, 0.97 - left, ctop - top))      # above them
 	else:
-		rects.append(Rect2(left, 0.04, 0.97 - left, bottom - 0.04))
+		rects.append(Rect2(left, top, 0.97 - left, bottom - top))
 	return rects
 
 func _reframe(secs := 0.45) -> void:
@@ -274,11 +277,40 @@ func _input(e: InputEvent) -> void:
 		or e.is_action_pressed("ui_accept")
 	if tap and _box.visible and _choices.get_child_count() == 0:
 		_tapped = true
+	if _car_n > 0:
+		_car_input(e)
 	# keys / a pad: the first press of up / down / accept lights the first choice; touch never lights one early
 	if _choices.get_child_count() > 0 and get_viewport().gui_get_focus_owner() == null \
 			and (e.is_action_pressed("ui_up") or e.is_action_pressed("ui_down") or e.is_action_pressed("ui_accept")):
 		(_choices.get_child(0) as Control).grab_focus()
 		get_viewport().set_input_as_handled()
+
+## The Pokémon picker: a sideways swipe of 80 px or more, or left / right on keys and pads, goes to the next one.
+func _car_input(e: InputEvent) -> void:
+	if e.is_action_pressed("ui_left"):
+		_car_go(-1)
+	elif e.is_action_pressed("ui_right"):
+		_car_go(1)
+	var down := false
+	var up := false
+	var at := Vector2.ZERO
+	if e is InputEventScreenTouch:
+		var st := e as InputEventScreenTouch
+		down = st.pressed
+		up = not st.pressed
+		at = st.position
+	elif e is InputEventMouseButton and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+		var mb := e as InputEventMouseButton
+		down = mb.pressed
+		up = not mb.pressed
+		at = mb.position
+	if down:
+		_swipe_from = at
+	elif up and _swipe_from.x >= 0.0:
+		var dx := at.x - _swipe_from.x
+		if absf(dx) >= 80.0 and absf(dx) > absf(at.y - _swipe_from.y):
+			_car_go(-1 if dx > 0.0 else 1)
+		_swipe_from = Vector2(-1, -1)
 
 func _fade_to(a: float, secs := 0.5, color := Color.BLACK) -> void:
 	_fade.color = Color(color.r, color.g, color.b, _fade.color.a)
@@ -342,30 +374,37 @@ func _say(t: String, who := "Professor Oak", hold_last := false) -> void:
 var _mouth_want := {}
 var _mouth_now := {}
 
-var _last_speak := ""
-
-## "speak" picks one of Scarlet's five speaking motions for the page (never the same twice running), and plays it at
-## 70 % speed: at full speed the loop reads as the same quick gesture over and over.
+## Let's Go's own Oak motions (tr0004_00_doctor, moved onto the Scarlet model by tools/lge_ride.py): "speak" plays his
+## speak start into the speak loop, "idle" plays speak end back into his standing wait, as Let's Go does on every line.
 func _oak_anim(name: String) -> void:
 	if _oak == null:
 		return
 	for ap in _oak.find_children("*", "AnimationPlayer", true, false):
 		var p := ap as AnimationPlayer
-		var pick := name
-		var rate := 1.0
+		for k in ["idle", "speak", "surprise"]:
+			if p.has_animation(k):
+				p.get_animation(k).loop_mode = Animation.LOOP_LINEAR
+		var cur := p.current_animation
 		if name == "speak":
-			var opts := []
-			for k in ["speak", "speak2", "speak3", "speak4", "speak5"]:
-				if p.has_animation(k) and k != _last_speak:
-					opts.append(k)
-			if opts.is_empty():
+			if cur == "speak" or cur == "speak_start":
 				continue
-			pick = String(opts[randi() % opts.size()])
-			_last_speak = pick
-			rate = 0.7
-		if p.has_animation(pick) and p.current_animation != pick:
-			p.get_animation(pick).loop_mode = Animation.LOOP_LINEAR
-			p.play(pick, 0.4, rate)
+			if p.has_animation("speak_start"):
+				p.play("speak_start", 0.2)
+				p.queue("speak")
+			elif p.has_animation("speak"):
+				p.play("speak", 0.3)
+		elif name == "idle":
+			if cur == "idle" or cur == "speak_end":
+				continue
+			if (cur == "speak" or cur == "speak_start") and p.has_animation("speak_end"):
+				p.play("speak_end", 0.15)
+				p.queue("idle")
+			elif p.has_animation("idle"):
+				p.play("idle", 0.3)
+		elif p.has_animation(name) and cur != name:
+			p.play(name, 0.3)
+			if not name.ends_with("_loop") and name != "walk" and p.has_animation("idle"):
+				p.queue("idle")
 
 ## Which mouth shape a letter wants: open vowels a / e, i / y, o, u / w; lips-closed consonants shut it; others half open.
 func _mouth_target(ch: String) -> void:
@@ -497,35 +536,31 @@ func _partner_quiz() -> void:
 			await _say(T.offline)
 			continue
 		_oak.visible = false
-		_frame_row()
 		for i in 3:
 			var pm := PokemonModel.new()
 			add_child(pm)
 			pm.load_model(paths[i])
 			_light(pm)
 			var b := pm.visible_aabb()
-			var s := 0.9 / maxf(maxf(b.size.y, b.size.x), 0.001)
+			var s := 1.0 / maxf(maxf(b.size.y, b.size.x), 0.001)
 			pm.scale = Vector3.ONE * s
-			pm.position = SPOT + Vector3((i - 1) * 1.3, -b.position.y * s, 0)
+			pm.set_meta("s", s)
+			pm.position = SPOT + Vector3(0.0, -b.position.y * s, 0.0)
 			pm.rotation.y = 0.0
+			pm.visible = false
 			pm.play("field_00" if pm.motions().has("field_00") else "battle_00")
 			_shown.append(pm)
-		await _say(T.suggest, "Professor Oak", true)
-		var opts := []
+		var names := []
 		for id in picks:
-			opts.append(quiz.species_name(id))
-		if not rerolled:
-			opts.append("Show me others")
-		var c := await _choose(opts)
+			names.append(quiz.species_name(id))
+		_frame_on(SPOT + Vector3(0.0, 0.55, 0.0), 1.4, 1.2, 0.01)
+		var c := await _carousel(names, T.suggest, not rerolled)
 		if c == 3:
 			rerolled = true
 			_clear_shown()
 			continue
-		# the one you picked steps to the middle, alone
 		for i in _shown.size():
 			(_shown[i] as Node3D).visible = i == c
-		(_shown[c] as Node3D).position.x = SPOT.x
-		_frame_on(SPOT + Vector3(0.0, 0.5, 0.0), 1.3, 1.1)
 		_show_face(picks[c], "normal")
 		await _say(T.confirm.replace("{S}", quiz.species_name(picks[c])), "Professor Oak", true)
 		if await _choose(["Yes", "No"]) == 0:
@@ -544,6 +579,98 @@ func _partner_quiz() -> void:
 		_clear_shown()
 	_oak.visible = true
 	_frame_oak()
+
+# --- one suggested Pokémon at a time: ‹ name 1 / 3 › at the top, swipe or tap the arrows (owner, 2 Dec 2026: "maybe have
+# a thing where you can scroll between them"); a row of three never fit a tall phone's screen with the buttons up
+var _car_n := 0
+var _car_i := 0
+var _car_names: Array = []
+var _car_bar: PanelContainer
+var _car_label: Label
+var _car_pick: Button
+var _swipe_from := Vector2(-1, -1)
+
+func _carousel(names: Array, line: String, others: bool) -> int:
+	_car_names = names
+	_car_n = names.size()
+	_car_i = 0
+	_car_bar = SvUi.panel(Color(0.07, 0.1, 0.17, 0.95), 22, 8)
+	_car_bar.add_theme_stylebox_override("panel", SvUi.style(Color(0.07, 0.1, 0.17, 0.95), 22, 3, Color(0.95, 0.75, 0.2), 8))
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 10)
+	var prev := SvUi.button("‹", func(): _car_go(-1), 44, 76)
+	var next := SvUi.button("›", func(): _car_go(1), 44, 76)
+	for b in [prev, next]:
+		(b as Button).alignment = HORIZONTAL_ALIGNMENT_CENTER
+		(b as Button).custom_minimum_size = Vector2(96, 76)
+	_car_label = SvUi.label("", 30, Color.WHITE, true, HORIZONTAL_ALIGNMENT_CENTER)
+	_car_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_car_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	h.add_child(prev)
+	h.add_child(_car_label)
+	h.add_child(next)
+	_car_bar.add_child(h)
+	R.add_child(_car_bar)
+	_car_place()
+	R.resized.connect(_car_place)
+	_car_pick = null
+	_car_show(0, 0)
+	await get_tree().process_frame
+	_reframe(0.3)
+	await _say(line, "Professor Oak", true)
+	for ch in _choices.get_children():
+		ch.queue_free()
+	await get_tree().process_frame
+	_chosen = -1
+	_car_pick = SvUi.button("Choose " + String(names[_car_i]), func(): _chosen = _car_i, 26, 62)
+	_choices.add_child(_car_pick)
+	if others:
+		_choices.add_child(SvUi.button("Show me others", func(): _chosen = 3, 26, 62))
+	_layout()
+	await get_tree().process_frame
+	_layout()
+	_reframe(0.3)
+	while _chosen < 0:
+		await get_tree().process_frame
+	for ch in _choices.get_children():
+		ch.queue_free()
+	R.resized.disconnect(_car_place)
+	_car_bar.queue_free()
+	_car_bar = null
+	_car_n = 0
+	await get_tree().process_frame
+	_reframe(0.3)
+	return _chosen
+
+func _car_place() -> void:
+	if _car_bar == null:
+		return
+	var w := minf(R.size.x - 40.0, 680.0)
+	_car_bar.custom_minimum_size = Vector2(w, 0)
+	_car_bar.size = Vector2(w, 0)
+	_car_bar.position = Vector2((R.size.x - w) * 0.5, 22.0)
+
+func _car_go(d: int) -> void:
+	if _car_n == 0:
+		return
+	_car_show((_car_i + d + _car_n) % _car_n, d)
+
+func _car_show(i: int, d: int) -> void:
+	_car_i = i
+	for j in _shown.size():
+		var pm := _shown[j] as Node3D
+		pm.visible = j == i
+	var pm := _shown[i] as Node3D
+	var s := float(pm.get_meta("s", 1.0))
+	if d != 0:                   # slides in from the side it came from
+		pm.position.x = SPOT.x + 0.6 * d
+		pm.scale = Vector3.ONE * s * 0.85
+		var t := create_tween().set_parallel(true).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		t.tween_property(pm, "position:x", SPOT.x, 0.3)
+		t.tween_property(pm, "scale", Vector3.ONE * s, 0.3)
+	_car_label.text = "%s   %d / %d" % [_car_names[i], i + 1, _car_n]
+	if _car_pick:
+		_car_pick.text = "Choose " + String(_car_names[i])
 
 ## Shows a species' face (when Mystery Dungeon DX has one) above the speech box.
 func _show_face(dex: int, expression: String) -> void:

@@ -215,6 +215,24 @@ def oak(rf, out, max_tex=1024):
                  base_skel=base + '.trskl', motion='chara/motion_cc_base/cc0004_adl_m/cc0004_adl_m_%s.tranm', skip=extra_mesh)
 
 
+LGE_OAK = 'bin/archive/chara/data/tr/tr0004_00_doctor.gfpak'
+LGE_OAK_MOTIONS = {'idle': 'fi0001_wait01_loop', 'walk': 'fi0010_walk01_loop', 'speak_start': 'fi0024_speak01_start',
+                   'speak': 'fi0025_speak01_loop', 'speak_end': 'fi0026_speak01_end', 'yes': 'ev9999_yes01',
+                   'no': 'ev9999_no01', 'give': 'ev9999_get01', 'surprise_start': 'ev9999_surprised01_start',
+                   'surprise': 'ev9999_surprised01_loop', 'surprise_end': 'ev9999_surprised01_end'}
+
+
+def oak_lge(rf, lge_romfs, out, max_tex=1024):
+    """Professor Oak = Scarlet's researcher model with LET'S GO's own Oak motions (owner, 2 Dec 2026: "use the motions
+    from the Let's Go Eevee one"): tr0004_00_doctor.gfpak's wait, walk, speak (start / loop / end), yes, no, get and
+    surprised, moved onto the researcher's skeleton by tools/lge_ride.retarget. Mouth shapes as in oak()."""
+    import lge_ride
+    base = 'chara/model_tr/tr0350_researcher/tr0350_00'
+    sv_model.MAX_TEX = max_tex
+    anims = {k: lge_ride.retarget(lge_romfs, rf, LGE_OAK, 'tr0004_00_' + m, base + '.trskl') for k, m in LGE_OAK_MOTIONS.items()}
+    return build(rf, out, [base + '.trmdl'], anims, base_skel=base + '.trskl', skip=extra_mesh)
+
+
 def extra_mesh(name):
     """Townsfolk models carry variations the game switches on: masks, props (obj_..., towel), alternative hair.
     Keep the first of each: hair00 / hairstyle1 / front1 / sleeve01, drop the rest."""

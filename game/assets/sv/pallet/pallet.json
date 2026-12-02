@@ -41,7 +41,7 @@
   },
   {
    "id": "PROF_OAK",
-   "model": "npc_oak2",
+   "model": "npc_oak3",
    "room": "lab",
    "pos": [
     -0.4,
@@ -99,7 +99,7 @@
   }
  ],
  "people_models": [
-  "npc_oak2",
+  "npc_oak3",
   "npc_tr1500_villagerm",
   "npc_tr1510_villagerf"
  ],

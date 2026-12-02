@@ -88,12 +88,30 @@ def world(nodes, local):
 
 
 def ride_anim(lge_romfs, sv_romfs, motion='ri0006_wait01_loop'):
-    pack = la_gfpak.Pack(os.path.join(lge_romfs, HERO))
+    return retarget(lge_romfs, sv_romfs, HERO, 'tr0001_00_' + motion, BASE_SKEL, seated=True)
+
+
+FINGERS = {'A': 'thumb', 'B': 'index', 'C': 'middle', 'D': 'ring', 'E': 'pinky'}
+
+
+def retarget(lge_romfs, sv_romfs, pack_path, motion, target_skel=BASE_SKEL, seated=False):
+    """Any Let's Go trainer motion (pack_path = .../tr/trNNNN_00_<name>.gfpak, motion = its .gfbanm name without the
+    extension) on a Scarlet skeleton by world rotation. Standing motions (seated False) also carry the waist's rise and
+    fall, scaled by the hip-height ratio, and the fingers (Let's Go finger A..E = thumb..pinky)."""
+    pack = la_gfpak.Pack(os.path.join(lge_romfs, pack_path))
     L = lge_skeleton(pack)
     li = {n['name']: k for k, n in enumerate(L)}
-    a = sv_anim.read(pack.data(pack.name_hash[fnv1a('tr0001_00_%s.gfbanm' % motion)]))
+    a = sv_anim.read(pack.data(pack.name_hash[fnv1a('%s.gfbanm' % motion)]))
     rf = sv_romfs if not isinstance(sv_romfs, str) else Romfs(sv_romfs)
-    S = sv_skel.read(rf.file(BASE_SKEL))['nodes']
+    S = sv_skel.read(rf.file(target_skel))['nodes']
+    names = {n['name'] for n in S}
+    MAPX = {k: v for k, v in MAP.items() if k in li and v in names}
+    if not seated:
+        for s, t in (('L', 'left'), ('R', 'right')):
+            for f, w in FINGERS.items():
+                for j in (1, 2, 3):
+                    if s + 'Finger%s%d' % (f, j) in li and '%s_%s_%02d' % (t, w, j) in names:
+                        MAPX[s + 'Finger%s%d' % (f, j)] = '%s_%s_%02d' % (t, w, j)
     for n in S:
         n['R'] = sv_skel.euler(*n['rot'])[:3, :3] if np.shape(sv_skel.euler(*n['rot'])) == (4, 4) else sv_skel.euler(*n['rot'])
         n['t'] = np.array(n['pos'], float)
@@ -104,7 +122,7 @@ def ride_anim(lge_romfs, sv_romfs, motion='ri0006_wait01_loop'):
     hip_s = s_rest[si['hips']][1][1]
     ratio = hip_s / hip_l
     frames = int(a['frames'])
-    tracks = {MAP[k]: {'pos': None, 'rot': {'times': [], 'values': []}, 'scale': None} for k in MAP}
+    tracks = {MAPX[k]: {'pos': None, 'rot': {'times': [], 'values': []}, 'scale': None} for k in MAPX}
     tracks['waist']['pos'] = {'times': [], 'values': []}
     for f in range(frames):
         loc = []
@@ -114,7 +132,7 @@ def ride_anim(lge_romfs, sv_romfs, motion='ri0006_wait01_loop'):
             t = sample(tr.get('pos'), f, n['pos']) if tr.get('pos') else n['pos']
             loc.append((R, np.array(t, float)))
         lw = world(L, loc)
-        D = {MAP[k]: lw[li[k]][0] @ l_rest[li[k]][0].T for k in MAP}
+        D = {MAPX[k]: lw[li[k]][0] @ l_rest[li[k]][0].T for k in MAPX}
         sw = [None] * len(S)
 
         def g(i):
@@ -126,15 +144,24 @@ def ride_anim(lge_romfs, sv_romfs, motion='ri0006_wait01_loop'):
             return sw[i]
         for i in range(len(S)):
             g(i)
-        for k, name in MAP.items():
+        for k, name in MAPX.items():
             i = si[name]
             p = S[i]['parent']
             pr = np.eye(3) if p < 0 or p >= len(S) or p == i else sw[p]
             loc_r = pr.T @ sw[i]
             tracks[name]['rot']['times'].append(f)
             tracks[name]['rot']['values'].append([float(x) for x in mat_quat(loc_r)])
+        if not seated:
+            o = li.get('Origin', li['Waist'])
+            dw = ((lw[li['Waist']][1] - lw[o][1]) - (l_rest[li['Waist']][1] - l_rest[o][1])) * ratio
+            wi = si['waist']
+            pp = S[wi]['parent']
+            PR, pt = (np.eye(3), np.zeros(3)) if pp < 0 or pp == wi else s_rest[pp]
+            tracks['waist']['pos']['times'].append(f)
+            tracks['waist']['pos']['values'].append([float(x) for x in PR.T @ (s_rest[wi][1] + dw - pt)])
     # Let's Go's waist track carries the rider's height above the ride (1.69 m up): left out, the game seats the hips
-    tracks['waist']['pos'] = None
+    if seated:
+        tracks['waist']['pos'] = None
     return {'frames': frames, 'fps': a['fps'], 'tracks': tracks, 'hip_height': float(hip_s)}
 
 

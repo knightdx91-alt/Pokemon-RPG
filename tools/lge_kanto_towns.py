@@ -309,11 +309,11 @@ def main():
         return full if bounds[full] else None
 
     def person(folder):
-        if folder == 'tr0350_researcher':           # Professor Oak: the trainer model with mouth shapes + speaking motions
-            dst = os.path.join(MODELS, 'npc_oak2.glb')
+        if folder == 'tr0350_researcher':           # Professor Oak: the trainer model with mouth shapes + Let's Go Oak's motions
+            dst = os.path.join(MODELS, 'npc_oak3.glb')
             if not os.path.exists(dst):
-                sv_character.oak(rf, dst)
-            return 'npc_oak2'
+                sv_character.oak_lge(rf, lge, dst)
+            return 'npc_oak3'
         name = 'npc_' + folder
         dst = os.path.join(MODELS, name + '.glb')
         if not os.path.exists(dst):
