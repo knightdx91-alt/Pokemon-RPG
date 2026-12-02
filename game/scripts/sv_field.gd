@@ -745,6 +745,7 @@ func _people() -> void:
 			ap.seek(randf() * 2.0, true)      # so they don't breathe in step
 		var home := n.position
 		_npcs.append({"node": n, "anim": ap, "lines": p.lines, "heading": float(p.heading), "blink": _blinker(n),
+			"action": String(p.get("action", "")), "shop": p.get("shop", []), "after": p.get("after", []),
 			"home": home, "target": home, "wait": randf_range(1.0, 6.0), "walking": false,
 			"radius": 0.0 if room != "" else (4.5 if bool(p.get("wander", false)) else 2.5), "room": room})
 	# the speech box: bottom of the screen, tap to go on
@@ -785,8 +786,12 @@ func _nearest_talk() -> Dictionary:
 		if d < bd and (q - me).normalized().dot(face) > 0.2:
 			bd = d
 			best = {"kind": "talk", "npc": n, "lines": n.lines}
-	for sgn in (L.get("signs", []) if inside == "" else []):
+	for sgn in L.get("signs", []):
+		if String(sgn.get("room", "")) != inside:
+			continue
 		var q := Vector2(float(sgn.pos[0]), float(sgn.pos[2]))
+		if inside != "":
+			q += Vector2(IN_AT.x, IN_AT.z)
 		var d := me.distance_to(q)
 		if d < minf(bd, 2.6) and (q - me).normalized().dot(face) > 0.2:
 			bd = d
@@ -826,15 +831,42 @@ func _talk(t: Dictionary) -> void:
 func _next_page() -> void:
 	if _pages.is_empty():
 		_box.visible = false
+		var done := _talking
 		if _talking.get("kind", "") == "talk":
 			var n: Dictionary = _talking.npc
 			n.wait = randf_range(2.0, 4.0)          # stay a moment after talking, then stroll on
 		_talking = {}
 		_busy = false
+		if done.get("kind", "") == "talk" and String(done.npc.get("action", "")) != "":
+			_run_action(done.npc)
 		return
 	_box_text.text = _pages.pop_front()
 	se("seq_se_dp_select")                    # Platinum's text sound (SE_CONFIRM)
 	_box.visible = true
+
+## People with something to do after talking (the Center's nurse heals, the Mart's clerk sells): see sv_world.gd.
+func _run_action(n: Dictionary) -> void:
+	_busy = true
+	await _npc_action(n)
+	_busy = false
+	if not (n.get("after", []) as Array).is_empty():
+		await _say(n.after)
+
+func _npc_action(_n: Dictionary) -> void:
+	pass
+
+## Show lines in the speech box and wait until they're read.
+func _say(lines: Array) -> void:
+	var nm := _names()
+	_pages = []
+	for l in lines:
+		_pages.append(String(l).replace("{PLAYER}", nm[0]).replace("{RIVAL}", nm[1]))
+	_talking = {"kind": "say"}
+	TouchControls.hide_chip("talk")
+	_busy = true
+	_next_page()
+	while _box.visible and is_inside_tree():
+		await get_tree().process_frame
 
 func _box_input(e: InputEvent) -> bool:
 	if not _box or not _box.visible:
@@ -927,6 +959,8 @@ func update_music() -> void:
 	var town := inside != ""
 	if not town:
 		for h in L.houses:
+			if not h.has("door"):
+				continue                          # props (a Center's machine, a lighthouse)
 			var d: Array = h.door
 			if Vector2(pos.x, pos.z).distance_to(Vector2(float(d[0]), float(d[1]))) < TOWN_RADIUS:
 				town = true

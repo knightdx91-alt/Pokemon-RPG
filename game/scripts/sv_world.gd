@@ -12,7 +12,7 @@ const BASE := "https://pub-dfcaaedee0214c4c9d3110a38de815f8.r2.dev/world/v%d/"
 const LOAD_R := 1100.0              # tiles whose nearest point is within this are kept loaded
 const NEAR_R := 260.0               # ground pieces this close get 2 m detail
 const PIECE := 128                  # ground piece size, metres
-const KANTO_WILD := [               # Route 1 (Let's Go): until each route gets its own table
+const KANTO_WILD := [               # where no route's table applies (Route 1's)
 	{"dex": 16, "name": "PIDGEY", "w": 50, "h": 0.3, "speed": 1.4},
 	{"dex": 19, "name": "RATTATA", "w": 40, "h": 0.3, "speed": 1.6},
 	{"dex": 10, "name": "CATERPIE", "w": 10, "h": 0.3, "speed": 0.5},
@@ -414,6 +414,8 @@ func _load_plants() -> void:
 		_pmeshes[name] = _meshes(String(name))
 
 func _density(name: String, x: float, z: float) -> float:
+	if _in_town(x, z):
+		return 0.0                  # no wild Pokémon in town
 	var t := _tile_at(x, z)
 	if t.is_empty() or not t.plants.has(name):
 		return 0.0
@@ -434,6 +436,7 @@ func _build_chunk(name: String, cx: int, cz: int) -> Array:
 	var tc: Vector2i = t.c
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(key_of(name, cx, cz))
+	var tall := name == "plants_me_main_grass01"
 	var core := PackedFloat32Array()
 	var extra := PackedFloat32Array()
 	var lx := cx * PCHUNK - tc.x * T; var lz := cz * PCHUNK - tc.y * T     # chunk corner in tile metres (16 m fits a tile)
@@ -449,6 +452,8 @@ func _build_chunk(name: String, cx: int, cz: int) -> Array:
 				var y := height_at(x, z)
 				if y < 0.2:
 					continue
+				if tall and _in_town(x, z):
+					continue            # Let's Go's flower-bed tufts aren't Scarlet's tall grass
 				var a := rng.randf() * TAU
 				var sc := rng.randf_range(smin, smax)
 				var co := cos(a) * sc; var sn := sin(a) * sc
@@ -723,7 +728,7 @@ func _fly_to_menu() -> void:
 		_fly_to(list[pick])
 
 ## A simple list of places (the Z-A map screen takes this over later).
-func _pick(names: Array) -> int:
+func _pick(names: Array, title := "", cancel := "Cancel") -> int:
 	var cl := CanvasLayer.new()
 	cl.layer = 20
 	add_child(cl)
@@ -732,6 +737,11 @@ func _pick(names: Array) -> int:
 	var box := VBoxContainer.new()
 	panel.add_child(box)
 	cl.add_child(panel)
+	if title != "":
+		var t := Label.new()
+		t.text = title
+		t.add_theme_font_size_override("font_size", 28)
+		box.add_child(t)
 	var chosen := [-2]
 	for i in names.size():
 		var b := Button.new()
@@ -740,7 +750,7 @@ func _pick(names: Array) -> int:
 		b.pressed.connect(func(): chosen[0] = i)
 		box.add_child(b)
 	var c := Button.new()
-	c.text = "Cancel"
+	c.text = cancel
 	c.add_theme_font_size_override("font_size", 28)
 	c.pressed.connect(func(): chosen[0] = -1)
 	box.add_child(c)
@@ -814,12 +824,35 @@ func _rooms() -> void:
 	INTERIORS = {}
 	for h in L.get("houses", []):
 		if h.has("room"):
-			var player_home := String(h.room) == "a_t01_i01"
-			INTERIORS[String(h.key)] = {"model": String(h.room),
-				"spawn": Vector3(0.0, 0.0, -1.3) if player_home else Vector3(0.0, 0.0, -5.0),
-				"heading": PI if player_home else 0.0}
+			var sp: Array = h.get("room_spawn", [0.0, 0.0, -5.0])
+			INTERIORS[String(h.key)] = {"model": String(h.room), "spawn": Vector3(float(sp[0]), float(sp[1]), float(sp[2])),
+				"heading": float(h.get("room_heading", 0.0))}
+
+## Each town as a circle around its doors (+15 m): no tall grass and no wild Pokémon inside.
+var _towns: Array = []            # [x, z, radius]
+
+func _in_town(x: float, z: float) -> bool:
+	for t in _towns:
+		if Vector2(x - t[0], z - t[1]).length() < t[2]:
+			return true
+	return false
 
 func _houses() -> void:
+	var by := {}
+	for h in L.get("houses", []):
+		if h.has("door"):
+			if not by.has(h.town):
+				by[h.town] = []
+			by[h.town].append(Vector2(float(h.door[0]), float(h.door[1])))
+	for k in by:
+		var c := Vector2.ZERO
+		for p in by[k]:
+			c += p
+		c /= by[k].size()
+		var r := 0.0
+		for p in by[k]:
+			r = maxf(r, c.distance_to(p))
+		_towns.append([c.x, c.y, r + 15.0])
 	for h in L.get("houses", []):
 		var n: Node3D = _model(String(h.model))
 		if n == null:
@@ -872,3 +905,76 @@ func _exit_at(key: String) -> Array:
 			var a := float(h.get("rot", 0.0))
 			return [Vector3(float(d[0]) + sin(a), 0.0, float(d[1]) + cos(a)), a]
 	return [pos, 0.0]
+
+# --- what the Center's nurse and the Mart's clerk do (people with an "action") -------------------------------------
+func _npc_action(n: Dictionary) -> void:
+	match String(n.get("action", "")):
+		"heal":
+			var party: Array = Save.data.get("party", [])
+			for p in party:
+				p["hp"] = Save.stats(p).hp
+				p["status"] = ""
+				for m in p.get("moves", []):
+					m["pp"] = int(Save.moves.get(str(m.id), {}).get("pp", m.pp))
+			se("seq_asa")                       # Platinum's healing jingle
+			await get_tree().create_timer(2.4).timeout
+			Save.save_game()
+		"shop":
+			await _shop(n.get("shop", []))
+
+## The Poké Mart: tap an item to buy one (Let's Go's own words around it).
+func _shop(ids: Array) -> void:
+	_busy = true
+	while is_inside_tree():
+		var names := []
+		for id in ids:
+			var it: Dictionary = Save.item(id)
+			var have := int(Save.data.get("bag", {}).get(str(id), 0))
+			names.append("%s   \ue300%d   (in bag: %d)" % [String(it.get("name", "?")), int(it.get("price", 0)), have])
+		var pick := await _pick(names, "Money: \ue300%d" % int(Save.data.get("money", 0)), "Done")
+		if pick < 0:
+			break
+		var id := int(ids[pick])
+		var price := int(Save.item(id).get("price", 0))
+		if int(Save.data.get("money", 0)) < price:
+			await _say(["You don\u2019t have enough money."])
+			_busy = true
+			continue
+		Save.data["money"] = int(Save.data.get("money", 0)) - price
+		Save.add_item(id, 1)
+		se("seq_se_dp_regi")                     # the till
+	Save.save_game()
+	await _say(["Please come again!"])
+	_busy = false
+
+# --- which route you're on: its own grass Pokémon (FireRed's tables, tools/lge_kanto_towns.py -> layout "routes") ------
+var _route_at := Vector2.INF
+var _route := ""
+
+func route_here() -> String:
+	if Vector2(pos.x, pos.z).distance_to(_route_at) < 8.0:
+		return _route
+	_route_at = Vector2(pos.x, pos.z)
+	var best := 250.0
+	_route = ""
+	var rs: Dictionary = L.get("routes", {})
+	for k in rs:
+		for pt in rs[k].pts:
+			var d := Vector2(float(pt[0]) - pos.x, float(pt[1]) - pos.z).length()
+			if d < best:
+				best = d
+				_route = k
+	return _route
+
+func _wild_pick() -> Dictionary:
+	var r := route_here()
+	var table: Array = L.routes[r].wild if r != "" else KANTO_WILD
+	var n := 0
+	for sp in table:
+		n += int(sp.w)
+	var roll := randi() % maxi(n, 1)
+	for sp in table:
+		roll -= int(sp.w)
+		if roll < 0:
+			return sp
+	return table[0]

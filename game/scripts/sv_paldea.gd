@@ -445,7 +445,7 @@ func _wild_meet(w: Dictionary) -> void:
 	var to := Vector2(pos.x, pos.z) - Vector2(pm.position.x, pm.position.z)
 	pm.rotation.y = atan2(to.x, to.y)
 	_wild_anim(w, "battle_00")
-	var lv := 2 + randi() % 2
+	var lv := randi_range(int(w.sp.get("min", 2)), int(w.sp.get("max", 3)))
 	_talk({"kind": "wild", "lines": ["A wild %s appeared! (Lv. %d)" % [w.sp.name, lv],
 		"Battles aren't in the game yet, so the wild %s ran off into the grass." % w.sp.name]})
 	_wild_remove(w)

@@ -926,6 +926,19 @@ git works).
   51 signs (Indigo Plateau has none yet). sv_world.gd: rotated buildings, oriented boxes in blocked_at (`_in_building`, 16 m
   cells; trees inside / within 3 m skipped), INTERIORS from the rooms, doors only for buildings with rooms, `_exit_at` (new
   hook in sv_field) leaves along the door's facing, streaming and the sea pause indoors. Models in R2 sv/v4.
+- Kanto rooms, staff and routes (v0.4.57): Gyms enter Scarlet's gym lobby (`a_com_building_a01..a04`, tinted per type; Pewter
+  gets `a_t03_g01`, the League-crest lobby: GYM_ROOM), Poké Marts and the Indigo Plateau building Scarlet's store room `a_t10_i01`;
+  house rooms get their residents from Let's Go's own room scripts (tNNNrMM*.dat), Gyms a guide (gym_01 + gym_03 advice), the leader
+  (name from the statue line; "battles aren't in the game yet") and a receptionist, the statue as a sign inside (signs and people
+  take `room` = the building key, placed at IN_AT + room coordinates; ROOMSPEC holds each room's spawn / heading / staff spots).
+  Scarlet has NO indoor Pokémon Center (Paldea's are a round pad with a machine), so each Center pad gets the nurse (tr1510_villagerf; tr1370_villagepc has no idle motion;
+  Let's Go's pokemoncenter lines) in front and the tNNNpc01 visitors around it. People with `action`: "heal" (party HP / status /
+  PP restored, Platinum's SEQ_ASA jingle, then `after` lines) and "shop" (clerk tr1380_villagefs: a buy list from `shop` item ids,
+  MART stock per town, ₽ from Save.data.money, SEQ_SE_DP_REGI till sound); sv_field `_run_action` / `_npc_action` / `_say`.
+  Routes: layout `routes` {road001..: {name, pts (sample points of everything Let's Go placed in that zone), wild (FireRed's land
+  table: pokefirered slots 20 20 10 10 10 10 5 5 4 4 1 1, levels, real heights from Pokemon-Game data/pokemon/pokedex.json)}};
+  sv_world `route_here()` = nearest sample point within 250 m, `_wild_pick` uses its table; towns (circles around their doors +
+  15 m) have no tall grass and no wild Pokémon.
 - Shield idle: 273 of our 488 species have Pokemon Camp's kw01_wait01; the other 215 have only the battle idle in Shield AND Let's
   Go (Let's Go's kw01/fi01 for them are the battle idle byte for byte), so swsh_models eases it 65 % toward the rest pose on body
   and legs (CALM) for field_00. Models in R2 models/v3/sw3.
