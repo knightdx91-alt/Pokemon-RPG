@@ -812,3 +812,16 @@ git works).
   come from or_font. Money shows "\ue300" + number. (6) MENU title lit via main_menu_top_00 ptn_menu frame 0; no party = no
   party strip / title. Not done: Y Swap Held Items (no held items yet), the status page's Poké Ball fallback icons draw white.
 
+- Decoding pass (2 Dec 2026, owner: "do all 4"): (1) `tools/za_truiv.py --all <romfs> game/data/za_views` = all 83 .truiv views
+  as JSON (components {type, name, class, settings, children}; empty strings kept = default sounds). There are only 83: the save
+  card (view_main_menu_report_00), tips_top, option_controlsetting, status_top, pokedex_bg, message windows, transitions, shop, hud;
+  the main menu, bag, box and Pokédex list have NO view file (their behaviour is in the C++). (2) Menu code: Z-A's four Lua
+  scripts are story events only (decompiles in the PRIVATE Pokemon-Game repo, `Reverse Engineering/Pokemon Legends Z-A/`); the
+  menus are C++ in exefs main (text 0x0-0x2fc7250, rodata to 0x39e1000, pointers packed as RELR with base 0, so they read as-is;
+  UI names sit in data pointer tables). Ghidra headless decompiles it into that private folder. (3) `tools/za_ui_export.py <romfs>
+  game/assets/ui2d <app> <folder> ...` exports every SARC of a UI pack (`arc/uidata<app>.arc.trpak`, or a view pack ending
+  .truiv); 15 more folders (tips, msg, shop, hud, transition, money_window, quest_info, battle ...), then `ui2d.py --index`.
+  (4) `tools/usum_icons.py /tmp/um game/assets/sv_ui/um_icons.png` = all 807 Ultra Moon box icons by dex (64 x 32 cells, figure in
+  the middle 40 x 32). Icon files are NOT in dex order: the game's table (read by app::tool::PokeIcon::GetResourceIndex, VA
+  0x5bdd50, file = VA - 0x100000, 16 B per species: icon, female icon, form table, female form table, counts) says which file is
+  which. BFLIM footer byte imag+0x0F = 4 means stored rotated. ZaMenu.poke_icon uses them where Scarlet has no icon.
