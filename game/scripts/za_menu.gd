@@ -29,7 +29,6 @@ var stage: Node2D
 var _clip: Control
 var L: Ui2d
 var _dim: ColorRect
-var _sel := 0
 var _closing := false
 var _sub: SvMenu
 
@@ -42,9 +41,19 @@ static func open(f: Node) -> ZaMenu:
 	f.add_child(m)
 	return m
 
+var _capture: Texture2D
+
 func _ready() -> void:
 	if field and "_busy" in field:
 		field._busy = true
+	# Z-A's backdrop pages show a blurred picture of the field behind them (their C_capture pane)
+	var img := get_viewport().get_texture().get_image()
+	if img and not img.is_empty():
+		var w0 := img.get_width()
+		var h0 := img.get_height()
+		img.resize(maxi(8, w0 / 12), maxi(8, h0 / 12), Image.INTERPOLATE_BILINEAR)
+		img.resize(maxi(8, w0 / 3), maxi(8, h0 / 3), Image.INTERPOLATE_CUBIC)
+		_capture = ImageTexture.create_from_image(img)
 	_dim = ColorRect.new()
 	_dim.color = Color(0.02, 0.03, 0.06, 0.55)
 	_dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -58,10 +67,9 @@ func _ready() -> void:
 	L = Ui2d.make("main_menu", "main_menu_top_00")
 	stage.add_child(L)
 	_fill()
-	L.play("in")
 	get_viewport().size_changed.connect(_fit)
 	_fit()
-	_focus(0, true)
+	_push(_main_screen())
 
 func _fit() -> void:
 	var vp := get_viewport().get_visible_rect().size
@@ -200,22 +208,181 @@ func _set_gauge(g: Ui2d, r: float, hp := false) -> void:
 	if hp:
 		g.play("color_red" if r <= 0.2 else ("color_yellow" if r <= 0.5 else "color_green"), false, -1.0, true)
 
+
+# --- the screen stack ---------------------------------------------------------------------------------------
+# Each screen: {L: Ui2d, rows: [{ui: Ui2d (the button part), hit: Ui2dPane (its box)}], sel, tap: Callable(i),
+# lr: Callable(i, dir) (left / right on a row), touch: Callable(pos) -> bool (extra hit tests), back: Callable}
+
+var _screens: Array = []
+
+func _top() -> Dictionary:
+	return _screens.back() if not _screens.is_empty() else {}
+
+func _push(sc: Dictionary) -> void:
+	if not _screens.is_empty():
+		var under: Ui2d = _top().L
+		under.visible = false
+		if _top().has("bg_node"):
+			(_top().bg_node as Node2D).visible = false
+	_screens.append(sc)
+	var nl: Ui2d = sc.L
+	if sc.get("bg", false):
+		# Z-A draws its shared backdrop (common_bg) behind full-screen pages such as Settings
+		var bg := Ui2d.make("common_bg", "common_bg_00")
+		var cap := bg.pane("P_00")
+		if cap and _capture:
+			cap.tex = _capture
+			cap.apply()
+		stage.add_child(bg)
+		bg.play("in")
+		sc["bg_node"] = bg
+	if nl.get_parent() == null:
+		stage.add_child(nl)
+	nl.visible = true
+	nl.play("in")
+	for r in sc.rows:
+		var u: Ui2d = r.ui
+		u.play("active", false, -1.0, true)
+		u.play("unselect", false, -1.0, true)
+	_focus(int(sc.get("sel", 0)), true)
+
+func _pop() -> void:
+	if _screens.size() <= 1:
+		close()
+		return
+	var sc: Dictionary = _screens.pop_back()
+	var old: Ui2d = sc.L
+	old.play("out")
+	get_tree().create_timer(0.2).timeout.connect(old.queue_free)
+	if sc.has("bg_node"):
+		get_tree().create_timer(0.2).timeout.connect((sc.bg_node as Node).queue_free)
+	var t: Ui2d = _top().L
+	t.visible = true
+	t.play("in")
+	_refresh_main()
+
 func _focus(i: int, first := false) -> void:
-	var old := _sel
-	_sel = clampi(i, 0, BUTTONS.size() - 1)
-	if not first and old != _sel:
-		var ob := _button(old)
-		if ob:
-			ob.play("unselect")
-	var b := _button(_sel)
-	if b:
-		b.play("select")
+	var sc := _top()
+	if sc.is_empty() or (sc.rows as Array).is_empty():
+		return
+	var n: int = (sc.rows as Array).size()
+	var old := int(sc.get("sel", 0))
+	var sel := clampi(i, 0, n - 1)
+	sc["sel"] = sel
+	if not first and old != sel:
+		(sc.rows[old].ui as Ui2d).play("unselect")
+	(sc.rows[sel].ui as Ui2d).play("select")
+	if sc.has("on_focus"):
+		(sc.on_focus as Callable).call(sel)
 
 func _activate(i: int) -> void:
+	var sc := _top()
+	if _closing or sc.is_empty():
+		return
+	(sc.tap as Callable).call(i)
+
+func close() -> void:
 	if _closing:
 		return
-	var id := String(BUTTONS[i][3])
-	# the screens behind the buttons are being moved to Z-A's layouts one by one; until then they open Scarlet's
+	_closing = true
+	var t := _top()
+	if not t.is_empty():
+		(t.L as Ui2d).play("out")
+	await get_tree().create_timer(0.25).timeout
+	if field and "_busy" in field:
+		field._busy = false
+	closed.emit()
+	queue_free()
+
+func _input(e: InputEvent) -> void:
+	if not visible or _closing or _sub != null or _screens.is_empty():
+		return
+	var pos := Vector2(-1, -1)
+	if e is InputEventScreenTouch and (e as InputEventScreenTouch).pressed:
+		pos = (e as InputEventScreenTouch).position
+	elif e is InputEventMouseButton and (e as InputEventMouseButton).pressed and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+		pos = (e as InputEventMouseButton).position
+	if pos.x >= 0.0:
+		get_viewport().set_input_as_handled()
+		_tap(pos)
+		return
+	var sc := _top()
+	var n: int = (sc.rows as Array).size()
+	var sel := int(sc.get("sel", 0))
+	if e.is_action_pressed("ui_cancel") or (e is InputEventKey and e.pressed and not e.echo and (e as InputEventKey).keycode == KEY_X):
+		get_viewport().set_input_as_handled()
+		_pop()
+	elif n > 0 and e.is_action_pressed("ui_down"):
+		get_viewport().set_input_as_handled()
+		_focus((sel + 1) % n)
+	elif n > 0 and e.is_action_pressed("ui_up"):
+		get_viewport().set_input_as_handled()
+		_focus((sel + n - 1) % n)
+	elif sc.has("lr") and (e.is_action_pressed("ui_left") or e.is_action_pressed("ui_right")):
+		get_viewport().set_input_as_handled()
+		(sc.lr as Callable).call(sel, -1 if e.is_action_pressed("ui_left") else 1)
+	elif n > 0 and e.is_action_pressed("ui_accept"):
+		get_viewport().set_input_as_handled()
+		_activate(sel)
+
+func _tap(pos: Vector2) -> void:
+	var sc := _top()
+	if sc.has("touch") and bool((sc.touch as Callable).call(pos)):
+		return
+	var rows: Array = sc.rows
+	for i in rows.size():
+		var h: Ui2dPane = rows[i].hit
+		if h and h.global_rect().has_point(pos):
+			_focus(i)
+			_activate(i)
+			return
+	# a tap away from everything goes back (closes the menu from the top screen)
+	var r := Rect2()
+	for i in rows.size():
+		var h: Ui2dPane = rows[i].hit
+		if h:
+			r = h.global_rect() if r.size == Vector2.ZERO else r.merge(h.global_rect())
+	if not r.grow(40).has_point(pos):
+		_pop()
+
+## A row made from a button part of `u` named `part` (its box is the part pane's).
+static func row_of(u: Ui2d, part: String) -> Dictionary:
+	return {"ui": u.part(part), "hit": u.pane(part)}
+
+# --- main menu ----------------------------------------------------------------------------------------------
+
+func _main_screen() -> Dictionary:
+	var rows: Array = []
+	for i in BUTTONS.size():
+		rows.append(row_of(L, "L_menu_button_%02d" % i))
+	return {"L": L, "rows": rows, "sel": 0, "tap": _main_tap, "touch": _main_touch}
+
+func _refresh_main() -> void:
+	if _screens.size() == 1:
+		_fill()
+
+func _main_touch(pos: Vector2) -> bool:
+	var list := L.part("L_temochi_00")
+	if list == null:
+		return false
+	var party: Array = Save.data.get("party", [])
+	for i in party.size():
+		var pane := list.pane("L_temochi_btn_%02d" % i)
+		if pane and pane.global_rect().has_point(pos):
+			_focus(0)
+			_main_tap(0)
+			return true
+	return false
+
+func _main_tap(i: int) -> void:
+	match String(BUTTONS[i][3]):
+		"settings":
+			_push(_help_screen())
+		_:
+			_open_old(String(BUTTONS[i][3]))
+
+## Screens not moved to Z-A's layouts yet open the earlier Scarlet-style page.
+func _open_old(id: String) -> void:
 	visible = false
 	_sub = SvMenu.open(field)
 	_sub.closed.connect(_sub_closed)
@@ -230,68 +397,163 @@ func _sub_closed() -> void:
 	if field and "_busy" in field:
 		field._busy = true
 
-func close() -> void:
-	if _closing:
+# --- Help & Settings (Z-A's option_top) ---------------------------------------------------------------------
+
+const HELP := [["Settings", 2], ["Save Progress", 1], ["Back to Title", 0]]
+
+func _help_screen() -> Dictionary:
+	var u := Ui2d.make("option_top", "option_top_top_00")
+	var rows: Array = []
+	for i in HELP.size():
+		var r := row_of(u, "L_button_%02d" % i)
+		var b: Ui2d = r.ui
+		b.pane("T_option_top_00").text = String(HELP[i][0])
+		b.play("ptn_icon", false, float(HELP[i][1]), true)
+		rows.append(r)
+	for n in ["L_cursor_00", "A_alignment_00"]:
+		var p := u.pane(n)
+		if p:
+			p.hide_pane()
+	return {"L": u, "rows": rows, "sel": 0, "tap": _help_tap}
+
+func _help_tap(i: int) -> void:
+	match i:
+		0:
+			_push(_settings_screen())
+		1:
+			_store_location()
+			Save.save_game()
+			var b: Ui2d = _top().rows[1].ui
+			b.pane("T_option_top_00").text = "Progress saved!"
+			get_tree().create_timer(1.6).timeout.connect(func():
+				if is_instance_valid(b):
+					b.pane("T_option_top_00").text = "Save Progress")
+		2:
+			get_tree().change_scene_to_file("res://scenes/sv_title.tscn")
+
+func _store_location() -> void:
+	if field == null or not ("pos" in field):
 		return
-	_closing = true
-	L.play("out")
-	await get_tree().create_timer(0.25).timeout
-	if field and "_busy" in field:
-		field._busy = false
-	closed.emit()
-	queue_free()
+	Save.data["location"] = {"scene": String(field.get_meta("scene_id", "sv_pallet")), "inside": String(field.get("inside")),
+		"pos": [field.pos.x, field.pos.y, field.pos.z], "heading": float(field.get("heading")),
+		"name": String((Save.data.get("location", {}) as Dictionary).get("name", "Pallet Town"))}
 
-func _input(e: InputEvent) -> void:
-	if not visible or _closing or _sub != null:
+# --- Settings (Z-A's option_gamesetting) --------------------------------------------------------------------
+# [label, key, choices (empty = a 0..10 gauge stored as 0..100), explanation]
+const SETTINGS := [
+	["Text Speed", "text_speed", ["Slow", "Normal", "Fast"], "Choose how quickly messages appear on-screen."],
+	["Background Music", "music", [], "Adjust the volume of the background music."],
+	["Sound Effects", "sfx", [], "Adjust the volume of the sound effects you hear."],
+	["Camera Speed", "camera", [], "Choose how fast the camera turns when you drag it."],
+	["Invert Camera", "invert_camera", ["Regular", "Inverted"], "Choose your preferred camera controls."],
+	["Always Run", "auto_run", ["Off", "On"], "Run without holding the run button."],
+	["Button Hints", "hints", ["Off", "On"], "Show the button hints at the edges of the screen."],
+]
+
+func _settings_screen() -> Dictionary:
+	var u := Ui2d.make("option", "option_gamesetting_00")
+	var list := u.part("L_list_00")
+	var rows: Array = []
+	for i in SETTINGS.size():
+		var b: Ui2d = list.part("L_button_00") if i == 0 else list.clone_part("L_button_00", Vector2(0, 72.0 * i))
+		rows.append({"ui": b, "hit": b.pane("P_bg_00")})
+		_fill_setting(b, i)
+	for n in ["L_cursor_00", "A_alignment_00", "N_switch_00"]:
+		var p := u.pane(n)
+		if p:
+			p.hide_pane()
+	var sb := list.pane("L_scrollbar_00")
+	if sb:
+		sb.hide_pane()
+	var sc := {"L": u, "rows": rows, "sel": 0, "tap": _setting_tap, "lr": _setting_lr, "touch": _setting_touch, "bg": true}
+	u.play("ptn_text", false, 1.0, true)      # the "save these settings?" line belongs to Z-A's leave prompt
+	return sc
+
+func _setting_value(i: int) -> int:
+	var d: Array = SETTINGS[i]
+	var v = Save.settings.get(String(d[1]), 0)
+	if v is bool:
+		return 1 if v else 0
+	return int(v)
+
+func _fill_setting(b: Ui2d, i: int) -> void:
+	var d: Array = SETTINGS[i]
+	b.pane("T_option_00").text = String(d[0])
+	var choices: Array = d[2]
+	var v := _setting_value(i)
+	if choices.is_empty():
+		b.play("ptn_setting", false, 2.0, true)
+		var g := b.part("L_gauge_00")
+		var step := clampi(int(round(v / 10.0)), 0, 10)
+		if g:
+			g.play("step_10", false, float(10 - step), true)
+			var s10 := g.pane("N_step10_00")
+			if s10:
+				s10.p_visible = true
+				s10.apply()
+			var s05 := g.pane("N_step05_00")
+			if s05:
+				s05.hide_pane()
+		var t := b.pane("T_volume_00")
+		if t:
+			t.text = str(step)
 		return
-	var pos := Vector2(-1, -1)
-	if e is InputEventScreenTouch and (e as InputEventScreenTouch).pressed:
-		pos = (e as InputEventScreenTouch).position
-	elif e is InputEventMouseButton and (e as InputEventMouseButton).pressed and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
-		pos = (e as InputEventMouseButton).position
-	if pos.x >= 0.0:
-		get_viewport().set_input_as_handled()
-		_tap(pos)
-		return
-	if e.is_action_pressed("ui_cancel") or (e is InputEventKey and e.pressed and not e.echo and (e as InputEventKey).keycode == KEY_X):
-		get_viewport().set_input_as_handled()
-		close()
-	elif e.is_action_pressed("ui_down"):
-		get_viewport().set_input_as_handled()
-		_focus((_sel + 1) % BUTTONS.size())
-	elif e.is_action_pressed("ui_up"):
-		get_viewport().set_input_as_handled()
-		_focus((_sel + BUTTONS.size() - 1) % BUTTONS.size())
-	elif e.is_action_pressed("ui_accept"):
-		get_viewport().set_input_as_handled()
-		_activate(_sel)
+	b.play("ptn_setting", false, 0.0 if choices.size() == 3 else 1.0, true)
+	var items := ["L_switchitem_00", "L_switchitem_01", "L_switchitem_02"] if choices.size() == 3 else ["L_switchitem_03", "L_switchitem_04"]
+	for k in items.size():
+		var it := b.part(items[k])
+		if it == null:
+			continue
+		it.pane("T_switchitem_00").text = String(choices[k])
+		it.play("active" if k == v else "passive", false, -1.0, true)
 
-func _tap(pos: Vector2) -> void:
-	for i in BUTTONS.size():
-		var b := _button(i)
-		if b and b.root_pane and _part_rect(i).has_point(pos):
-			_focus(i)
-			_activate(i)
-			return
-	var list := L.part("L_temochi_00")
-	if list:
-		var party: Array = Save.data.get("party", [])
-		for i in party.size():
-			var pane := list.pane("L_temochi_btn_%02d" % i)
-			if pane and pane.global_rect().has_point(pos):
-				_focus(0)
-				_activate(0)
-				return
-	# a tap away from the buttons and the party closes the menu
-	if not _in_list(pos):
-		close()
+func _set_setting(i: int, v: int) -> void:
+	var d: Array = SETTINGS[i]
+	var key := String(d[1])
+	var choices: Array = d[2]
+	if choices.is_empty():
+		Save.settings[key] = clampi(v, 0, 10) * 10
+	elif Save.settings.get(key) is bool:
+		Save.settings[key] = v == 1
+	else:
+		Save.settings[key] = clampi(v, 0, choices.size() - 1)
+	Save.save_settings()
+	var mus := AudioServer.get_bus_index("Master")
+	AudioServer.set_bus_volume_db(mus, linear_to_db(maxf(0.001, float(Save.settings.get("music", 80)) / 100.0)))
+	_fill_setting(_top().rows[i].ui, i)
 
-func _part_rect(i: int) -> Rect2:
-	var pane := L.pane("L_menu_button_%02d" % i)
-	return pane.global_rect() if pane else Rect2()
+func _setting_lr(i: int, dir: int) -> void:
+	var choices: Array = SETTINGS[i][2]
+	if choices.is_empty():
+		_set_setting(i, int(round(_setting_value(i) / 10.0)) + dir)
+	else:
+		_set_setting(i, clampi(_setting_value(i) + dir, 0, choices.size() - 1))
 
-func _in_list(pos: Vector2) -> bool:
-	var r := _part_rect(0)
-	for i in range(1, BUTTONS.size()):
-		r = r.merge(_part_rect(i))
-	return r.grow(20).has_point(pos)
+func _setting_tap(i: int) -> void:
+	var choices: Array = SETTINGS[i][2]
+	if not choices.is_empty():
+		_set_setting(i, (_setting_value(i) + 1) % choices.size())
+
+## Tapping a choice picks it; tapping along a gauge sets it.
+func _setting_touch(pos: Vector2) -> bool:
+	var sc := _top()
+	for i in SETTINGS.size():
+		var b: Ui2d = sc.rows[i].ui
+		var choices: Array = SETTINGS[i][2]
+		if choices.is_empty():
+			var bar := b.part("L_gauge_00")
+			var sl: Ui2dPane = bar.pane("P_slidebar_00") if bar else null
+			if sl and sl.global_rect().grow(24).has_point(pos):
+				var r := sl.global_rect()
+				_focus(i)
+				_set_setting(i, int(round(clampf((pos.x - r.position.x) / maxf(1.0, r.size.x), 0.0, 1.0) * 10.0)))
+				return true
+		else:
+			var items := ["L_switchitem_00", "L_switchitem_01", "L_switchitem_02"] if choices.size() == 3 else ["L_switchitem_03", "L_switchitem_04"]
+			for k in items.size():
+				var hp := b.pane(items[k])
+				if hp and hp.global_rect().has_point(pos):
+					_focus(i)
+					_set_setting(i, k)
+					return true
+	return false

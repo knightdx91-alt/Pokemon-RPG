@@ -140,7 +140,7 @@ var _menu: ZaMenu
 func _open_menu() -> void:
 	if _menu != null and is_instance_valid(_menu):
 		if _menu.visible and _menu._sub == null:
-			_menu.close()
+			_menu._pop()
 		return
 	if not _built or _busy or (_box and _box.visible):
 		return

@@ -219,7 +219,7 @@ static func _eval(t: Dictionary, f: float) -> float:
 	for i in keys.size() - 1:
 		var k0: Array = keys[i]
 		var k1: Array = keys[i + 1]
-		if f >= float(k0[0]) and f <= float(k1[0]):
+		if f >= float(k0[0]) and f < float(k1[0]):
 			if int(t["curve"]) != 2:
 				return float(k0[1])
 			var d := float(k1[0]) - float(k0[0])
@@ -234,3 +234,22 @@ static func _eval(t: Dictionary, f: float) -> float:
 			var h4 := s3 - s2
 			return h1 * float(k0[1]) + h2 * float(k1[1]) + (h3 * float(k0[2]) + h4 * float(k1[2])) * d
 	return float(last[1])
+
+## Another copy of the part `name` (lists: Z-A clones one template row per entry), `offset` below / beside it in the
+## template's own units. The copy keeps no property overrides of the template.
+func clone_part(name: String, offset: Vector2) -> Ui2d:
+	var pane: Ui2dPane = panes.get(name)
+	var src: Ui2d = parts.get(name)
+	if pane == null or src == null:
+		return null
+	var u := Ui2d.make(archive, src.layout_name)
+	var holder := Node2D.new()
+	holder.position = pane.position + offset
+	holder.rotation = pane.rotation
+	holder.scale = pane.scale
+	pane.get_parent().add_child(holder)
+	u.position = src.position
+	holder.add_child(u)
+	if u.root_pane:
+		u.root_pane.position = src.root_pane.position
+	return u
