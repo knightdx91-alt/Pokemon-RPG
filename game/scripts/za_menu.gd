@@ -238,6 +238,8 @@ func _push(sc: Dictionary) -> void:
 		sc["bg_node"] = bg
 	if nl.get_parent() == null:
 		stage.add_child(nl)
+	else:
+		stage.move_child(nl, -1)
 	nl.visible = true
 	nl.play("in")
 	for r in sc.rows:
@@ -260,6 +262,8 @@ func _pop() -> void:
 	get_tree().create_timer(0.2).timeout.connect(old.queue_free)
 	if sc.has("bg_node"):
 		get_tree().create_timer(0.2).timeout.connect((sc.bg_node as Node).queue_free)
+	if sc.has("extra"):
+		(sc.extra as Node).queue_free()
 	var t: Ui2d = _top().L
 	t.visible = true
 	t.play("in")
@@ -311,6 +315,13 @@ func _input(e: InputEvent) -> void:
 		_tap(pos)
 		return
 	var sc := _top()
+	if sc.has("drag"):
+		if e is InputEventScreenDrag:
+			(sc.drag as Callable).call((e as InputEventScreenDrag).relative)
+			return
+		if e is InputEventMouseMotion and ((e as InputEventMouseMotion).button_mask & MOUSE_BUTTON_MASK_LEFT):
+			(sc.drag as Callable).call((e as InputEventMouseMotion).relative)
+			return
 	var n: int = (sc.rows as Array).size()
 	var sel := int(sc.get("sel", 0))
 	if e.is_action_pressed("ui_cancel") or (e is InputEventKey and e.pressed and not e.echo and (e as InputEventKey).keycode == KEY_X):
@@ -392,6 +403,8 @@ func _main_tap(i: int) -> void:
 			_status_open(0)
 		"dex":
 			_dex_open()
+		"map":
+			_map_open()
 		_:
 			_open_old(String(BUTTONS[i][3]))
 
@@ -1235,3 +1248,67 @@ func _dex_tap(i: int) -> void:
 			_status_open(k)
 			return
 	_dex_info(dex)
+
+# --- Map (Z-A's map_top_00) ---------------------------------------------------------------------------------
+# Z-A's frame (header, zoom gauge, weather, player marker) over our town map (assets/sv/<town>/map.png); drag to pan.
+var _map_sprite: Sprite2D
+var _map_marker: Ui2dPane
+var _map_fp := Vector2.ZERO
+
+func _map_open() -> void:
+	var u := Ui2d.make("map", "map_top_00")
+	for n in ["N_map_name_00", "N_zone_00", "N_dungeon_all_00", "L_info_poke_00", "L_cursor_00", "L_info_guide_00",
+			"N_comp_on_of_00", "N_holov_00", "N_shop_00", "N_passage_00", "N_dim_00", "N_zone_btl_00", "N_zone_wild_00",
+			"N_cafe_00", "N_building_00", "N_center_00", "N_quest_sub_00", "N_poke_mark_00", "N_quest_dim_00",
+			"N_quest_main_00", "N_guide_00", "N_pin_00"]:
+		var p := u.pane(n)
+		if p:
+			p.hide_pane()
+	var holder := Node2D.new()
+	stage.add_child(holder)
+	_map_sprite = Sprite2D.new()
+	var img := "res://assets/sv/pallet/map.png"
+	if ResourceLoader.exists(img):
+		_map_sprite.texture = load(img)
+	holder.add_child(_map_sprite)
+	var sc := {"L": u, "rows": [], "sel": 0, "tap": func(_i): pass, "touch": func(_p): return true,
+		"drag": _map_drag, "extra": holder}
+	_push(sc)
+	# the map fills the screen: 1080 tall at the town's scale, centred on you
+	var tex := _map_sprite.texture
+	var reg: Array = []
+	if field and "P" in field and not (field.P as Dictionary).is_empty():
+		reg = field.P.region
+		var fp: Vector3 = field.pos
+		if String(field.get("inside")) != "":
+			for h in field.L.houses:
+				if String(h.key) == String(field.inside):
+					fp = Vector3(float(h.door[0]), 0, float(h.door[1]))
+		if tex:
+			_map_fp = Vector2((fp.x - float(reg[0])) / (float(reg[1]) - float(reg[0])) * tex.get_width(),
+				(fp.z - float(reg[2])) / (float(reg[3]) - float(reg[2])) * tex.get_height())
+	elif tex:
+		_map_fp = Vector2(tex.get_width(), tex.get_height()) * 0.5
+	if tex:
+		var s := 1700.0 / float(tex.get_height())
+		_map_sprite.scale = Vector2(s, s)
+		_map_sprite.centered = false
+		_map_sprite.position = Vector2(960, 540) - _map_fp * s
+	_map_marker = u.pane("L_player_00")
+	_map_place_marker()
+
+func _map_place_marker() -> void:
+	if _map_marker == null or _map_sprite == null or _map_sprite.texture == null:
+		return
+	var at := _map_sprite.position + _map_fp * _map_sprite.scale
+	# the marker's parent (N_pos_01) sits at the layout's centre
+	var par := _map_marker.get_parent() as Node2D
+	var local := par.get_global_transform().affine_inverse() * (stage.get_global_transform() * at)
+	_map_marker.p_pos = Vector3(local.x, -local.y, 0)
+	_map_marker.apply()
+
+func _map_drag(rel: Vector2) -> void:
+	if _map_sprite == null:
+		return
+	_map_sprite.position += rel / stage.scale.x
+	_map_place_marker()
