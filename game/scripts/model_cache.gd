@@ -29,7 +29,19 @@ func _ready() -> void:
 					dd.remove(f)
 			d.remove(sub)
 
+## Species with a Sword / Shield model (tools/swsh_models.py -> models/v<N>/sw/, the newer Switch look) use it; the rest
+## keep Ultra Moon's. Only base forms for now.
+static var _swsh: Dictionary = {}
+
 static func key_for(dex: int, form := 0, shiny := false) -> String:
+	if _swsh.is_empty():
+		var d = JSON.parse_string(FileAccess.get_file_as_string("res://data/swsh_models.json"))
+		_swsh = {"_": true}
+		if d is Array:
+			for x in d:
+				_swsh[int(x)] = true
+	if form == 0 and _swsh.has(dex):
+		return "sw/%03d_0%s" % [dex, "s" if shiny else ""]
 	return "%03d_%d%s" % [dex, form, "s" if shiny else ""]
 
 func path_for(key: String) -> String:
@@ -46,7 +58,7 @@ func request(key: String) -> void:
 	if _pending.has(key):
 		return
 	_pending[key] = true
-	DirAccess.make_dir_recursive_absolute(DIR)
+	DirAccess.make_dir_recursive_absolute((DIR + key).get_base_dir())
 	_fetch(key)
 
 ## Wait for a model (await ModelCache.fetch(key)); returns the local .glb path or "".

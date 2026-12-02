@@ -864,6 +864,18 @@ git works).
   `python3 tools/r2_private.py down pokemon_shield/swsh_romfs_v1.3.2.tar /tmp/swsh/swsh_romfs_v132.tar`. Keys deleted after.
 - Pokémon: romfs/bin/archive/pokemon/pmNNNN_FF.gfpak (875 packs): GFBMDL models (normal + `_rare` = shiny textures), BNTX
   textures (_col colour, _amb, _nor, _emi), animations. `tools/lge_model.py` converts the model with its colours (material
-  sampler Col0Tex; vertex colours of Poke* shaders are data and are left out; vertex format 8 = u8 unorm weights). Not yet: the
-  skeleton / skinning and animations (gfbanm), and the eye / mouth UV offsets (faces read from an atlas, like Ultra Moon's), so a
-  still model shows the mouth atlas wrong.
+  sampler Col0Tex; vertex colours of Poke* shaders are data and are left out; vertex format 8 = u8 unorm weights).
+- Pokémon in the game (v0.4.53): `python3 tools/swsh_models.py /tmp/swsh/romfs <out> [dex...]` writes `<dex>_0[s].glb` + `.json`
+  in the Ultra Moon pipeline's shape, uploaded to R2 `models/v3/sw/` (`bash tools/r2_upload.sh <out> models/v3/sw`); the list of
+  converted species is game/data/swsh_models.json (488 of the 809; Galar-only species and forms left out). `ModelCache.key_for`
+  returns `sw/<dex>_0[s]` for those, the old Ultra Moon key otherwise. Findings (each checked on renders against Pokémon HOME,
+  which uses these models): skinned joints = bones with field 1 type 1, in bone order; bone euler applied Z*Y*X; centimetres
+  (positions + translations scaled 0.01, NOT a scaled root node: Godot's skinned bounds ignore it); .gfbanm = the Trinity
+  .tranm layout (sv_anim reads it; material tracks at field 2); colour UV = uv * ColorUVScale + ColorUVTranslate + ColorBase
+  (the eyes' ColorBaseU -0.5 puts both eyes on one atlas column), V running up the image, sampler params field 1 / 2 = U / V
+  wrap (2 = mirror: baked as double-size images); eye01 / mouth01 are TABLES (8 cells of 20 frames), not clips: cell 0 = open
+  (what the game's idle sets), blink = cells 3, 1, 3 (sidecar 'blink', PokemonModel._blink every 2-5 s); Layer1Enable + LyCol0Tex
+  = an iris under the eye where the base alpha is 0 (sidecar 'layers', shaders/swsh_layer.gdshader); PokeFire* shaders (Charizard's
+  flame) have no texture: drawn as an orange glow; materials double-sided (wing membranes are single surfaces). Motions:
+  battle_00 / field_00 = ba10_waitA01, field_02 = fi20_walk01, field_03 = fi21_run01, happy = kw32_happyA01 (Pokémon Camp emotes
+  kw* are all there for later). Not yet: the eyes' iris look-around tracks, emission maps, the outline pass.

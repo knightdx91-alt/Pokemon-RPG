@@ -1,0 +1,401 @@
+#!/usr/bin/env python3
+"""Sword / Shield Pokemon (romfs/bin/archive/pokemon/pmNNNN_FF[_00].gfpak) -> <dex>_<form>[s].glb + .json, the same pair
+tools/usum_models.py writes for Ultra Moon, so scripts/pokemon_model.gd loads them unchanged.
+
+    python3 tools/swsh_models.py <swsh romfs> <out dir> [dex ...]      (no dex list = every species up to 809)
+
+What a pack holds (file names found by hashing, la_gfpak name hashes; the model's own animation list names them):
+  pmNNNN_FF.gfbmdl        the model (GFBMDL, read as in lge_model.py) and a second copy using the "_rare" (shiny) textures
+  pmNNNN_FF_<motion>.gfbanm  skeletal + material animations (the Trinity .tranm layout: sv_anim reads the bones;
+                          field 2 = material tracks {0 material, 2 float tracks {0 name, 1 union type, 2 value}})
+  BNTX textures           <name>_col (colour), _amb, _nor, _emi, _col_rare
+Bones (model field 9): 0 name, 1 type, 2 parent, 4 skinned flag (u8), 5 scale, 6 rotation (euler XYZ radians, applied
+Z*Y*X), 7 translation (inline vectors). Vertex joint indices count the SKINNED bones only, in bone order.
+Units are centimetres: positions and translations are scaled to metres (not a scaled root node: Godot's skinned
+bounds ignore it).
+Faces: eye / mouth materials show one cell of an atlas (ColorUVScaleU/V, e.g. 2 x 2) moved by ColorUVTranslateU/V. The
+sidecar carries those as [scale u, scale v, offset u, offset v] (static under 'materials', per frame under each motion's
+'uv'); 'layers' = materials with a second colour layer (Layer1Enable: an iris under the eye, the base alpha 0 where it shows):
+{material: {image (glTF image index), uv}}, drawn with shaders/swsh_layer.gdshader.
+'blink' = the open eye cell and the half / shut cells PokemonModel steps through every few seconds (eye01 is a table of 8
+cells, 20 frames each; cells 4..7 are the symmetric pair).
+"""
+import json, math, os, struct, sys
+import numpy as np
+from PIL import Image
+sys.path.insert(0, os.path.dirname(__file__))
+import la_gfpak, sv_fb, sv_anim, sv_bntx
+from la_gfpak import fnv1a
+from sv_model import Glb
+from sv_character import mat_quat
+from lge_model import read_mesh, euler_q
+
+MOTIONS = {'battle_00': 'ba10_waitA01', 'field_00': 'ba10_waitA01', 'field_02': 'fi20_walk01',
+           'field_03': 'fi21_run01', 'happy': 'kw32_happyA01'}
+SKIP_ROOT_MOTION = 1        # bones 0 (the model's root) and 1 (Origin) keep their rest translation
+MAX_TEX = 1024
+PIVOT = 0.0
+BLINK = (3, 1)               # eye01 cells for half shut / shut (cell 0 = open; checked on Pikachu and Eevee renders)
+CM = 0.01                   # the files are in centimetres; positions, bone and animation translations are scaled
+
+
+def vec3(t, i, d):
+    return struct.unpack_from('<3f', t.b, t.pos + t.off(i)) if t.has(i) else d
+
+
+DOUBLE = True
+FLIP = False
+
+
+def flip(f):
+    """Triangle winding: GF's front faces wind the other way from glTF's."""
+    if not FLIP:
+        return f
+    t = f[:len(f) // 3 * 3].reshape(-1, 3)
+    return np.ascontiguousarray(t[:, ::-1].reshape(-1))
+
+
+def find(pack, name):
+    i = pack.name_hash.get(fnv1a(name))
+    return None if i is None else pack.data(i)
+
+
+def model_files(pack):
+    """The pack's GFBMDLs: (normal, shiny)."""
+    out = []
+    for i in range(len(pack.entries)):
+        d = pack.data(i)
+        if d[:4] in (b'BNTX', b'BNSH') or len(d) < 64:
+            continue
+        try:
+            r = sv_fb.root(d)
+            if r.vlen >= 24 and r.vec_table(8) and r.vec_table(9):
+                out.append((any(n.endswith('_rare') for n in r.vec_string(2)), d))
+        except Exception:
+            pass
+    normal = next((d for rare, d in out if not rare), None)
+    shiny = next((d for rare, d in out if rare), None)
+    return normal, shiny
+
+
+def textures(pack):
+    out = {}
+    for i in range(len(pack.entries)):
+        d = pack.data(i)
+        if d[:4] == b'BNTX':
+            try:
+                name, img, _ = sv_bntx.read(d)
+                if MAX_TEX and max(img.size) > MAX_TEX:
+                    f = MAX_TEX / max(img.size)
+                    img = img.resize((int(img.width * f), int(img.height * f)), Image.LANCZOS)
+                out[name] = img
+            except Exception:
+                pass
+    return out
+
+
+def col_wrap(m, sampler='Col0Tex'):
+    """Wrap modes of a texture's sampler (texture map field 2 = params: 1 = U, 2 = V; 0 repeat, 1 clamp, 2 mirror)."""
+    for t in m.vec_table(11):
+        if t.string(0) == sampler:
+            p = t.table(2)
+            if p:
+                return p.scalar(1, 'I', 0), p.scalar(2, 'I', 0)
+    return 0, 0
+
+
+def mirrored(img, mu, mv):
+    """Godot has no mirrored-repeat for 3D: bake one mirrored period into a double-size image."""
+    if mu:
+        w, h = img.size
+        n = Image.new(img.mode, (w * 2, h)); n.paste(img, (0, 0)); n.paste(img.transpose(Image.FLIP_LEFT_RIGHT), (w, 0))
+        img = n
+    if mv:
+        w, h = img.size
+        n = Image.new(img.mode, (w, h * 2)); n.paste(img, (0, 0)); n.paste(img.transpose(Image.FLIP_TOP_BOTTOM), (0, h))
+        img = n
+    return img
+
+
+def to_godot(uv, mu, mv, pivot=PIVOT):
+    """GF samples at uv * scale + translate (pivot 0), with V running up the image. The glTF UVs are already flipped
+    (v' = 1 - v), so for Godot (uv' * scale + offset): offset_u = pivot (1 - scale) + translate_u and
+    offset_v = 1 - scale_v - (pivot (1 - scale_v) + translate_v). A mirrored axis uses the doubled image: halve."""
+    su, sv, tu, tv = uv
+    ou = pivot * (1 - su) + tu
+    tv2 = pivot * (1 - sv) + tv
+    ov = 1.0 - sv - tv2
+    if mu:
+        su, ou = su / 2, ou / 2
+    if mv:          # doubled image: GF's v in [0, 2) maps to image rows top-down after the flip
+        sv, ov = sv / 2, (2.0 - sv - tv2) / 2
+    return [su, sv, ou, ov]
+
+
+def mat_floats(m):
+    return {f.string(0): f.scalar(1, 'f', 0.0) for f in m.vec_table(13)}
+
+
+def uv_of(fl):
+    """[scale u, scale v, translate u, translate v]; the translate includes the material's ColorBaseU / V (the eyes'
+    -0.5 puts both eyes on the same atlas column, one through the mirror)."""
+    return [fl.get('ColorUVScaleU', 1.0), fl.get('ColorUVScaleV', 1.0),
+            fl.get('ColorUVTranslateU', 0.0) + fl.get('ColorBaseU', 0.0),
+            fl.get('ColorUVTranslateV', 0.0) + fl.get('ColorBaseV', 0.0)]
+
+
+def track_values(s, frames):
+    """A float track (union type 1 fixed, 2 per frame, 3 / 4 keyed by u16 / u8 frame) sampled at every frame."""
+    typ, v = s.scalar(1, 'B'), s.table(2)
+    if v is None:
+        return None
+    if typ == 1:
+        return [v.scalar(0, 'f', 0.0)] * (frames + 1)
+    if typ == 2:
+        vals = v.vec_scalar(0, 'f')
+        return [vals[min(k, len(vals) - 1)] for k in range(frames + 1)] if vals else None
+    if typ in (3, 4):
+        keys = v.vec_scalar(0, 'H' if typ == 3 else 'B')
+        vals = v.vec_scalar(1, 'f')
+        if not keys or not vals:
+            return None
+        return list(np.interp(np.arange(frames + 1), keys, vals[:len(keys)]))
+    return None
+
+
+def material_uv(anim, frames, base, bases=None):
+    """{material: [[su, sv, tu, tv] per frame]} for materials whose colour UV moves in this animation."""
+    r = sv_fb.root(anim)
+    mt = r.table(2)
+    out = {}
+    if mt is None:
+        return out
+    for t in mt.vec_table(0):
+        name = t.string(0)
+        ch = {}
+        for s in t.vec_table(2):
+            n = s.string(0)
+            if n in ('ColorUVScaleU', 'ColorUVScaleV', 'ColorUVTranslateU', 'ColorUVTranslateV'):
+                ch[n] = track_values(s, frames)
+        if not any(v and len(set(round(x, 5) for x in v)) > 1 for v in ch.values()):
+            continue
+        b = base.get(name, [1, 1, 0, 0])
+        add = (bases or {}).get(name, (0.0, 0.0))
+        keys = ['ColorUVScaleU', 'ColorUVScaleV', 'ColorUVTranslateU', 'ColorUVTranslateV']
+        plus = [0.0, 0.0, add[0], add[1]]
+        out[name] = [[float(ch[k][f]) + plus[i] if ch.get(k) else b[i] for i, k in enumerate(keys)]
+                     for f in range(frames + 1)]
+    return out
+
+
+def convert(pack_path, out_glb, shiny=False):
+    pack = la_gfpak.Pack(pack_path)
+    stem = os.path.basename(pack_path)[:-6]                  # pm0025_00 / pm0891_00_00
+    pm = '_'.join(stem.split('_')[:2])
+    normal, rare = model_files(pack)
+    data = rare if shiny and rare else normal
+    if data is None:
+        return False
+    r = sv_fb.root(data)
+    tex_names, mats, texs = r.vec_string(2), r.vec_table(6), textures(pack)
+    g = Glb()
+    # skeleton
+    bones = r.vec_table(9)
+    for b in bones:
+        rot = vec3(b, 6, (0, 0, 0))
+        g.nodes.append({'name': b.string(0), 'translation': [float(x) * CM for x in vec3(b, 7, (0, 0, 0))],
+                        'rotation': [float(x) for x in mat_quat(euler_q(*rot))],
+                        'scale': [float(x) for x in vec3(b, 5, (1, 1, 1))]})
+    parent = [b.scalar(2, 'i', -1) for b in bones]
+    roots = []
+    for i, p in enumerate(parent):
+        if 0 <= p < len(bones) and p != i:
+            g.nodes[p].setdefault('children', []).append(i)
+        else:
+            roots.append(i)
+    local = []
+    for n in g.nodes:
+        m = np.eye(4)
+        m[:3, :3] = euler_q(*vec3(bones[len(local)], 6, (0, 0, 0))) @ np.diag(n['scale'])
+        m[:3, 3] = n['translation']
+        local.append(m)
+    world = [None] * len(bones)
+
+    def w(i):
+        if world[i] is None:
+            world[i] = local[i] if i in roots else w(parent[i]) @ local[i]
+        return world[i]
+    skinned = [i for i, b in enumerate(bones) if b.has(4) and b.scalar(4, 'B')]
+    ibm = np.array([np.linalg.inv(w(i)).T.reshape(-1) for i in skinned], np.float32)
+    # materials
+    mat_index = {}
+    layers = {}
+
+    def material(mi):
+        if mi in mat_index:
+            return mat_index[mi]
+        m = mats[mi]
+        gm = {'name': m.string(0), 'pbrMetallicRoughness': {'metallicFactor': 0.0, 'roughnessFactor': 0.8},
+              'doubleSided': DOUBLE}
+        shader = m.string(1) or ''
+        if 'Fire' in shader:                    # PokeFireCore / FireMask shaders draw flames procedurally: a glow here
+            core = 'Core' in shader
+            gm['pbrMetallicRoughness']['baseColorFactor'] = [1.0, 0.75, 0.2, 1.0] if core else [1.0, 0.4, 0.05, 0.55]
+            gm['emissiveFactor'] = [1.0, 0.6, 0.15] if core else [0.9, 0.3, 0.05]
+            if not core:
+                gm['alphaMode'] = 'BLEND'
+            g.mats.append(gm)
+            mat_index[mi] = len(g.mats) - 1
+            return mat_index[mi]
+        maps = {t.string(0): tex_names[t.scalar(1, 'I')] for t in m.vec_table(11) if t.scalar(1, 'I') < len(tex_names)}
+        col = maps.get('Col0Tex')
+        switches = {sw.string(0): sw.scalar(1, 'B') for sw in m.vec_table(12)}
+        lay = maps.get('LyCol0Tex') if switches.get('Layer1Enable') else None
+        if col in texs:
+            mu, mv = (x == 2 for x in col_wrap(m))
+            img = mirrored(texs[col], mu, mv)
+            gm['pbrMetallicRoughness']['baseColorTexture'] = {'index': g.texture('%s_%d%d' % (col, mu, mv), img)}
+            if lay in texs:
+                lu, lv = (x == 2 for x in col_wrap(m, 'LyCol0Tex'))
+                fl = mat_floats(m)
+                layers[m.string(0)] = {
+                    'image': g.image('%s_%d%d' % (lay, lu, lv), mirrored(texs[lay], lu, lv)),
+                    'uv': to_godot([fl.get('Layer1UVScaleU', 1.0), fl.get('Layer1UVScaleV', 1.0),
+                                    fl.get('Layer1UVTranslateU', 0.0) + fl.get('Layer1BaseU', 0.0),
+                                    fl.get('Layer1UVTranslateV', 0.0) + fl.get('Layer1BaseV', 0.0)], lu, lv)}
+            elif img.mode == 'RGBA' and img.getextrema()[3][0] < 128:
+                gm['alphaMode'] = 'MASK'
+        g.mats.append(gm)
+        mat_index[mi] = len(g.mats) - 1
+        return mat_index[mi]
+    # meshes
+    meshes = r.vec_table(8)
+    mesh_nodes = []
+    for grp in r.vec_table(7):
+        mi = grp.scalar(1, 'I')
+        if mi >= len(meshes):
+            continue
+        v, polys = read_mesh(meshes[mi])
+        if 0 not in v:
+            continue
+        attrs = {'POSITION': g.acc(np.ascontiguousarray(v[0][:, :3] * CM, np.float32), 5126, 'VEC3', minmax=True)}
+        if 1 in v:
+            nrm = v[1][:, :3].astype(np.float32)
+            l = np.linalg.norm(nrm, axis=1, keepdims=True); l[l == 0] = 1
+            attrs['NORMAL'] = g.acc(np.ascontiguousarray(nrm / l), 5126, 'VEC3')
+        if 3 in v:
+            uv = v[3][:, :2].astype(np.float32).copy()
+            uv[:, 1] = 1.0 - uv[:, 1]
+            attrs['TEXCOORD_0'] = g.acc(np.ascontiguousarray(uv), 5126, 'VEC2')
+        skin = 11 in v and 12 in v
+        if skin:
+            j = np.rint(v[11][:, :4] * 255).astype(np.uint16)
+            wt = v[12][:, :4].astype(np.float32)
+            s = wt.sum(1, keepdims=True); s[s == 0] = 1
+            j[j >= len(skinned)] = 0
+            attrs['JOINTS_0'] = g.acc(np.ascontiguousarray(j), 5123, 'VEC4')
+            attrs['WEIGHTS_0'] = g.acc(np.ascontiguousarray(wt / s), 5126, 'VEC4')
+        prims = [{'attributes': attrs, 'indices': g.acc(flip(f), 5125, 'SCALAR', 34963), 'material': material(m)}
+                 for m, f in polys if len(f)]
+        names = sorted({mats[m].string(0) for m, _ in polys if m < len(mats)})
+        g.meshes.append({'name': '_'.join(names) or 'mesh%d' % mi, 'primitives': prims})
+        node = {'name': g.meshes[-1]['name'], 'mesh': len(g.meshes) - 1}
+        if skin:
+            node['skin'] = 0
+        g.nodes.append(node)
+        mesh_nodes.append(len(g.nodes) - 1)
+    g.skins = [{'joints': skinned, 'inverseBindMatrices': g.acc(ibm.reshape(-1, 16), 5126, 'MAT4', target=None),
+                'skeleton': roots[0]}]
+    # animations + sidecar
+    base_uv = {m.string(0): uv_of(mat_floats(m)) for m in mats}
+    wraps = {m.string(0): tuple(x == 2 for x in col_wrap(m)) for m in mats}
+    bases = {m.string(0): (mat_floats(m).get('ColorBaseU', 0.0), mat_floats(m).get('ColorBaseV', 0.0)) for m in mats}
+
+    def godot(table):
+        return {k: [to_godot(f, *wraps.get(k, (False, False))) for f in v] for k, v in table.items()}
+    side = {'materials': {k: to_godot(v, *wraps[k]) for k, v in base_uv.items()}, 'motions': {}, 'source': 'swsh',
+            'layers': layers}
+    g.animations = []
+    by_name = {b.string(0): i for i, b in enumerate(bones)}
+    for ours, theirs in MOTIONS.items():
+        d = find(pack, '%s_%s.gfbanm' % (stem, theirs))
+        if d is None:
+            continue
+        a = sv_anim.read(d)
+        fps = float(a['fps'])
+        chans, samps = [], []
+        for bone, tr in a['tracks'].items():
+            nid = by_name.get(bone)
+            if nid is None:
+                continue
+            for prop, path in (('pos', 'translation'), ('rot', 'rotation'), ('scale', 'scale')):
+                t = tr[prop]
+                if not t or (path == 'translation' and nid <= SKIP_ROOT_MOTION):
+                    continue
+                times = np.array(t['times'], np.float32) / fps
+                vals = np.array(t['values'], np.float32)
+                if path == 'translation':
+                    vals = vals * CM
+                if len(times) == 1:
+                    times = np.array([0, max(a['frames'], 1) / fps], np.float32)
+                    vals = np.repeat(vals, 2, axis=0)
+                if path == 'rotation':
+                    for k in range(1, len(vals)):
+                        if np.dot(vals[k], vals[k - 1]) < 0:
+                            vals[k] = -vals[k]
+                samps.append({'input': g.acc(times.reshape(-1), 5126, 'SCALAR', target=None, minmax=True),
+                              'output': g.acc(vals, 5126, 'VEC4' if path == 'rotation' else 'VEC3', target=None),
+                              'interpolation': 'LINEAR'})
+                chans.append({'sampler': len(samps) - 1, 'target': {'node': nid, 'path': path}})
+        g.animations.append({'name': ours, 'channels': chans, 'samplers': samps})
+        side['motions'][ours] = {'frames': a['frames'], 'fps': fps, 'loop': ours != 'happy',
+                                 'uv': godot(material_uv(d, a['frames'], base_uv, bases)), 'vis': {}}
+    eye = find(pack, '%s_eye01.gfbanm' % stem)
+    if eye is not None:
+        # eye01 is a table, not a clip: 8 cells of 20 frames each. Cells 4..7 use one atlas column for both eyes (the
+        # pair the game shows normally): 4 open, 5 half shut, 6 shut. Rest = cell 4; a blink = 5, 6, 5.
+        info = sv_fb.root(eye).table(0)
+        frames = info.scalar(1, 'I')
+        uv = godot(material_uv(eye, frames, base_uv, bases))
+        cell = lambda k: {m: v[min(k * 20, len(v) - 1)] for m, v in uv.items()}
+        if uv and frames >= 120:
+            side['blink'] = {'open': cell(0), 'steps': [cell(BLINK[0]), cell(BLINK[1]), cell(BLINK[0])], 'step_time': 0.05}
+    g.scene_roots = roots + mesh_nodes
+    g.write(out_glb)
+    json.dump(side, open(out_glb[:-4] + '.json', 'w'), separators=(',', ':'))
+    return True
+
+
+def packs(romfs):
+    d = os.path.join(romfs, 'bin/archive/pokemon')
+    out = {}
+    for f in sorted(os.listdir(d)):
+        p = f[:-6].split('_')
+        if not f.endswith('.gfpak') or not p[0].startswith('pm') or len(p) < 2:
+            continue
+        dex, form = int(p[0][2:]), int(p[1])
+        if 1 <= dex <= 809 and form == 0:
+            out.setdefault(dex, os.path.join(d, f))
+    return out
+
+
+def main():
+    romfs, out = sys.argv[1], sys.argv[2]
+    want = [int(x) for x in sys.argv[3:]]
+    os.makedirs(out, exist_ok=True)
+    ok = []
+    for dex, path in packs(romfs).items():
+        if want and dex not in want:
+            continue
+        for shiny in (False, True):
+            name = '%03d_0%s.glb' % (dex, 's' if shiny else '')
+            try:
+                if convert(path, os.path.join(out, name), shiny):
+                    ok.append(name)
+            except Exception as e:
+                print(dex, shiny, 'failed:', e)
+    print(len(ok), 'models ->', out)
+
+
+if __name__ == '__main__':
+    main()

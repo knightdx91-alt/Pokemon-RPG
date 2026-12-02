@@ -12,6 +12,7 @@ var _side: Dictionary = {}
 var _mats: Dictionary = {}   # material name -> [BaseMaterial3D]
 var _meshes: Dictionary = {} # mesh name -> MeshInstance3D (visibility tracks)
 const ENV_SHADER := preload("res://shaders/pokemon_env.gdshader")
+const LAYER_SHADER := preload("res://shaders/swsh_layer.gdshader")
 var _scene: Node3D
 var _t := 0.0
 var aabb := AABB()
@@ -42,6 +43,20 @@ func load_model(glb_path: String) -> bool:
 				pm.resource_name = mat.resource_name
 				m.set_surface_override_material(s, pm)
 				_mats.get_or_add(pm.resource_name, []).append(pm)
+				continue
+			var layers: Dictionary = _side.get("layers", {})
+			if layers.has(mat.resource_name):
+				var L: Dictionary = layers[mat.resource_name]
+				var lm := ShaderMaterial.new()
+				lm.shader = LAYER_SHADER
+				lm.set_shader_parameter("base_tex", mat.albedo_texture)
+				lm.set_shader_parameter("layer_tex", images[int(L.image)])
+				var lu: Array = L.uv
+				lm.set_shader_parameter("layer_scale", Vector2(lu[0], lu[1]))
+				lm.set_shader_parameter("layer_offset", Vector2(lu[2], lu[3]))
+				lm.resource_name = mat.resource_name
+				m.set_surface_override_material(s, lm)
+				_mats.get_or_add(lm.resource_name, []).append(lm)
 				continue
 			if mat.resource_name in env:
 				var sm := ShaderMaterial.new()
@@ -108,6 +123,34 @@ func play(name: String) -> void:
 
 func _process(d: float) -> void:
 	_step(d)
+	_blink(d)
+
+var _blink_wait := randf_range(1.5, 4.0)
+var _blink_step := -1
+var _blink_t := 0.0
+
+## Sword / Shield models: the eyes rest on the open cell and blink every 2-5 s (sidecar "blink": open + steps).
+func _blink(d: float) -> void:
+	var b: Dictionary = _side.get("blink", {})
+	if b.is_empty():
+		return
+	if _blink_step < 0:
+		_blink_wait -= d
+		if _blink_wait <= 0.0:
+			_blink_step = 0
+			_blink_t = 0.0
+		return
+	_blink_t += d
+	var steps: Array = b.steps
+	var k := int(_blink_t / float(b.get("step_time", 0.05)))
+	if k >= steps.size():
+		for m in b.open:
+			_apply_uv(m, b.open[m])
+		_blink_step = -1
+		_blink_wait = randf_range(2.0, 5.0)
+		return
+	for m in steps[k]:
+		_apply_uv(m, steps[k][m])
 
 func _step(d: float) -> void:
 	var m: Dictionary = _side.get("motions", {}).get(motion, {})
