@@ -160,9 +160,12 @@ var frame_size := [0, 0, 0, 0]
 var frames: Array = []          # Ui2dPane (kind "frame"), one per frame material
 var pieces: Array = []          # for a frame: [[Rect2 local, Rect2 uv (before flip), flip]]
 var frame_flip := 0
+var frames_vcol := false
 
 func _make_frames(p: Dictionary, L: Dictionary) -> void:
 	wnd_mode = (int(p.get("window_flags", 0)) >> 2) & 3
+	# window flag bit 1: the frames take the window's vertex colours too (Z-A's green tab bubble)
+	frames_vcol = (int(p.get("window_flags", 0)) & 2) != 0
 	frame_size = p.get("frame_size", [0, 0, 0, 0])
 	for fr in p.get("frames", []):
 		var f := Ui2dPane.new()
@@ -313,6 +316,12 @@ func apply() -> void:
 		var pox: float = ORIGIN_X.get(parent_pane.origin & 3, 0.5)
 		var poy: float = ORIGIN_Y.get((parent_pane.origin >> 2) & 3, 0.5)
 		anchor = Vector2((pax - pox) * ps.x, (pay - poy) * ps.y)
+		# no parent-origin bits = from the parent's own origin point (a right-anchored icon's drop shadow, a box's
+		# shadow, a scissor's filling: all line up only this way)
+		if ((origin >> 4) & 3) == 0:
+			anchor.x = 0.0
+		if ((origin >> 6) & 3) == 0:
+			anchor.y = 0.0
 		if parent_pane.kind == "wnd":
 			# a window's children are laid out from its left edge (Z-A's label chips: icon, label, number)
 			anchor.x = (0.0 - pox) * ps.x
@@ -405,7 +414,11 @@ func _draw() -> void:
 			var uvq := PackedVector2Array()
 			for c in cu:
 				uvq.append(_flip_uv(c, fl))
-			draw_polygon(q, PackedColorArray([Color.WHITE, Color.WHITE, Color.WHITE, Color.WHITE]), uvq, tex)
+			var fc := Color.WHITE
+			var wp := get_parent() as Ui2dPane
+			if wp and wp.frames_vcol:
+				fc = wp.colors[0]
+			draw_polygon(q, PackedColorArray([fc, fc, fc, fc]), uvq, tex)
 		return
 	if kind == "wnd" and not frames.is_empty():
 		r = _content_rect()
@@ -421,9 +434,9 @@ func _draw() -> void:
 	elif kind == "txt" and text != "":
 		var f := zfont()
 		var h := text_h()
-		var lines := text.split("\n")
-		var lh := h + line_space
-		var total := lh * lines.size() - line_space
+		var lines := lines_at(h)
+		var lh := f.line_h(h) + line_space
+		var total := lh * (lines.size() - 1) + h
 		var vy: float = [0.5, 0.0, 1.0][(text_pos >> 2) & 3] if ((text_pos >> 2) & 3) < 3 else 0.5
 		var hx: float = [0.5, 0.0, 1.0][text_pos & 3] if (text_pos & 3) < 3 else 0.5
 		var y := r.position.y + (r.size.y - total) * vy
@@ -445,6 +458,8 @@ func zfont() -> ZaFont:
 func text_h() -> float:
 	var h := maxf(4.0, font_size)
 	if text != "" and p_size.x > 0.0:
+		if wraps():
+			return h
 		var f := zfont()
 		var w := 0.0
 		for line in text.split("\n"):
@@ -452,6 +467,30 @@ func text_h() -> float:
 		if w > p_size.x:
 			h = maxf(4.0, h * p_size.x / w)
 	return h
+
+## A box tall enough for two lines or more wraps its text at its width (Z-A's descriptions, messages); a one-line box
+## shrinks the text to fit instead.
+func wraps() -> bool:
+	return p_size.y >= font_size * 1.25 * 2.0 + line_space
+
+## The lines drawn at height `h`: the text's own line breaks, and in a wrapping box each long line broken at spaces.
+func lines_at(h: float) -> PackedStringArray:
+	var src := text.split("\n")
+	if not wraps():
+		return src
+	var f := zfont()
+	var out := PackedStringArray()
+	for para in src:
+		var line := ""
+		for word in para.split(" "):
+			var t: String = word if line == "" else line + " " + word
+			if line != "" and f.width(t, h) > p_size.x:
+				out.append(line)
+				line = word
+			else:
+				line = t
+		out.append(line)
+	return out
 
 func font_px() -> int:
 	return zfont().px(text_h())
@@ -462,7 +501,7 @@ func text_width() -> float:
 	var f := zfont()
 	var h := text_h()
 	var w := 0.0
-	for line in text.split("\n"):
+	for line in lines_at(h):
 		w = maxf(w, f.width(line, h))
 	return w
 

@@ -139,10 +139,12 @@ func _fill() -> void:
 				p.tex = Ui2d.texture("main_menu", String(d[2]))
 		b.play("active", false, -1.0, true)
 		b.play("unselect", false, -1.0, true)
+	# the menu list has the focus: its MENU title lit (white with the blue glow), the party title dimmed
+	L.play("ptn_menu", false, 0.0, true)
 	# money
 	var money := L.pane("T_money_00")
 	if money:
-		money.text = commas(int(Save.data.get("money", 0)))
+		money.text = "\ue300" + commas(int(Save.data.get("money", 0)))
 	# Mable's Research -> hidden; the mission panel says where you are
 	for n in ["N_mresearch_00", "N_flavor_01", "N_flavor_02", "N_flavor_03", "A_opguide_01"]:
 		var p := L.pane(n)
@@ -164,6 +166,12 @@ func _fill_party() -> void:
 	if list == null:
 		return
 	var party: Array = Save.data.get("party", [])
+	# no Pokémon yet (the start of the game): Z-A shows no party strip and no party title at all
+	for n in ["L_temochi_00", "N_poketitle_00", "N_sec_team_00"]:
+		var hp := L.pane(n)
+		if hp:
+			hp.force_hidden = party.is_empty()
+			hp.apply()
 	for i in 7:
 		var b := list.part("L_temochi_btn_%02d" % i)
 		if b == null:
@@ -272,6 +280,7 @@ func _push(sc: Dictionary) -> void:
 		cur.play("normal", false, -1.0, true)
 		cur.play("keep", true)
 	_focus(int(sc.get("sel", 0)), true)
+	_apply_bar(sc)
 
 func _pop() -> void:
 	if _screens.size() <= 1:
@@ -294,6 +303,7 @@ func _pop() -> void:
 	t.visible = true
 	t.play("in")
 	_refresh_main()
+	_apply_bar(_top())
 
 func _focus(i: int, first := false) -> void:
 	var sc := _top()
@@ -450,6 +460,81 @@ func _guides(sc: Dictionary, holder: String, items: Array) -> void:
 		gs.append({"hit": gp, "cb": it[3]})
 	sc["guides"] = gs
 
+## Z-A's shared header and button-guide bar (opguide/cmn_opguide_00), drawn over every menu page as the game does:
+## sc["bar"] = {"title": ptn_title frame (4 ITEMS, 7 SUMMARY ...; -1 = none), "money": bool,
+##              "items": [[button animation, label, callback], ...] listed left to right, packed to the right edge}.
+var _op: Ui2d
+const BAR_SLOTS := 5
+
+func _apply_bar(sc: Dictionary) -> void:
+	if _op == null:
+		_op = Ui2d.make("opguide", "cmn_opguide_00")
+		stage.add_child(_op)
+		_op.play("f_in")
+		_op.play("in_guide")
+	stage.move_child(_op, -1)
+	var bar: Dictionary = sc.get("bar", {})
+	_op.visible = not bar.is_empty()
+	sc["guides"] = (sc.get("guides", []) as Array).filter(func(g): return not g.get("bar", false))
+	if bar.is_empty():
+		return
+	# header: the title picture and the money
+	var title := int(bar.get("title", -1))
+	var tp := _op.pane("N_title_pos_00")
+	for n in ["N_title_pos_00", "N_title_02"]:
+		var p := _op.pane(n)
+		if p:
+			p.force_shown = title >= 0
+			p.force_hidden = title < 0
+			p.apply()
+	if title >= 0 and tp:
+		_op.play("ptn_title", false, float(title), true)
+		_op.play("in_title")
+	var m := _op.pane("N_money_00")
+	if m:
+		m.force_shown = bool(bar.get("money", false))
+		m.force_hidden = not m.force_shown
+		m.apply()
+		var mt := _op.pane("T_money_00")
+		if mt:
+			mt.text = "\ue300" + commas(int(Save.data.get("money", 0)))
+	# the guides, right-aligned; the rightmost slot keeps the layout's place
+	var items: Array = bar.get("items", [])
+	var x := 0.0
+	var first := true
+	var gs: Array = sc.get("guides", [])
+	for k in BAR_SLOTS:
+		var slot := BAR_SLOTS - 1 - k            # 4, 3, 2 ... from the right
+		var idx := items.size() - 1 - k          # the matching item from the right
+		var gp := _op.pane("L_parts_%02d" % slot)
+		var g := _op.part("L_parts_%02d" % slot)
+		if gp == null or g == null:
+			continue
+		gp.force_hidden = idx < 0
+		gp.force_shown = idx >= 0
+		if idx < 0:
+			gp.apply()
+			continue
+		var it: Array = items[idx]
+		g.play(String(it[0]), false, -1.0, true)
+		g.play("active", false, -1.0, true)
+		var t := g.pane("T_option_00")
+		if t:
+			t.text = String(it[1])
+		var tw := t.text_width() if t else 120.0
+		if first:
+			x = gp.p_pos.x
+			first = false
+		else:
+			x -= tw + BAR_GAP
+		gp.p_pos.x = x
+		gp.apply()
+		gs.append({"hit": gp, "cb": it[2], "bar": true})
+	sc["guides"] = gs
+
+## Space between two guides: the button icon, its gap to the label and the space before the next one.
+const BAR_GAP := 76.0
+
 ## A row made from a button part of `u` named `part` (its box is the part pane's).
 static func row_of(u: Ui2d, part: String) -> Dictionary:
 	return {"ui": u.part(part), "hit": u.pane(part)}
@@ -461,7 +546,9 @@ func _main_screen() -> Dictionary:
 	for i in BUTTONS.size():
 		rows.append(row_of(L, "L_menu_button_%02d" % i))
 	var sc := {"L": L, "rows": rows, "sel": 0, "tap": _main_tap, "touch": _main_touch}
-	# Z-A keeps this layout's button-guide bar (A_opguide_00) hidden here
+	# the shared bar along the bottom (Z-A: L Help & Settings, R Save Progress, B Close)
+	sc["bar"] = {"items": [["button_l", "Help & Settings", func(): _push(_help_screen())],
+		["button_r", "Save Progress", _quick_save], ["button_b", "Close", close]]}
 	return sc
 
 func _quick_save() -> void:
@@ -699,7 +786,7 @@ func _setting_touch(pos: Vector2) -> bool:
 # Z-A's nine tabs carry our pockets (its icons: medicine, balls, berries, candy, rings, DNA, treasures, keys, food)
 const BAG_TABS := [["Medicine"], ["Poké Balls"], ["Berries"], ["Other Items"], ["Battle Items"], ["TMs"],
 	["Treasures", "Materials"], ["Key Items"], ["Picnic Items"]]
-const BAG_TAB_NAMES := ["Medicine", "Poké Balls", "Berries", "Other Items", "Battle Items", "TMs", "Treasures",
+const BAG_TAB_NAMES := ["Medicines", "Poké Balls", "Berries", "Other Items", "Battle Items", "TMs", "Treasures",
 	"Key Items", "Picnic Items"]
 const BAG_ROWS := 7
 
@@ -728,7 +815,7 @@ func _bag_screen() -> Dictionary:
 	for i in BAG_ROWS:
 		var b: Ui2d = list.part("L_button_item_00") if i == 0 else list.clone_part("L_button_item_00", Vector2(0, 108.0 * i))
 		rows.append({"ui": b, "hit": b.pane("P_bg_00")})
-	for n in ["N_sort", "L_scrollbar_00", "L_numselect_00"]:
+	for n in ["L_scrollbar_00", "L_numselect_00"]:
 		var p := u.pane(n)
 		if p:
 			p.hide_pane()
@@ -738,6 +825,7 @@ func _bag_screen() -> Dictionary:
 	u.play("ptn_item", false, 0.0, true)
 	var sc := {"L": u, "rows": rows, "sel": 0, "tap": _bag_tap, "lr": _bag_lr, "touch": _bag_touch, "bg": true,
 		"scroll": _bag_key_scroll}
+	sc["bar"] = {"title": 4, "money": true, "items": [["button_plus", "Favorite", _bag_favorite], ["button_b", "Back", _pop]]}
 	sc["on_focus"] = func(k: int):
 		var idx := _bag_scroll + k
 		if idx < _bag_ids.size():
@@ -752,29 +840,66 @@ func _bag_open() -> void:
 	_push(sc)
 	_bag_set_tab(_bag_tab)
 
+## The pockets on show: Z-A always shows Medicines and Key Items, the others once you carry something in them.
+func _bag_visible() -> Array:
+	var bag: Dictionary = Save.data.get("bag", {})
+	var out: Array = []
+	for k in BAG_TABS.size():
+		var keep := k == 0 or k == 7
+		if not keep:
+			for id in bag:
+				if int(bag[id]) > 0 and (BAG_TABS[k] as Array).has(String(Save.item(id).get("pocket", ""))):
+					keep = true
+					break
+		if keep:
+			out.append(k)
+	return out
+
+const BAG_TAB_PITCH := 66.0
+
 func _bag_set_tab(t: int) -> void:
-	if posmod(t, BAG_TABS.size()) != _bag_tab:
+	var shown := _bag_visible()
+	if not shown.has(t):
+		t = int(shown[0])
+	if t != _bag_tab:
 		sfx("PLAY_UI_COMMON_TAB")
-	_bag_tab = posmod(t, BAG_TABS.size())
+	_bag_tab = t
 	var sc := _top()
 	var u: Ui2d = sc.L
 	var tabs := u.part("L_tab_00")
 	for k in BAG_TABS.size():
+		var ip := tabs.pane("L_icon_%02d" % k) if tabs else null
 		var ic := tabs.part("L_icon_%02d" % k) if tabs else null
-		if ic:
-			ic.play("ptn_icon", false, float(k), true)
-			ic.play("active" if k == _bag_tab else "passive", false, -1.0, true)
-			ic.pane("T_title_tab_00").text = String(BAG_TAB_NAMES[k])
-			for hide in ["P_icon_check", "L_icon_new"]:
-				var hp := ic.pane(hide)
-				if hp:
-					hp.hide_pane()
-	var sw := tabs.part("L_switch_h_00") if tabs else null
-	if sw:
-		for hide in ["P_icon_00", "P_icon_01"]:
-			var hp := sw.pane(hide)
+		if ic == null or ip == null:
+			continue
+		var j := shown.find(k)
+		ip.force_hidden = j < 0
+		if j >= 0:
+			# the shown pockets close up around the middle at the layout's spacing
+			ip.p_pos.x = (float(j) - float(shown.size() - 1) * 0.5) * BAG_TAB_PITCH
+		ip.apply()
+		ic.play("ptn_icon", false, float(k), true)
+		ic.play("active" if k == _bag_tab else "passive", false, -1.0, true)
+		var tt := ic.pane("T_title_tab_00")
+		tt.text = String(BAG_TAB_NAMES[k])
+		# the bubble fits its word
+		var wb := ic.pane("W_title_bg_00")
+		if wb:
+			wb.p_size.x = maxf(110.0, tt.text_width() + 64.0)
+			wb.apply()
+		for hide in ["P_icon_check", "L_icon_new"]:
+			var hp := ic.pane(hide)
 			if hp:
 				hp.hide_pane()
+	# the L / R button marks either side (the layout carries arrows; the game puts the shoulder buttons there)
+	var sw := tabs.part("L_switch_h_00") if tabs else null
+	if sw:
+		for k in 2:
+			var ip := sw.pane("P_icon_%02d" % k)
+			if ip:
+				ip.tex = Ui2d.texture("opguide", "icon_key_l_00^t" if k == 0 else "icon_key_r_00^t")
+				ip.uv = [Vector2(0, 0), Vector2(1, 0), Vector2(0, 1), Vector2(1, 1)]
+				ip.apply()
 	var bag: Dictionary = Save.data.get("bag", {})
 	_bag_ids = []
 	for id in bag:
@@ -788,6 +913,14 @@ func _bag_set_tab(t: int) -> void:
 	if none:
 		none.p_visible = _bag_ids.is_empty()
 		none.apply()
+	# an empty pocket: no cursor and an empty description panel (Z-A shows just the panel's glass)
+	var empty := _bag_ids.is_empty()
+	for n in ["L_cursor_00", "P_bg_item_00"]:
+		var hp := u.pane(n)
+		if hp:
+			hp.force_hidden = empty
+			hp.force_shown = not empty and n == "L_cursor_00"
+			hp.apply()
 	_bag_rows()
 	sc["sel"] = 0
 	_focus(0, true)
@@ -809,10 +942,15 @@ func _bag_rows() -> void:
 		var ic := b.pane("P_icon_item_00")
 		if ic:
 			ic.tex = item_icon(int(it.get("icon", -1)))
-		for hide in ["P_icon_favo_00", "L_icon_new_00", "L_check_00"]:
+		for hide in ["L_icon_new_00", "L_check_00"]:
 			var p := b.pane(hide)
 			if p:
 				p.hide_pane()
+		var fav := b.pane("P_icon_favo_00")
+		if fav:
+			fav.force_hidden = not (Save.data.get("favorites", []) as Array).has(id)
+			fav.force_shown = not fav.force_hidden
+			fav.apply()
 		b.play("unselect", false, -1.0, true)
 	var rows: Array = sc.rows
 	var vis: Array = []
@@ -835,7 +973,7 @@ func _bag_detail(msg := "") -> void:
 		var d := String(it.get("desc", ""))
 		if _bag_using:
 			d = "Tap the Pokémon to use the %s on." % String(it.get("name", ""))
-		dt.text = msg if msg != "" else _wrap(d, 40)
+		dt.text = msg if msg != "" else d
 
 static func _wrap(t: String, n: int) -> String:
 	var out := ""
@@ -863,17 +1001,39 @@ func _bag_tap(i: int) -> void:
 		_bag_using = not _bag_using
 		_bag_detail()
 
+## Z-A's + Favorite: a star on the item, kept with the save.
+func _bag_favorite() -> void:
+	if _bag_item < 0:
+		return
+	var favs: Array = Save.data.get("favorites", [])
+	if favs.has(_bag_item):
+		favs.erase(_bag_item)
+	else:
+		favs.append(_bag_item)
+	Save.data["favorites"] = favs
+	sfx("PLAY_UI_COMMON_DECIDE")
+	_bag_rows()
+
 func _bag_lr(_i: int, dir: int) -> void:
-	_bag_set_tab(_bag_tab + dir)
+	var shown := _bag_visible()
+	_bag_set_tab(int(shown[posmod(shown.find(_bag_tab) + dir, shown.size())]))
 
 func _bag_touch(pos: Vector2) -> bool:
 	var u: Ui2d = _top().L
 	var tabs := u.part("L_tab_00")
 	for k in BAG_TABS.size():
 		var p := tabs.pane("L_icon_%02d" % k) if tabs else null
-		if p and p.global_rect().grow(-110).has_point(pos):
+		if p and p.visible and p.global_rect().grow(-110).has_point(pos):
 			_bag_set_tab(k)
 			return true
+	# the L / R marks either side of the pockets step through them
+	var sw := tabs.part("L_switch_h_00") if tabs else null
+	if sw:
+		for k in 2:
+			var ic := sw.pane("P_icon_%02d" % k)
+			if ic and ic.visible and ic.global_rect().grow(24).has_point(pos):
+				_bag_lr(0, -1 if k == 0 else 1)
+				return true
 	var list := u.part("L_temochi_00")
 	var party: Array = Save.data.get("party", [])
 	if list:
@@ -1149,7 +1309,7 @@ func _status_move(k: int) -> void:
 	u.pane("T_power_value_00").text = str(int(m.get("power", 0))) if int(m.get("power", 0)) > 0 else "—"
 	u.pane("T_cd_00").text = "PP"
 	u.pane("T_cd_value_00").text = "%d/%d" % [int(mv[k].get("pp", m.get("pp", 0))), int(m.get("pp", 0))]
-	u.pane("T_waza_desc_00").text = _wrap(String(m.get("desc", "")), 44)
+	u.pane("T_waza_desc_00").text = String(m.get("desc", ""))
 
 func _status_radar(u: Ui2d, st: Dictionary, s: Dictionary) -> void:
 	var rc := u.part("L_radar_00")

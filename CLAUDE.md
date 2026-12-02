@@ -799,3 +799,16 @@ git works).
   button_a / b / x / plus / minus pick the glyph) shown on Help & Settings and Settings and tappable; the main menu's bar
   (A_opguide_00) stays hidden as the layout has it. `tools/za_truiv.py` dumps .truiv views (grid sizes, cells, per-panel
   sounds); buttons are bound to parts by the screen code, not in the file.
+- v0.4.49 (owner's Z-A screenshots as ground truth): (1) ui2d child placement: with no parent-origin bits a pane is placed from
+  its parent's own origin point, not the parent's centre (icon drop shadows, the header's icon box, scissor fillings; it also
+  removed a stray glow block on the main menu). (2) Window flag bit 1 = the frames take the window's vertex colours (the green
+  pocket bubble). (3) ZaMenu `_apply_bar`: Z-A's shared opguide/cmn_opguide_00 over every page from sc["bar"] {title = ptn_title
+  frame (4 ITEMS, 7 SUMMARY ...), money, items [[button anim, label, cb]] packed to the right edge}; main menu L Help & Settings /
+  R Save Progress / B Close, satchel ITEMS + money + Favorite / Back + bottom-left "Type order" (N_sort). (4) Satchel: only
+  Medicines, Key Items and pockets you carry something in, centred at 66 px; bubble fits its word; L / R button marks; empty
+  pocket = "This pocket is empty.", no cursor, no white header; + Favorite stars an item (Save.data.favorites). (5) Text: boxes
+  tall enough for two lines word-wrap at their width (others shrink); Univers drawn at 0.89 width, lines 1.25 heights apart
+  (measured on the screenshots); bitmap DIN glyphs drawn only within their cell; glyphs missing from the DIN sheets (₽ = U+E300)
+  come from or_font. Money shows "\ue300" + number. (6) MENU title lit via main_menu_top_00 ptn_menu frame 0; no party = no
+  party strip / title. Not done: Y Swap Held Items (no held items yet), the status page's Poké Ball fallback icons draw white.
+
