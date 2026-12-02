@@ -625,6 +625,28 @@ def main():
                     if m in BLOCKS:
                         d["block"] = BLOCKS[m]
                     decor.append(d)
+    # flower patches from tools/lge_kanto.py (meadows, town lawns): 3-5 Scarlet flowers each, clear of buildings and doors
+    fl = npz['flowers'] if 'flowers' in npz.files else np.zeros((0, 3), np.float32)
+    rng = np.random.default_rng(31)
+    if len(fl) > 12000:                       # a phone budget: ~50k flowers over the region
+        fl = fl[rng.choice(len(fl), 12000, replace=False)]
+    hp = np.array([[hh['pos'][0], hh['pos'][2]] for hh in houses]) if houses else np.zeros((0, 2))
+    dp = np.array([hh['door'] for hh in houses if 'door' in hh]) if houses else np.zeros((0, 2))
+    added = 0
+    for gx, y, gz in fl:
+        wx, wz = rox + float(gx), roz + float(gz)
+        if len(hp) and np.min(np.hypot(hp[:, 0] - wx, hp[:, 1] - wz)) < 9.0:
+            continue
+        if len(dp) and np.min(np.hypot(dp[:, 0] - wx, dp[:, 1] - wz)) < 4.0:
+            continue
+        pick = int(rng.integers(len(FLOWERS)))
+        for k in range(int(rng.integers(3, 6))):
+            dx, dz = rng.uniform(-0.8, 0.8, 2)
+            decor.append({"model": FLOWERS[(pick + k // 3) % len(FLOWERS)], "pos": [round(wx + dx, 2), round(float(y), 2),
+                          round(wz + dz, 2)], "rot": round(float(rng.uniform(0, 6.28)), 2),
+                          "scale": round(float(rng.uniform(0.9, 1.25)), 2)})
+            added += 1
+    print('flower patches ->', added, 'flowers')
     if not os.path.exists(os.path.join(MODELS, 'za_lamp01.glb')) and zar:
         zrf = zrf or sv_trinity.Romfs(zar)
         sv_model.MAX_TEX = 512

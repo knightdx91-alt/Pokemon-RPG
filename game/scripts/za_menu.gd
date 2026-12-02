@@ -1651,7 +1651,7 @@ func _card_open() -> void:
 func _player_in(off: Ui2dPane) -> void:
 	off.force_hidden = true
 	off.visible = false
-	var who := "player_girl" if String(Save.data.get("gender", "boy")) == "girl" else "player_boy"
+	var who := "player2_girl" if String(Save.data.get("gender", "boy")) == "girl" else "player2_boy"
 	var model: Node3D = SvAssets.scene(who) if SvAssets.has(who) else null
 	if model == null:
 		return

@@ -318,12 +318,12 @@ def main():
     h = np.where(known & (dwet > 2), blur(h, 1.3), h)            # rounded ledge edges instead of hard steps
     # Let's Go's dirt paths grew with the map (x9): a 3 m path is a 27 m field. Outside towns keep dirt only along the
     # middle of a wide path (a track 5-9 m wide with ragged edges); the rest goes back to grass
-    pth = grd & (share > 0.5) & ~town
+    pth = grd & (share > 0.5)          # towns too: streets instead of one big dirt yard
     d_in = ndimage.distance_transform_edt(pth)
     dmax = blur(ndimage.maximum_filter(d_in, size=41), 10)        # the path's half width nearby, smooth (no boxy ends)
-    half = 3.2 + 1.4 * fbm(18, 28) + 0.8 * fbm(5, 29)
+    half = np.where(town, 4.5, 3.2) + 1.4 * fbm(18, 28) + 0.8 * fbm(5, 29)
     keep = np.clip(1.0 - (dmax - d_in - half) / 2.5, 0, 1)
-    share = np.where(pth, share * keep, np.where(grd & ~town, share * np.clip(1.0 - (dmax - half) / 2.5, 0, 1)
+    share = np.where(pth, share * keep, np.where(grd, share * np.clip(1.0 - (dmax - half) / 2.5, 0, 1)
                                                  * (share <= 0.5), share))
     # ground layers (per metre: two layers + weights)
     gy, gx = np.gradient(h)
@@ -331,6 +331,7 @@ def main():
     l0 = np.where(grd, L_LUSH, L_GRASS2)                                    # Scarlet's deeper field green (one base: no seams)
     l0 = np.where(known & ~grd, L_ROCK, l0)                                 # cliffs and rocks
     l1 = np.where(grd, np.where(gl > 0, gl, L_PATH), L_DARK)
+    l1 = np.where(grd & town & (gl != L_SAND), L_PAVE, l1)                   # town streets: pale paving, lawns between
     w1 = np.where(grd, share, 0.0)
     # open grass: patches of meadow, lush and worn grass (the second layer where no path is), faded to nothing at a
     # patch's border and near paths, so the layer number changes only where its weight is zero
@@ -379,8 +380,39 @@ def main():
             g_ = grove[iz_, ix_]
             if g_ > 1.0 and rng.random() < 0.45:
                 pts.append((jx, jz))
-            elif g_ > 0.2 and rng.random() < 0.10:
+            elif g_ > 0.2 and rng.random() < 0.15:
                 bush_pts.append((jx, jz))
+    # the open middles too: groves where the grove noise is high, lone trees and bushes everywhere else (not on paths)
+    for z in range(0, N, 4):
+        for x in range(0, N, 4):
+            jx, jz = min(x + rng.uniform(0, 3.5), N - 1), min(z + rng.uniform(0, 3.5), N - 1)
+            iz_, ix_ = int(jz), int(jx)
+            if not (grd[iz_, ix_] and not road[iz_, ix_] and not steep[iz_, ix_] and drim[iz_, ix_] >= 16
+                    and droad[iz_, ix_] >= 1 and grass[min(iz_ * 2, N * 2 - 1), min(ix_ * 2, N * 2 - 1)] <= NEG / 2):
+                continue
+            g_ = grove[iz_, ix_]
+            if town[iz_, ix_]:
+                if rng.random() < 0.012:
+                    pts.append((jx, jz))
+                elif rng.random() < 0.03:
+                    bush_pts.append((jx, jz))
+            elif g_ > 1.3 and rng.random() < 0.5:
+                pts.append((jx, jz))
+            elif rng.random() < 0.006:
+                pts.append((jx, jz))
+            elif rng.random() < 0.02:
+                bush_pts.append((jx, jz))
+    # flower patches: on the meadow patches and town lawns (tools/lge_kanto_towns.py turns them into Scarlet flowers)
+    flowers = []
+    for z in range(0, N, 5):
+        for x in range(0, N, 5):
+            jx, jz = min(x + rng.uniform(0, 4.5), N - 1), min(z + rng.uniform(0, 4.5), N - 1)
+            iz_, ix_ = int(jz), int(jx)
+            if not grd[iz_, ix_] or road[iz_, ix_] or steep[iz_, ix_] or wet[iz_, ix_]:
+                continue
+            if (town[iz_, ix_] and rng.random() < 0.12) or \
+                    (not town[iz_, ix_] and kind[iz_, ix_] == L_MEADOW and pw[iz_, ix_] > 0.25 and rng.random() < 0.18):
+                flowers.append((round(jx, 1), round(float(h[iz_, ix_]), 2), round(jz, 1)))
     names_t = sorted(set(TREES + SEASIDE_TREES + BUSHES))
     tree_rows = []
     for (x, z) in pts:
@@ -409,7 +441,8 @@ def main():
             "source_origin_cm": [X0, Z0]}
     np.savez_compressed(out, h=h.astype(np.float32), splat=sp, water=W.astype(np.float32),
                         trees=np.asarray(tree_rows, np.float32), tree_models=np.array(names_t),
-                        tall=tall, short=short, meta=np.array(json.dumps(meta)))
+                        tall=tall, short=short, flowers=np.asarray(flowers, np.float32).reshape(-1, 3),
+                        meta=np.array(json.dumps(meta)))
     print('trees %d, tall grass %d m2, water cells %d, spawn %s' % (len(pts), int((tall > 0).sum() / 4),
                                                                     int((~np.isnan(W)).sum()), spawn), '->', out)
 

@@ -16,7 +16,10 @@ from sv_trinity import Romfs, fnv1a
 # our motion -> Scarlet's, first one the species has
 MOTIONS = {'battle_00': ['00001_battlewait01_loop', '00000_defaultwait01_loop'],
            'field_00': ['00000_defaultwait01_loop', '00001_battlewait01_loop'],
-           'field_02': ['00030_walk01_loop'], 'field_03': ['00100_run01_loop', '00030_walk01_loop']}
+           'field_02': ['00030_walk01_loop'], 'field_03': ['00100_run01_loop', '00030_walk01_loop'],
+           # in the air (the 2xxxx set flyers have): hovering with wings beating, flying forward, flying fast. A ride uses these
+           'fly_00': ['20000_defaultwait01_loop'], 'fly_02': ['20030_walk01_loop', '20000_defaultwait01_loop'],
+           'fly_03': ['20100_run01_loop', '20030_walk01_loop']}
 MAX_TEX = 1024
 
 
@@ -56,6 +59,8 @@ def convert(rf, dex, out_glb, shiny=False):
             side['motions'][ours] = {'frames': a['frames'], 'fps': float(a['fps']), 'loop': True, 'uv': {}, 'vis': {}}
             break
     if 'field_00' not in anims:
+        return False
+    if os.environ.get('FLYERS_ONLY') and 'fly_00' not in anims:
         return False
     sv_model.MAX_TEX = MAX_TEX
     src = Shiny(rf, b + '.trmtr') if shiny else rf

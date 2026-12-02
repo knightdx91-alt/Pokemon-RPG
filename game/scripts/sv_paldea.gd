@@ -313,6 +313,10 @@ const WILD := [
 	{"dex": 401, "name": "KRICKETOT", "w": 10, "h": 0.3, "speed": 0.7},
 ]
 const WILD_MAX := 6
+var wild_max := WILD_MAX         # sv_world raises it: Pokémon roam the open land there
+var wild_near := 12.0
+var wild_far := 35.0
+var wild_keep := 55.0
 const TALL_MIN := 6                 # clumps that make a 4 m cell tall grass
 var _wild: Array = []               # [{node, sp, target, wait, walking, offset, grow}]
 var _wild_t := 2.0
@@ -342,6 +346,13 @@ func _is_tall(x: float, z: float) -> bool:
 			return true
 	return false
 
+## Where a wild Pokémon may appear / wander: tall grass here; sv_world opens the whole land outside towns.
+func _spawn_ok(x: float, z: float) -> bool:
+	return _is_tall(x, z)
+
+func _roam_ok(x: float, z: float) -> bool:
+	return _is_tall(x, z)
+
 func _wild_pick() -> Dictionary:
 	var table: Array = P.get("wild", WILD)      # a town's own grass Pokémon (paldea.json "wild"), else Route 201's
 	var r := randi() % 100
@@ -354,18 +365,18 @@ func _wild_pick() -> Dictionary:
 func _wild_spawn() -> void:
 	# drop the ones left far behind
 	for w in _wild.duplicate():
-		if (w.node as Node3D).position.distance_to(pos) > 55.0:
+		if (w.node as Node3D).position.distance_to(pos) > wild_keep:
 			_wild_remove(w)
-	if _wild_loading or _wild.size() >= WILD_MAX:
+	if _wild_loading or _wild.size() >= wild_max:
 		return
 	# a tall-grass cell 12 to 35 m away
 	var spot := Vector3.INF
 	for _try in 20:
 		var a := randf() * TAU
-		var r := randf_range(12.0, 35.0)
+		var r := randf_range(wild_near, wild_far)
 		var x := pos.x + cos(a) * r
 		var z := pos.z + sin(a) * r
-		if _is_tall(x, z) and not blocked_at(x, z):
+		if _spawn_ok(x, z) and not blocked_at(x, z):
 			spot = Vector3(x, height_at(x, z), z)
 			break
 	if spot == Vector3.INF:
@@ -420,7 +431,7 @@ func _wild_step(w: Dictionary, dt: float) -> void:
 			var a := randf() * TAU
 			var r := randf_range(1.5, 5.0)
 			var t := here + Vector3(cos(a) * r, 0, sin(a) * r)
-			if _is_tall(t.x, t.z) and not blocked_at(t.x, t.z) \
+			if _roam_ok(t.x, t.z) and not blocked_at(t.x, t.z) \
 					and absf(height_at(t.x, t.z) - here.y) < 0.8 * r + 0.3:
 				w.target = t
 				w.walking = true

@@ -138,7 +138,7 @@ def main(romfs, out_dir):
             sv_model.MAX_TEX = tex
             sv_model.convert(rf, 'field_graphic/common_model/%s/%s.trmdl' % (room, room), dst)
     for look, parts in sv_character.LOOKS.items():
-        speeds = sv_character.build(rf, os.path.join(MODELS, 'player_%s.glb' % look), parts)
+        speeds = sv_character.build(rf, os.path.join(MODELS, 'player2_%s.glb' % look), parts)
     # ground textures from the splat array
     i = [k for k, n in enumerate(rf.names) if n.endswith('terrain_splat_texglobal_color_layer_arrayglobal_color_layer_array.bntx.trpak')][0]
     arr = [d for d in rf.pack(i).values() if d[:4] == b'BNTX'][0]

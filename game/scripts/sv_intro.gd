@@ -72,7 +72,7 @@ func _ready() -> void:
 	TouchControls.enabled = false
 	_ui()
 	_status.text = "Loading..."
-	var ok: bool = await SvAssets.fetch_all([OAK, LAB, "player_boy", "player_girl"])
+	var ok: bool = await SvAssets.fetch_all([OAK, LAB, "player2_boy", "player2_girl"])
 	_status.text = ""
 	if not ok:
 		_status.text = "Couldn't download the models. Check the connection and try again."
@@ -415,8 +415,8 @@ func _light(pm: Node3D) -> void:
 func _gender_choice() -> void:
 	_oak.visible = false
 	_frame_row()
-	var boy := SvAssets.scene("player_boy")
-	var girl := SvAssets.scene("player_girl")
+	var boy := SvAssets.scene("player2_boy")
+	var girl := SvAssets.scene("player2_girl")
 	for pair in [[boy, -0.7], [girl, 0.7]]:
 		var n: Node3D = pair[0]
 		if n:

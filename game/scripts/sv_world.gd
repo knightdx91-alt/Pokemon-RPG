@@ -181,6 +181,10 @@ func blocked_at(x: float, z: float) -> bool:
 # --- streaming --------------------------------------------------------------------------------------------------
 
 func _ready() -> void:
+	wild_max = 12
+	wild_near = 15.0
+	wild_far = 60.0
+	wild_keep = 85.0
 	# the tiles around the start before the first picture
 	var sp: Array = Wd.spawn
 	pos = Vector3(float(sp[0]), float(sp[1]), float(sp[2]))
@@ -555,10 +559,18 @@ func _clear_fly_chips() -> void:
 		TouchControls.hide_chip(id)
 
 var SEAT := 0.65          # the seat: this fraction of the ride's height (its battle stance)
-var SEAT_SINK := 0.5      # your feet go this far below the seat, so you sit astride (the player has no sitting motion)
+var SEAT_SINK := 0.5      # your feet go this far below the seat when standing astride (old player models without "sit")
+const SIT_SINK := 0.42     # with Scarlet's sitting motion: the hips sit on the seat, the feet hang this far below it
 var TILT := 20.0          # degrees the ride leans forward: flyers' battle stance is upright, a ride's back is level
 var SEAT_BACK := 0.05     # how far behind its middle line the seat is, as a fraction of its length
 var _rider_seat := Vector3.ZERO
+var _rider_tilt := 20.0   # 0 when the ride has Scarlet's in-flight motions (already flying level)
+
+func _sink() -> float:
+	return SIT_SINK if anim.has_animation("sit") else SEAT_SINK
+
+func _ride_pose() -> void:
+	_play("sit" if anim.has_animation("sit") else "idle")
 
 func _take_off() -> void:
 	if flying or not _can_fly():
@@ -578,6 +590,8 @@ func _take_off() -> void:
 		_busy = false
 		return
 	_lit(pm)
+	_rider_tilt = 0.0 if pm.motions().has("fly_00") else TILT
+	pm.play("fly_00" if pm.motions().has("fly_00") else "battle_00")
 	var b := pm.visible_aabb()
 	# a ride is drawn bigger than life (Let's Go / Scarlet do the same) so you sit on its back, not on its head
 	var real := maxf(float(Save.sp(_rider_dex).get("height", 170)) / 100.0, 1.8) * 1.5
@@ -585,11 +599,12 @@ func _take_off() -> void:
 	pm.scale = Vector3.ONE * s
 	# your feet go just under the middle of its body (its back), so you sit astride instead of standing on top
 	_rider_seat = Vector3(0, (b.position.y + b.size.y * SEAT) * s, -b.size.z * SEAT_BACK * s)   # behind the neck (it faces +z)
-	_rider_top = _rider_seat.y * cos(deg_to_rad(TILT)) - SEAT_SINK
+	_rider_top = _rider_seat.y * cos(deg_to_rad(_rider_tilt)) - _sink()
 	pm.position = pos + Vector3(0, -b.position.y * s, 0)
 	pm.rotation.y = heading
 	_rider = pm
-	_rider_anim("battle_00")
+	_rider_anim("fly_00")
+	_ride_pose()
 	# climb onto it and lift off (2 s)
 	var t := 0.0
 	var start := pos.y
@@ -601,26 +616,26 @@ func _take_off() -> void:
 	flying = true
 	stamina = 1.0
 	_busy = false
-	_play("idle")
+	_ride_pose()
 
 func _rider_anim(name: String) -> void:
 	if _rider == null:
 		return
 	var pm: PokemonModel = _rider
 	var ms := pm.motions()
+	if not ms.has(name):
+		name = "fly_00" if ms.has("fly_00") else "battle_00"
 	if ms.has(name) and pm.motion != name:
 		pm.play(name)
-	elif not ms.has(name) and ms.has("battle_00") and pm.motion != "battle_00":
-		pm.play("battle_00")
 
 func _place_flyer() -> void:
 	player.position = pos
 	player.rotation = Vector3(0, heading, 0)
 	if _rider:
 		# lean it forward and put its seat point under you
-		var bs := Basis(Vector3.UP, heading) * Basis(Vector3.RIGHT, deg_to_rad(TILT))
+		var bs := Basis(Vector3.UP, heading) * Basis(Vector3.RIGHT, deg_to_rad(_rider_tilt))
 		var sc: Vector3 = _rider.scale
-		_rider.transform = Transform3D(bs.scaled(sc), pos - Vector3(0, SEAT_SINK, 0) - bs * _rider_seat)
+		_rider.transform = Transform3D(bs.scaled(sc), pos - Vector3(0, _sink(), 0) - bs * _rider_seat)
 
 func _land() -> void:
 	if not flying or not _landable(pos.x, pos.z):
@@ -678,8 +693,9 @@ func _fly_step(dt: float) -> void:
 	pos.y = clampf(pos.y, g + _rider_top + 1.5, g + FLY_MAX)
 	if dir.length() > 0.1:
 		heading = lerp_angle(heading, atan2(dir.x, dir.z), 1.0 - exp(-6.0 * dt))
-	_rider_anim("battle_00")             # its hovering battle stance is its flying pose (walk / run fold the wings)
-	_play("idle")
+	# Scarlet's in-flight motions: hovering, flying forward, flying fast (older models: the hovering battle stance)
+	_rider_anim("fly_03" if dash and dir.length() > 0.1 else ("fly_02" if dir.length() > 0.1 else "fly_00"))
+	_ride_pose()
 	_place_flyer()
 	cam_dist = lerpf(cam_dist, 9.0 + speed * 0.25, 1.0 - exp(-2.0 * dt))
 	_update_chips()
@@ -800,7 +816,7 @@ func _fly_to(f: Dictionary) -> void:
 		var dt := get_process_delta_time()
 		pos.y += 60.0 * dt
 		cloud.color.a = clampf((pos.y - (CLOUDS - 120.0)) / 120.0, 0.0, 0.95)
-		_rider_anim("battle_00")
+		_rider_anim("fly_00")
 		_place_flyer()
 		_update_camera(dt)
 		await get_tree().process_frame
@@ -823,7 +839,7 @@ func _fly_to(f: Dictionary) -> void:
 		pos.z = lerpf(pos.z, target.z, 1.0 - exp(-1.5 * dt))
 		cloud.color.a = clampf((pos.y - (CLOUDS - 120.0)) / 120.0, 0.0, 0.95)
 		heading = PI
-		_rider_anim("battle_00")
+		_rider_anim("fly_00")
 		_place_flyer()
 		_update_camera(dt)
 		await get_tree().process_frame
@@ -1021,6 +1037,22 @@ func route_here() -> String:
 				best = d
 				_route = k
 	return _route
+
+## Pokémon roam the open land as in Legends Arceus, not only the tall grass: half appear in tall grass, the rest
+## anywhere on dry, walkable ground outside towns; they wander wherever they can walk.
+func _roam_ok(x: float, z: float) -> bool:
+	if _in_town(x, z):
+		return false
+	var y := height_at(x, z)
+	if y < 0.4:
+		return false
+	var wy: float = water_at(x, z)
+	return is_nan(wy) or wy < y - 0.2
+
+func _spawn_ok(x: float, z: float) -> bool:
+	if randf() < 0.5:
+		return _is_tall(x, z)
+	return _roam_ok(x, z)
 
 func _wild_pick() -> Dictionary:
 	var r := route_here()

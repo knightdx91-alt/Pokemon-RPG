@@ -41,7 +41,7 @@ DEFAULT_PARTS = [
 PART_SLOT = {'_hrs': 72, '_face': 93, '_drs': 114}
 MOTION = 'chara/motion_pc/base/p0_00_%s.tranm'
 DEFAULT_ANIMS = {'idle': '00000_defaultwait01_loop', 'walk': '00030_walk01_loop', 'run': '00070_run01_loop',
-                 'surprise': '00561_surprise01_loop'}
+                 'surprise': '00561_surprise01_loop', 'sit': '00271_sit01_loop'}   # sit: riding a flyer
 
 
 def mat_quat(R):

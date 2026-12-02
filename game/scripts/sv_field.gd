@@ -398,7 +398,7 @@ func _player_model() -> String:
 		var j = JSON.parse_string(FileAccess.get_file_as_string("user://intro.json"))
 		if j is Dictionary and String(j.get("gender", "boy")) == "girl":
 			g = "girl"
-	return "player_" + g
+	return "player2_" + g
 
 func _player() -> void:
 	player = _model(_player_model())
