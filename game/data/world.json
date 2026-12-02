@@ -1,0 +1,247 @@
+{
+ "version": 1,
+ "width": 64000,
+ "height": 40000,
+ "tile": 512,
+ "sea_floor": -8.0,
+ "regions": [
+  {
+   "id": "kanto",
+   "name": "Kanto",
+   "centre": [
+    0.0,
+    0.0
+   ],
+   "source": "Let's Go Eevee x3 (tools/lge_kanto.py)",
+   "origin": [
+    -1024,
+    -1024
+   ],
+   "size": 2048
+  }
+ ],
+ "planned": [
+  {
+   "id": "johto",
+   "name": "Johto",
+   "centre": [
+    -2.6,
+    0.3
+   ]
+  },
+  {
+   "id": "hoenn",
+   "name": "Hoenn",
+   "centre": [
+    -6.0,
+    4.0
+   ]
+  },
+  {
+   "id": "sinnoh",
+   "name": "Sinnoh",
+   "centre": [
+    1.5,
+    -6.0
+   ]
+  },
+  {
+   "id": "alola",
+   "name": "Alola",
+   "centre": [
+    12.0,
+    3.0
+   ]
+  },
+  {
+   "id": "unova",
+   "name": "Unova",
+   "centre": [
+    22.0,
+    -2.0
+   ]
+  },
+  {
+   "id": "kalos",
+   "name": "Kalos",
+   "centre": [
+    -22.0,
+    -4.0
+   ]
+  },
+  {
+   "id": "galar",
+   "name": "Galar",
+   "centre": [
+    -22.5,
+    -9.0
+   ]
+  },
+  {
+   "id": "paldea",
+   "name": "Paldea",
+   "centre": [
+    -26.0,
+    0.5
+   ]
+  }
+ ],
+ "tiles": {
+  "123_-2": "db366dc19352",
+  "124_-2": "88405dd37a13",
+  "0_-2": "281ae992139e",
+  "1_-2": "b796fe62b637",
+  "123_-1": "144dbde040a8",
+  "124_-1": "b35311b84126",
+  "0_-1": "f0ba70b6eea6",
+  "1_-1": "124e54c08527",
+  "123_0": "d5eab1619fe7",
+  "124_0": "142fdafd9005",
+  "0_0": "8d25947d2ada",
+  "1_0": "bb8f0818e1e0",
+  "123_1": "69e904078f61",
+  "124_1": "66902917a4e1",
+  "0_1": "23477900def2",
+  "1_1": "5214efa4135c"
+ },
+ "plants": {
+  "plants_me_main_grass01": {
+   "range": 64,
+   "density": 30.0,
+   "most": 2.0,
+   "fewest": 1.0,
+   "scale": [
+    1.9,
+    2.1
+   ]
+  },
+  "plants_me_level_grass01": {
+   "range": 48,
+   "density": 39.0,
+   "most": 2.0,
+   "fewest": 1.0,
+   "scale": [
+    2.1,
+    2.5
+   ]
+  }
+ },
+ "fly_points": [
+  {
+   "id": "town001",
+   "name": "Pallet Town",
+   "region": "kanto",
+   "pos": [
+    -425.9,
+    0.4,
+    349.2
+   ]
+  },
+  {
+   "id": "town002",
+   "name": "Viridian City",
+   "region": "kanto",
+   "pos": [
+    -399.0,
+    7.44,
+    114.7
+   ]
+  },
+  {
+   "id": "town008",
+   "name": "Fuchsia City",
+   "region": "kanto",
+   "pos": [
+    11.7,
+    2.44,
+    458.9
+   ]
+  },
+  {
+   "id": "town009",
+   "name": "Cinnabar Island",
+   "region": "kanto",
+   "pos": [
+    -431.9,
+    0.44,
+    693.3
+   ]
+  },
+  {
+   "id": "town003",
+   "name": "Pewter City",
+   "region": "kanto",
+   "pos": [
+    -456.1,
+    2.44,
+    -601.3
+   ]
+  },
+  {
+   "id": "town004",
+   "name": "Cerulean City",
+   "region": "kanto",
+   "pos": [
+    296.3,
+    1.44,
+    -534.0
+   ]
+  },
+  {
+   "id": "town011",
+   "name": "Saffron City",
+   "region": "kanto",
+   "pos": [
+    261.2,
+    12.02,
+    -175.4
+   ]
+  },
+  {
+   "id": "town006",
+   "name": "Vermilion City",
+   "region": "kanto",
+   "pos": [
+    248.8,
+    0.44,
+    180.6
+   ]
+  },
+  {
+   "id": "town005",
+   "name": "Lavender Town",
+   "region": "kanto",
+   "pos": [
+    710.0,
+    0.44,
+    -94.3
+   ]
+  },
+  {
+   "id": "town007",
+   "name": "Celadon City",
+   "region": "kanto",
+   "pos": [
+    -92.6,
+    2.07,
+    -169.2
+   ]
+  },
+  {
+   "id": "town010",
+   "name": "Indigo Plateau",
+   "region": "kanto",
+   "pos": [
+    -713.9,
+    10.48,
+    -519.5
+   ]
+  }
+ ],
+ "spawn": [
+  -467.0,
+  6.06,
+  351.0
+ ],
+ "layers": 60
+}

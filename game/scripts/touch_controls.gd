@@ -93,6 +93,13 @@ func clear_chips() -> void:
 		c.button.queue_free()
 	_chips.clear()
 
+## Whether a chip is being held down right now (flying's Rise / Dive chips).
+func chip_held(id: String) -> bool:
+	for c in _chips:
+		if c.id == id:
+			return (c.button as BaseButton).is_pressed()
+	return false
+
 func has_chip(id: String) -> bool:
 	for c in _chips:
 		if c.id == id:

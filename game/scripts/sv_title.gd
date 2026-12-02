@@ -171,6 +171,7 @@ func _start() -> void:
 		var d := Save.data
 		items.append(["Continue  ·  %s  ·  %s" % [String(d.get("name", "")), Save.play_time()], _continue, 1])
 	items.append(["New Game", _new_game, 0])
+	items.append(["Kanto (open world)", func(): get_tree().change_scene_to_file("res://scenes/sv_world.tscn"), 2])
 	items.append(["Test areas", func(): get_tree().change_scene_to_file("res://scenes/field.tscn"), 2])
 	_show_list(items)
 

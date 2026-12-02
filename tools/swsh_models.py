@@ -32,8 +32,9 @@ from lge_model import read_mesh, euler_q
 
 # our motion -> Shield's, first one the pack has (field_00 = standing about: Pokémon Camp's calm kw01_wait01 when the
 # species has one, not the crouched battle stance)
-# (about half the species have kw01_wait01; the rest stand in their battle idle, as Shield's own Wild Area shows them)
-MOTIONS = {'battle_00': ['ba10_waitA01'], 'field_00': ['kw01_wait01', 'ba10_waitA01'],
+# (273 of our 488 species have kw01_wait01; the rest have only the battle idle, in Shield and in Let's Go alike (Let's Go's
+# kw01_wait01 / fi01_wait01 for those species are the battle idle byte for byte), so field_00 eases it: see CALM)
+MOTIONS = {'battle_00': ['ba10_waitA01'], 'field_00': ['kw01_wait01', 'fi01_wait02', 'ba10_waitA01'],
            'field_02': ['fi20_walk01'], 'field_03': ['fi21_run01'], 'happy': ['kw32_happyA01', 'kw32_happyB01']}
 SKIP_ROOT_MOTION = 1        # bones 0 (the model's root) and 1 (Origin) keep their rest translation
 MAX_TEX = 1024
@@ -56,6 +57,42 @@ def flip(f):
         return f
     t = f[:len(f) // 3 * 3].reshape(-1, 3)
     return np.ascontiguousarray(t[:, ::-1].reshape(-1))
+
+
+_lge = {}
+# Species with no calm idle in Shield or Let's Go stand about in their battle stance. For those, field_00 is the battle idle
+# eased part of the way back to the rest pose on the body and legs (not the arms: their rest pose is a T-pose), hips raised
+# to match: the same breathing motion, less of a crouch.
+CALM = 0.65
+CALM_BONES = __import__('re').compile(r'^(Waist|Hips|Spine\d*|Neck\d*|[LR](Thigh|Leg|Knee|Foot|Ankle)\w*)$')
+
+
+def calm_toward(vals, path, bone, f):
+    """Move a track's values a fraction f toward the bone's rest value."""
+    if path == 'rotation':
+        q = mat_quat(euler_q(*vec3(bone, 6, (0, 0, 0))))
+        q = np.array(q, np.float32)
+        out = []
+        for v in vals:
+            r = q if np.dot(v, q) >= 0 else -q
+            m = v * (1 - f) + r * f
+            out.append(m / np.linalg.norm(m))
+        return np.array(out, np.float32)
+    if path == 'translation':
+        rest = np.array(vec3(bone, 7, (0, 0, 0)), np.float32) * CM
+        return vals * (1 - f) + rest * f
+    return vals
+
+
+def motion_file(pack, stem, choice):
+    """A motion from the Shield pack, or with 'lge:' from Let's Go's pack of the same species (when that ROM is there)."""
+    if not choice.startswith('lge:'):
+        return find(pack, '%s_%s.gfbanm' % (stem, choice))
+    path = os.path.join(os.environ.get('LGE_ROMFS', '/tmp/lge/romfs'), 'bin/archive/pokemon', stem + '.gfpak')
+    if path not in _lge:
+        _lge[path] = la_gfpak.Pack(path) if os.path.isfile(path) else None
+    p = _lge[path]
+    return None if p is None else find(p, '%s_%s.gfbanm' % (stem, choice[4:]))
 
 
 def find(pack, name):
@@ -321,9 +358,12 @@ def convert(pack_path, out_glb, shiny=False):
     g.animations = []
     by_name = {b.string(0): i for i, b in enumerate(bones)}
     for ours, choices in MOTIONS.items():
-        d = next((x for x in (find(pack, '%s_%s.gfbanm' % (stem, c)) for c in choices) if x is not None), None)
+        d, used = next(((x, c) for x, c in ((motion_file(pack, stem, c), c) for c in choices)
+                        if x is not None), (None, None))
         if d is None:
             continue
+        side.setdefault('motion_src', {})[ours] = used
+        calm = ours == 'field_00' and used == 'ba10_waitA01'     # no calm idle anywhere: ease the battle stance
         a = sv_anim.read(d)
         fps = float(a['fps'])
         chans, samps = [], []
@@ -331,7 +371,7 @@ def convert(pack_path, out_glb, shiny=False):
             nid = by_name.get(bone)
             if nid is None:
                 continue
-            for prop, path in (('pos', 'translation'), ('rot', 'rotation'), ('scale', 'scale')):
+            for prop, path in (('pos', 'translation'), ('rot', 'rotation')) + ((('scale', 'scale'),) if not os.environ.get('NOSCALE') else ()):
                 t = tr[prop]
                 if not t or (path == 'translation' and nid <= SKIP_ROOT_MOTION):
                     continue
@@ -342,6 +382,8 @@ def convert(pack_path, out_glb, shiny=False):
                 if len(times) == 1:
                     times = np.array([0, max(a['frames'], 1) / fps], np.float32)
                     vals = np.repeat(vals, 2, axis=0)
+                if calm and CALM_BONES.search(bone):
+                    vals = calm_toward(vals, path, bones[nid], CALM)
                 if path == 'rotation':
                     for k in range(1, len(vals)):
                         if np.dot(vals[k], vals[k - 1]) < 0:

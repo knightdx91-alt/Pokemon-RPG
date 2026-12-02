@@ -893,3 +893,27 @@ git works).
 - Flying = the mix the owner picked: ride your own large flying Pokémon and fly freely over the land, landing anywhere
   (Let's Go); glide off heights, climb and dash on the ride, and tap a visited place on the map to fly there with a short take-off
   / landing instead of a loading screen (Scarlet). Riders: Flying types over a size threshold plus some Dragons.
+
+## 🪐 The planet: every region on one world (owner, 2 Dec 2026) — read WORLD_PLAN.md
+- Owner's picks: regions scaled to Scarlet's size (Kanto x3 across, heights x2), each region where its real-world inspiration is
+  with the oceans shrunk, the map wrapping east-west (64 x 40 km, `game/data/world.json` holds the region centres, also the
+  planned ones). WORLD_PLAN.md = coordinates, tiles, streaming, flying, order of work.
+- Kanto layout: `tools/lge_kanto_layout.py` fits Let's Go's 10 areas (bin/archive/field/areaNN + forest) together from their gate /
+  dungeon connections (split routes road002_1/_2 etc.; loops close within ~10-20 m) -> `game/data/kanto_layout.json`.
+- `tools/lge_kanto.py <Let's Go romfs>` -> `build/world/kanto.npz` (2048 m grid = 4 x 4 tiles): Let's Go meshes sorted by shader
+  (FieldGround = ground + layer from the material's ground texture by vertex brightness; Cliff / Rock; Water; Tree canopy -> Scarlet
+  trees ~6 m apart; Grass = tall grass), seams and edges filled with hills (or ocean where most real ground nearby is under water),
+  edge sloping into the sea. Let's Go art is never shown.
+- `tools/world_tiles.py` -> `build/world/v1/<tx>_<tz>.wt` (one file per 512 m tile: heights + lod1/lod2, water, splat PNG, trees,
+  grass) + `game/data/world.json` (tile index with hashes, fly points = towns) + `game/assets/sv/world_layout.json`; upload with
+  `bash tools/r2_upload.sh build/world/v1 world/v1` (public R2). Bump VERSION when the format changes.
+- `scripts/sv_world.gd` (scenes/sv_world.tscn; title "Kanto (open world)", field Menu): extends sv_paldea.gd, streams tiles within
+  1.1 km (cache user://world/v1, hash-checked), ground pieces 128 m (2 m detail within 260 m, else 8 m), sea plane + floor following
+  the player, grass from the tile grids, Kanto wild table. Flying: Fly chip (party Flying type >= 1.5 m or a big Dragon, else a
+  borrowed Charizard), Rise / Dive (held chips, TouchControls.chip_held) / Dash (stamina), Land on flat dry ground, glide off drops,
+  climb steep slopes, "Fly to..." visited towns (within 90 m = visited, Save flags visited_<town>) through a cloud layer at 350 m while
+  the target tiles stream in. Not yet: floating origin + x wrap (needed past ~8 km), towns' buildings, people, signs, per-route wild
+  tables, the Z-A map screen for flying, flying motions per species.
+- Shield idle: 273 of our 488 species have Pokemon Camp's kw01_wait01; the other 215 have only the battle idle in Shield AND Let's
+  Go (Let's Go's kw01/fi01 for them are the battle idle byte for byte), so swsh_models eases it 65 % toward the rest pose on body
+  and legs (CALM) for field_00. Models in R2 models/v3/sw3.
