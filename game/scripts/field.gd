@@ -93,6 +93,8 @@ func _on_menu(i: int) -> void:
 		get_tree().reload_current_scene()
 
 func _input(e: InputEvent) -> void:
+	if UpdateUI.open:
+		return                         # the update pop-up keeps its own taps
 	if not _choice or not _choice.visible:
 		return
 	var tap: bool = (e is InputEventScreenTouch and e.pressed) or (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT and not DisplayServer.is_touchscreen_available())

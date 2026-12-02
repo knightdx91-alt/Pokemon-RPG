@@ -86,7 +86,7 @@ func _process(dt: float) -> void:
 	_press.modulate.a = 0.55 + 0.45 * sin(_t * 3.0)
 
 func _input(e: InputEvent) -> void:
-	if UpdateUI.get("open"):
+	if UpdateUI.open:
 		return
 	var pos := Vector2(-1, -1)
 	if e is InputEventScreenTouch and (e as InputEventScreenTouch).pressed:

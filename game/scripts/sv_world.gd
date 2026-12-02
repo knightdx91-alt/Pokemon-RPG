@@ -902,7 +902,7 @@ func _exit_at(key: String) -> Array:
 	for h in L.get("houses", []):
 		if String(h.key) == key:
 			var d: Array = h.door
-			var a := float(h.get("rot", 0.0))
+			var a := float(h.get("face", h.get("rot", 0.0)))      # "face" when the model's front isn't its +z (Z-A's Center)
 			return [Vector3(float(d[0]) + sin(a), 0.0, float(d[1]) + cos(a)), a]
 	return [pos, 0.0]
 

@@ -931,11 +931,13 @@ git works).
   house rooms get their residents from Let's Go's own room scripts (tNNNrMM*.dat), Gyms a guide (gym_01 + gym_03 advice), the leader
   (name from the statue line; "battles aren't in the game yet") and a receptionist, the statue as a sign inside (signs and people
   take `room` = the building key, placed at IN_AT + room coordinates; ROOMSPEC holds each room's spawn / heading / staff spots).
-  Pokémon Centers (v0.4.58, owner's ask): Scarlet has no indoor Center, so a Center = Scarlet's city building
-  `c01newcity1building01` (PC_BUILDING) with Scarlet's round yellow Center pad (pokecen01_circle01, its model sits off its origin)
-  5 m in front of the door and the TM screen beside it; inside, the white-tiled room `a_com_building_b01` (PC_ROOM) with the healing
-  machine and screen as layout `room_props` ({room, model, pos room-local, rot}; sv_field `_room_props`, shown only in their room)
-  and the nurse (tr1510_villagerf; tr1370_villagepc has no idle motion) behind the machine, plus Let's Go's tNNNpc01 visitors.
+  Pokémon Centers (v0.4.59, owner's pick: Legends Z-A's): `python3 tools/za_pokecen.py <Z-A romfs>` -> build/sv/za_pokecen.glb =
+  Z-A's corner Center (field/model/t1/t1_b/t1_b_pokemon_center/: out facade, in shell, komono counter + shelves, machine placed
+  behind the counter at MACHINE_AT; found through the model paths listed in Z-A's world/ik_obj_template files, not the trpfd pack
+  names). The same model stands in town (rotated a - 45°: its arch faces (1, 1); `face` = the door's real facing for _exit_at; walls-only
+  bounds PC_BOUNDS so the arch corner stays reachable) and is the room (spawn inside the arch, floor y 0.5, nurse tr1510_villagerf
+  behind the counter, Let's Go's tNNNpc01 visitors). Z-A's romfs (data.trpfs/trpfd) streams out of the private tar with
+  scratchpad za_get.py pattern (tarfile r| over boto3 get_object).
   People with `action`: "heal" (party HP / status /
   PP restored, Platinum's SEQ_ASA jingle, then `after` lines) and "shop" (clerk tr1380_villagefs: a buy list from `shop` item ids,
   MART stock per town, ₽ from Save.data.money, SEQ_SE_DP_REGI till sound); sv_field `_run_action` / `_npc_action` / `_say`.
@@ -943,6 +945,9 @@ git works).
   table: pokefirered slots 20 20 10 10 10 10 5 5 4 4 1 1, levels, real heights from Pokemon-Game data/pokemon/pokedex.json)}};
   sv_world `route_here()` = nearest sample point within 250 m, `_wild_pick` uses its table; towns (circles around their doors +
   15 m) have no tall grass and no wild Pokémon.
+- ⚠️ Update pop-up taps (0.4.59): sv_title read `UpdateUI.get("open")`, a property update_ui.gd never had, so the title's _input took
+  every tap and "Download and install" / "Later" never worked on the Z-A title. update_ui.gd now has `open` (shade visible) and every
+  _input that grabs taps (sv_title, touch_controls, za_menu, sv_field, message_box, field, sv_intro) returns while it's open.
 - Shield idle: 273 of our 488 species have Pokemon Camp's kw01_wait01; the other 215 have only the battle idle in Shield AND Let's
   Go (Let's Go's kw01/fi01 for them are the battle idle byte for byte), so swsh_models eases it 65 % toward the rest pose on body
   and legs (CALM) for field_00. Models in R2 models/v3/sw3.

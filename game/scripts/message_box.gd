@@ -240,6 +240,8 @@ func advance() -> void:
 	queue_redraw()
 
 func _input(e: InputEvent) -> void:
+	if UpdateUI.open:
+		return                         # the update pop-up keeps its own taps
 	if e is InputEventScreenTouch:
 		_held = e.pressed     # track release even after the box finished
 	if not visible or _state in ["idle", "done"]:

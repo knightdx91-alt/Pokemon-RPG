@@ -441,6 +441,8 @@ func _play(name: String, speed := 1.0) -> void:
 # --- input, movement, camera -------------------------------------------------------------------------------
 
 func _input(e: InputEvent) -> void:
+	if UpdateUI.open:
+		return                         # the update pop-up keeps its own taps
 	if _box_input(e):
 		return
 	var half := get_viewport().get_visible_rect().size.x * 0.5

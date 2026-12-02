@@ -404,9 +404,9 @@
   {
    "model": "npc_tr1510_villagerf",
    "pos": [
-    0,
-    0.0,
-    -6.9
+    -1.0,
+    0.5,
+    -3.95
    ],
    "heading": 0.0,
    "lines": [
@@ -424,11 +424,11 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    -5,
-    0.0,
-    -5
+    -4.2,
+    0.5,
+    -1.8
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "Please feel free to read any of the books on the magazine rack in the corner.",
     "The receptionist told me so. It\u2019s so kind of her!"
@@ -439,11 +439,11 @@
   {
    "model": "npc_tr1320_jchildm",
    "pos": [
-    5,
-    0.0,
-    -4
+    -3.8,
+    0.5,
+    1.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "There\u2019s a Pok\u00e9mon Center in every town ahead.",
     "They charge no money, so don\u2019t be shy about healing your Pok\u00e9mon."
@@ -454,30 +454,14 @@
   {
    "model": "npc_tr1320_jchildm",
    "pos": [
-    -7,
-    0.0,
-    -7.5
+    2.0,
+    0.5,
+    -2.8
    ],
-   "heading": 0.0,
+   "heading": -1.5708,
    "lines": [
     "If you catch a lot of Pok\u00e9mon, they will be tucked away in a Pok\u00e9mon Box.",
     "You have a Pok\u00e9mon Box in your Bag, too, don\u2019t you?"
-   ],
-   "wander": false,
-   "room": "town002_t002pc01"
-  },
-  {
-   "model": "npc_tr1320_jchildm",
-   "pos": [
-    6.5,
-    0.0,
-    -6
-   ],
-   "heading": 0.0,
-   "lines": [
-    "Have you battled a Trainer?",
-    "If your Pok\u00e9mon\u2019s Speed stat is higher than the opposing Pok\u00e9mon\u2019s Speed stat,",
-    "you\u2019ll attack first!"
    ],
    "wander": false,
    "room": "town002_t002pc01"
@@ -968,9 +952,9 @@
   {
    "model": "npc_tr1510_villagerf",
    "pos": [
-    0,
-    0.0,
-    -6.9
+    -1.0,
+    0.5,
+    -3.95
    ],
    "heading": 0.0,
    "lines": [
@@ -988,11 +972,11 @@
   {
    "model": "npc_tr1510_villagerf",
    "pos": [
-    -5,
-    0.0,
-    -5
+    -4.2,
+    0.5,
+    -1.8
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "I came to visit the Cinnabar Island Gym, but the door is locked tight.",
     "There must be a key somewhere, though.",
@@ -1004,11 +988,11 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    5,
-    0.0,
-    -4
+    -3.8,
+    0.5,
+    1.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "Do you have lots of friends?",
     "People say Pok\u00e9mon you get by trading with a friend grow faster.",
@@ -1020,11 +1004,11 @@
   {
    "model": "npc_tr1000_brother",
    "pos": [
-    -7,
-    0.0,
-    -7.5
+    2.0,
+    0.5,
+    -2.8
    ],
-   "heading": 0.0,
+   "heading": -1.5708,
    "lines": [
     "Pok\u00e9mon can keep on learning new moves, even if you stop them from evolving.",
     "It\u2019s a trick that experienced Trainers know!",
@@ -1227,9 +1211,9 @@
   {
    "model": "npc_tr1510_villagerf",
    "pos": [
-    0,
-    0.0,
-    -6.9
+    -1.0,
+    0.5,
+    -3.95
    ],
    "heading": 0.0,
    "lines": [
@@ -1247,11 +1231,11 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    -5,
-    0.0,
-    -5
+    -4.2,
+    0.5,
+    -1.8
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "You can\u2019t become a great Trainer by raising just one of your Pok\u00e9mon to be super strong.",
     "You\u2019ve gotta develop your whole team evenly, but that\u2019s no easy task, either."
@@ -1262,11 +1246,11 @@
   {
    "model": "npc_tr1510_villagerf",
    "pos": [
-    5,
-    0.0,
-    -4
+    -3.8,
+    0.5,
+    1.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "There\u2019s a narrow trail that leads west out of Viridian City, right? Have you seen it?",
     "It leads to the Pok\u00e9mon League, the organization that governs all Pok\u00e9mon Trainers."
@@ -1277,11 +1261,11 @@
   {
    "model": "npc_tr1320_jchildm",
    "pos": [
-    -7,
-    0.0,
-    -7.5
+    2.0,
+    0.5,
+    -2.8
    ],
-   "heading": 0.0,
+   "heading": -1.5708,
    "lines": [
     "If you\u2019re working on a Pok\u00e9dex, you should visit the GO Park complex!"
    ],
@@ -1989,9 +1973,9 @@
   {
    "model": "npc_tr1510_villagerf",
    "pos": [
-    0,
-    0.0,
-    -6.9
+    -1.0,
+    0.5,
+    -3.95
    ],
    "heading": 0.0,
    "lines": [
@@ -2009,11 +1993,11 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    -5,
-    0.0,
-    -5
+    -4.2,
+    0.5,
+    -1.8
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "What?! Team Rocket is at Mt. Moon?",
     "Huh? I\u2019m on the phone! Scram!"
@@ -2024,11 +2008,11 @@
   {
    "model": "npc_tr1320_jchildm",
    "pos": [
-    5,
-    0.0,
-    -4
+    -3.8,
+    0.5,
+    1.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "I really want a Pikachu, so I\u2019m trading my Clefairy for one."
    ],
@@ -2038,30 +2022,14 @@
   {
    "model": "npc_tr1320_jchildm",
    "pos": [
-    -7,
-    0.0,
-    -7.5
+    2.0,
+    0.5,
+    -2.8
    ],
-   "heading": 0.0,
+   "heading": -1.5708,
    "lines": [
     "I\u2019m trading Pok\u00e9mon with the girl next to me.",
     "I had two Pikachu, so I figured I might as well trade one."
-   ],
-   "wander": false,
-   "room": "town003_t003pc01"
-  },
-  {
-   "model": "npc_tr1010_sister",
-   "pos": [
-    6.5,
-    0.0,
-    -6
-   ],
-   "heading": 0.0,
-   "lines": [
-    "The Pewter City Gym Leader, Brock, is a Rock-type Pok\u00e9mon user!",
-    "Rock-type Pok\u00e9mon are weak to Grass- and Water-type moves.",
-    "If you don\u2019t pay attention to type matchups, you can\u2019t defeat the Gym Leader."
    ],
    "wander": false,
    "room": "town003_t003pc01"
@@ -2457,9 +2425,9 @@
   {
    "model": "npc_tr1510_villagerf",
    "pos": [
-    0,
-    0.0,
-    -6.9
+    -1.0,
+    0.5,
+    -3.95
    ],
    "heading": 0.0,
    "lines": [
@@ -2477,11 +2445,11 @@
   {
    "model": "npc_tr1320_jchildm",
    "pos": [
-    -5,
-    0.0,
-    -5
+    -4.2,
+    0.5,
+    -1.8
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "Oooh, that Bill!",
     "I heard that he\u2019ll do anything to get his hands on rare Pok\u00e9mon. Anything at all!"
@@ -2492,11 +2460,11 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    5,
-    0.0,
-    -4
+    -3.8,
+    0.5,
+    1.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "Have you heard about Bill?",
     "Everyone calls him a Pok\u00e9mon fanatic!",
@@ -2509,29 +2477,14 @@
   {
    "model": "npc_tr1000_brother",
    "pos": [
-    -7,
-    0.0,
-    -7.5
+    2.0,
+    0.5,
+    -2.8
    ],
-   "heading": 0.0,
+   "heading": -1.5708,
    "lines": [
     "There are two types of attacking moves: physical moves and special moves.",
     "If your Pok\u00e9mon\u2019s Attack stat is high, teach it physical moves."
-   ],
-   "wander": false,
-   "room": "town004_t004pc01"
-  },
-  {
-   "model": "npc_tr1340_jyouthf",
-   "pos": [
-    6.5,
-    0.0,
-    -6
-   ],
-   "heading": 0.0,
-   "lines": [
-    "Why don\u2019t you trade Pok\u00e9mon with your friends? You could get a lot more variety by trading.",
-    "The Pok\u00e9mon you get in trades grow quickly, too."
    ],
    "wander": false,
    "room": "town004_t004pc01"
@@ -3085,9 +3038,9 @@
   {
    "model": "npc_tr1510_villagerf",
    "pos": [
-    0,
-    0.0,
-    -6.9
+    -1.0,
+    0.5,
+    -3.95
    ],
    "heading": 0.0,
    "lines": [
@@ -3105,11 +3058,11 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    -5,
-    0.0,
-    -5
+    -4.2,
+    0.5,
+    -1.8
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "A Pok\u00e9 Flute awakens sleeping Pok\u00e9mon. It does so with a sound that only they can hear."
    ],
@@ -3119,11 +3072,11 @@
   {
    "model": "npc_tr1340_jyouthf",
    "pos": [
-    5,
-    0.0,
-    -4
+    -3.8,
+    0.5,
+    1.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "Psst. The woman with the Abra at the corner over there...",
     "Rumor has it that she\u2019s an amazing fortune-teller!"
@@ -3134,11 +3087,11 @@
   {
    "model": "npc_tr1000_brother",
    "pos": [
-    -7,
-    0.0,
-    -7.5
+    2.0,
+    0.5,
+    -2.8
    ],
-   "heading": 0.0,
+   "heading": -1.5708,
    "lines": [
     "If I had a Pok\u00e9mon, I would go to Pok\u00e9mon Road, too!"
    ],
@@ -4009,9 +3962,9 @@
   {
    "model": "npc_tr1510_villagerf",
    "pos": [
-    0,
-    0.0,
-    -6.9
+    -1.0,
+    0.5,
+    -3.95
    ],
    "heading": 0.0,
    "lines": [
@@ -4029,11 +3982,11 @@
   {
    "model": "npc_tr1510_villagerf",
    "pos": [
-    -5,
-    0.0,
-    -5
+    -4.2,
+    0.5,
+    -1.8
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "Pok\u00e9mon\u2019s growth rates differ from species to species."
    ],
@@ -4043,11 +3996,11 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    5,
-    0.0,
-    -4
+    -3.8,
+    0.5,
+    1.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "Silph Co. is widely known to all.",
     "It\u2019s a victim of its own fame. It attracted Team Rocket."
@@ -4058,29 +4011,14 @@
   {
    "model": "npc_tr1000_brother",
    "pos": [
-    -7,
-    0.0,
-    -7.5
+    2.0,
+    0.5,
+    -2.8
    ],
-   "heading": 0.0,
+   "heading": -1.5708,
    "lines": [
     "*sigh*",
     "Wouldn\u2019t it be great if the Elite Four came and stomped out Team Rocket?"
-   ],
-   "wander": false,
-   "room": "town011_t011pc01"
-  },
-  {
-   "model": "npc_tr1010_sister",
-   "pos": [
-    6.5,
-    0.0,
-    -6
-   ],
-   "heading": 0.0,
-   "lines": [
-    "Team Rocket took off! We can go out safely again!",
-    "That\u2019s great!"
    ],
    "wander": false,
    "room": "town011_t011pc01"
@@ -4576,9 +4514,9 @@
   {
    "model": "npc_tr1510_villagerf",
    "pos": [
-    0,
-    0.0,
-    -6.9
+    -1.0,
+    0.5,
+    -3.95
    ],
    "heading": 0.0,
    "lines": [
@@ -4596,11 +4534,11 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    -5,
-    0.0,
-    -5
+    -4.2,
+    0.5,
+    -1.8
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "Team Rocket will do anything for the sake of money!",
     "There is no job too dirty, no deed too heinous, no crime too wicked!"
@@ -4611,11 +4549,11 @@
   {
    "model": "npc_tr1510_villagerf",
    "pos": [
-    5,
-    0.0,
-    -4
+    -3.8,
+    0.5,
+    1.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "I saw Cubone\u2019s mother trying to escape from Team Rocket.",
     "But she got caught...",
@@ -4627,11 +4565,11 @@
   {
    "model": "npc_tr1000_brother",
    "pos": [
-    -7,
-    0.0,
-    -7.5
+    2.0,
+    0.5,
+    -2.8
    ],
-   "heading": 0.0,
+   "heading": -1.5708,
    "lines": [
     "You know how Cubone wear skulls, right?",
     "From what I\u2019ve heard, it seems people will pay a lot for one of those skulls."
@@ -5105,9 +5043,9 @@
   {
    "model": "npc_tr1510_villagerf",
    "pos": [
-    0,
-    0.0,
-    -6.9
+    -1.0,
+    0.5,
+    -3.95
    ],
    "heading": 0.0,
    "lines": [
@@ -5125,11 +5063,11 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    -5,
-    0.0,
-    -5
+    -4.2,
+    0.5,
+    -1.8
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "Even if Pok\u00e9mon are the same level, that doesn\u2019t mean one is always as strong as another.",
     "But a weak Pok\u00e9mon can get stronger the more Candies you give them...or so I hear."
@@ -5140,11 +5078,11 @@
   {
    "model": "npc_tr1500_villagerm",
    "pos": [
-    5,
-    0.0,
-    -4
+    -3.8,
+    0.5,
+    1.4
    ],
-   "heading": 0.0,
+   "heading": 1.5708,
    "lines": [
     "When my Pok\u00e9mon was poisoned the other day, it healed its own poisoning so I wouldn\u2019t worry!",
     "It must love me lots, don\u2019t you think?"
@@ -5155,11 +5093,11 @@
   {
    "model": "npc_tr1000_brother",
    "pos": [
-    -7,
-    0.0,
-    -7.5
+    2.0,
+    0.5,
+    -2.8
    ],
-   "heading": 0.0,
+   "heading": -1.5708,
    "lines": [
     "It\u2019s true that higher-level Pok\u00e9mon are stronger...",
     "But all Pok\u00e9mon have weaknesses, too, based on their types.",
@@ -6130,28 +6068,16 @@
     10.31973934173584
    ]
   },
-  "objects_un_pokecen01_circle01": {
+  "za_pokecen": {
    "min": [
-    -10.963482856750488,
-    -0.10452935844659805,
-    -2.707759141921997
+    -6.05,
+    0.0,
+    -6.06
    ],
    "max": [
-    -5.197931289672852,
-    1.775072693824768,
-    2.707759141921997
-   ]
-  },
-  "objects_un_pokecen01_tablet01": {
-   "min": [
-    -0.30127155780792236,
-    -7.629394360719743e-08,
-    -0.14496742188930511
-   ],
-   "max": [
-    0.3012715280056,
-    0.14211606979370117,
-    0.14496742188930511
+    3.0,
+    5.9,
+    3.0
    ]
   },
   "objects_un_t02house03": {
@@ -6393,18 +6319,6 @@
     49.88990783691406,
     11.953518867492676
    ]
-  },
-  "objects_un_pokecen01_machine01": {
-   "min": [
-    -0.5199468731880188,
-    -1.0681152389224735e-06,
-    -0.20507240295410156
-   ],
-   "max": [
-    0.5199468731880188,
-    0.29851165413856506,
-    0.19959603250026703
-   ]
   }
  },
  "houses": [
@@ -6518,50 +6432,27 @@
   },
   {
    "key": "town002_t002pc01",
-   "model": "objects_un_c01newcity1building01",
+   "model": "za_pokecen",
    "pos": [
     -409.42,
     7.44,
-    142.29
+    138.58
    ],
-   "rot": 0.0,
+   "rot": -0.7854,
    "door": [
     -409.42,
     143.9
    ],
    "kind": "pc",
    "town": "town002",
-   "room": "a_com_building_b01",
+   "face": 0.0,
+   "room": "za_pokecen",
    "room_spawn": [
-    0,
-    0,
-    -2.2
+    1.3,
+    0.5,
+    1.0
    ],
-   "room_heading": 3.1416
-  },
-  {
-   "key": "town002_t002pc01_pad",
-   "model": "objects_un_pokecen01_circle01",
-   "pos": [
-    -401.34,
-    7.44,
-    147.4
-   ],
-   "rot": 0.0,
-   "kind": "prop",
-   "town": "town002"
-  },
-  {
-   "key": "town002_t002pc01_tablet",
-   "model": "objects_un_pokecen01_tablet01",
-   "pos": [
-    -405.92,
-    7.44,
-    143.4
-   ],
-   "rot": 0.0,
-   "kind": "prop",
-   "town": "town002"
+   "room_heading": -2.3562
   },
   {
    "key": "town002_t002r01",
@@ -6703,50 +6594,27 @@
   },
   {
    "key": "town009_t009pc01",
-   "model": "objects_un_c01newcity1building01",
+   "model": "za_pokecen",
    "pos": [
     -418.42,
     0.44,
-    715.29
+    711.58
    ],
-   "rot": 0.0,
+   "rot": -0.7854,
    "door": [
     -418.42,
     716.9
    ],
    "kind": "pc",
    "town": "town009",
-   "room": "a_com_building_b01",
+   "face": 0.0,
+   "room": "za_pokecen",
    "room_spawn": [
-    0,
-    0,
-    -2.2
+    1.3,
+    0.5,
+    1.0
    ],
-   "room_heading": 3.1416
-  },
-  {
-   "key": "town009_t009pc01_pad",
-   "model": "objects_un_pokecen01_circle01",
-   "pos": [
-    -410.34,
-    0.44,
-    720.4
-   ],
-   "rot": 0.0,
-   "kind": "prop",
-   "town": "town009"
-  },
-  {
-   "key": "town009_t009pc01_tablet",
-   "model": "objects_un_pokecen01_tablet01",
-   "pos": [
-    -414.92,
-    0.44,
-    716.4
-   ],
-   "rot": 0.0,
-   "kind": "prop",
-   "town": "town009"
+   "room_heading": -2.3562
   },
   {
    "key": "town009_t009fs01",
@@ -6819,50 +6687,27 @@
   },
   {
    "key": "town008_t008pc01",
-   "model": "objects_un_c01newcity1building01",
+   "model": "za_pokecen",
    "pos": [
     13.58,
     0.4,
-    520.29
+    516.58
    ],
-   "rot": 0.0,
+   "rot": -0.7854,
    "door": [
     13.58,
     521.9
    ],
    "kind": "pc",
    "town": "town008",
-   "room": "a_com_building_b01",
+   "face": 0.0,
+   "room": "za_pokecen",
    "room_spawn": [
-    0,
-    0,
-    -2.2
+    1.3,
+    0.5,
+    1.0
    ],
-   "room_heading": 3.1416
-  },
-  {
-   "key": "town008_t008pc01_pad",
-   "model": "objects_un_pokecen01_circle01",
-   "pos": [
-    21.66,
-    0.4,
-    525.4
-   ],
-   "rot": 0.0,
-   "kind": "prop",
-   "town": "town008"
-  },
-  {
-   "key": "town008_t008pc01_tablet",
-   "model": "objects_un_pokecen01_tablet01",
-   "pos": [
-    17.08,
-    0.4,
-    521.4
-   ],
-   "rot": 0.0,
-   "kind": "prop",
-   "town": "town008"
+   "room_heading": -2.3562
   },
   {
    "key": "town008_t008fs01",
@@ -7119,50 +6964,27 @@
   },
   {
    "key": "town003_t003pc01",
-   "model": "objects_un_c01newcity1building01",
+   "model": "za_pokecen",
    "pos": [
     -468.13,
     2.89,
-    -555.87
+    -559.58
    ],
-   "rot": 0.0,
+   "rot": -0.7854,
    "door": [
     -468.13,
     -554.26
    ],
    "kind": "pc",
    "town": "town003",
-   "room": "a_com_building_b01",
+   "face": 0.0,
+   "room": "za_pokecen",
    "room_spawn": [
-    0,
-    0,
-    -2.2
+    1.3,
+    0.5,
+    1.0
    ],
-   "room_heading": 3.1416
-  },
-  {
-   "key": "town003_t003pc01_pad",
-   "model": "objects_un_pokecen01_circle01",
-   "pos": [
-    -460.05,
-    2.89,
-    -550.76
-   ],
-   "rot": 0.0,
-   "kind": "prop",
-   "town": "town003"
-  },
-  {
-   "key": "town003_t003pc01_tablet",
-   "model": "objects_un_pokecen01_tablet01",
-   "pos": [
-    -464.63,
-    2.89,
-    -554.76
-   ],
-   "rot": 0.0,
-   "kind": "prop",
-   "town": "town003"
+   "room_heading": -2.3562
   },
   {
    "key": "town003_t003fs01",
@@ -7258,50 +7080,27 @@
   },
   {
    "key": "town004_t004pc01",
-   "model": "objects_un_c01newcity1building01",
+   "model": "za_pokecen",
    "pos": [
     283.82,
     0.94,
-    -526.47
+    -530.18
    ],
-   "rot": 0.0,
+   "rot": -0.7854,
    "door": [
     283.82,
     -524.86
    ],
    "kind": "pc",
    "town": "town004",
-   "room": "a_com_building_b01",
+   "face": 0.0,
+   "room": "za_pokecen",
    "room_spawn": [
-    0,
-    0,
-    -2.2
+    1.3,
+    0.5,
+    1.0
    ],
-   "room_heading": 3.1416
-  },
-  {
-   "key": "town004_t004pc01_pad",
-   "model": "objects_un_pokecen01_circle01",
-   "pos": [
-    291.9,
-    0.94,
-    -521.36
-   ],
-   "rot": 0.0,
-   "kind": "prop",
-   "town": "town004"
-  },
-  {
-   "key": "town004_t004pc01_tablet",
-   "model": "objects_un_pokecen01_tablet01",
-   "pos": [
-    287.32,
-    0.94,
-    -525.36
-   ],
-   "rot": 0.0,
-   "kind": "prop",
-   "town": "town004"
+   "room_heading": -2.3562
   },
   {
    "key": "town004_t004r03",
@@ -7535,50 +7334,27 @@
   },
   {
    "key": "town007_t007pc01",
-   "model": "objects_un_c01newcity1building01",
+   "model": "za_pokecen",
    "pos": [
     -32.26,
     2.04,
-    -172.65
+    -176.36
    ],
-   "rot": 0.0,
+   "rot": -0.7854,
    "door": [
     -32.26,
     -171.04
    ],
    "kind": "pc",
    "town": "town007",
-   "room": "a_com_building_b01",
+   "face": 0.0,
+   "room": "za_pokecen",
    "room_spawn": [
-    0,
-    0,
-    -2.2
+    1.3,
+    0.5,
+    1.0
    ],
-   "room_heading": 3.1416
-  },
-  {
-   "key": "town007_t007pc01_pad",
-   "model": "objects_un_pokecen01_circle01",
-   "pos": [
-    -24.18,
-    2.04,
-    -167.54
-   ],
-   "rot": 0.0,
-   "kind": "prop",
-   "town": "town007"
-  },
-  {
-   "key": "town007_t007pc01_tablet",
-   "model": "objects_un_pokecen01_tablet01",
-   "pos": [
-    -28.76,
-    2.04,
-    -171.54
-   ],
-   "rot": 0.0,
-   "kind": "prop",
-   "town": "town007"
+   "room_heading": -2.3562
   },
   {
    "key": "town007_t007r07",
@@ -7927,50 +7703,27 @@
   },
   {
    "key": "town011_t011pc01",
-   "model": "objects_un_c01newcity1building01",
+   "model": "za_pokecen",
    "pos": [
     240.23,
     4.82,
-    -107.13
+    -110.84
    ],
-   "rot": 0.0,
+   "rot": -0.7854,
    "door": [
     240.23,
     -105.52
    ],
    "kind": "pc",
    "town": "town011",
-   "room": "a_com_building_b01",
+   "face": 0.0,
+   "room": "za_pokecen",
    "room_spawn": [
-    0,
-    0,
-    -2.2
+    1.3,
+    0.5,
+    1.0
    ],
-   "room_heading": 3.1416
-  },
-  {
-   "key": "town011_t011pc01_pad",
-   "model": "objects_un_pokecen01_circle01",
-   "pos": [
-    248.31,
-    4.82,
-    -102.02
-   ],
-   "rot": 0.0,
-   "kind": "prop",
-   "town": "town011"
-  },
-  {
-   "key": "town011_t011pc01_tablet",
-   "model": "objects_un_pokecen01_tablet01",
-   "pos": [
-    243.73,
-    4.82,
-    -106.02
-   ],
-   "rot": 0.0,
-   "kind": "prop",
-   "town": "town011"
+   "room_heading": -2.3562
   },
   {
    "key": "town011_t011fs01",
@@ -8043,50 +7796,27 @@
   },
   {
    "key": "town005_t005pc01",
-   "model": "objects_un_c01newcity1building01",
+   "model": "za_pokecen",
    "pos": [
     658.4,
     0.44,
-    -122.55
+    -126.26
    ],
-   "rot": 0.0,
+   "rot": -0.7854,
    "door": [
     658.4,
     -120.94
    ],
    "kind": "pc",
    "town": "town005",
-   "room": "a_com_building_b01",
+   "face": 0.0,
+   "room": "za_pokecen",
    "room_spawn": [
-    0,
-    0,
-    -2.2
+    1.3,
+    0.5,
+    1.0
    ],
-   "room_heading": 3.1416
-  },
-  {
-   "key": "town005_t005pc01_pad",
-   "model": "objects_un_pokecen01_circle01",
-   "pos": [
-    666.48,
-    0.44,
-    -117.44
-   ],
-   "rot": 0.0,
-   "kind": "prop",
-   "town": "town005"
-  },
-  {
-   "key": "town005_t005pc01_tablet",
-   "model": "objects_un_pokecen01_tablet01",
-   "pos": [
-    661.9,
-    0.44,
-    -121.44
-   ],
-   "rot": 0.0,
-   "kind": "prop",
-   "town": "town005"
+   "room_heading": -2.3562
   },
   {
    "key": "town005_t005fs01",
@@ -8297,50 +8027,27 @@
   },
   {
    "key": "town006_t006pc01",
-   "model": "objects_un_c01newcity1building01",
+   "model": "za_pokecen",
    "pos": [
     230.27,
     0.44,
-    154.98
+    151.27
    ],
-   "rot": 0.0,
+   "rot": -0.7854,
    "door": [
     230.27,
     156.59
    ],
    "kind": "pc",
    "town": "town006",
-   "room": "a_com_building_b01",
+   "face": 0.0,
+   "room": "za_pokecen",
    "room_spawn": [
-    0,
-    0,
-    -2.2
+    1.3,
+    0.5,
+    1.0
    ],
-   "room_heading": 3.1416
-  },
-  {
-   "key": "town006_t006pc01_pad",
-   "model": "objects_un_pokecen01_circle01",
-   "pos": [
-    238.35,
-    0.44,
-    160.09
-   ],
-   "rot": 0.0,
-   "kind": "prop",
-   "town": "town006"
-  },
-  {
-   "key": "town006_t006pc01_tablet",
-   "model": "objects_un_pokecen01_tablet01",
-   "pos": [
-    233.77,
-    0.44,
-    156.09
-   ],
-   "rot": 0.0,
-   "kind": "prop",
-   "town": "town006"
+   "room_heading": -2.3562
   },
   {
    "key": "town006_lighthouse",
@@ -8370,13 +8077,13 @@
   "a_com_building_a02",
   "a_com_building_a03",
   "a_com_building_a04",
-  "a_com_building_b01",
   "a_com_house_a01",
   "a_com_house_a02",
   "a_com_house_a03",
   "a_t01_i01",
   "a_t03_g01",
-  "a_t10_i01"
+  "a_t10_i01",
+  "za_pokecen"
  ],
  "routes": {
   "road023": {
@@ -16504,186 +16211,5 @@
    ]
   }
  },
- "room_props": [
-  {
-   "room": "town002_t002pc01",
-   "model": "objects_un_pokecen01_machine01",
-   "pos": [
-    0,
-    0,
-    -5.8
-   ],
-   "rot": 0.0
-  },
-  {
-   "room": "town002_t002pc01",
-   "model": "objects_un_pokecen01_tablet01",
-   "pos": [
-    3.0,
-    0,
-    -6.2
-   ],
-   "rot": 0.0
-  },
-  {
-   "room": "town009_t009pc01",
-   "model": "objects_un_pokecen01_machine01",
-   "pos": [
-    0,
-    0,
-    -5.8
-   ],
-   "rot": 0.0
-  },
-  {
-   "room": "town009_t009pc01",
-   "model": "objects_un_pokecen01_tablet01",
-   "pos": [
-    3.0,
-    0,
-    -6.2
-   ],
-   "rot": 0.0
-  },
-  {
-   "room": "town008_t008pc01",
-   "model": "objects_un_pokecen01_machine01",
-   "pos": [
-    0,
-    0,
-    -5.8
-   ],
-   "rot": 0.0
-  },
-  {
-   "room": "town008_t008pc01",
-   "model": "objects_un_pokecen01_tablet01",
-   "pos": [
-    3.0,
-    0,
-    -6.2
-   ],
-   "rot": 0.0
-  },
-  {
-   "room": "town003_t003pc01",
-   "model": "objects_un_pokecen01_machine01",
-   "pos": [
-    0,
-    0,
-    -5.8
-   ],
-   "rot": 0.0
-  },
-  {
-   "room": "town003_t003pc01",
-   "model": "objects_un_pokecen01_tablet01",
-   "pos": [
-    3.0,
-    0,
-    -6.2
-   ],
-   "rot": 0.0
-  },
-  {
-   "room": "town004_t004pc01",
-   "model": "objects_un_pokecen01_machine01",
-   "pos": [
-    0,
-    0,
-    -5.8
-   ],
-   "rot": 0.0
-  },
-  {
-   "room": "town004_t004pc01",
-   "model": "objects_un_pokecen01_tablet01",
-   "pos": [
-    3.0,
-    0,
-    -6.2
-   ],
-   "rot": 0.0
-  },
-  {
-   "room": "town007_t007pc01",
-   "model": "objects_un_pokecen01_machine01",
-   "pos": [
-    0,
-    0,
-    -5.8
-   ],
-   "rot": 0.0
-  },
-  {
-   "room": "town007_t007pc01",
-   "model": "objects_un_pokecen01_tablet01",
-   "pos": [
-    3.0,
-    0,
-    -6.2
-   ],
-   "rot": 0.0
-  },
-  {
-   "room": "town011_t011pc01",
-   "model": "objects_un_pokecen01_machine01",
-   "pos": [
-    0,
-    0,
-    -5.8
-   ],
-   "rot": 0.0
-  },
-  {
-   "room": "town011_t011pc01",
-   "model": "objects_un_pokecen01_tablet01",
-   "pos": [
-    3.0,
-    0,
-    -6.2
-   ],
-   "rot": 0.0
-  },
-  {
-   "room": "town005_t005pc01",
-   "model": "objects_un_pokecen01_machine01",
-   "pos": [
-    0,
-    0,
-    -5.8
-   ],
-   "rot": 0.0
-  },
-  {
-   "room": "town005_t005pc01",
-   "model": "objects_un_pokecen01_tablet01",
-   "pos": [
-    3.0,
-    0,
-    -6.2
-   ],
-   "rot": 0.0
-  },
-  {
-   "room": "town006_t006pc01",
-   "model": "objects_un_pokecen01_machine01",
-   "pos": [
-    0,
-    0,
-    -5.8
-   ],
-   "rot": 0.0
-  },
-  {
-   "room": "town006_t006pc01",
-   "model": "objects_un_pokecen01_tablet01",
-   "pos": [
-    3.0,
-    0,
-    -6.2
-   ],
-   "rot": 0.0
-  }
- ]
+ "room_props": []
 }

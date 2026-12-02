@@ -386,6 +386,8 @@ func close() -> void:
 	queue_free()
 
 func _input(e: InputEvent) -> void:
+	if UpdateUI.open:
+		return                         # the update pop-up keeps its own taps
 	if not visible or _closing or _sub != null or _screens.is_empty():
 		return
 	var pos := Vector2(-1, -1)

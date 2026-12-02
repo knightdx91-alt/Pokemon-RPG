@@ -190,6 +190,8 @@ func _layout() -> void:
 	_status.size = Vector2(600, 60)
 
 func _input(e: InputEvent) -> void:
+	if UpdateUI.open:
+		return                         # the update pop-up keeps its own taps
 	var tap := (e is InputEventScreenTouch and (e as InputEventScreenTouch).pressed) \
 		or (e is InputEventMouseButton and (e as InputEventMouseButton).pressed and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT) \
 		or e.is_action_pressed("ui_accept")

@@ -10,6 +10,10 @@ var _bar: ProgressBar
 var _go: Button
 var _later: Button
 var _info: Dictionary
+## True while the pop-up is showing: screens that read taps in _input (title, menus) leave them to the pop-up.
+var open: bool:
+	get:
+		return _shade != null and _shade.visible
 
 func _ready() -> void:
 	layer = 100

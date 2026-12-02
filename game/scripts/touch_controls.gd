@@ -180,6 +180,8 @@ func _style_chip(b: Button) -> void:
 # --- input ---
 
 func _input(e: InputEvent) -> void:
+	if UpdateUI.open:
+		return                         # the update pop-up keeps its own taps
 	if not enabled:
 		return
 	if e is InputEventScreenTouch:
