@@ -1082,3 +1082,6 @@ git works).
 - v0.4.73 (owner: "Oak's animations kept repeating fast"): Oak no longer starts / stops talking on every page. `_say` starts
   the speak motion and `_oak_quiet()` returns him to standing only when no new line follows within 1.5 s, so a conversation
   is one long talking motion as in Let's Go; the speak loop plays at 0.85 speed.
+- v0.4.74 (owner: Oak's motion "repeating every second"): sv_intro `_idle()` set EVERY animation to loop, so Oak's
+  half-second speak_start looped forever and the queued speak / idle never started. One-shot pieces (`*_start`, `*_end`,
+  yes / no / give) now stay LOOP_NONE. Rule: never loop all of a model's animations blindly when it has one-shot pieces.

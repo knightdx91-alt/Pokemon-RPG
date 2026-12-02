@@ -118,7 +118,10 @@ func _idle(n: Node3D) -> void:
 	for ap in n.find_children("*", "AnimationPlayer", true, false):
 		var p := ap as AnimationPlayer
 		for a in p.get_animation_list():
-			p.get_animation(a).loop_mode = Animation.LOOP_LINEAR
+			# only real loops loop: Oak's one-shot pieces (speak_start / speak_end, yes, no, give...) must finish, or a queued
+			# animation never starts and the half-second piece replays forever (0.4.73's "repeating every second")
+			var one_shot := String(a).ends_with("_start") or String(a).ends_with("_end") or a in ["yes", "no", "give"]
+			p.get_animation(a).loop_mode = Animation.LOOP_NONE if one_shot else Animation.LOOP_LINEAR
 		if p.has_animation("idle"):
 			p.play("idle")
 
