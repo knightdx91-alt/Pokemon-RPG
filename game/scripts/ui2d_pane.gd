@@ -116,7 +116,9 @@ func setup(p: Dictionary, parent: Ui2dPane, mat_from: Ui2d = null) -> void:
 			var texs: Array = L.get("textures", [])
 			var ti := int(maps[0].tex)
 			if ti < texs.size():
-				tex = Ui2d.texture(owner_layout.archive, String(texs[ti]))
+				var tn := String(texs[ti])
+				# "dummy_..." pictures are filled at run time by the game (3D renders, icons): none until the menu sets one
+				tex = null if tn.begins_with("dummy_") else Ui2d.texture(owner_layout.archive, tn)
 				tex_wanted = true
 		var srt: Array = mat.get("srt", [])
 		if not srt.is_empty():
@@ -290,6 +292,13 @@ func text_width() -> float:
 ## = starting at the pane / centred on it / ending at it.
 func layout_align() -> void:
 	if kind != "ali":
+		return
+	# rows of parts / pictures were laid out by the layout tool already; only rows with text move (their width changes)
+	var has_text := false
+	for c in get_children():
+		if c is Ui2dPane and (c as Ui2dPane).kind == "txt":
+			has_text = true
+	if not has_text:
 		return
 	var kids: Array = []
 	var text_h := 0.0

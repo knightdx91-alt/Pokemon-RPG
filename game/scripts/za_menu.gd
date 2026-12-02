@@ -314,9 +314,13 @@ func _input(e: InputEvent) -> void:
 		_pop()
 	elif n > 0 and e.is_action_pressed("ui_down"):
 		get_viewport().set_input_as_handled()
+		if sc.has("scroll") and bool((sc.scroll as Callable).call(sel, 1)):
+			return
 		_focus((sel + 1) % n)
 	elif n > 0 and e.is_action_pressed("ui_up"):
 		get_viewport().set_input_as_handled()
+		if sc.has("scroll") and bool((sc.scroll as Callable).call(sel, -1)):
+			return
 		_focus((sel + n - 1) % n)
 	elif sc.has("lr") and (e.is_action_pressed("ui_left") or e.is_action_pressed("ui_right")):
 		get_viewport().set_input_as_handled()
@@ -378,6 +382,8 @@ func _main_tap(i: int) -> void:
 	match String(BUTTONS[i][3]):
 		"settings":
 			_push(_help_screen())
+		"bag":
+			_bag_open()
 		_:
 			_open_old(String(BUTTONS[i][3]))
 
@@ -557,3 +563,244 @@ func _setting_touch(pos: Vector2) -> bool:
 					_set_setting(i, k)
 					return true
 	return false
+
+# --- Bag (Z-A's satchel: bag_top_00) ------------------------------------------------------------------------
+# Z-A's nine tabs carry our pockets (its icons: medicine, balls, berries, candy, rings, DNA, treasures, keys, food)
+const BAG_TABS := [["Medicine"], ["Poké Balls"], ["Berries"], ["Other Items"], ["Battle Items"], ["TMs"],
+	["Treasures", "Materials"], ["Key Items"], ["Picnic Items"]]
+const BAG_TAB_NAMES := ["Medicine", "Poké Balls", "Berries", "Other Items", "Battle Items", "TMs", "Treasures",
+	"Key Items", "Picnic Items"]
+const BAG_ROWS := 7
+
+var _bag_tab := 0
+var _bag_ids: Array = []
+var _bag_scroll := 0
+var _bag_item := -1
+var _bag_using := false
+
+static func item_icon(index: int) -> Texture2D:
+	var key := -1000 - index
+	if _icons.has(key):
+		return _icons[key]
+	if index < 0:
+		return null
+	var atlas: Texture2D = load("res://assets/sv_ui/item_icons.png")
+	var img := atlas.get_image().get_region(Rect2i((index % 32) * 64, (index / 32) * 64, 64, 64))
+	var t := ImageTexture.create_from_image(img)
+	_icons[key] = t
+	return t
+
+func _bag_screen() -> Dictionary:
+	var u := Ui2d.make("bag", "bag_top_00")
+	var list := u.part("L_list_item_00")
+	var rows: Array = []
+	for i in BAG_ROWS:
+		var b: Ui2d = list.part("L_button_item_00") if i == 0 else list.clone_part("L_button_item_00", Vector2(0, 108.0 * i))
+		rows.append({"ui": b, "hit": b.pane("P_bg_00")})
+	for n in ["N_sort", "L_scrollbar_00", "L_numselect_00", "L_cursor_00"]:
+		var p := u.pane(n)
+		if p:
+			p.hide_pane()
+	var sb := list.pane("L_scrollbar_00")
+	if sb:
+		sb.hide_pane()
+	u.play("ptn_item", false, 0.0, true)
+	var sc := {"L": u, "rows": rows, "sel": 0, "tap": _bag_tap, "lr": _bag_lr, "touch": _bag_touch, "bg": true,
+		"scroll": _bag_key_scroll}
+	sc["on_focus"] = func(k: int):
+		var idx := _bag_scroll + k
+		if idx < _bag_ids.size():
+			_bag_item = int(_bag_ids[idx])
+			_bag_using = false
+			_bag_detail()
+	_bag_fill_party(u)
+	return sc
+
+func _bag_open() -> void:
+	var sc := _bag_screen()
+	_push(sc)
+	_bag_set_tab(_bag_tab)
+
+func _bag_set_tab(t: int) -> void:
+	_bag_tab = posmod(t, BAG_TABS.size())
+	var sc := _top()
+	var u: Ui2d = sc.L
+	var tabs := u.part("L_tab_00")
+	for k in BAG_TABS.size():
+		var ic := tabs.part("L_icon_%02d" % k) if tabs else null
+		if ic:
+			ic.play("ptn_icon", false, float(k), true)
+			ic.play("active" if k == _bag_tab else "passive", false, -1.0, true)
+			ic.pane("T_title_tab_00").text = String(BAG_TAB_NAMES[k])
+			for hide in ["P_icon_check", "L_icon_new"]:
+				var hp := ic.pane(hide)
+				if hp:
+					hp.hide_pane()
+	var sw := tabs.part("L_switch_h_00") if tabs else null
+	if sw:
+		for hide in ["P_icon_00", "P_icon_01"]:
+			var hp := sw.pane(hide)
+			if hp:
+				hp.hide_pane()
+	var bag: Dictionary = Save.data.get("bag", {})
+	_bag_ids = []
+	for id in bag:
+		if int(bag[id]) > 0 and (BAG_TABS[_bag_tab] as Array).has(String(Save.item(id).get("pocket", ""))):
+			_bag_ids.append(int(id))
+	_bag_ids.sort()
+	_bag_scroll = 0
+	_bag_item = int(_bag_ids[0]) if not _bag_ids.is_empty() else -1
+	_bag_using = false
+	var none := u.pane("N_sec_noitem_00")
+	if none:
+		none.p_visible = _bag_ids.is_empty()
+		none.apply()
+	_bag_rows()
+	sc["sel"] = 0
+	_focus(0, true)
+	_bag_detail()
+
+func _bag_rows() -> void:
+	var sc := _top()
+	var bag: Dictionary = Save.data.get("bag", {})
+	for i in BAG_ROWS:
+		var b: Ui2d = sc.rows[i].ui
+		var idx := _bag_scroll + i
+		b.visible = idx < _bag_ids.size()
+		if not b.visible:
+			continue
+		var id := int(_bag_ids[idx])
+		var it := Save.item(id)
+		b.pane("T_name_00").text = String(it.get("name", "?"))
+		b.pane("T_num_00").text = str(int(bag.get(str(id), 0)))
+		var ic := b.pane("P_icon_item_00")
+		if ic:
+			ic.tex = item_icon(int(it.get("icon", -1)))
+		for hide in ["P_icon_favo_00", "L_icon_new_00", "L_check_00"]:
+			var p := b.pane(hide)
+			if p:
+				p.hide_pane()
+		b.play("unselect", false, -1.0, true)
+	var rows: Array = sc.rows
+	var vis: Array = []
+	for i in BAG_ROWS:
+		vis.append(rows[i] if (rows[i].ui as Ui2d).visible else {"ui": rows[i].ui, "hit": null})
+	sc["rows"] = vis
+
+func _bag_detail(msg := "") -> void:
+	var u: Ui2d = _top().L
+	var nm := u.pane("T_name_00")
+	var dt := u.pane("T_detail_00")
+	if _bag_item < 0:
+		if nm: nm.text = ""
+		if dt: dt.text = msg
+		return
+	var it := Save.item(_bag_item)
+	if nm:
+		nm.text = String(it.get("name", ""))
+	if dt:
+		var d := String(it.get("desc", ""))
+		if _bag_using:
+			d = "Tap the Pokémon to use the %s on." % String(it.get("name", ""))
+		dt.text = msg if msg != "" else _wrap(d, 40)
+
+static func _wrap(t: String, n: int) -> String:
+	var out := ""
+	var line := ""
+	for w in t.split(" "):
+		if line.length() + w.length() + 1 > n and line != "":
+			out += line + "\n"
+			line = w
+		else:
+			line = w if line == "" else line + " " + w
+	return out + line
+
+func _bag_tap(i: int) -> void:
+	var idx := _bag_scroll + i
+	if idx >= _bag_ids.size():
+		return
+	var id := int(_bag_ids[idx])
+	if id != _bag_item:
+		_bag_item = id
+		_bag_using = false
+		_bag_detail()
+		return
+	var it := Save.item(id)
+	if int(it.get("heal", 0)) > 0 or int(it.get("revive", 0)) > 0:
+		_bag_using = not _bag_using
+		_bag_detail()
+
+func _bag_lr(_i: int, dir: int) -> void:
+	_bag_set_tab(_bag_tab + dir)
+
+func _bag_touch(pos: Vector2) -> bool:
+	var u: Ui2d = _top().L
+	var tabs := u.part("L_tab_00")
+	for k in BAG_TABS.size():
+		var p := tabs.pane("L_icon_%02d" % k) if tabs else null
+		if p and p.global_rect().grow(-110).has_point(pos):
+			_bag_set_tab(k)
+			return true
+	var list := u.part("L_temochi_00")
+	var party: Array = Save.data.get("party", [])
+	if list:
+		for i in party.size():
+			var pane := list.pane("L_temochi_btn_%02d" % i)
+			if pane and pane.global_rect().has_point(pos):
+				if _bag_using:
+					_bag_use_on(i)
+				return true
+	# swipe-free scrolling: taps above / below the list page it
+	var first: Ui2dPane = (_top().rows[0] as Dictionary).hit
+	if first and _bag_ids.size() > BAG_ROWS:
+		var r := first.global_rect()
+		var lr: Ui2dPane = u.part("L_list_item_00").pane("S_scissor_00")
+		if lr and lr.global_rect().has_point(pos) and not r.has_point(pos):
+			pass
+	return false
+
+## Keys past the last / first visible row scroll the list.
+func _bag_key_scroll(sel: int, d: int) -> bool:
+	var n := mini(BAG_ROWS, _bag_ids.size())
+	if (d > 0 and sel >= n - 1 and _bag_scroll + n < _bag_ids.size()) or (d < 0 and sel == 0 and _bag_scroll > 0):
+		_bag_scroll_by(d)
+		_bag_item = int(_bag_ids[_bag_scroll + sel])
+		_bag_detail()
+		return true
+	return false
+
+func _bag_scroll_by(d: int) -> void:
+	var mx := maxi(0, _bag_ids.size() - BAG_ROWS)
+	_bag_scroll = clampi(_bag_scroll + d, 0, mx)
+	_bag_rows()
+
+func _bag_use_on(i: int) -> void:
+	var party: Array = Save.data.get("party", [])
+	var p: Dictionary = party[i]
+	var it := Save.item(_bag_item)
+	var mx := int(Save.stats(p).hp)
+	var msg := "It won't have any effect."
+	if int(it.get("revive", 0)) > 0 and int(p.hp) <= 0:
+		p.hp = maxi(1, mx / 2)
+		msg = "%s was revived!" % Save.display_name(p)
+		Save.add_item(_bag_item, -1)
+	elif int(it.get("heal", 0)) > 0 and int(p.hp) > 0 and int(p.hp) < mx:
+		var before := int(p.hp)
+		p.hp = mini(mx, int(p.hp) + int(it.heal))
+		msg = "%s's HP was restored by %d points." % [Save.display_name(p), int(p.hp) - before]
+		Save.add_item(_bag_item, -1)
+	_bag_using = false
+	_bag_fill_party(_top().L)
+	var keep := _bag_item
+	var bag: Dictionary = Save.data.get("bag", {})
+	if int(bag.get(str(keep), 0)) <= 0:
+		_bag_set_tab(_bag_tab)
+	else:
+		_bag_rows()
+	_bag_detail(msg)
+
+func _bag_fill_party(u: Ui2d) -> void:
+	var save_L := L
+	L = u
+	_fill_party()
+	L = save_L
