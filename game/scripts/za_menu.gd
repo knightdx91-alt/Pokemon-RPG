@@ -251,6 +251,10 @@ func _pop() -> void:
 		close()
 		return
 	var sc: Dictionary = _screens.pop_back()
+	if sc.has("mons"):
+		_mv_key = ""
+		_mv_sprite = null
+		_radar = null
 	var old: Ui2d = sc.L
 	old.play("out")
 	get_tree().create_timer(0.2).timeout.connect(old.queue_free)
@@ -374,7 +378,7 @@ func _main_touch(pos: Vector2) -> bool:
 		var pane := list.pane("L_temochi_btn_%02d" % i)
 		if pane and pane.global_rect().has_point(pos):
 			_focus(0)
-			_main_tap(0)
+			_status_open(i)
 			return true
 	return false
 
@@ -384,6 +388,8 @@ func _main_tap(i: int) -> void:
 			_push(_help_screen())
 		"bag":
 			_bag_open()
+		"party":
+			_status_open(0)
 		_:
 			_open_old(String(BUTTONS[i][3]))
 
@@ -804,3 +810,306 @@ func _bag_fill_party(u: Ui2d) -> void:
 	L = u
 	_fill_party()
 	L = save_L
+
+# --- Pokémon summary (Z-A's status_top_00) ------------------------------------------------------------------
+# Party along the top, the Pokémon (its icon for now) with name / level / types, and Z-A's four pages: info, moves,
+# stats (the radar chart, drawn from the real stats) and the trainer memo.
+const TYPE_INDEX := {"Normal": 0, "Fighting": 1, "Flying": 2, "Poison": 3, "Ground": 4, "Rock": 5, "Bug": 6,
+	"Ghost": 7, "Steel": 8, "Fire": 9, "Water": 10, "Grass": 11, "Electric": 12, "Psychic": 13, "Ice": 14,
+	"Dragon": 15, "Dark": 16, "Fairy": 17}
+const TYPE_FILE := ["normal", "kakutou", "hikou", "doku", "jimen", "iwa", "mushi", "ghost", "hagane", "honoo", "mizu",
+	"kusa", "denki", "esper", "koori", "dragon", "aku", "yousei"]
+const RADAR_KEYS := ["hp", "atk", "def", "spe", "spd", "spa"]   # the chart's six corners, clockwise from the top
+
+var _st_mon := 0
+var _st_page := 0
+var _radar: Node2D
+
+static func type_tex(t: String) -> Texture2D:
+	var i := int(TYPE_INDEX.get(t, 0))
+	return Ui2d.texture("status", "grptxt_icon_type_%02d_%s_00^s" % [i, TYPE_FILE[i]])
+
+func _status_open(mon := 0) -> void:
+	var u := Ui2d.make("status", "status_top_00")
+	var list := u.part("L_temochi_00")
+	var party: Array = Save.data.get("party", [])
+	var mons: Array = []
+	for i in 6:
+		var b: Ui2d = list.part("L_temochi_btn_00") if i == 0 else list.clone_part("L_temochi_btn_00", Vector2(84.0 * i, 0))
+		mons.append(b)
+		if i < party.size():
+			b.pane("P_icon_00").tex = poke_icon(int(party[i].dex))
+			b.play("empty_not", false, -1.0, true)
+			b.play("unselect", false, -1.0, true)
+		else:
+			b.play("empty", false, -1.0, true)
+	list.play("ptn_num", false, float(clampi(party.size() - 1, 0, 5)), true)
+	for n in ["L_cursor_00", "N_box_poke_00"]:
+		var p := u.pane(n)
+		if p:
+			p.hide_pane()
+	for n in ["N_left_00", "N_right_00", "N_visible_00"]:
+		var p := list.pane(n)
+		if p:
+			p.hide_pane()
+	var tabs := u.part("L_tab_icon_00")
+	var rows: Array = []
+	for k in 4:
+		var ti := tabs.part("L_icon_tab_%02d" % k) if tabs else null
+		if ti:
+			ti.play("ptn_icon", false, float(k), true)
+		rows.append({"ui": ti if ti else u, "hit": tabs.pane("L_icon_tab_%02d" % k) if tabs else null})
+	var sw := tabs.part("L_tab_switch") if tabs else null
+	if sw:
+		sw.visible = false
+	var sc := {"L": u, "rows": [], "sel": 0, "tap": func(_i): pass, "touch": _status_touch, "bg": true,
+		"lr": func(_i, d): _status_mon(_st_mon + d), "tabs": rows, "mons": mons}
+	_push(sc)
+	_st_page = 0
+	_status_mon(mon)
+
+func _status_touch(pos: Vector2) -> bool:
+	var sc := _top()
+	var party: Array = Save.data.get("party", [])
+	for k in 4:
+		var h: Ui2dPane = sc.tabs[k].hit
+		if h and h.global_rect().grow(-6).has_point(pos):
+			_status_page(k)
+			return true
+	for i in mini(6, party.size()):
+		var b: Ui2d = sc.mons[i]
+		var hp := b.pane("P_bg_00")
+		if hp and hp.global_rect().has_point(pos):
+			_status_mon(i)
+			return true
+	var u: Ui2d = sc.L
+	if _st_page == 1:
+		for k in 4:
+			var sp := u.pane("L_skill_list_%02d" % k)
+			if sp and sp.global_rect().has_point(pos):
+				_status_move(k)
+				return true
+	return pos.y > 0.0     # anything else on this page does nothing (Back closes it)
+
+func _status_page(k: int) -> void:
+	_st_page = posmod(k, 4)
+	var sc := _top()
+	var u: Ui2d = sc.L
+	u.play("ptn_status", false, float(_st_page), true)
+	for i in 4:
+		var t: Ui2d = sc.tabs[i].ui
+		t.play("active" if i == _st_page else "passive", false, -1.0, true)
+	if _radar:
+		_radar.visible = _st_page == 2
+
+func _status_mon(i: int) -> void:
+	var party: Array = Save.data.get("party", [])
+	if party.is_empty():
+		return
+	_st_mon = posmod(i, party.size())
+	var sc := _top()
+	var u: Ui2d = sc.L
+	for k in mini(6, party.size()):
+		(sc.mons[k] as Ui2d).play("select" if k == _st_mon else "unselect", false, -1.0, true)
+	var p: Dictionary = party[_st_mon]
+	var s := Save.sp(int(p.dex))
+	var st := Save.stats(p)
+	u.pane("T_nickname_00").text = Save.display_name(p)
+	u.pane("T_lvl_00").text = "Lv. %d" % int(p.level)
+	var types: Array = s.get("types", [])
+	for k in 2:
+		var tp := u.part("L_type_%02d" % k)
+		if tp:
+			tp.visible = k < types.size()
+			if k < types.size():
+				tp.pane("P_type_text_00").tex = type_tex(String(types[k]))
+	var g := u.part("L_seibetsu_00")
+	if g:
+		var gender := String(p.get("gender", "none"))
+		g.visible = gender != "none"
+		g.play("ptn_seibetsu", false, 0.0 if gender == "male" else 1.0, true)
+	var rare := u.pane("P_rare_00")
+	if rare:
+		rare.p_visible = bool(p.get("shiny", false))
+		rare.apply()
+	var bs := u.pane("P_bspoke_00")
+	if bs:
+		bs.hide_pane()
+	_status_model(u, p)
+	for n in ["L_sick_00", "N_parent_00/L_lang_00"]:
+		var hp := u.pane(n)
+		if hp:
+			hp.hide_pane()
+	# page 0: info
+	u.pane("T_dex_num_00").text = "%04d" % int(p.dex)
+	u.pane("T_name_00").text = String(s.get("name", ""))
+	var lo := Save.exp_for(int(p.dex), int(p.level))
+	var hi := Save.exp_for(int(p.dex), int(p.level) + 1)
+	var ex := int(p.get("exp", lo))
+	u.pane("T_exp_num_00").text = commas(ex)
+	u.pane("T_nextexp_num_00").text = commas(maxi(0, hi - ex))
+	var eg := u.part("L_gauge_exp_00")
+	if eg:
+		_set_gauge(eg, float(ex - lo) / maxf(1.0, float(hi - lo)))
+	u.pane("T_parent_name_00").text = String(Save.data.get("name", ""))
+	u.pane("T_id_num_00").text = "%06d" % (int(Save.data.get("trainer_id", 0)) % 1000000)
+	for n in ["P_base_height_00", "P_base_mark_00", "L_gen_00"]:
+		var hp := u.pane(n)
+		if hp:
+			hp.hide_pane()
+	# page 1: moves
+	var mv: Array = p.get("moves", [])
+	for k in 4:
+		var b := u.part("L_skill_list_%02d" % k)
+		if b == null:
+			continue
+		if k < mv.size():
+			var m: Dictionary = Save.moves.get(str(int(mv[k].id)), {})
+			b.play("empty_not", false, -1.0, true)
+			b.play("unselect", false, -1.0, true)
+			b.pane("T_skill_00").text = String(m.get("name", "?"))
+			b.play("switch_type", false, float(TYPE_INDEX.get(String(m.get("type", "Normal")), 0)), true)
+			b.play("plus_off", false, -1.0, true)
+		else:
+			b.play("empty", false, -1.0, true)
+	for n in ["N_skill_guide_00", "A_skill_guide_00", "A_skill_guide_01", "N_skill_bg_00"]:
+		var hp := u.pane(n)
+		if hp:
+			hp.hide_pane()
+	_status_move(0)
+	# page 2: stats + held item
+	_status_radar(u, st, s)
+	u.pane("T_item_01").text = "None"
+	u.pane("T_item_02").text = ""
+	var ic := u.pane("P_item_icon_00")
+	if ic:
+		ic.hide_pane()
+	# page 3: trainer memo
+	var nat := Save.names.get("natures", []) as Array
+	var nature := String(nat[int(p.nature)]) if int(p.nature) < nat.size() else ""
+	u.pane("T_tmemo_00").text = "%s nature." % nature
+	u.pane("T_tmemo_01").text = "Met in %s at Lv. %d." % [String(p.get("met", "Pallet Town")), int(p.get("met_level", p.level))]
+	var abil: Array = s.get("abilities", [])
+	u.pane("T_tmemo_02").text = "Ability: %s" % (String(abil[mini(int(p.get("ability", 0)), abil.size() - 1)]) if not abil.is_empty() else "—")
+	_status_page(_st_page)
+
+func _status_move(k: int) -> void:
+	var u: Ui2d = _top().L
+	var party: Array = Save.data.get("party", [])
+	var mv: Array = (party[_st_mon] as Dictionary).get("moves", [])
+	var info := u.pane("N_move_info_00")
+	if k >= mv.size():
+		if info:
+			info.p_visible = false
+			info.apply()
+		return
+	for i in 4:
+		var b := u.part("L_skill_list_%02d" % i)
+		if b and i < mv.size():
+			b.play("select" if i == k else "unselect", false, -1.0, true)
+	var m: Dictionary = Save.moves.get(str(int(mv[k].id)), {})
+	if info:
+		info.p_visible = true
+		info.apply()
+	var cls := u.part("L_class_00")
+	if cls:
+		cls.play("ptn_class", false, {"Physical": 0.0, "Special": 1.0, "Status": 2.0}.get(String(m.get("cat", "Status")), 2.0), true)
+	u.pane("T_power_value_00").text = str(int(m.get("power", 0))) if int(m.get("power", 0)) > 0 else "—"
+	u.pane("T_cd_00").text = "PP"
+	u.pane("T_cd_value_00").text = "%d/%d" % [int(mv[k].get("pp", m.get("pp", 0))), int(m.get("pp", 0))]
+	u.pane("T_waza_desc_00").text = _wrap(String(m.get("desc", "")), 44)
+
+func _status_radar(u: Ui2d, st: Dictionary, s: Dictionary) -> void:
+	var rc := u.part("L_radar_00")
+	if rc == null:
+		return
+	for k in 6:
+		var t := rc.pane("T_h_gstatus_%02d" % k)
+		if t:
+			t.text = "%s %d" % [Ui2d.msg(["box.mstxt:msg_ui_box_hp_00", "box.mstxt:msg_ui_box_atk", "box.mstxt:msg_ui_box_def",
+				"box.mstxt:msg_ui_box_agi", "box.mstxt:msg_ui_box_spdef", "box.mstxt:msg_ui_box_spatk"][k]), int(st.get(RADAR_KEYS[k], 0))]
+	for n in ["L_page_switch_00"]:
+		var hp := u.pane(n)
+		if hp:
+			hp.hide_pane()
+	var bg := rc.pane("P_chart_bg_00")
+	if bg == null:
+		return
+	if _radar == null or not is_instance_valid(_radar):
+		_radar = Radar.new()
+		bg.add_child(_radar)
+	var pts := PackedVector2Array()
+	var base: Dictionary = s.get("stats", {})
+	for k in 6:
+		var v := rc.pane("N_vertex_%02d" % k)
+		var corner := Vector2(v.p_pos.x, -v.p_pos.y) if v else Vector2.ZERO
+		# the shape follows the species' base stats (Z-A's chart), 0..160 out to the corner
+		var r := clampf(float(base.get(RADAR_KEYS[k], 50)) / 160.0, 0.06, 1.0)
+		pts.append(corner * r)
+	(_radar as Radar).pts = pts
+	_radar.queue_redraw()
+
+class Radar extends Node2D:
+	var pts := PackedVector2Array()
+	func _draw() -> void:
+		if pts.size() < 3:
+			return
+		draw_colored_polygon(pts, Color(0.71, 0.84, 0.3, 0.75))
+		var loop := pts.duplicate()
+		loop.append(pts[0])
+		draw_polyline(loop, Color(0.82, 0.95, 0.4), 3.0, true)
+
+# --- the Pokémon's 3D model in the summary (Z-A's offscreen view) -------------------------------------------
+var _mv: SubViewport
+var _mv_sprite: Sprite2D
+var _mv_model: Node3D
+var _mv_key := ""
+
+func _status_model(u: Ui2d, p: Dictionary) -> void:
+	var off := u.pane("P_offscreen_00")
+	if off == null:
+		return
+	off.hide_pane()
+	if _mv == null or not is_instance_valid(_mv):
+		_mv = SubViewport.new()
+		_mv.size = Vector2i(900, 640)
+		_mv.transparent_bg = true
+		_mv.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		_mv.own_world_3d = true
+		add_child(_mv)
+		var cam := Camera3D.new()
+		cam.fov = 30.0
+		cam.position = Vector3(0, 0.5, 3.1)
+		cam.look_at_from_position(cam.position, Vector3(0, 0.45, 0))
+		_mv.add_child(cam)
+		var sun := DirectionalLight3D.new()
+		sun.rotation_degrees = Vector3(-40, 30, 0)
+		_mv.add_child(sun)
+	if _mv_sprite == null or not is_instance_valid(_mv_sprite):
+		_mv_sprite = Sprite2D.new()
+		_mv_sprite.texture = _mv.get_texture()
+		off.get_parent().add_child(_mv_sprite)
+	_mv_sprite.position = off.position + Vector2(-60, 0)
+	_mv_sprite.scale = Vector2.ONE * (off.p_size.y / 640.0) * 1.15
+	var key := ModelCache.key_for(int(p.dex), 0, bool(p.get("shiny", false)))
+	if key == _mv_key:
+		return
+	_mv_key = key
+	if _mv_model and is_instance_valid(_mv_model):
+		_mv_model.queue_free()
+		_mv_model = null
+	var path: String = await ModelCache.fetch(key)
+	if path == "" or key != _mv_key or not is_instance_valid(_mv):
+		return
+	var pm := PokemonModel.new()
+	_mv.add_child(pm)
+	if not pm.load_model(path):
+		pm.queue_free()
+		return
+	var b := pm.visible_aabb()
+	var s := 0.9 / maxf(maxf(b.size.y, b.size.x), 0.001)
+	pm.scale = Vector3.ONE * s
+	pm.position = Vector3(-(b.position.x + b.size.x * 0.5) * s, -b.position.y * s, 0)
+	pm.rotation.y = deg_to_rad(20.0)
+	pm.play("field_00" if pm.motions().has("field_00") else "battle_00")
+	_mv_model = pm

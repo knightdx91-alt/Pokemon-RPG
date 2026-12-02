@@ -118,7 +118,7 @@ func setup(p: Dictionary, parent: Ui2dPane, mat_from: Ui2d = null) -> void:
 			if ti < texs.size():
 				var tn := String(texs[ti])
 				# "dummy_..." pictures are filled at run time by the game (3D renders, icons): none until the menu sets one
-				tex = null if tn.begins_with("dummy_") else Ui2d.texture(owner_layout.archive, tn)
+				tex = null if tn.contains("dummy") else Ui2d.texture(owner_layout.archive, tn)
 				tex_wanted = true
 		var srt: Array = mat.get("srt", [])
 		if not srt.is_empty():
@@ -200,6 +200,9 @@ func apply() -> void:
 		var pox: float = ORIGIN_X.get(parent_pane.origin & 3, 0.5)
 		var poy: float = ORIGIN_Y.get((parent_pane.origin >> 2) & 3, 0.5)
 		anchor = Vector2((pax - pox) * ps.x, (pay - poy) * ps.y)
+		if parent_pane.kind == "wnd":
+			# a window's children are laid out from its left edge (Z-A's label chips: icon, label, number)
+			anchor.x = (0.0 - pox) * ps.x
 	position = anchor + Vector2(p_pos.x, -p_pos.y)
 	rotation = deg_to_rad(-p_rot.z)
 	scale = p_scale
@@ -249,8 +252,7 @@ func _box_origin() -> Vector2:
 	return Vector2(-ox * p_size.x, -oy * p_size.y)
 
 func _draw() -> void:
-	var o := _box_origin()
-	var r := Rect2(o, p_size)
+	var r := draw_rect_local()
 	if kind == "pic" or kind == "wnd":
 		if p_size.x == 0.0 or p_size.y == 0.0 or (tex_wanted and tex == null):
 			return
@@ -273,11 +275,23 @@ func _draw() -> void:
 			draw_string(f, Vector2(x, y), line, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, colors[0])
 			y += lh
 
+## The box this pane draws: its own, or for a window as wide as the text inside it (Z-A's label windows grow).
+func draw_rect_local() -> Rect2:
+	return Rect2(_box_origin(), p_size)
+
 ## The font size that makes a line as tall as the pane's glyph height (ui2d sizes a font by its line height).
 func font_px() -> int:
 	var f := SvUi.font(bold)
 	var k := f.get_height(100) / 100.0
-	return int(maxf(6.0, font_size / maxf(0.5, k)))
+	var px := maxf(6.0, font_size / maxf(0.5, k))
+	# a line wider than its box is drawn smaller to fit (the layouts' boxes are sized for the longest line)
+	if text != "" and p_size.x > 0.0:
+		var w := 0.0
+		for line in text.split("\n"):
+			w = maxf(w, f.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, int(px)).x)
+		if w > p_size.x:
+			px = maxf(6.0, px * p_size.x / w)
+	return int(px)
 
 func text_width() -> float:
 	if text == "":
@@ -309,7 +323,7 @@ func layout_align() -> void:
 		if c is Ui2dPane and (c as Ui2dPane).visible:
 			var cp: Ui2dPane = c
 			# a backdrop wider than the text row (the HP numbers' plate) keeps its place; icons and text pack
-			if text_h > 0.0 and cp.kind != "txt" and cp.p_size.x > text_h * 1.6:
+			if text_h > 0.0 and cp.kind != "txt" and cp.kind != "wnd" and cp.p_size.x > text_h * 1.6:
 				continue
 			kids.append(c)
 	if kids.is_empty():
@@ -318,12 +332,16 @@ func layout_align() -> void:
 	var total := 0.0
 	for c in kids:
 		var cp: Ui2dPane = c
-		var w := cp.p_size.y if vertical else (cp.text_width() if cp.kind == "txt" else cp.p_size.x)
+		var w := cp.p_size.y if vertical else (cp.text_width() if cp.kind == "txt" else (cp.draw_rect_local().size.x if cp.kind == "wnd" else cp.p_size.x))
 		w *= absf(cp.p_scale.y if vertical else cp.p_scale.x)
 		sizes.append(w)
 		total += w
 	total += spacing * (kids.size() - 1)
-	var start: float = [0.0, -0.5, -1.0][align_h] * total if align_h < 3 else -0.5 * total
+	# aligned inside the pane's own box (left edge / centre / right edge; a zero-size pane = its point)
+	var bo := _box_origin()
+	var span := p_size.y if vertical else p_size.x
+	var b0 := bo.y if vertical else bo.x
+	var start: float = [b0, b0 + (span - total) * 0.5, b0 + span - total][align_h] if align_h < 3 else b0 + (span - total) * 0.5
 	var cur := start
 	for i in kids.size():
 		var cp: Ui2dPane = kids[i]
