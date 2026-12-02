@@ -628,8 +628,8 @@ def main():
     # flower patches from tools/lge_kanto.py (meadows, town lawns): 3-5 Scarlet flowers each, clear of buildings and doors
     fl = npz['flowers'] if 'flowers' in npz.files else np.zeros((0, 3), np.float32)
     rng = np.random.default_rng(31)
-    if len(fl) > 12000:                       # a phone budget: ~50k flowers over the region
-        fl = fl[rng.choice(len(fl), 12000, replace=False)]
+    if len(fl) > 20000:                       # a phone budget: ~80k flowers over the region
+        fl = fl[rng.choice(len(fl), 20000, replace=False)]
     hp = np.array([[hh['pos'][0], hh['pos'][2]] for hh in houses]) if houses else np.zeros((0, 2))
     dp = np.array([hh['door'] for hh in houses if 'door' in hh]) if houses else np.zeros((0, 2))
     added = 0
@@ -652,6 +652,46 @@ def main():
         sv_model.MAX_TEX = 512
         sv_model.convert(zrf, ZA_LAMP, os.path.join(MODELS, 'za_lamp01.glb'))
     print('decor:', len(decor), dict(__import__('collections').Counter(d['model'] for d in decor)))
+    # paving in front of every door and a footpath from it to the nearest street, painted into the region's splat
+    # (tools/world_tiles.py, run after this, cuts the tiles from it)
+    PAVE = 52
+    sp = npz['splat'].copy()
+    street = (sp[..., 1] == PAVE) & (sp[..., 3] > 128)
+    sz, sx = np.nonzero(street)
+    N_ = sp.shape[0]
+
+    def paint(cx, cz, r):
+        x0, x1 = max(int(cx - r - 1), 0), min(int(cx + r + 2), N_)
+        z0, z1 = max(int(cz - r - 1), 0), min(int(cz + r + 2), N_)
+        if x0 >= x1 or z0 >= z1:
+            return
+        gz_, gx_ = np.mgrid[z0:z1, x0:x1]
+        a = np.clip((r - np.hypot(gx_ + 0.5 - cx, gz_ + 0.5 - cz)) / 1.2 + 0.5, 0, 1)
+        sub = sp[z0:z1, x0:x1]
+        w = np.maximum(sub[..., 3] * (sub[..., 1] == PAVE), a * 255)
+        on = a > 0
+        sub[..., 1] = np.where(on, PAVE, sub[..., 1])
+        sub[..., 3] = np.where(on, w, sub[..., 3]).astype(np.uint8)
+        sub[..., 2] = np.where(on, 255 - sub[..., 3], sub[..., 2]).astype(np.uint8)
+    painted = 0
+    for hh in houses:
+        if 'door' not in hh:
+            continue
+        dx, dz = hh['door'][0] - rox, hh['door'][1] - roz
+        a_ = float(hh.get('rot', 0.0))
+        fx, fz = math.sin(a_), math.cos(a_)                   # the front (+z of the model) after its turn
+        cx, cz = dx + fx * 2.5, dz + fz * 2.5
+        paint(cx, cz, 3.2)
+        if len(sx):
+            k = int(np.argmin((sx - cx) ** 2 + (sz - cz) ** 2))
+            tx, tz = float(sx[k]), float(sz[k])
+            d = math.hypot(tx - cx, tz - cz)
+            if d < 45:
+                for t_ in np.linspace(0, 1, max(int(d), 2)):
+                    paint(cx + (tx - cx) * t_, cz + (tz - cz) * t_, 1.4)
+        painted += 1
+    np.savez_compressed(os.path.join(ROOT, 'build/world/kanto.npz'), **{k: (sp if k == 'splat' else npz[k]) for k in npz.files})
+    print('paved door fronts + footpaths:', painted)
     L = json.load(open(LAYOUT))
     L["decor"] = decor
     L["routes"] = routes

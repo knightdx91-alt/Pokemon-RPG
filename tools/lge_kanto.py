@@ -321,7 +321,7 @@ def main():
     pth = grd & (share > 0.5)          # towns too: streets instead of one big dirt yard
     d_in = ndimage.distance_transform_edt(pth)
     dmax = blur(ndimage.maximum_filter(d_in, size=41), 10)        # the path's half width nearby, smooth (no boxy ends)
-    half = np.where(town, 4.5, 3.2) + 1.4 * fbm(18, 28) + 0.8 * fbm(5, 29)
+    half = np.where(town, 6.0, 3.2) + 1.4 * fbm(18, 28) + 0.8 * fbm(5, 29)
     keep = np.clip(1.0 - (dmax - d_in - half) / 2.5, 0, 1)
     share = np.where(pth, share * keep, np.where(grd, share * np.clip(1.0 - (dmax - half) / 2.5, 0, 1)
                                                  * (share <= 0.5), share))
@@ -392,9 +392,9 @@ def main():
                 continue
             g_ = grove[iz_, ix_]
             if town[iz_, ix_]:
-                if rng.random() < 0.012:
+                if rng.random() < 0.03:
                     pts.append((jx, jz))
-                elif rng.random() < 0.03:
+                elif rng.random() < 0.06:
                     bush_pts.append((jx, jz))
             elif g_ > 1.3 and rng.random() < 0.5:
                 pts.append((jx, jz))
@@ -410,7 +410,7 @@ def main():
             iz_, ix_ = int(jz), int(jx)
             if not grd[iz_, ix_] or road[iz_, ix_] or steep[iz_, ix_] or wet[iz_, ix_]:
                 continue
-            if (town[iz_, ix_] and rng.random() < 0.12) or \
+            if (town[iz_, ix_] and rng.random() < 0.35) or \
                     (not town[iz_, ix_] and kind[iz_, ix_] == L_MEADOW and pw[iz_, ix_] > 0.25 and rng.random() < 0.18):
                 flowers.append((round(jx, 1), round(float(h[iz_, ix_]), 2), round(jz, 1)))
     names_t = sorted(set(TREES + SEASIDE_TREES + BUSHES))

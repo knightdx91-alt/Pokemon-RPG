@@ -140,11 +140,14 @@ def build(rf, out, parts=DEFAULT_PARTS, anims=DEFAULT_ANIMS, base_skel=BASE_SKEL
     g.animations = []
     speeds = {}
     for aname, key in anims.items():
-        d = rf.file(motion % key)
-        if d is None:
-            print('missing motion', key)
-            continue
-        a = sv_anim.read(d)
+        if isinstance(key, dict):              # an animation made elsewhere (tools/lge_ride.py), in sv_anim's shape
+            a = key
+        else:
+            d = rf.file(motion % key)
+            if d is None:
+                print('missing motion', key)
+                continue
+            a = sv_anim.read(d)
         chans, samps = [], []
         fps = float(a['fps'])
         org = a['tracks'].get('origin', {}).get('pos')

@@ -560,17 +560,17 @@ func _clear_fly_chips() -> void:
 
 var SEAT := 0.65          # the seat: this fraction of the ride's height (its battle stance)
 var SEAT_SINK := 0.5      # your feet go this far below the seat when standing astride (old player models without "sit")
-const SIT_SINK := 0.42     # with Scarlet's sitting motion: the hips sit on the seat, the feet hang this far below it
+const SIT_SINK := 0.82     # with the riding pose (Let's Go's, moved onto Scarlet's player): the hips (0.82 m up) sit on the seat
 var TILT := 20.0          # degrees the ride leans forward: flyers' battle stance is upright, a ride's back is level
 var SEAT_BACK := 0.05     # how far behind its middle line the seat is, as a fraction of its length
 var _rider_seat := Vector3.ZERO
 var _rider_tilt := 20.0   # 0 when the ride has Scarlet's in-flight motions (already flying level)
 
 func _sink() -> float:
-	return SIT_SINK if anim.has_animation("sit") else SEAT_SINK
+	return SIT_SINK if anim.has_animation("ride") else SEAT_SINK
 
 func _ride_pose() -> void:
-	_play("sit" if anim.has_animation("sit") else "idle")
+	_play("ride" if anim.has_animation("ride") else "idle")
 
 func _take_off() -> void:
 	if flying or not _can_fly():
