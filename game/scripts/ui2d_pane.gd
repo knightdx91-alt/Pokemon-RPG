@@ -43,6 +43,8 @@ var text_align := 0
 var bold := false
 var parent_pane: Ui2dPane
 var force_hidden := false
+var force_shown := false         # the menu code shows it whatever the animations say
+var tex_lock := false            # set by menu code that gave the pane its own picture: pattern animations keep off
 var align_h := 0
 var spacing := 0.0
 var vertical := false        # set by menu code: stays hidden whatever the animations say
@@ -206,7 +208,7 @@ func apply() -> void:
 	position = anchor + Vector2(p_pos.x, -p_pos.y)
 	rotation = deg_to_rad(-p_rot.z)
 	scale = p_scale
-	visible = p_visible and not force_hidden
+	visible = (p_visible or force_shown) and not force_hidden
 	var a := p_alpha / 255.0
 	if influence:
 		modulate.a = a
@@ -394,7 +396,7 @@ func anim_value(tag: String, index: int, target: int, v: float, anim: Dictionary
 			elif index == 1 and target < 5:
 				tex2_srt[target] = v
 		"FLTP":
-			if index == 0:
+			if index == 0 and not tex_lock:
 				var names: Array = anim.get("textures", [])
 				var i := int(v)
 				if i >= 0 and i < names.size():

@@ -251,7 +251,7 @@ func _pop() -> void:
 		close()
 		return
 	var sc: Dictionary = _screens.pop_back()
-	if sc.has("mons"):
+	if sc.has("mons") or sc.has("dex"):
 		_mv_key = ""
 		_mv_sprite = null
 		_radar = null
@@ -390,6 +390,8 @@ func _main_tap(i: int) -> void:
 			_bag_open()
 		"party":
 			_status_open(0)
+		"dex":
+			_dex_open()
 		_:
 			_open_old(String(BUTTONS[i][3]))
 
@@ -1067,9 +1069,13 @@ var _mv_key := ""
 
 func _status_model(u: Ui2d, p: Dictionary) -> void:
 	var off := u.pane("P_offscreen_00")
-	if off == null:
-		return
-	off.hide_pane()
+	if off:
+		_model_in(off, int(p.dex), bool(p.get("shiny", false)), off.p_size.y / 640.0 * 1.15, Vector2(-60, 0))
+
+## The Pokémon's 3D model drawn where a layout's offscreen / picture pane is.
+func _model_in(off: Ui2dPane, dex: int, shiny: bool, scl: float, shift := Vector2.ZERO) -> void:
+	off.force_hidden = true
+	off.visible = false
 	if _mv == null or not is_instance_valid(_mv):
 		_mv = SubViewport.new()
 		_mv.size = Vector2i(900, 640)
@@ -1085,13 +1091,16 @@ func _status_model(u: Ui2d, p: Dictionary) -> void:
 		var sun := DirectionalLight3D.new()
 		sun.rotation_degrees = Vector3(-40, 30, 0)
 		_mv.add_child(sun)
-	if _mv_sprite == null or not is_instance_valid(_mv_sprite):
+	if _mv_sprite == null or not is_instance_valid(_mv_sprite) or _mv_sprite.get_parent() != off.get_parent():
+		if _mv_sprite and is_instance_valid(_mv_sprite):
+			_mv_sprite.queue_free()
 		_mv_sprite = Sprite2D.new()
 		_mv_sprite.texture = _mv.get_texture()
 		off.get_parent().add_child(_mv_sprite)
-	_mv_sprite.position = off.position + Vector2(-60, 0)
-	_mv_sprite.scale = Vector2.ONE * (off.p_size.y / 640.0) * 1.15
-	var key := ModelCache.key_for(int(p.dex), 0, bool(p.get("shiny", false)))
+	_mv_sprite.visible = true
+	_mv_sprite.position = off.position + shift
+	_mv_sprite.scale = Vector2.ONE * scl
+	var key := ModelCache.key_for(dex, 0, shiny)
 	if key == _mv_key:
 		return
 	_mv_key = key
@@ -1113,3 +1122,116 @@ func _status_model(u: Ui2d, p: Dictionary) -> void:
 	pm.rotation.y = deg_to_rad(20.0)
 	pm.play("field_00" if pm.motions().has("field_00") else "battle_00")
 	_mv_model = pm
+
+# --- Pokédex (Z-A's pokedex_list) ---------------------------------------------------------------------------
+# Z-A's grid of cards, 7 x 5 a page, over Kanto's 151 (more regions come later); seen / caught counters at the top.
+const DEX_MAX := 151
+const DEX_COLS := 7
+const DEX_PAGE := 35
+
+var _dex_page := 0
+
+func _dex_open() -> void:
+	var u := Ui2d.make("pokedex_list", "pokedex_list")
+	var sp := u.part("L_scroll_00")
+	var cards: Array = []
+	for i in DEX_PAGE:
+		var off := Vector2(122.0 * (i % DEX_COLS), 162.0 * (i / DEX_COLS))
+		var b: Ui2d = sp.part("L_button_item_00") if i == 0 else sp.clone_part("L_button_item_00", off)
+		cards.append({"ui": b, "hit": b.pane("P_base_00")})
+	for n in ["L_cursor_00", "N_context", "N_empty_00"]:
+		var p := u.pane(n)
+		if p:
+			p.hide_pane()
+	var mt := u.part("L_mode_tab_00")
+	if mt:
+		mt.pane("T_h_select_00").text = "Kanto Pokédex"
+		for n in ["T_h_select_01", "L_i_key_00", "L_i_key_01"]:
+			var p := mt.pane(n)
+			if p:
+				p.hide_pane()
+	var sb := sp.pane("L_scrollbar_00")
+	if sb:
+		sb.hide_pane()
+	var seen: Array = Save.data.get("seen", [])
+	var caught: Array = Save.data.get("caught", [])
+	for k in 2:
+		var c := u.part("L_counter_%02d" % k)
+		if c:
+			c.pane("T_v_find_00").text = str((seen if k == 0 else caught).size())
+			c.play("switch_icon", false, float(k), true)
+	var sc := {"L": u, "rows": cards, "sel": 0, "tap": _dex_tap, "bg": true, "dex": true,
+		"lr": func(_i, d): _dex_set_page(_dex_page + d)}
+	sc["on_focus"] = func(k: int): _dex_info(_dex_page * DEX_PAGE + k + 1)
+	_push(sc)
+	_dex_set_page(0)
+
+func _dex_set_page(pg: int) -> void:
+	var pages := int(ceil(DEX_MAX / float(DEX_PAGE)))
+	_dex_page = posmod(pg, pages)
+	var sc := _top()
+	var seen: Array = Save.data.get("seen", [])
+	var caught: Array = Save.data.get("caught", [])
+	for i in DEX_PAGE:
+		var b: Ui2d = sc.rows[i].ui
+		var dex := _dex_page * DEX_PAGE + i + 1
+		b.visible = dex <= DEX_MAX
+		if not b.visible:
+			continue
+		var known := seen.has(dex) or caught.has(dex)
+		b.play("empty_not", false, -1.0, true)
+		b.play("unselect", false, -1.0, true)
+		b.pane("T_dexnum_00").text = "%04d" % dex
+		# seen: the icon (Z-A's N_vis_pk_00); never seen: Z-A's "?" card
+		var vis := b.pane("N_vis_pk_00")
+		var ic := b.pane("P_i_poke_01")
+		if vis and ic:
+			if not ic.has_meta("unknown_tex"):
+				ic.set_meta("unknown_tex", ic.tex)      # Z-A's "?" picture
+			vis.force_shown = true
+			vis.apply()
+		var q := b.pane("N_vis_pk_02")
+		if q:
+			q.force_hidden = true
+			q.apply()
+			ic.tex = poke_icon(dex) if known else ic.get_meta("unknown_tex")
+			ic.tex_lock = true
+			ic.apply()
+		var got := b.pane("N_find_get_sel_00")
+		if got:
+			got.p_visible = caught.has(dex)
+			got.apply()
+		var nw := b.pane("L_new_00")
+		if nw:
+			nw.hide_pane()
+	_focus(0, true)
+
+func _dex_info(dex: int) -> void:
+	var u: Ui2d = _top().L
+	var t := u.pane("T_sort_00")
+	if t == null or dex > DEX_MAX:
+		return
+	var seen: Array = Save.data.get("seen", [])
+	var caught: Array = Save.data.get("caught", [])
+	var nd := u.pane("P_no_data_00")
+	if seen.has(dex) or caught.has(dex):
+		var s := Save.sp(dex)
+		t.text = "No.%04d  %s  ·  %s" % [dex, String(s.get("name", "")), String(s.get("category", ""))]
+		if nd:
+			_model_in(nd, dex, false, 1.6)
+	else:
+		t.text = "No.%04d  ???" % dex
+		if nd:
+			nd.force_hidden = false
+			nd.apply()
+			if _mv_sprite and is_instance_valid(_mv_sprite):
+				_mv_sprite.visible = false
+
+func _dex_tap(i: int) -> void:
+	var dex := _dex_page * DEX_PAGE + i + 1
+	var party: Array = Save.data.get("party", [])
+	for k in party.size():
+		if int(party[k].dex) == dex:
+			_status_open(k)
+			return
+	_dex_info(dex)
