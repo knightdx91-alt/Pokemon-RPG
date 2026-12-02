@@ -1,6 +1,6 @@
 extends "res://scripts/sv_land.gd"
 ## Pallet Town in Scarlet's style (tools/sv_pallet.py -> assets/sv/pallet/): HeartGold's layout on Scarlet-style land,
-## your house, your rival's house and Professor Oak's lab (Blueberry Academy's lab room, a_w23_i14), Oak inside.
+## your house, your rival's house and Professor Oak's lab (an Area Zero research-station room (a stand-in: Scarlet has no Oak's lab), a_w23_i14), Oak inside.
 
 func _init() -> void:
 	PDIR = "res://assets/sv/pallet/"
