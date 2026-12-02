@@ -30,8 +30,32 @@ from lge_model import read_mesh, bone_world
 from scipy import ndimage
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-N = 2048                       # region grid, metres (a multiple of the 512 m world tile)
-SCALE, VSCALE = 3.0, 2.0       # Let's Go's Kanto is ~545 m across: x3 makes routes feel like Scarlet's (owner, 2 Dec 2026)
+N = 6144                       # region grid, metres (a multiple of the 512 m world tile)
+# Let's Go's Kanto is ~545 m across. Owner, 2 Dec 2026: x3 first, then "bigger, like Sword and Shield": routes x9 and
+# towns x4, joined smoothly (warp()), so the walk between towns is two to three times longer while a town keeps its buildings together.
+SCALE, TOWN_SCALE, VSCALE = 9.0, 4.0, 3.0
+U0 = 341.33                    # Let's Go metres (from X0 / Z0) at the grid's middle
+BLEND = 30.0                   # Let's Go metres over which a town's scale eases into the route scale
+WARP_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'build/world/kanto_warp.json')
+_towns_m = None
+
+
+def warp(x_cm, z_cm):
+    """Let's Go cm (stitched layout) -> grid metres: routes at SCALE, each town's area at TOWN_SCALE around its middle.
+    The radial derivative never drops below TOWN_SCALE, so nothing folds."""
+    global _towns_m
+    if _towns_m is None:
+        _towns_m = json.load(open(WARP_FILE))['towns'] if os.path.exists(WARP_FILE) else []
+    u = (np.asarray(x_cm, np.float64) - X0) / 100.0
+    v = (np.asarray(z_cm, np.float64) - Z0) / 100.0
+    gx = N / 2 + SCALE * (u - U0)
+    gz = N / 2 + SCALE * (v - U0)
+    for cx, cz, r in _towns_m:
+        d = np.hypot(u - cx, v - cz)
+        w = np.where(d <= r, 1.0, np.where(d >= r + BLEND, 0.0, 0.5 + 0.5 * np.cos(np.pi * (d - r) / BLEND)))
+        gx = gx + w * (TOWN_SCALE - SCALE) * (u - cx)
+        gz = gz + w * (TOWN_SCALE - SCALE) * (v - cz)
+    return gx, gz
 SEA_CM = -22.0                 # Let's Go's sea surface
 X0, Z0 = -18133.0, -44133.0    # Let's Go cm (in the stitched layout) at grid (0, 0): Kanto in the middle
 EDGE = 220.0                   # the last metres before the grid's edge slope down into the open sea
@@ -40,6 +64,23 @@ L_GRASS, L_GRASS2, L_DARK, L_PATH, L_SOIL, L_SAND, L_ROCK, L_PAVE = 0, 1, 3, 20,
 TREES = ['plants_me_tree_oak02', 'plants_me_tree_beech04', 'plants_me_tree_oak03', 'plants_me_tree_beech10_cv00',
          'plants_me_tree_oak06', 'plants_me_tree_cypress01']
 SEASIDE_TREES = ['plants_me_tree_palm01', 'plants_me_tree_palm02']
+
+
+def blur(a, sigma):
+    """gaussian_filter for big sigmas on big grids: blurred at 1/f size, then scaled back up (same result to the eye)."""
+    f = int(max(1, sigma // 4))
+    if f == 1:
+        return ndimage.gaussian_filter(a, sigma)
+    small = ndimage.gaussian_filter(a[::f, ::f].astype(np.float32), sigma / f)
+    big = ndimage.zoom(small, f, order=1)
+    out = np.empty(a.shape, np.float32)
+    big = big[:a.shape[0], :a.shape[1]]
+    out[:big.shape[0], :big.shape[1]] = big
+    if big.shape[0] < a.shape[0]:
+        out[big.shape[0]:, :] = out[big.shape[0] - 1:big.shape[0], :]
+    if big.shape[1] < a.shape[1]:
+        out[:, big.shape[1]:] = out[:, big.shape[1] - 1:big.shape[1]]
+    return out
 
 
 def ground_layer(name):
@@ -87,7 +128,7 @@ def pieces(romfs, layout):
             yield area, ox, oz, pk
 
 
-def walk_piece(pk, ox, oz):
+def walk_piece(pk, ox, oz, raw=False):
     """Every drawn triangle of a piece, in grid metres: yields (shader, material name, tris n x 3 x 3, vertex colours)."""
     p = la_gfpak.Pack(pk)
     for i in range(len(p.entries)):
@@ -111,8 +152,11 @@ def walk_piece(pk, ox, oz):
                 continue
             m = world[bi] if bi < len(world) else np.eye(4)
             w = v[0][:, :3] @ m[:3, :3].T + m[:3, 3]
-            w = np.stack([(w[:, 0] + ox - X0) / 100.0 * SCALE, (w[:, 1] - SEA_CM) / 100.0 * VSCALE,
-                          (w[:, 2] + oz - Z0) / 100.0 * SCALE], 1)
+            if raw:          # Let's Go metres from X0 / Z0
+                w = np.stack([(w[:, 0] + ox - X0) / 100.0, w[:, 1] / 100.0, (w[:, 2] + oz - Z0) / 100.0], 1)
+            else:
+                gx, gz = warp(w[:, 0] + ox, w[:, 2] + oz)
+                w = np.stack([gx, (w[:, 1] - SEA_CM) / 100.0 * VSCALE, gz], 1)
             col = v[7][:, :3] if 7 in v else np.ones((len(w), 3), np.float32)
             for mat, f in polys:
                 if mat >= len(mats) or not len(f):
@@ -126,6 +170,24 @@ def main():
     out = sys.argv[2] if len(sys.argv) > 2 else os.path.join(ROOT, 'build/world/kanto.npz')
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     layout = json.load(open(os.path.join(ROOT, 'game/data/kanto_layout.json')))['areas']
+    # each town's middle and radius (Let's Go metres), for warp(); kept for tools/lge_kanto_towns.py
+    global _towns_m
+    tm = {}
+    for area, ox, oz, pk in pieces(romfs, layout):
+        piece = os.path.basename(pk)[:-6]
+        if not piece.startswith('town'):
+            continue
+        for shader, mname, tris, cols in walk_piece(pk, ox, oz, raw=True):
+            if 'Ground' not in shader:
+                continue
+            q = tris.reshape(-1, 3)
+            lo, hi = tm.get(piece[:7], (np.full(3, 1e9), np.full(3, -1e9)))
+            tm[piece[:7]] = (np.minimum(lo, q.min(0)), np.maximum(hi, q.max(0)))
+    _towns_m = [[round(float(lo[0] + hi[0]) / 2, 2), round(float(lo[2] + hi[2]) / 2, 2),
+                 round(float(min(hi[0] - lo[0], hi[2] - lo[2])) / 2, 2)] for lo, hi in tm.values()]
+    os.makedirs(os.path.dirname(WARP_FILE), exist_ok=True)
+    json.dump({"towns": _towns_m, "names": list(tm)}, open(WARP_FILE, 'w'), indent=1)
+    print('towns (Let\'s Go m: x, z, r):', dict(zip(tm, _towns_m)), flush=True)
     NEG = -1e9
     height = np.full((N + 1, N + 1), NEG, np.float32)           # walkable ground + cliffs (corners)
     mix = np.zeros((N + 1, N + 1, 2), np.float32)                # [ground share, ground layer]
@@ -198,13 +260,14 @@ def main():
     dist, (iz, ix) = ndimage.distance_transform_edt(~known, return_indices=True)
     base = height[iz, ix]
     rng = np.random.default_rng(7)
-    noise = ndimage.gaussian_filter(rng.standard_normal((N + 1, N + 1)), 24) * 60.0
+    noise = blur(rng.standard_normal((N + 1, N + 1)).astype(np.float32), 24)
+    noise = noise / max(float(noise.std()), 1e-6) * 0.705          # the std a full-size sigma-24 blur of white noise x 60 has
     rise = np.minimum(dist * 0.22, 6.0) + np.minimum(np.maximum(dist - 25, 0) * 0.3, 45.0) \
         + np.maximum(noise, -2) * np.minimum(dist / 40, 1)
     hill = base + rise
     # past a coast the sea goes on: a made-up cell is ocean when most of the real ground within ~120 m is under water
-    kf = ndimage.gaussian_filter(known.astype(np.float32), 120)
-    wf = ndimage.gaussian_filter((known & wet).astype(np.float32), 120)
+    kf = blur(known.astype(np.float32), 120)
+    wf = blur((known & wet).astype(np.float32), 120)
     sea_share = np.where(kf > 1e-4, wf / np.maximum(kf, 1e-4), 0)
     ocean = ~known & (sea_share > 0.3)
     ocean = ndimage.binary_opening(ocean, iterations=4)
@@ -214,7 +277,7 @@ def main():
     wet = wet | ocean
     h = np.where(known, height, hill)
     # smooth the made-up land, more the further it is from real ground (no ridges, no steps at the shore)
-    soft = [ndimage.gaussian_filter(h, s_) for s_ in (4, 12, 30)]
+    soft = [blur(h, s_) for s_ in (4, 12, 30)]
     t = np.clip(dist / 120, 0, 1)
     made = np.where(t < 0.5, soft[0] * (1 - 2 * t) + soft[1] * 2 * t, soft[1] * (2 - 2 * t) + soft[2] * (2 * t - 1))
     h = np.where(known, h, made)
@@ -276,7 +339,7 @@ def main():
     k = int(np.argmin((xx - cx) ** 2 + (zz - cz) ** 2))
     spawn = [float(xx[k]), float(h[zz[k], xx[k]]), float(zz[k])]
     towns = {k: [(v[0] + v[2]) / 2, (v[1] + v[3]) / 2] for k, v in names.items() if k.startswith('town')}
-    meta = {"name": "Kanto", "scale": [SCALE, VSCALE], "pieces": names, "towns": towns, "spawn": spawn,
+    meta = {"name": "Kanto", "scale": [SCALE, VSCALE], "town_scale": TOWN_SCALE, "warp_towns": _towns_m, "pieces": names, "towns": towns, "spawn": spawn,
             "source_origin_cm": [X0, Z0]}
     np.savez_compressed(out, h=h.astype(np.float32), splat=sp, water=W.astype(np.float32),
                         trees=np.asarray(tree_rows, np.float32), tree_models=np.array(names_t),

@@ -73,7 +73,7 @@ ROOMSPEC['a_com_house_a02'] = ROOMSPEC['a_com_house_a03'] = ROOMSPEC['a_com_hous
 GYM_ROOM = {'town002': 'a_com_building_a01', 'town003': 'a_t03_g01', 'town004': 'a_com_building_a04',
             'town006': 'a_com_building_a02', 'town007': 'a_com_building_a03', 'town008': 'a_com_building_a02',
             'town009': 'a_com_building_a03', 'town011': 'a_com_building_a01'}
-SHOP_ROOM = 't1_i015'                          # Legends Z-A's shop: counter on the right, shelves
+SHOP_ROOM = 'a_t10_i01'                        # Scarlet's store (Z-A's t1_i015 is a café, not a shop)
 # Legends Z-A's Pokémon Center (tools/za_pokecen.py -> build/sv/za_pokecen.glb): the same corner building outside and in
 PC_ROOM = PC_BUILDING = 'za_pokecen'
 PC_DOOR = (2.7, 2.7)                 # the entrance arch (model coordinates), facing (1, 1)
@@ -291,8 +291,8 @@ def main():
 
     def to_world(area, x, z):
         ox, oz = lay[area]
-        gx = (x + ox - lge_kanto.X0) / 100.0 * lge_kanto.SCALE
-        gz = (z + oz - lge_kanto.Z0) / 100.0 * lge_kanto.SCALE
+        gx, gz = lge_kanto.warp(x + ox, z + oz)
+        gx, gz = float(gx), float(gz)
         y = float(h[int(np.clip(gz, 0, h.shape[0] - 1)), int(np.clip(gx, 0, h.shape[1] - 1))])
         return [round(rox + gx, 2), round(y, 2), round(roz + gz, 2)]
 
