@@ -32,8 +32,8 @@ from scipy import ndimage
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 N = 6144                       # region grid, metres (a multiple of the 512 m world tile)
 # Let's Go's Kanto is ~545 m across. Owner, 2 Dec 2026: x3 first, then "bigger, like Sword and Shield": routes x9 and
-# towns x4, joined smoothly (warp()), so the walk between towns is two to three times longer while a town keeps its buildings together.
-SCALE, TOWN_SCALE, VSCALE = 9.0, 4.0, 3.0
+# towns x6 (owner: "make the towns bigger too, add more buildings"), joined smoothly (warp()), so the walk between towns is two to three times longer while a town keeps its buildings together.
+SCALE, TOWN_SCALE, VSCALE = 9.0, 6.0, 3.0
 U0 = 341.33                    # Let's Go metres (from X0 / Z0) at the grid's middle
 BLEND = 30.0                   # Let's Go metres over which a town's scale eases into the route scale
 WARP_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'build/world/kanto_warp.json')

@@ -574,9 +574,9 @@ func _update_camera(dt: float) -> void:
 	var d := cam_dist
 	var ease := 1.0 - exp(-ZA_RESOLVE * dt)
 	if inside != "":            # indoors: a little closer and higher, kept in front of walls by a ray (Z-A's collision)
-		p = deg_to_rad(maxf(pitch, 28.0))
+		p = deg_to_rad(maxf(pitch, 32.0))
 		back = Vector3(sin(y) * cos(p), sin(p), cos(y) * cos(p))
-		d = 4.0
+		d = 3.2
 		var q := PhysicsRayQueryParameters3D.create(target, target + back * d)
 		var hit := get_world_3d().direct_space_state.intersect_ray(q)
 		if hit:

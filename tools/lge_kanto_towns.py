@@ -63,7 +63,7 @@ ROOMSPEC = {
     # Legends Z-A rooms (floor y 0; the way in is the gap in the +z wall; spots found with a floor probe)
     't1_i015': {"spawn": [0.1, 0, 5.6], "heading": PI, "staff": [3.1, 2.0, -PI / 2],
                 "spots": [[-3.2, -2.0, PI / 2], [-1.0, -8.0, 0.0], [2.5, -9.0, PI], [-3.0, 3.5, PI / 2]]},
-    't1_i006_2': {"spawn": [-1.6, 0, 5.6], "heading": PI, "staff": [-0.4, -1.6, 0.0],
+    't1_i006_2': {"spawn": [-2.6, 0, 4.6], "heading": PI, "staff": [-0.4, -1.6, 0.0],
                   "spots": [[-5.4, 1.4, PI / 2], [4.6, 2.4, -PI / 2]]},
     't1_i005': {"spawn": [-0.9, 0, 5.8], "heading": PI, "spots": [[1.0, 1.5, PI], [-2.5, 0.5, PI / 2], [3.0, -4.3, 0.0]]},
 }
@@ -287,7 +287,8 @@ def main():
     world = json.load(open(os.path.join(ROOT, 'game/data/world.json')))
     reg = next(r for r in world['regions'] if r['id'] == 'kanto')
     rox, roz = reg['origin']
-    h = np.load(os.path.join(ROOT, 'build/world/kanto.npz'))['h']
+    npz = np.load(os.path.join(ROOT, 'build/world/kanto.npz'))
+    h, water, splat, tall = npz['h'], npz['water'], npz['splat'], npz['tall']
 
     def to_world(area, x, z):
         ox, oz = lay[area]
@@ -382,6 +383,85 @@ def main():
                 "Come and see me whenever you like. I'm always glad to hear how your Pokédex is coming along."], key)
             visitors(script_lines(dest), spec["spots"], key)
 
+    rox_, roz_ = rox, roz
+    PATHS = {20, 14, 52}             # lge_kanto's path / soil / paving layers: keep the town's roads clear
+
+    def free_spot(x, z, a, b, others):
+        """Can a building with bounds b turned by a stand at world (x, z)? Flat dry open ground, off paths and grass."""
+        mn, mx = b['min'], b['max']
+        hx, hz = (mx[0] - mn[0]) / 2 + 2.5, (mx[2] - mn[2]) / 2 + 2.5
+        R = np.hypot(hx, hz)
+        for o in others:
+            if np.hypot(x - o[0], z - o[1]) < R + o[2]:
+                return False
+        ca, sa = np.cos(a), np.sin(a)
+        hs_ = []
+        for u in np.linspace(-hx, hx, 7):
+            for v in np.linspace(-hz, hz + 3.0, 8):          # +3 m: the doorstep in front stays clear too
+                gx, gz = x - rox_ + u * ca + v * sa, z - roz_ - u * sa + v * ca
+                i, j = int(gz), int(gx)
+                if not (0 <= i < h.shape[0] - 1 and 0 <= j < h.shape[1] - 1):
+                    return False
+                hv = float(h[i, j])
+                w = water[min(i // 2, water.shape[0] - 1), min(j // 2, water.shape[1] - 1)]
+                if hv < 0.6 or (not np.isnan(w) and w > hv - 0.3):
+                    return False
+                sp_ = splat[min(i, splat.shape[0] - 1), min(j, splat.shape[1] - 1)]
+                if int(sp_[1]) in PATHS and int(sp_[3]) > 110:
+                    return False
+                if tall[min(i * 2, tall.shape[0] - 1), min(j * 2, tall.shape[1] - 1)] > 0:
+                    return False
+                hs_.append(hv)
+        return max(hs_) - min(hs_) < 1.2
+
+    def add_extras(town, tname, styles, talk):
+        """More houses than Let's Go has (owner: "make the towns bigger, add more buildings"), each with a room and residents."""
+        mine = [hh for hh in houses if hh['town'] == town and 'door' in hh]
+        if not mine or town in ('town010',):
+            return
+        cx = float(np.mean([hh['door'][0] for hh in mine])); cz = float(np.mean([hh['door'][1] for hh in mine]))
+        rad = max(np.hypot(hh['door'][0] - cx, hh['door'][1] - cz) for hh in mine) + 30.0
+        others = []
+        for hh in houses:
+            if hh['town'] == town:
+                b = bounds[hh['model']]
+                others.append((hh['pos'][0], hh['pos'][2], np.hypot(b['max'][0] - b['min'][0], b['max'][2] - b['min'][2]) / 2 + 2))
+                if 'door' in hh:
+                    others.append((hh['door'][0], hh['door'][1], 4.0))
+        want = max(4, len(mine))
+        rng = np.random.default_rng(int(town[4:]) * 31)
+        pts = [(cx + r_ * np.cos(t_), cz + r_ * np.sin(t_)) for r_ in np.arange(14.0, rad, 7.0)
+               for t_ in np.linspace(0, 2 * PI, max(8, int(2 * PI * r_ / 7.0)), endpoint=False)]
+        rng.shuffle(pts)
+        n = 0
+        for x, z in pts:
+            if n >= want:
+                break
+            m = model(styles[n % len(styles)])
+            if not m:
+                continue
+            a = float(np.arctan2(cx - x, cz - z))           # front door toward the town's middle
+            a = round(a / (PI / 2)) * (PI / 2) if rng.random() < 0.7 else a     # mostly on the town's grid
+            if not free_spot(x, z, a, bounds[m], others):
+                continue
+            b = bounds[m]
+            depth = b['max'][2]
+            fwd = (np.sin(a), np.cos(a))
+            y = float(h[int(z - roz_), int(x - rox_)])
+            key = '%s_extra%02d' % (town, n)
+            room = ROOMS[(n + len(mine)) % len(ROOMS)]
+            spec = ROOMSPEC[room]
+            hs = {"key": key, "model": m, "pos": [round(x, 2), round(y, 2), round(z, 2)], "rot": round(a, 4),
+                  "door": [round(x + fwd[0] * (depth + 1.5), 2), round(z + fwd[1] * (depth + 1.5), 2)], "kind": "house",
+                  "town": town, "room": room, "room_spawn": spec["spawn"], "room_heading": round(spec["heading"], 4)}
+            houses.append(hs)
+            others.append((x, z, np.hypot(b['max'][0] - b['min'][0], b['max'][2] - b['min'][2]) / 2 + 2))
+            others.append((hs['door'][0], hs['door'][1], 4.0))
+            if talk:
+                visitors([talk[(n * 2 + k) % len(talk)] for k in range(2)], spec["spots"], key, i0=n + 3)
+            n += 1
+        print('  %s: %d extra houses' % (tname, n), flush=True)
+
     pc_parts = [model('pokecen01_circle01'), model('pokecen01_machine01'), model('pokecen01_tablet01')]
     gym = model('gym01')
     lighthouse = model('lighthouse01')
@@ -451,6 +531,7 @@ def main():
         post_txt = [(l, t) for l, t in lines if '_post_' in l]
         talk = [(l, t) for l, t in lines if not re.search(r'_(kanban|post|test|dummy)_', l) and t.strip() and
                 not t.startswith('뷿') and len(pages(t)) <= 4]
+        add_extras(town, name, styles, talk)
         # people: each Let's Go person spot gets a townsperson and the town's lines in turn
         spots = vec(z, 1)
         for i, e in enumerate(spots):
