@@ -8,6 +8,7 @@ screen code, not here.
 
     python3 tools/za_truiv.py <file.truiv>
 """
+import struct, sys
 def u32(b,o): return struct.unpack_from('<I',b,o)[0]
 def i32(b,o): return struct.unpack_from('<i',b,o)[0]
 def is_str(b,p):
