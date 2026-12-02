@@ -841,3 +841,12 @@ git works).
   sv_pallet spawn (6, 0, 10.3), field Oak (8.7, 0, 4.7); sv_intro SPOT (6, 0, 5) in the aisle between the bookshelves.
   Indoor collision skips blended meshes (`_see_through`). Let's Go's look is flatter than Scarlet's; the room is used as is
   for now (owner to judge). Emission maps aren't drawn yet (SvAssets' standard shader has no emission).
+
+## 🦊 Mystery Dungeon Rescue Team DX as a source (2 Dec 2026, owner's upload; not used in the game yet)
+- Base v0 NSP (pixeldrain) decrypted like Let's Go; the 1.0.2 update was not applied (assets only). romfs 2.1 GB + exefs in the
+  PRIVATE bucket: `python3 tools/r2_private.py down mystery_dungeon_dx/mdx_romfs_v0.tar /tmp/mdx/mdx_romfs_v0.tar`.
+- It is a Unity game: romfs/Data/StreamingAssets/ab/*.ab are asset bundles (`pip install UnityPy`). Names are Japanese romaji
+  (pikachuu, fushigidane, rizaadon). Per species (~496 incl. Unown letters and Megas): `<name>.ab` = the face portrait sheet
+  (1024 x 1024, 6 x 6 cells of 160 px, ~20 expressions, the rest placeholders marked 特殊NN), `<name>_00.ab` = the 3D model
+  (SkinnedMesh, body / eye / mouth textures, event animations), `_10` = an alternate. `pegawde_cNNN_<name>.ab` = small pixel
+  sticker sprites (a few frames, ~250 species; NNN is not the dex number).
