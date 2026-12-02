@@ -993,3 +993,19 @@ git works).
 - Shield idle: 273 of our 488 species have Pokemon Camp's kw01_wait01; the other 215 have only the battle idle in Shield AND Let's
   Go (Let's Go's kw01/fi01 for them are the battle idle byte for byte), so swsh_models eases it 65 % toward the rest pose on body
   and legs (CALM) for field_00. Models in R2 models/v3/sw3.
+- Pokémon from Scarlet and Legends Z-A (v0.4.65, owner: "don't use Let's Go animations"; Shield's motions ARE Let's Go's, byte for
+  byte): `tools/sv_pokemon.py <romfs> <out> [dex]` (env SV_PREFIX=ik_pokemon/data for Z-A, WANT_FILE / SKIP_FILE / PART k/n) builds
+  pokemon/data/pmNNNN/pmNNNN_00_00/pmNNNN_00_00.trmdl on its own .trskl with Scarlet's motions (00000_defaultwait01_loop = field_00,
+  00001_battlewait01_loop = battle_00, 00030_walk01_loop, 00100_run01_loop; names listed in the base pack), shiny = the _rare.trmtr,
+  via sv_character.build; sidecar source "sv" (PokemonModel gives it swsh_base like Shield). 259 species from Scarlet (models/v3/sv1,
+  game/data/sv_models.json), 63 more from Z-A (za1, za_models.json); ModelCache.key_for tries sv1, za1, sw3, then Ultra Moon. 28 Kanto
+  species are in neither and keep Shield (Caterpie / Spearow / Rattata lines, Nidorans, Paras, Ponyta, Lickitung, Tangela, fossils...);
+  Legends Arceus could cover some (its romfs isn't on the disk here).
+- Kanto ground (v0.4.65, owner: "make the ground look better"), tools/lge_kanto.py: real ground rolls ~1 m (fbm 40 + 12, none in town
+  boxes or near water), ledge edges blurred 1.3 m, Let's Go's x9-wide dirt cut to a 6-8 m track along each path's middle (distance
+  inside the path vs its smoothed local maximum), base grass = layer 11 everywhere (one base: no seams), second layer = meadow 5 /
+  bright 0 / worn 21 patches faded to 0 at patch borders and near paths, cliff faces 42 + 43, short grass density by noise, groves +
+  bushes (plants_me_bush01*) 3-16 m inside the walkable edge. ⚠️ world_tiles.py used to keep only some layout keys and dropped routes /
+  decor / room_props (0.4.60-0.4.64 shipped without route wild tables, flowers and lamps); it now keeps everything lge_kanto_towns wrote.
+  Testing new tiles locally: copy build/world/v1/*.wt into user://world/v1/ AND write each <key>.wt.v with world.json's hash, or the
+  game silently downloads the old tiles from R2.
