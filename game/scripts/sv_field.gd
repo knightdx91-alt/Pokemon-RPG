@@ -598,7 +598,7 @@ func _go_in(key: String) -> void:
 		_interior.add_child(body)
 		body.global_transform = (mi as MeshInstance3D).global_transform
 	inside = key
-	for n in _npcs:
+	for n in _npcs + _rprops:
 		if String(n.get("room", "")) != "":
 			(n.node as Node3D).visible = String(n.room) == key
 	_sun.shadow_enabled = false             # the roof would shade the whole room
@@ -627,7 +627,7 @@ func _go_out() -> void:
 	se("seq_se_dp_kaidan2")                   # Platinum's footsteps on leaving through the door mat
 	await _fade_to(1.0)
 	var key := inside
-	for n in _npcs:
+	for n in _npcs + _rprops:
 		if String(n.get("room", "")) != "":
 			(n.node as Node3D).visible = false
 	inside = ""
@@ -722,7 +722,22 @@ func _names() -> Array:
 			rival = String(j.get("rival", "Barry"))
 	return [me, rival]
 
+## Things standing in a room (layout "room_props": a Center's healing machine and screen), shown only in their room.
+var _rprops: Array = []
+
+func _room_props() -> void:
+	for r in L.get("room_props", []):
+		var n := _model(String(r.model))
+		if n == null:
+			continue
+		n.position = IN_AT + Vector3(float(r.pos[0]), float(r.pos[1]), float(r.pos[2]))
+		n.rotation.y = float(r.get("rot", 0.0))
+		n.visible = false
+		add_child(n)
+		_rprops.append({"node": n, "room": String(r.room)})
+
 func _people() -> void:
+	_room_props()
 	for p in L.get("people", []):
 		var n := _model(String(p.model))
 		if n == null:

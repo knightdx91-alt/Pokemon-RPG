@@ -50,6 +50,8 @@ ROOMSPEC = {
     'a_com_building_a01': GYM_LOBBY, 'a_com_building_a02': GYM_LOBBY, 'a_com_building_a03': GYM_LOBBY,
     'a_com_building_a04': GYM_LOBBY,
     'a_t10_i01': {"spawn": [-3.5, 0, -5.5], "heading": PI, "staff": [1.5, -12.8, 0], "spots": [[-6, -8.5], [2, -9], [5, -8], [-8, -11]]},
+    'a_com_building_b01': {"spawn": [0, 0, -2.2], "heading": PI, "staff": [0, -6.9, 0], "machine": [0, 0, -5.8],
+                           "screen": [3.0, 0, -6.2], "spots": [[-5, -5], [5, -4], [-7, -7.5], [6.5, -6]]},
     'a_t01_i01': {"spawn": [0, 0, -1.3], "heading": PI, "spots": [[2, -4.5], [-2, -4.5], [0, -6.5]]},
     'a_com_house_a01': {"spawn": [0, 0, -5], "heading": 0, "spots": [[2, -2.5], [-2, -2.5], [0, -1]]},
 }
@@ -59,6 +61,7 @@ GYM_ROOM = {'town002': 'a_com_building_a01', 'town003': 'a_t03_g01', 'town004': 
             'town006': 'a_com_building_a02', 'town007': 'a_com_building_a03', 'town008': 'a_com_building_a02',
             'town009': 'a_com_building_a03', 'town011': 'a_com_building_a01'}
 SHOP_ROOM = 'a_t10_i01'
+PC_ROOM, PC_BUILDING = 'a_com_building_b01', 'c01newcity1building01'
 # Poké Mart stock (item ids of data/sv/items.json): more as you go further from Pallet
 MART_BASIC = [4, 17, 18, 22, 21]
 MART_MID = [4, 3, 17, 26, 18, 22, 21, 19, 20]
@@ -285,7 +288,7 @@ def main():
             sv_character.townsperson(rf, dst, folder)
         return name
 
-    houses, people, signs, models, npc_models = [], [], [], {}, set()
+    houses, people, signs, models, npc_models, room_props = [], [], [], {}, set(), []
 
     def script_lines(prefix, exact=False):
         out = []
@@ -341,21 +344,15 @@ def main():
                 visitors(lines, spec["spots"][1:], key)
             else:
                 visitors(lines, spec["spots"], key)
+        elif kind == 'pc':      # the nurse behind the healing machine, the screen beside her, Let's Go's visitors
+            st = spec["staff"]
+            add(STAFF_PC, [st[0], 0.0, st[1]], st[2], NURSE, key, action="heal", after=NURSE_AFTER)
+            for part, at in ((pc_parts[1], spec["machine"]), (pc_parts[2], spec["screen"])):
+                if part:
+                    room_props.append({"room": key, "model": part, "pos": at, "rot": 0.0})
+            visitors(script_lines(dest, exact=True), spec["spots"], key)
         elif kind == 'house':
             visitors(script_lines(dest), spec["spots"], key, i0=len(key))
-
-    def stand_people(hs, a, fwd, door, dest, town):
-        c = [hs["pad"][0], hs["pos"][1], hs["pad"][1]]
-        nurse = [c[0] - fwd[0] * 1.7, c[1], c[2] - fwd[1] * 1.7]
-        add(STAFF_PC, nurse, a, NURSE, action="heal", after=NURSE_AFTER, town=town)
-        side = np.array([fwd[1], -fwd[0]])
-        spots = []
-        for k, (u, v) in enumerate(((5, 4), (-5, 4), (6, -1), (-6, -1))):
-            spots.append([c[0] + side[0] * u + fwd[0] * v, c[2] + side[1] * u + fwd[1] * v, a + (k % 2) * 0.6])
-        for i, ((label, text), sp) in enumerate(zip(talkers(script_lines(dest, exact=True)), spots)):
-            role = label.split('_')[2] if label.count('_') >= 2 else ''
-            folder = next((f for pat, f in ROLE if re.search(pat, role)), FALLBACK[i % len(FALLBACK)])
-            add(folder, [sp[0], c[1], sp[1]], sp[2], pages(text), town=town)
 
     pc_parts = [model('pokecen01_circle01'), model('pokecen01_machine01'), model('pokecen01_tablet01')]
     gym = model('gym01')
@@ -379,7 +376,7 @@ def main():
             if kind == 'house':
                 k += 1
             if kind == 'pc':
-                m = pc_parts[0]
+                m = model(PC_BUILDING)
             if not m:
                 continue
             a = np.radians(ry)
@@ -388,36 +385,34 @@ def main():
             b = bounds[m]
             depth = b['max'][2]                              # the model's front is its +z face
             cx, cz = door[0] - fwd[0] * depth, door[2] - fwd[1] * depth
-            if kind == 'pc':     # the Center pad's model sits off its origin: put the pad's middle there instead
-                lx, lz = (b['min'][0] + b['max'][0]) / 2, (b['min'][2] + b['max'][2]) / 2
-                pad = (door[0] - fwd[0] * 3.0, door[2] - fwd[1] * 3.0)
-                cx = pad[0] - (lx * np.cos(a) + lz * np.sin(a))
-                cz = pad[1] - (-lx * np.sin(a) + lz * np.cos(a))
             key = '%s_%s' % (town, dest)
             hs = {"key": key, "model": m, "pos": [round(cx, 2), door[1], round(cz, 2)], "rot": round(float(a), 4),
                   "door": [round(door[0] + fwd[0] * 1.5, 2), round(door[2] + fwd[1] * 1.5, 2)], "kind": kind, "town": town}
-            if kind == 'pc':
-                hs["pad"] = [round(pad[0], 2), round(pad[1], 2)]
             if kind == 'house':
                 hs["room"] = 'a_t01_i01' if dest == 't001r01' else ROOMS[(k - 1) % len(ROOMS)]
             elif kind == 'gym':
                 hs["room"] = GYM_ROOM.get(town, 'a_com_building_a01')
             elif kind in ('shop', 'league'):
                 hs["room"] = SHOP_ROOM
+            elif kind == 'pc':
+                hs["room"] = PC_ROOM
             houses.append(hs)
             if "room" in hs:
                 spec = ROOMSPEC[hs["room"]]
                 hs["room_spawn"], hs["room_heading"] = spec["spawn"], round(spec["heading"], 4)
                 inside_people(hs, spec, dest, kind, town, name)
-            if kind == 'pc':
-                stand_people(hs, a, fwd, door, dest, town)
-            if kind == 'pc':                                 # the pad's machine (the nurse's counter) and the screen
+            if kind == 'pc':     # Scarlet's round Center pad in front of the door (its model sits off its origin) + the screen
+                pb = bounds[pc_parts[0]]
+                lx, lz = (pb['min'][0] + pb['max'][0]) / 2, (pb['min'][2] + pb['max'][2]) / 2
+                pad = (door[0] + fwd[0] * 5.0, door[2] + fwd[1] * 5.0)
+                ox_ = pad[0] - (lx * np.cos(a) + lz * np.sin(a)); oz_ = pad[1] - (-lx * np.sin(a) + lz * np.cos(a))
+                houses.append({"key": key + '_pad', "model": pc_parts[0], "pos": [round(ox_, 2), door[1], round(oz_, 2)],
+                               "rot": round(float(a), 4), "kind": "prop", "town": town})
                 side = np.array([fwd[1], -fwd[0]])
-                for part, (u, v) in ((pc_parts[1], (0.0, 0.0)), (pc_parts[2], (1.8, 0.6))):
-                    if part:
-                        px = pad[0] + side[0] * u + fwd[0] * v; pz = pad[1] + side[1] * u + fwd[1] * v
-                        houses.append({"key": key + '_' + part, "model": part, "pos": [round(px, 2), door[1], round(pz, 2)],
-                                       "rot": round(float(a), 4), "kind": "prop", "town": town})
+                if pc_parts[2]:
+                    px = door[0] + side[0] * 3.5 + fwd[0] * 1.0; pz = door[2] + side[1] * 3.5 + fwd[1] * 1.0
+                    houses.append({"key": key + '_tablet', "model": pc_parts[2], "pos": [round(px, 2), door[1], round(pz, 2)],
+                                   "rot": round(float(a), 4), "kind": "prop", "town": town})
         if town == 'town006' and lighthouse:                 # Vermilion's harbour light, on the sea side of town
             px = [d[0] for d in doors] or [0]; pz = [d[1] for d in doors] or [0]
             spot = to_world(area, max(px) + 900, max(pz) + 900)
@@ -466,7 +461,7 @@ def main():
         if not os.path.exists(dst):
             sv_model.MAX_TEX = 256 if room in ('a_t01_i01', SHOP_ROOM) else 1024
             sv_model.convert(rf, 'field_graphic/common_model/%s/%s.trmdl' % (room, room), dst)
-    for hh in houses:
+    for hh in houses + room_props:
         b = bounds[hh['model']]
         models[hh['model']] = {"min": b['min'], "max": b['max']}
     # routes: sample points (to tell which route you're on) + FireRed's grass Pokémon
@@ -484,6 +479,7 @@ def main():
     print('routes with wild tables:', ', '.join(sorted(routes)))
     L = json.load(open(LAYOUT))
     L["routes"] = routes
+    L["room_props"] = room_props
     L.update({"houses": houses, "people": people, "people_models": sorted(npc_models), "signs": signs, "models": models,
               "rooms": sorted({hh["room"] for hh in houses if "room" in hh})})
     for hh in houses:            # start on the doorstep of the player's house (Pallet, t001r01)

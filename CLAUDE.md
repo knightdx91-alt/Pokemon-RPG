@@ -931,8 +931,12 @@ git works).
   house rooms get their residents from Let's Go's own room scripts (tNNNrMM*.dat), Gyms a guide (gym_01 + gym_03 advice), the leader
   (name from the statue line; "battles aren't in the game yet") and a receptionist, the statue as a sign inside (signs and people
   take `room` = the building key, placed at IN_AT + room coordinates; ROOMSPEC holds each room's spawn / heading / staff spots).
-  Scarlet has NO indoor Pokémon Center (Paldea's are a round pad with a machine), so each Center pad gets the nurse (tr1510_villagerf; tr1370_villagepc has no idle motion;
-  Let's Go's pokemoncenter lines) in front and the tNNNpc01 visitors around it. People with `action`: "heal" (party HP / status /
+  Pokémon Centers (v0.4.58, owner's ask): Scarlet has no indoor Center, so a Center = Scarlet's city building
+  `c01newcity1building01` (PC_BUILDING) with Scarlet's round yellow Center pad (pokecen01_circle01, its model sits off its origin)
+  5 m in front of the door and the TM screen beside it; inside, the white-tiled room `a_com_building_b01` (PC_ROOM) with the healing
+  machine and screen as layout `room_props` ({room, model, pos room-local, rot}; sv_field `_room_props`, shown only in their room)
+  and the nurse (tr1510_villagerf; tr1370_villagepc has no idle motion) behind the machine, plus Let's Go's tNNNpc01 visitors.
+  People with `action`: "heal" (party HP / status /
   PP restored, Platinum's SEQ_ASA jingle, then `after` lines) and "shop" (clerk tr1380_villagefs: a buy list from `shop` item ids,
   MART stock per town, ₽ from Save.data.money, SEQ_SE_DP_REGI till sound); sv_field `_run_action` / `_npc_action` / `_say`.
   Routes: layout `routes` {road001..: {name, pts (sample points of everything Let's Go placed in that zone), wild (FireRed's land
