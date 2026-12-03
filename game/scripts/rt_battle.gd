@@ -58,6 +58,16 @@ var _aim_trainer := false            # the foe's next move goes at you
 var _hurt_flash := 0.0
 var plus := 0.0                      # Plus charge: fills as your Pokémon lands and takes hits; full = the next move is a Plus Move           # the foe is inside a ball
 
+## Battle Style "Control" (Save.settings.battle_pilot, on by default): you move your Pokémon with the stick, the camera
+## follows it, and your trainer steps back and trails it at a distance. Wild Pokémon can still go for the trainer (Z-A):
+## while the red eye is up, Dodge rolls the trainer; otherwise it rolls your Pokémon.
+var pilot := false
+var _stepped := false                # the trainer has stepped back (once a battle)
+var _incoming := false               # an attack at the trainer is winding up
+var _me_iframes := 0.0               # your Pokémon is rolling: the foe's moves miss it
+const TRAINER_BACK := 3.0            # how far the trainer steps back at the start
+const TRAINER_NEAR := 6.0            # the trainer walks after your Pokémon past TRAINER_FAR, stopping this close
+const TRAINER_FAR := 10.0
 var trainer := {}                    # a trainer battle: {name, team, prize, ...} + "left" (the next team member)
 var trainer_node: Node3D
 
@@ -79,6 +89,7 @@ static func begin_trainer(field, tr: Dictionary, node: Node3D) -> RtBattle:
 
 func _begin_trainer(field, tr: Dictionary, node: Node3D) -> void:
 	f = field
+	pilot = bool(Save.settings.get("battle_pilot", true)) and f.has_method("piloting")
 	BattleRules.init()
 	trainer = tr.duplicate(true)
 	trainer["left"] = 0
@@ -140,6 +151,7 @@ func _trainer_send() -> void:
 
 func _begin(field, w: Dictionary, level: int, first_line: String, mon: Dictionary) -> void:
 	f = field
+	pilot = bool(Save.settings.get("battle_pilot", true)) and f.has_method("piloting")
 	BattleRules.init()
 	foe_node = w.node
 	foe_off = float(w.offset)
@@ -224,6 +236,9 @@ func _send_out(i: int) -> void:
 	for k in 4:
 		cd[k] = 0.6
 		cd_max[k] = 0.6
+	if pilot and not _stepped:
+		_stepped = true
+		await _step_back()
 	paused = false
 
 func _recall() -> void:
@@ -253,7 +268,8 @@ func _process(dt: float) -> void:
 	if foe_node == null or not is_instance_valid(foe_node):
 		return
 	# walk far enough away and you get away
-	if not paused and trainer.is_empty() and _flat(foe_node.position - f.pos).length() > RUN_FAR:
+	var runner: Vector3 = me_node.position if pilot and me_node != null and is_instance_valid(me_node) else f.pos
+	if not paused and trainer.is_empty() and _flat(foe_node.position - runner).length() > RUN_FAR:
 		f.se("seq_se_dp_nigeru")
 		_say("You got away safely!")
 		_end("run")
@@ -264,6 +280,7 @@ func _process(dt: float) -> void:
 	for k in 4:
 		cd[k] = maxf(0.0, cd[k] - dt)
 	_iframes = maxf(0.0, _iframes - dt)
+	_me_iframes = maxf(0.0, _me_iframes - dt)
 	_roll_cd = maxf(0.0, _roll_cd - dt)
 	_trainer_quiet += dt
 	if _trainer_quiet > 3.0:
@@ -274,7 +291,11 @@ func _process(dt: float) -> void:
 	_ticks(dt)
 	if over:
 		return
-	_move_mine(dt)
+	if pilot:
+		_pilot_mine(dt)
+		_trainer_follow(dt)
+	else:
+		_move_mine(dt)
 	_move_foe(dt)
 
 func _ticks(dt: float) -> void:
@@ -334,6 +355,96 @@ func _move_mine(dt: float) -> void:
 	else:
 		_face(me_node, foe_at, dt, 6.0)
 		_anim(me_node, "battle_00")
+
+## Battle Style "Control": the stick moves your Pokémon (relative to the camera, like walking); a tapped move still runs
+## in on its own until it's in reach, unless you steer; with the stick still it stands facing the foe.
+func _pilot_mine(dt: float) -> void:
+	if "cam_dist" in f:                 # big Pokémon: the camera stands further back
+		f.cam_dist = lerpf(float(f.cam_dist), clampf(4.6 + me_h * 1.1, 4.6, 10.0), 1.0 - exp(-2.0 * dt))
+	if acting:
+		return
+	var here := me_node.position - Vector3(0, me_off, 0)
+	var foe_at := foe_node.position - Vector3(0, foe_off, 0)
+	if queued >= 0 and _flat(foe_at - here).length() <= _reach(_slot_move(queued), me_h, foe_h):
+		var s := queued
+		queued = -1
+		_mine_attack(s)
+		return
+	var dir := _stick_dir()
+	var speed := SPEED * clampf(TouchControls.vector().length() * 1.2, 0.35, 1.0)
+	if dir.length() < 0.1 and queued >= 0:
+		dir = _flat(foe_at - here).normalized()
+		speed = SPEED
+	if dir.length() < 0.1:
+		_face(me_node, foe_at, dt, 6.0)
+		_anim(me_node, "battle_00")
+		return
+	var n := here + dir.normalized() * speed * dt
+	if not f.blocked_at(n.x, n.z):
+		n.y = f.height_at(n.x, n.z)
+		me_node.position = n + Vector3(0, me_off, 0)
+	_face(me_node, here + dir, dt, 12.0)
+	_anim(me_node, "field_03" if speed > 3.0 else "field_02")
+
+## The stick as a direction on the ground, relative to the camera (zero when it's let go).
+func _stick_dir() -> Vector3:
+	var v: Vector2 = TouchControls.vector()
+	if v.length() < 0.15:
+		return Vector3.ZERO
+	var y := deg_to_rad(float(f.yaw))
+	var fwd := Vector3(-sin(y), 0, -cos(y))
+	var right := Vector3(-fwd.z, 0, fwd.x)
+	return right * v.x + fwd * -v.y
+
+## The trainer stands back at the start (out of the way of the fight).
+func _step_back() -> void:
+	var away := _flat(f.pos - foe_node.position).normalized()
+	if away.length() < 0.1:
+		away = Vector3(0, 0, 1)
+	var from: Vector3 = f.pos
+	f.heading = atan2(-away.x, -away.z)
+	if f.has_method("_play"):
+		f._play("walk")
+	var steps := 18
+	for i in steps:
+		var n: Vector3 = from + away * TRAINER_BACK * float(i + 1) / steps
+		if f.blocked_at(n.x, n.z):
+			break
+		n.y = f.height_at(n.x, n.z)
+		f.pos = n
+		await get_tree().process_frame
+	if f.has_method("_play"):
+		f._play("idle")
+	if foe_node and is_instance_valid(foe_node):
+		var to := _flat(foe_node.position - f.pos)
+		f.heading = atan2(to.x, to.z)
+
+## The trainer keeps within reach of your Pokémon: walks after it when it gets far, otherwise watches the fight.
+var _trainer_walking := false
+
+func _trainer_follow(dt: float) -> void:
+	if f.get("surfing") == true:
+		return                           # on the water you stay on your ride
+	var me_at := me_node.position - Vector3(0, me_off, 0)
+	var gap := _flat(me_at - f.pos)
+	if gap.length() > TRAINER_FAR or (_trainer_walking and gap.length() > TRAINER_NEAR):
+		_trainer_walking = true
+		var run := gap.length() > TRAINER_FAR + 4.0
+		var n: Vector3 = f.pos + gap.normalized() * minf(gap.length() - TRAINER_NEAR, (6.0 if run else 3.2) * dt)
+		if not f.blocked_at(n.x, n.z):
+			n.y = f.height_at(n.x, n.z)
+			f.pos = n
+		f.heading = atan2(gap.x, gap.z)
+		if f.has_method("_play"):
+			f._play("run" if run else "walk")
+		return
+	if _trainer_walking:
+		_trainer_walking = false
+		if f.has_method("_play"):
+			f._play("idle")
+	var look := _flat(foe_node.position - f.pos)
+	if look.length() > 0.3:
+		f.heading = lerp_angle(float(f.heading), atan2(look.x, look.z), 1.0 - exp(-4.0 * dt))
 
 ## The wild Pokémon: closes in on yours and uses a random move with PP whenever its cooldown is over.
 func _move_foe(dt: float) -> void:
@@ -463,6 +574,7 @@ func _foe_at_trainer() -> void:
 		var sp: Vector2 = f.cam.unproject_position(foe_node.position)
 		var w := get_viewport().get_visible_rect().size.x
 		side = -1 if sp.x < w * 0.33 else (1 if sp.x > w * 0.67 else 0)
+	_incoming = true
 	if hud:
 		hud.warn(true, side)
 		hud.banner(foe_node, foe_h, String(m.get("name", "?")), false)
@@ -477,6 +589,7 @@ func _foe_at_trainer() -> void:
 	await _wait(0.9)
 	if over or not is_instance_valid(foe_node):
 		mark.queue_free()
+		_incoming = false
 		foe_acting = false
 		return
 	var start := foe_node.position
@@ -489,6 +602,7 @@ func _foe_at_trainer() -> void:
 	else:
 		await _shot(foe_node.position + Vector3(0, foe_h * 0.5 - foe_off, 0), spot + Vector3(0, 0.9, 0), col, false)
 	mark.queue_free()
+	_incoming = false
 	if hud:
 		hud.warn(false)
 	if over:
@@ -519,6 +633,9 @@ func _foe_at_trainer() -> void:
 func dodge() -> void:
 	if over or paused or _roll_cd > 0.0:
 		return
+	if pilot and not _incoming and me_node != null and is_instance_valid(me_node) and not acting:
+		await _pokemon_roll()
+		return
 	_roll_cd = 0.9
 	_iframes = 0.45
 	var dir := Vector3.ZERO
@@ -541,6 +658,31 @@ func dodge() -> void:
 		n.y = f.height_at(n.x, n.z)
 		f.pos = n
 		await get_tree().process_frame
+
+## Battle Style "Control": your Pokémon rolls the way the stick points (sideways from the foe otherwise); the foe's
+## moves miss it for 0.45 s.
+func _pokemon_roll() -> void:
+	_roll_cd = 0.9
+	_me_iframes = 0.45
+	acting = true
+	var dir := _stick_dir()
+	var here := me_node.position - Vector3(0, me_off, 0)
+	if dir.length() < 0.1 and foe_node:
+		var to := _flat(foe_node.position - here).normalized()
+		dir = Vector3(-to.z, 0, to.x) * (1.0 if randf() < 0.5 else -1.0)
+	dir = dir.normalized()
+	f.se("seq_se_dp_nigeru")
+	_face(me_node, here + dir)
+	_anim(me_node, "field_03")
+	var steps := 8
+	for i in steps:
+		var n := here + dir * 2.6 * float(i + 1) / steps
+		if f.blocked_at(n.x, n.z) or not is_instance_valid(me_node):
+			break
+		n.y = f.height_at(n.x, n.z)
+		me_node.position = n + Vector3(0, me_off, 0)
+		await get_tree().process_frame
+	acting = false
 
 ## Show a move and apply it when it lands.
 func _act(a: Dictionary, an: PokemonModel, aoff: float, d: Dictionary, dn: PokemonModel, doff: float, dh: float, id: int) -> void:
@@ -570,6 +712,13 @@ func _act(a: Dictionary, an: PokemonModel, aoff: float, d: Dictionary, dn: Pokem
 		await _shot(an.position + Vector3(0, 0.5 * me_h if a == me else 0.5 * foe_h, 0) - Vector3(0, aoff, 0), hit_at, col,
 			cat == "Status")
 	if not is_inside_tree() or over or not is_instance_valid(an) or not is_instance_valid(dn):
+		return
+	if d == me and _me_iframes > 0.0:
+		_say("%s dodged the attack!" % Save.display_name(me.mon), 0)
+		if BattleRules.melee(id) and is_instance_valid(an):
+			var bk := create_tween()
+			bk.tween_property(an, "position", start, 0.22)
+			await bk.finished
 		return
 	var r := BattleRules.use_move(a, d, id)
 	if r.hit and int(r.dmg) > 0:
@@ -737,6 +886,8 @@ func _end(result: String) -> void:
 	TouchControls.hide_chip("dodge")
 	TouchControls.hide_chip("lock")
 	TouchControls.chips_left = false
+	if pilot and "cam_dist" in f:
+		f.cam_dist = 4.6                  # Z-A's walking distance again
 	if hud:
 		hud.warn(false)
 		hud.hurt_amount(0.0)
@@ -1236,8 +1387,9 @@ func _toggle_lock() -> void:
 	TouchControls.show_chip("lock", "Lock off" if locked else "Lock on", _toggle_lock)
 
 func _lock_camera(dt: float) -> void:
+	var eye: Vector3 = f.cam_point() if f.has_method("cam_point") else f.pos
 	if locked and foe_node != null and is_instance_valid(foe_node):
-		var dl := _flat(foe_node.position - f.pos)
+		var dl := _flat(foe_node.position - eye)
 		if dl.length() > 0.5:
 			var wl := rad_to_deg(atan2(-dl.x, -dl.z))
 			f.yaw += clampf(wrapf(wl - f.yaw, -180.0, 180.0), -240.0 * dt, 240.0 * dt)
@@ -1250,7 +1402,7 @@ func _lock_camera(dt: float) -> void:
 		_lock_left = 0.0
 	if _lock_left <= 0.0 or foe_node == null:
 		return
-	var d := _flat(foe_node.position - f.pos)
+	var d := _flat(foe_node.position - eye)
 	if d.length() < 0.5:
 		return
 	var want := rad_to_deg(atan2(-d.x, -d.z))

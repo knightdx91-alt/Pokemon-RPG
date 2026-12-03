@@ -620,8 +620,31 @@ func _free(p: Vector3) -> bool:
 			return false
 	return true
 
+## A battle where you move your Pokémon yourself (Battle Style: Control): the stick drives it, the camera follows it,
+## and you, the trainer, stand back (rt_battle.gd moves you).
+func piloting() -> bool:
+	var b = get("battle")
+	return b != null and is_instance_valid(b) and bool(b.get("pilot")) and b.get("me_node") != null \
+		and is_instance_valid(b.me_node)
+
+## What the camera looks at: you, or your Pokémon while you control it.
+func cam_point() -> Vector3:
+	if piloting():
+		var b = get("battle")
+		var h := float(b.get("me_h"))
+		return (b.me_node as Node3D).position - Vector3(0, float(b.me_off) + ZA_TARGET_Y - clampf(h * 0.55 + 0.4, 0.6, 2.4), 0)
+	return pos
+
 func _physics_process(dt: float) -> void:
 	if not _built or _busy:
+		return
+	if piloting():
+		if get("surfing") != true:
+			pos.y = _floor_in(pos) if inside != "" else height_at(pos.x, pos.z)
+		player.position = pos
+		player.rotation = Vector3(0, heading, 0)
+		_update_chips()
+		_update_camera(dt)
 		return
 	var v := TouchControls.vector()
 	if Input.is_physical_key_pressed(KEY_Q):
@@ -681,7 +704,7 @@ func _update_camera(dt: float) -> void:
 	if cam.fov != ZA_FOV and inside == "":
 		cam.fov = ZA_FOV
 	_auto_orbit(dt)
-	var target := pos + Vector3(0, ZA_TARGET_Y, 0)
+	var target := cam_point() + Vector3(0, ZA_TARGET_Y, 0)
 	var y := deg_to_rad(yaw)
 	var p := deg_to_rad(pitch)
 	var back := Vector3(sin(y) * cos(p), sin(p), cos(y) * cos(p))

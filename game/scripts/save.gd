@@ -13,7 +13,7 @@ const NATURE_MOD := {   # nature -> [raised stat, lowered stat] (Hardy, Docile, 
 
 var data: Dictionary = {}
 var settings: Dictionary = {"text_speed": 1, "music": 80, "sfx": 80, "camera": 50, "invert_camera": false,
-	"auto_run": false, "hints": true}
+	"auto_run": false, "hints": true, "battle_pilot": true}
 var species: Dictionary = {}
 var moves: Dictionary = {}
 var items: Dictionary = {}

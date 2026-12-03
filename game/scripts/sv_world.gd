@@ -878,7 +878,7 @@ func _land() -> void:
 	_busy = false
 
 func _physics_process(dt: float) -> void:
-	if not _built or _busy or inside != "":
+	if not _built or _busy or inside != "" or piloting():
 		super._physics_process(dt)
 		return
 	if flying:

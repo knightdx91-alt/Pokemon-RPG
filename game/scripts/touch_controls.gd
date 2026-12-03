@@ -134,8 +134,10 @@ func _layout() -> void:
 	_chip_box.add_theme_constant_override("separation", int(14 * s))
 	_chip_box.size = Vector2(160 * s, vs.y * 0.5)
 	_chip_box.position = Vector2(vs.x - gutter - _chip_box.size.x, vs.y - gutter - _chip_box.size.y - vs.y * 0.03)
-	if chips_left:                       # in a battle the move diamond owns the bottom right: chips go above the left card
-		_chip_box.position = Vector2(gutter, vs.y * 0.66 - _chip_box.size.y)
+	if chips_left:                       # in a battle the move diamond owns the bottom right: chips go top left, out of the fight
+		_chip_box.size = Vector2(_chip_box.size.x, vs.y * 0.3)
+		_chip_box.position = Vector2(gutter, gutter + vs.y * 0.02)
+	_chip_box.alignment = BoxContainer.ALIGNMENT_BEGIN if chips_left else BoxContainer.ALIGNMENT_END
 	_menu_btn.position = Vector2(vs.x - gutter - _menu_btn.size.x, gutter + 24.0)
 
 func _refresh() -> void:

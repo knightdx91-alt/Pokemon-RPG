@@ -1403,3 +1403,14 @@ git works).
   column moves to the left above your card (`TouchControls.chips_left`): Lock on had sat on the move diamond. (7) The Power Plant
   grunt wore the rival's model: now Z-A's suited businessman. No Rocket uniform exists in the games on disk (Z-A's generic outfits
   have none, Scarlet's tribem / tribef are Team Star) — still the owner's call.
+- v0.4.96 (owner: "when a battle starts, you can control your pokemon ... the player steps back", real-time, and "keep" the Z-A
+  attacks on the trainer): **Battle Style** setting (Save.settings `battle_pilot`, default on; Settings row "Battle Style: Command /
+  Control"; the settings list packs its rows into Z-A's 7-row space when there are more). Control (RtBattle `pilot`): after the
+  send-out the trainer steps back 3 m (`_step_back`); the stick drives your Pokémon relative to the camera (`_pilot_mine`,
+  `_stick_dir`; a tapped move still runs in on its own unless you steer, and fires in reach); the trainer walks / runs after it past
+  10 m, stopping 6 m away, and otherwise turns to watch (`_trainer_follow`; not while surfing); escape = your Pokémon 30 m from the
+  foe; the camera follows the Pokémon (sv_field `piloting()` / `cam_point()`, target height from its size, `cam_dist` 4.6 + 1.1 x
+  height up to 10, back to 4.6 at the end) and lock-on aims from it. Wild Pokémon still go for the trainer: while the red eye is up
+  (`_incoming`) Dodge rolls the trainer, otherwise it rolls your Pokémon 2.6 m (`_pokemon_roll`, 0.45 s in which the foe's moves
+  miss it: "<name> dodged the attack!"). sv_field / sv_world skip the player's own walking while piloting. Battle chips (Lock on) now
+  sit top left (`TouchControls.chips_left`), off the fight.

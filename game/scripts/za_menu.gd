@@ -771,6 +771,7 @@ const SETTINGS := [
 	["Invert Camera", "invert_camera", ["Regular", "Inverted"], "Choose your preferred camera controls."],
 	["Always Run", "auto_run", ["Off", "On"], "Run without holding the run button."],
 	["Button Hints", "hints", ["Off", "On"], "Show the button hints at the edges of the screen."],
+	["Battle Style", "battle_pilot", ["Command", "Control"], "Command your Pokémon from where you stand, or move it yourself."],
 ]
 
 func _settings_screen() -> Dictionary:
@@ -778,7 +779,9 @@ func _settings_screen() -> Dictionary:
 	var list := u.part("L_list_00")
 	var rows: Array = []
 	for i in SETTINGS.size():
-		var b: Ui2d = list.part("L_button_00") if i == 0 else list.clone_part("L_button_00", Vector2(0, 72.0 * i))
+		# Z-A's list shows 7 rows of 72; with more they're packed into the same space so every row shows
+		var gap := minf(72.0, 504.0 / SETTINGS.size())
+		var b: Ui2d = list.part("L_button_00") if i == 0 else list.clone_part("L_button_00", Vector2(0, gap * i))
 		rows.append({"ui": b, "hit": b.pane("P_bg_00")})
 		_fill_setting(b, i)
 	for n in ["N_switch_00"]:
@@ -795,7 +798,8 @@ func _settings_screen() -> Dictionary:
 	return sc
 
 func _settings_defaults() -> void:
-	var d := {"text_speed": 1, "music": 80, "sfx": 80, "camera": 50, "invert_camera": false, "auto_run": false, "hints": true}
+	var d := {"text_speed": 1, "music": 80, "sfx": 80, "camera": 50, "invert_camera": false, "auto_run": false, "hints": true,
+		"battle_pilot": true}
 	for k in d:
 		Save.settings[k] = d[k]
 	Save.save_settings()
