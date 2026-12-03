@@ -65,10 +65,17 @@ func people_models() -> Array:
 		out = out + ["npc_oak3"]
 	return out
 
-## The trainers' and townsfolk's looks from Shield / Legends Z-A / Legends Arceus (npc_sh_ / npc_za_ / npc_la_, 96 of
-## them): they come down after the world opens, nearest first (sv_field._fetch_late).
+## The trainers' and townsfolk's looks from Shield / Legends Z-A / Legends Arceus (npc_sh2_ / npc_zx_ / npc_la2_, at the
+## games' own texture sizes, Z-A's people in the game's own colour presets): they come down after the world opens, nearest
+## first and only within sv_field.LATE_RANGE of you (sv_field._fetch_late).
 func late_models() -> Array:
-	return people_models().filter(func(m): return m.begins_with("npc_sh_") or m.begins_with("npc_za_") or m.begins_with("npc_la_"))
+	return people_models().filter(func(m): return m.begins_with("npc_sh2_") or m.begins_with("npc_zx_") or m.begins_with("npc_la2_"))
+
+func room_door(room: String):
+	for h in L.get("houses", []):
+		if String(h.key) == room and h.has("door"):
+			return Vector2(float(h.door[0]), float(h.door[1]))
+	return null
 
 func extra_models() -> Array:
 	_load_paldea()

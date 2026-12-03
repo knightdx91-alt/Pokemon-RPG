@@ -37,6 +37,8 @@ uniform vec4 rough_channel = vec4(0.0, 1.0, 0.0, 0.0);
 uniform float roughness = 0.8;
 uniform float alpha_cut = 0.5;
 uniform vec4 uv = vec4(1.0, 1.0, 0.0, 0.0);
+uniform sampler2D ao_tex : hint_default_white, filter_linear_mipmap, repeat_enable;
+uniform bool has_ao = false;
 void fragment() {
 	vec2 u = UV * uv.xy + uv.zw;
 	vec4 c = has_tex ? texture(albedo_tex, u) * albedo : albedo;
@@ -45,6 +47,9 @@ void fragment() {
 	ROUGHNESS = has_rough ? clamp(dot(texture(rough_tex, u), rough_channel) * roughness, 0.0, 1.0) : roughness;
 	if (has_normal) {
 		NORMAL_MAP = texture(normal_tex, u).rgb;
+	}
+	if (has_ao) {
+		AO = texture(ao_tex, u).r;
 	}
 }
 """
@@ -206,6 +211,9 @@ func standard(m: BaseMaterial3D) -> ShaderMaterial:
 		sm.set_shader_parameter("has_rough", true)
 		var ch := [Vector4(1, 0, 0, 0), Vector4(0, 1, 0, 0), Vector4(0, 0, 1, 0), Vector4(0, 0, 0, 1), Vector4(0.3, 0.59, 0.11, 0)]
 		sm.set_shader_parameter("rough_channel", ch[clampi(int(m.roughness_texture_channel), 0, 4)])
+	if m.ao_enabled and m.ao_texture:
+		sm.set_shader_parameter("ao_tex", m.ao_texture)
+		sm.set_shader_parameter("has_ao", true)
 	sm.set_shader_parameter("alpha_cut", m.alpha_scissor_threshold)
 	sm.set_shader_parameter("uv", Vector4(m.uv1_scale.x, m.uv1_scale.y, m.uv1_offset.x, m.uv1_offset.y))
 	return sm

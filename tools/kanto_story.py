@@ -37,7 +37,7 @@ OUT = os.path.join(ROOT, 'game/data/kanto/people.json')
 LAYOUT = os.path.join(ROOT, 'game/assets/sv/world_layout.json')
 # Who wears what (owner, 3 Dec 2026: "we need the models for Arceus, Z-A and Shield"): trainer classes first, then the
 # writers' looks. sh_ = Shield (tools/swsh_trainers.py), za_ = Legends Z-A (tools/za_people.py), la_ = Legends Arceus
-# (tools/la_trainers.py); all in R2 sv/v4 as npc_<id>.glb. A person's pick among several is fixed by their spot, so the
+# (tools/la_trainers.py); all in R2 sv/v4 as npc_<id>.glb (built as zx_ / sh2_ / la2_ by expand()). A person's pick among several is fixed by their spot, so the
 # same Lass always looks the same. Left out on purpose: Shield models whose skin shows through the clothes (gentleman,
 # officelady, railroadman, youngF, middleF, madam, businessman, reporter, postman, clerkM, seabread, mother) and named characters
 # of either game (Magnolia, Sonia, Z-A's hope / jua / nu / sleeves / nu_member / boy / girl).
@@ -63,7 +63,7 @@ CLASS_MODEL = {
     'Punk Guy': (['za_fm_hunk_m'], ['za_ff_hunk_f']),
     'Gentleman': (['za_dm_businessman_m'], ['za_gf_veteran_f']),
     'Officer': (['za_em_police_m', 'sh_police'], ['za_ff_police_f']),
-    'Sailor': (['za_fm_hunk_m_01', 'sh_muscle_a'], ['za_ff_hunk_f']),
+    'Sailor': (['za_fm_hunk_m_01'], ['za_ff_hunk_f']),
     'Super Nerd': (['za_em_collector_m', 'za_em_fat_m'], ['za_df_artist_f']),
     'Tamer': (['za_gm_tall_m_01'], ['za_gf_tall_f']),
     'Gamer': (['za_em_tourist_m'], ['za_df_tourist_f']),
@@ -75,28 +75,26 @@ CLASS_MODEL = {
     'Poké Maniac': (['za_em_collector_m'], ['za_df_artist_f']),
     'Roughneck': (['za_fm_hunk_m'], ['za_ff_hunk_f']),
     'Office Worker': (['za_dm_businessman_m'], ['za_df_ol_f']),
-    'Cue Ball': (['sh_muscle_b', 'za_fm_hunk_m'], ['za_ff_hunk_f']),
+    'Cue Ball': (['za_fm_hunk_m'], ['za_ff_hunk_f']),
     'Lady': ([], ['za_gf_veteran_f', 'za_df_tourist_f']),
 }
 LOOK_MODEL = {
-    'child_m': ZA_CHILD_M + ['sh_childrenM_a', 'sh_childrenM_b', 'sh_childrenM_c'],
-    'child_f': ZA_CHILD_F + ['sh_childrenF_a', 'sh_childrenF_b', 'sh_childrenF_c'],
-    'youth_m': ['za_gm_tall_m', 'za_gm_tall_m_01', 'za_dm_adult_a_m', 'za_dm_adult_a_m_01', 'za_dm_adult_a_m_02',
-                'sh_youngM_a', 'sh_youngM_b', 'sh_youngM_c'],
+    'child_m': ZA_CHILD_M,
+    'child_f': ZA_CHILD_F,
+    'youth_m': ['za_gm_tall_m', 'za_gm_tall_m_01', 'za_dm_adult_a_m', 'za_dm_adult_a_m_01', 'za_dm_adult_a_m_02'],
     'youth_f': ['za_df_adult_a_f', 'za_df_adult_a_f_01', 'za_df_adult_a_f_02', 'za_gf_tall_f', 'za_gf_tall_f_01',
                 'za_df_adult_b_f_01'],
-    'adult_m': ['za_dm_adult_b_m', 'za_dm_adult_b_m_01', 'za_dm_middle_a_m', 'za_em_fat_m', 'za_fm_hunk_m_01',
-                'sh_middleM_a', 'sh_middleM_b', 'sh_middleM_c', 'sh_middleMbald_a', 'sh_middleMbald_b'],
+    'adult_m': ['za_dm_adult_b_m', 'za_dm_adult_b_m_01', 'za_dm_middle_a_m', 'za_em_fat_m', 'za_fm_hunk_m_01'],
     'adult_f': ['za_df_adult_b_f', 'za_df_adult_b_f_01', 'za_df_middle_a_f', 'za_df_tourist_f', 'za_df_artist_f'],
-    'old_m': ['za_dm_old_a_m', 'sh_oldM_a', 'sh_oldM_b', 'sh_oldM_c'],
-    'old_f': ['za_df_old_a_f', 'sh_oldF_a', 'sh_oldF_b', 'sh_oldF_c'],
+    'old_m': ['za_dm_old_a_m'],
+    'old_f': ['za_df_old_a_f'],
     'worker': ['za_fm_operator_m', 'za_fm_delivery_m', 'za_ff_delivery_f', 'sh_workerF'],
     'fisher': ['sh_angler'],
     'hiker': ['sh_wondervogel', 'za_dm_backpacker_m', 'za_df_backpacker_f'],
-    'sailor': ['za_fm_hunk_m_01', 'sh_muscle_a', 'sh_muscle_c'],
+    'sailor': ['za_fm_hunk_m_01'],
     'scientist': ['za_dm_middle_a_m_01', 'za_df_middle_a_f_01'],
     'nurse': ['za_df_pclady_f'],
-    'clerk': ['za_df_waitress_f', 'za_em_waiter_m', 'sh_clerkF_a', 'sh_clerkF_b'],
+    'clerk': ['za_df_waitress_f', 'za_em_waiter_m'],
     'gentleman': ['za_dm_businessman_m'],
     'lady': ['za_gf_veteran_f', 'za_df_tourist_f'],
     'channeler': ['la_miko', 'za_df_occult_f'],
@@ -112,15 +110,34 @@ LEADER_MODEL = {'Brock': 'za_fm_hunk_m', 'Misty': 'sh_bikini', 'Lt. Surge': 'za_
 FEMALE_LOOKS = {'child_f', 'youth_f', 'adult_f', 'old_f', 'nurse', 'lady', 'channeler', 'beauty'}
 
 
+ZA_PRESETS = json.load(open(os.path.join(ROOT, 'game/data/za_people.json')))
+
+
+def expand(pool):
+    """Model ids as built: za_<look> -> each of its colour presets zx_<look>_<k> (tools/za_people.py, the game's own
+    colour sets), sh_ / la_ -> the full-size rebuilds sh2_ / la2_."""
+    out = []
+    for m in pool:
+        if m.startswith('za_'):
+            out += ['zx_%s_%d' % (m[3:], k) for k in range(ZA_PRESETS.get(m[3:], 1))]
+        elif m.startswith('sh_'):
+            out.append('sh2_' + m[3:])
+        elif m.startswith('la_'):
+            out.append('la2_' + m[3:])
+        else:
+            out.append(m)
+    return out
+
+
 def model_for(look, cls=None, key='', name=''):
     """npc_<id> for one person: their trainer class if it has models, else their look; one of several by spot."""
     if name in LEADER_MODEL:
-        return 'npc_' + LEADER_MODEL[name]
+        return 'npc_' + expand([LEADER_MODEL[name]])[0]
     pool = None
     if cls in CLASS_MODEL:
         m, f = CLASS_MODEL[cls]
         pool = (f or m) if (look in FEMALE_LOOKS) else (m or f)
-    pool = pool or LOOK_MODEL.get(look) or LOOK_MODEL['adult_m']
+    pool = expand(pool or LOOK_MODEL.get(look) or LOOK_MODEL['adult_m'])
     h = int(hashlib.md5(key.encode()).hexdigest()[:8], 16)
     return 'npc_' + pool[h % len(pool)]
 

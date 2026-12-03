@@ -58,11 +58,11 @@ def motions(pack):
     return out
 
 
-def convert(root, name, out, max_tex=256):
+def convert(root, name, out, max_tex=0):
     pack = la_gfpak.Pack(os.path.join(root, 'bin/archive/chara/data/tr', name + '.gfpak'))
     base = 'bin/chara/data/tr/%s/%s' % (name, name)
     sv_model.MAX_TEX = max_tex
-    sv_model.ZA_PICK = None
+    sv_model.ZA_PRESET = None
     return sv_character.build(PackFs(pack), out, [base + '.trmdl'], motions(pack), base_skel=base + '.trskl',
                               skip=sv_character.extra_mesh)
 
@@ -72,7 +72,7 @@ def main():
     os.makedirs(out, exist_ok=True)
     for n in sys.argv[3:]:
         try:
-            convert(root, n, os.path.join(out, 'npc_la_%s.glb' % n.split('_', 2)[2]))
+            convert(root, n, os.path.join(out, 'npc_la2_%s.glb' % n.split('_', 2)[2]))
             print('ok', n)
         except Exception as e:
             import traceback

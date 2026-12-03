@@ -11,8 +11,10 @@ Motions: ik_chara/motion_cc_base/<b>/<cc>/ (one pack per build). Only the idles 
 (<ccNNNN>_00_00001_defaultwait01_loop.tranm); the walk and run are found by what they do: the looping clips whose root
 moves 1.2-2.2 m/s (walk) and 3.5-7 m/s (run).
 """
+import json
 import os
 import re
+import struct
 import sys
 
 import numpy as np
@@ -88,24 +90,125 @@ def part_slot(rf, path, nbase=74):
     return lo
 
 
-def person(rf, out, body, cc, face, hair, dress, max_tex=256, pick=None, skel=None):
-    """One look: body base + face + hair + outfit (paths under model_cc_vr); pick = colour-table blocks
-    (sv_model.ZA_PICK: skin, hair, cloth [layer 0..4])."""
-    sv_model.MAX_TEX = max_tex
-    sv_model.ZA_PICK = pick or {'skin': 0, 'hair': 0, 'cloth': [0, 1, 2, 3, 4]}
-    parts = []                      # the base trmdl holds no meshes: it is the skeleton the parts hang on
-    for kind, p in (('face', face), ('hrs', hair), ('drs', dress)):
-        if p:
-            parts.append('ik_chara/model_cc_vr/%s/%s' % (kind, p))
+def records(rf):
+    """Every person the game defines (ik_chara/sav_cc_vr/<tr>/<tr>.ccdata): {base, motions [(body, pack)], parts {kind:
+    (trmdl, trmmt, variation)}, presets [(name, {part: {group: index}})]}. Paths are resolved from the ccdata's folder."""
+    import posixpath
+    import sv_fb as fb
+    out = []
+    for k, n in enumerate(rf.names):
+        if 'ik_charasavm_cc_vr' not in n:
+            continue
+        for d in rf.pack(k).values():
+            try:
+                r = fb.root(d)
+                ents = r.vec_table(0)
+                names = [e.string(0) for e in ents]
+            except Exception:
+                continue
+            if 'default' not in names:
+                continue
+            res = lambda q: posixpath.normpath(posixpath.join('ik_chara/sav_cc_vr/x', q)) if q else None
+            parts = {e.string(0): (res(e.string(2)), res(e.string(3)), e.string(5)) for e in ents if e.string(0) != 'default'}
+            pres = []
+            try:
+                for pr in r.vec_table(3):
+                    pres.append((pr.string(0), {q.string(0): {g.string(0): g.scalar(1, 'I') for g in q.vec_table(2)}
+                                                for q in pr.vec_table(1)}))
+            except Exception:
+                pass
+            mo = []
+            for a, b in re.findall(rb'motion_cc_base/(\w\w)/(cc\d{4}_\w+?)/', d):
+                if (a.decode(), b.decode()) not in mo:
+                    mo.append((a.decode(), b.decode()))
+            out.append({'base': res(ents[names.index('default')].string(2)), 'motions': mo, 'parts': parts,
+                        'presets': pres})
+    return out
+
+
+def _vec(e):
+    q = e.pos + e.off(1)
+    q += struct.unpack_from('<I', e.b, q)[0]
+    return e.b, q + 4, struct.unpack_from('<I', e.b, q)[0]
+
+
+def trmmt(d):
+    """Material variations: {variation: {group: {'mats': {material: {param: [value per variant]}}, 'meshes': [...]}}}"""
+    import sv_fb as fb
+    out = {}
+    for v in fb.root(d).vec_table(2):
+        gs = {}
+        for g in v.vec_table(3):
+            t = g.table(10)
+            ent = {'mats': {}, 'meshes': []}
+            for m in t.vec_table(1):
+                mm = {}
+                for p in m.vec_table(3):
+                    b, q, n = _vec(p)
+                    mm[p.string(0)] = [list(struct.unpack_from('<4f', b, q + 16 * i)) for i in range(n)]
+                for p in m.vec_table(4):
+                    b, q, n = _vec(p)
+                    mm[p.string(0)] = list(struct.unpack_from('<%dI' % n, b, q))
+                ent['mats'][m.string(0)] = mm
+            try:
+                ent['meshes'] = [x.string(0) for x in t.vec_table(2)]
+            except Exception:
+                pass
+            gs[g.string(0)] = ent
+        out[v.string(0)] = gs
+    return out
+
+
+def preset_overrides(rf, rec, preset):
+    """{material: {param: value}} and the meshes shown / hidden by one of a person's presets."""
+    over, shown, hidden = {}, set(), set()
+    for kind, groups in preset.items():
+        part = rec['parts'].get(kind)
+        if not part or not part[1]:
+            continue
+        d = rf.file(part[1])
+        if d is None:
+            continue
+        var = trmmt(d).get(part[2]) or {}
+        for gname, idx in groups.items():
+            g = var.get(gname)
+            if g is None:
+                continue
+            for mat, params in g['mats'].items():
+                for pn, vals in params.items():
+                    if idx < len(vals):
+                        over.setdefault(mat, {})[pn] = vals[idx]
+            for mesh in g['meshes']:
+                (shown if idx == 1 else hidden).add(mesh)
+    return over, shown, hidden
+
+
+def person(rf, out, rec, preset, body, cc, skel=None):
+    """One of the game's people (a ccdata record) in one of its colour presets, textures at their own size."""
+    sv_model.MAX_TEX = 0
+    over, shown, hidden = preset_overrides(rf, rec, preset)
+    sv_model.ZA_PRESET = over
+    parts = [rec['parts'][k][0] for k in ('face', 'hrs', 'drs') if k in rec['parts']]
     slots = {}
     for p in parts:
         k = next(x for x in ('_face', '_hrs', '_drs') if x in p.rsplit('/', 1)[-1])
         sl = part_slot(rf, p)
         if sl is not None:
             slots[k] = sl
-    sk = skel or SKEL.get(body, body)
-    return sv_character.build(rf, out, parts, motions(rf, MOTION_BODY.get(body, body), cc), skip=skip,
-                              base_skel='ik_chara/model_cc_base/%s/%s_base.trskl' % (sk, sk), part_slot=slots)
+
+    def sk(name):
+        n = name.replace('_mesh_shape', '')
+        if n in shown or name in shown:
+            return sv_character.extra_mesh(name)
+        if n in hidden or name in hidden:
+            return True
+        return skip(name)
+    sb = skel or SKEL.get(body, body)
+    try:
+        return sv_character.build(rf, out, parts, motions(rf, MOTION_BODY.get(body, body), cc), skip=sk,
+                                  base_skel='ik_chara/model_cc_base/%s/%s_base.trskl' % (sb, sb), part_slot=slots)
+    finally:
+        sv_model.ZA_PRESET = None
 
 
 def catalogue(rf):
@@ -124,30 +227,34 @@ def catalogue(rf):
 
 
 def looks(rf):
-    """One look per outfit: its own hair and face when the game has them (same number), else the body's first."""
-    cat = catalogue(rf)
-    res = []
-    for (kind, b, num, var), (folder, role) in sorted(cat.items()):
-        if kind != 'drs':
+    """One person per outfit: the game's record that dresses it with its own face and hair (folder role = the outfit's),
+    the one with the most colour presets. -> [(name, body, motion pack, record, [(preset name, preset)])]"""
+    role = lambda p: re.sub(r'^.*/(?:drs|hrs|face)/[a-z]{2}_(?:drs|hrs|face)\d{4}_\d\d_', '', p.rsplit('/', 1)[0])
+    best = {}
+    for rec in records(rf):
+        P = rec['parts']
+        if not all(k in P for k in ('drs', 'face', 'hrs')):
             continue
-        def part(k):
-            for key in ((k, b, num, var), (k, b, num, '00')):
-                if key in cat and cat[key][1] == role:
-                    return key
-            same = sorted(x for x in cat if x[0] == k and x[1] == b and cat[x][1] == role)
-            if same:
-                return same[0]
-            c = sorted(x for x in cat if x[0] == k and x[1] == b)
-            return c[0] if c else None
-        bits = {}
-        for k in ('face', 'hrs'):
-            key = part(k)
-            if key:
-                bits[k] = '%s/%s_%s%s_%s.trmdl' % (cat[key][0], b, k, key[2], key[3])
-        cc = MOTION_PACK.get(b) or ('cc0002_kid_f' if role.endswith('_f') else 'cc0001_kid_m')
-        res.append(('%s_%s%s' % (b, role, '' if var == '00' else '_' + var), b, cc, bits.get('face'), bits.get('hrs'),
-                    '%s/%s_drs%s_%s.trmdl' % (folder, b, num, var)))
-    return res
+        r = role(P['drs'][0])
+        if role(P['face'][0]) != r or role(P['hrs'][0]) != r:
+            continue
+        m = NAME.match(P['drs'][0].rsplit('/', 2)[1] + '/' + P['drs'][0].rsplit('/', 1)[1])
+        folder = P['drs'][0].rsplit('/', 2)[1]
+        mm = re.match(r'([a-z]{2})_drs(\d{4})_(\d\d)_(.+)$', folder)
+        b, var = mm.group(1), mm.group(3)
+        name = '%s_%s%s' % (b, mm.group(4), '' if var == '00' else '_' + var)
+        pres = [(n, p) for n, p in rec['presets'] if re.fullmatch(r'ra\d\d', n)] or rec['presets'][:1] or [('ra00', {})]
+        if name not in best or len(pres) > len(best[name][4]):
+            mo = rec['motions']
+            want = MOTION_PACK.get(b)
+            cc = want if any(x[1] == want for x in mo) else None
+            if b == 'bu':
+                cc = 'cc0002_kid_f' if name.split('_')[-1] == 'f' or '_f_' in name else 'cc0001_kid_m'
+            if cc is None:
+                own = [x[1] for x in mo if x[0] == MOTION_BODY.get(b, b)]
+                cc = own[0] if own else (mo[0][1] if mo else MOTION_PACK.get(b))
+            best[name] = (name, b, cc, rec, pres)
+    return [best[k] for k in sorted(best)]
 
 
 def main():
@@ -156,15 +263,21 @@ def main():
     os.makedirs(out, exist_ok=True)
     want = set(sys.argv[3:])
     ok = 0
-    for name, b, cc, face, hair, dress in looks(rf):
+    L = looks(rf)
+    if not want:
+        # how many colour presets each look has (tools/kanto_story.py picks one per person)
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'game/data/za_people.json'), 'w') as f:
+            json.dump({name: min(4, len(pres)) for name, b, cc, rec, pres in L}, f, indent=0, sort_keys=True)
+    for name, b, cc, rec, pres in L:
         if want and name not in want:
             continue
-        try:
-            person(rf, os.path.join(out, 'npc_za_%s.glb' % name), b, cc, face, hair, dress)
-            ok += 1
-            print('ok', name)
-        except Exception as e:
-            print(name, 'failed:', e)
+        for k, (pn, p) in enumerate(pres[:4]):
+            try:
+                person(rf, os.path.join(out, 'npc_zx_%s_%d.glb' % (name, k)), rec, p, b, cc)
+                ok += 1
+                print('ok', name, pn, cc)
+            except Exception as e:
+                print(name, pn, 'failed:', e)
     print(ok, '->', out)
 
 

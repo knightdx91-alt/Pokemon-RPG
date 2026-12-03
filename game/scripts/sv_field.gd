@@ -1059,18 +1059,36 @@ func _people() -> void:
 		_fetch_late()
 
 ## Download the people who weren't there yet, the model of whoever is nearest first, and put them in.
+const LATE_RANGE := 350.0              # people farther than this get their model when you come nearer
+
+## Where a room's building stands outdoors (its door), for fetching its people's models; null when unknown.
+func room_door(_room: String):
+	return null
+
 func _fetch_late() -> void:
 	while not _late.is_empty():
 		var best := ""
 		var bd := INF
 		var me := Vector2(pos.x, pos.z)
 		for p in _late:
-			var d := me.distance_to(Vector2(float(p.pos[0]), float(p.pos[2])))
-			if p.get("room", "") != "":
-				d += 200.0
+			var room := String(p.get("room", ""))
+			var d := INF
+			if room == "":
+				d = me.distance_to(Vector2(float(p.pos[0]), float(p.pos[2])))
+			elif room == inside:
+				d = 0.0
+			else:
+				var door = room_door(room)
+				if door != null:
+					d = me.distance_to(door) + 20.0
 			if d < bd:
 				bd = d
 				best = String(p.model)
+		if bd > LATE_RANGE:
+			await get_tree().create_timer(2.0).timeout      # nobody near: look again when you've moved
+			if not is_inside_tree():
+				return
+			continue
 		await SvAssets.fetch_all([best])
 		if not is_inside_tree():
 			return

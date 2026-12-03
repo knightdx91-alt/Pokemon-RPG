@@ -1309,3 +1309,22 @@ git works).
   also shows skin through the trousers and is left out. libhac_merge takes "-" for no update and a "list" prefix (writes paths.txt). Contact sheets: scratchpad tm/sheet.gd
   (run from game/ with --path .; NOANIM=1 for bind poses).
   Spots: Let's Go stands several story-dependent people on one spot; kanto_story's `spread()` puts the second and later ones in a ring 1.6 m around it (six had stood inside each other at the Rock Tunnel exit).
+- v0.4.92 (owner: "The textures need to be exact"): people's textures at the games' own sizes (no 256 cap) and the games' own
+  colours, nothing picked by us. (1) Legends Z-A people = the game's own person records: ik_chara/sav_cc_vr/<tr>/<tr>.ccdata (all in
+  pack ik_charasavm_cc_vr...; root 0 = entries {0 kind default / face / hrs / drs, 2 trmdl, 3 trmmt, 5 variation}, 3 = presets [{0
+  name ra00..ra03 (+ _on with eyewear, holo), 1 [{0 part, 2 [{0 group, 1 u32 index}]}]}]); `za_people.records / looks` take, per
+  outfit, the record that dresses it with its own face and hair, and build each of its (up to 4) colour presets as npc_zx_<look>_<k>
+  (game/data/za_people.json = presets per look). trmmt = material variations {variation: {group: table {0 count, 1 materials [{3 vec
+  params, 4 int params: u32 count + values per variant}], 2 meshes (vis groups)}}}; the preset's index picks each BaseColorIndex /
+  BaseColorLayer. Colour (decompiled ik_character.bnsh pixel shader, sv_model.ik_bake): m_k = LayerMaskMap channel k x
+  LayerMaskScale_k, w = clamp(1 - sum m), c = albedo x BaseColor x w, then c += m_k (L_k - c); L_k = albedo x colour_k
+  (BaseColorMultiply) or the flat colour_k (hair); colour_k = ColorTableMap entry BaseColorIndex_k (1-based, DivideNumber entries,
+  top half lit) when EnableColorTableMap, else BaseColorLayer_k; linear maths, sRGB textures. Baked into the albedo per preset
+  (lighting, rim and the ShadowingColor tints aren't reproduced); OcclusionMap goes into the glTF occlusion slot and SvAssets'
+  standard shader uses it (AO). The old ZA_PICK / bake_table guess is gone. (2) Shield: the generic townsfolk are dropped (their
+  colours are picked by the game at run time from data not decoded; our _a/_b/_c tints were made up); class models keep their own
+  painted textures at full size (npc_sh2_*); their look is paler than in Shield because its toon shading isn't reproduced. (3) Legends
+  Arceus trainers are plain painted albedos: rebuilt at full size (npc_la2_*). kanto_story `expand()` turns za_ / sh_ / la_ pool ids
+  into the built names (a person keeps one preset by spot). 177 models used (711 MB in R2 sv/v4, 2-6 MB each): sv_field._fetch_late
+  now fetches only within LATE_RANGE 350 m (room people by their building's door, `room_door` hook in sv_world; the room you're in
+  first) and looks again every 2 s.

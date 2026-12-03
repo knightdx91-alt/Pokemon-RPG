@@ -65,6 +65,12 @@ def material_table(rf, base, files):
                 o = t.off(1)
                 if o:
                     info['vec4'][t.string(0)] = list(struct.unpack_from('<4f', t.b, t.pos + o))
+            info['ints'] = {}
+            try:
+                for t in m.vec_table(9):
+                    info['ints'][t.string(0)] = t.scalar(1, 'i')
+            except Exception:
+                pass
             mats[m.string(0)] = info
     return mats
 
@@ -189,36 +195,73 @@ def bake_layers(img, mask, layers, tint=False):
     return Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8))
 
 
-# Legends Z-A people (tools/za_people.py): which block of each material's ColorTableMap a look uses. The table is
-# 64 x 4: eight 8-pixel blocks of allowed colours (top rows lit, bottom rows shade); the LayerMaskMap's R, G, B, A
-# say where layers 1-4 are, the rest is layer 0. (Which block the game picks per person is in its palette files,
-# ik_chara/share/pallet, not decoded: za_people.py picks per look.) None = the table isn't used.
-ZA_PICK = None
+# Legends Z-A people (tools/za_people.py): the colours a person wears. IkCharacter materials blend five colours under
+# the LayerMaskMap (decompiled ik_character.bnsh pixel shader):
+#     m_k = lym channel k (R, G, B, A) x LayerMaskScale_k,  w = clamp(1 - sum m_k)
+#     c = albedo x BaseColor x w;  then for k = 1..4: c = c + m_k x (L_k - c)
+#     L_k = albedo x colour_k when BaseColorMultiply is True, else the flat colour_k (hair)
+# colour_k is BaseColorLayer_k, or with EnableColorTableMap the ColorTableMap entry BaseColorIndex_k (1-based; the
+# table is DivideNumber entries of 2 px across, the top rows lit). A person's preset (ccdata -> trmmt) replaces the
+# BaseColorIndex / BaseColorLayer values per material. All in linear colour; textures are sRGB.
+# ZA_PRESET = {material name: {param: value}} for the person being built, or None (not a Z-A person).
+ZA_PRESET = None
 
 
-def bake_table(img, mask, table, name, path):
-    """Multiply the white albedo by the chosen table colours per layer (ZA_PICK: skin / hair blocks, cloth = blocks
-    for layers 0..4)."""
+def _lin(x):
+    return np.where(x <= 0.04045, x / 12.92, ((x + 0.055) / 1.055) ** 2.4)
+
+
+def _srgb(x):
+    x = np.clip(x, 0, 1)
+    return np.where(x <= 0.0031308, x * 12.92, 1.055 * x ** (1 / 2.4) - 0.055)
+
+
+def ik_colours(info, table, over):
+    """The four layer colours (linear rgb or None) of an IkCharacter material with a preset's overrides applied."""
+    ints = dict(info.get('ints', {})); ints.update({k: v for k, v in over.items() if isinstance(v, int)})
+    vec = dict(info['vec4']); vec.update({k: v for k, v in over.items() if not isinstance(v, int)})
+    t = None
+    if table is not None and info['shader'].get('EnableColorTableMap', 'False') == 'True':
+        t = _lin(np.asarray(table.convert('RGB'), np.float32) / 255.0)
+        n = max(1, int(ints.get('ColorTableDivideNumber', t.shape[1] // 2) or 1))
+        ew = t.shape[1] / n
+    cols = []
+    for k in range(1, 5):
+        if t is not None:
+            i = int(ints.get('BaseColorIndex%d' % k, 1) or 1) - 1
+            i = min(max(i, 0), n - 1)
+            x = min(int(i * ew + ew / 2), t.shape[1] - 1)
+            cols.append(t[0:max(1, t.shape[0] // 2), x].mean(axis=0))
+        else:
+            v = vec.get('BaseColorLayer%d' % k)
+            cols.append(np.array(v[:3], np.float32) if v is not None else None)
+    return cols
+
+
+def ik_bake(img, mask, info, table, over):
     from PIL import Image
-    t = np.asarray(table.convert('RGB'), np.float32) / 255.0
-    nb = max(1, t.shape[1] // 8)
-    block = lambda k: t[0, min((k % nb) * 8 + 4, t.shape[1] - 1)]   # some tables are one 4-px block
-    if 'skin' in name or '/skin/' in path:
-        cols = [block(ZA_PICK.get('skin', 0))] * 5
-    elif 'hair' in name or '/hrs/' in path:
-        cols = [block(ZA_PICK.get('hair', 0))] + [block(k) for k in (1, 2, 3, 4)]
-    else:
-        cols = [block(k) for k in ZA_PICK.get('cloth', [0, 1, 2, 3, 4])]
     a = np.asarray(img.convert('RGBA'), np.float32) / 255.0
-    mk = np.dstack([np.asarray(ch.resize(img.size), np.float32) for ch in mask.convert('RGBA').split()]) / 255.0 \
-        if mask is not None else np.zeros(a.shape[:2] + (4,), np.float32)
-    rgb = a[..., :3]
-    out = rgb * cols[0]
-    for k in range(4):
-        w = mk[..., k][..., None]
-        out = out * (1 - w) + rgb * cols[k + 1] * w
-    a[..., :3] = out
-    return Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8))
+    alb = _lin(a[..., :3])
+    if mask is not None:
+        mk = np.dstack([np.asarray(ch.resize(img.size, Image.BILINEAR), np.float32)
+                        for ch in mask.convert('RGBA').split()]) / 255.0
+    else:
+        mk = np.zeros(a.shape[:2] + (4,), np.float32)
+    fl = info['floats']
+    sc = [float(fl.get('LayerMaskScale%d' % k, 0) or 0) for k in range(1, 5)]
+    m = [mk[..., k] * sc[k] for k in range(4)]
+    w = np.clip(1 - sum(m), 0, 1)[..., None]
+    bc = dict(info['vec4']); bc.update({k: v for k, v in over.items() if not isinstance(v, int)})
+    base = np.array((bc.get('BaseColor') or [1, 1, 1])[:3], np.float32)
+    mult = info['shader'].get('BaseColorMultiply', 'False') == 'True'
+    c = alb * base * w
+    for k, col in enumerate(ik_colours(info, table, over)):
+        if col is None or sc[k] == 0:
+            continue
+        L = alb * col if mult else np.broadcast_to(col, alb.shape)
+        c = c + m[k][..., None] * (L - c)
+    a[..., :3] = _srgb(c)
+    return Image.fromarray((np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8))
 
 
 def mat_gltf(g, rf, base, name, info, cache):
@@ -239,17 +282,19 @@ def mat_gltf(g, rf, base, name, info, cache):
             if layers[2] is not None and np.allclose(layers[2][:3], layers[0][:3], atol=0.05):
                 layers[2] = SKIN_TONE + [1.0]      # layer 3 repeats the skin tone (knees, knuckles)
             layers[0] = SKIN_TONE + [1.0]      # one skin tone for face, arms and legs (the player picks it in the real game)
-        if img is not None and 'LayerMaskMap' in tx and any(layers):
+        if img is not None and 'LayerMaskMap' in tx and any(layers) and not (ZA_PRESET is not None and info.get('shader_name') == 'IkCharacter'):
             mask = load_tex(rf, base, tx['LayerMaskMap'], cache)
             if mask is not None:
                 img = bake_layers(img, mask, layers, tint=POKEMON)
-        elif img is not None and ZA_PICK is not None and 'ColorTableMap' in tx and 'eye' not in name.lower() \
-                and sh.get('EnableColorTableMap', 'False') == 'True':
-            table = load_tex(rf, base, tx['ColorTableMap'], cache)
-            if table is not None:
-                mask = load_tex(rf, base, tx['LayerMaskMap'], cache) if 'LayerMaskMap' in tx else None
-                img = bake_table(img, mask, table, name, base + tx['ColorTableMap'])
-                info['vec4'].pop('BaseColor', None)        # the table already gives the colour
+        if img is not None and ZA_PRESET is not None and info.get('shader_name') == 'IkCharacter':
+            table = load_tex(rf, base, tx['ColorTableMap'], cache) if 'ColorTableMap' in tx else None
+            mask = load_tex(rf, base, tx['LayerMaskMap'], cache) if 'LayerMaskMap' in tx else None
+            img = ik_bake(img, mask, info, table, ZA_PRESET.get(name, {}))
+            info['vec4'].pop('BaseColor', None)        # already in the baked colour
+            if sh.get('EnableAOMap', 'False') == 'True' and 'OcclusionMap' in tx:
+                ao = load_tex(rf, base, tx['OcclusionMap'], cache)
+                if ao is not None:
+                    m['occlusionTexture'] = {'index': g.texture(base + tx['OcclusionMap'] + '#ao', ao)}
         if img is not None:
             m['pbrMetallicRoughness']['baseColorTexture'] = {'index': g.texture(base + tx['BaseColorMap'] + '#' + name, img)}
     tiled = None
