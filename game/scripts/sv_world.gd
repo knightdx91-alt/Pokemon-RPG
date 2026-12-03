@@ -166,7 +166,17 @@ func _decode(c: Vector2i, b: PackedByteArray) -> Dictionary:
 func _tile_at(x: float, z: float) -> Dictionary:
 	return _tiles.get(Vector2i(int(floor(x / T)), int(floor(z / T))), {})
 
+## A battle while surfing (a water Pokémon or a Swimmer): both Pokémon stand on the water, land is out of bounds.
+var water_battle := false
+
 func height_at(x: float, z: float) -> float:
+	if water_battle:
+		var ws := water_surface(x, z)
+		if not is_nan(ws):
+			return ws
+	return _land_height(x, z)
+
+func _land_height(x: float, z: float) -> float:
 	if _cave_xz(x):                                # in a cave: its own floor under the point (battles, wild Pokémon)
 		var f := _floor_at(Vector3(x, 0, z), pos.y + 2.0)
 		return pos.y if is_nan(f) else f
@@ -192,6 +202,8 @@ func water_at(x: float, z: float) -> float:
 	return (t.water as PackedFloat32Array)[j * (T / 2) + i]
 
 func blocked_at(x: float, z: float) -> bool:
+	if water_battle:
+		return is_nan(water_surface(x, z))
 	if _cave_xz(x):
 		var f := _floor_at(Vector3(x, 0, z), pos.y + 2.0)
 		return is_nan(f) or absf(f - pos.y) > 2.5
@@ -465,6 +477,8 @@ func _process(dt: float) -> void:
 	super._process(dt)
 	if _built and _in_cave() and not _busy and get("battle") == null:
 		_cave_wild(dt)
+	if _built and inside == "":
+		_surf_wild(dt)
 	if _built:
 		_items_step(dt)
 
@@ -717,7 +731,7 @@ const SURF_DASH := 1.8
 func water_surface(x: float, z: float) -> float:
 	if inside != "":
 		return NAN
-	var h := height_at(x, z)
+	var h := _land_height(x, z)
 	var w: float = water_at(x, z)
 	if not is_nan(w) and w > h + 0.6:
 		return w
@@ -967,10 +981,18 @@ func _fly_to_menu() -> void:
 			list.append(f)
 	if list.is_empty():
 		return
-	var names := list.map(func(f): return String(f.name))
-	var pick := await _pick(names)
-	if pick >= 0:
-		_fly_to(list[pick])
+	var m := ZaMenu.open_fly(self, list)          # Z-A's map screen with your visited towns on it
+	await m.closed
+	if m.picked >= 0:
+		_fly_to(list[m.picked])
+
+## The map Z-A's map screen shows (za_menu.gd): Kanto drawn from the world's land (tools/kanto_map.py).
+func map_info() -> Dictionary:
+	var f := FileAccess.open("res://assets/sv/kanto/map.json", FileAccess.READ)
+	var j = JSON.parse_string(f.get_as_text()) if f else null
+	if not (j is Dictionary):
+		return {}
+	return {"image": "res://assets/sv/kanto/map.png", "region": j.region}
 
 ## A list of choices on Z-A's list layout (ZaMenu.open_list); -1 = backed out.
 func _pick(names: Array, title := "", _cancel := "Cancel") -> int:
@@ -1496,6 +1518,131 @@ func _cave_wild(dt: float) -> void:
 		w["home_r"] = 6.0
 		return
 
+# --- Surf encounters (FireRed's water tables, tools/kanto_surf.py) ------------------------------------------------------
+## While you surf, Pokémon surface around you on the water (up to SURF_WILD_MAX, 10-28 m off) and swim about; swim into
+## one and the battle happens right there on the water (water_battle). The table: the nearest route's (within 250 m),
+## else a town's with water (within 260 m of its middle), else the open sea's. They dive away when you get off.
+const SURF_WILD_MAX := 4
+var _surf_wild_t := 0.0
+
+func _surf_table() -> Array:
+	var best := 260.0
+	var table: Array = []
+	var st: Dictionary = L.get("surf_towns", {})
+	for k in st:
+		var d := Vector2(float(st[k].at[0]) - pos.x, float(st[k].at[1]) - pos.z).length()
+		if d < best:
+			best = d
+			table = st[k].wild
+	if table.is_empty():
+		var r := route_here()
+		if r != "":
+			table = L.routes[r].get("surf", [])
+	if table.is_empty():
+		table = L.get("surf_sea", [])
+	return table
+
+func _surf_wild(dt: float) -> void:
+	var mine := _wild.filter(func(w): return w.get("water", false))
+	if not surfing:
+		if get("battle") == null and not water_battle:
+			for w in mine:
+				_wild_remove(w)                       # they dive when you leave the water
+		return
+	for w in mine:
+		_surf_swim(w, dt)
+	if _busy or get("battle") != null:
+		return
+	_surf_wild_t -= dt
+	if _surf_wild_t > 0.0 or _wild_loading:
+		return
+	_surf_wild_t = 1.0
+	for w in mine:
+		if (w.node as Node3D).position.distance_to(pos) > 45.0:
+			_wild_remove(w)
+	if mine.size() >= SURF_WILD_MAX:
+		return
+	var table := _surf_table()
+	if table.is_empty():
+		return
+	for _try in 10:
+		var a := randf() * TAU
+		var r := randf_range(10.0, 28.0)
+		var x := pos.x + cos(a) * r
+		var z := pos.z + sin(a) * r
+		var ws := water_surface(x, z)
+		if is_nan(ws):
+			continue
+		var n := 0
+		for sp in table:
+			n += int(sp.w)
+		var roll := randi() % maxi(n, 1)
+		var pick: Dictionary = table[0]
+		for sp in table:
+			roll -= int(sp.w)
+			if roll < 0:
+				pick = sp
+				break
+		var w := await _wild_put(pick, Vector3(x, ws, z))
+		if w.is_empty():
+			return
+		if not surfing:
+			_wild_remove(w)
+			return
+		w["water"] = true
+		w["home"] = Vector2(x, z)
+		w["home_r"] = 9.0
+		w.offset = float(w.offset) - float(w.h) * 0.35   # half in the water
+		return
+
+func _surf_swim(w: Dictionary, dt: float) -> void:
+	var pm: PokemonModel = w.node
+	if not is_instance_valid(pm):
+		_wild.erase(w)
+		return
+	if w.grow < 1.0:                                  # comes up out of the water
+		w.grow = minf(1.0, w.grow + dt / 0.5)
+		pm.scale = Vector3.ONE * float(w.scale) * w.grow
+	var here := pm.position - Vector3(0, w.offset, 0)
+	var to_me := Vector2(pos.x - here.x, pos.z - here.z)
+	if to_me.length() < 1.2 + float(w.get("h", 0.5)) * 0.6 and get("battle") == null and not _busy:
+		water_battle = true
+		_wild_meet(w)
+		if get("battle") == null:
+			water_battle = false
+		else:
+			get("battle").finished.connect(func(_r): water_battle = false)
+		return
+	var bob := sin(Time.get_ticks_msec() * 0.0025 + float(w.roll)) * 0.06
+	if to_me.length() < 8.0:                          # it has noticed you
+		pm.rotation.y = lerp_angle(pm.rotation.y, atan2(to_me.x, to_me.y), 1.0 - exp(-4.0 * dt))
+	if not w.walking:
+		w.wait -= dt
+		if w.wait <= 0.0:
+			for _try in 6:
+				var a := randf() * TAU
+				var t := here + Vector3(cos(a), 0, sin(a)) * randf_range(2.0, 6.0)
+				if Vector2(t.x, t.z).distance_to(w.home) < float(w.home_r) and not is_nan(water_surface(t.x, t.z)):
+					w.target = t
+					w.walking = true
+					_wild_anim(w, "field_02")
+					break
+			if not w.walking:
+				w.wait = randf_range(1.0, 3.0)
+	else:
+		var d := Vector2(w.target.x - here.x, w.target.z - here.z)
+		if d.length() < 0.15:
+			w.walking = false
+			w.wait = randf_range(1.5, 4.0)
+			_wild_anim(w, "field_00")
+		else:
+			var st := d.normalized() * minf(float(w.sp.speed) * 0.8 * dt, d.length())
+			here.x += st.x
+			here.z += st.y
+			pm.rotation.y = lerp_angle(pm.rotation.y, atan2(d.x, d.y), 1.0 - exp(-6.0 * dt))
+	var ws := water_surface(here.x, here.z)
+	pm.position = Vector3(here.x, (ws if not is_nan(ws) else here.y) + w.offset + bob, here.z)
+
 func _clear_cave_wild() -> void:
 	for w in _wild.duplicate():
 		if String(w.get("cave", "")) != "":
@@ -1730,7 +1877,7 @@ func _kanto_people(people: Array) -> Array:
 		"hide_if": "seafoam", "who": "Lt. Surge", "snap": true,
 		"lines": ["Lt. Surge: My Raichu’s out on that bridge\nwith the Electabuzz. Won’t come home.",
 			"It was with me in the war. Guess it\nremembers them better than I did."]})
-	out.append({"model": "npc_tr1000_brother", "pos": [1786.0, 0.0, -1314.0], "heading": PI / 2, "wander": false,
+	out.append({"model": "npc_zx_dm_businessman_m_0", "pos": [1786.0, 0.0, -1314.0], "heading": PI / 2, "wander": false,
 		"show_if": "signal", "hide_if": "powerplant", "who": "Team Rocket grunt", "action": "battle", "snap": true,
 		"lines": [], "trainer": {"id": "rocket_powerplant", "name": "Team Rocket Grunt",
 			"team": [[109, 24], [100, 24], [24, 25]], "prize": 600, "sight": 9.0,
@@ -1744,6 +1891,10 @@ func _kanto_people(people: Array) -> Array:
 			if p.has("trainer"):
 				e["action"] = "battle"
 				e["trainer"] = _trainer_of(p.trainer)
+				if String(p.trainer.get("name", "")) == "{RIVAL}":     # Victory Road (D34): the rival's own model
+					e["model"] = "npc_tr1010_sister" if String(Save.data.get("rival_gender", "boy")) == "girl" else "npc_tr1000_brother"
+					e["who"] = String(e.trainer.name)
+					e["show_if"] = "badges:8"                  # after the Viridian Gym: on the way to the League
 			out.append(e)
 	if BUILDINGS.is_empty():
 		_rooms()
@@ -1832,7 +1983,7 @@ var _watch_t := 0.0
 
 func _watch_trainers(dt: float) -> void:
 	_watch_t -= dt
-	if _watch_t > 0.0 or _busy or get("battle") != null or get("flying") == true or get("surfing") == true or (_box != null and _box.visible):
+	if _watch_t > 0.0 or _busy or get("battle") != null or get("flying") == true or (_box != null and _box.visible):
 		return
 	_watch_t = 0.15
 	var beaten: Array = Save.data.get("beaten", [])
@@ -1841,9 +1992,11 @@ func _watch_trainers(dt: float) -> void:
 		return
 	for n in _npcs:
 		var tr: Dictionary = n.get("trainer", {})
-		if tr.is_empty() or String(n.get("room", "")) != inside or beaten.has(String(tr.get("id", ""))):
+		if tr.is_empty() or String(n.get("room", "")) != inside or beaten.has(String(tr.get("id", ""))) or not n.node.visible:
 			continue
 		var at: Vector3 = n.node.position
+		if surfing and is_nan(water_surface(at.x, at.z)):
+			continue                                 # surfing: only Swimmers out on the water see you
 		var to := Vector2(pos.x - at.x, pos.z - at.z)
 		var d := to.length()
 		if d > float(tr.get("sight", 8.0)) or d < 0.5:
@@ -1864,6 +2017,7 @@ func _challenge(n: Dictionary) -> void:
 	n.node.rotation.y = atan2(to.x, to.z)
 	heading = atan2(-to.x, -to.z)
 	await get_tree().create_timer(0.6).timeout
+	water_battle = surfing                           # a Swimmer: the battle stays on the water
 	var stop := at + to.normalized() * maxf(0.0, to.length() - 1.4)
 	stop.y = height_at(stop.x, stop.z) if inside == "" else at.y
 	_npc_anim(n, "walk", 1.0)
@@ -1877,6 +2031,7 @@ func _challenge(n: Dictionary) -> void:
 	await _say(StoryState.trainer_lines(tr, "start"))
 	_busy = false
 	await trainer_battle(_scaled(_with_lines(tr)), n.node)
+	water_battle = false
 
 ## trainer_battle reads "win" (what they say when you win) and "again" (later): with this state's variants.
 func _with_lines(tr: Dictionary) -> Dictionary:
@@ -1929,15 +2084,14 @@ func _kanto_watch(dt: float) -> void:
 		Save.save_game()
 		_say(NEWS)
 		return
-	if inside == "":                                  # story people who come and go with the state (Surge, the Rocket remnant)
-		for n in _npcs:
-			var sh := String(n.get("show_if", ""))
-			var hi := String(n.get("hide_if", ""))
-			if sh == "" and hi == "":
-				continue
-			n.node.visible = (sh == "" or StoryState.active(sh)) and (hi == "" or not StoryState.active(hi))
-			if n.get("snap", false) and Vector2(pos.x, pos.z).distance_to(Vector2(n.node.position.x, n.node.position.z)) < 150.0:
-				n.node.position.y = height_at(n.node.position.x, n.node.position.z)
+	for n in _npcs:                                   # story people who come and go with the state (Surge, the Rocket remnant,
+		var sh := String(n.get("show_if", ""))        # the rival in Victory Road): outdoors, or in the room / cave you're in
+		var hi := String(n.get("hide_if", ""))
+		if (sh == "" and hi == "") or String(n.get("room", "")) != inside:
+			continue
+		n.node.visible = (sh == "" or StoryState.active(sh)) and (hi == "" or not StoryState.active(hi))
+		if inside == "" and n.get("snap", false) and Vector2(pos.x, pos.z).distance_to(Vector2(n.node.position.x, n.node.position.z)) < 150.0:
+			n.node.position.y = height_at(n.node.position.x, n.node.position.z)
 	for site in WATCH:
 		var w: Dictionary = WATCH[site]
 		var at: Vector2 = w.at

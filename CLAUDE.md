@@ -1379,3 +1379,27 @@ git works).
   (`_exit_blocked`). (6) Shield people (npc_sh2_*) get Godot's toon lighting (diffuse_toon / specular_toon) for Shield's cel look;
   their own lightToonTable ramp isn't exported. Still open: the Plus gauge picture, Surf encounters, Rocket grunt outfit, the Z-A
   fly-to map.
+- v0.4.95 (owner: "Keep going", third batch): (1) **Surf encounters** (`python3 tools/kanto_surf.py`, run after lge_kanto_towns /
+  world_tiles, which rewrite world_layout.json): FireRed's water tables (slots 60 30 5 4 1 %, one entry per slot so Route 21's
+  Tentacool keep their own level ranges; `lge_kanto_towns.map_wild(map, 'water_mons')`) as world_layout `routes[*].surf`, `surf_towns`
+  {at, wild} (7 towns with water) and `surf_sea` (Route 21: Routes 19-21 are open sea, no route of their own). sv_world `_surf_wild`:
+  while you surf up to 4 Pokémon surface 10-28 m off on the water, half under it, bob and swim within 9 m of where they came up
+  (`_surf_swim`; sv_paldea skips `water` Pokémon in its own steps); swim into one = a battle right there with `water_battle` on
+  (height_at = the water surface, blocked_at = land), so RtBattle needs no change; they dive when you get off. Swimmers out on the
+  water now battle you while you surf (`_watch_trainers` only looks at trainers on water then). Caves have no water surface, so
+  FireRed's Seafoam / Cerulean Cave surf tables aren't used. (2) **Victory Road rival (D34)**: Let's Go's TRID_NULL spot (r023d0102)
+  has no team; kanto_story gives it the rival's Viridian team (leaders.json t002gym01) 3 levels up, name {RIVAL}, id
+  `rival_victory_road`; sv_world gives the brother / sister model and `show_if: badges:8`. Show / hide rules now run in the room or
+  cave you're in too, and hidden trainers don't challenge. (3) Vermilion harbour's people (t006r0301) stand outdoors (kanto_story:
+  any zone of an open-world area). (4) **Plus gauge** = Legends Z-A's ring gauge (battle/btl_app_gauge_00, its Mega gauge) pinned
+  bottom right by the moves, `ZaBattleHud.show_plus(0..100)` plays its "gauge" animation held at the charge; R-stick prompt and the
+  equip state's plates hidden; "ready" not played (its flash is a 400 px white square we can't cut to shape). Ui2dPane learnt what
+  it needed: tex2_mode 3 = map 0 a turning mask x map 1 the shape (the half rings), and map 0's wrap modes 5 repeat / 6 mirrored
+  repeat (`wrap0`; panes whose UVs run 0..2 draw quarter glows as whole circles, Z-A's dotted page backgrounds now tile). Checked
+  main menu, bag, summary, Pokédex, help before / after: only those backgrounds changed. (5) **Fly-to map**: "Fly to..." opens
+  Z-A's map screen (`ZaMenu.open_fly(field, points)`, `m.picked`) on `assets/sv/kanto/map.png` (`python3 tools/kanto_map.py`: drawn
+  from build/world/kanto.npz, 4 m a pixel, height shading, roads from splat layers 52 / 21, rivers, sea; + map.json region) with a
+  marker per visited town; tap one to fly. sv_world `map_info()` also makes the menu's Map page show Kanto. (6) In battle the chip
+  column moves to the left above your card (`TouchControls.chips_left`): Lock on had sat on the move diamond. (7) The Power Plant
+  grunt wore the rival's model: now Z-A's suited businessman. No Rocket uniform exists in the games on disk (Z-A's generic outfits
+  have none, Scarlet's tribem / tribef are Team Star) — still the owner's call.

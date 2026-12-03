@@ -254,12 +254,15 @@ def route_wild(name):
     return map_wild('MAP_VIRIDIAN_FOREST' if name.startswith('forest') else 'MAP_ROUTE%d' % int(name[4:7]))
 
 
-def map_wild(want):
-    """Any FireRed map's land Pokémon (MAP_MT_MOON_1F ...)."""
+WATER_SLOTS = [60, 30, 5, 4, 1]                # FireRed's Surf slots
+
+
+def map_wild(want, kind='land_mons'):
+    """Any FireRed map's land Pokémon (MAP_MT_MOON_1F ...); kind='water_mons' = its Surf table."""
     if not os.path.exists(FRLG_ENC):
         return []
     enc = json.load(open(FRLG_ENC))['wild_encounter_groups'][0]['encounters']
-    e = next((e for e in enc if e['map'] == want and e['base_label'].endswith('_FireRed') and 'land_mons' in e), None)
+    e = next((e for e in enc if e['map'] == want and e['base_label'].endswith('_FireRed') and kind in e), None)
     if not e:
         return []
     sp = json.load(open(os.path.join(ROOT, 'game/data/sv/species.json')))
@@ -270,12 +273,13 @@ def map_wild(want):
     by_name = {v['name'].upper().replace('\u2019', '').replace("'", '').replace('. ', '_').replace('.', '').replace(' ', '_')
                .replace('\u2640', '_F').replace('\u2642', '_M'): int(k) for k, v in sp.items()}
     out = {}
-    for mon, w in zip(e['land_mons']['mons'], SLOTS):
+    for i, (mon, w) in enumerate(zip(e[kind]['mons'], SLOTS if kind == 'land_mons' else WATER_SLOTS)):
         key = mon['species'].replace('SPECIES_', '')
         dex = by_name.get(key)
         if dex is None:
             continue
-        o = out.setdefault(dex, {"dex": dex, "name": sp[str(dex)]['name'].upper(), "w": 0,
+        # land: one entry per species; water: one per slot (Route 21's five Tentacool slots run Lv 5 to 40 at 60 % .. 1 %)
+        o = out.setdefault(dex if kind == 'land_mons' else (dex, i), {"dex": dex, "name": sp[str(dex)]['name'].upper(), "w": 0,
                                  "h": round(max(0.25, dexh.get(dex) or float(sp[str(dex)].get('height', 30)) / 100.0), 2),
                                  "speed": round(0.5 + sp[str(dex)]['stats']['spe'] / 80.0, 2),
                                  "min": mon['min_level'], "max": mon['max_level']})

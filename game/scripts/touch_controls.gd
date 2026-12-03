@@ -74,6 +74,12 @@ func running() -> bool:
 	return Input.is_physical_key_pressed(KEY_SHIFT) or Input.is_joy_button_pressed(0, JOY_BUTTON_B)
 
 ## Show a context chip (replaces one with the same id). The first chip is the one Enter / pad A presses.
+## Battles (rt_battle.gd) set this: the chip column moves to the left side, clear of Z-A's move diamond.
+var chips_left := false:
+	set(v):
+		chips_left = v
+		_layout_later()
+
 func show_chip(id: String, label: String, cb: Callable) -> void:
 	hide_chip(id)
 	var b := _chip_button(label)
@@ -128,6 +134,8 @@ func _layout() -> void:
 	_chip_box.add_theme_constant_override("separation", int(14 * s))
 	_chip_box.size = Vector2(160 * s, vs.y * 0.5)
 	_chip_box.position = Vector2(vs.x - gutter - _chip_box.size.x, vs.y - gutter - _chip_box.size.y - vs.y * 0.03)
+	if chips_left:                       # in a battle the move diamond owns the bottom right: chips go above the left card
+		_chip_box.position = Vector2(gutter, vs.y * 0.66 - _chip_box.size.y)
 	_menu_btn.position = Vector2(vs.x - gutter - _menu_btn.size.x, gutter + 24.0)
 
 func _refresh() -> void:

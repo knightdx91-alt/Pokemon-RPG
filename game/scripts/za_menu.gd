@@ -75,6 +75,19 @@ static func open_list(f: Node, names: Array, title := "") -> ZaMenu:
 	f.add_child(m)
 	return m
 
+## Fly to a place on Z-A's map screen: the field's map with a marker on each of `points` ({name, pos}); tap one.
+## `await m.closed`, then `m.picked` (index into points, -1 = backed out).
+static func open_fly(f: Node, points: Array) -> ZaMenu:
+	var m := ZaMenu.new()
+	m.field = f
+	m.fly_points = points
+	m.layer = 20
+	f.add_child(m)
+	return m
+
+var fly_points: Array = []
+var _fly_marks: Array = []          # [Node2D] on the map, one per fly point
+
 static func open(f: Node) -> ZaMenu:
 	var m := ZaMenu.new()
 	m.field = f
@@ -110,6 +123,11 @@ func _ready() -> void:
 	_fill()
 	get_viewport().size_changed.connect(_fit)
 	_fit()
+	if not fly_points.is_empty():
+		L.visible = false
+		_map_open()
+		sfx("PLAY_UI_COMMON_OPEN")
+		return
 	if not list_names.is_empty():
 		shop_ids = range(list_names.size())
 	if not shop_ids.is_empty():
@@ -1799,19 +1817,28 @@ func _map_open() -> void:
 			p.hide_pane()
 	var holder := Node2D.new()
 	stage.add_child(holder)
+	var sea := ColorRect.new()                        # past the map's edges: open sea, not the field behind
+	sea.color = Color8(128, 182, 214)
+	sea.position = Vector2(-200, -200)
+	sea.size = Vector2(2320, 1480)
+	sea.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.add_child(sea)
 	_map_sprite = Sprite2D.new()
-	var img := "res://assets/sv/pallet/map.png"
+	# the field's own map (sv_world: the Kanto map from tools/kanto_map.py), else Pallet's
+	var info: Dictionary = field.map_info() if field and field.has_method("map_info") else {}
+	var img := String(info.get("image", "res://assets/sv/pallet/map.png"))
 	if ResourceLoader.exists(img):
 		_map_sprite.texture = load(img)
 	holder.add_child(_map_sprite)
-	var sc := {"L": u, "rows": [], "sel": 0, "tap": func(_i): pass, "touch": func(_p): return true,
+	var sc := {"L": u, "rows": [], "sel": 0, "tap": func(_i): pass, "touch": _map_touch,
 		"drag": _map_drag, "extra": holder}
 	_push(sc)
 	# the map fills the screen: 1080 tall at the town's scale, centred on you
 	var tex := _map_sprite.texture
-	var reg: Array = []
-	if field and "P" in field and not (field.P as Dictionary).is_empty():
-		reg = field.P.region
+	var reg: Array = info.get("region", [])
+	if not reg.is_empty() or (field and "P" in field and not (field.P as Dictionary).is_empty()):
+		if reg.is_empty():
+			reg = field.P.region
 		var fp: Vector3 = field.pos
 		if String(field.get("inside")) != "":
 			for h in field.L.houses:
@@ -1829,6 +1856,71 @@ func _map_open() -> void:
 		_map_sprite.position = Vector2(960, 540) - _map_fp * s
 	_map_marker = u.pane("L_player_00")
 	_map_place_marker()
+	if tex and not reg.is_empty():
+		_fly_marks.clear()
+		for pt in fly_points:
+			var pp: Array = pt.pos
+			var at := Vector2((float(pp[0]) - float(reg[0])) / (float(reg[1]) - float(reg[0])) * tex.get_width(),
+				(float(pp[2]) - float(reg[2])) / (float(reg[3]) - float(reg[2])) * tex.get_height())
+			var mk := _town_mark(String(pt.name))
+			mk.position = at
+			mk.scale = Vector2.ONE / _map_sprite.scale.x
+			_map_sprite.add_child(mk)
+			_fly_marks.append(mk)
+
+## A town on the fly map: a white-ringed dot in Z-A's map yellow and its name on a dark tag beside it.
+func _town_mark(name: String) -> Node2D:
+	var n := Node2D.new()
+	var dot := Panel.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.98, 0.78, 0.2)
+	sb.border_color = Color.WHITE
+	sb.set_border_width_all(5)
+	sb.set_corner_radius_all(22)
+	sb.shadow_color = Color(0, 0, 0, 0.35)
+	sb.shadow_size = 6
+	dot.add_theme_stylebox_override("panel", sb)
+	dot.size = Vector2(44, 44)
+	dot.position = Vector2(-22, -22)
+	dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	n.add_child(dot)
+	var tag := Label.new()
+	tag.text = name
+	tag.add_theme_font_size_override("font_size", 34)
+	tag.add_theme_color_override("font_color", Color.WHITE)
+	var bg := StyleBoxFlat.new()
+	bg.bg_color = Color(0.08, 0.1, 0.16, 0.82)
+	bg.set_corner_radius_all(10)
+	bg.content_margin_left = 14
+	bg.content_margin_right = 14
+	bg.content_margin_top = 4
+	bg.content_margin_bottom = 4
+	tag.add_theme_stylebox_override("normal", bg)
+	tag.position = Vector2(30, -26)
+	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	n.add_child(tag)
+	return n
+
+## Fly mode: a tap on (or near) a town flies there; elsewhere the map just stays (drag pans it).
+func _map_touch(pos: Vector2) -> bool:
+	if fly_points.is_empty():
+		return true
+	var best := -1
+	var bd := 70.0 * stage.scale.x
+	for i in _fly_marks.size():
+		var mk: Node2D = _fly_marks[i]
+		var d := mk.get_global_transform().origin.distance_to(pos)
+		var tag: Control = mk.get_child(1)
+		if tag.get_global_rect().has_point(pos):
+			d = 0.0
+		if d < bd:
+			bd = d
+			best = i
+	if best >= 0:
+		picked = best
+		sfx("PLAY_UI_COMMON_DECIDE")
+		close()
+	return true
 
 func _map_place_marker() -> void:
 	if _map_marker == null or _map_sprite == null or _map_sprite.texture == null:

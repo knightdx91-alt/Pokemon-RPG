@@ -146,6 +146,10 @@ func _load_material(L: Dictionary, mi: int) -> void:
 				tex2 = Ui2d.texture(owner_layout.archive, n2)
 				# gauge masks slide (the shader works the edge out); icon cut-out masks: the icon is drawn whole
 				tex2_mode = 1 if n2.contains("mask") else 0
+				# a turning mask over a shape (Z-A's ring gauge: map 0 the half-white mask its animation rotates, map 1
+				# the half ring): drawn where both are
+				if tex2_mode == 0 and String(texs2[int(maps[0].tex)] if int(maps[0].tex) < texs2.size() else "").contains("mask"):
+					tex2_mode = 3
 			if srt.size() > 1:
 				tex2_srt = (srt[1] as Array).duplicate()
 		_setup_material()
@@ -276,6 +280,7 @@ uniform float srt_rot = 0.0;
 uniform sampler2D tex2 : filter_linear, repeat_disable;
 uniform int tex2_mode = 0;
 uniform vec4 srt2 = vec4(0.0, 0.0, 1.0, 1.0);
+uniform vec2 wrap0 = vec2(4.0, 4.0);           // map 0's wrap per axis: 4 clamp, 5 repeat, 6 mirrored repeat
 varying vec4 vcol;
 void vertex() {
 	vcol = COLOR;               // the corner colours alone (in fragment() Godot's COLOR already holds the texel too)
@@ -285,16 +290,25 @@ vec2 xf(vec2 uv0, vec4 m, float rot) {
 	float c = cos(radians(rot)), s = sin(radians(rot));
 	return mat2(vec2(c, s), vec2(-s, c)) * (uv * m.zw) + 0.5 + vec2(-m.x, m.y);
 }
+float wr(float u, float m) {
+	if (m == 5.0) { return fract(u); }
+	if (m == 6.0) { return 1.0 - abs(mod(u, 2.0) - 1.0); }
+	return u;
+}
 void fragment() {
 	vec4 t = vec4(1.0);
 	if (has_tex) {
-		t = texture(TEXTURE, xf(UV, srt, srt_rot));
+		vec2 tu = xf(UV, srt, srt_rot);
+		t = texture(TEXTURE, vec2(wr(tu.x, wrap0.x), wr(tu.y, wrap0.y)));
 	}
 	vec4 col = mix(black_c, white_c, t);
 	if (tex2_mode == 1) {
 		// the gauge masks are white on their left half, clear on the right: filled where the slid mask is white
 		float m = xf(UV, srt2, 0.0).x < 0.5 ? 1.0 : 0.0;
 		col = vec4(mix(black_c.rgb, white_c.rgb, m), mix(t.a, white_c.a, m));
+	} else if (tex2_mode == 3) {
+		vec4 b = texture(tex2, xf(UV, srt2, 0.0));
+		col = vec4(mix(black_c, white_c, b).rgb, white_c.a * b.a * t.a);
 	} else if (tex2_mode == 2) {
 		col = vec4(t.rgb * white_c.rgb, t.a * white_c.a * texture(tex2, xf(UV, srt2, 0.0)).a);
 	}
@@ -356,10 +370,19 @@ func apply() -> void:
 		_shader_mat.set_shader_parameter("srt", Vector4(tex_srt[0], tex_srt[1], tex_srt[3], tex_srt[4]))
 		_shader_mat.set_shader_parameter("srt_rot", tex_srt[2])
 		_shader_mat.set_shader_parameter("tex2_mode", tex2_mode)
+		_shader_mat.set_shader_parameter("wrap0", _wrap0())
 		if tex2:
 			_shader_mat.set_shader_parameter("tex2", tex2)
 			_shader_mat.set_shader_parameter("srt2", Vector4(tex2_srt[0], tex2_srt[1], tex2_srt[3], tex2_srt[4]))
 	queue_redraw()
+
+## Map 0's wrap modes as the shader takes them (ui2d: 4 clamp, 5 repeat, 6 mirrored repeat; the rest clamp).
+func _wrap0() -> Vector2:
+	var maps: Array = mat.get("maps", []) if mat is Dictionary else []
+	if maps.is_empty():
+		return Vector2(4, 4)
+	var w: Array = maps[0].get("wrap", [4, 4])
+	return Vector2(float(w[0]), float(w[1]))
 
 ## Push the material's colours / texture SRT to the shader (frames, which have no transform of their own).
 func apply_material() -> void:

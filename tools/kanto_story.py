@@ -271,6 +271,11 @@ def main():
                           "lines": tok(p['lines'])})
             for i, t in enumerate(W.get('trainers', [])):
                 c = C['trainers'][i]
+                if not c['team'] and t.get('name') == '{R}' and leaders.get('t002gym01', {}).get('team'):
+                    # Victory Road (D34): Let's Go's spot has no team; the rival brings their Viridian team, 3 levels up
+                    c = dict(c, team=[{"dex": d, "level": l + 3} for d, l in leaders['t002gym01']['team']],
+                             money=max(c.get('money', 0), 30), trid='rival_victory_road')
+                    t = dict(t, name='{RIVAL}', model='rival')
                 if not c['team']:
                     continue
                 r.append({"zone": zone, "pos": in_cave(C['area'], c['pos']), "heading": round(math.radians(c['heading']), 4),
@@ -278,7 +283,7 @@ def main():
                           "who": '%s %s' % (t.get('class', ''), t.get('name', '')),
                           "lines": {"default": tok(t['after'])}, "trainer": trainer_of(zone, i, t, c)})
             continue
-        outdoor = bool(re.match(r'(town|road)\d{3}|forest\d{3}', zone)) and C['area'] in lay
+        outdoor = C['area'] in lay          # any zone of an open-world area (Vermilion's harbour t006r0301 too)
         m = re.match(r't(\d{3})(r\d\d|pc\d\d|fs\d\d|gym\d\d)', zone)
         if outdoor:
             for i, p in enumerate(W.get('people', [])):

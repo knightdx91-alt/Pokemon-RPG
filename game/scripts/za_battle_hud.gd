@@ -43,6 +43,17 @@ var _banners: Array = []            # [{L, node, t}]
 var _type_names := ["Normal", "Fighting", "Flying", "Poison", "Ground", "Rock", "Bug", "Ghost", "Steel", "Fire",
 	"Water", "Grass", "Electric", "Psychic", "Ice", "Dragon", "Dark", "Fairy"]
 var _gauge_shown := {}
+var gauge: Ui2d
+var _plus_shown := -1.0
+
+## The Plus charge on Z-A's ring gauge (btl_app_gauge_00 "gauge", frame 0..100 = empty..full: its two half rings'
+## masks turn round); full plays its "ready" glow.
+func show_plus(v: float) -> void:
+	v = clampf(v, 0.0, 100.0)
+	if gauge == null or absf(v - _plus_shown) < 0.5:
+		return
+	_plus_shown = v
+	gauge.play("gauge", false, v, true)
 
 func _init(battle: RtBattle) -> void:
 	b = battle
@@ -63,6 +74,10 @@ func _ready() -> void:
 	foe_plate.play("in", false, -1.0, true)
 	foe_plate.settle("in")
 	ballui = _add("hud", "hud_ball_00", "in")
+	gauge = _add("battle", "btl_app_gauge_00", "in")   # Z-A's ring gauge at the top right: here the Plus charge
+	for n in ["N_passive_00", "P_bg_00", "P_bg_01"]:   # its R-stick prompt (no stick on a phone), the equip state's plates
+		_hide(gauge, n)
+	show_plus(0.0)
 	dodge_btn = Ui2d.make("opguide", "cmn_opguide_parts_00")
 	add_child(dodge_btn)
 	dodge_btn.play("button_b", false, -1.0, true)
@@ -114,6 +129,7 @@ func _layout() -> void:
 	for L in [plate, plist]:
 		_pin(L, Vector2(0, 1))
 	_pin(waza, Vector2(1, 1))
+	_pin(gauge, Vector2(1, 1))                       # its layout spot is the bottom right, by the moves
 	_pin(warning, Vector2(0.5, 0))
 	dodge_btn.scale = Vector2(s, s) * 1.4
 	dodge_btn.position = Vector2.ZERO

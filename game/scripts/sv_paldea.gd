@@ -348,7 +348,8 @@ func _process(dt: float) -> void:
 		else:
 			_wild_spawn()
 	for w in _wild.duplicate():
-		_wild_step(w, dt)
+		if not w.get("water", false):          # water Pokémon swim on their own (sv_world _surf_wild)
+			_wild_step(w, dt)
 
 func _is_tall(x: float, z: float) -> bool:
 	# tall grass = where Scarlet's encounter grass grows thickly
@@ -615,7 +616,7 @@ func _wild_level(w: Dictionary) -> int:
 	return randi_range(int(w.sp.get("min", 2)), int(w.sp.get("max", 3)))
 
 func _wild_meet(w: Dictionary, line := "", mon := {}) -> void:
-	if battle != null or get("flying") == true or get("gliding") == true or get("surfing") == true:
+	if battle != null or get("flying") == true or get("gliding") == true or (get("surfing") == true and not w.get("water", false)):
 		return
 	_wild.erase(w)
 	w.node.scale = Vector3.ONE * float(w.scale)

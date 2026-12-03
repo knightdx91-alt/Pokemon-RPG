@@ -419,6 +419,7 @@ func _mine_attack(slot: int) -> void:
 		plus = 0.0
 		if hud:
 			hud.plus_ready = false
+			hud.show_plus(plus)
 		_say("%s used a Plus Move!" % Save.display_name(me.mon), 0)
 	await _act(me, me_node, me_off, foe, foe_node, foe_off, foe_h, id)
 	me.erase("plus")
@@ -574,6 +575,8 @@ func _act(a: Dictionary, an: PokemonModel, aoff: float, d: Dictionary, dn: Pokem
 	if r.hit and int(r.dmg) > 0:
 		var was := plus
 		plus = minf(100.0, plus + (14.0 if a == me else 9.0))
+		if hud:
+			hud.show_plus(plus)
 		if was < 100.0 and plus >= 100.0:
 			if hud:
 				hud.plus_ready = true
@@ -733,6 +736,7 @@ func _end(result: String) -> void:
 	paused = true
 	TouchControls.hide_chip("dodge")
 	TouchControls.hide_chip("lock")
+	TouchControls.chips_left = false
 	if hud:
 		hud.warn(false)
 		hud.hurt_amount(0.0)
@@ -1057,6 +1061,7 @@ func _build_hud() -> void:
 	var vs := ui.get_viewport_rect().size
 	_u = minf(vs.x, vs.y) / 720.0
 	_refresh_ball()
+	TouchControls.chips_left = true
 	TouchControls.show_chip("lock", "Lock on", _toggle_lock)
 
 func over_hud(p: Vector2) -> bool:

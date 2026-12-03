@@ -10045,6 +10045,67 @@
 }
 },
 {
+"zone": "t006r0301",
+"pos": [
+760.5,
+-0.84,
+713.7
+],
+"heading": 3.1416,
+"model": "npc_zx_fm_hunk_m_01_2",
+"who": "sailor on the quay",
+"lines": {
+"default": [
+"The S.S. Aqua’s in till the tide\nturns. Olivine, then back again."
+],
+"signal": [
+"The long-way liners to Hoenn are held\nin port since that broadcast.",
+"Our Olivine run still sails. Johto\nwater’s calm enough."
+],
+"seafoam": [
+"Hoenn folk walk the Seafoam bridge\nnow, then sail on with us to Olivine."
+]
+}
+},
+{
+"zone": "t006r0301",
+"pos": [
+829.26,
+-0.84,
+683.01
+],
+"heading": 1.5708,
+"model": "npc_zx_fm_hunk_m_01_0",
+"who": "sailor at the gangway",
+"lines": {
+"default": [
+"Welcome aboard the S.S. Aqua! She’s\nin port, so have a look round."
+],
+"fog": [
+"No sailing after dusk while the fog’s\non. We sit in port and play cards."
+],
+"after": [
+"Night sailings are back on. The crew\nmissed them. Odd, but true."
+]
+}
+},
+{
+"zone": "t006r0301",
+"pos": [
+783.09,
+0.71,
+807.3
+],
+"heading": 1.5708,
+"model": "npc_zx_df_old_a_f_0",
+"who": "grandmother with a lunch box",
+"lines": {
+"default": [
+"My grandson works the engine room.\nI bring him lunch each time she docks."
+]
+}
+},
+{
 "zone": "town001",
 "pos": [
 -1237.23,
@@ -22641,6 +22702,66 @@
 }
 },
 {
+"zone": "r023d0102",
+"pos": [
+269.02,
+2.0,
+54.04
+],
+"heading": 0.0,
+"model": "npc_zx_em_fat_m_2",
+"who": "Pokémon Trainer {RIVAL}",
+"lines": {
+"default": [
+"Grandpa wants us both at the\nLeague. I’m going in first, though."
+]
+},
+"trainer": {
+"id": "rival_victory_road",
+"class": "Pokémon Trainer",
+"name": "{RIVAL}",
+"team": [
+[
+18,
+50
+],
+[
+65,
+48
+],
+[
+112,
+50
+],
+[
+130,
+51
+],
+[
+103,
+51
+],
+[
+59,
+53
+]
+],
+"prize": 6360,
+"sight": 6.0,
+"double": false,
+"start": [
+"{PLAYER}! Fancy finding you in here.\nGrandpa said you’d be close."
+],
+"win": [
+"Fine. Fine! I’ll catch up."
+],
+"again": [
+"Grandpa wants us both at the\nLeague. I’m going in first, though."
+],
+"variants": {}
+}
+},
+{
 "zone": "r023d0103",
 "pos": [
 463.0,
@@ -25724,63 +25845,6 @@
 1050.0,
 0.0,
 14430.0
-]
-}
-],
-"t006r0301": [
-{
-"model": "npc_zx_fm_hunk_m_01_2",
-"who": "sailor on the quay",
-"lines": {
-"default": [
-"The S.S. Aqua’s in till the tide\nturns. Olivine, then back again."
-],
-"signal": [
-"The long-way liners to Hoenn are held\nin port since that broadcast.",
-"Our Olivine run still sails. Johto\nwater’s calm enough."
-],
-"seafoam": [
-"Hoenn folk walk the Seafoam bridge\nnow, then sail on with us to Olivine."
-]
-},
-"at": [
-1049.0,
-0.0,
-7510.0
-]
-},
-{
-"model": "npc_zx_fm_hunk_m_01_0",
-"who": "sailor at the gangway",
-"lines": {
-"default": [
-"Welcome aboard the S.S. Aqua! She’s\nin port, so have a look round."
-],
-"fog": [
-"No sailing after dusk while the fog’s\non. We sit in port and play cards."
-],
-"after": [
-"Night sailings are back on. The crew\nmissed them. Odd, but true."
-]
-},
-"at": [
-1813.0,
-0.0,
-7169.0
-]
-},
-{
-"model": "npc_zx_df_old_a_f_0",
-"who": "grandmother with a lunch box",
-"lines": {
-"default": [
-"My grandson works the engine room.\nI bring him lunch each time she docks."
-]
-},
-"at": [
-1300.0,
-0.0,
-8550.0
 ]
 }
 ],
