@@ -1057,6 +1057,7 @@ func _people() -> void:
 			ap.seek(randf() * 2.0, true)      # so they don't breathe in step
 		var home := n.position
 		_npcs.append({"node": n, "anim": ap, "lines": p.lines, "heading": float(p.heading), "blink": _blinker(n),
+			"show_if": String(p.get("show_if", "")), "hide_if": String(p.get("hide_if", "")), "snap": bool(p.get("snap", false)),
 			"action": String(p.get("action", "")), "shop": p.get("shop", []), "after": p.get("after", []),
 			"trainer": p.get("trainer", {}),
 			"home": home, "target": home, "wait": randf_range(1.0, 6.0), "walking": false,
@@ -1075,7 +1076,7 @@ func _nearest_talk() -> Dictionary:
 	var best := {}
 	var bd := 2.4
 	for n in _npcs:
-		if String(n.get("room", "")) != inside:
+		if String(n.get("room", "")) != inside or not n.node.visible:
 			continue
 		var q := Vector2(n.node.position.x, n.node.position.z)
 		var d := me.distance_to(q)
@@ -1110,8 +1111,12 @@ func _talk(t: Dictionary) -> void:
 		return
 	var nm := _names()
 	_pages = []
-	for l in t.lines:
-		_pages.append_array(_box.paginate(String(l).replace("{PLAYER}", nm[0]).replace("{RIVAL}", nm[1])))
+	var said = t.lines
+	if t.kind == "talk" and not (t.npc.get("trainer", {}) as Dictionary).is_empty():     # a trainer: before / after battling
+		var tr: Dictionary = t.npc.trainer
+		said = StoryState.trainer_lines(tr, "again" if (Save.data.get("beaten", []) as Array).has(String(tr.get("id", ""))) else "start")
+	for l in StoryState.pick(said):
+		_pages.append_array(_box.paginate(StoryState.fill(String(l), nm[0], nm[1])))
 	if t.kind == "talk":                     # turn to face the player
 		var n: Dictionary = t.npc
 		var to := Vector2(pos.x, pos.z) - Vector2(n.node.position.x, n.node.position.z)
@@ -1155,8 +1160,8 @@ func _npc_action(_n: Dictionary) -> void:
 func _say(lines: Array) -> void:
 	var nm := _names()
 	_pages = []
-	for l in lines:
-		_pages.append_array(_box.paginate(String(l).replace("{PLAYER}", nm[0]).replace("{RIVAL}", nm[1])))
+	for l in StoryState.pick(lines):
+		_pages.append_array(_box.paginate(StoryState.fill(String(l), nm[0], nm[1])))
 	_talking = {"kind": "say"}
 	TouchControls.hide_chip("talk")
 	_busy = true

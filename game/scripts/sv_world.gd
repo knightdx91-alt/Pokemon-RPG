@@ -56,8 +56,11 @@ func people_models() -> Array:
 		people.append({"id": "PROF_OAK", "model": "npc_oak3", "room": "town001_t001r03", "pos": [-0.4, 0.0, -1.6], "heading": 0.0,
 			"wander": false, "lines": ["Oak: Ah, {PLAYER}! Come in, come in.",
 			"Oak: Route 1 runs north out of town, all the way to Viridian City. Take your partner and see what's out there!"]})
-		L["people"] = people
+		L["people"] = _kanto_people(people)
 	var out: Array = super.people_models()
+	for p in L.get("people", []):
+		if not out.has(String(p.model)):
+			out = out + [String(p.model)]
 	if not out.has("npc_oak3"):
 		out = out + ["npc_oak3"]
 	return out
@@ -430,6 +433,9 @@ func _trees() -> void:
 	pass                                 # per tile (_tile_ready)
 
 func _process(dt: float) -> void:
+	if _built:
+		_watch_trainers(dt)
+		_kanto_watch(dt)
 	if _built and inside == "":
 		_stream(dt)
 	if _sea:
@@ -1049,13 +1055,12 @@ func _npc_action(n: Dictionary) -> void:
 		"battle":
 			var tr: Dictionary = n.get("trainer", {})
 			if (Save.data.get("beaten", []) as Array).has(String(tr.get("id", ""))):
-				await _say(tr.get("again", ["Good battle!"]))
-				return
+				return                                   # their "again" lines were what they just said
 			var able := (Save.data.get("party", []) as Array).filter(func(p): return int(p.hp) > 0)
 			if able.is_empty():
 				await _say(["Your Pok\u00e9mon can't battle right now. Heal them at a Pok\u00e9mon Center first."])
 				return
-			await trainer_battle(tr, n.node)
+			await trainer_battle(_scaled(_with_lines(tr)), n.node)
 
 ## The Poké Mart: Legends Z-A's shop screen (ZaMenu.open_shop), then the clerk's goodbye.
 func _shop(ids: Array) -> void:
@@ -1113,3 +1118,309 @@ func _wild_pick() -> Dictionary:
 		if roll < 0:
 			return sp
 	return table[0]
+
+# --- The Last Order's Kanto people and trainers (game/data/kanto/people.json, tools/kanto_story.py) --------------------
+## Every Let's Go spot's person with their rewritten lines ({state: pages}, StoryState.pick), every trainer where they
+## stood. Outdoors they replace the layout's own town people; in a room the visitors take the new looks and lines in turn
+## (the nurse and the clerk keep their jobs); in a Gym the leader gets Let's Go's team and lines and the Gym's trainers
+## stand in two rows between the door and the leader.
+func _kanto_people(people: Array) -> Array:
+	var f := FileAccess.open("res://data/kanto/people.json", FileAccess.READ)
+	if f == null:
+		return people
+	var K = JSON.parse_string(f.get_as_text())
+	if not (K is Dictionary):
+		return people
+	var out: Array = people.filter(func(p): return p.has("room") or String(p.get("id", "")) == "PROF_OAK")
+	for p in K.get("outdoor", []):
+		var e := {"model": p.model, "pos": p.pos, "heading": p.heading, "lines": p.lines, "wander": not p.has("trainer"),
+			"zone": p.get("zone", "")}
+		if p.has("trainer"):
+			e["action"] = "battle"
+			e["trainer"] = _trainer_of(p.trainer)
+			e["wander"] = false
+		out.append(e)
+	out.append({"model": "npc_tr1500_villagerm", "pos": [-554.0, 0.0, 2089.0], "heading": PI, "wander": false,
+		"hide_if": "seafoam", "who": "Lt. Surge", "snap": true,
+		"lines": ["Lt. Surge: My Raichu’s out on that bridge\nwith the Electabuzz. Won’t come home.",
+			"It was with me in the war. Guess it\nremembers them better than I did."]})
+	out.append({"model": "npc_tr1000_brother", "pos": [1786.0, 0.0, -1314.0], "heading": PI / 2, "wander": false,
+		"show_if": "signal", "hide_if": "powerplant", "who": "Team Rocket grunt", "action": "battle", "snap": true,
+		"lines": [], "trainer": {"id": "rocket_powerplant", "name": "Team Rocket Grunt",
+			"team": [[109, 24], [100, 24], [24, 25]], "prize": 600, "sight": 9.0,
+			"start": ["Rocket: They sit when we say sit.\nBest guard dogs we never fed."],
+			"win": ["...It didn’t even look at us.\nNot once."],
+			"again": ["The signal works on the radio.\nThis old ball just won’t listen."], "variants": {}}})
+	var rooms: Dictionary = K.get("rooms", {})
+	var used := {}
+	for p in out:
+		var key := String(p.get("room", ""))
+		if key == "" or not rooms.has(key) or String(p.get("action", "")) != "":
+			continue
+		var i := int(used.get(key, 0))
+		if i >= (rooms[key] as Array).size():
+			continue
+		var r: Dictionary = rooms[key][i]
+		used[key] = i + 1
+		p["model"] = r.model
+		p["lines"] = r.lines
+		if r.has("trainer"):
+			p["action"] = "battle"
+			p["trainer"] = _trainer_of(r.trainer)
+	var gyms: Dictionary = K.get("gyms", {})
+	for key in gyms:
+		var g: Dictionary = gyms[key]
+		var leader := {}
+		for p in out:
+			if String(p.get("room", "")) == key and String(p.get("action", "")) == "battle":
+				leader = p
+		var house := {}
+		for hh in L.get("houses", []):
+			if String(hh.get("key", "")) == key:
+				house = hh
+		if leader.is_empty() or house.is_empty():
+			continue
+		if g.get("leader") is Dictionary:
+			var lt := _trainer_of(g.leader.trainer)
+			var old: Dictionary = leader.trainer
+			lt["id"] = old.get("id", lt.id)                # keep the Gym's id and badge
+			lt["badge"] = old.get("badge", "")
+			lt["leader"] = true
+			if (lt.team as Array).is_empty():
+				lt["team"] = old.get("team", [])           # the Gym's own team when the writers gave none
+			leader["trainer"] = lt
+			leader["lines"] = g.leader.lines
+		var a := Vector2(float(house.get("room_spawn", [0, 0, 0])[0]), float(house.get("room_spawn", [0, 0, 0])[2]))
+		var b := Vector2(float(leader.pos[0]), float(leader.pos[2]))
+		var tr_list: Array = g.get("trainers", [])
+		var n := tr_list.size()
+		var side := (b - a).normalized().orthogonal()
+		for k in n:
+			var t: Dictionary = tr_list[k]
+			var along := float(k / 2 + 1) / float((n + 1) / 2 + 1)
+			var q := a.lerp(b, along) + side * (1.6 if k % 2 == 0 else -1.6)
+			var face := -side if k % 2 == 0 else side
+			out.append({"model": t.model, "room": key, "pos": [q.x, 0.0, q.y], "heading": atan2(face.x, face.y),
+				"lines": t.lines, "wander": false, "action": "battle", "trainer": _trainer_of(t.trainer)})
+	return out
+
+## A trainer as RtBattle / trainer_battle take it: "Class Name", team [[dex, level]], prize, lines by moment.
+func _trainer_of(t: Dictionary) -> Dictionary:
+	var name := String(t.get("name", ""))
+	var cls := String(t.get("class", ""))
+	return {"id": String(t.get("id", name)), "name": (cls + " " + name).strip_edges(), "team": t.get("team", []),
+		"prize": int(t.get("prize", 100)), "sight": float(t.get("sight", 8.0)), "start": t.get("start", []),
+		"win": t.get("win", []), "again": t.get("again", []), "variants": t.get("variants", {})}
+
+## Balancing (GAME_PLAN): trainers fight at the party's average level - 2 (Gym Leaders + 2), never below their own.
+func _scaled(tr: Dictionary) -> Dictionary:
+	var party: Array = Save.data.get("party", [])
+	if party.is_empty():
+		return tr
+	var avg := 0.0
+	for p in party:
+		avg += float(p.get("level", 5))
+	avg /= party.size()
+	var off := 2 if bool(tr.get("leader", false)) or String(tr.get("id", "")).begins_with("gym") else -2
+	var t := tr.duplicate(true)
+	for m in t.team:
+		m[1] = maxi(int(m[1]), int(round(avg)) + off)
+	return t
+
+## Trainers who see you come over and battle (the old games' line of sight): you within their sight, in front of them.
+var _watch_t := 0.0
+
+func _watch_trainers(dt: float) -> void:
+	_watch_t -= dt
+	if _watch_t > 0.0 or _busy or get("battle") != null or get("flying") == true or (_box != null and _box.visible):
+		return
+	_watch_t = 0.15
+	var beaten: Array = Save.data.get("beaten", [])
+	var able := (Save.data.get("party", []) as Array).filter(func(p): return int(p.get("hp", 0)) > 0)
+	if able.is_empty():
+		return
+	for n in _npcs:
+		var tr: Dictionary = n.get("trainer", {})
+		if tr.is_empty() or String(n.get("room", "")) != inside or beaten.has(String(tr.get("id", ""))):
+			continue
+		var at: Vector3 = n.node.position
+		var to := Vector2(pos.x - at.x, pos.z - at.z)
+		var d := to.length()
+		if d > float(tr.get("sight", 8.0)) or d < 0.5:
+			continue
+		var face := Vector2(sin(n.node.rotation.y), cos(n.node.rotation.y))
+		if face.dot(to / d) < 0.85 or absf(pos.y - at.y) > 2.5:
+			continue
+		_challenge(n)
+		return
+
+func _challenge(n: Dictionary) -> void:
+	_busy = true
+	_play("idle")
+	_npc_stop(n)
+	se("seq_se_dp_decide")                          # the "!" ding
+	var at: Vector3 = n.node.position
+	var to := Vector3(pos.x - at.x, 0, pos.z - at.z)
+	n.node.rotation.y = atan2(to.x, to.z)
+	heading = atan2(-to.x, -to.z)
+	await get_tree().create_timer(0.6).timeout
+	var stop := at + to.normalized() * maxf(0.0, to.length() - 1.4)
+	stop.y = height_at(stop.x, stop.z) if inside == "" else at.y
+	_npc_anim(n, "walk", 1.0)
+	var tw := create_tween()
+	tw.tween_property(n.node, "position", stop, maxf(0.2, at.distance_to(stop) / 3.0))
+	await tw.finished
+	_npc_anim(n, "idle", 1.0)
+	n.home = stop
+	n.target = stop
+	var tr: Dictionary = n.trainer
+	await _say(StoryState.trainer_lines(tr, "start"))
+	_busy = false
+	await trainer_battle(_scaled(_with_lines(tr)), n.node)
+
+## trainer_battle reads "win" (what they say when you win) and "again" (later): with this state's variants.
+func _with_lines(tr: Dictionary) -> Dictionary:
+	var t := tr.duplicate(true)
+	t["win"] = StoryState.trainer_lines(tr, "win")
+	t["again"] = StoryState.trainer_lines(tr, "again")
+	return t
+
+# --- The Watch in Kanto (Books repo outline §2, text-plan §2.6, §5.1, §9; D29) ---------------------------------------
+## The Seafoam bridge post (two Electabuzz of Surge's old outfit, a Magneton relay, Surge's Raichu) between the Seafoam
+## Islands' two entrances on Route 20, and the Power Plant outpost (an old Electrode by the plant's door on Route 10).
+## Walk up, they test you (a battle), then your partner sits with them and they go home: StoryState site relieved.
+## The morning news plays the first time you're in your room (the opening, moved to Pallet: D29).
+const NEWS := ["Announcer: And now, the news.",
+	"Announcer: In Kanto, Lt. Surge’s Raichu\nleft Vermilion Gym last night.",
+	"It was found this morning on the\nold Seafoam bridge,",
+	"standing with the two Electabuzz\nof the Watch who guard the crossing.",
+	"Reporter: The Gym Leader has tried\nto bring it home all morning.",
+	"Lt. Surge: No comment. Get that\ncamera off my Raichu.",
+	"Reporter: Fishermen say every\nsentry on every crossing stood up",
+	"at the same moment last night.\nNobody can say why."]
+const WATCH := {
+	"seafoam": {"at": Vector2(-558, 2092), "species": "Electabuzz", "name": "The Watch",
+		"sentries": [[125, -1.6, 0.0], [125, 1.6, 0.0], [82, 0.0, -2.6], [26, 0.0, 1.8]], "team": [125, 125, 82]},
+	"powerplant": {"at": Vector2(1790, -1318), "species": "Electrode", "name": "The Watch",
+		"sentries": [[101, 0.0, 0.0]], "team": [101]},
+}
+var _sentries := {}            # site -> [PokemonModel]
+var _sentry_loading := false
+var _kw_t := 0.0
+
+func _sight_lines(sp: String) -> Array:
+	return ["An %s stands in the road.\nIts eyes follow {PLAYER}." % sp if sp[0] in "AEIOU" else
+		"A %s stands in the road.\nIts eyes follow {PLAYER}." % sp,
+		"It has not moved in a long time.\nGrass grows around its feet."]
+
+func _relief_lines(sp: String) -> Array:
+	return ["{S} walks up to the\n%s and sits down beside it." % sp,
+		"The %s looks down the road\nfor a long time." % sp,
+		"Then it lowers its arms.",
+		"A small green light rises from the\nstones where it stood, and is gone."]
+
+func _kanto_watch(dt: float) -> void:
+	_kw_t -= dt
+	if _kw_t > 0.0:
+		return
+	_kw_t = 0.3
+	if inside == HOME and not StoryState.flag("news_seen") and not _busy and get("battle") == null:
+		StoryState.set_flag("news_seen")
+		Save.save_game()
+		_say(NEWS)
+		return
+	if inside == "":                                  # story people who come and go with the state (Surge, the Rocket remnant)
+		for n in _npcs:
+			var sh := String(n.get("show_if", ""))
+			var hi := String(n.get("hide_if", ""))
+			if sh == "" and hi == "":
+				continue
+			n.node.visible = (sh == "" or StoryState.active(sh)) and (hi == "" or not StoryState.active(hi))
+			if n.get("snap", false) and Vector2(pos.x, pos.z).distance_to(Vector2(n.node.position.x, n.node.position.z)) < 150.0:
+				n.node.position.y = height_at(n.node.position.x, n.node.position.z)
+	for site in WATCH:
+		var w: Dictionary = WATCH[site]
+		var at: Vector2 = w.at
+		var d := Vector2(pos.x, pos.z).distance_to(at)
+		if StoryState.site(site) or inside != "":
+			continue
+		if d < 120.0 and not _sentries.has(site) and not _sentry_loading:
+			_spawn_sentries(site)
+		elif d > 200.0 and _sentries.has(site):
+			for n in _sentries[site]:
+				n.queue_free()
+			_sentries.erase(site)
+		if not _sentries.has(site) or _busy or get("battle") != null:
+			continue
+		if d < 14.0 and not StoryState.flag("seen_" + site):
+			StoryState.set_flag("seen_" + site)
+			_say(_sight_lines(String(w.species)))
+			return
+		if d < 5.0:
+			if not TouchControls.has_chip("watch"):
+				TouchControls.show_chip("watch", "Approach", _watch_test.bind(site))
+		elif TouchControls.has_chip("watch") and _watch_near() == "":
+			TouchControls.hide_chip("watch")
+
+func _watch_near() -> String:
+	for site in _sentries:
+		if Vector2(pos.x, pos.z).distance_to(WATCH[site].at) < 5.0:
+			return site
+	return ""
+
+func _spawn_sentries(site: String) -> void:
+	_sentry_loading = true
+	var w: Dictionary = WATCH[site]
+	var list := []
+	var at: Vector2 = w.at
+	for e in w.sentries:
+		var path: String = await ModelCache.fetch(ModelCache.key_for(int(e[0])))
+		if path == "" or not is_inside_tree():
+			continue
+		var pm := PokemonModel.new()
+		add_child(pm)
+		if not pm.load_model(path):
+			pm.queue_free()
+			continue
+		_lit(pm)
+		var s := BattleRules.world_scale(pm, int(e[0]), 128, pm.visible_aabb())
+		pm.scale = Vector3.ONE * s
+		var ms := pm.motions()
+		pm.play("field_00" if ms.has("field_00") else "battle_00")
+		var x := at.x + float(e[1])
+		var z := at.y + float(e[2])
+		var y := height_at(x, z)
+		var wy: float = water_at(x, z)
+		if not is_nan(wy) and wy > y:
+			y = wy
+		pm.position = Vector3(x, y - pm.posed_floor() * s, z)
+		pm.rotation.y = PI                   # facing down the road, toward Fuchsia / the plant's door
+		list.append(pm)
+	_sentries[site] = list
+	_sentry_loading = false
+
+func _watch_test(site: String) -> void:
+	if _busy or get("battle") != null:
+		return
+	TouchControls.hide_chip("watch")
+	var able := (Save.data.get("party", []) as Array).filter(func(p): return int(p.get("hp", 0)) > 0)
+	if able.is_empty():
+		await _say(["Your Pokémon can’t battle right now.\nHeal them at a Pokémon Center first."])
+		return
+	var w: Dictionary = WATCH[site]
+	var team := []
+	for dex in w.team:
+		team.append([dex, 20])
+	var tr := _scaled({"id": "watch_" + site, "name": String(w.name), "team": team, "prize": 0, "leader": true,
+		"win": _relief_lines(String(w.species)), "again": []})
+	await trainer_battle(tr, (_sentries[site] as Array)[0] if _sentries.has(site) and not (_sentries[site] as Array).is_empty() else null)
+	if (Save.data.get("beaten", []) as Array).has("watch_" + site):
+		StoryState.set_site(site)
+		Save.save_game()
+		if _sentries.has(site):                      # they go home, down the road
+			for n in _sentries[site]:
+				var tw := create_tween()
+				tw.tween_property(n, "position", n.position + Vector3(0, 0, -30), 6.0)
+				tw.parallel().tween_property(n, "scale", Vector3.ONE * 0.001, 6.0)
+				tw.tween_callback(n.queue_free)
+			_sentries.erase(site)

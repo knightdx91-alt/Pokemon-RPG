@@ -1242,3 +1242,29 @@ git works).
   8.8 m apart. sv_paldea's spawners now take Shield's radius and count histograms (SHIELD_RADIUS, SHIELD_COUNT) + Legends Arceus'
   3 % groups of 4, appear within wild_far (Shield's 18 m is a Switch draw range, too short for this open world) and go 4 m further
   out (keep), refilling next time. Checked on Route 1: 12 spawners, 14 Pokémon.
+- v0.4.90 (owner, 3 Dec 2026: "get the story and npcs talk and everything within for kanto"; picks: the Last Order plan as written,
+  every trainer battles, "everyone's lines need written again for the new story", HGSS-era Rocket, Pallet + Oak opening, Cinnabar
+  stands = Books repo foundation.md D28-D31). Pipeline: `tools/lge_kanto_people.py <Let's Go romfs> <books>/research/kanto/
+  kanto_people_canon.json` = every Let's Go person spot (placement.gfpak section 1, transform e.table(0).table(0)) and trainer
+  (section 15, one level deeper; field 1 sight cm, field 2 trainer hash -> trainer_id_hash_table.tbl order = trainer_data_i /
+  trainer_poke_i (0x28 a Pokémon, level 0x16, species 0x18) / trname_i) with Let's Go's text: PRIVATE Books repo only. The rewrite
+  (REWRITE_BRIEF.md, states, pages <= 2 lines x 40 chars, tokens {P} {R} {S} {their}) is in research/kanto/lines/A..I.json (10
+  batches, all of Kanto, `check_lines.py` 0 errors each; a copy check found 24 short stock lines equal to Let's Go's and replaced
+  them) + leaders.json (Gym Leaders the writers wrote as talk spots: lose lines, Janine's team, Viridian's unnamed Leader).
+  `python3 tools/kanto_story.py <books>/research/kanto` -> game/data/kanto/people.json: outdoor people + trainers at their Let's Go
+  spot through lge_kanto.warp (swimmers on the water), room people (replace the visitors' looks and lines, staff keep their job),
+  Gyms (leader's lines/name, trainers in two rows door -> leader; an empty-team writer leader keeps the Gym's own team), "waiting"
+  = 88 zones with no building or cave in the world yet (gates, caves, Seafoam, Victory Road, the S.S. Anne cabins, Silph floors,
+  Indigo's Elite Four rooms, the Underground). Now 208 outdoor people + 231 trainers, 58 rooms (430 people), 8 Gyms.
+  `scripts/story_state.gd` (StoryState): Save.data.story {sites, flags, extra}, progress = badges + sites + extra, `pick(lines)`
+  (after > nightbefore > fog > powerplant > seafoam > tohjo > treaty > signal > highest badges:N > default), trainer_lines (same,
+  variants per moment), fill() for the tokens. sv_world: `_kanto_people` replaces the layout's town people; trainers see you
+  (`_watch_trainers`: within sight, in front, dot > 0.85), "!" ding, walk up, start lines, `trainer_battle(_scaled)` (levels =
+  max(own, party average - 2; leaders + 2)); Lt. Surge on Route 20 until Seafoam is relieved; a Rocket grunt by the Power Plant
+  door (show_if signal, hide_if powerplant). The Watch (`WATCH`): the Seafoam bridge post (Electabuzz x2, Magneton, Raichu at
+  (-558, 2092) on the water between the Seafoam entrances) and the Power Plant outpost (Electrode at (1790, -1318)); sentries
+  appear within 120 m, first-sight lines at 14 m, "Approach" at 5 m -> a test battle; win = relief lines, StoryState site set, they
+  walk home. The morning news (text-plan §2.6, Kanto-adapted) plays the first time you're in your room. Checked in xvfb: a
+  Viridian Forest Bug Catcher sees you, walks up, speaks, battles; the Seafoam post spawns, speaks, battles. Open for the owner:
+  Viridian's Leader (HGSS's Blue = the rival's role, D29), the Magnet Train's destination (Johto not built), trainer looks (10
+  townsfolk models only), the Tohjo post (Johto side).
