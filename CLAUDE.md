@@ -1453,3 +1453,11 @@ git works).
   projected from the person's head (+1.75 m) / the sign / the item ball each frame (`_ah_place`, hidden behind the camera, under menus,
   in battle), scale short side / 1080, a transparent Button over it to tap, and a hidden TouchControls chip (`show_chip(..., hidden)`)
   so A / Enter still work. Used for Talk (people), Investigate (signs) and Pick Up (sv_world item balls).
+- v0.4.102 (owner: "Since we don't have buttons what would be the best way to do that then? Also, is there no back button when you are
+  in menus"): (1) Doors get Z-A's floating prompt as a tappable button (sv_field `_door_prompt` / `_door_prompt_off`, slot "door"):
+  "Ⓐ Enter" 2 m over a house door / cave mouth while you're within `_near_door` range, "Ⓐ Leave" at the way out of a room (near the
+  arrival spot or between it and the doorway), and cave ladders / holes (ROOM_WARPS) as "Climb Down" / "Climb Up" (`_warp_word`; other
+  labels kept, e.g. "Go to Will's room"); they replace the old corner chips. Walking in / out still works. A person in front of you takes
+  the one prompt (Talk wins). (2) Every ZaMenu page has a B guide in the bottom bar: Summary, Pokédex, Map and Trainer Card gained
+  "Ⓑ Back" (sc "bar" items ["button_b", "Back", _pop]); the main menu has "Ⓑ Close", the bag / shop / help / settings already had theirs.
+  The phone's back gesture also goes back one page.

@@ -1415,7 +1415,8 @@ func _status_open(mon := 0) -> void:
 	if sw:
 		sw.visible = false
 	var sc := {"L": u, "rows": [], "sel": 0, "tap": func(_i): pass, "touch": _status_touch, "bg": true,
-		"lr": func(_i, d): _status_mon(_st_mon + d), "tabs": rows, "mons": mons}
+		"lr": func(_i, d): _status_mon(_st_mon + d), "tabs": rows, "mons": mons,
+		"bar": {"title": -1, "items": [["button_b", "Back", _pop]]}}
 	_push(sc)
 	_st_page = 0
 	_status_mon(mon)
@@ -1715,7 +1716,7 @@ func _dex_open() -> void:
 			c.pane("T_v_find_00").text = str((seen if k == 0 else caught).size())
 			c.play("switch_icon", false, float(k), true)
 	var sc := {"L": u, "rows": cards, "sel": 0, "tap": _dex_tap, "bg": true, "dex": true,
-		"lr": func(_i, d): _dex_set_page(_dex_page + d)}
+		"lr": func(_i, d): _dex_set_page(_dex_page + d), "bar": {"title": -1, "items": [["button_b", "Back", _pop]]}}
 	sc["on_focus"] = func(k: int): _dex_info(_dex_page * DEX_PAGE + k + 1)
 	# the sort label is Z-A's own; the picked Pokémon's number and name go in Z-A's race plate (pokedex_race_00)
 	var st := u.pane("T_sort_00")
@@ -1839,7 +1840,7 @@ func _map_open() -> void:
 		_map_sprite.texture = load(img)
 	holder.add_child(_map_sprite)
 	var sc := {"L": u, "rows": [], "sel": 0, "tap": func(_i): pass, "touch": _map_touch,
-		"drag": _map_drag, "extra": holder}
+		"drag": _map_drag, "extra": holder, "bar": {"title": -1, "items": [["button_b", "Back", _pop]]}}
 	_push(sc)
 	# the map fills the screen: 1080 tall at the town's scale, centred on you
 	var tex := _map_sprite.texture
@@ -1971,7 +1972,8 @@ func _card_open() -> void:
 		if p:
 			p.hide_pane()
 	var off := u.pane("P_off_screen_00")
-	var sc := {"L": u, "rows": [], "sel": 0, "tap": func(_i): pass, "bg": true, "dex": true}
+	var sc := {"L": u, "rows": [], "sel": 0, "tap": func(_i): pass, "bg": true, "dex": true,
+		"bar": {"title": -1, "items": [["button_b", "Back", _pop]]}}
 	_push(sc)
 	for r in rows:
 		(r as Ui2d).play("active", false, -1.0, true)

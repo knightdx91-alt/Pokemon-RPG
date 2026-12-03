@@ -794,38 +794,90 @@ func _update_chips() -> void:
 			if d < bd and absf(pos.y - (IN_AT.y + float(q[1]))) < 3.0:
 				bd = d
 				best = w
-		if best != null:
-			if _warp_shown != best:
-				_warp_shown = best
-				TouchControls.show_chip("door", String(best.label), _room_warp.bind(best))
-		elif TouchControls.has_chip("door"):
-			_warp_shown = null
+		if TouchControls.has_chip("door") and not _door_prompt_on:
 			TouchControls.hide_chip("door")
+		if best != null:
+			_warp_shown = best
+			var q: Array = best.pos
+			_door_prompt("warp:%d" % hash(best), _warp_word(String(best.label)),
+				IN_AT + Vector3(float(q[0]), float(q[1]) + 1.2, float(q[2])), _room_warp.bind(best))
+		else:
+			_warp_shown = null
+			_door_prompt_off()
 		_update_talk()
 		return
 	# Doors work as in Legends Z-A: walk into one to go in, walk back out the way you came in to leave (no button)
-	if TouchControls.has_chip("door"):
+	if TouchControls.has_chip("door") and not _door_prompt_on:
 		TouchControls.hide_chip("door")
 	_warp_shown = null
 	if inside != "":
 		var sp: Vector3 = IN_AT + INTERIORS[inside].spawn
+		var h := float(INTERIORS[inside].get("heading", 0.0))
+		var out := -Vector2(sin(h), cos(h))
+		var rel := Vector2(pos.x - sp.x, pos.z - sp.z)
+		var along := rel.dot(out)
 		# you arrive on the spot facing into the room; pushing back the way you came, on that spot or past it toward the
 		# doorway (within 2 m of the line through it), takes you out
 		if _move_dir != Vector2.ZERO and not _busy:
-			var h := float(INTERIORS[inside].get("heading", 0.0))
-			var out := -Vector2(sin(h), cos(h))
-			var rel := Vector2(pos.x - sp.x, pos.z - sp.z)
-			var along := rel.dot(out)
 			if _move_dir.dot(out) > 0.6 and absf(rel.cross(out)) < 2.0 and (rel.length() < 1.5 or along > 0.15):
+				_door_prompt_off()
 				_room_exit()
 				return
+		# and Z-A's "Ⓐ Leave" floats at the way out while you're near it (tap it instead of walking out)
+		if rel.length() < 2.2 or (along > 0.0 and along < 3.0 and absf(rel.cross(out)) < 2.0):
+			var w := sp + Vector3(out.x, 0.0, out.y) * 0.9
+			_door_prompt("out:" + inside, "Leave", Vector3(w.x, pos.y + 1.2, w.z), _room_exit)
+		else:
+			_door_prompt_off()
 		_update_talk()                      # people in rooms (it used to return first: Mom had no Talk)
 		return
 	var near := _near_door()
-	if near != "" and INTERIORS.has(near) and _walks_in(near) and not _busy:
-		_go_in(near)
-		return
+	if near != "" and INTERIORS.has(near):
+		if _walks_in(near) and not _busy:
+			_door_prompt_off()
+			_go_in(near)
+			return
+		_door_prompt("in:" + near, "Enter", _door_point(near), _go_in.bind(near))
+	else:
+		_door_prompt_off()
 	_update_talk()
+
+## Z-A's "Ⓐ Enter" / "Ⓐ Leave" / "Ⓐ Climb Down" at a way in or out: phones have no A button, so the prompt itself is the
+## button (walking in still works too). A person to talk to wins the one prompt.
+var _door_prompt_on := false
+
+func _door_prompt(key: String, label: String, at: Vector3, cb: Callable) -> void:
+	if _box.visible or not _nearest_talk().is_empty():
+		_door_prompt_off()
+		return
+	_door_prompt_on = true
+	action_help("door", key, label, at, cb)
+
+func _door_prompt_off() -> void:
+	if _door_prompt_on:
+		_door_prompt_on = false
+		action_help_off("door")
+
+func _door_point(key: String) -> Vector3:
+	if _enter_spawn != null and String(_enter_spawn.key) == key:
+		var w: Array = _enter_spawn.world
+		return Vector3(float(w[0]), float(w[1]) + 2.0, float(w[2]))
+	for h in L.get("houses", []):
+		if String(h.key) == key:
+			var d: Array = h.door
+			return Vector3(float(d[0]), height_at(float(d[0]), float(d[1])) + 2.0, float(d[1]))
+	return pos + Vector3(0, 1.6, 0)
+
+## Ladders and holes speak Z-A's words where they fit ("Climb Down"), otherwise their own label ("Go to Will's room").
+func _warp_word(label: String) -> String:
+	var l := label.to_lower()
+	if l.begins_with("go down") or l.begins_with("climb down"):
+		return "Climb Down"
+	if l.begins_with("go up") or l.begins_with("climb up"):
+		return "Climb Up"
+	if l.begins_with("go out") or l.begins_with("leave"):
+		return "Leave"
+	return label
 
 var _load_label: Label
 func _show_loading(t: String) -> void:
