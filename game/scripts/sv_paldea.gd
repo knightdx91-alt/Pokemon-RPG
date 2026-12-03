@@ -380,6 +380,23 @@ func _wild_pick() -> Dictionary:
 ## Legends Arceus' slots (la_time.json: 0 = never at that time, e.g. Zubat only at night, Starly only by day).
 var use_spawners := false
 const SPAWN_CELL := 22.0
+## Pokémon Shield's own spawner numbers (placement.gfpak, PlacementZone field 20, 2,088 spawners; [value, how many]):
+## the radius they stand in (m) and how many each holds. Shield's appear distances (10-40 m, mostly 18) are a Switch-era
+## draw range: here they appear within wild_far (Legends Arceus' open-world range) and, as in Shield, go 4 m further out.
+const SHIELD_RADIUS := [[1.5, 35], [2.0, 29], [2.5, 86], [3.0, 70], [3.5, 47], [4.0, 137], [4.5, 40], [5.0, 186], [5.5, 22],
+	[6.0, 228], [6.5, 18], [7.0, 64], [8.0, 579], [9.0, 41], [10.0, 33], [12.0, 84], [15.0, 29], [20.0, 35]]
+const SHIELD_COUNT := [[1, 1371], [2, 674], [3, 8]]
+
+static func _shield_pick(rng: RandomNumberGenerator, table: Array) -> float:
+	var n := 0
+	for e in table:
+		n += int(e[1])
+	var r := rng.randi() % n
+	for e in table:
+		r -= int(e[1])
+		if r < 0:
+			return float(e[0])
+	return float(table[0][0])
 var _spawners: Dictionary = {}        # "i,j" -> {c, r, left, group}
 static var _la_time: Dictionary = {}
 
@@ -393,9 +410,11 @@ func _spawner_at(i: int, j: int) -> Dictionary:
 	if rng.randf() < 0.8:
 		var x := (i + rng.randf_range(0.15, 0.85)) * SPAWN_CELL
 		var z := (j + rng.randf_range(0.15, 0.85)) * SPAWN_CELL
-		var k := rng.randf()
-		var n := 4 if k < 0.03 else (1 + rng.randi() % 2 if k < 0.35 else 1)
-		sp = {"key": key, "x": x, "z": z, "r": rng.randf_range(4.0, 12.0), "n": n, "left": n, "group": {}, "ok": -1}
+		var n := int(_shield_pick(rng, SHIELD_COUNT))
+		if rng.randf() < 0.03:
+			n = 4                                       # Legends Arceus' 4/4 groups of one species
+		sp = {"key": key, "x": x, "z": z, "r": _shield_pick(rng, SHIELD_RADIUS), "n": n, "left": n, "group": {}, "ok": -1,
+			"appear": wild_far, "keep": wild_far + 4.0}
 	_spawners[key] = sp
 	return sp
 
@@ -423,7 +442,7 @@ func _pick_timed() -> Dictionary:
 func _spawner_tick() -> void:
 	var ci := floori(pos.x / SPAWN_CELL)
 	var cj := floori(pos.z / SPAWN_CELL)
-	var reach := ceili(wild_far / SPAWN_CELL) + 1
+	var reach := ceili(maxf(wild_far, 40.0) / SPAWN_CELL) + 1
 	# far away: its Pokémon go and the spawner can fill again next time
 	for key in _spawners.keys():
 		var s: Dictionary = _spawners[key]
@@ -431,7 +450,7 @@ func _spawner_tick() -> void:
 			if absi(int(key.get_slice(",", 0)) - ci) > reach + 3 or absi(int(key.get_slice(",", 1)) - cj) > reach + 3:
 				_spawners.erase(key)
 			continue
-		if Vector2(s.x - pos.x, s.z - pos.z).length() > wild_keep:
+		if Vector2(s.x - pos.x, s.z - pos.z).length() > float(s.get("keep", wild_keep)):
 			for w in _wild.duplicate():
 				if w.get("spawner", "") == key:
 					_wild_remove(w)
@@ -440,14 +459,14 @@ func _spawner_tick() -> void:
 		return
 	# the nearest spawner in range that still has Pokémon to put out
 	var best := {}
-	var bd := wild_far
+	var bd := 1e9
 	for i in range(ci - reach, ci + reach + 1):
 		for j in range(cj - reach, cj + reach + 1):
 			var s := _spawner_at(i, j)
 			if s.is_empty() or int(s.left) <= 0:
 				continue
 			var d := Vector2(s.x - pos.x, s.z - pos.z).length()
-			if d >= bd or d < wild_near:
+			if d >= bd or d < wild_near or d > float(s.appear):
 				continue
 			if int(s.ok) == -1:
 				s.ok = 1 if _roam_ok(s.x, s.z) and not blocked_at(s.x, s.z) else 0

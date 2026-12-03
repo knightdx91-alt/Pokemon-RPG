@@ -1228,3 +1228,17 @@ git works).
   e.g. Zubat, Drifloon, Hoothoot, or to daytime, e.g. Starly). Morning 4-9, day 10-16, evening 17-19, night 20-3.
   sv_world and sv_pallet use it (herds replaced by the groups). Shield's spawn data isn't in the private backup
   (pokemon_shield/romfs_v1.3.2 holds 3.7 of 13 GB, no bin/archive, no exefs), so nothing from Shield yet.
+- v0.4.89 (owner re-sent Shield: base v0 + update 1.3.2 NSPs on pixeldrain, + the Expansion Pass ticket zip): merged with
+  tools/libhac_merge, which now takes path prefixes + "exefs" (`merge <prod.keys> <title.keys> <base.nsp> <update.nca> <out>
+  exefs /bin/archive/field /bin/field`), so only what's needed is written (the disk holds ~26 GB). Title keys from each NSP's .tik
+  (rights id 0x2A0, key 0x180) into ~/.switch/title.keys; keys deleted afterwards. Private bucket: pokemon_shield/source/
+  (base_v0.nsp, update_1.3.2_program.nca; the update's ticket is in the owner's NSP), exefs_v1.3.2/, romfs_v1.3.2/bin (field part).
+  Shield's spawning, decoded: bin/archive/field/resident/data_table.gfpak = encount_k / encount_symbol_k (Sword), encount_t /
+  encount_symbol_t (Shield) = pkNX EncounterArchive {1 [EncounterTable {0 zone hash u64, 1 [SubTable {0 lv min, 1 lv max,
+  2 [Slot {0 percent, 1 species, 2 form}]}]}]}, sub-tables 0-8 = the nine weathers, slots sum to 100. placement.gfpak (254 members)
+  root field 0 = [PlacementZone], zone field 20 = symbol spawners {0 transform (cm), 1 kind 0-3, 2-5 four F20 sub-tables whose float
+  4 = radius / appear / despawn / radius again (cm), 6 = how many (1: 1371, 2: 674, 3: 8), 7 = encounter table hash (all 2,088 match
+  a table)}. Radii mostly 8 m (5-6 m and 30 m common), appear 18 m (also 12 / 20 / 40), despawn = appear + 4 m, spawners a median
+  8.8 m apart. sv_paldea's spawners now take Shield's radius and count histograms (SHIELD_RADIUS, SHIELD_COUNT) + Legends Arceus'
+  3 % groups of 4, appear within wild_far (Shield's 18 m is a Switch draw range, too short for this open world) and go 4 m further
+  out (keep), refilling next time. Checked on Route 1: 12 spawners, 14 Pokémon.
