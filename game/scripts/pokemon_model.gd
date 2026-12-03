@@ -113,6 +113,54 @@ func mesh_floor() -> float:
 			y = minf(y, (m.transform * m.get_aabb()).position.y)
 	return 0.0 if y == INF else y
 
+## Lowest point of the body in the pose the current motion shows right now, in this node's own space (before its
+## scale): the visible meshes skinned on the CPU (every 3rd vertex). Models whose bind pose isn't standing (Aerodactyl's is
+## mid-flight, legs drawn up) float when measured by mesh_floor(); bones alone dip below the feet (helper bones).
+func posed_floor() -> float:
+	if anim_player and anim_player.is_playing():
+		anim_player.advance(0.0)
+	var inv := global_transform.affine_inverse()
+	var y := INF
+	for n in _meshes:
+		var m: MeshInstance3D = _meshes[n]
+		if not m.visible or m.mesh == null:
+			continue
+		var sk := m.get_node_or_null(m.skeleton) as Skeleton3D
+		var skin := m.skin
+		var to_local := inv * m.global_transform
+		for si in m.mesh.get_surface_count():
+			var arr := m.mesh.surface_get_arrays(si)
+			var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			if sk == null or skin == null or arr[Mesh.ARRAY_BONES] == null or arr[Mesh.ARRAY_WEIGHTS] == null:
+				for i in range(0, verts.size(), 3):
+					y = minf(y, (to_local * verts[i]).y)
+				continue
+			var bones: PackedInt32Array = arr[Mesh.ARRAY_BONES]
+			var weights: PackedFloat32Array = arr[Mesh.ARRAY_WEIGHTS]
+			var per := bones.size() / maxi(verts.size(), 1)
+			var mats: Array[Transform3D] = []
+			for b in skin.get_bind_count():
+				var bi := skin.get_bind_bone(b)
+				if bi < 0:
+					bi = sk.find_bone(skin.get_bind_name(b))
+				var pose := sk.get_bone_global_pose(bi) if bi >= 0 else Transform3D.IDENTITY
+				mats.append(inv * sk.global_transform * pose * skin.get_bind_pose(b))
+			for i in range(0, verts.size(), 3):
+				var v := verts[i]
+				var acc := Vector3.ZERO
+				var wsum := 0.0
+				for k in per:
+					var w := weights[i * per + k]
+					if w <= 0.0:
+						continue
+					var bidx := bones[i * per + k]
+					if bidx < mats.size():
+						acc += (mats[bidx] * v) * w
+						wsum += w
+				if wsum > 0.0:
+					y = minf(y, acc.y / wsum)
+	return mesh_floor() if y == INF else y
+
 func visible_aabb() -> AABB:
 	if anim_player and anim_player.is_playing():
 		anim_player.advance(0.0)

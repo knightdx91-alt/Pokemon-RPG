@@ -517,9 +517,9 @@ func _run() -> void:
 	_box.visible = false
 	await _fade_to(1.0, 1.2, Color.WHITE)
 	Save.new_game(_name, _gender, _rival, _partner, _shiny, _rival_gender)
-	var scr = load("res://scripts/sv_pallet.gd")
+	var scr = load("res://scripts/sv_world.gd")
 	scr.start = {"inside": "player"}
-	get_tree().change_scene_to_file("res://scenes/sv_pallet.tscn")
+	get_tree().change_scene_to_file("res://scenes/sv_world.tscn")
 
 func _info_card(text: String) -> void:
 	var card := SvUi.panel(SvUi.CARD, 22, 30)
@@ -575,11 +575,12 @@ func _partner_quiz() -> void:
 			var s := 1.0 / maxf(maxf(b.size.y, b.size.x), 0.001)
 			pm.scale = Vector3.ONE * s
 			pm.set_meta("s", s)
-			pm.set_meta("off", -pm.mesh_floor() * s)
-			pm.position = SPOT + Vector3(0.0, -pm.mesh_floor() * s, 0.0)
 			pm.rotation.y = 0.0
 			pm.visible = false
 			pm.play("field_00" if pm.motions().has("field_00") else "battle_00")
+			var fy := pm.posed_floor()
+			pm.set_meta("off", -fy * s)
+			pm.position = SPOT + Vector3(0.0, -fy * s, 0.0)
 			_shown.append(pm)
 		var names := []
 		for id in picks:

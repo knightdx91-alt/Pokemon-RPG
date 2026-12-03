@@ -184,9 +184,9 @@ func _start() -> void:
 	_show_list(items)
 
 func _continue() -> void:
-	var scr = load("res://scripts/sv_pallet.gd")
+	var scr = load("res://scripts/sv_world.gd")
 	scr.start = Save.data.get("location", {})
-	get_tree().change_scene_to_file("res://scenes/sv_pallet.tscn")
+	get_tree().change_scene_to_file("res://scenes/sv_world.tscn")
 
 func _new_game() -> void:
 	if Save.has_save() and not _confirm:

@@ -47,6 +47,21 @@ func _load_paldea() -> void:
 		"wild": KANTO_WILD, "layer_repeat": 5.0}
 	rx0 = -100000; rz0 = -100000; rw = 200000; rh = 200000
 
+## The story's people the Let's Go layout doesn't carry: Professor Oak in his lab (as in sv_pallet.gd).
+var _story_people := false
+func people_models() -> Array:
+	if not _story_people:
+		_story_people = true
+		var people: Array = L.get("people", [])
+		people.append({"id": "PROF_OAK", "model": "npc_oak3", "room": "town001_t001r03", "pos": [-0.4, 0.0, -1.6], "heading": 0.0,
+			"wander": false, "lines": ["Oak: Ah, {PLAYER}! Come in, come in.",
+			"Oak: Route 1 runs north out of town, all the way to Viridian City. Take your partner and see what's out there!"]})
+		L["people"] = people
+	var out: Array = super.people_models()
+	if not out.has("npc_oak3"):
+		out = out + ["npc_oak3"]
+	return out
+
 func extra_models() -> Array:
 	_load_paldea()
 	_rooms()
@@ -188,6 +203,9 @@ func _ready() -> void:
 	# the tiles around the start before the first picture
 	var sp: Array = Wd.spawn
 	pos = Vector3(float(sp[0]), float(sp[1]), float(sp[2]))
+	if start.has("pos") and String(start.get("scene", "")) == "sv_world" and String(start.get("inside", "")) == "":
+		var p: Array = start.pos
+		pos = Vector3(float(p[0]), float(p[1]), float(p[2]))
 	var c := Vector2i(int(floor(pos.x / T)), int(floor(pos.z / T)))
 	for dz in range(-1, 2):
 		for dx in range(-1, 2):
@@ -867,6 +885,29 @@ var _hbox := {}                     # Vector2i 16 m cell -> [[x, z, cos, sin, ha
 func _environment() -> void:
 	super._environment()
 	_env.environment.fog_density = 0.0005
+
+## Where to start (the main game since 0.4.84; owner: "I can't get to the next town"): {"inside": "player"} after the
+## intro = your room in Pallet, or a saved location {"scene": "sv_world", "inside", "pos", "heading"} from the menu's save.
+## Saves made in the old Pallet-only scene start you on your doorstep.
+static var start := {}
+const HOME := "town001_t001r01"
+
+func _after_build() -> void:
+	set_meta("scene_id", "sv_world")
+	var loc: Dictionary = start
+	start = {}
+	if loc.is_empty():
+		return
+	var inside := String(loc.get("inside", ""))
+	if inside == "player":
+		inside = HOME
+	if String(loc.get("scene", "sv_world")) != "sv_world" and inside != HOME:
+		return
+	if inside != "" and INTERIORS.has(inside):
+		_go_in(inside)
+	elif loc.has("pos"):
+		heading = float(loc.get("heading", 0.0))
+		_update_camera(1.0)
 
 func _rooms() -> void:
 	INTERIORS = {}

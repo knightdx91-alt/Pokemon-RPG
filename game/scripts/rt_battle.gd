@@ -210,7 +210,9 @@ func _send_out(i: int) -> void:
 		me_h = clampf(bb.size.y, 0.4, 2.0)
 	me_h = clampf(me_h, 0.3, 2.6)
 	var s := me_h / maxf(bb.size.y, 0.001)
-	me_off = -bb.position.y * s
+	if me_node.motions().has("battle_00"):
+		me_node.play("battle_00")
+	me_off = -me_node.posed_floor() * s       # feet in the standing pose (some bind poses are mid-flight)
 	me_node.position = spot + Vector3(0, me_off, 0)
 	me_node.scale = Vector3.ONE * s * 0.02
 	_face(me_node, foe_node.position)
@@ -841,7 +843,9 @@ func _evo_model(dex: int, spot: Vector3) -> PokemonModel:
 		hh = clampf(bb.size.y, 0.4, 2.0)
 	hh = clampf(hh, 0.3, 2.6)
 	var sc := hh / maxf(bb.size.y, 0.001)
-	n.position = spot + Vector3(0, -bb.position.y * sc, 0)
+	if n.motions().has("battle_00"):
+		n.play("battle_00")
+	n.position = spot + Vector3(0, -n.posed_floor() * sc, 0)
 	n.scale = Vector3.ONE * sc
 	n.set_meta("h", hh)
 	n.set_meta("s", n.scale)

@@ -1184,3 +1184,20 @@ git works).
   cooling-down look is "passive": grey diamond refilling from the bottom (gauge_cd 0..100 slides P_cd_gauge_01's half-white mask,
   rotated -135, plus the sweep line P_cd_line_00). ZaBattleHud.show_cooldowns plays passive during a cooldown now. Test:
   scratchpad cd/t.gd renders the move diamond at chosen gauge values.
+- v0.4.84 (owner's shots: "colours wrong" (Magmar pale, Aerodactyl), "Aerodactyl standing off the ground", "the inside of that
+  house in Pallet isn't showing", "I can't get to the next town"): (1) Colours: sv_model.mat_gltf painted layer 1 of every SSS
+  material with the player's SKIN_TONE and bake_layers replaced the albedo's hue with each layer colour; Pokémon bodies use SSS
+  too and Scarlet's Pokémon layers are often white (= as painted), so Magmar came out cream. `sv_model.POKEMON` (set by
+  sv_pokemon.convert): no skin tone, layers only multiply the albedo (`bake_layers(tint=True)`). All 292 Scarlet + 59 Z-A
+  species re-converted -> R2 models/v3/svb + zab (game/data/svb_models.json, zab_models.json); ModelCache.SOURCES = svb, zab,
+  sw3 (sva / zaa / sv2 / za2 / sv1f / za1f / sv1 / za1 retired; their cached folders are deleted at start). Z-A's IkCharacter
+  layers are real colours over a white albedo (Aerodactyl's lavender), unchanged by the fix; its salmon is the mouth.
+  ⚠️ Measuring a mask by resizing it as RGBA in PIL zeroes it (premultiplied alpha): split channels first. (2) Feet:
+  `PokemonModel.posed_floor()` skins the visible meshes on the CPU (every 3rd vertex) in the current motion's pose; bind poses
+  aren't always standing (Aerodactyl's is mid-flight: mesh_floor said -0.32, posed -0.006). Used for the buddy, wild Pokémon,
+  intro partners and both battle Pokémon (after playing field_00 / battle_00). (3) sv_field's Pallet rooms a_com_house_a01..03
+  spawned at (0, 0, -5), outside the room: now (0, 0, -1.3) facing PI like Kanto's ROOMSPEC. (4) The main game is the open-world
+  Kanto: the intro's end, the title's Continue and Save.new_game go to sv_world (static `start`: {"inside": "player"} = your room
+  town001_t001r01; a saved {"scene": "sv_world", pos / inside}; old sv_pallet saves start on your doorstep); Professor Oak is added
+  to the lab room (town001_t001r03) by sv_world.people_models. Land check (2 m flood fill of kanto.npz heights / water / slope
+  from Pallet): every town and route connects except Cinnabar and Routes 20 / 21 (sea, as in the originals: fly there).

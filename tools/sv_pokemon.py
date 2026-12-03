@@ -95,6 +95,7 @@ def convert(rf, dex, out_glb, shiny=False):
     if os.environ.get('FLYERS_ONLY') and 'fly_00' not in anims:
         return False
     sv_model.MAX_TEX = MAX_TEX
+    sv_model.POKEMON = True
     src = Shiny(rf, b + '.trmtr') if shiny else rf
     speeds = sv_character.build(src, out_glb, [b + '.trmdl'], anims, base_skel=b + '.trskl', motion=b + '_%s.tranm')
     side['speeds'] = speeds

@@ -67,7 +67,7 @@ func new_game(trainer: String, gender: String, rival: String, partner_dex: int, 
 		"play_seconds": 0, "badges": [], "started": Time.get_date_string_from_system(),
 		"party": [make_pokemon(partner_dex, 5, shiny)], "box": [],
 		"bag": {"17": 5, "4": 5, "26": 1}, "seen": [partner_dex], "caught": [partner_dex],
-		"location": {"scene": "sv_pallet", "inside": "player"}, "flags": {}}
+		"location": {"scene": "sv_world", "inside": "player"}, "flags": {}}
 	# the older parts of the game read the names from intro.json
 	var f := FileAccess.open("user://intro.json", FileAccess.WRITE)
 	f.store_string(JSON.stringify({"name": trainer, "gender": gender, "rival": rival, "rival_gender": rival_gender, "partner": partner_dex, "shiny": shiny}))

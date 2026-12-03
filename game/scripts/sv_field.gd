@@ -79,9 +79,9 @@ func _ready() -> void:
 ## Cabo Poco's house has its real room (living room, kitchen, stairs); the others use Paldea's generic house rooms.
 var INTERIORS := {   # a var so a town can add its own rooms (sv_pallet.gd: Oak's lab)
 	"player": {"model": "a_t01_i01", "spawn": Vector3(0.0, 0.0, -1.3), "heading": PI},
-	"rival": {"model": "a_com_house_a01", "spawn": Vector3(0.0, 0.0, -5.0), "heading": 0.0},
-	"northeast": {"model": "a_com_house_a02", "spawn": Vector3(0.0, 0.0, -5.0), "heading": 0.0},
-	"southwest": {"model": "a_com_house_a03", "spawn": Vector3(0.0, 0.0, -5.0), "heading": 0.0},
+	"rival": {"model": "a_com_house_a01", "spawn": Vector3(0.0, 0.0, -1.3), "heading": PI},
+	"northeast": {"model": "a_com_house_a02", "spawn": Vector3(0.0, 0.0, -1.3), "heading": PI},
+	"southwest": {"model": "a_com_house_a03", "spawn": Vector3(0.0, 0.0, -1.3), "heading": PI},
 }
 const IN_AT := Vector3(4000, 0, 4000)        # rooms are placed far from the town
 var inside := ""                             # the house you're in ("" = outdoors)
@@ -540,8 +540,8 @@ func _buddy_load(dex: int, shiny: bool) -> void:
 	if has_method("_lit"):
 		call("_lit", n)
 	var bb := n.visible_aabb()
-	var floor_y := n.mesh_floor()
 	n.play("field_00" if n.motions().has("field_00") else "battle_00")
+	var floor_y := n.posed_floor()
 	BattleRules.init()
 	var h := float(BattleRules.species.get(str(dex), {}).get("h", 0.0))
 	if h <= 0.0:

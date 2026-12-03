@@ -403,9 +403,10 @@ func _wild_spawn() -> void:
 	var w := {"node": pm, "sp": sp, "target": spot, "wait": randf_range(0.5, 3.0), "walking": false,
 		"offset": -pm.mesh_floor() * s, "scale": s, "grow": 0.0}
 	pm.scale = Vector3.ONE * 0.001
-	pm.position = spot + Vector3(0, w.offset, 0)
 	pm.rotation.y = randf() * TAU
 	_wild_anim(w, "field_00")
+	w.offset = -pm.posed_floor() * s          # in its standing pose (some bind poses are mid-flight)
+	pm.position = spot + Vector3(0, w.offset, 0)
 	_wild.append(w)
 
 func _wild_anim(w: Dictionary, name: String) -> void:

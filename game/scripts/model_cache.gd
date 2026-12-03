@@ -28,15 +28,25 @@ func _ready() -> void:
 				for f in dd.get_files():
 					dd.remove(f)
 			d.remove(sub)
+	# folders of retired sources (0.4.84: sva / zaa ... replaced by svb / zab, re-converted with their own colours)
+	var keep := ["sw3"]
+	for s in SOURCES:
+		keep.append(String(s[0]))
+	var v := DirAccess.open(DIR)
+	if v:
+		for sub in v.get_directories():
+			if not keep.has(sub):
+				var dd := DirAccess.open(DIR + sub)
+				if dd:
+					for f in dd.get_files():
+						dd.remove(f)
+				v.remove(sub)
 
-## Species Scarlet has use Scarlet's own model and motions (tools/sv_pokemon.py -> models/v<N>/sv1/), then Legends
-## Z-A's (same converter, models/v<N>/za1/), then Sword / Shield's (tools/swsh_models.py -> sw3/); the rest keep Ultra
+## Species Scarlet has use Scarlet's own model and motions (tools/sv_pokemon.py -> models/v<N>/svb/), then Legends
+## Z-A's (same converter, models/v<N>/zab/), then Sword / Shield's (tools/swsh_models.py -> sw3/); the rest keep Ultra
 ## Moon's. Only base forms for now.
 static var _lists: Dictionary = {}
-const SOURCES := [["sva", "res://data/sva_models.json"], ["zaa", "res://data/zaa_models.json"],
-	["sv2", "res://data/sv2_models.json"], ["za2", "res://data/za2_models.json"],
-	["sv1f", "res://data/sv_fly.json"], ["za1f", "res://data/za_fly.json"],
-	["sv1", "res://data/sv_models.json"], ["za1", "res://data/za_models.json"],
+const SOURCES := [["svb", "res://data/svb_models.json"], ["zab", "res://data/zab_models.json"],
 	["sw3", "res://data/swsh_models.json"]]   # raise a folder name when its converted files change
 
 static func key_for(dex: int, form := 0, shiny := false) -> String:

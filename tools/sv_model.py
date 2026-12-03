@@ -23,6 +23,7 @@ from sv_trinity import Romfs
 FMT = {20: ('u1', 4, True), 22: ('u1', 4, False), 39: ('<u2', 4, True), 43: ('<f2', 4, False),
        48: ('<f4', 2, False), 51: ('<f4', 3, False), 54: ('<f4', 4, False), 36: ('<u4', 1, False)}
 MAX_TEX = 0                       # >0: downscale textures so their longest side is at most this
+POKEMON = False   # sv_pokemon.py sets it: Pokémon colour layers only tint the painted texture, and no skin tone
 SKIN_TONE = [0.62, 0.40, 0.32]   # linear; a light default (the real game lets the player pick)
 ATTR = {1: 'pos', 2: 'nrm', 3: 'tan', 5: 'col', 6: 'uv', 7: 'joints', 8: 'weights'}
 
@@ -148,7 +149,7 @@ def load_tex(rf, base, name, cache):
     return img
 
 
-def bake_layers(img, mask, layers):
+def bake_layers(img, mask, layers, tint=False):
     """Colour layers: each LayerMaskMap channel (R, G, B, A) blends the albedo toward BaseColorLayer1..4. The layer
     colour replaces the albedo's hue; the albedo's brightness (relative to its average under that mask) is kept as
     shading, so a grey iris turns amber and an already skin-coloured arm stays the chosen tone."""
@@ -159,6 +160,18 @@ def bake_layers(img, mask, layers):
     mk = np.dstack([np.asarray(ch.resize(img.size), np.float32) for ch in mask.convert('RGBA').split()]) / 255.0
     lum = a[..., :3] @ np.array([0.299, 0.587, 0.114], np.float32)
     out = a[..., :3].copy()
+    if tint:
+        # Pokémon (0.4.84): the albedo is already painted; a layer colour multiplies it where its mask is (white = as
+        # painted). Replacing the hue turned Magmar's red body (all four layers white) pale cream.
+        for k, c in enumerate(layers):
+            if c is None or k == 3:
+                continue
+            w = mk[..., k][..., None]
+            lin = np.clip(np.array(c[:3], np.float32), 0, 1)
+            col = np.where(lin <= 0.0031308, lin * 12.92, 1.055 * lin ** (1 / 2.4) - 0.055)
+            out = out * (1 - w + w * col)
+        a[..., :3] = out
+        return Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8))
     for k, c in enumerate(layers):
         if c is None:
             continue
@@ -188,14 +201,14 @@ def mat_gltf(g, rf, base, name, info, cache):
     if sh.get('EnableBaseColorMap', 'True') == 'True' and 'BaseColorMap' in tx:
         img = load_tex(rf, base, tx['BaseColorMap'], cache)
         layers = [info['vec4'].get('BaseColorLayer%d' % k) for k in range(1, 5)]
-        if info.get('shader_name') == 'SSS' and layers[0] is not None:
+        if info.get('shader_name') == 'SSS' and layers[0] is not None and not POKEMON:
             if layers[2] is not None and np.allclose(layers[2][:3], layers[0][:3], atol=0.05):
                 layers[2] = SKIN_TONE + [1.0]      # layer 3 repeats the skin tone (knees, knuckles)
             layers[0] = SKIN_TONE + [1.0]      # one skin tone for face, arms and legs (the player picks it in the real game)
         if img is not None and 'LayerMaskMap' in tx and any(layers):
             mask = load_tex(rf, base, tx['LayerMaskMap'], cache)
             if mask is not None:
-                img = bake_layers(img, mask, layers)
+                img = bake_layers(img, mask, layers, tint=POKEMON)
         if img is not None:
             m['pbrMetallicRoughness']['baseColorTexture'] = {'index': g.texture(base + tx['BaseColorMap'] + '#' + name, img)}
     tiled = None
