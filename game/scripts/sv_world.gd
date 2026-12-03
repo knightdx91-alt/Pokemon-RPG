@@ -1729,6 +1729,11 @@ func _decor() -> void:
 			if not _dblock.has(cell):
 				_dblock[cell] = []
 			_dblock[cell].append(Vector3(p.x, p.z, float(d.block)))
+	for b in L.get("blocks", []):                   # hedges and other walls (tools/kanto_yards.py): circles [x, z, r]
+		var cell := Vector2i(int(floor(float(b[0]) / 4.0)), int(floor(float(b[1]) / 4.0)))
+		if not _dblock.has(cell):
+			_dblock[cell] = []
+		_dblock[cell].append(Vector3(float(b[0]), float(b[1]), float(b[2])))
 	for m in by:
 		_instance(m, by[m], 160.0 if m.begins_with("plants_me_tree") or m.begins_with("za_") else 70.0,
 			not m.contains("cosmos") and not m.contains("amapola") and not m.contains("purslane") and not m.contains("flower"))
@@ -1901,12 +1906,14 @@ func _kanto_people(people: Array) -> Array:
 	_building_people(out)
 	var rooms: Dictionary = K.get("rooms", {})
 	var used := {}
+	var extra: Array = []                          # a room's spare spots beyond its written residents stay empty
 	for p in out:
 		var key := String(p.get("room", ""))
 		if key == "" or not rooms.has(key) or String(p.get("action", "")) != "":
 			continue
 		var i := int(used.get(key, 0))
 		if i >= (rooms[key] as Array).size():
+			extra.append(p)
 			continue
 		var r: Dictionary = rooms[key][i]
 		used[key] = i + 1
@@ -1915,6 +1922,8 @@ func _kanto_people(people: Array) -> Array:
 		if r.has("trainer"):
 			p["action"] = "battle"
 			p["trainer"] = _trainer_of(r.trainer)
+	for p in extra:
+		out.erase(p)
 	var gyms: Dictionary = K.get("gyms", {})
 	for key in gyms:
 		var g: Dictionary = gyms[key]

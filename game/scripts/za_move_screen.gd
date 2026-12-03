@@ -29,8 +29,12 @@ static func ask(parent: Node, p: Dictionary, move_id: int) -> int:
 	s.queue_free()
 	return r
 
+func _exit_tree() -> void:
+	TouchControls.cover(false)
+
 func _ready() -> void:
 	layer = 8
+	TouchControls.cover(true)
 	dim = ColorRect.new()
 	dim.color = Color(0, 0, 0, 0.55)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)

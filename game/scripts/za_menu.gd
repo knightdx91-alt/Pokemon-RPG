@@ -100,6 +100,7 @@ var _capture: Texture2D
 func _ready() -> void:
 	if field and "_busy" in field:
 		field._busy = true
+	TouchControls.cover(true)            # Fly / Talk / Menu chips never sit on top of a menu
 	# Z-A's backdrop pages show a blurred picture of the field behind them (their C_capture pane)
 	var img := get_viewport().get_texture().get_image()
 	if img and not img.is_empty():
@@ -473,6 +474,9 @@ func close() -> void:
 		field._busy = false
 	closed.emit()
 	queue_free()
+
+func _exit_tree() -> void:
+	TouchControls.cover(false)
 
 func _input(e: InputEvent) -> void:
 	if UpdateUI.open:

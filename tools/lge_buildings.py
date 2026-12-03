@@ -28,6 +28,8 @@ from lge_caves import all_zones        # noqa: E402
 from lge_kanto_towns import ROOMSPEC, STYLE, NURSE, NURSE_AFTER, MART      # noqa: E402
 
 ROOT = os.path.join(HERE, '..')
+DROP = {'t001r0102'}         # your house is one floor (owner, 3 Dec 2026): Scarlet's room has its own stairs and loft
+
 OUT = os.path.join(ROOT, 'game/data/kanto/buildings.json')
 PI = math.pi
 HALL = 'a_com_building_b01'            # Scarlet's plain hall (gates, corridors, the Underground Path)
@@ -301,6 +303,15 @@ def main():
         out['t010champ07']['exits'].append({"label": 'Go back to the hall', "house": 'town010_t010champ'})
     for z in order:
         out[z]['entrances'] = [{"world": e['world'], "heading": e['heading']} for e in out[z]['entrances']]
+    for z in DROP:                                           # floors we leave out on purpose
+        out.pop(z, None)
+        order = [x for x in order if x != z]
+        for hk in list(house_exits):
+            house_exits[hk] = [x for x in house_exits[hk] if x['zone'] != z]
+            if not house_exits[hk]:
+                del house_exits[hk]
+        for b in out.values():
+            b['exits'] = [x for x in b['exits'] if x.get('zone') != z]
     json.dump({"floors": out, "house_exits": house_exits}, open(OUT, 'w'), ensure_ascii=False, indent=0)
     print('house exits:', house_exits)
     lone = [z for z in order if not out[z]['entrances'] and not any(any(x.get('zone') == z for x in b['exits']) for b in out.values())

@@ -28,12 +28,24 @@ static var _sym: Font
 ## Z-A's symbol font (₽ = U+E300, button marks ...), behind the bitmap fonts, which carry only letters and numbers.
 static func sym() -> Font:
 	if _sym == null:
-		var f := FontFile.new()
-		if f.load_dynamic_font(DIR + "za_or_font_eng.otf") == OK:
-			_sym = f
-		else:
+		_sym = _otf("za_or_font_eng.otf")
+		if _sym == null:
 			_sym = SvUi.font(true)
 	return _sym
+
+## A font file from assets/fonts. In the APK only the imported resource is packed (the raw .otf isn't), so load
+## it as a resource first; reading the raw file failed on phones and the system font drew ₽ (U+E300) as 締.
+static func _otf(name: String) -> FontFile:
+	var p := DIR + name
+	if ResourceLoader.exists(p):
+		var r = load(p)
+		if r is FontFile:
+			return (r as FontFile).duplicate()
+	if FileAccess.file_exists(p):
+		var f := FontFile.new()
+		if f.load_dynamic_font(p) == OK:
+			return f
+	return null
 
 func _sym_px(h: float) -> int:
 	return int(maxf(4.0, h * 0.8))
@@ -78,12 +90,11 @@ func _load_bmp(name: String) -> void:
 	bcell = float((j.get("cell", [0, j.height]) as Array)[1])
 
 func _load_vec(bold: bool) -> void:
-	var main := DIR + ("za_univers_boldcond.otf" if bold else "za_univers_cond.otf")
-	var ff := FontFile.new()
-	if FileAccess.file_exists(main) and ff.load_dynamic_font(main) == OK:
+	var ff := _otf("za_univers_boldcond.otf" if bold else "za_univers_cond.otf")
+	if ff:
 		var fb: Array[Font] = []
-		var sym := FontFile.new()
-		if sym.load_dynamic_font(DIR + "za_or_font_eng.otf") == OK:
+		var sym := _otf("za_or_font_eng.otf")
+		if sym:
 			fb.append(sym)
 		fb.append(SvUi.font(bold))
 		ff.fallbacks = fb

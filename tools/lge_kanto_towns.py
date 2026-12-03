@@ -58,7 +58,7 @@ ROOMSPEC = {
     'a_t10_i01': {"spawn": [-3.5, 0, -5.5], "heading": PI, "staff": [1.5, -12.8, 0], "spots": [[-6, -8.5], [2, -9], [5, -8], [-8, -11]]},
     'za_pokecen': {"spawn": [1.3, 0.5, 1.0], "heading": -3 * PI / 4, "floor": 0.5, "staff": [-1.0, -3.95, 0],
                    "spots": [[-4.2, -1.8, PI / 2], [-3.8, 1.4, PI / 2], [2.0, -2.8, -PI / 2]]},
-    'a_t01_i01': {"spawn": [0, 0, -1.3], "heading": PI, "spots": [[2, -4.5], [-2, -4.5], [0, -6.5]]},
+    'a_t01_i01': {"spawn": [0, 0, -1.3], "heading": PI, "spots": [[-2.5, -3.0, 0.97], [3.5, -2.0], [-4, -6.0]]},   # (2, -4.5) was inside the stairs
     'a_com_house_a01': {"spawn": [0, 0, -1.3], "heading": PI, "spots": [[1.3, -4.6, 0.0], [-1.3, -3.4, PI / 2], [1.4, -2.6, -PI / 2]]},
     # Legends Z-A rooms (floor y 0; the way in is the gap in the +z wall; spots found with a floor probe)
     't1_i015': {"spawn": [0.1, 0, 5.6], "heading": PI, "staff": [3.1, 2.0, -PI / 2],

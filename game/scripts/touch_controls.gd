@@ -28,6 +28,18 @@ var _knob: Panel
 var _chips: Array = []        # [{id, button, cb}]
 var _chip_box: VBoxContainer
 var _menu_btn: Button
+var _covers := 0               # full-screen menus open on top (ZaMenu, the move screen): nothing of ours shows
+
+## A full-screen menu opened over the field: hide the stick, the chips and Menu until it closes (counted).
+func cover(on: bool) -> void:
+	_covers = maxi(0, _covers + (1 if on else -1))
+	if _covers > 0:
+		_stick_id = -1
+		_vec = Vector2.ZERO
+	_refresh()
+
+func covered() -> bool:
+	return _covers > 0
 
 func _ready() -> void:
 	layer = 50
@@ -141,11 +153,11 @@ func _layout() -> void:
 	_menu_btn.position = Vector2(vs.x - gutter - _menu_btn.size.x, gutter + 24.0)
 
 func _refresh() -> void:
-	var touch := enabled and InputMode.is_touch()
+	var touch := enabled and InputMode.is_touch() and _covers == 0
 	_base.visible = touch and _stick_id != -1   # only while a finger is on it
 	_knob.visible = touch and _stick_id != -1
 	_menu_btn.visible = touch
-	_chip_box.visible = enabled and (touch or true)  # chips also name the action for keys / pad
+	_chip_box.visible = enabled and _covers == 0  # chips also name the action for keys / pad
 	_layout_later()
 
 func _layout_later() -> void:
@@ -192,7 +204,7 @@ func _style_chip(b: Button) -> void:
 func _input(e: InputEvent) -> void:
 	if UpdateUI.open:
 		return                         # the update pop-up keeps its own taps
-	if not enabled:
+	if not enabled or _covers > 0:
 		return
 	if e is InputEventScreenTouch:
 		var t := e as InputEventScreenTouch
@@ -220,7 +232,7 @@ func _unhandled_input(e: InputEvent) -> void:
 	if not enabled:
 		return
 	if e.is_action_pressed("ui_accept") or (e is InputEventJoypadButton and e.pressed and e.button_index == JOY_BUTTON_A):
-		if _chips.size() > 0:
+		if _chips.size() > 0 and _covers == 0:
 			_chips[0].cb.call()
 			get_viewport().set_input_as_handled()
 	elif e.is_action_pressed("ui_cancel") or (e is InputEventJoypadButton and e.pressed and e.button_index == JOY_BUTTON_B):

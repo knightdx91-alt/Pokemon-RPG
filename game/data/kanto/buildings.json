@@ -2645,42 +2645,6 @@
 }
 ]
 },
-"t001r0102": {
-"name": "Your house, 2F",
-"model": "a_com_building_b01",
-"spawn": [
-0,
-0,
--2.4
-],
-"heading": 3.1416,
-"entrances": [],
-"exits": [
-{
-"label": "Go down to the ground floor",
-"house": "town001_t001r01"
-}
-],
-"people": [
-{
-"model": "npc_zx_bu_child_a_m_0",
-"who": "neighbor kid who comes over to play the player’s console",
-"lines": {
-"default": [
-"Your mom said I could play till you\ngot back. I’m winning.",
-"Winning at what? I don’t know yet."
-]
-},
-"pos": [
--5.0,
-0.0,
--5.0
-],
-"heading": 1.0913
-}
-],
-"from_house": "town001_t001r01"
-},
 "t003r0102": {
 "name": "Pewter Museum, 2F",
 "model": "a_com_building_b01",
@@ -11147,12 +11111,6 @@
 }
 },
 "house_exits": {
-"town001_t001r01": [
-{
-"label": "Go to Your house, 2F",
-"zone": "t001r0102"
-}
-],
 "town003_t003r01": [
 {
 "label": "Go to Pewter Museum, 2F",

@@ -1417,3 +1417,17 @@ git works).
 - v0.4.97 (owner: "have an option to switch back and forth between trainer and pokemon"): in any battle a chip next to Lock on swaps
   who the stick moves (`_pilot_chip` / `_toggle_pilot`: "Move trainer" while you control the Pokémon, "Move Pokémon" otherwise);
   Battle Style only picks how a battle starts.
+- v0.4.98 (owner's phone shots: "there shouldn't be two floors in the player house, the world seems empty, the Fly and Talk
+  buttons don't disappear when other menus should be on top"): (1) `TouchControls.cover(on)` (counted) hides the stick, the
+  chips and Menu and ignores their keys while a full-screen menu is up; ZaMenu and ZaMoveScreen call it in _ready / _exit_tree.
+  Any new full-screen menu over the field must do the same. (2) Your house is one floor: tools/lge_buildings.py `DROP`
+  {t001r0102} (the bare hall "Your house, 2F"; Scarlet's room has its own stairs). (3) The house's resident spots
+  (ROOMSPEC a_t01_i01) were (2, -4.5) = inside the stairs: now (-2.5, -3) facing you, (3.5, -2), (-4, -6) (checked with the
+  floor probe, scratchpad za/probe.gd); sv_world drops a room's spare layout spots beyond its written residents, so your house
+  holds Mom alone (no strangers). (4) `tools/kanto_yards.py` (run after lge_kanto_towns, before world_tiles): a Scarlet front
+  yard for every town house (hedges down the sides and along the front with a gap at the path, geranium pots by the door,
+  shrubs at the front corners, a fruit / shade tree at a back corner, a garden table in about half), skipping streets, water,
+  slopes, other buildings, doors and people's spots; decor marked `yard`, hedge walls as layout `blocks` [x, z, r, 1] read
+  into `_dblock`. (5) ZaFont loads its fonts as imported resources (`_otf`): the APK packs only the imported font, so reading
+  the raw .otf failed on phones and the system font drew ₽ (U+E300) as 締. Satchel "streaks": not reproduced here (opengl3
+  and Vulkan mobile both clean at 2000x1510).
