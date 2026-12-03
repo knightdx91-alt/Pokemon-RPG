@@ -1151,3 +1151,10 @@ git works).
   the title's list. (9) Pale Pokémon: the albedo textures are Scarlet's own (Charmander
   body avg 215,162,119, Pikachu 213,183,90; no layer masks on these): the paleness is our sun / tonemap, not the conversion.
   Testing a battle here: opengl3 + Engine.time_scale 3 + root.scaling_3d_scale 0.35 (llvmpipe does ~1 frame / 3 s otherwise).
+- v0.4.79 (owner: "the menu showing the pokemon when you pause exactly the same as in ZA, like the strip; words don't overlap"):
+  main menu strip icons = `ZaMenu.poke_icon_big` (cropped to the Pokémon, filling the layout's 130 px P_icon_00 box), level as
+  "Lv.%d" (the layout's own "Lv.123"; "Lv. 100" ran past T_lv_num_00's 126 px). Summary page party row: cloned buttons need
+  "active" + `ZaMenu.set_icon` (tex_lock, no mask / tex_srt, tex2_mode 0) or they draw white squares. Pokédex: T_sort_00 sits in an
+  alignment row with the sort icons (right-aligned, 298 px): it holds Z-A's "Sort by number" again; the picked Pokémon's number +
+  name go in Z-A's pokedex_race_00 plate over the left half. Check pages at Fold sizes: scratchpad pm/z6.gd (6-mon party) with
+  args <out> <w> <h> [status0..3|bag|dex|card|help|settings].

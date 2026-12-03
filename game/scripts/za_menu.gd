@@ -150,6 +150,47 @@ static func poke_icon(dex: int) -> Texture2D:
 	_icons[dex] = t
 	return t
 
+## The same icon cropped to the Pokémon and enlarged to fill its cell, as Z-A's menu strip shows them (its 130 px icon
+## box is filled by the Pokémon, not a small figure in the middle of an empty square).
+static func poke_icon_big(dex: int) -> Texture2D:
+	var key := 100000 + dex
+	if _icons.has(key):
+		return _icons[key]
+	var t := poke_icon(dex)
+	var img := t.get_image()
+	if img == null:
+		return t
+	img = img.duplicate()
+	img.convert(Image.FORMAT_RGBA8)
+	var r := img.get_used_rect()
+	if r.size.x < 4 or r.size.y < 4:
+		return t
+	var side := maxi(r.size.x, r.size.y)
+	var sq := Image.create(side, side, false, Image.FORMAT_RGBA8)
+	sq.blit_rect(img, r, Vector2i((side - r.size.x) / 2, side - r.size.y))
+	var out := Image.create(128, 128, false, Image.FORMAT_RGBA8)
+	var fit := 112
+	sq.resize(fit, fit, Image.INTERPOLATE_NEAREST if side <= 32 else Image.INTERPOLATE_BILINEAR)
+	out.blit_rect(sq, Rect2i(0, 0, fit, fit), Vector2i((128 - fit) / 2, 128 - fit - 4))
+	var nt: Texture2D = ImageTexture.create_from_image(out)
+	_icons[key] = nt
+	return nt
+
+## Put a Pokémon icon into a Z-A icon pane as a plain picture (no portrait mask, no texture zoom, full colour).
+static func set_icon(p: Ui2dPane, t: Texture2D) -> void:
+	if p == null:
+		return
+	p.tex = t
+	p.tex_lock = true
+	p.black = Color(0, 0, 0, 0)
+	p.white = Color.WHITE
+	p.tex_srt = [0.0, 0.0, 0.0, 1.0, 1.0]
+	p.tex2_mode = 0
+	var sm = p.get("_shader_mat")
+	if sm:
+		sm.set_shader_parameter("tex2_mode", 0)
+	p.apply_material()
+
 static func commas(n: int) -> String:
 	var s := str(absi(n))
 	var out := ""
@@ -232,10 +273,10 @@ func _fill_party() -> void:
 		var p: Dictionary = party[i]
 		var ic := b.pane("P_icon_00")
 		if ic:
-			ic.tex = poke_icon(int(p.dex))
+			ic.tex = poke_icon_big(int(p.dex))
 		var lv := b.pane("T_lv_num_00")
 		if lv:
-			lv.text = "Lv. %d" % int(p.level)
+			lv.text = "Lv.%d" % int(p.level)      # as the layout's own "Lv.123": "Lv. 100" ran past its 126 px box
 		var ex := b.pane("T_exp_00")
 		if ex:
 			ex.hide_pane()
@@ -1313,10 +1354,11 @@ func _status_open(mon := 0) -> void:
 	for i in 6:
 		var b: Ui2d = list.part("L_temochi_btn_00") if i == 0 else list.clone_part("L_temochi_btn_00", Vector2(84.0 * i, 0))
 		mons.append(b)
+		b.play("active", false, -1.0, true)
 		if i < party.size():
-			b.pane("P_icon_00").tex = poke_icon(int(party[i].dex))
 			b.play("empty_not", false, -1.0, true)
 			b.play("unselect", false, -1.0, true)
+			set_icon(b.pane("P_icon_00"), poke_icon(int(party[i].dex)))
 		else:
 			b.play("empty", false, -1.0, true)
 	list.play("ptn_num", false, float(clampi(party.size() - 1, 0, 5)), true)
@@ -1641,6 +1683,18 @@ func _dex_open() -> void:
 	var sc := {"L": u, "rows": cards, "sel": 0, "tap": _dex_tap, "bg": true, "dex": true,
 		"lr": func(_i, d): _dex_set_page(_dex_page + d)}
 	sc["on_focus"] = func(k: int): _dex_info(_dex_page * DEX_PAGE + k + 1)
+	# the sort label is Z-A's own; the picked Pokémon's number and name go in Z-A's race plate (pokedex_race_00)
+	var st := u.pane("T_sort_00")
+	if st:
+		st.text = Ui2d.msg("pokedex.mstxt:msg_ui_pokedex_list_sort_00")
+	var race := Ui2d.make("pokedex_list", "pokedex_race_00")
+	race.name = "Race"
+	race.position = Vector2(-500.0, -330.0)     # over the left half, where the 3D Pokémon stands
+	for n in ["N_pos_icon_00", "P_icon_dex_00", "N_mark_00"]:
+		var hp := race.pane(n)
+		if hp:
+			hp.hide_pane()
+	u.add_child(race)
 	_push(sc)
 	_dex_set_page(0)
 
@@ -1688,19 +1742,23 @@ func _dex_set_page(pg: int) -> void:
 
 func _dex_info(dex: int) -> void:
 	var u: Ui2d = _top().L
-	var t := u.pane("T_sort_00")
+	var race: Ui2d = u.get_node_or_null("Race")
+	var t: Ui2dPane = race.pane("T_race_00") if race else null
 	if t == null or dex > DEX_MAX:
 		return
+	var num := race.pane("T_dexnum_v_00")
+	if num:
+		num.text = "%04d" % dex
 	var seen: Array = Save.data.get("seen", [])
 	var caught: Array = Save.data.get("caught", [])
 	var nd := u.pane("P_no_data_00")
 	if seen.has(dex) or caught.has(dex):
 		var s := Save.sp(dex)
-		t.text = "No.%04d  %s  ·  %s" % [dex, String(s.get("name", "")), String(s.get("category", ""))]
+		t.text = String(s.get("name", ""))
 		if nd:
 			_model_in(nd, dex, false, 1.6)
 	else:
-		t.text = "No.%04d  ???" % dex
+		t.text = "???"
 		if nd:
 			nd.force_hidden = false
 			nd.apply()
