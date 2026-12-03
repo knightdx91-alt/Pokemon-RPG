@@ -1,0 +1,11239 @@
+{
+"floors": {
+"r002g0101": {
+"name": "Route 2 gate",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [
+{
+"world": [
+-1304.73,
+14.16,
+-100.17
+],
+"heading": 0.0
+},
+{
+"world": [
+-1277.1,
+15.66,
+-334.17
+],
+"heading": 0.0
+},
+{
+"world": [
+-1277.1,
+15.66,
+-325.17
+],
+"heading": 0.0
+}
+],
+"exits": [
+{
+"label": "Go out to Route 2",
+"out": [
+-1304.73,
+14.16,
+-89.37
+],
+"heading": 0.0
+},
+{
+"label": "Go out to Viridian Forest",
+"out": [
+-1277.1,
+15.66,
+-349.02
+],
+"heading": 3.1416
+}
+],
+"people": [
+{
+"model": "npc_zx_df_adult_a_f_01_3",
+"who": "young woman who got lost in the forest",
+"lines": {
+"default": [
+"Viridian Forest is all the same trees.\nI got lost in there twice. Today."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+},
+{
+"model": "npc_zx_bu_schoolkids_f_2",
+"who": "little girl with a Caterpie",
+"lines": {
+"default": [
+"My Caterpie likes this gate. It’s\nwarm, and nobody steps on it."
+]
+},
+"pos": [
+-2.0,
+0.0,
+-5.0
+],
+"heading": 0.6557
+}
+]
+},
+"r002g0201": {
+"name": "Route 2 gate",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [
+{
+"world": [
+-1390.86,
+4.11,
+-1409.4
+],
+"heading": 0.0
+},
+{
+"world": [
+-1390.86,
+4.1,
+-1400.31
+],
+"heading": 0.0
+},
+{
+"world": [
+-1493.1,
+1.18,
+-825.12
+],
+"heading": 0.0
+}
+],
+"exits": [
+{
+"label": "Go out to Route 2",
+"out": [
+-1390.86,
+3.77,
+-1437.3
+],
+"heading": 3.1416
+},
+{
+"label": "Go out to Viridian Forest",
+"out": [
+-1493.1,
+1.2,
+-815.22
+],
+"heading": 0.0
+}
+],
+"people": [
+{
+"model": "npc_zx_dm_adult_a_m_02_0",
+"who": "young man who has been catching in the forest all week",
+"lines": {
+"default": [
+"Some Pokémon only live in the forest.\nI’ve been in there a week. Send soap."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+},
+{
+"model": "npc_zx_dm_old_a_m_1",
+"who": "old gatekeeper",
+"lines": {
+"default": [
+"I’ve kept this gate since before your\nparents met. Quiet job. I like it."
+],
+"signal": [
+"A notice came: travel in pairs. I put\nit up. Folks always came in pairs.",
+"Bug Catchers come in sixes. I don’t\nmind. They’re polite."
+]
+},
+"pos": [
+-2.0,
+0.0,
+-5.0
+],
+"heading": 0.6557
+},
+{
+"model": "npc_zx_dm_adult_b_m_0",
+"who": "ace trainer resting between forest runs",
+"lines": {
+"default": [
+"Strong doesn’t mean big. I once saw a\nMetapod outlast a Pidgeotto."
+]
+},
+"pos": [
+2.0,
+0.0,
+-5.0
+],
+"heading": -0.6557
+},
+{
+"model": "npc_zx_bu_child_a_m_02_2",
+"who": "Bug Catcher Bobby",
+"lines": {
+"default": [
+"Every spring I take it back to the\ntree where I found it. It likes that."
+]
+},
+"trainer": {
+"id": "TRID_MASTER_012",
+"class": "Bug Catcher",
+"name": "Bobby",
+"team": [
+[
+12,
+75
+]
+],
+"prize": 1500,
+"sight": 6.0,
+"double": false,
+"start": [
+"My Butterfree was a Caterpie in that\nforest. Now look at it. Battle!"
+],
+"win": [
+"You’re strong. Butterfree, well done."
+],
+"again": [
+"Every spring I take it back to the\ntree where I found it. It likes that."
+],
+"variants": {}
+},
+"pos": [
+5.0,
+0.0,
+-5.0
+],
+"heading": -1.0913
+}
+]
+},
+"r002g0301": {
+"name": "Route 2 gate",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [
+{
+"world": [
+-1187.73,
+15.66,
+-136.17
+],
+"heading": 0.0
+},
+{
+"world": [
+-1273.86,
+0.01,
+-1161.27
+],
+"heading": 0.0
+},
+{
+"world": [
+-1273.86,
+0.01,
+-1152.27
+],
+"heading": 0.0
+}
+],
+"exits": [
+{
+"label": "Go out to Route 2 (north side)",
+"out": [
+-1273.86,
+-0.33,
+-1189.8
+],
+"heading": 3.1416
+},
+{
+"label": "Go out to Route 2 (south side)",
+"out": [
+-1187.73,
+15.66,
+-124.47
+],
+"heading": 0.0
+}
+],
+"people": [
+{
+"model": "npc_zx_bu_schoolkids_m_0",
+"who": "small boy afraid of Beedrill",
+"lines": {
+"default": [
+"Did you get through the forest? I’m\nscared of the Beedrill.",
+"Don’t tell my brother."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+},
+{
+"model": "npc_zx_gf_tall_f_01_2",
+"who": "young woman who times herself through the forest",
+"lines": {
+"default": [
+"I race myself through the forest. Best\ntime without getting lost: nine minutes."
+]
+},
+"pos": [
+-2.0,
+0.0,
+-5.0
+],
+"heading": 0.6557
+}
+]
+},
+"r002r0101": {
+"name": "Route 2 rest house",
+"model": "t1_i001_3",
+"spawn": [
+-0.9,
+0,
+5.8
+],
+"heading": 3.1416,
+"entrances": [
+{
+"world": [
+-1283.31,
+3.78,
+-1341.63
+],
+"heading": 0.0
+}
+],
+"exits": [
+{
+"label": "Go out to Route 2",
+"out": [
+-1287.36,
+3.83,
+-1331.1
+],
+"heading": -0.3672
+}
+],
+"people": [
+{
+"model": "npc_zx_bu_schoolkids_m_2",
+"who": "boy proud of his big brother",
+"lines": {
+"default": [
+"My big brother walked to Cerulean\nthrough the Rock Tunnel. In the dark!"
+]
+},
+"pos": [
+1.0,
+0.0,
+1.5
+],
+"heading": 3.1416
+},
+{
+"model": "npc_zx_df_middle_a_f_0",
+"who": "the boys’ mother",
+"lines": {
+"default": [
+"He phones from every Pokémon Center\nhe passes. I made him promise.",
+"Every Center has a phone. He has\nno excuse."
+]
+},
+"pos": [
+-2.5,
+0.0,
+0.5
+],
+"heading": 1.5708
+}
+]
+},
+"r003pc01": {
+"name": "Route 3 Pokémon Center",
+"model": "za_pokecen",
+"spawn": [
+1.3,
+0.5,
+1.0
+],
+"heading": -2.3562,
+"entrances": [
+{
+"world": [
+-468.36,
+13.95,
+-1946.25
+],
+"heading": 0.0
+}
+],
+"exits": [
+{
+"label": "Go out to Route 4",
+"out": [
+-468.36,
+13.35,
+-1937.7
+],
+"heading": 0.0
+}
+],
+"people": [
+{
+"model": "npc_tr1510_villagerf",
+"who": "Nurse Joy",
+"lines": [
+"Welcome to the Pokémon Center.\nWould you like to rest your Pokémon?"
+],
+"pos": [
+-1.0,
+0.5,
+-3.95
+],
+"heading": 0,
+"action": "heal",
+"after": [
+"I'll take your Pokémon for a few seconds, then.",
+"Thanks for waiting!\nYour Pokémon should be all better now!",
+"We hope to see you again!"
+]
+},
+{
+"model": "npc_zx_df_waitress_f_0",
+"who": "Center helper",
+"lines": {
+"default": [
+"We get more Escape Ropes back\nthan we sell. People panic early."
+]
+},
+"pos": [
+-4.2,
+0.5,
+-1.8
+],
+"heading": 1.5708
+},
+{
+"model": "npc_zx_dm_businessman_m_0",
+"who": "gentleman reading the paper",
+"lines": {
+"default": [
+"The paper says the Pewter Museum\nwants volunteers for a dig.",
+"Digging in the dark at my age?\n...Where do I sign?"
+],
+"seafoam": [
+"Surge’s Raichu walked home from the\nSeafoam bridge. Two Electabuzz too.",
+"Half of Vermilion met them at the\ndocks, it says. I’d have gone."
+]
+},
+"pos": [
+-3.8,
+0.5,
+1.4
+],
+"heading": 1.5708
+},
+{
+"model": "npc_zx_bu_schoolkids_m_0",
+"who": "boy getting ready for his first trip through Mt. Moon",
+"lines": {
+"default": [
+"Snacks? Got them. Poké Balls? Got\nthem. Brave face? ...Working on it."
+]
+},
+"pos": [
+2.0,
+0.5,
+-2.8
+],
+"heading": -1.5708
+},
+{
+"model": "npc_zx_gm_tall_m_01_0",
+"who": "young hiker who keeps the rest of his team in the Box",
+"lines": {
+"default": [
+"Six on my belt is plenty for the\ncave. The rest wait in my Box.",
+"They’ll want stories when I get\nback. Zubat stories, probably."
+]
+},
+"pos": [
+2.7,
+0.5,
+-2.93
+],
+"heading": -0.3417
+},
+{
+"model": "npc_zx_df_adult_a_f_02_3",
+"who": "Girl Scout with the map",
+"lines": {
+"default": [
+"My Scout group camps here before\nMt. Moon. I carry the map.",
+"It’s mostly arrows that say\n“not this way.” It helps!"
+]
+},
+"pos": [
+-0.65,
+0.5,
+-8.64
+],
+"heading": 0.199
+},
+{
+"model": "npc_zx_df_old_a_f_0",
+"who": "old woman with the picture book",
+"lines": {
+"default": [
+"I read “Clefairy and the Moon” to\nany child who sits still long enough.",
+"Not many do. Mt. Moon is right\nout that door."
+],
+"fog": [
+"Fog on the crossings, they say.\nNot here. The mountain keeps its own."
+]
+},
+"pos": [
+-2.15,
+0.5,
+-1.62
+],
+"heading": 0.9199
+},
+{
+"model": "npc_zx_dm_backpacker_m_1",
+"who": "hiker resting his knees",
+"lines": {
+"default": [
+"Came down Mt. Moon this morning.\nMy knees came down this afternoon."
+],
+"signal": [
+"Met a group heading back home.\nTurned back at a crossing, they said.",
+"Every post up on its feet, they\nsaid. Odd thing to see, I bet."
+]
+},
+"pos": [
+4.15,
+0.5,
+-6.12
+],
+"heading": -0.3812
+},
+{
+"model": "npc_zx_gm_tall_m_01_2",
+"who": "young man with a girlfriend in Cerulean",
+"lines": {
+"default": [
+"Cerulean’s on the far side of that\nmountain. So is my girlfriend.",
+"I’ve walked through Mt. Moon every\nSunday for a year. Worth it."
+]
+},
+"pos": [
+-4.08,
+0.5,
+-7.12
+],
+"heading": 0.5854
+},
+{
+"model": "npc_sh2_shortpants",
+"who": "Youngster Easton",
+"lines": {
+"default": [
+"It could evolve any day. It just\ndoesn’t want to. I respect that."
+]
+},
+"trainer": {
+"id": "TRID_MASTER_129",
+"class": "Youngster",
+"name": "Easton",
+"team": [
+[
+129,
+65
+]
+],
+"prize": 1300,
+"sight": 6.0,
+"double": false,
+"start": [
+"A man sold me this Magikarp years\nago. Everyone said I got cheated.",
+"Look at it now! Still a Magikarp!\nThe strongest one you’ll ever see!"
+],
+"win": [
+"Splash... and that’s it."
+],
+"again": [
+"It could evolve any day. It just\ndoesn’t want to. I respect that."
+],
+"variants": {}
+},
+"pos": [
+1.68,
+0.5,
+-0.4
+],
+"heading": -0.2669
+}
+],
+"heal": true
+},
+"r005r0101": {
+"name": "Route 5 rest house",
+"model": "t1_i001_5",
+"spawn": [
+-0.9,
+0,
+5.8
+],
+"heading": 3.1416,
+"entrances": [
+{
+"world": [
+864.27,
+-6.26,
+-1163.25
+],
+"heading": 0.0
+}
+],
+"exits": [
+{
+"label": "Go out to Route 5",
+"out": [
+859.59,
+-5.9,
+-1151.55
+],
+"heading": -0.3805
+}
+],
+"people": [
+{
+"model": "npc_zx_dm_old_a_m_1",
+"who": "old man; he and his wife minded travellers’ Pokémon for years",
+"lines": {
+"default": [
+"We used to mind folks’ Pokémon here\nwhile they went on into Saffron.",
+"Now my wife says we’re retired.\nThe Pidgey on the roof didn’t hear."
+]
+},
+"pos": [
+1.0,
+0.0,
+1.5
+],
+"heading": 3.1416
+},
+{
+"model": "npc_zx_df_old_a_f_1",
+"who": "old woman, his wife; her nephew drives the Power Plant road",
+"lines": {
+"default": [
+"He still feeds every Pidgey on the\nroute. Retired, he says.",
+"I’ll put the kettle on. Sit down\nif you like."
+],
+"signal": [
+"My nephew drove up to the Power\nPlant today. Men in black sent him off.",
+"Said the road was shut. It’s never\nshut. The lights have to stay on."
+]
+},
+"pos": [
+-2.5,
+0.0,
+0.5
+],
+"heading": 1.5708
+}
+]
+},
+"r005u0101": {
+"name": "Underground Path entrance, Route 5",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [
+{
+"world": [
+949.59,
+-10.4,
+-1102.05
+],
+"heading": 0.0
+}
+],
+"exits": [
+{
+"label": "Go out to Route 5",
+"out": [
+949.59,
+-9.95,
+-1092.15
+],
+"heading": 0.0
+},
+{
+"label": "Go to Underground Path (Routes 5-6)",
+"zone": "underground02"
+}
+],
+"people": [
+{
+"model": "npc_zx_em_fat_m_0",
+"who": "man with a Meowth on his shoulder; walks the tunnel daily",
+"lines": {
+"default": [
+"My Meowth rides on my shoulder down\nthe tunnel. It hates the echo.",
+"It spots dropped coins before I do.\nThen it keeps them."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+}
+]
+},
+"r006u0101": {
+"name": "Underground Path entrance, Route 6",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [
+{
+"world": [
+841.59,
+-0.12,
+166.5
+],
+"heading": 0.0
+}
+],
+"exits": [
+{
+"label": "Go out to Route 6",
+"out": [
+841.59,
+-0.22,
+177.3
+],
+"heading": 0.0
+},
+{
+"label": "Go to Underground Path (Routes 5-6)",
+"zone": "underground02"
+}
+],
+"people": [
+{
+"model": "npc_zx_df_adult_b_f_01_3",
+"who": "woman who commutes to Vermilion every morning",
+"lines": {
+"default": [
+"I take the Underground Path to work\nin Vermilion every morning.",
+"Dim and quiet. I read the same\nposter on the wall every day."
+],
+"seafoam": [
+"Lt. Surge came up Main Street with\nhis Raichu and two Electabuzz.",
+"The whole harbor stopped work to\nwatch them go by. I was late. Worth it."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+}
+]
+},
+"r007u0101": {
+"name": "Underground Path entrance, Route 7",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [
+{
+"world": [
+73.8,
+-3.1,
+-399.69
+],
+"heading": 0.0
+}
+],
+"exits": [
+{
+"label": "Go out to Route 7",
+"out": [
+73.8,
+-3.16,
+-390.69
+],
+"heading": 0.0
+},
+{
+"label": "Go to Underground Path (Routes 7-8)",
+"zone": "underground01"
+}
+],
+"people": [
+{
+"model": "npc_zx_df_artist_f_0",
+"who": "woman who walks the path to shop",
+"lines": {
+"default": [
+"Off to Lavender? The path’s long\nand cool. Nice in the summer.",
+"I walk it every Saturday to the\ndepartment store. Keeps me moving."
+],
+"signal": [
+"The radio in the path booth went\nall static, then a man talking.",
+"I didn’t like his voice. I turned\nit off and walked faster."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+}
+]
+},
+"r008u0101": {
+"name": "Underground Path entrance, Route 8",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [
+{
+"world": [
+1408.23,
+0.9,
+-367.29
+],
+"heading": 0.0
+}
+],
+"exits": [
+{
+"label": "Go out to Route 8",
+"out": [
+1408.23,
+0.63,
+-356.49
+],
+"heading": 0.0
+},
+{
+"label": "Go to Underground Path (Routes 7-8)",
+"zone": "underground01"
+}
+],
+"people": [
+{
+"model": "npc_zx_df_adult_b_f_1",
+"who": "a flower seller who carries Lavender flowers to Celadon through the path",
+"lines": {
+"default": [
+"I carry Lavender’s flowers to Celadon\nthrough the path. No wind down there.",
+"Most go to the shops. I keep a few back\nfor the tower, on the way home."
+],
+"nightbefore": [
+"A night on the causeway, they say. I’ll\nbring flowers. Somebody should."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+}
+]
+},
+"r009pc01": {
+"name": "Route 9 Pokémon Center",
+"model": "za_pokecen",
+"spawn": [
+1.3,
+0.5,
+1.0
+],
+"heading": -2.3562,
+"entrances": [
+{
+"world": [
+1858.59,
+1.57,
+-1488.87
+],
+"heading": 0.0
+}
+],
+"exits": [
+{
+"label": "Go out to Route 10",
+"out": [
+1858.59,
+1.49,
+-1480.05
+],
+"heading": 0.0
+}
+],
+"people": [
+{
+"model": "npc_tr1510_villagerf",
+"who": "Nurse Joy (the counter spot)",
+"lines": [
+"Welcome to the Pokémon Center.\nWould you like to rest your Pokémon?"
+],
+"pos": [
+-1.0,
+0.5,
+-3.95
+],
+"heading": 0,
+"action": "heal",
+"after": [
+"I'll take your Pokémon for a few seconds, then.",
+"Thanks for waiting!\nYour Pokémon should be all better now!",
+"We hope to see you again!"
+]
+},
+{
+"model": "npc_zx_em_waiter_m_0",
+"who": "the Poké Mart clerk (the second counter spot)",
+"lines": {
+"default": [
+"Escape Ropes sell best at this counter.\nPeople get halfway in, then think twice."
+],
+"nightbefore": [
+"Everyone’s buying Potions for a night\nout on the causeway. You going too?"
+]
+},
+"pos": [
+-4.2,
+0.5,
+-1.8
+],
+"heading": 1.5708,
+"action": "shop",
+"shop": [
+4,
+3,
+2,
+17,
+26,
+25,
+27,
+28,
+18,
+22,
+21,
+19,
+20,
+24,
+23
+]
+},
+{
+"model": "npc_zx_dm_backpacker_m_1",
+"who": "a hiker drying his boots by the heater",
+"lines": {
+"default": [
+"Three hours in Rock Tunnel, and both my\nboots full of water.",
+"My Onix found a way through I’d never\nseen. It just knew where to go."
+]
+},
+"pos": [
+-3.8,
+0.5,
+1.4
+],
+"heading": 1.5708
+},
+{
+"model": "npc_zx_bu_child_a_m_01_0",
+"who": "a boy who went to see the haunted tower",
+"lines": {
+"default": [
+"My cousin says the tower in Lavender has\nghosts. I went in. It was just quiet.",
+"Quiet’s worse, though. Right?"
+]
+},
+"pos": [
+2.0,
+0.5,
+-2.8
+],
+"heading": -1.5708
+},
+{
+"model": "npc_zx_df_adult_b_f_01_3",
+"who": "an Ace Trainer who trains in the tunnel",
+"lines": {
+"default": [
+"I train in Rock Tunnel. In the dark,\nnobody sees me lose.",
+"Out on the road I’d have an audience. In\nthere it’s just me and the Zubat."
+]
+},
+"pos": [
+2.7,
+0.5,
+-2.93
+],
+"heading": -0.3417
+},
+{
+"model": "npc_zx_dm_businessman_m_0",
+"who": "an old man who comes up for the river and the storms",
+"lines": {
+"default": [
+"I come up here for the river. It runs\nright past the old Power Plant.",
+"On a stormy night there’s a light over\nthe roof. Never seen what makes it."
+],
+"signal": [
+"Lights in the old plant last night.\nNobody’s worked there in years.",
+"A boat went up the river this morning.\nFolks all in black. Didn’t wave back."
+],
+"powerplant": [
+"The old Electrode came down the river\nroad today. Rolling. I saw it myself.",
+"Fifteen years in that plant. I’d stopped\nthinking it could move."
+]
+},
+"pos": [
+-0.65,
+0.5,
+-8.64
+],
+"heading": 0.199
+}
+],
+"heal": true
+},
+"r010r0101": {
+"name": "Route 10 rest house",
+"model": "t1_i001_5",
+"spawn": [
+-0.9,
+0,
+5.8
+],
+"heading": 3.1416,
+"entrances": [
+{
+"world": [
+1795.59,
+1.91,
+-1310.85
+],
+"heading": 0.0
+}
+],
+"exits": [
+{
+"label": "Go out to Route 10",
+"out": [
+1795.59,
+1.72,
+-1296.45
+],
+"heading": 0.0
+}
+],
+"people": [
+{
+"model": "npc_zx_dm_old_a_m_2",
+"who": "a retired engineer who kept the turbines; a veteran of the war",
+"lines": {
+"default": [
+"I kept the turbines in this plant,\nbefore it shut. Long time ago now.",
+"They built it in the war, to catch the\nstorms. The bird came with the storms.",
+"The old Electrode by the switch room was\nhere before me. It doesn’t roll."
+],
+"signal": [
+"Folks in black are at the switch room,\nplaying a signal at the Electrode.",
+"It’s listening to them. It never\nlistened to anybody. I don’t like it."
+],
+"powerplant": [
+"Electrode rolled out the door this\nmorning. I held the door for it.",
+"Slow at first. Then not slow at all."
+],
+"after": [
+"Quiet plant now. I still come in and\nwipe the dials. Nobody asked me to."
+]
+},
+"pos": [
+1.0,
+0.0,
+1.5
+],
+"heading": 3.1416
+},
+{
+"model": "npc_zx_df_middle_a_f_01_1",
+"who": "a scientist who measures the storms over the plant",
+"lines": {
+"default": [
+"I measure the storms over this plant.\nThey start right above the roof.",
+"Something up there makes its own\nweather. I’ve only seen its shadow."
+],
+"signal": [
+"My meters jumped when the radio cut out.\nEvery needle at once."
+]
+},
+"pos": [
+-2.5,
+0.0,
+0.5
+],
+"heading": 1.5708
+},
+{
+"model": "npc_zx_dm_adult_a_m_3",
+"who": "a young man who has waited two summers to see the great bird",
+"lines": {
+"default": [
+"I’ve waited here two summers to see the\ngreat bird. Two!",
+"I found a feather once. Yellow, and\nwarm, like it had just come off."
+],
+"powerplant": [
+"The Electrode’s gone, and the bird’s\nstill here. It never needed a guard."
+]
+},
+"pos": [
+3.0,
+0.0,
+-4.3
+],
+"heading": 0.0
+},
+{
+"model": "npc_zx_df_middle_a_f_1",
+"who": "a woman who sweeps the plant floor every week",
+"lines": {
+"default": [
+"I sweep this floor every week. I go\naround the Electrode. It’s polite.",
+"It watches the broom. I think it watches\neverything."
+],
+"powerplant": [
+"I swept the corner where the Electrode\nsat. There was a clean round mark."
+]
+},
+"pos": [
+2.7,
+0.0,
+1.87
+],
+"heading": -0.7412
+},
+{
+"model": "npc_zx_bu_child_a_f_01_1",
+"who": "a girl who sneaks in with her Voltorb",
+"lines": {
+"default": [
+"My Voltorb likes it in here. It hums\nback at the walls.",
+"Don’t tell my mom. She thinks I’m at the\nCenter."
+],
+"signal": [
+"Voltorb won’t come out of my bag today.\nThe walls hum wrong."
+]
+},
+"pos": [
+-0.65,
+0.0,
+-3.84
+],
+"heading": -0.0264
+},
+{
+"model": "npc_zx_dm_middle_a_m_01_3",
+"who": "Scientist Humphrey",
+"lines": {
+"default": [
+"Voltorb rolls over to the old Electrode\nsometimes. It never rolls back."
+]
+},
+"trainer": {
+"id": "TRID_MASTER_100",
+"class": "Scientist",
+"name": "Humphrey",
+"team": [
+[
+100,
+70
+]
+],
+"prize": 1400,
+"sight": 6.0,
+"double": false,
+"start": [
+"My Voltorb was born in this plant. It’s\nnever seen outside!"
+],
+"win": [
+"Remarkable strength. My Voltorb agrees."
+],
+"again": [
+"Voltorb rolls over to the old Electrode\nsometimes. It never rolls back."
+],
+"variants": {
+"signal": {
+"after": [
+"Those folks in black want the old\nElectrode. My Voltorb hid behind me."
+]
+},
+"powerplant": {
+"after": [
+"The old Electrode’s gone. My Voltorb\nkeeps rolling to its empty corner."
+]
+}
+}
+},
+"pos": [
+-2.15,
+0.0,
+3.18
+],
+"heading": 0.4433
+},
+{
+"model": "npc_zx_df_jogger_f_0",
+"who": "Coach Trainer Mable",
+"lines": {
+"default": [
+"Aerodactyl gets restless when the storm\ncomes over the roof."
+]
+},
+"trainer": {
+"id": "TRID_COACHW_08",
+"class": "Coach Trainer",
+"name": "Mable",
+"team": [
+[
+139,
+44
+],
+[
+141,
+44
+],
+[
+142,
+45
+]
+],
+"prize": 4500,
+"sight": 6.0,
+"double": false,
+"start": [
+"Old Pokémon in an old building. My\nfossils feel right at home!"
+],
+"win": [
+"Good battle! My fossils loved that."
+],
+"again": [
+"Aerodactyl gets restless when the storm\ncomes over the roof."
+],
+"variants": {
+"signal": {
+"after": [
+"Aerodactyl won’t settle today. The whole\nplant’s humming wrong."
+]
+}
+}
+},
+"pos": [
+4.15,
+0.0,
+-1.32
+],
+"heading": -0.6173
+}
+]
+},
+"r011g0101": {
+"name": "Route 11 gate",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [
+{
+"world": [
+1869.03,
+0.87,
+451.71
+],
+"heading": 0.0
+},
+{
+"world": [
+1522.89,
+1.5,
+582.3
+],
+"heading": 0.0
+}
+],
+"exits": [
+{
+"label": "Go out to Route 11",
+"out": [
+1512.09,
+1.81,
+582.3
+],
+"heading": -1.5708
+},
+{
+"label": "Go out to Route 12",
+"out": [
+1880.73,
+0.68,
+451.71
+],
+"heading": 1.5708
+},
+{
+"label": "Go to Route 11 gate, 2F",
+"zone": "r011g0102"
+}
+],
+"people": [
+{
+"model": "npc_zx_ff_police_f_0",
+"who": "gate guard",
+"lines": {
+"default": [
+"Route 11 runs east to Route 12 and\nthe fishermen’s pier.",
+"West is Vermilion. Mind the big\nPokémon asleep by Diglett’s Cave."
+],
+"signal": [
+"We’ve had the alert notice since that\nbroadcast. Two at most through here.",
+"Groups get turned back. Not my rule.\nI just read it out."
+],
+"after": [
+"The alert notice came down. Groups\ncan go where they like now.",
+"I had a whole hiking club through\nthis morning. Very loud."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+},
+{
+"model": "npc_zx_df_adult_a_f_3",
+"who": "traveller who can't pick a nickname",
+"lines": {
+"default": [
+"I can never pick nicknames. My Ponyta\nhas had six this week.",
+"It answers to all of them. Or none.\nHard to say."
+]
+},
+"pos": [
+-2.0,
+0.0,
+-5.0
+],
+"heading": 0.6557
+}
+]
+},
+"r011g0102": {
+"name": "Route 11 gate, 2F",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go to Route 11 gate",
+"zone": "r011g0101"
+}
+],
+"people": [
+{
+"model": "npc_zx_df_tourist_f_0",
+"who": "woman waiting to reach the cave",
+"lines": {
+"default": [
+"I want to take Diglett’s Cave to\nPewter, but a Snorlax is in the way.",
+"I’ve been waiting since breakfast.\nIt’s been asleep since longer."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+},
+{
+"model": "npc_zx_dm_old_a_m_1",
+"who": "old man at the binoculars",
+"lines": {
+"default": [
+"From up here you can see the Gym roof\nand the whole harbour.",
+"Lt. Surge’s Raichu used to nap on that\nroof every afternoon. Not lately."
+],
+"seafoam": [
+"Raichu’s napping on the Gym roof\nagain. Look, there it is.",
+"And two Electabuzz by the Gym door.\nStanding, of course."
+]
+},
+"pos": [
+-2.0,
+0.0,
+-5.0
+],
+"heading": 0.6557
+},
+{
+"model": "npc_sh2_karate",
+"who": "Black Belt Kano",
+"lines": {
+"default": [
+"Primeape gets angry when it loses.\nI get hungry. We share a sandwich."
+]
+},
+"trainer": {
+"id": "TRID_MASTER_057",
+"class": "Black Belt",
+"name": "Kano",
+"team": [
+[
+57,
+75
+]
+],
+"prize": 1500,
+"sight": 6.0,
+"double": false,
+"start": [
+"Primeape and I train up here where\nit’s quiet. Well, it was!"
+],
+"win": [
+"Primeape, calm down! We lost fair!"
+],
+"again": [
+"Primeape gets angry when it loses.\nI get hungry. We share a sandwich."
+],
+"variants": {}
+},
+"pos": [
+2.0,
+0.0,
+-5.0
+],
+"heading": -0.6557
+}
+]
+},
+"r012g0101": {
+"name": "Route 12 gate",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [
+{
+"world": [
+2065.23,
+-5.34,
+12.51
+],
+"heading": 0.0
+},
+{
+"world": [
+2065.23,
+-5.34,
+-27.54
+],
+"heading": 0.0
+},
+{
+"world": [
+2065.23,
+-5.34,
+-12.24
+],
+"heading": 0.0
+}
+],
+"exits": [
+{
+"label": "Go out to Route 12 (north side)",
+"out": [
+2065.23,
+-5.34,
+-47.79
+],
+"heading": 3.1416
+},
+{
+"label": "Go out to Route 12 (south side)",
+"out": [
+2065.23,
+-5.34,
+24.21
+],
+"heading": 0.0
+},
+{
+"label": "Go to Route 12 gate, 2F",
+"zone": "r012g0102"
+}
+],
+"people": [
+{
+"model": "npc_sh2_police",
+"who": "the gate guard",
+"lines": {
+"default": [
+"The lookout upstairs has binoculars. On\na clear day you see the coast."
+],
+"fog": [
+"At dusk the sea goes white past the pier\nnow. The ferries won’t sail in it."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+}
+]
+},
+"r012g0102": {
+"name": "Route 12 gate, 2F",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go to Route 12 gate",
+"zone": "r012g0101"
+}
+],
+"people": [
+{
+"model": "npc_zx_dm_adult_a_m_01_1",
+"who": "a young man at the binoculars",
+"lines": {
+"default": [
+"Look through the binoculars! You can see\nevery fisherman on the pier."
+],
+"seafoam": [
+"I saw a Raichu through these at dawn,\nwalking two Electabuzz up the road.",
+"A big man walked beside them. He kept\nlooking back at the sea."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+},
+{
+"model": "npc_zx_df_old_a_f_0",
+"who": "an old woman who watches for her son on the pier",
+"lines": {
+"default": [
+"My son fishes off the pier. I watch his\nhat from up here.",
+"When the hat stops moving, he’s caught\nsomething. Or he’s asleep."
+],
+"fog": [
+"The fog took his hat yesterday evening.\nHe came home fine. Late, but fine."
+]
+},
+"pos": [
+-2.0,
+0.0,
+-5.0
+],
+"heading": 0.6557
+},
+{
+"model": "npc_zx_dm_adult_a_m_01_0",
+"who": "Bird Keeper Wyatt",
+"lines": {
+"default": [
+"Pidgeot can spot a Magikarp jump from\nthis window. It never bothers, though."
+]
+},
+"trainer": {
+"id": "TRID_MASTER_018",
+"class": "Bird Keeper",
+"name": "Wyatt",
+"team": [
+[
+18,
+75
+]
+],
+"prize": 1500,
+"sight": 6.0,
+"double": false,
+"start": [
+"Pidgeot and I watch the coast from up\nhere. You came at a good time."
+],
+"win": [
+"Real strength. Pidgeot saw it too."
+],
+"again": [
+"Pidgeot can spot a Magikarp jump from\nthis window. It never bothers, though."
+],
+"variants": {}
+},
+"pos": [
+2.0,
+0.0,
+-5.0
+],
+"heading": -0.6557
+}
+]
+},
+"r012r0101": {
+"name": "Route 12 rest house",
+"model": "t1_i005",
+"spawn": [
+-0.9,
+0,
+5.8
+],
+"heading": 3.1416,
+"entrances": [
+{
+"world": [
+2070.09,
+0.24,
+597.51
+],
+"heading": 0.0
+}
+],
+"exits": [
+{
+"label": "Go out to Route 12",
+"out": [
+2065.23,
+0.36,
+609.21
+],
+"heading": -0.3937
+}
+],
+"people": [
+{
+"model": "npc_sh2_angler",
+"who": "the oldest angler on the pier",
+"lines": {
+"default": [
+"Sixty years I’ve fished off Route 12.\nThe sea’s changed. The fish haven’t.",
+"Be patient, cast long, and don’t talk to\nyour line. It doesn’t listen."
+],
+"nightbefore": [
+"My daughter says there’s a night on the\ncauseway. I’ll bring a folding chair."
+]
+},
+"pos": [
+1.0,
+0.0,
+1.5
+],
+"heading": 3.1416
+}
+]
+},
+"r015g0101": {
+"name": "Route 15 gate",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [
+{
+"world": [
+335.07,
+3.71,
+1453.23
+],
+"heading": 0.0
+},
+{
+"world": [
+780.03,
+-0.33,
+1362.96
+],
+"heading": 0.0
+}
+],
+"exits": [
+{
+"label": "Go to Route 15 gate, 2F",
+"zone": "r015g0102"
+},
+{
+"label": "Go out to Route 15 (east side)",
+"out": [
+791.73,
+-0.19,
+1363.41
+],
+"heading": 1.5324
+},
+{
+"label": "Go out to Route 15 (west side)",
+"out": [
+324.27,
+3.14,
+1455.48
+],
+"heading": -1.3654
+}
+],
+"people": [
+{
+"model": "npc_zx_ff_police_f_0",
+"who": "gate guard, Route 15",
+"lines": {
+"default": [
+"Fuchsia’s through that door. You can\nsmell the sea from here on a south wind.",
+"Lavender folks come down this way for\nthe Safari Zone. Quiet bunch. Polite."
+],
+"signal": [
+"We’ve been told to watch for people in\nblack heading north to the Power Plant.",
+"Haven’t seen one. If I do, I write\nit down and call it in. That’s all."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+}
+]
+},
+"r015g0102": {
+"name": "Route 15 gate, 2F",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go to Route 15 gate",
+"zone": "r015g0101"
+}
+],
+"people": [
+{
+"model": "npc_zx_dm_adult_a_m_1",
+"who": "teenage camper at the binoculars",
+"lines": {
+"default": [
+"From up here you can see over the Safari\nZone fence. Something big just moved.",
+"Probably a Rhyhorn. Probably."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+},
+{
+"model": "npc_zx_bu_child_a_f_02_1",
+"who": "little girl waiting for the binoculars",
+"lines": {
+"default": [
+"My brother says he saw a Kangaskhan\nthrough there. He always says that.",
+"It’s my turn after him.\nHe’s been on it forever."
+]
+},
+"pos": [
+-2.0,
+0.0,
+-5.0
+],
+"heading": 0.6557
+},
+{
+"model": "npc_zx_df_middle_a_f_0",
+"who": "woman with a sketchbook",
+"lines": {
+"default": [
+"I come up to draw Route\n15 in the morning light.",
+"The fences make nice lines.",
+"Trainers walk into my drawings\nall day. I just draw them in."
+]
+},
+"pos": [
+2.0,
+0.0,
+-5.0
+],
+"heading": -0.6557
+},
+{
+"model": "npc_zx_bu_child_a_m_02_3",
+"who": "Bug Catcher Louie",
+"lines": {
+"default": [
+"Scyther used to be faster\nthan me at everything.",
+"Now it waits for me on the stairs."
+]
+},
+"trainer": {
+"id": "TRID_MASTER_123",
+"class": "Bug Catcher",
+"name": "Louie",
+"team": [
+[
+123,
+75
+]
+],
+"prize": 1500,
+"sight": 6.0,
+"double": false,
+"start": [
+"Scyther and I train up here where\nnobody bumps into us. Ready?"
+],
+"win": [
+"That strength is no\njoke! Scyther felt it."
+],
+"again": [
+"Scyther used to be faster\nthan me at everything.",
+"Now it waits for me on the stairs."
+],
+"variants": {}
+},
+"pos": [
+5.0,
+0.0,
+-5.0
+],
+"heading": -1.0913
+}
+]
+},
+"r016g0101": {
+"name": "Route 16 gate",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [
+{
+"world": [
+-630.63,
+1.54,
+-280.98
+],
+"heading": 0.0
+},
+{
+"world": [
+-723.6,
+2.05,
+-413.19
+],
+"heading": 0.0
+}
+],
+"exits": [
+{
+"label": "Go out to Route 16",
+"out": [
+-713.7,
+1.8,
+-413.19
+],
+"heading": 1.5708
+},
+{
+"label": "Go out to Route 17",
+"out": [
+-640.53,
+1.65,
+-280.98
+],
+"heading": -1.5708
+},
+{
+"label": "Go to Route 16 gate, 2F",
+"zone": "r016g0102"
+}
+],
+"people": [
+{
+"model": "npc_zx_ff_delivery_f_0",
+"who": "gate attendant",
+"lines": {
+"default": [
+"Cycling Road runs downhill all\nthe way to Fuchsia.",
+"Mind your brakes past the third\nbend. Everybody forgets."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+},
+{
+"model": "npc_zx_ff_police_f_0",
+"who": "gate guard who signs riders in",
+"lines": {
+"default": [
+"I sign the riders in and out.\nBusy Sundays, dead Mondays.",
+"Folks ride down to Fuchsia and\ncome back sunburned and happy."
+],
+"signal": [
+"Riders up from Fuchsia say the\nboats there aren’t leaving port.",
+"Notices on the docks, they say.\nNobody knows how long."
+]
+},
+"pos": [
+-2.0,
+0.0,
+-5.0
+],
+"heading": 0.6557
+}
+]
+},
+"r016g0102": {
+"name": "Route 16 gate, 2F",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go to Route 16 gate",
+"zone": "r016g0101"
+}
+],
+"people": [
+{
+"model": "npc_zx_dm_adult_a_m_3",
+"who": "teen boy waiting for a date",
+"lines": {
+"default": [
+"I asked her to ride Cycling Road\nwith me. She said yes! Today!",
+"I’m waiting in here so I don’t\nlook too early. Is this early?"
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+},
+{
+"model": "npc_zx_gf_tall_f_3",
+"who": "teen girl waiting for a friend",
+"lines": {
+"default": [
+"My friend’s late again. We’re\nriding down to Fuchsia for lunch.",
+"If she’s not here soon, lunch\nturns into dinner."
+]
+},
+"pos": [
+-2.0,
+0.0,
+-5.0
+],
+"heading": 0.6557
+},
+{
+"model": "npc_zx_fm_delivery_m_0",
+"who": "bike mechanic",
+"lines": {
+"default": [
+"Every flat tire I patch came off\nthe same bump near the top.",
+"I told the city. They say it’ll\nbe fixed next spring. Again."
+]
+},
+"pos": [
+2.0,
+0.0,
+-5.0
+],
+"heading": -0.6557
+},
+{
+"model": "npc_zx_bu_schoolkids_m_1",
+"who": "Youngster Cid",
+"lines": {
+"default": [
+"It tastes everything first.\nThat’s how it says hello."
+]
+},
+"trainer": {
+"id": "TRID_MASTER_108",
+"class": "Youngster",
+"name": "Cid",
+"team": [
+[
+108,
+70
+]
+],
+"prize": 1400,
+"sight": 6.0,
+"double": false,
+"start": [
+"My Lickitung licked the guard’s\nwhole lunch. He’s looking for us.",
+"Quick, battle me before he\nfinds us!"
+],
+"win": [
+"Aww. Lickitung wore its tongue\nout before you did."
+],
+"again": [
+"It tastes everything first.\nThat’s how it says hello."
+],
+"variants": {}
+},
+"pos": [
+5.0,
+0.0,
+-5.0
+],
+"heading": -1.0913
+}
+]
+},
+"r016g0201": {
+"name": "Route 16 gate",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [
+{
+"world": [
+-630.63,
+1.94,
+-330.48
+],
+"heading": 0.0
+},
+{
+"world": [
+-723.6,
+3.63,
+-462.24
+],
+"heading": 0.0
+}
+],
+"exits": [
+{
+"label": "Go out to Route 16 (south side)",
+"out": [
+-640.53,
+1.54,
+-330.48
+],
+"heading": -1.5708
+},
+{
+"label": "Go out to Route 16 (north side)",
+"out": [
+-713.7,
+3.38,
+-462.69
+],
+"heading": 1.6162
+}
+],
+"people": [
+{
+"model": "npc_zx_dm_old_a_m_3",
+"who": "old man who watches the riders",
+"lines": {
+"default": [
+"I come up these stairs to watch\nthe riders from the window.",
+"On a clear day I can see the sea\npast Fuchsia. Not today. Haze."
+],
+"fog": [
+"Every evening now there’s fog way\nout over the Seafoam side.",
+"Comes up at dusk, gone by morning.\nI’ve never seen the like."
+],
+"after": [
+"The evening fog’s gone. I can see\nthe lights on the water again."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+}
+]
+},
+"r016r0101": {
+"name": "Route 16 rest house",
+"model": "t1_i005",
+"spawn": [
+-0.9,
+0,
+5.8
+],
+"heading": 3.1416,
+"entrances": [
+{
+"world": [
+-721.53,
+4.16,
+-347.49
+],
+"heading": 0.0
+}
+],
+"exits": [
+{
+"label": "Go out to Route 16",
+"out": [
+-726.03,
+4.71,
+-334.98
+],
+"heading": -0.3453
+}
+],
+"people": [
+{
+"model": "npc_zx_df_artist_f_2",
+"who": "woman who keeps bird Pokémon",
+"lines": {
+"default": [
+"My Spearow come and go through\nthe back window all day.",
+"They fly to Fuchsia and back before\nI’ve finished the dishes."
+]
+},
+"pos": [
+1.0,
+0.0,
+1.5
+],
+"heading": 3.1416
+},
+{
+"model": "npc_zx_bu_child_a_m_02_2",
+"who": "her son, doing homework",
+"lines": {
+"default": [
+"Spearow pecked my homework. Now\nI have to do it all again.",
+"Mom says birds don’t eat paper.\nSpearow does."
+]
+},
+"pos": [
+-2.5,
+0.0,
+0.5
+],
+"heading": 1.5708
+}
+]
+},
+"r018g0101": {
+"name": "Route 18 gate",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [
+{
+"world": [
+-298.53,
+4.57,
+1434.78
+],
+"heading": 0.0
+},
+{
+"world": [
+-478.53,
+5.16,
+1307.52
+],
+"heading": 0.0
+}
+],
+"exits": [
+{
+"label": "Go out to Route 18 (west side)",
+"out": [
+-487.53,
+0.66,
+1307.52
+],
+"heading": -1.5708
+},
+{
+"label": "Go out to Route 18 (east side)",
+"out": [
+-287.73,
+4.1,
+1435.23
+],
+"heading": 1.5292
+},
+{
+"label": "Go to Route 18 gate, 2F",
+"zone": "r018g0102"
+}
+],
+"people": [
+{
+"model": "npc_zx_fm_delivery_m_0",
+"who": "gate worker at the Cycling Road",
+"lines": {
+"default": [
+"The Cycling Road comes down the hill\nright outside. Bikes only up there.",
+"Folks who try to walk it get a\ntalking-to. From me. Every time."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+}
+]
+},
+"r018g0102": {
+"name": "Route 18 gate, 2F",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go to Route 18 gate",
+"zone": "r018g0101"
+}
+],
+"people": [
+{
+"model": "npc_zx_gf_tall_f_2",
+"who": "picnicker reading a guidebook",
+"lines": {
+"default": [
+"My guidebook says Fuchsia has a Safari\nZone, a Gym and great fried fish.",
+"I’m doing them in the\nopposite order. Fish first."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+},
+{
+"model": "npc_zx_bu_schoolkids_m_1",
+"who": "Bug Catcher Ryouta",
+"lines": {
+"default": [
+"Pinsir doesn’t like the bike bells.\nIt likes battling, though. A lot."
+]
+},
+"trainer": {
+"id": "TRID_MASTER_127",
+"class": "Bug Catcher",
+"name": "Ryouta",
+"team": [
+[
+127,
+75
+]
+],
+"prize": 1500,
+"sight": 6.0,
+"double": false,
+"start": [
+"Pinsir and I watch the bikes go by up\nhere. Then we battle whoever comes up!"
+],
+"win": [
+"That strength is no joke!\nPinsir let go first."
+],
+"again": [
+"Pinsir doesn’t like the bike bells.\nIt likes battling, though. A lot."
+],
+"variants": {}
+},
+"pos": [
+-2.0,
+0.0,
+-5.0
+],
+"heading": 0.6557
+}
+]
+},
+"r022g0101": {
+"name": "Route 22 gate",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [
+{
+"world": [
+-2173.23,
+0.05,
+71.91
+],
+"heading": 0.0
+},
+{
+"world": [
+-2173.23,
+0.09,
+79.11
+],
+"heading": 0.0
+},
+{
+"world": [
+-1822.23,
+12.48,
+311.94
+],
+"heading": 0.0
+}
+],
+"exits": [
+{
+"label": "Go out to Route 22",
+"out": [
+-1822.23,
+12.33,
+323.73
+],
+"heading": 0.0
+},
+{
+"label": "Go out to Route 23",
+"out": [
+-2173.23,
+0.08,
+53.28
+],
+"heading": 3.1416
+}
+],
+"people": [
+{
+"model": "npc_zx_dm_adult_b_m_0",
+"who": "gate guard",
+"lines": {
+"default": [
+"Through here it’s Route 23, then the\nLeague. Long climb. Bring water.",
+"Most who pass wear their Badges where\nI can see them. Proud lot."
+],
+"tohjo": [
+"Folks walking in from Johto now, by\nthe falls road. Not seen that in years."
+],
+"badges:8": [
+"Eight Kanto Badges. Go on up. I’ll\ntell the next gate you’re coming."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+}
+]
+},
+"r025r0101": {
+"name": "Bill's cottage",
+"model": "a_com_house_a03",
+"spawn": [
+0,
+0,
+-1.3
+],
+"heading": 3.1416,
+"entrances": [
+{
+"world": [
+1440.09,
+1.12,
+-2079.9
+],
+"heading": 0.0
+}
+],
+"exits": [
+{
+"label": "Go out to Route 25",
+"out": [
+1435.59,
+1.02,
+-2073.6
+],
+"heading": -0.6202
+}
+],
+"people": [
+{
+"model": "npc_zx_dm_old_a_m_3",
+"who": "Bill’s grandpa, who minds the cottage",
+"lines": {
+"default": [
+"Bill’s in Goldenrod now, fixing that\nPC Box of his. I mind the house.",
+"Bring a Pokémon by sometime. I like\nto look at them. That’s all I ask."
+]
+},
+"pos": [
+1.3,
+0.0,
+-4.6
+],
+"heading": 0.0
+},
+{
+"model": "npc_zx_df_adult_b_f_01_3",
+"who": "neighbour girl who tidies the cottage",
+"lines": {
+"default": [
+"I tidy up for Bill’s grandpa twice\na week. Bill pays me for it.",
+"He also mails us broken machines.\nI don’t know why. I just stack them."
+]
+},
+"pos": [
+-1.3,
+0.0,
+-3.4
+],
+"heading": 1.5708
+}
+]
+},
+"s001r0101": {
+"name": "Safari Zone gate",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [
+{
+"world": [
+86.04,
+3.66,
+1307.25
+],
+"heading": 0.0
+}
+],
+"exits": [
+{
+"label": "Go out to Fuchsia City",
+"out": [
+86.04,
+3.66,
+1313.73
+],
+"heading": 0.0
+}
+],
+"people": [
+{
+"model": "npc_zx_df_tourist_f_0",
+"who": "woman waiting for her husband",
+"lines": {
+"default": [
+"He said, “Meet me at the Safari Zone\ngate.” This is the gate. So where is he?",
+"If he’s by the pens again,\nI’m going in without him."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+},
+{
+"model": "npc_zx_df_adult_a_f_01_3",
+"who": "young woman back from the Safari Zone",
+"lines": {
+"default": [
+"I got a Doduo in there! It ran straight\nat the Ball. I think it wanted to come.",
+"The Rhyhorn, though. That one\njust looked at me and left."
+]
+},
+"pos": [
+-2.0,
+0.0,
+-5.0
+],
+"heading": 0.6557
+},
+{
+"model": "npc_zx_bu_child_a_m_3",
+"who": "small boy too young to go in",
+"lines": {
+"default": [
+"My sister caught a Nidoran in there!\nI have to wait till I’m bigger.",
+"I’m pretty big. Nobody listens."
+]
+},
+"pos": [
+2.0,
+0.0,
+-5.0
+],
+"heading": -0.6557
+},
+{
+"model": "npc_zx_bu_child_a_m_02_0",
+"who": "boy waiting for his dad",
+"lines": {
+"default": [
+"Dad’s in the Safari Zone. He\nsaid he’d be back by lunch.",
+"It’s after lunch. He gets\nlike this around Pokémon."
+]
+},
+"pos": [
+5.0,
+0.0,
+-5.0
+],
+"heading": -1.0913
+},
+{
+"model": "npc_zx_em_waiter_m_0",
+"who": "Safari Zone gate attendant",
+"lines": {
+"default": [
+"Welcome to the Safari Zone! The Warden\nlaid out every path in there himself.",
+"Mind the long grass and keep your\nvoice down. The shy ones scare easy."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-7.5
+],
+"heading": 0.7755
+}
+]
+},
+"t001r0102": {
+"name": "Your house, 2F",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go down to the ground floor",
+"house": "town001_t001r01"
+}
+],
+"people": [
+{
+"model": "npc_zx_bu_child_a_m_0",
+"who": "neighbor kid who comes over to play the player’s console",
+"lines": {
+"default": [
+"Your mom said I could play till you\ngot back. I’m winning.",
+"Winning at what? I don’t know yet."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+}
+],
+"from_house": "town001_t001r01"
+},
+"t003r0102": {
+"name": "Pewter Museum, 2F",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go down to the ground floor",
+"house": "town003_t003r01"
+}
+],
+"people": [
+{
+"model": "npc_zx_df_middle_a_f_01_1",
+"who": "museum scientist at the space exhibit",
+"lines": {
+"default": [
+"This month we’re showing space.\nMeteorites, star maps, a Moon Stone.",
+"Most of it fell on Mt. Moon.\nThe rest we borrowed."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+},
+{
+"model": "npc_zx_gm_tall_m_01_2",
+"who": "teen who doubts the Moon Stone",
+"lines": {
+"default": [
+"That’s the Moon Stone? Looks like\na rock off my driveway.",
+"...Don’t tell my Clefairy\nI said that."
+]
+},
+"pos": [
+-2.0,
+0.0,
+-5.0
+],
+"heading": 0.6557
+},
+{
+"model": "npc_zx_dm_old_a_m_1",
+"who": "old man who loves space news",
+"lines": {
+"default": [
+"As a boy I wanted to go to the\nmoon. I got as far as Mt. Moon.",
+"Close enough, some nights."
+]
+},
+"pos": [
+2.0,
+0.0,
+-5.0
+],
+"heading": -0.6557
+},
+{
+"model": "npc_zx_bu_child_a_f_1",
+"who": "little girl who wants the player's Pokémon",
+"lines": {
+"default": [
+"Daddy, look at that {S}!\nCan we get one? Can we, please?"
+]
+},
+"pos": [
+5.0,
+0.0,
+-5.0
+],
+"heading": -1.0913
+},
+{
+"model": "npc_zx_dm_adult_b_m_01_3",
+"who": "her father",
+"lines": {
+"default": [
+"She wants your {S} now. Last\nweek it was a Clefairy.",
+"I told her you don’t get a friend\nlike that. You grow one."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-7.5
+],
+"heading": 0.7755
+},
+{
+"model": "npc_zx_dm_backpacker_m_1",
+"who": "Hiker Valentino",
+"lines": {
+"default": [
+"Golem loves the meteor case. It\nsits by it like they’re cousins."
+]
+},
+"trainer": {
+"id": "TRID_MASTER_076",
+"class": "Hiker",
+"name": "Valentino",
+"team": [
+[
+76,
+75
+]
+],
+"prize": 1500,
+"sight": 6.0,
+"double": false,
+"start": [
+"Every rock in here fell from the\nsky. Mine rolled off a mountain!"
+],
+"win": [
+"Hah! Rolled flat!"
+],
+"again": [
+"Golem loves the meteor case. It\nsits by it like they’re cousins."
+],
+"variants": {}
+},
+"pos": [
+-2.0,
+0.0,
+-7.5
+],
+"heading": 0.3737
+}
+],
+"from_house": "town003_t003r01"
+},
+"t005r0302": {
+"name": "Pokémon Tower, 2F",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go down to the ground floor",
+"house": "town005_t005r03"
+},
+{
+"label": "Go up to 3F",
+"zone": "t005r0303"
+}
+],
+"people": [
+{
+"model": "npc_zx_df_occult_f_0",
+"who": "a Channeler on the second floor",
+"lines": {
+"default": [
+"The Gastly here play hide-and-seek. They\nalways pick the same corner."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+},
+{
+"model": "npc_zx_fm_hunk_m_01_0",
+"who": "a man who brings cheese for his Rattata's stone",
+"lines": {
+"default": [
+"My Rattata rests up on the fourth floor.\nI still bring it cheese. Old habit."
+]
+},
+"pos": [
+-2.0,
+0.0,
+-5.0
+],
+"heading": 0.6557
+},
+{
+"model": "npc_zx_df_jogger_f_0",
+"who": "Coach Trainer Holly",
+"lines": {
+"default": [
+"My first Geodude rests on the third\nfloor. This one’s its grandkid."
+]
+},
+"trainer": {
+"id": "TRID_COACHW_03",
+"class": "Coach Trainer",
+"name": "Holly",
+"team": [
+[
+74,
+28
+]
+],
+"prize": 2800,
+"sight": 6.0,
+"double": false,
+"start": [
+"Visiting? Me too. A battle’s how I warm\nup for the stairs!"
+],
+"win": [
+"Whoa. My Geodude’s trembling."
+],
+"again": [
+"My first Geodude rests on the third\nfloor. This one’s its grandkid."
+],
+"variants": {}
+},
+"pos": [
+2.0,
+0.0,
+-5.0
+],
+"heading": -0.6557
+}
+],
+"from_house": "town005_t005r03"
+},
+"t005r0303": {
+"name": "Pokémon Tower, 3F",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go down to 2F",
+"zone": "t005r0302"
+},
+{
+"label": "Go up to 4F",
+"zone": "t005r0304"
+}
+],
+"people": [
+{
+"model": "npc_zx_bu_child_a_m_02_1",
+"who": "a boy visiting his grandpa's Pidgeot",
+"lines": {
+"default": [
+"My grandpa’s Pidgeot rests on this\nfloor. Grandpa tells me all its stories."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+},
+{
+"model": "npc_zx_df_adult_b_f_01_0",
+"who": "a woman with fresh flowers",
+"lines": {
+"default": [
+"I brought fresh flowers. The Gastly\nnibble the old ones. Very tidy."
+]
+},
+"pos": [
+-2.0,
+0.0,
+-5.0
+],
+"heading": 0.6557
+},
+{
+"model": "npc_zx_df_old_a_f_0",
+"who": "an old woman who leaves a coin for her Meowth",
+"lines": {
+"default": [
+"My Meowth brought me a coin every\nmorning. Now I leave one here for her."
+]
+},
+"pos": [
+2.0,
+0.0,
+-5.0
+],
+"heading": -0.6557
+},
+{
+"model": "npc_zx_gm_tall_m_1",
+"who": "one of Mr. Fuji's helpers, mending the steps",
+"lines": {
+"default": [
+"Mr. Fuji’s helpers come up on Fridays to\nmend the steps. I carry the sand."
+]
+},
+"pos": [
+5.0,
+0.0,
+-5.0
+],
+"heading": -1.0913
+},
+{
+"model": "npc_zx_df_occult_f_0",
+"who": "a Channeler listening at a window",
+"lines": {
+"default": [
+"Listen. You can hear the wind in the top\nwindows. That’s all it is."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-7.5
+],
+"heading": 0.7755
+},
+{
+"model": "npc_zx_dm_adult_b_m_1",
+"who": "a man visiting his Machoke",
+"lines": {
+"default": [
+"My Machoke carried stone for this tower.\nNow it rests in it."
+]
+},
+"pos": [
+-2.0,
+0.0,
+-7.5
+],
+"heading": 0.3737
+},
+{
+"model": "npc_zx_bu_child_a_f_1",
+"who": "a girl walking very fast",
+"lines": {
+"default": [
+"Shh! Grandma says no running in here.\nI’m walking very fast."
+]
+},
+"pos": [
+2.0,
+0.0,
+-7.5
+],
+"heading": -0.3737
+},
+{
+"model": "npc_zx_df_tourist_f_0",
+"who": "a lady reading the name stones",
+"lines": {
+"default": [
+"I read the stones when I visit. Lots of\nthem just say “Buddy.”",
+"Lots of Buddys. All of them somebody’s."
+]
+},
+"pos": [
+5.0,
+0.0,
+-7.5
+],
+"heading": -0.7755
+},
+{
+"model": "npc_zx_df_occult_f_3",
+"who": "Channeler Hope",
+"lines": {
+"default": [
+"The Gastly were here before the tower.\nWe just built around them."
+]
+},
+"trainer": {
+"id": "TRID_SHAMAN_01",
+"class": "Channeler",
+"name": "Hope",
+"team": [
+[
+92,
+25
+]
+],
+"prize": 1000,
+"sight": 7.5,
+"double": false,
+"start": [
+"The Gastly here like to battle. It’s how\nthey say hello. Say hello!"
+],
+"win": [
+"Hello, then! Well battled."
+],
+"again": [
+"The Gastly were here before the tower.\nWe just built around them."
+],
+"variants": {}
+},
+"pos": [
+-5.0,
+0.0,
+-10.0
+],
+"heading": 0.5819
+},
+{
+"model": "npc_zx_df_occult_f_3",
+"who": "Channeler Patricia",
+"lines": {
+"default": [
+"The floors above are quieter. Mind the\nHaunter. They tickle."
+]
+},
+"trainer": {
+"id": "TRID_SHAMAN_03",
+"class": "Channeler",
+"name": "Patricia",
+"team": [
+[
+92,
+25
+],
+[
+92,
+25
+]
+],
+"prize": 1000,
+"sight": 10.5,
+"double": false,
+"start": [
+"Stay a moment! My Gastly want to see\nwhat you’re made of."
+],
+"win": [
+"They’ve seen enough. You win!"
+],
+"again": [
+"The floors above are quieter. Mind the\nHaunter. They tickle."
+],
+"variants": {}
+},
+"pos": [
+-2.0,
+0.0,
+-10.0
+],
+"heading": 0.2573
+},
+{
+"model": "npc_zx_df_occult_f_3",
+"who": "Channeler Carly",
+"lines": {
+"default": [
+"Sorry about the laughing. It does it\nwhen it’s happy. And when it’s not."
+]
+},
+"trainer": {
+"id": "TRID_SHAMAN_02",
+"class": "Channeler",
+"name": "Carly",
+"team": [
+[
+92,
+25
+]
+],
+"prize": 1000,
+"sight": 10.5,
+"double": false,
+"start": [
+"Kekeke! That’s my Gastly laughing, not\nme. Battle!"
+],
+"win": [
+"Hmm? Oh. We lost."
+],
+"again": [
+"Sorry about the laughing. It does it\nwhen it’s happy. And when it’s not."
+],
+"variants": {}
+},
+"pos": [
+2.0,
+0.0,
+-10.0
+],
+"heading": -0.2573
+}
+]
+},
+"t005r0304": {
+"name": "Pokémon Tower, 4F",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go down to 3F",
+"zone": "t005r0303"
+},
+{
+"label": "Go up to 5F",
+"zone": "t005r0305"
+}
+],
+"people": [
+{
+"model": "npc_zx_df_occult_f_0",
+"who": "Channeler Laurel",
+"lines": {
+"default": [
+"Haunter likes the visitors who cry. It\nsits beside them, very still.",
+"It doesn’t tickle those ones."
+]
+},
+"trainer": {
+"id": "TRID_SHAMAN_05",
+"class": "Channeler",
+"name": "Laurel",
+"team": [
+[
+93,
+25
+]
+],
+"prize": 1000,
+"sight": 13.5,
+"double": false,
+"start": [
+"My Haunter wants a battle. It’s been\nbored since the morning visitors left."
+],
+"win": [
+"What! Haunter, you were bored for that?"
+],
+"again": [
+"Haunter likes the visitors who cry. It\nsits beside them, very still.",
+"It doesn’t tickle those ones."
+],
+"variants": {}
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+},
+{
+"model": "npc_la2_miko",
+"who": "Channeler Jody",
+"lines": {
+"default": [
+"We battle quietly up here, so the\nPokémon who rest here can rest."
+]
+},
+"trainer": {
+"id": "TRID_SHAMAN_06",
+"class": "Channeler",
+"name": "Jody",
+"team": [
+[
+92,
+25
+],
+[
+93,
+25
+]
+],
+"prize": 1000,
+"sight": 10.5,
+"double": false,
+"start": [
+"Gastly! Haunter! We have a guest!"
+],
+"win": [
+"Huh? Who won? Oh. You."
+],
+"again": [
+"We battle quietly up here, so the\nPokémon who rest here can rest."
+],
+"variants": {}
+},
+"pos": [
+-2.0,
+0.0,
+-5.0
+],
+"heading": 0.6557
+},
+{
+"model": "npc_la2_miko",
+"who": "Channeler Paula",
+"lines": {
+"default": [
+"I must have dozed off before you came.\nIt’s so warm on this floor."
+]
+},
+"trainer": {
+"id": "TRID_SHAMAN_04",
+"class": "Channeler",
+"name": "Paula",
+"team": [
+[
+92,
+25
+],
+[
+92,
+25
+]
+],
+"prize": 1000,
+"sight": 15.0,
+"double": false,
+"start": [
+"Ghost! Oh, no, you’re a person. Sorry.\nBattle?"
+],
+"win": [
+"Where’d my Gastly go? Oh. There."
+],
+"again": [
+"I must have dozed off before you came.\nIt’s so warm on this floor."
+],
+"variants": {}
+},
+"pos": [
+2.0,
+0.0,
+-5.0
+],
+"heading": -0.6557
+},
+{
+"model": "npc_sh2_miniskirt",
+"who": "Lass Hazel",
+"lines": {
+"default": [
+"Lapras sings on the way home. The same\nsong her mother sang."
+]
+},
+"trainer": {
+"id": "TRID_MASTER_131",
+"class": "Lass",
+"name": "Hazel",
+"team": [
+[
+131,
+75
+]
+],
+"prize": 1500,
+"sight": 6.0,
+"double": false,
+"start": [
+"I come up to visit my first Lapras. This\nLapras is her daughter. Battle?"
+],
+"win": [
+"That’s the real deal!"
+],
+"again": [
+"Lapras sings on the way home. The same\nsong her mother sang."
+],
+"variants": {}
+},
+"pos": [
+5.0,
+0.0,
+-5.0
+],
+"heading": -1.0913
+}
+]
+},
+"t005r0305": {
+"name": "Pokémon Tower, 5F",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go down to 4F",
+"zone": "t005r0304"
+},
+{
+"label": "Go up to 6F",
+"zone": "t005r0306"
+}
+],
+"people": [
+{
+"model": "npc_zx_df_occult_f_0",
+"who": "the Channeler who keeps the resting circle",
+"lines": {
+"default": [
+"Come and sit in the circle, child. It’s\nthe warmest spot in the tower.",
+"Rest a moment. Your Pokémon look like\nthey could use it."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+},
+{
+"model": "npc_zx_df_occult_f_3",
+"who": "Channeler Ruth",
+"lines": {
+"default": [
+"My voice still needs work. The Haunter\nlaugh at it."
+]
+},
+"trainer": {
+"id": "TRID_SHAMAN_08",
+"class": "Channeler",
+"name": "Ruth",
+"team": [
+[
+93,
+25
+]
+],
+"prize": 1000,
+"sight": 7.5,
+"double": false,
+"start": [
+"Join us... for a battle! Sorry. I’m\npracticing the spooky voice."
+],
+"win": [
+"What a nightmare. For me."
+],
+"again": [
+"My voice still needs work. The Haunter\nlaugh at it."
+],
+"variants": {}
+},
+"pos": [
+-2.0,
+0.0,
+-5.0
+],
+"heading": 0.6557
+},
+{
+"model": "npc_zx_df_occult_f_3",
+"who": "Channeler Tammy",
+"lines": {
+"default": [
+"Three ghosts and still not enough. I’ll\ncome back up tomorrow."
+]
+},
+"trainer": {
+"id": "TRID_SHAMAN_07",
+"class": "Channeler",
+"name": "Tammy",
+"team": [
+[
+93,
+25
+],
+[
+92,
+25
+],
+[
+92,
+25
+]
+],
+"prize": 1000,
+"sight": 9.0,
+"double": false,
+"start": [
+"Give me your all! Haunter’s been waiting\nall morning."
+],
+"win": [
+"Oh! That’s it, then."
+],
+"again": [
+"Three ghosts and still not enough. I’ll\ncome back up tomorrow."
+],
+"variants": {}
+},
+"pos": [
+2.0,
+0.0,
+-5.0
+],
+"heading": -0.6557
+},
+{
+"model": "npc_zx_df_occult_f_2",
+"who": "Channeler Karina",
+"lines": {
+"default": [
+"The little Gastly scare more people than\nI do. I’m working on it."
+]
+},
+"trainer": {
+"id": "TRID_SHAMAN_09",
+"class": "Channeler",
+"name": "Karina",
+"team": [
+[
+93,
+25
+],
+[
+92,
+25
+]
+],
+"prize": 1000,
+"sight": 6.0,
+"double": false,
+"start": [
+"Boo! Did I scare you? No? Battle, then!"
+],
+"win": [
+"Huh. You didn’t even jump."
+],
+"again": [
+"The little Gastly scare more people than\nI do. I’m working on it."
+],
+"variants": {}
+},
+"pos": [
+5.0,
+0.0,
+-5.0
+],
+"heading": -1.0913
+},
+{
+"model": "npc_zx_df_occult_f_3",
+"who": "Channeler Janae",
+"lines": {
+"default": [
+"They follow me home every night. Mom\nkeeps finding them in the fridge."
+]
+},
+"trainer": {
+"id": "TRID_SHAMAN_10",
+"class": "Channeler",
+"name": "Janae",
+"team": [
+[
+92,
+25
+],
+[
+92,
+25
+],
+[
+92,
+25
+],
+[
+92,
+25
+]
+],
+"prize": 1000,
+"sight": 9.0,
+"double": false,
+"start": [
+"Four Gastly, one Channeler, and you.\nReady?"
+],
+"win": [
+"Whoo! That was quick."
+],
+"again": [
+"They follow me home every night. Mom\nkeeps finding them in the fridge."
+],
+"variants": {}
+},
+"pos": [
+-5.0,
+0.0,
+-7.5
+],
+"heading": 0.7755
+},
+{
+"model": "npc_zx_gm_tall_m_1",
+"who": "Psychic Vlad",
+"lines": {
+"default": [
+"People sleep badly after a loss. Hypno\nhelps a little. Just a little."
+]
+},
+"trainer": {
+"id": "TRID_MASTER_097",
+"class": "Psychic",
+"name": "Vlad",
+"team": [
+[
+97,
+75
+]
+],
+"prize": 1500,
+"sight": 6.0,
+"double": false,
+"start": [
+"Hypno will show you a nice dream. Then\nit’ll show you our strength."
+],
+"win": [
+"That’s true strength. Wide awake."
+],
+"again": [
+"People sleep badly after a loss. Hypno\nhelps a little. Just a little."
+],
+"variants": {}
+},
+"pos": [
+-2.0,
+0.0,
+-7.5
+],
+"heading": 0.3737
+}
+]
+},
+"t005r0306": {
+"name": "Pokémon Tower, 6F",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go down to 5F",
+"zone": "t005r0305"
+},
+{
+"label": "Go up to 7F",
+"zone": "t005r0307"
+}
+],
+"people": [
+{
+"model": "npc_zx_df_occult_f_1",
+"who": "a Channeler near the top floors",
+"lines": {
+"default": [
+"Near the top we only whisper. The\nPokémon resting up here were very old."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+},
+{
+"model": "npc_zx_dm_adult_b_m_01_1",
+"who": "one of Mr. Fuji's helpers, carrying water",
+"lines": {
+"default": [
+"I’m one of Mr. Fuji’s helpers. We carry\nwater up for the flowers."
+]
+},
+"pos": [
+-2.0,
+0.0,
+-5.0
+],
+"heading": 0.6557
+},
+{
+"model": "npc_zx_bu_child_a_f_02_2",
+"who": "a girl with a Jigglypuff",
+"lines": {
+"default": [
+"My Jigglypuff sang up here once, and\nevery Gastly fell asleep.",
+"It was a lovely day."
+]
+},
+"pos": [
+2.0,
+0.0,
+-5.0
+],
+"heading": -0.6557
+},
+{
+"model": "npc_la2_miko",
+"who": "Channeler Angelica",
+"lines": {
+"default": [
+"All these stairs, and I skipped lunch. I\nfeel faint."
+]
+},
+"trainer": {
+"id": "TRID_SHAMAN_11",
+"class": "Channeler",
+"name": "Angelica",
+"team": [
+[
+92,
+25
+],
+[
+92,
+25
+],
+[
+93,
+25
+]
+],
+"prize": 1000,
+"sight": 7.5,
+"double": false,
+"start": [
+"Up this high the wind howls. My Gastly\nhowl with it. Battle!"
+],
+"win": [
+"Uuung... out of breath."
+],
+"again": [
+"All these stairs, and I skipped lunch. I\nfeel faint."
+],
+"variants": {}
+},
+"pos": [
+5.0,
+0.0,
+-5.0
+],
+"heading": -1.0913
+},
+{
+"model": "npc_la2_miko",
+"who": "Channeler Jennifer",
+"lines": {
+"default": [
+"It laughs at everybody. Don’t take it\npersonally."
+]
+},
+"trainer": {
+"id": "TRID_SHAMAN_13",
+"class": "Channeler",
+"name": "Jennifer",
+"team": [
+[
+93,
+25
+]
+],
+"prize": 1000,
+"sight": 9.0,
+"double": false,
+"start": [
+"Ke... ke... ke! That’s Haunter’s laugh.\nIt’s happy to see you!"
+],
+"win": [
+"Keee! Less happy now."
+],
+"again": [
+"It laughs at everybody. Don’t take it\npersonally."
+],
+"variants": {}
+},
+"pos": [
+-5.0,
+0.0,
+-7.5
+],
+"heading": 0.7755
+},
+{
+"model": "npc_la2_miko",
+"who": "Channeler Emilia",
+"lines": {
+"default": [
+"My hair’s fine! It was a Haunter hiding\nin it. Again."
+]
+},
+"trainer": {
+"id": "TRID_SHAMAN_12",
+"class": "Channeler",
+"name": "Emilia",
+"team": [
+[
+93,
+32
+],
+[
+93,
+32
+],
+[
+93,
+32
+]
+],
+"prize": 1280,
+"sight": 6.0,
+"double": false,
+"start": [
+"Three Haunter! The best in the tower!\nCome on!"
+],
+"win": [
+"Something fell out of my hair!"
+],
+"again": [
+"My hair’s fine! It was a Haunter hiding\nin it. Again."
+],
+"variants": {}
+},
+"pos": [
+-2.0,
+0.0,
+-7.5
+],
+"heading": 0.3737
+},
+{
+"model": "npc_sh2_miniskirt",
+"who": "Lass Charlotte",
+"lines": {
+"default": [
+"Lt. Surge’s Raichu is famous. Mine’s\nonly famous on this floor."
+]
+},
+"trainer": {
+"id": "TRID_MASTER_026",
+"class": "Lass",
+"name": "Charlotte",
+"team": [
+[
+26,
+75
+]
+],
+"prize": 1500,
+"sight": 6.0,
+"double": false,
+"start": [
+"My Raichu’s the strongest in Lavender.\nMaybe in Kanto. Want to find out?"
+],
+"win": [
+"That’s the real deal!"
+],
+"again": [
+"Lt. Surge’s Raichu is famous. Mine’s\nonly famous on this floor."
+],
+"variants": {
+"seafoam": {
+"after": [
+"Lt. Surge’s Raichu walked two Electabuzz\nhome! Mine’s been sparking all day."
+]
+}
+}
+},
+"pos": [
+2.0,
+0.0,
+-7.5
+],
+"heading": -0.3737
+}
+]
+},
+"t005r0307": {
+"name": "Pokémon Tower, 7F",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go down to 6F",
+"zone": "t005r0306"
+}
+],
+"people": [
+{
+"model": "npc_la2_miko",
+"who": "the eldest Channeler, at the oldest stones",
+"lines": {
+"default": [
+"The oldest stones are up here. Some of\nthe names have worn away.",
+"We still sweep around them. Somebody\nloved them once."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+},
+{
+"model": "npc_zx_dm_old_a_m_2",
+"who": "an old helper of Mr. Fuji's",
+"lines": {
+"default": [
+"Mr. Fuji comes up here on quiet days. He\nsits with the old stones a while."
+],
+"fog": [
+"Fog on the crossings at dusk now, the\nradio says.",
+"We light a lamp up here for travellers.\nJust in case."
+]
+},
+"pos": [
+-2.0,
+0.0,
+-5.0
+],
+"heading": 0.6557
+},
+{
+"model": "npc_zx_gf_tall_f_3",
+"who": "a young woman, one of Mr. Fuji's helpers",
+"lines": {
+"default": [
+"There was trouble in this tower, years\nago. Now it’s just us and the wind."
+]
+},
+"pos": [
+2.0,
+0.0,
+-5.0
+],
+"heading": -0.6557
+},
+{
+"model": "npc_zx_dm_adult_a_m_1",
+"who": "a young man who cleans the top windows",
+"lines": {
+"default": [
+"I clean the top windows. From here you\ncan see all the way to Rock Tunnel."
+],
+"signal": [
+"I saw lights at the old Power Plant last\nnight, from up here. Nobody works there."
+]
+},
+"pos": [
+5.0,
+0.0,
+-5.0
+],
+"heading": -1.0913
+},
+{
+"model": "npc_sh2_miniskirt",
+"who": "Lass Emily",
+"lines": {
+"default": [
+"I bring it up for the sun, and for my\nold Bellsprout. They both like it here."
+]
+},
+"trainer": {
+"id": "TRID_MASTER_070",
+"class": "Lass",
+"name": "Emily",
+"team": [
+[
+70,
+70
+]
+],
+"prize": 1400,
+"sight": 6.0,
+"double": false,
+"start": [
+"Weepinbell grows best up here, in the\nlight from the top windows."
+],
+"win": [
+"That’s the real deal!"
+],
+"again": [
+"I bring it up for the sun, and for my\nold Bellsprout. They both like it here."
+],
+"variants": {}
+},
+"pos": [
+-5.0,
+0.0,
+-7.5
+],
+"heading": 0.7755
+}
+]
+},
+"t006r0302": {
+"name": "S.S. Anne, 1F corridor",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go out to Vermilion City",
+"out": [
+769.59,
+0.94,
+883.8
+],
+"heading": -0.1
+},
+{
+"label": "Go to S.S. Anne, 2F corridor",
+"zone": "t006r0303"
+},
+{
+"label": "Go to S.S. Anne, lower corridor",
+"zone": "t006r0305"
+},
+{
+"label": "Go to S.S. Anne, the galley",
+"zone": "t006r0307"
+},
+{
+"label": "Go to S.S. Anne, cabin 1",
+"zone": "t006r0309"
+},
+{
+"label": "Go to S.S. Anne, cabin 3",
+"zone": "t006r0311"
+},
+{
+"label": "Go to S.S. Anne, cabin 4",
+"zone": "t006r0312"
+},
+{
+"label": "Go to S.S. Anne, cabin 5",
+"zone": "t006r0313"
+},
+{
+"label": "Go to S.S. Anne, cabin 6",
+"zone": "t006r0314"
+},
+{
+"label": "Go to S.S. Anne, cabin 7",
+"zone": "t006r0315"
+},
+{
+"label": "Go to S.S. Anne, cabin 2",
+"zone": "t006r0310"
+}
+],
+"people": [
+{
+"model": "npc_zx_df_waitress_f_0",
+"who": "steward with a tea tray",
+"lines": {
+"default": [
+"Good day! Tea in the lounge? Please,\ntake a cup.",
+"...No? Then I’ll drink it. That will\nbe my third."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+},
+{
+"model": "npc_zx_fm_hunk_m_01_2",
+"who": "sailor on watch",
+"lines": {
+"default": [
+"Passengers get restless in port. Some\nof them will want to battle you."
+]
+},
+"pos": [
+-2.0,
+0.0,
+-5.0
+],
+"heading": 0.6557
+},
+{
+"model": "npc_zx_dm_adult_b_m_01_2",
+"who": "man who sails for work",
+"lines": {
+"default": [
+"I sail to Olivine every month for\nwork. I’ve seen the deck twice."
+]
+},
+"pos": [
+2.0,
+0.0,
+-5.0
+],
+"heading": -0.6557
+},
+{
+"model": "npc_zx_df_adult_a_f_02_1",
+"who": "first-time passenger",
+"lines": {
+"default": [
+"My first time on a ship! We haven’t\nmoved yet and I feel funny."
+]
+},
+"pos": [
+5.0,
+0.0,
+-5.0
+],
+"heading": -1.0913
+}
+]
+},
+"t006r0303": {
+"name": "S.S. Anne, 2F corridor",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go to S.S. Anne, 1F corridor",
+"zone": "t006r0302"
+},
+{
+"label": "Go to S.S. Anne, the Captain's cabin",
+"zone": "t006r0308"
+},
+{
+"label": "Go to S.S. Anne, the Captain's hall",
+"zone": "t006r0304"
+},
+{
+"label": "Go to S.S. Anne, cabin 8",
+"zone": "t006r0316"
+},
+{
+"label": "Go to S.S. Anne, cabin 9",
+"zone": "t006r0317"
+},
+{
+"label": "Go to S.S. Anne, cabin 10",
+"zone": "t006r0318"
+},
+{
+"label": "Go to S.S. Anne, cabin 11",
+"zone": "t006r0319"
+},
+{
+"label": "Go to S.S. Anne, cabin 12",
+"zone": "t006r0320"
+},
+{
+"label": "Go to S.S. Anne, cabin 13",
+"zone": "t006r0321"
+}
+],
+"people": [
+{
+"model": "npc_zx_fm_hunk_m_01_1",
+"who": "sailor polishing the rail",
+"lines": {
+"default": [
+"When she’s in port, the Captain lets\nTrainers come aboard and battle."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+},
+{
+"model": "npc_zx_df_artist_f_3",
+"who": "woman going home to Olivine",
+"lines": {
+"default": [
+"I’m going home to Olivine. The\nlighthouse is the first thing you see."
+]
+},
+"pos": [
+-2.0,
+0.0,
+-5.0
+],
+"heading": 0.6557
+}
+]
+},
+"t006r0304": {
+"name": "S.S. Anne, the Captain's hall",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go to S.S. Anne, 2F corridor",
+"zone": "t006r0303"
+},
+{
+"label": "Go to S.S. Anne, the deck",
+"zone": "t006r0306"
+}
+],
+"people": [
+{
+"model": "npc_zx_fm_hunk_m_01_0",
+"who": "sailor guarding the Captain's door",
+"lines": {
+"default": [
+"The Captain’s in his cabin. Forty\nyears at sea and still gets seasick."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+}
+]
+},
+"t006r0305": {
+"name": "S.S. Anne, lower corridor",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go to S.S. Anne, 1F corridor",
+"zone": "t006r0302"
+},
+{
+"label": "Go to S.S. Anne, cabin 14",
+"zone": "t006r0322"
+},
+{
+"label": "Go to S.S. Anne, cabin 15",
+"zone": "t006r0323"
+},
+{
+"label": "Go to S.S. Anne, cabin 16",
+"zone": "t006r0324"
+},
+{
+"label": "Go to S.S. Anne, cabin 17",
+"zone": "t006r0325"
+},
+{
+"label": "Go to S.S. Anne, cabin 18",
+"zone": "t006r0326"
+}
+],
+"people": []
+},
+"t006r0306": {
+"name": "S.S. Anne, the deck",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go to S.S. Anne, the Captain's hall",
+"zone": "t006r0304"
+}
+],
+"people": [
+{
+"model": "npc_zx_dm_adult_a_m_1",
+"who": "young man at the rail",
+"lines": {
+"default": [
+"Best spot on the ship. You can see the\nwhole harbour from up here."
+],
+"fog": [
+"At dusk the fog rolls right over the\ndeck. You can’t see the bow."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+},
+{
+"model": "npc_zx_fm_hunk_m_01_2",
+"who": "sailor scrubbing the deck",
+"lines": {
+"default": [
+"Scrubbing decks. In port, at sea,\nit’s always scrubbing decks."
+],
+"nightbefore": [
+"The crew’s off to the causeway tonight.\nThe decks can wait one night."
+],
+"after": [
+"Back to scrubbing. The night we\nstayed up, though. I liked that."
+]
+},
+"pos": [
+-2.0,
+0.0,
+-5.0
+],
+"heading": 0.6557
+},
+{
+"model": "npc_zx_dm_businessman_m_0",
+"who": "seasick gentleman getting some air",
+"lines": {
+"default": [
+"I’m seasick. We haven’t left the dock.\nI’m very good at this."
+]
+},
+"pos": [
+2.0,
+0.0,
+-5.0
+],
+"heading": -0.6557
+},
+{
+"model": "npc_zx_fm_hunk_m_01_3",
+"who": "Sailor Trevor",
+"lines": {
+"default": [
+"Seel follows the ship when we sail.\nIt rides in the bow wave."
+]
+},
+"trainer": {
+"id": "TRID_SAILOR_06",
+"class": "Sailor",
+"name": "Trevor",
+"team": [
+[
+86,
+18
+],
+[
+66,
+18
+]
+],
+"prize": 1080,
+"sight": 10.5,
+"double": false,
+"start": [
+"Ahoy! A battle on deck? Sea air makes\nmy Seel fierce!"
+],
+"win": [
+"Washed overboard! Well, nearly."
+],
+"again": [
+"Seel follows the ship when we sail.\nIt rides in the bow wave."
+],
+"variants": {}
+},
+"pos": [
+5.0,
+0.0,
+-5.0
+],
+"heading": -1.0913
+},
+{
+"model": "npc_zx_fm_hunk_m_01_3",
+"who": "Sailor Edmond",
+"lines": {
+"default": [
+"Caught Poliwag in Olivine harbour.\nIt still likes Johto water best."
+]
+},
+"trainer": {
+"id": "TRID_SAILOR_05",
+"class": "Sailor",
+"name": "Edmond",
+"team": [
+[
+60,
+18
+]
+],
+"prize": 1080,
+"sight": 12.0,
+"double": false,
+"start": [
+"Hey, matey! Me and Poliwag want a\nbattle before we sail!"
+],
+"win": [
+"Poliwag, we’ve been sunk!"
+],
+"again": [
+"Caught Poliwag in Olivine harbour.\nIt still likes Johto water best."
+],
+"variants": {}
+},
+"pos": [
+-5.0,
+0.0,
+-7.5
+],
+"heading": 0.7755
+}
+]
+},
+"t006r0307": {
+"name": "S.S. Anne, the galley",
+"model": "t1_i015",
+"spawn": [
+0.1,
+0,
+5.6
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go to S.S. Anne, 1F corridor",
+"zone": "t006r0302"
+}
+],
+"people": [
+{
+"model": "npc_sh2_workerF",
+"who": "cook carrying plates",
+"lines": {
+"default": [
+"You! Out of the galley! We’re busy!\nOut, out!"
+]
+},
+"pos": [
+-3.2,
+0.0,
+-2.0
+],
+"heading": 1.5708
+},
+{
+"model": "npc_sh2_workerF",
+"who": "cook with the silver lids",
+"lines": {
+"default": [
+"These silver lids keep the food hot\nall the way to the lounge."
+]
+},
+"pos": [
+-1.0,
+0.0,
+-8.0
+],
+"heading": 0.0
+},
+{
+"model": "npc_sh2_workerF",
+"who": "cook at three pots",
+"lines": {
+"default": [
+"Three pots and two hands. Make room,\nplease!"
+]
+},
+"pos": [
+2.5,
+0.0,
+-9.0
+],
+"heading": 3.1416
+},
+{
+"model": "npc_zx_fm_operator_m_0",
+"who": "cook peeling potatoes",
+"lines": {
+"default": [
+"Peel, peel, peel. Every day I peel.\nThe potatoes never run out."
+]
+},
+"pos": [
+-3.0,
+0.0,
+3.5
+],
+"heading": 1.5708
+},
+{
+"model": "npc_zx_ff_delivery_f_0",
+"who": "cook with a story about Snorlax",
+"lines": {
+"default": [
+"A Snorlax once ate our whole stores in\nOlivine. We still talk about it."
+]
+},
+"pos": [
+-0.65,
+0.0,
+-4.04
+],
+"heading": 0.0771
+},
+{
+"model": "npc_zx_fm_operator_m_0",
+"who": "cook chopping onions",
+"lines": {
+"default": [
+"*sniff* Onions again. Nobody else will\ndo the onions. *sniff*"
+]
+},
+"pos": [
+-2.15,
+0.0,
+2.98
+],
+"heading": 0.7079
+},
+{
+"model": "npc_zx_fm_delivery_m_0",
+"who": "the ship's chef",
+"lines": {
+"default": [
+"I am the chef. Today’s dish: Olivine\nseafood stew. Again.",
+"The guests ask for something new. I\ntell them the sea is not new."
+]
+},
+"pos": [
+4.15,
+0.0,
+-1.52
+],
+"heading": -0.5176
+}
+]
+},
+"t006r0308": {
+"name": "S.S. Anne, the Captain's cabin",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go to S.S. Anne, 2F corridor",
+"zone": "t006r0303"
+}
+],
+"people": [
+{
+"model": "npc_zx_fm_hunk_m_01_2",
+"who": "sailor on bin duty",
+"lines": {
+"default": [
+"Bin duty. Don’t look in that one.\nI looked. I regret it."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+}
+]
+},
+"t006r0309": {
+"name": "S.S. Anne, cabin 1",
+"model": "a_com_house_a02",
+"spawn": [
+0,
+0,
+-1.3
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go to S.S. Anne, 1F corridor",
+"zone": "t006r0302"
+}
+],
+"people": [
+{
+"model": "npc_zx_dm_businessman_m_0",
+"who": "gentleman writing a mystery novel",
+"lines": {
+"default": [
+"Shh! I’m writing a mystery set on a\nship. Everyone aboard is a suspect.",
+"You, for instance. Where were you\nat noon?"
+]
+},
+"pos": [
+1.3,
+0.0,
+-4.6
+],
+"heading": 0.0
+}
+]
+},
+"t006r0310": {
+"name": "S.S. Anne, cabin 2",
+"model": "a_com_house_a03",
+"spawn": [
+0,
+0,
+-1.3
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go to S.S. Anne, 1F corridor",
+"zone": "t006r0302"
+}
+],
+"people": [
+{
+"model": "npc_zx_dm_old_a_m_3",
+"who": "old man in bed",
+"lines": {
+"default": [
+"A cabin, a bed, nowhere to be.\nThis is the holiday I wanted."
+]
+},
+"pos": [
+1.3,
+0.0,
+-4.6
+],
+"heading": 0.0
+}
+]
+},
+"t006r0311": {
+"name": "S.S. Anne, cabin 3",
+"model": "t1_i001_3",
+"spawn": [
+-0.9,
+0,
+5.8
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go to S.S. Anne, 1F corridor",
+"zone": "t006r0302"
+}
+],
+"people": [
+{
+"model": "npc_zx_df_adult_b_f_01_0",
+"who": "mother travelling with her children",
+"lines": {
+"default": [
+"We’re off to Olivine to see their\ngrandpa. The children can’t sit still."
+]
+},
+"pos": [
+1.0,
+0.0,
+1.5
+],
+"heading": 3.1416
+},
+{
+"model": "npc_zx_gf_tall_f_0",
+"who": "Beauty Nickie",
+"lines": {
+"default": [
+"Please, take them to a Center. I mean\nmine. Yours look fine."
+]
+},
+"trainer": {
+"id": "TRID_LADY_15",
+"class": "Beauty",
+"name": "Nickie",
+"team": [
+[
+16,
+17
+],
+[
+25,
+17
+]
+],
+"prize": 1020,
+"sight": 7.5,
+"double": false,
+"start": [
+"I caught these two on my travels!\nWell. Two towns over."
+],
+"win": [
+"Oh! My poor darlings!"
+],
+"again": [
+"Please, take them to a Center. I mean\nmine. Yours look fine."
+],
+"variants": {}
+},
+"pos": [
+-2.5,
+0.0,
+0.5
+],
+"heading": 1.5708
+},
+{
+"model": "npc_sh2_shortpants",
+"who": "Youngster Tyler",
+"lines": {
+"default": [
+"Can we be friends? We can trade!\nI’ve got a Mankey. That’s it."
+]
+},
+"trainer": {
+"id": "TRID_TANPAN_09",
+"class": "Youngster",
+"name": "Tyler",
+"team": [
+[
+56,
+16
+]
+],
+"prize": 320,
+"sight": 9.0,
+"double": false,
+"start": [
+"I love Pokémon! Do you? Battle!"
+],
+"win": [
+"Wow! You’re so good!"
+],
+"again": [
+"Can we be friends? We can trade!\nI’ve got a Mankey. That’s it."
+],
+"variants": {}
+},
+"pos": [
+3.0,
+0.0,
+-4.3
+],
+"heading": 0.0
+}
+]
+},
+"t006r0312": {
+"name": "S.S. Anne, cabin 4",
+"model": "t1_i005",
+"spawn": [
+-0.9,
+0,
+5.8
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go to S.S. Anne, 1F corridor",
+"zone": "t006r0302"
+}
+],
+"people": [
+{
+"model": "npc_zx_fm_hunk_m_01_1",
+"who": "husband on a planned trip",
+"lines": {
+"default": [
+"A trip on the S.S. Aqua. My wife\nplanned it for a whole year."
+]
+},
+"pos": [
+1.0,
+0.0,
+1.5
+],
+"heading": 3.1416
+},
+{
+"model": "npc_zx_df_adult_a_f_2",
+"who": "young woman with a Wigglytuff",
+"lines": {
+"default": [
+"Wigglytuff comes everywhere with me.\nIt fits in my bag. Mostly."
+]
+},
+"pos": [
+-2.5,
+0.0,
+0.5
+],
+"heading": 1.5708
+},
+{
+"model": "npc_zx_bu_child_a_f_02_0",
+"who": "little girl watching the Wigglytuff",
+"lines": {
+"default": [
+"Wigglytuff puffs up when the ship\nrocks. Then it floats a bit!"
+]
+},
+"pos": [
+3.0,
+0.0,
+-4.3
+],
+"heading": 0.0
+}
+]
+},
+"t006r0313": {
+"name": "S.S. Anne, cabin 5",
+"model": "t1_i001_5",
+"spawn": [
+-0.9,
+0,
+5.8
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go to S.S. Anne, 1F corridor",
+"zone": "t006r0302"
+}
+],
+"people": [
+{
+"model": "npc_zx_gf_veteran_f_3",
+"who": "lady who wants cake",
+"lines": {
+"default": [
+"You there! Are you a steward? No?\nWell, if you see one, I want cake.",
+"The custard one. Not the other one."
+]
+},
+"pos": [
+1.0,
+0.0,
+1.5
+],
+"heading": 3.1416
+}
+]
+},
+"t006r0314": {
+"name": "S.S. Anne, cabin 6",
+"model": "a_com_house_a01",
+"spawn": [
+0,
+0,
+-1.3
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go to S.S. Anne, 1F corridor",
+"zone": "t006r0302"
+}
+],
+"people": [
+{
+"model": "npc_zx_df_middle_a_f_0",
+"who": "kind woman who offers a rest",
+"lines": {
+"default": [
+"You look worn out. Sit a moment.\nYour Pokémon too.",
+"Sorry to fuss. You remind me of my\nlittle cousin, that’s all."
+]
+},
+"pos": [
+1.3,
+0.0,
+-4.6
+],
+"heading": 0.0
+}
+]
+},
+"t006r0315": {
+"name": "S.S. Anne, cabin 7",
+"model": "a_com_house_a02",
+"spawn": [
+0,
+0,
+-1.3
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go to S.S. Anne, 1F corridor",
+"zone": "t006r0302"
+}
+],
+"people": [
+{
+"model": "npc_zx_dm_businessman_m_0",
+"who": "Gentleman Arthur",
+"lines": {
+"default": [
+"Growlithe likes you. I do not. Close\nthe door on your way."
+]
+},
+"trainer": {
+"id": "TRID_GENTLEMAN_01",
+"class": "Gentleman",
+"name": "Arthur",
+"team": [
+[
+58,
+18
+]
+],
+"prize": 2160,
+"sight": 6.0,
+"double": false,
+"start": [
+"Out! This is a private cabin, you\nimpertinent child!"
+],
+"win": [
+"Hmph. Well fought. Now get out."
+],
+"again": [
+"Growlithe likes you. I do not. Close\nthe door on your way."
+],
+"variants": {}
+},
+"pos": [
+1.3,
+0.0,
+-4.6
+],
+"heading": 0.0
+}
+]
+},
+"t006r0316": {
+"name": "S.S. Anne, cabin 8",
+"model": "a_com_house_a03",
+"spawn": [
+0,
+0,
+-1.3
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go to S.S. Anne, 2F corridor",
+"zone": "t006r0303"
+}
+],
+"people": [
+{
+"model": "npc_zx_dm_businessman_m_0",
+"who": "gentleman who saw a Snorlax",
+"lines": {
+"default": [
+"I saw a Snorlax asleep by Diglett’s\nCave. It snored like a ship’s horn."
+]
+},
+"pos": [
+1.3,
+0.0,
+-4.6
+],
+"heading": 0.0
+}
+]
+},
+"t006r0317": {
+"name": "S.S. Anne, cabin 9",
+"model": "t1_i001_3",
+"spawn": [
+-0.9,
+0,
+5.8
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go to S.S. Anne, 2F corridor",
+"zone": "t006r0303"
+}
+],
+"people": [
+{
+"model": "npc_sh2_angler",
+"who": "Fisherman Dale",
+"lines": {
+"default": [
+"I fish off the stern while we’re in\nport. The cooks won’t take my catch."
+]
+},
+"trainer": {
+"id": "TRID_FISHING_02",
+"class": "Fisherman",
+"name": "Dale",
+"team": [
+[
+129,
+18
+]
+],
+"prize": 720,
+"sight": 6.0,
+"double": false,
+"start": [
+"Look what I fished off the stern!\nA Magikarp! Battle it!"
+],
+"win": [
+"Back in the bucket, Magikarp."
+],
+"again": [
+"I fish off the stern while we’re in\nport. The cooks won’t take my catch."
+],
+"variants": {}
+},
+"pos": [
+1.0,
+0.0,
+1.5
+],
+"heading": 3.1416
+}
+]
+},
+"t006r0318": {
+"name": "S.S. Anne, cabin 10",
+"model": "t1_i005",
+"spawn": [
+-0.9,
+0,
+5.8
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go to S.S. Anne, 2F corridor",
+"zone": "t006r0303"
+}
+],
+"people": [
+{
+"model": "npc_zx_dm_businessman_m_0",
+"who": "gentleman who saw Lapras ferrying people",
+"lines": {
+"default": [
+"I’ve seen Pokémon carry people across\nthe water. Lapras! A whole family!"
+]
+},
+"pos": [
+1.0,
+0.0,
+1.5
+],
+"heading": 3.1416
+},
+{
+"model": "npc_zx_dm_old_a_m_1",
+"who": "old man who has sailed this route for years",
+"lines": {
+"default": [
+"Olivine to Vermilion, forty years.\nThe sea’s different every time."
+]
+},
+"pos": [
+-2.5,
+0.0,
+0.5
+],
+"heading": 1.5708
+}
+]
+},
+"t006r0319": {
+"name": "S.S. Anne, cabin 11",
+"model": "t1_i001_5",
+"spawn": [
+-0.9,
+0,
+5.8
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go to S.S. Anne, 2F corridor",
+"zone": "t006r0303"
+}
+],
+"people": [
+{
+"model": "npc_zx_dm_businessman_m_0",
+"who": "Gentleman Lamar",
+"lines": {
+"default": [
+"I like Pokémon both strong and rare.\nSandshrew is neither. I adore it."
+]
+},
+"trainer": {
+"id": "TRID_GENTLEMAN_04",
+"class": "Gentleman",
+"name": "Lamar",
+"team": [
+[
+27,
+18
+]
+],
+"prize": 2160,
+"sight": 6.0,
+"double": false,
+"start": [
+"A strong Pokémon or a rare one? Which\nwould you rather have? Show me!"
+],
+"win": [
+"I salute you!"
+],
+"again": [
+"I like Pokémon both strong and rare.\nSandshrew is neither. I adore it."
+],
+"variants": {}
+},
+"pos": [
+1.0,
+0.0,
+1.5
+],
+"heading": 3.1416
+},
+{
+"model": "npc_zx_dm_businessman_m_0",
+"who": "Gentleman Brooks",
+"lines": {
+"default": [
+"Ten years ago, I’d have won. Twenty,\nand I’d have been asleep by now."
+]
+},
+"trainer": {
+"id": "TRID_GENTLEMAN_03",
+"class": "Gentleman",
+"name": "Brooks",
+"team": [
+[
+77,
+18
+]
+],
+"prize": 2160,
+"sight": 6.0,
+"double": false,
+"start": [
+"Battling the young keeps me young.\nShall we?"
+],
+"win": [
+"Ha! I feel younger already."
+],
+"again": [
+"Ten years ago, I’d have won. Twenty,\nand I’d have been asleep by now."
+],
+"variants": {}
+},
+"pos": [
+-2.5,
+0.0,
+0.5
+],
+"heading": 1.5708
+}
+]
+},
+"t006r0320": {
+"name": "S.S. Anne, cabin 12",
+"model": "a_com_house_a01",
+"spawn": [
+0,
+0,
+-1.3
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go to S.S. Anne, 2F corridor",
+"zone": "t006r0303"
+}
+],
+"people": [
+{
+"model": "npc_zx_fm_hunk_m_01_1",
+"who": "father heading to the Safari Zone",
+"lines": {
+"default": [
+"My son and I are off to the Safari\nZone in Johto. Near Cianwood!"
+]
+},
+"pos": [
+1.3,
+0.0,
+-4.6
+],
+"heading": 0.0
+},
+{
+"model": "npc_zx_bu_child_a_m_01_1",
+"who": "his son",
+"lines": {
+"default": [
+"We’re going to see a Girafarig! It\nhas two heads! Sort of!"
+]
+},
+"pos": [
+-1.3,
+0.0,
+-3.4
+],
+"heading": 1.5708
+}
+]
+},
+"t006r0321": {
+"name": "S.S. Anne, cabin 13",
+"model": "a_com_house_a02",
+"spawn": [
+0,
+0,
+-1.3
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go to S.S. Anne, 2F corridor",
+"zone": "t006r0303"
+}
+],
+"people": [
+{
+"model": "npc_zx_gf_tall_f_01_1",
+"who": "young woman who heard about the Captain",
+"lines": {
+"default": [
+"The Captain gets seasick. He says it\nkeeps him humble."
+]
+},
+"pos": [
+1.3,
+0.0,
+-4.6
+],
+"heading": 0.0
+},
+{
+"model": "npc_zx_gf_tall_f_3",
+"who": "her friend, also seasick",
+"lines": {
+"default": [
+"Apparently lots of sailors get\nseasick. That doesn’t help me at all."
+]
+},
+"pos": [
+-1.3,
+0.0,
+-3.4
+],
+"heading": 1.5708
+}
+]
+},
+"t006r0322": {
+"name": "S.S. Anne, cabin 14",
+"model": "a_com_house_a03",
+"spawn": [
+0,
+0,
+-1.3
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go to S.S. Anne, lower corridor",
+"zone": "t006r0305"
+}
+],
+"people": [
+{
+"model": "npc_sh2_angler",
+"who": "Fisherman Barny",
+"lines": {
+"default": [
+"I hoped I’d hook you as a fishing\nbuddy. Come find me on the pier."
+]
+},
+"trainer": {
+"id": "TRID_FISHING_01",
+"class": "Fisherman",
+"name": "Barny",
+"team": [
+[
+118,
+18
+],
+[
+116,
+18
+]
+],
+"prize": 720,
+"sight": 9.0,
+"double": false,
+"start": [
+"Hello, stranger! Sea or mountains,\nwhere are you from?",
+"Doesn’t matter. All my Pokémon are\nfrom the sea. Let’s go!"
+],
+"win": [
+"Ah! That one got away!"
+],
+"again": [
+"I hoped I’d hook you as a fishing\nbuddy. Come find me on the pier."
+],
+"variants": {}
+},
+"pos": [
+1.3,
+0.0,
+-4.6
+],
+"heading": 0.0
+}
+]
+},
+"t006r0323": {
+"name": "S.S. Anne, cabin 15",
+"model": "t1_i001_3",
+"spawn": [
+-0.9,
+0,
+5.8
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go to S.S. Anne, lower corridor",
+"zone": "t006r0305"
+}
+],
+"people": [
+{
+"model": "npc_zx_fm_hunk_m_01_2",
+"who": "Sailor Huey",
+"lines": {
+"default": [
+"Psyduck gets headaches in fog. On this\nroute, that’s half the year."
+]
+},
+"trainer": {
+"id": "TRID_SAILOR_02",
+"class": "Sailor",
+"name": "Huey",
+"team": [
+[
+54,
+18
+],
+[
+60,
+18
+]
+],
+"prize": 1080,
+"sight": 6.0,
+"double": false,
+"start": [
+"Sailors have Pokémon too! Ours are\nall from the sea."
+],
+"win": [
+"Fine. You’re not bad."
+],
+"again": [
+"Psyduck gets headaches in fog. On this\nroute, that’s half the year."
+],
+"variants": {
+"fog": {
+"after": [
+"Psyduck’s had a headache every dusk\nsince this fog started."
+]
+}
+}
+},
+"pos": [
+1.0,
+0.0,
+1.5
+],
+"heading": 3.1416
+}
+]
+},
+"t006r0324": {
+"name": "S.S. Anne, cabin 16",
+"model": "t1_i005",
+"spawn": [
+-0.9,
+0,
+5.8
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go to S.S. Anne, lower corridor",
+"zone": "t006r0305"
+}
+],
+"people": [
+{
+"model": "npc_zx_fm_operator_m_0",
+"who": "Engineer Dylan",
+"lines": {
+"default": [
+"You’re all right, kid. Come see the\nengines sometime. They’re loud!"
+]
+},
+"trainer": {
+"id": "TRID_DENKIYA_03",
+"class": "Engineer",
+"name": "Dylan",
+"team": [
+[
+81,
+18
+],
+[
+81,
+18
+]
+],
+"prize": 1080,
+"sight": 8.4,
+"double": false,
+"start": [
+"I keep the engines running. Magnemite\nkeep me running. Battle?"
+],
+"win": [
+"Argh! Blown a gasket!"
+],
+"again": [
+"You’re all right, kid. Come see the\nengines sometime. They’re loud!"
+],
+"variants": {}
+},
+"pos": [
+1.0,
+0.0,
+1.5
+],
+"heading": 3.1416
+}
+]
+},
+"t006r0325": {
+"name": "S.S. Anne, cabin 17",
+"model": "t1_i001_5",
+"spawn": [
+-0.9,
+0,
+5.8
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go to S.S. Anne, lower corridor",
+"zone": "t006r0305"
+}
+],
+"people": [
+{
+"model": "npc_zx_fm_hunk_m_01_2",
+"who": "Sailor Leonard",
+"lines": {
+"default": [
+"Want to sign on as a sailor? The food’s\nbad, but the sea’s grand."
+]
+},
+"trainer": {
+"id": "TRID_SAILOR_03",
+"class": "Sailor",
+"name": "Leonard",
+"team": [
+[
+79,
+18
+]
+],
+"prize": 1080,
+"sight": 6.0,
+"double": false,
+"start": [
+"Weeks at sea, nobody to battle!\nYou’ll do nicely!"
+],
+"win": [
+"Right! Good battle, mate!"
+],
+"again": [
+"Want to sign on as a sailor? The food’s\nbad, but the sea’s grand."
+],
+"variants": {}
+},
+"pos": [
+1.0,
+0.0,
+1.5
+],
+"heading": 3.1416
+}
+]
+},
+"t006r0326": {
+"name": "S.S. Anne, cabin 18",
+"model": "a_com_house_a01",
+"spawn": [
+0,
+0,
+-1.3
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go to S.S. Anne, lower corridor",
+"zone": "t006r0305"
+}
+],
+"people": [
+{
+"model": "npc_zx_fm_hunk_m_01_3",
+"who": "sailor with a Machoke",
+"lines": {
+"default": [
+"My Machoke loads the cargo. Whole\ncrates, like they’re pillows."
+]
+},
+"pos": [
+1.3,
+0.0,
+-4.6
+],
+"heading": 0.0
+},
+{
+"model": "npc_sh2_workerF",
+"who": "deckhand",
+"lines": {
+"default": [
+"Machoke lifted the gangway once when\nthe crane broke. Showing off."
+]
+},
+"pos": [
+-1.3,
+0.0,
+-3.4
+],
+"heading": 1.5708
+}
+]
+},
+"t007r0102": {
+"name": "Celadon Department Store, 2F",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go down to the ground floor",
+"house": "town007_t007r01"
+},
+{
+"label": "Go up to 3F",
+"zone": "t007r0103"
+}
+],
+"people": [
+{
+"model": "npc_zx_dm_middle_a_m_1",
+"who": "man waiting to pitch a game",
+"lines": {
+"default": [
+"I’m here to pitch my game idea.\nIt’s about a Magikarp.",
+"It splashes. That’s the game.\nThey’ll love it."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+},
+{
+"model": "npc_zx_df_waitress_f_0",
+"who": "receptionist",
+"lines": {
+"default": [
+"Welcome to Game Freak. Please\nwait on the couch.",
+"Everyone upstairs is busy.\nThey’re always busy."
+]
+},
+"pos": [
+-2.0,
+0.0,
+-5.0
+],
+"heading": 0.6557
+},
+{
+"model": "npc_zx_gm_tall_m_3",
+"who": "Psychic Rui",
+"lines": {
+"default": [
+"We come every Friday. Mr. Mime\npretends to type. It’s good at it."
+]
+},
+"trainer": {
+"id": "TRID_MASTER_122",
+"class": "Psychic",
+"name": "Rui",
+"team": [
+[
+122,
+70
+]
+],
+"prize": 1400,
+"sight": 6.0,
+"double": false,
+"start": [
+"Mr. Mime and I act out the\nmeetings for the staff.",
+"Watch. This one’s a long meeting."
+],
+"win": [
+"Mr. Mime is pretending it won.\nWe’ll allow it."
+],
+"again": [
+"We come every Friday. Mr. Mime\npretends to type. It’s good at it."
+],
+"variants": {}
+},
+"pos": [
+2.0,
+0.0,
+-5.0
+],
+"heading": -0.6557
+}
+],
+"from_house": "town007_t007r01"
+},
+"t007r0103": {
+"name": "Celadon Department Store, 3F",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go down to 2F",
+"zone": "t007r0102"
+},
+{
+"label": "Go up to 4F",
+"zone": "t007r0104"
+}
+],
+"people": [
+{
+"model": "npc_zx_df_middle_a_f_01_2",
+"who": "programmer",
+"lines": {
+"default": [
+"I write the code that makes the\ngames run.",
+"When it breaks, I also write\nthe apology."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+},
+{
+"model": "npc_zx_df_middle_a_f_01_1",
+"who": "programmer, concentrating",
+"lines": {
+"default": [
+"Shh. I almost have it working.\nDon’t breathe on the screen."
+]
+},
+"pos": [
+-2.0,
+0.0,
+-5.0
+],
+"heading": 0.6557
+},
+{
+"model": "npc_zx_dm_adult_a_m_01_0",
+"who": "graphic artist",
+"lines": {
+"default": [
+"I draw Pokémon all day. Then I\ngo home and draw some more.",
+"Right now I’m drawing you.\nHold that face."
+]
+},
+"pos": [
+2.0,
+0.0,
+-5.0
+],
+"heading": -0.6557
+},
+{
+"model": "npc_zx_dm_middle_a_m_2",
+"who": "story writer",
+"lines": {
+"default": [
+"I write the stories. Lots of\nheroes walking very far.",
+"Do you think Erika would read\none? Don’t tell her I asked."
+]
+},
+"pos": [
+5.0,
+0.0,
+-5.0
+],
+"heading": -1.0913
+},
+{
+"model": "npc_zx_df_artist_f_2",
+"who": "sound designer",
+"lines": {
+"default": [
+"I make the sounds. I recorded my\nJigglypuff for a song once.",
+"It sang so well that I fell asleep.\nWe had to start over."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-7.5
+],
+"heading": 0.7755
+},
+{
+"model": "npc_zx_fm_jogger_m_0",
+"who": "Coach Trainer Morimoto",
+"lines": {
+"default": [
+"Six Pokémon, all trained here\nin the office. On lunch breaks."
+]
+},
+"trainer": {
+"id": "TRID_COACHM_10",
+"class": "Coach Trainer",
+"name": "Morimoto",
+"team": [
+[
+115,
+54
+],
+[
+136,
+54
+],
+[
+134,
+54
+],
+[
+135,
+54
+],
+[
+68,
+54
+],
+[
+149,
+54
+]
+],
+"prize": 5400,
+"sight": 6.0,
+"double": false,
+"start": [
+"I make games, and I battle.\nThe battling helps the games.",
+"Let’s see what you’ve got!"
+],
+"win": [
+"Ha! That’s going in my notes\nfor the next game."
+],
+"again": [
+"Six Pokémon, all trained here\nin the office. On lunch breaks."
+],
+"variants": {}
+},
+"pos": [
+-2.0,
+0.0,
+-7.5
+],
+"heading": 0.3737
+}
+]
+},
+"t007r0104": {
+"name": "Celadon Department Store, 4F",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go down to 3F",
+"zone": "t007r0103"
+},
+{
+"label": "Go up to 5F",
+"zone": "t007r0105"
+}
+],
+"people": []
+},
+"t007r0105": {
+"name": "Celadon Department Store, 5F",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go down to 4F",
+"zone": "t007r0104"
+}
+],
+"people": [
+{
+"model": "npc_zx_dm_adult_b_m_1",
+"who": "man who runs the trading board",
+"lines": {
+"default": [
+"This board is full of notes about\ntrading. Read them all? No?",
+"Every Pokémon I have came from a\ntrade. Every one has a story."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+},
+{
+"model": "npc_zx_dm_elite_m_3",
+"who": "Ace Trainer Tim",
+"lines": {
+"default": [
+"A friend in Pallet Town sent me\nCharmander as an egg."
+]
+},
+"trainer": {
+"id": "TRID_MASTER_004",
+"class": "Ace Trainer",
+"name": "Tim",
+"team": [
+[
+4,
+65
+]
+],
+"prize": 1300,
+"sight": 6.0,
+"double": false,
+"start": [
+"Charmander’s tail lights this room\nbetter than the lamp does.",
+"Let’s battle where I can see!"
+],
+"win": [
+"Still burning. Good, Charmander."
+],
+"again": [
+"A friend in Pallet Town sent me\nCharmander as an egg."
+],
+"variants": {}
+},
+"pos": [
+-2.0,
+0.0,
+-5.0
+],
+"heading": 0.6557
+}
+]
+},
+"t007r0502": {
+"name": "Celadon Mansion, 2F",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go down to the ground floor",
+"house": "town007_t007r05"
+},
+{
+"label": "Go up to 3F",
+"zone": "t007r0503"
+}
+],
+"people": [
+{
+"model": "npc_zx_dm_middle_a_m_3",
+"who": "man reading the TM shelf",
+"lines": {
+"default": [
+"Some moves do more than hit.\nTri Attack can burn or freeze."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+},
+{
+"model": "npc_zx_df_adult_b_f_01_0",
+"who": "trainer comparing TMs",
+"lines": {
+"default": [
+"Iron Tail is great against Rock\nand Ice. Fairy types too."
+]
+},
+"pos": [
+-2.0,
+0.0,
+-5.0
+],
+"heading": 0.6557
+},
+{
+"model": "npc_zx_bu_child_a_m_3",
+"who": "camper amazed by the shop",
+"lines": {
+"default": [
+"TMs? Here? This store has\neverything!"
+]
+},
+"pos": [
+2.0,
+0.0,
+-5.0
+],
+"heading": -0.6557
+},
+{
+"model": "npc_zx_df_waitress_f_0",
+"who": "counter clerk",
+"lines": {
+"default": [
+"Welcome to the Trainers’ Market.\nPotions, Poké Balls and TMs."
+]
+},
+"pos": [
+5.0,
+0.0,
+-5.0
+],
+"heading": -1.0913,
+"action": "shop",
+"shop": [
+4,
+3,
+2,
+17,
+26,
+25,
+27,
+28,
+18,
+22,
+21,
+19,
+20,
+24,
+23
+]
+},
+{
+"model": "npc_zx_df_adult_b_f_1",
+"who": "mother stocking up",
+"lines": {
+"default": [
+"Potions, Antidotes, Paralyze Heals.\nMy son’s off on his journey.",
+"He says he needs one Potion.\nHe’s getting ten."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-7.5
+],
+"heading": 0.7755
+},
+{
+"model": "npc_sh2_miniskirt",
+"who": "Lass Yue",
+"lines": {
+"default": [
+"It drinks only Fresh Water from\nthe machines on the roof. Picky."
+]
+},
+"trainer": {
+"id": "TRID_MASTER_134",
+"class": "Lass",
+"name": "Yue",
+"team": [
+[
+134,
+75
+]
+],
+"prize": 1500,
+"sight": 6.0,
+"double": false,
+"start": [
+"I’m shopping for Vaporeon. It\npicks things by battling."
+],
+"win": [
+"Vaporeon’s decided. More\nFresh Water."
+],
+"again": [
+"It drinks only Fresh Water from\nthe machines on the roof. Picky."
+],
+"variants": {}
+},
+"pos": [
+-2.0,
+0.0,
+-7.5
+],
+"heading": 0.3737
+}
+],
+"from_house": "town007_t007r05"
+},
+"t007r0503": {
+"name": "Celadon Mansion, 3F",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go down to 2F",
+"zone": "t007r0502"
+},
+{
+"label": "Go up to 4F",
+"zone": "t007r0504"
+}
+],
+"people": [
+{
+"model": "npc_zx_df_waitress_f_0",
+"who": "game shop clerk",
+"lines": {
+"default": [
+"New games every Friday. The\nline starts Thursday night."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913,
+"action": "shop",
+"shop": [
+4,
+3,
+2,
+17,
+26,
+25,
+27,
+28,
+18,
+22,
+21,
+19,
+20,
+24,
+23
+]
+},
+{
+"model": "npc_zx_bu_child_a_m_01_0",
+"who": "boy making a trade",
+"lines": {
+"default": [
+"Trade you my Machop for your\nHaunter. Final offer."
+]
+},
+"pos": [
+-2.0,
+0.0,
+-5.0
+],
+"heading": 0.6557
+},
+{
+"model": "npc_zx_bu_schoolkids_m_3",
+"who": "boy on the other side of the trade",
+"lines": {
+"default": [
+"He doesn’t know Haunter changes\nwhen you trade it. Shh."
+]
+},
+"pos": [
+2.0,
+0.0,
+-5.0
+],
+"heading": -0.6557
+},
+{
+"model": "npc_zx_bu_schoolkids_f_1",
+"who": "girl explaining ID numbers",
+"lines": {
+"default": [
+"You can tell traded Pokémon by\ntheir ID numbers. Neat, huh?"
+]
+},
+"pos": [
+5.0,
+0.0,
+-5.0
+],
+"heading": -1.0913
+},
+{
+"model": "npc_zx_dm_middle_a_m_01_1",
+"who": "Scientist Alphonse",
+"lines": {
+"default": [
+"Jolteon shorted three machines\nonce. Never again, it promised."
+]
+},
+"trainer": {
+"id": "TRID_MASTER_135",
+"class": "Scientist",
+"name": "Alphonse",
+"team": [
+[
+135,
+75
+]
+],
+"prize": 1500,
+"sight": 6.0,
+"double": false,
+"start": [
+"I test the game machines for\nstatic. Jolteon finds the faults."
+],
+"win": [
+"A fault in my plan. Noted."
+],
+"again": [
+"Jolteon shorted three machines\nonce. Never again, it promised."
+],
+"variants": {}
+},
+"pos": [
+-5.0,
+0.0,
+-7.5
+],
+"heading": 0.7755
+}
+]
+},
+"t007r0504": {
+"name": "Celadon Mansion, 4F",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go down to 3F",
+"zone": "t007r0503"
+},
+{
+"label": "Go up to 5F",
+"zone": "t007r0505"
+}
+],
+"people": [
+{
+"model": "npc_zx_dm_adult_a_m_02_0",
+"who": "man buying a gift for his girlfriend",
+"lines": {
+"default": [
+"I’m buying my girlfriend a gift.\nIs a Fire Stone romantic?",
+"It’s warm. Warm is romantic."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+},
+{
+"model": "npc_zx_bu_child_a_m_02_0",
+"who": "boy scout",
+"lines": {
+"default": [
+"Some Pokémon evolve when you\ntouch them with a stone!"
+]
+},
+"pos": [
+-2.0,
+0.0,
+-5.0
+],
+"heading": 0.6557
+},
+{
+"model": "npc_zx_bu_child_a_f_02_3",
+"who": "girl with a Thunder Stone",
+"lines": {
+"default": [
+"I bought a Thunder Stone for my\nPikachu. It hid from it.",
+"It’s behind the counter now.\nI think we’ll wait a while."
+]
+},
+"pos": [
+2.0,
+0.0,
+-5.0
+],
+"heading": -0.6557
+},
+{
+"model": "npc_zx_df_waitress_f_0",
+"who": "gift shop staff",
+"lines": {
+"default": [
+"Evolution stones are on sale\nthis week. Gift wrap is free."
+]
+},
+"pos": [
+5.0,
+0.0,
+-5.0
+],
+"heading": -1.0913
+},
+{
+"model": "npc_zx_dm_elite_m_2",
+"who": "Ace Trainer Dax",
+"lines": {
+"default": [
+"I came up for my sister’s gift\nand battled you instead. Oops."
+]
+},
+"trainer": {
+"id": "TRID_MASTER_136",
+"class": "Ace Trainer",
+"name": "Dax",
+"team": [
+[
+136,
+75
+]
+],
+"prize": 1500,
+"sight": 6.0,
+"double": false,
+"start": [
+"Fire Stone, Flareon. Best thing\nI ever bought here."
+],
+"win": [
+"Flareon’s still warm. I’m the one\nwho’s cooled off."
+],
+"again": [
+"I came up for my sister’s gift\nand battled you instead. Oops."
+],
+"variants": {}
+},
+"pos": [
+-5.0,
+0.0,
+-7.5
+],
+"heading": 0.7755
+}
+]
+},
+"t007r0505": {
+"name": "Celadon Mansion, 5F",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go down to 4F",
+"zone": "t007r0504"
+},
+{
+"label": "Go up to 6F",
+"zone": "t007r0506"
+}
+],
+"people": [
+{
+"model": "npc_zx_dm_businessman_m_0",
+"who": "gentleman choosing a bow tie",
+"lines": {
+"default": [
+"A gentleman’s Pokémon dresses\nas well as he does.",
+"My Persian’s bow tie cost more\nthan mine. As it should."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+},
+{
+"model": "npc_zx_df_adult_b_f_01_0",
+"who": "teen girl at the accessories",
+"lines": {
+"default": [
+"These accessories are so cute.\nI want them for me!"
+]
+},
+"pos": [
+-2.0,
+0.0,
+-5.0
+],
+"heading": 0.6557
+},
+{
+"model": "npc_zx_gf_veteran_f_1",
+"who": "lady trying on a Diglett hat",
+"lines": {
+"default": [
+"Diglett hats. Who could pull one\noff? Me, obviously. Watch."
+]
+},
+"pos": [
+2.0,
+0.0,
+-5.0
+],
+"heading": -0.6557
+},
+{
+"model": "npc_zx_em_waiter_m_0",
+"who": "accessory market clerk",
+"lines": {
+"default": [
+"Handmade accessories! Each one\nsewn right here in Celadon."
+]
+},
+"pos": [
+5.0,
+0.0,
+-5.0
+],
+"heading": -1.0913,
+"action": "shop",
+"shop": [
+4,
+3,
+2,
+17,
+26,
+25,
+27,
+28,
+18,
+22,
+21,
+19,
+20,
+24,
+23
+]
+},
+{
+"model": "npc_zx_dm_old_a_m_2",
+"who": "old man buying a ribbon",
+"lines": {
+"default": [
+"My wife sends me for a ribbon\nevery year. A new color each time.",
+"I’ve not chosen right yet.\nShe wears them all anyway."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-7.5
+],
+"heading": 0.7755
+},
+{
+"model": "npc_zx_bu_child_a_m_0",
+"who": "little boy who wants ears",
+"lines": {
+"default": [
+"I want the Pikachu ears! Mom!\nMom! The ears!"
+]
+},
+"pos": [
+-2.0,
+0.0,
+-7.5
+],
+"heading": 0.3737
+},
+{
+"model": "npc_zx_gm_tall_m_01_3",
+"who": "young man with a big Pokémon",
+"lines": {
+"default": [
+"Snorlax doesn’t fit any of the\nhats. We’ve tried six."
+]
+},
+"pos": [
+2.0,
+0.0,
+-7.5
+],
+"heading": -0.3737
+}
+]
+},
+"t007r0506": {
+"name": "Celadon Mansion, 6F",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go down to 5F",
+"zone": "t007r0505"
+}
+],
+"people": [
+{
+"model": "npc_zx_bu_child_a_m_2",
+"who": "boy whose sister is a Trainer",
+"lines": {
+"default": [
+"My sister’s a Trainer. She says\nI’m too small to come along.",
+"I’m not small. I’m on the roof."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+},
+{
+"model": "npc_zx_df_backpacker_f_0",
+"who": "hiker who took the stairs",
+"lines": {
+"default": [
+"Climbed every floor by the stairs.\nA hiker doesn’t take the lift."
+]
+},
+"pos": [
+-2.0,
+0.0,
+-5.0
+],
+"heading": 0.6557
+},
+{
+"model": "npc_zx_bu_child_a_f_01_1",
+"who": "girl at the vending machines",
+"lines": {
+"default": [
+"Fresh Water, Soda Pop, Lemonade.\nI always get Lemonade."
+]
+},
+"pos": [
+2.0,
+0.0,
+-5.0
+],
+"heading": -0.6557
+},
+{
+"model": "npc_zx_df_old_a_f_0",
+"who": "old woman feeding the Pidgey",
+"lines": {
+"default": [
+"The Pidgey come up here for crumbs.\nSame time every day.",
+"They know my bag. They don’t know\nmy face."
+]
+},
+"pos": [
+5.0,
+0.0,
+-5.0
+],
+"heading": -1.0913
+},
+{
+"model": "npc_zx_dm_adult_b_m_01_1",
+"who": "man looking out over the city",
+"lines": {
+"default": [
+"You can see all of Celadon from\nup here. Even the Gym roof."
+],
+"fog": [
+"Evenings, there’s a grey line way\nout south. Fog on the sea, they say."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-7.5
+],
+"heading": 0.7755
+}
+]
+},
+"t007r0801": {
+"name": "Game Corner basement, B1F",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go down to the ground floor",
+"house": "town007_t007r06"
+},
+{
+"label": "Go down to B2F",
+"zone": "t007r0802"
+}
+],
+"people": [
+{
+"model": "npc_zx_ff_delivery_f_0",
+"who": "worker hauling machines",
+"lines": {
+"default": [
+"Mind the boxes. We’re hauling the\nold machines out.",
+"Took three years to get the\npermits. Now it’s all junk."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+},
+{
+"model": "npc_zx_df_waitress_f_0",
+"who": "Game Corner staff using the floor",
+"lines": {
+"default": [
+"We store prize boxes on this floor\nnow. Dolls, mostly."
+]
+},
+"pos": [
+-2.0,
+0.0,
+-5.0
+],
+"heading": 0.6557
+},
+{
+"model": "npc_zx_em_collector_m_0",
+"who": "Super Nerd Glenn",
+"lines": {
+"default": [
+"Old machines are full of good\ncopper. Golbat finds the wires."
+]
+},
+"trainer": {
+"id": "TRID_ROCKETM_06",
+"class": "Super Nerd",
+"name": "Glenn",
+"team": [
+[
+42,
+29
+]
+],
+"prize": 812,
+"sight": 12.0,
+"double": false,
+"start": [
+"Hey! I’m sorting cables. These\nare mine to recycle.",
+"Battle if you want, but mind\nthe pile."
+],
+"win": [
+"Boom. Cables everywhere."
+],
+"again": [
+"Old machines are full of good\ncopper. Golbat finds the wires."
+],
+"variants": {}
+},
+"pos": [
+2.0,
+0.0,
+-5.0
+],
+"heading": -0.6557
+},
+{
+"model": "npc_zx_dm_middle_a_m_0",
+"who": "Gambler Rudy",
+"lines": {
+"default": [
+"I lost plenty upstairs, years\nback. Now I play for fun only."
+]
+},
+"trainer": {
+"id": "TRID_ROCKETM_05",
+"class": "Gambler",
+"name": "Rudy",
+"team": [
+[
+109,
+29
+],
+[
+19,
+29
+],
+[
+19,
+29
+]
+],
+"prize": 812,
+"sight": 13.5,
+"double": false,
+"start": [
+"Came down to see the old floors.\nBet I can beat you too."
+],
+"win": [
+"Lost the bet. I always do."
+],
+"again": [
+"I lost plenty upstairs, years\nback. Now I play for fun only."
+],
+"variants": {}
+},
+"pos": [
+5.0,
+0.0,
+-5.0
+],
+"heading": -1.0913
+},
+{
+"model": "npc_zx_dm_middle_a_m_01_1",
+"who": "Scientist Hal",
+"lines": {
+"default": [
+"The lift still runs, slowly.\nWe take the gear up in it."
+]
+},
+"trainer": {
+"id": "TRID_ROCKETM_07",
+"class": "Scientist",
+"name": "Hal",
+"team": [
+[
+100,
+29
+]
+],
+"prize": 812,
+"sight": 10.5,
+"double": false,
+"start": [
+"This floor’s being cleared.\nWhat brings you down here?"
+],
+"win": [
+"Fine, fine. Stay clear of the\nlift. It’s half apart."
+],
+"again": [
+"The lift still runs, slowly.\nWe take the gear up in it."
+],
+"variants": {}
+},
+"pos": [
+-5.0,
+0.0,
+-7.5
+],
+"heading": 0.7755
+},
+{
+"model": "npc_zx_gf_tall_f_1",
+"who": "Beauty Nadia",
+"lines": {
+"default": [
+"It went under the old posters\nupstairs. Long gone."
+]
+},
+"trainer": {
+"id": "TRID_ROCKETW_03",
+"class": "Beauty",
+"name": "Nadia",
+"team": [
+[
+23,
+29
+],
+[
+24,
+29
+]
+],
+"prize": 812,
+"sight": 10.5,
+"double": false,
+"start": [
+"Shh. I’m looking for my lucky\ncoin. It rolled down a grate."
+],
+"win": [
+"Unlucky. Like the coin."
+],
+"again": [
+"It went under the old posters\nupstairs. Long gone."
+],
+"variants": {}
+},
+"pos": [
+-2.0,
+0.0,
+-7.5
+],
+"heading": 0.3737
+},
+{
+"model": "npc_zx_dm_middle_a_m_01_1",
+"who": "Scientist Adam",
+"lines": {
+"default": [
+"Three years of dust. Arbok sneezes\nevery time we lift a box."
+]
+},
+"trainer": {
+"id": "TRID_MASTER_024",
+"class": "Scientist",
+"name": "Adam",
+"team": [
+[
+24,
+75
+]
+],
+"prize": 1500,
+"sight": 6.0,
+"double": false,
+"start": [
+"I’m listing what was left down\nhere. Mostly broken.",
+"Arbok guards my clipboard.\nBattle?"
+],
+"win": [
+"That seems like true strength.\nI’ll write it down."
+],
+"again": [
+"Three years of dust. Arbok sneezes\nevery time we lift a box."
+],
+"variants": {}
+},
+"pos": [
+2.0,
+0.0,
+-7.5
+],
+"heading": -0.3737
+}
+],
+"from_house": "town007_t007r06"
+},
+"t007r0802": {
+"name": "Game Corner basement, B2F",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go up to B1F",
+"zone": "t007r0801"
+},
+{
+"label": "Go down to B3F",
+"zone": "t007r0803"
+}
+],
+"people": [
+{
+"model": "npc_zx_df_occult_f_2",
+"who": "Psychic Felix",
+"lines": {
+"default": [
+"Upstairs, the machines ring all\nday. Down here, only the pipes."
+]
+},
+"trainer": {
+"id": "TRID_ROCKETM_08",
+"class": "Psychic",
+"name": "Felix",
+"team": [
+[
+97,
+29
+]
+],
+"prize": 812,
+"sight": 10.5,
+"double": false,
+"start": [
+"I come down here because it’s\nquiet. Hypno likes the quiet."
+],
+"win": [
+"Hypno’s pendulum stopped. So\ndid I."
+],
+"again": [
+"Upstairs, the machines ring all\nday. Down here, only the pipes."
+],
+"variants": {}
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+},
+{
+"model": "npc_zx_dm_backpacker_m_2",
+"who": "Hiker Eugine",
+"lines": {
+"default": [
+"Four floors under the street.\nWho digs a basement this deep?"
+]
+},
+"trainer": {
+"id": "TRID_MASTER_112",
+"class": "Hiker",
+"name": "Eugine",
+"team": [
+[
+112,
+75
+]
+],
+"prize": 1500,
+"sight": 6.0,
+"double": false,
+"start": [
+"I’m paid to break up the old\nwalls. Rhydon does the work."
+],
+"win": [
+"Rhydon’s ready for more. I’m\nnot."
+],
+"again": [
+"Four floors under the street.\nWho digs a basement this deep?"
+],
+"variants": {}
+},
+"pos": [
+-2.0,
+0.0,
+-5.0
+],
+"heading": 0.6557
+}
+]
+},
+"t007r0803": {
+"name": "Game Corner basement, B3F",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go up to B2F",
+"zone": "t007r0802"
+},
+{
+"label": "Go down to B4F",
+"zone": "t007r0804"
+}
+],
+"people": [
+{
+"model": "npc_zx_df_artist_f_2",
+"who": "Pokéfan Doris",
+"lines": {
+"default": [
+"I stack prize stock for upstairs.\nGolbat keeps me company."
+]
+},
+"trainer": {
+"id": "TRID_ROCKETW_04",
+"class": "Pokéfan",
+"name": "Doris",
+"team": [
+[
+42,
+29
+]
+],
+"prize": 812,
+"sight": 7.5,
+"double": false,
+"start": [
+"You’re not the delivery? Then\nbattle me. It’s dull down here."
+],
+"win": [
+"What? I lost? Back to the boxes."
+],
+"again": [
+"I stack prize stock for upstairs.\nGolbat keeps me company."
+],
+"variants": {}
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+},
+{
+"model": "npc_zx_em_fat_m_0",
+"who": "Super Nerd Morris",
+"lines": {
+"default": [
+"The old elevator panel is going\nin my collection. With permission."
+]
+},
+"trainer": {
+"id": "TRID_ROCKETM_09",
+"class": "Super Nerd",
+"name": "Morris",
+"team": [
+[
+19,
+29
+],
+[
+100,
+29
+]
+],
+"prize": 812,
+"sight": 12.0,
+"double": false,
+"start": [
+"I collect old machines. This\nfloor is a treasure chest!"
+],
+"win": [
+"Oof. Taken down."
+],
+"again": [
+"The old elevator panel is going\nin my collection. With permission."
+],
+"variants": {}
+},
+"pos": [
+-2.0,
+0.0,
+-5.0
+],
+"heading": 0.6557
+},
+{
+"model": "npc_zx_dm_middle_a_m_01_3",
+"who": "Scientist Donnie",
+"lines": {
+"default": [
+"A few more weeks and these floors\nare empty. Then they’ll seal them."
+]
+},
+"trainer": {
+"id": "TRID_MASTER_110",
+"class": "Scientist",
+"name": "Donnie",
+"team": [
+[
+110,
+75
+]
+],
+"prize": 1500,
+"sight": 6.0,
+"double": false,
+"start": [
+"Weezing filters the old air down\nhere. Better than any fan."
+],
+"win": [
+"That seems like true strength.\nGood battle."
+],
+"again": [
+"A few more weeks and these floors\nare empty. Then they’ll seal them."
+],
+"variants": {}
+},
+"pos": [
+2.0,
+0.0,
+-5.0
+],
+"heading": -0.6557
+}
+]
+},
+"t007r0804": {
+"name": "Game Corner basement, B4F",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go up to B3F",
+"zone": "t007r0803"
+}
+],
+"people": [
+{
+"model": "npc_zx_fm_operator_m_0",
+"who": "crew foreman",
+"lines": {
+"default": [
+"This was the boss’s floor. Now\nit’s my break room.",
+"The desk’s too big for the lift.\nWe’re sawing it in half."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+},
+{
+"model": "npc_zx_ff_delivery_f_0",
+"who": "worker straining at a box",
+"lines": {
+"default": [
+"Heave! ...Okay, that box isn’t\nmoving. Next one."
+]
+},
+"pos": [
+-2.0,
+0.0,
+-5.0
+],
+"heading": 0.6557
+},
+{
+"model": "npc_zx_ff_delivery_f_0",
+"who": "worker with a Machoke",
+"lines": {
+"default": [
+"My Machoke carries two of these.\nI carry half of one."
+]
+},
+"pos": [
+2.0,
+0.0,
+-5.0
+],
+"heading": -0.6557
+},
+{
+"model": "npc_zx_df_middle_a_f_01_1",
+"who": "scientist sorting old gear",
+"lines": {
+"default": [
+"Old radio gear. All of it broken,\nthank goodness."
+]
+},
+"pos": [
+5.0,
+0.0,
+-5.0
+],
+"heading": -1.0913
+},
+{
+"model": "npc_zx_ff_police_f_0",
+"who": "police officer watching the crew",
+"lines": {
+"default": [
+"Nobody wanders off alone down\nhere. Stairs are half gone."
+],
+"signal": [
+"After that broadcast, we checked\nevery wire down here.",
+"Nothing here is live. It came\nfrom somewhere else."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-7.5
+],
+"heading": 0.7755
+},
+{
+"model": "npc_zx_fm_hunk_m_01_3",
+"who": "Game Corner manager",
+"lines": {
+"default": [
+"Once it’s clean, we’ll use this\nfloor for storage."
+]
+},
+"pos": [
+-2.0,
+0.0,
+-7.5
+],
+"heading": 0.3737
+},
+{
+"model": "npc_zx_fm_operator_m_0",
+"who": "worker up on the scaffold",
+"lines": {
+"default": [
+"Don’t look up. I’m holding a lot\nof ceiling right now."
+]
+},
+"pos": [
+2.0,
+0.0,
+-7.5
+],
+"heading": -0.3737
+},
+{
+"model": "npc_zx_dm_middle_a_m_01_0",
+"who": "scientist reading old notes",
+"lines": {
+"default": [
+"They kept good notes down here.\nMostly about snacks."
+]
+},
+"pos": [
+5.0,
+0.0,
+-7.5
+],
+"heading": -0.7755
+},
+{
+"model": "npc_zx_fm_delivery_m_0",
+"who": "worker waiting for lunch",
+"lines": {
+"default": [
+"Lunch is at noon. It’s eleven.\nThis is the longest hour."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-10.0
+],
+"heading": 0.5819
+},
+{
+"model": "npc_zx_dm_old_a_m_3",
+"who": "old gambler come to look",
+"lines": {
+"default": [
+"I lost a lot of coins to the\npeople who ran this place.",
+"Came to see where it all went.\nJust dust."
+]
+},
+"pos": [
+-2.0,
+0.0,
+-10.0
+],
+"heading": 0.2573
+},
+{
+"model": "npc_zx_bu_schoolkids_m_1",
+"who": "Youngster Shawn",
+"lines": {
+"default": [
+"Persian found an old coin under\nthe big desk. It’s mine now."
+]
+},
+"trainer": {
+"id": "TRID_MASTER_053",
+"class": "Youngster",
+"name": "Shawn",
+"team": [
+[
+53,
+75
+]
+],
+"prize": 1500,
+"sight": 6.0,
+"double": false,
+"start": [
+"My dad’s on the crew. I’m not\nsupposed to be down here.",
+"Battle quick, before he looks!"
+],
+"win": [
+"Shh! Don’t tell him I lost."
+],
+"again": [
+"Persian found an old coin under\nthe big desk. It’s mine now."
+],
+"variants": {}
+},
+"pos": [
+2.0,
+0.0,
+-10.0
+],
+"heading": -0.2573
+}
+]
+},
+"t009r0102": {
+"name": "Pokémon Mansion, 2F",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go down to the ground floor",
+"house": "town009_t009r01"
+}
+],
+"people": [
+{
+"model": "npc_zx_dm_middle_a_m_01_1",
+"who": "scientist who found a fossil in Mt. Moon",
+"lines": {
+"default": [
+"I dug this fossil out of Mt. Moon\nmyself. On my knees, for hours.",
+"The lab next door can bring a\nfossil back. Bring us yours."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+},
+{
+"model": "npc_zx_dm_middle_a_m_01_1",
+"who": "scientist on the sofa",
+"lines": {
+"default": [
+"This sofa is the softest thing on\nthe island. Don’t tell anyone."
+]
+},
+"pos": [
+-2.0,
+0.0,
+-5.0
+],
+"heading": 0.6557
+},
+{
+"model": "npc_zx_dm_middle_a_m_01_2",
+"who": "scientist who explains the room",
+"lines": {
+"default": [
+"This room is for guests. With no\nguests, it’s for long lunches."
+]
+},
+"pos": [
+2.0,
+0.0,
+-5.0
+],
+"heading": -0.6557
+}
+],
+"from_house": "town009_t009r01"
+},
+"t009r0103": {
+"name": "Pokémon Mansion, 3F",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go down to the ground floor",
+"house": "town009_t009r01"
+}
+],
+"people": [
+{
+"model": "npc_zx_df_middle_a_f_01_2",
+"who": "scientist who studies Eevee",
+"lines": {
+"default": [
+"Eevee can evolve so many ways!\nWe’re still finding out why."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+},
+{
+"model": "npc_zx_df_adult_b_f_01_2",
+"who": "assistant whose Eevee growls at the machines",
+"lines": {
+"default": [
+"My Eevee growls at the machines.\nOnly the big white one, though.",
+"I think it’s the noise. Or my hat."
+]
+},
+"pos": [
+-2.0,
+0.0,
+-5.0
+],
+"heading": 0.6557
+},
+{
+"model": "npc_zx_df_middle_a_f_01_0",
+"who": "scientist who doesn't rush evolution",
+"lines": {
+"default": [
+"Your Pokémon doesn’t want to evolve\nyet? That’s allowed, you know."
+]
+},
+"pos": [
+2.0,
+0.0,
+-5.0
+],
+"heading": -0.6557
+},
+{
+"model": "npc_zx_df_middle_a_f_01_1",
+"who": "scientist by the machine",
+"lines": {
+"default": [
+"Doesn’t this machine look like a\nwashing machine? It isn’t.",
+"I did put my lab coat in it once.\nIt came out very clean."
+]
+},
+"pos": [
+5.0,
+0.0,
+-5.0
+],
+"heading": -1.0913
+},
+{
+"model": "npc_zx_df_middle_a_f_01_0",
+"who": "very busy scientist",
+"lines": {
+"default": [
+"Busy! Busy! No time to talk.\nNone. Go away. Politely."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-7.5
+],
+"heading": 0.7755
+}
+],
+"from_house": "town009_t009r01"
+},
+"t009r0104": {
+"name": "Pokémon Mansion, 4F",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go down to the ground floor",
+"house": "town009_t009r01"
+}
+],
+"people": [
+{
+"model": "npc_zx_df_middle_a_f_01_3",
+"who": "scientist at the cold machine",
+"lines": {
+"default": [
+"This machine is cold inside. We\nkeep the oldest fossils in it."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+},
+{
+"model": "npc_zx_df_middle_a_f_01_0",
+"who": "scientist who likes small things",
+"lines": {
+"default": [
+"Everything is made of tiny parts.\nYou, me, that Omastar over there."
+]
+},
+"pos": [
+-2.0,
+0.0,
+-5.0
+],
+"heading": 0.6557
+},
+{
+"model": "npc_zx_df_middle_a_f_01_0",
+"who": "tired scientist",
+"lines": {
+"default": [
+"Some days I’d like to be a fossil.\nLots of rest. No reports."
+]
+},
+"pos": [
+2.0,
+0.0,
+-5.0
+],
+"heading": -0.6557
+},
+{
+"model": "npc_zx_dm_middle_a_m_01_3",
+"who": "scientist at the computer, who also reads the weather",
+"lines": {
+"default": [
+"Look away from the screen every\nhour. Your eyes will thank you."
+],
+"fog": [
+"The fog on the crossings doesn’t\nshow up on any of our sensors.",
+"Humidity normal. Wind normal.\nI’ve stopped looking. Mostly."
+]
+},
+"pos": [
+5.0,
+0.0,
+-5.0
+],
+"heading": -1.0913
+},
+{
+"model": "npc_zx_dm_backpacker_m_2",
+"who": "Hiker Lionel",
+"lines": {
+"default": [
+"Omastar came out of a Helix Fossil.\nThis Lab brought it back for me."
+]
+},
+"trainer": {
+"id": "TRID_MASTER_139",
+"class": "Hiker",
+"name": "Lionel",
+"team": [
+[
+139,
+75
+]
+],
+"prize": 1500,
+"sight": 6.0,
+"double": false,
+"start": [
+"I brought Omastar to show the\nscientists. Want to see it first?"
+],
+"win": [
+"Ancient, and still beaten."
+],
+"again": [
+"Omastar came out of a Helix Fossil.\nThis Lab brought it back for me."
+],
+"variants": {}
+},
+"pos": [
+-5.0,
+0.0,
+-7.5
+],
+"heading": 0.7755
+}
+],
+"from_house": "town009_t009r01"
+},
+"t009r0202": {
+"name": "Cinnabar Lab, 2F",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go down to the ground floor",
+"house": "town009_t009r02"
+},
+{
+"label": "Go up to 3F",
+"zone": "t009r0203"
+}
+],
+"people": [
+{
+"model": "npc_zx_dm_driver_m_0",
+"who": "Burglar Arnie",
+"lines": {
+"default": [
+"If you find the exit, leave the\ndoor open. Please."
+]
+},
+"trainer": {
+"id": "TRID_THIEF_02",
+"class": "Burglar",
+"name": "Arnie",
+"team": [
+[
+78,
+44
+]
+],
+"prize": 3520,
+"sight": 9.0,
+"double": false,
+"start": [
+"I came in for a look around and\nnow I can’t find the way out!"
+],
+"win": [
+"Still lost. Now beaten, too."
+],
+"again": [
+"If you find the exit, leave the\ndoor open. Please."
+],
+"variants": {}
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+},
+{
+"model": "npc_zx_dm_middle_a_m_01_1",
+"who": "Scientist Gordon",
+"lines": {
+"default": [
+"Muk was a Grimer in the cellar.\nI fed it once. It stayed."
+]
+},
+"trainer": {
+"id": "TRID_MASTER_089",
+"class": "Scientist",
+"name": "Gordon",
+"team": [
+[
+89,
+75
+]
+],
+"prize": 1500,
+"sight": 6.0,
+"double": false,
+"start": [
+"Muk and I study the Grimer that\nlive in this house."
+],
+"win": [
+"Muk is unbothered. As always."
+],
+"again": [
+"Muk was a Grimer in the cellar.\nI fed it once. It stayed."
+],
+"variants": {}
+},
+"pos": [
+-2.0,
+0.0,
+-5.0
+],
+"heading": 0.6557
+},
+{
+"model": "npc_zx_df_battlegirl_f_0",
+"who": "Coach Trainer Rita",
+"lines": {
+"default": [
+"Mind the floorboards up here.\nSome of them give."
+]
+},
+"trainer": {
+"id": "TRID_COACHW_09",
+"class": "Coach Trainer",
+"name": "Rita",
+"team": [
+[
+75,
+46
+],
+[
+51,
+46
+],
+[
+62,
+47
+]
+],
+"prize": 4700,
+"sight": 6.0,
+"double": false,
+"start": [
+"Running stairs in an old house is\nthe best training there is!"
+],
+"win": [
+"Ugh. Lost on leg day."
+],
+"again": [
+"Mind the floorboards up here.\nSome of them give."
+],
+"variants": {}
+},
+"pos": [
+2.0,
+0.0,
+-5.0
+],
+"heading": -0.6557
+},
+{
+"model": "npc_zx_dm_elite_m_0",
+"who": "Ace Trainer Louis",
+"lines": {
+"default": [
+"Primeape gets cross in the dark.\nThat’s why we train in here."
+]
+},
+"trainer": {
+"id": "TRID_ELITEM_06",
+"class": "Ace Trainer",
+"name": "Louis",
+"team": [
+[
+99,
+45
+],
+[
+57,
+46
+]
+],
+"prize": 4600,
+"sight": 14.1,
+"double": false,
+"start": [
+"You’re going to help me get\nstronger. Ready?"
+],
+"win": [
+"That helped. Ouch."
+],
+"again": [
+"Primeape gets cross in the dark.\nThat’s why we train in here."
+],
+"variants": {}
+},
+"pos": [
+5.0,
+0.0,
+-5.0
+],
+"heading": -1.0913
+}
+],
+"from_house": "town009_t009r02"
+},
+"t009r0203": {
+"name": "Cinnabar Lab, 3F",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go down to 2F",
+"zone": "t009r0202"
+},
+{
+"label": "Go down to the ground floor",
+"house": "town009_t009r02"
+}
+],
+"people": [
+{
+"model": "npc_zx_dm_driver_m_0",
+"who": "Burglar Simon",
+"lines": {
+"default": [
+"We only came in for a look. Now we\ncan’t find each other."
+]
+},
+"trainer": {
+"id": "TRID_THIEF_03",
+"class": "Burglar",
+"name": "Simon",
+"team": [
+[
+126,
+44
+],
+[
+89,
+44
+]
+],
+"prize": 3520,
+"sight": 15.0,
+"double": false,
+"start": [
+"This place is huge! Seen my buddy?\nTall, loud, lost?"
+],
+"win": [
+"Ow! Okay, no."
+],
+"again": [
+"We only came in for a look. Now we\ncan’t find each other."
+],
+"variants": {}
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+},
+{
+"model": "npc_zx_dm_middle_a_m_01_1",
+"who": "Scientist Braydon",
+"lines": {
+"default": [
+"He has a small house in Lavender\nnow, full of Pokémon.",
+"Says this one had too many rooms."
+]
+},
+"trainer": {
+"id": "TRID_RESEARCHER_10",
+"class": "Scientist",
+"name": "Braydon",
+"team": [
+[
+110,
+45
+],
+[
+82,
+45
+],
+[
+126,
+45
+]
+],
+"prize": 2700,
+"sight": 10.5,
+"double": false,
+"start": [
+"My teacher lived in this house a\nlong time ago. Mind the dust."
+],
+"win": [
+"Whew! Strong!"
+],
+"again": [
+"He has a small house in Lavender\nnow, full of Pokémon.",
+"Says this one had too many rooms."
+],
+"variants": {}
+},
+"pos": [
+-2.0,
+0.0,
+-5.0
+],
+"heading": 0.6557
+}
+],
+"from_house": "town009_t009r02"
+},
+"t009r0204": {
+"name": "Cinnabar Lab, 4F",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go down to the ground floor",
+"house": "town009_t009r02"
+}
+],
+"people": [
+{
+"model": "npc_zx_dm_driver_m_0",
+"who": "Burglar Lewis",
+"lines": {
+"default": [
+"People left all sorts down here.\nOld notebooks. Broken lamps."
+]
+},
+"trainer": {
+"id": "TRID_THIEF_01",
+"class": "Burglar",
+"name": "Lewis",
+"team": [
+[
+109,
+44
+],
+[
+109,
+44
+],
+[
+109,
+44
+],
+[
+110,
+44
+]
+],
+"prize": 3520,
+"sight": 12.0,
+"double": false,
+"start": [
+"Uh-oh. Where am I now? This\nbasement goes on forever."
+],
+"win": [
+"Ow! I give up!"
+],
+"again": [
+"People left all sorts down here.\nOld notebooks. Broken lamps."
+],
+"variants": {}
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+},
+{
+"model": "npc_zx_dm_middle_a_m_01_1",
+"who": "Scientist Ivan",
+"lines": {
+"default": [
+"My Electabuzz gets restless near\nthe sea. It always faces east.",
+"Toward the bridge, I suppose.\nIt’s never told me why."
+]
+},
+"trainer": {
+"id": "TRID_RESEARCHER_08",
+"class": "Scientist",
+"name": "Ivan",
+"team": [
+[
+125,
+45
+]
+],
+"prize": 2700,
+"sight": 15.0,
+"double": false,
+"start": [
+"All this space! I’d move my desk\ndown here if they let me."
+],
+"win": [
+"Hey! I was thinking!"
+],
+"again": [
+"My Electabuzz gets restless near\nthe sea. It always faces east.",
+"Toward the bridge, I suppose.\nIt’s never told me why."
+],
+"variants": {
+"signal": {
+"after": [
+"Last night my Electabuzz stood up\nstraight and listened to nothing.",
+"Then it sat down again. I didn’t\nlike that one bit."
+]
+}
+}
+},
+"pos": [
+-2.0,
+0.0,
+-5.0
+],
+"heading": 0.6557
+}
+],
+"from_house": "town009_t009r02"
+},
+"t010champ02": {
+"name": "Will's room",
+"model": "a_com_building_a01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go to Koga's room",
+"zone": "t010champ03"
+}
+],
+"people": [
+{
+"model": "npc_zx_em_fat_m_0",
+"who": "Will of the Elite Four (HGSS canon voice)",
+"lines": {
+"default": [
+"Welcome to the Pokémon League.\nI am Will.",
+"I trained all around the world to\nmake my psychic Pokémon strong.",
+"At last I am one of the Elite Four.\nLosing is not an option!"
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+},
+{
+"model": "npc_zx_dm_middle_a_m_2",
+"who": "Will (the same spot, later visits)",
+"lines": {
+"default": [
+"You’ve come back. I’ve trained\nsince. Xatu saw you coming."
+]
+},
+"pos": [
+-2.0,
+0.0,
+-5.0
+],
+"heading": 0.6557
+}
+],
+"from_house": "town010_t010champ"
+},
+"t010champ03": {
+"name": "Koga's room",
+"model": "a_com_building_a02",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go to Bruno's room",
+"zone": "t010champ04"
+}
+],
+"people": [
+{
+"model": "npc_zx_dm_adult_b_m_01_0",
+"who": "Koga of the Elite Four (HGSS canon voice)",
+"lines": {
+"default": [
+"Fwahahaha! I am Koga of the Elite\nFour. I live in the shadows!",
+"Confusion, sleep, poison... my\ntechniques will confound you!"
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+}
+]
+},
+"t010champ04": {
+"name": "Bruno's room",
+"model": "a_com_building_a03",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go to Karen's room",
+"zone": "t010champ05"
+}
+],
+"people": [
+{
+"model": "npc_zx_dm_adult_b_m_01_1",
+"who": "Bruno of the Elite Four (HGSS canon voice)",
+"lines": {
+"default": [
+"I am Bruno of the Elite Four. With\nhard training, there is no limit!",
+"My fighting Pokémon and I will\ngrind you down! Hoo hah!"
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+}
+]
+},
+"t010champ05": {
+"name": "Karen's room",
+"model": "a_com_building_a04",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go to the Champion's room",
+"zone": "t010champ06"
+}
+],
+"people": [
+{
+"model": "npc_zx_em_fat_m_2",
+"who": "Karen of the Elite Four (HGSS canon voice)",
+"lines": {
+"default": [
+"I am Karen of the Elite Four.\nYou’re {PLAYER}? How amusing.",
+"I love Dark-type Pokémon. Wild and\ntough. Think you can take them?"
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+},
+{
+"model": "npc_zx_dm_middle_a_m_0",
+"who": "League attendant at the Champion’s door",
+"lines": {
+"default": [
+"The Champion’s room is through\nhere. Take a breath first."
+]
+},
+"pos": [
+-2.0,
+0.0,
+-5.0
+],
+"heading": 0.6557
+},
+{
+"model": "npc_zx_dm_adult_b_m_3",
+"who": "second League attendant",
+"lines": {
+"default": [
+"We open this door for very few.\nGood luck in there."
+]
+},
+"pos": [
+2.0,
+0.0,
+-5.0
+],
+"heading": -0.6557
+}
+]
+},
+"t010champ06": {
+"name": "the Champion's room",
+"model": "a_t03_g01",
+"spawn": [
+0,
+0,
+-0.8
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go on to the Hall of Fame",
+"zone": "t010champ07"
+}
+],
+"people": [
+{
+"model": "npc_zx_dm_middle_a_m_0",
+"who": "Lance, Champion (HGSS canon voice; one Watch line after the title)",
+"lines": {
+"default": [
+"I’ve been waiting for you, {PLAYER}.\nI knew you’d reach me here.",
+"No more words. As Champion, I,\nLance the dragon master, accept!"
+]
+},
+"pos": [
+5,
+0.0,
+-6
+],
+"heading": -0.7658
+},
+{
+"model": "npc_zx_dm_old_a_m_0",
+"who": "Professor Oak, arriving after the title",
+"lines": {
+"default": [
+"{PLAYER}! Champion of the League!\nI can hardly believe it.",
+"Your bond with your Pokémon did\nthis. Your {S} most of all."
+]
+},
+"pos": [
+-5,
+0.0,
+-5
+],
+"heading": 0.8721
+}
+]
+},
+"t010champ07": {
+"name": "the Hall of Fame",
+"model": "a_t03_g01",
+"spawn": [
+0,
+0,
+-0.8
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go back to the hall",
+"house": "town010_t010champ"
+}
+],
+"people": [
+{
+"model": "npc_zx_dm_adult_b_m_3",
+"who": "Lance in the Hall of Fame",
+"lines": {
+"default": [
+"This is the Hall of Fame. Every\nChampion and their team is here.",
+"Let’s record you and your Pokémon.\nThey’ve earned it as much as you."
+]
+},
+"pos": [
+5,
+0.0,
+-6
+],
+"heading": -0.7658
+}
+]
+},
+"t011g0101": {
+"name": "Saffron's north gate",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [
+{
+"world": [
+873.09,
+-8.31,
+-1078.11
+],
+"heading": 0.0
+},
+{
+"world": [
+873.09,
+-8.47,
+-1069.11
+],
+"heading": 0.0
+},
+{
+"world": [
+796.5,
+1.16,
+-670.23
+],
+"heading": 0.0
+}
+],
+"exits": [
+{
+"label": "Go out to Saffron City",
+"out": [
+797.22,
+1.47,
+-663.03
+],
+"heading": 0.0997
+},
+{
+"label": "Go out to Route 5",
+"out": [
+873.09,
+-8.37,
+-1111.05
+],
+"heading": 3.1416
+}
+],
+"people": [
+{
+"model": "npc_zx_em_police_m_0",
+"who": "gate guard who keeps a drinks stand by his desk",
+"lines": {
+"default": [
+"Busy gate, this one. Everybody’s\non their way to Saffron.",
+"Help yourself to a drink from the\nstand. Walking’s thirsty work."
+],
+"signal": [
+"We’ve had word from the League.\nTravel in pairs at most, they say."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+}
+]
+},
+"t011g0201": {
+"name": "Saffron's west gate",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [
+{
+"world": [
+815.22,
+1.37,
+-254.43
+],
+"heading": 0.0
+},
+{
+"world": [
+783.09,
+3.87,
+90.0
+],
+"heading": 0.0
+}
+],
+"exits": [
+{
+"label": "Go out to Saffron City",
+"out": [
+816.12,
+2.29,
+-280.53
+],
+"heading": 3.1071
+},
+{
+"label": "Go out to Route 6",
+"out": [
+783.09,
+3.32,
+100.8
+],
+"heading": 0.0
+}
+],
+"people": [
+{
+"model": "npc_zx_em_police_m_0",
+"who": "gate guard whose sister works at Silph",
+"lines": {
+"default": [
+"My sister works up at Silph. She\nsays I should get a desk job too.",
+"Desks don’t have fresh air, though.\nI’ll stay at my gate."
+],
+"fog": [
+"Folks heading for the crossings come\nback before dusk now. The fog, see."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+},
+{
+"model": "npc_zx_bu_schoolkids_m_3",
+"who": "young camper resting with his Growlithe",
+"lines": {
+"default": [
+"My Growlithe stopped dead on the\nroad and sniffed. It found a coin!",
+"When your Pokémon stops like that,\nlook around. It’s found something."
+]
+},
+"pos": [
+-2.0,
+0.0,
+-5.0
+],
+"heading": 0.6557
+}
+]
+},
+"t011g0301": {
+"name": "Saffron's south gate",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [
+{
+"world": [
+150.3,
+-0.43,
+-444.69
+],
+"heading": 0.0
+},
+{
+"world": [
+580.5,
+1.44,
+-483.66
+],
+"heading": 0.0
+}
+],
+"exits": [
+{
+"label": "Go out to Saffron City",
+"out": [
+583.92,
+1.43,
+-478.53
+],
+"heading": 0.588
+},
+{
+"label": "Go out to Route 7",
+"out": [
+141.3,
+-0.62,
+-444.69
+],
+"heading": -1.5708
+}
+],
+"people": [
+{
+"model": "npc_zx_em_police_m_0",
+"who": "gate guard who works nights and likes the quiet hours",
+"lines": {
+"default": [
+"I work nights here. Nobody comes\nthrough after ten except Hoothoot."
+],
+"fog": [
+"There’s fog on the crossings every\ndusk now. Nobody tries them after."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+},
+{
+"model": "npc_zx_df_adult_b_f_1",
+"who": "traveller from Lavender, resting her feet",
+"lines": {
+"default": [
+"I walked from Lavender this morning.\nMy shoes didn’t make it. I did.",
+"Saffron has good shoe shops, at\nleast. That’s my first stop."
+]
+},
+"pos": [
+-2.0,
+0.0,
+-5.0
+],
+"heading": 0.6557
+},
+{
+"model": "npc_zx_dm_backpacker_m_2",
+"who": "Hiker Benjamin",
+"lines": {
+"default": [
+"Sandslash curls up in any ditch for\nthe night. Best camping buddy going."
+]
+},
+"trainer": {
+"id": "TRID_MASTER_028",
+"class": "Hiker",
+"name": "Benjamin",
+"team": [
+[
+28,
+75
+]
+],
+"prize": 1500,
+"sight": 6.0,
+"double": false,
+"start": [
+"I’ve walked every road in Kanto\nwith one Pokémon. My Sandslash.",
+"Think you can match the two of us?"
+],
+"win": [
+"That’s some real strength!\nSandslash is impressed. So am I."
+],
+"again": [
+"Sandslash curls up in any ditch for\nthe night. Best camping buddy going."
+],
+"variants": {
+"signal": {
+"after": [
+"They turned us back on the bridge\nroad. So here we are, in a gate."
+]
+}
+}
+},
+"pos": [
+2.0,
+0.0,
+-5.0
+],
+"heading": -0.6557
+}
+]
+},
+"t011g0401": {
+"name": "Saffron's east gate",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [
+{
+"world": [
+1032.12,
+1.46,
+-482.49
+],
+"heading": 0.0
+},
+{
+"world": [
+1347.03,
+1.1,
+-313.29
+],
+"heading": 0.0
+}
+],
+"exits": [
+{
+"label": "Go out to Saffron City",
+"out": [
+1024.02,
+1.93,
+-478.53
+],
+"heading": -1.1161
+},
+{
+"label": "Go out to Route 8",
+"out": [
+1358.73,
+0.72,
+-313.74
+],
+"heading": 1.6092
+}
+],
+"people": [
+{
+"model": "npc_zx_ff_police_f_0",
+"who": "gate guard who used to hike before his knees gave out",
+"lines": {
+"default": [
+"I used to climb every hill around.\nNow I watch hikers walk past me.",
+"You learn who’s ready by their\nboots. Yours look all right."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+},
+{
+"model": "npc_zx_dm_backpacker_m_1",
+"who": "Hiker Richter",
+"lines": {
+"default": [
+"Cubone and I climbed Mt. Moon last\nweek. It carried the snacks."
+]
+},
+"trainer": {
+"id": "TRID_MASTER_104",
+"class": "Hiker",
+"name": "Richter",
+"team": [
+[
+104,
+70
+]
+],
+"prize": 1400,
+"sight": 6.0,
+"double": false,
+"start": [
+"My Cubone has climbed every\nmountain I have. Every single one.",
+"Let’s see if you can keep up!"
+],
+"win": [
+"That’s some real strength!\nCubone, we’ve got work to do."
+],
+"again": [
+"Cubone and I climbed Mt. Moon last\nweek. It carried the snacks."
+],
+"variants": {}
+},
+"pos": [
+-2.0,
+0.0,
+-5.0
+],
+"heading": 0.6557
+}
+]
+},
+"t011r0102": {
+"name": "Upstairs, 2F",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go down to the ground floor",
+"house": "town011_t011r01"
+}
+],
+"people": [
+{
+"model": "npc_zx_bu_child_a_f_02_3",
+"who": "the Copycat, a girl who copies everyone",
+"lines": {
+"default": [
+"Hi! I’m... wait, who are you?\nOkay! Hi! I’m {PLAYER}!",
+"Ha! You look so confused! I copy\neverybody. It’s my best trick.",
+"Watch this one. “No comment!\nGet that camera off my Raichu!”"
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+},
+{
+"model": "npc_zx_bu_schoolkids_m_0",
+"who": "the Copycat’s friend, playing a game",
+"lines": {
+"default": [
+"I’m playing a game where all the\nPokémon are little cubes.",
+"My cube Snorlax won’t wake up.\nJust like a real one!"
+]
+},
+"pos": [
+-2.0,
+0.0,
+-5.0
+],
+"heading": 0.6557
+}
+],
+"from_house": "town011_t011r01"
+},
+"t011r0402": {
+"name": "Silph Co., 2F",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go down to the ground floor",
+"house": "town011_t011r04"
+},
+{
+"label": "Go up to 3F",
+"zone": "t011r0403"
+}
+],
+"people": [
+{
+"model": "npc_zx_df_middle_a_f_01_1",
+"who": "Silph staffer in the Potion lab",
+"lines": {
+"default": [
+"This floor is the Potion lab.\nIt smells like berries in here."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+},
+{
+"model": "npc_zx_em_police_m_0",
+"who": "Officer Harlan",
+"lines": {
+"default": [
+"My Raticate does the night rounds\nwith me. It finds every dropped snack."
+]
+},
+"trainer": {
+"id": "TRID_ROCKETM_13",
+"class": "Officer",
+"name": "Harlan",
+"team": [
+[
+20,
+33
+]
+],
+"prize": 924,
+"sight": 7.5,
+"double": false,
+"start": [
+"Visitor pass? ...You haven’t got one.\nWell, a battle will do instead."
+],
+"win": [
+"All right, all right. You’re clear."
+],
+"again": [
+"My Raticate does the night rounds\nwith me. It finds every dropped snack."
+],
+"variants": {}
+},
+"pos": [
+-2.0,
+0.0,
+-5.0
+],
+"heading": 0.6557
+},
+{
+"model": "npc_zx_dm_middle_a_m_01_0",
+"who": "Scientist Jerry",
+"lines": {
+"default": [
+"My Electabuzz helps me test\nbatteries. It hums at a dud one."
+]
+},
+"trainer": {
+"id": "TRID_RESEARCHER_02",
+"class": "Scientist",
+"name": "Jerry",
+"team": [
+[
+125,
+35
+]
+],
+"prize": 2100,
+"sight": 9.0,
+"double": false,
+"start": [
+"This floor’s a maze. Lost already?\nBattle me and I’ll point the way."
+],
+"win": [
+"Good. Very good. Left, then left."
+],
+"again": [
+"My Electabuzz helps me test\nbatteries. It hums at a dud one."
+],
+"variants": {
+"seafoam": {
+"after": [
+"Saw the bridge Electabuzz on the news,\nwalking home. Mine hummed all night."
+]
+}
+}
+},
+"pos": [
+2.0,
+0.0,
+-5.0
+],
+"heading": -0.6557
+},
+{
+"model": "npc_zx_em_fat_m_2",
+"who": "Super Nerd Wesley",
+"lines": {
+"default": [
+"The blue tiles are warp panels.\nStep on one and you’re elsewhere."
+]
+},
+"trainer": {
+"id": "TRID_ROCKETM_12",
+"class": "Super Nerd",
+"name": "Wesley",
+"team": [
+[
+109,
+33
+],
+[
+109,
+33
+],
+[
+109,
+33
+]
+],
+"prize": 924,
+"sight": 7.5,
+"double": false,
+"start": [
+"I test air filters with my Koffing.\nIt gets stuffy in here. Battle?"
+],
+"win": [
+"Whew. Open a window, would you?"
+],
+"again": [
+"The blue tiles are warp panels.\nStep on one and you’re elsewhere."
+],
+"variants": {}
+},
+"pos": [
+5.0,
+0.0,
+-5.0
+],
+"heading": -1.0913
+},
+{
+"model": "npc_zx_dm_middle_a_m_01_2",
+"who": "Scientist Connor",
+"lines": {
+"default": [
+"I make filters for Weezing gas.\nThe lab smells much better now."
+]
+},
+"trainer": {
+"id": "TRID_RESEARCHER_01",
+"class": "Scientist",
+"name": "Connor",
+"team": [
+[
+110,
+35
+]
+],
+"prize": 2100,
+"sight": 10.5,
+"double": false,
+"start": [
+"Oh! A visitor! I don’t get many.\nLet’s battle. My Weezing is bored."
+],
+"win": [
+"Ha! It’s not bored now."
+],
+"again": [
+"I make filters for Weezing gas.\nThe lab smells much better now."
+],
+"variants": {}
+},
+"pos": [
+-5.0,
+0.0,
+-7.5
+],
+"heading": 0.7755
+}
+],
+"from_house": "town011_t011r04"
+},
+"t011r0403": {
+"name": "Silph Co., 3F",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go down to 2F",
+"zone": "t011r0402"
+},
+{
+"label": "Go up to 4F",
+"zone": "t011r0404"
+}
+],
+"people": [
+{
+"model": "npc_zx_df_waitress_f_0",
+"who": "Silph sales clerk",
+"lines": {
+"default": [
+"I sell Escape Ropes. Mostly to\npeople who never get lost."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913,
+"action": "shop",
+"shop": [
+4,
+3,
+2,
+17,
+26,
+25,
+27,
+28,
+18,
+22,
+21,
+19,
+20,
+24,
+23
+]
+},
+{
+"model": "npc_zx_ff_delivery_f_0",
+"who": "delivery worker looking for the right floor",
+"lines": {
+"default": [
+"Delivery for the fifth floor.\nWhich warp panel goes up? Any idea?"
+]
+},
+"pos": [
+-2.0,
+0.0,
+-5.0
+],
+"heading": 0.6557
+},
+{
+"model": "npc_zx_em_collector_m_0",
+"who": "Super Nerd Gil",
+"lines": {
+"default": [
+"Locked doors here open with a Card\nKey. Staff carry them. Not me, sadly."
+]
+},
+"trainer": {
+"id": "TRID_ROCKETM_14",
+"class": "Super Nerd",
+"name": "Gil",
+"team": [
+[
+93,
+33
+]
+],
+"prize": 924,
+"sight": 10.5,
+"double": false,
+"start": [
+"I fix computers at night. Haunter\nkeeps me company. Want to battle?"
+],
+"win": [
+"Haunter’s laughing at me again."
+],
+"again": [
+"Locked doors here open with a Card\nKey. Staff carry them. Not me, sadly."
+],
+"variants": {}
+},
+"pos": [
+2.0,
+0.0,
+-5.0
+],
+"heading": -0.6557
+},
+{
+"model": "npc_zx_dm_middle_a_m_01_3",
+"who": "Scientist Jose",
+"lines": {
+"default": [
+"Silph lets me study what I like.\nThis month it’s Magmar’s flames."
+]
+},
+"trainer": {
+"id": "TRID_RESEARCHER_03",
+"class": "Scientist",
+"name": "Jose",
+"team": [
+[
+88,
+35
+],
+[
+126,
+35
+]
+],
+"prize": 2100,
+"sight": 12.0,
+"double": false,
+"start": [
+"I study Pokémon all day long.\nLet’s see what yours can do!"
+],
+"win": [
+"You really got me! Good data, though."
+],
+"again": [
+"Silph lets me study what I like.\nThis month it’s Magmar’s flames."
+],
+"variants": {}
+},
+"pos": [
+5.0,
+0.0,
+-5.0
+],
+"heading": -1.0913
+}
+]
+},
+"t011r0404": {
+"name": "Silph Co., 4F",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go down to 3F",
+"zone": "t011r0403"
+},
+{
+"label": "Go up to 5F",
+"zone": "t011r0405"
+}
+],
+"people": [
+{
+"model": "npc_zx_dm_adult_b_m_01_1",
+"who": "Silph staffer on a quiet break",
+"lines": {
+"default": [
+"Shhh! I’m not hiding. I’m on break.\nIn the supply closet. Quietly."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+},
+{
+"model": "npc_sh2_police",
+"who": "Officer Clancy",
+"lines": {
+"default": [
+"My Electrode checks the halls at\nnight. It rolls past every door."
+]
+},
+"trainer": {
+"id": "TRID_ROCKETM_16",
+"class": "Officer",
+"name": "Clancy",
+"team": [
+[
+109,
+33
+],
+[
+101,
+33
+]
+],
+"prize": 924,
+"sight": 9.0,
+"double": false,
+"start": [
+"Hold it! This floor is staff only.\nShow me what you’ve got, then."
+],
+"win": [
+"Okay. You can look around."
+],
+"again": [
+"My Electrode checks the halls at\nnight. It rolls past every door."
+],
+"variants": {}
+},
+"pos": [
+-2.0,
+0.0,
+-5.0
+],
+"heading": 0.6557
+},
+{
+"model": "npc_zx_dm_businessman_m_0",
+"who": "Gentleman Ellis",
+"lines": {
+"default": [
+"I came to buy Silph’s new Potions\nfor my shop in Celadon."
+]
+},
+"trainer": {
+"id": "TRID_ROCKETM_15",
+"class": "Gentleman",
+"name": "Ellis",
+"team": [
+[
+19,
+33
+],
+[
+88,
+33
+]
+],
+"prize": 924,
+"sight": 14.4,
+"double": false,
+"start": [
+"I’m waiting on a meeting upstairs.\nIt’s late. A battle passes the time."
+],
+"win": [
+"Oh my. That passed rather quickly."
+],
+"again": [
+"I came to buy Silph’s new Potions\nfor my shop in Celadon."
+],
+"variants": {}
+},
+"pos": [
+2.0,
+0.0,
+-5.0
+],
+"heading": -0.6557
+},
+{
+"model": "npc_zx_dm_middle_a_m_01_1",
+"who": "Scientist Rodney",
+"lines": {
+"default": [
+"The doors up here need a Card Key.\nMy Voltorb test the locks for us."
+]
+},
+"trainer": {
+"id": "TRID_RESEARCHER_04",
+"class": "Scientist",
+"name": "Rodney",
+"team": [
+[
+100,
+35
+],
+[
+100,
+35
+],
+[
+101,
+35
+]
+],
+"prize": 2100,
+"sight": 7.5,
+"double": false,
+"start": [
+"My Pokémon are my best helpers!\nLet’s see if they help me win."
+],
+"win": [
+"Oh! They helped you win instead."
+],
+"again": [
+"The doors up here need a Card Key.\nMy Voltorb test the locks for us."
+],
+"variants": {}
+},
+"pos": [
+5.0,
+0.0,
+-5.0
+],
+"heading": -1.0913
+},
+{
+"model": "npc_sh2_karate",
+"who": "Black Belt Masahiro",
+"lines": {
+"default": [
+"I train at the Fighting Dojo by\nnight. By day, Machop and I lift boxes."
+]
+},
+"trainer": {
+"id": "TRID_MASTER_066",
+"class": "Black Belt",
+"name": "Masahiro",
+"team": [
+[
+66,
+65
+]
+],
+"prize": 1300,
+"sight": 6.0,
+"double": false,
+"start": [
+"My Machop carries the heavy crates\nup here. Strongest worker in Silph!",
+"Think you can beat it? Show me!"
+],
+"win": [
+"That’s some real strength! Oof."
+],
+"again": [
+"I train at the Fighting Dojo by\nnight. By day, Machop and I lift boxes."
+],
+"variants": {}
+},
+"pos": [
+-5.0,
+0.0,
+-7.5
+],
+"heading": 0.7755
+}
+]
+},
+"t011r0405": {
+"name": "Silph Co., 5F",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go down to 4F",
+"zone": "t011r0404"
+},
+{
+"label": "Go up to 6F",
+"zone": "t011r0406"
+}
+],
+"people": [
+{
+"model": "npc_zx_df_middle_a_f_01_1",
+"who": "Silph staffer who drops Poké Balls off the roof",
+"lines": {
+"default": [
+"This floor studies Poké Balls.\nWe drop them off the roof for tests."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+},
+{
+"model": "npc_zx_df_adult_b_f_1",
+"who": "Silph staffer worn out from battling visitors",
+"lines": {
+"default": [
+"Don’t look at me! I lost three\nbattles before lunch. I need a nap."
+]
+},
+"pos": [
+-2.0,
+0.0,
+-5.0
+],
+"heading": 0.6557
+},
+{
+"model": "npc_zx_df_middle_a_f_01_1",
+"who": "scientist proud of Porygon",
+"lines": {
+"default": [
+"Porygon was made right here at\nSilph. I wasn’t born yet. I still brag."
+]
+},
+"pos": [
+2.0,
+0.0,
+-5.0
+],
+"heading": -0.6557
+},
+{
+"model": "npc_zx_df_waitress_f_0",
+"who": "Silph staffer whose Pokémon only Tackles",
+"lines": {
+"default": [
+"Over two hundred moves out there,\nand my Rattata only ever uses Tackle."
+]
+},
+"pos": [
+5.0,
+0.0,
+-5.0
+],
+"heading": -1.0913
+},
+{
+"model": "npc_zx_dm_adult_b_m_0",
+"who": "man who traded his Kadabra and got it back",
+"lines": {
+"default": [
+"Some Pokémon evolve when traded.\nMy friend traded my Kadabra back...",
+"...as an Alakazam. It still sulks\nabout the trip."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-7.5
+],
+"heading": 0.7755
+},
+{
+"model": "npc_zx_ff_delivery_f_0",
+"who": "Silph radio repairman",
+"lines": {
+"default": [
+"I fix radios for Silph. Every one\nI touch comes back working."
+],
+"signal": [
+"Every radio in town picked up that\nvoice. That’s not a fault I can fix."
+]
+},
+"pos": [
+-2.0,
+0.0,
+-7.5
+],
+"heading": 0.3737
+},
+{
+"model": "npc_zx_df_tourist_f_0",
+"who": "visitor on a tour whose guide went for coffee",
+"lines": {
+"default": [
+"I came for the tour. My guide went\nto get coffee an hour ago."
+]
+},
+"pos": [
+2.0,
+0.0,
+-7.5
+],
+"heading": -0.3737
+},
+{
+"model": "npc_zx_em_police_m_0",
+"who": "Officer Bram",
+"lines": {
+"default": [
+"My Drowzee knows who’s been dozing\non shift. It tells me. Nobody likes it."
+]
+},
+"trainer": {
+"id": "TRID_ROCKETM_17",
+"class": "Officer",
+"name": "Bram",
+"team": [
+[
+23,
+33
+],
+[
+97,
+33
+]
+],
+"prize": 924,
+"sight": 9.0,
+"double": false,
+"start": [
+"You must be the visitor I heard\nabout. Pass check! By battle."
+],
+"win": [
+"Fair enough. Enjoy the tour."
+],
+"again": [
+"My Drowzee knows who’s been dozing\non shift. It tells me. Nobody likes it."
+],
+"variants": {}
+},
+"pos": [
+5.0,
+0.0,
+-7.5
+],
+"heading": -0.7755
+},
+{
+"model": "npc_zx_df_elite_f_3",
+"who": "Ace Trainer Nadia",
+"lines": {
+"default": [
+"*cough* My Arbok sleeps on my scarf.\nI think that’s where the cold’s from."
+]
+},
+"trainer": {
+"id": "TRID_ROCKETW_05",
+"class": "Ace Trainer",
+"name": "Nadia",
+"team": [
+[
+41,
+33
+],
+[
+24,
+33
+]
+],
+"prize": 924,
+"sight": 6.0,
+"double": false,
+"start": [
+"Lunch-break battle! I’ve got ten\nminutes and two Pokémon. Go!"
+],
+"win": [
+"*cough* I’ve got a cold, that’s all."
+],
+"again": [
+"*cough* My Arbok sleeps on my scarf.\nI think that’s where the cold’s from."
+],
+"variants": {}
+},
+"pos": [
+-5.0,
+0.0,
+-10.0
+],
+"heading": 0.5819
+},
+{
+"model": "npc_la2_ninja2",
+"who": "Juggler Dalton",
+"lines": {
+"default": [
+"Silph’s party is up on 11F later.\nI juggle Poké Balls. Empty ones."
+]
+},
+"trainer": {
+"id": "TRID_JUGGLER_01",
+"class": "Juggler",
+"name": "Dalton",
+"team": [
+[
+97,
+34
+],
+[
+93,
+34
+],
+[
+64,
+34
+]
+],
+"prize": 1360,
+"sight": 10.5,
+"double": false,
+"start": [
+"Whoa, a kid! Here for the party?\nI’m the act. Let’s rehearse!"
+],
+"win": [
+"Dropped every ball. Oh goodness!"
+],
+"again": [
+"Silph’s party is up on 11F later.\nI juggle Poké Balls. Empty ones."
+],
+"variants": {}
+},
+"pos": [
+-2.0,
+0.0,
+-10.0
+],
+"heading": 0.2573
+},
+{
+"model": "npc_zx_dm_middle_a_m_01_3",
+"who": "Scientist Beau",
+"lines": {
+"default": [
+"My Muk tests how sticky a ball can\nget before it won’t open. Very."
+]
+},
+"trainer": {
+"id": "TRID_RESEARCHER_05",
+"class": "Scientist",
+"name": "Beau",
+"team": [
+[
+89,
+35
+]
+],
+"prize": 2100,
+"sight": 15.0,
+"double": false,
+"start": [
+"We test Poké Ball shells on this\nfloor! Let’s test your Pokémon."
+],
+"win": [
+"Oh man! Blast it! Good shells, though."
+],
+"again": [
+"My Muk tests how sticky a ball can\nget before it won’t open. Very."
+],
+"variants": {}
+},
+"pos": [
+2.0,
+0.0,
+-10.0
+],
+"heading": -0.2573
+}
+]
+},
+"t011r0406": {
+"name": "Silph Co., 6F",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go down to 5F",
+"zone": "t011r0405"
+},
+{
+"label": "Go up to 7F",
+"zone": "t011r0407"
+}
+],
+"people": [
+{
+"model": "npc_zx_em_waiter_m_0",
+"who": "mail room clerk who reads the children's letters",
+"lines": {
+"default": [
+"Half the mail Silph gets is from\nkids. They draw the ball they want.",
+"One wanted a Poké Ball with a bed\nin it. We pinned that one up."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913,
+"action": "shop",
+"shop": [
+4,
+3,
+2,
+17,
+26,
+25,
+27,
+28,
+18,
+22,
+21,
+19,
+20,
+24,
+23
+]
+},
+{
+"model": "npc_zx_dm_adult_b_m_01_3",
+"who": "newly engaged office worker (he)",
+"lines": {
+"default": [
+"We’re getting married in the spring.\nShe asked me. In the lift.",
+"I’d had a ring in my coat for four\nmonths. I was waiting for the moment."
+]
+},
+"pos": [
+-2.0,
+0.0,
+-5.0
+],
+"heading": 0.6557
+},
+{
+"model": "npc_zx_df_artist_f_3",
+"who": "newly engaged office worker (she)",
+"lines": {
+"default": [
+"He carried that ring for four months.\nI found it looking for a pen.",
+"So I asked him first.\nSomebody had to."
+]
+},
+"pos": [
+2.0,
+0.0,
+-5.0
+],
+"heading": -0.6557
+},
+{
+"model": "npc_zx_df_adult_b_f_01_2",
+"who": "office worker who follows the news",
+"lines": {
+"default": [
+"Did you see Lt. Surge on the news?\nHis Raichu walked out of the Gym.",
+"They found it on the old Seafoam\nbridge, with the two Electabuzz."
+],
+"seafoam": [
+"Lt. Surge’s Raichu came home, and the\ntwo Electabuzz walked with it.",
+"The whole office watched the clip at\nlunch. Nobody said much after."
+]
+},
+"pos": [
+5.0,
+0.0,
+-5.0
+],
+"heading": -1.0913
+},
+{
+"model": "npc_zx_dm_old_a_m_3",
+"who": "employee of thirty-one years who takes the stairs",
+"lines": {
+"default": [
+"Thirty-one years at Silph, and I\nstill take the stairs.",
+"The lift is faster. You meet more\npeople on the stairs, though."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-7.5
+],
+"heading": 0.7755
+},
+{
+"model": "npc_zx_dm_businessman_m_0",
+"who": "Office Worker Rina",
+"lines": {
+"default": [
+"Meowth sits on my desk all day.\nIt bats my pens onto the floor."
+]
+},
+"trainer": {
+"id": "TRID_ROCKETW_06",
+"class": "Office Worker",
+"name": "Rina",
+"team": [
+[
+52,
+33
+],
+[
+20,
+33
+]
+],
+"prize": 924,
+"sight": 9.0,
+"double": false,
+"start": [
+"Lunch break! Just enough time\nfor one battle. Ready?"
+],
+"win": [
+"My break’s over and I lost.\nTwo bad things at once."
+],
+"again": [
+"Meowth sits on my desk all day.\nIt bats my pens onto the floor."
+],
+"variants": {}
+},
+"pos": [
+-2.0,
+0.0,
+-7.5
+],
+"heading": 0.3737
+},
+{
+"model": "npc_zx_em_police_m_0",
+"who": "Officer Dirk",
+"lines": {
+"default": [
+"Nights it’s me, Raticate and Golbat.\nGolbat likes the dark corridors."
+]
+},
+"trainer": {
+"id": "TRID_ROCKETM_18",
+"class": "Officer",
+"name": "Dirk",
+"team": [
+[
+20,
+33
+],
+[
+42,
+33
+]
+],
+"prize": 924,
+"sight": 6.0,
+"double": false,
+"start": [
+"Visitor? You’ve got your badge on.\nFine. Let’s see you battle."
+],
+"win": [
+"Badge checks out. So do you."
+],
+"again": [
+"Nights it’s me, Raticate and Golbat.\nGolbat likes the dark corridors."
+],
+"variants": {}
+},
+"pos": [
+2.0,
+0.0,
+-7.5
+],
+"heading": -0.3737
+},
+{
+"model": "npc_zx_dm_middle_a_m_01_2",
+"who": "Scientist Taylor",
+"lines": {
+"default": [
+"Magmar keeps my tea warm up here.\nThe lab never let me do that.",
+"Maybe the copier did me a favor."
+]
+},
+"trainer": {
+"id": "TRID_RESEARCHER_06",
+"class": "Scientist",
+"name": "Taylor",
+"team": [
+[
+81,
+35
+],
+[
+81,
+35
+],
+[
+126,
+35
+]
+],
+"prize": 2100,
+"sight": 7.5,
+"double": false,
+"start": [
+"They moved my workbench out of the\nlab to make room for a copier.",
+"A copier! I need to battle\nsomebody. You’ll do."
+],
+"win": [
+"Lost to a kid and a copier\nin the same week."
+],
+"again": [
+"Magmar keeps my tea warm up here.\nThe lab never let me do that.",
+"Maybe the copier did me a favor."
+],
+"variants": {}
+},
+"pos": [
+5.0,
+0.0,
+-7.5
+],
+"heading": -0.7755
+}
+]
+},
+"t011r0407": {
+"name": "Silph Co., 7F",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go down to 6F",
+"zone": "t011r0406"
+},
+{
+"label": "Go up to 8F",
+"zone": "t011r0408"
+}
+],
+"people": [
+{
+"model": "npc_zx_fm_operator_m_0",
+"who": "worker in line at the drinks machine",
+"lines": {
+"default": [
+"The machine eats coins. Hit it on\nthe left side, not the right."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+},
+{
+"model": "npc_zx_df_adult_a_f_0",
+"who": "new intern, second in line",
+"lines": {
+"default": [
+"First week here. I’ve been lost six\ntimes. Every floor looks the same.",
+"I’m following him to the drinks\nmachine. It’s a start."
+]
+},
+"pos": [
+-2.0,
+0.0,
+-5.0
+],
+"heading": 0.6557
+},
+{
+"model": "npc_sh2_workerF",
+"who": "tester who opens and closes Poké Balls by hand",
+"lines": {
+"default": [
+"Every Poké Ball gets tested by hand.\nI open and shut three hundred a day.",
+"My thumb is stronger than my whole\narm now. Want to arm wrestle it?"
+]
+},
+"pos": [
+2.0,
+0.0,
+-5.0
+],
+"heading": -0.6557
+},
+{
+"model": "npc_zx_dm_old_a_m_0",
+"who": "older staff member who once gave a boy from Pallet a Lapras",
+"lines": {
+"default": [
+"A boy from Pallet came up these\nstairs three years ago.",
+"I gave him a Lapras I couldn’t keep.\nHe wrote once. It’s happy, he said.",
+"I keep the letter in my desk."
+]
+},
+"pos": [
+5.0,
+0.0,
+-5.0
+],
+"heading": -1.0913
+},
+{
+"model": "npc_zx_df_artist_f_3",
+"who": "designer who picked the Ultra Ball's yellow",
+"lines": {
+"default": [
+"The yellow on the Ultra Ball was my\nidea. Nobody believes me.",
+"I have the sketches! Somewhere."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-7.5
+],
+"heading": 0.7755
+},
+{
+"model": "npc_zx_dm_middle_a_m_0",
+"who": "writer of the leaflet in every Poké Ball box",
+"lines": {
+"default": [
+"I write the leaflet in every box\nof Poké Balls. Step one: throw.",
+"There are nine steps. Nobody has\never read past step one."
+]
+},
+"pos": [
+-2.0,
+0.0,
+-7.5
+],
+"heading": 0.3737
+},
+{
+"model": "npc_zx_df_tourist_f_0",
+"who": "staff member whose Chansey comes to work",
+"lines": {
+"default": [
+"My Chansey comes to work with me.\nIt carries the mugs in its pouch.",
+"It hasn’t spilled a drop in five\nyears. I spill every morning."
+]
+},
+"pos": [
+2.0,
+0.0,
+-7.5
+],
+"heading": -0.3737
+},
+{
+"model": "npc_zx_em_fat_m_3",
+"who": "Super Nerd Ellis",
+"lines": {
+"default": [
+"Zubat likes it in here. It’s cool\nand dark, and the machines hum."
+]
+},
+"trainer": {
+"id": "TRID_ROCKETM_19",
+"class": "Super Nerd",
+"name": "Ellis",
+"team": [
+[
+41,
+33
+],
+[
+42,
+33
+]
+],
+"prize": 924,
+"sight": 15.0,
+"double": false,
+"start": [
+"You found the server room! Nobody\nfinds the server room."
+],
+"win": [
+"Oh. Huh. I should get out more."
+],
+"again": [
+"Zubat likes it in here. It’s cool\nand dark, and the machines hum."
+],
+"variants": {}
+},
+"pos": [
+5.0,
+0.0,
+-7.5
+],
+"heading": -0.7755
+},
+{
+"model": "npc_zx_dm_middle_a_m_01_1",
+"who": "Scientist Joshua",
+"lines": {
+"default": [
+"I study how Magneton’s three parts\ndecide which way to float.",
+"Mostly they don’t agree."
+]
+},
+"trainer": {
+"id": "TRID_RESEARCHER_07",
+"class": "Scientist",
+"name": "Joshua",
+"team": [
+[
+109,
+35
+],
+[
+82,
+35
+]
+],
+"prize": 2100,
+"sight": 15.0,
+"double": false,
+"start": [
+"A visitor! I never get visitors.",
+"Koffing! Magneton! Wake up!\nWe have company!"
+],
+"win": [
+"Ah. They were still asleep."
+],
+"again": [
+"I study how Magneton’s three parts\ndecide which way to float.",
+"Mostly they don’t agree."
+],
+"variants": {}
+},
+"pos": [
+-5.0,
+0.0,
+-10.0
+],
+"heading": 0.5819
+},
+{
+"model": "npc_zx_fm_operator_m_0",
+"who": "Engineer Mara",
+"lines": {
+"default": [
+"We mixed them up with the test balls\nonce. Somebody’s still apologizing."
+]
+},
+"trainer": {
+"id": "TRID_ROCKETW_07",
+"class": "Engineer",
+"name": "Mara",
+"team": [
+[
+100,
+33
+],
+[
+100,
+33
+],
+[
+100,
+33
+]
+],
+"prize": 924,
+"sight": 12.0,
+"double": false,
+"start": [
+"Careful. My Voltorb look just like\nthe test balls on that bench."
+],
+"win": [
+"Wait. Which ones were mine?"
+],
+"again": [
+"We mixed them up with the test balls\nonce. Somebody’s still apologizing."
+],
+"variants": {}
+},
+"pos": [
+-2.0,
+0.0,
+-10.0
+],
+"heading": 0.2573
+}
+]
+},
+"t011r0408": {
+"name": "Silph Co., 8F",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go down to 7F",
+"zone": "t011r0407"
+},
+{
+"label": "Go up to 9F",
+"zone": "t011r0409"
+}
+],
+"people": [
+{
+"model": "npc_zx_fm_operator_m_0",
+"who": "lab worker who drop-tests every ball",
+"lines": {
+"default": [
+"This floor’s the test lab. Every\nball gets dropped ten times.",
+"Off a table, off a chair, off the\nroof once. That was a mistake."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+},
+{
+"model": "npc_zx_dm_businessman_m_0",
+"who": "Gentleman Arthur",
+"lines": {
+"default": [
+"Persian has sat in on every meeting\nI’ve ever had. Gastly, uninvited."
+]
+},
+"trainer": {
+"id": "TRID_ROCKETM_21",
+"class": "Gentleman",
+"name": "Arthur",
+"team": [
+[
+92,
+33
+],
+[
+53,
+33
+]
+],
+"prize": 924,
+"sight": 15.0,
+"double": false,
+"start": [
+"I’ve come to buy shares in Silph,\nbut I’m early. Shall we pass the time?"
+],
+"win": [
+"Well. I hope my shares do better."
+],
+"again": [
+"Persian has sat in on every meeting\nI’ve ever had. Gastly, uninvited."
+],
+"variants": {}
+},
+"pos": [
+-2.0,
+0.0,
+-5.0
+],
+"heading": 0.6557
+},
+{
+"model": "npc_zx_dm_middle_a_m_01_0",
+"who": "Scientist Hazel",
+"lines": {
+"default": [
+"Grimer cleans up the spills in here.\nIt thinks they’re snacks."
+]
+},
+"trainer": {
+"id": "TRID_ROCKETW_08",
+"class": "Scientist",
+"name": "Hazel",
+"team": [
+[
+88,
+33
+],
+[
+109,
+33
+]
+],
+"prize": 924,
+"sight": 9.0,
+"double": false,
+"start": [
+"I make old Poké Balls safe to throw\naway. Grimer helps. Somehow."
+],
+"win": [
+"That stung. Grimer, I’m fine."
+],
+"again": [
+"Grimer cleans up the spills in here.\nIt thinks they’re snacks."
+],
+"variants": {}
+},
+"pos": [
+2.0,
+0.0,
+-5.0
+],
+"heading": -0.6557
+},
+{
+"model": "npc_zx_dm_middle_a_m_01_3",
+"who": "Scientist Parker",
+"lines": {
+"default": [
+"The warp panels were my idea.\nI regret them most days."
+]
+},
+"trainer": {
+"id": "TRID_RESEARCHER_12",
+"class": "Scientist",
+"name": "Parker",
+"team": [
+[
+101,
+35
+],
+[
+137,
+35
+]
+],
+"prize": 2100,
+"sight": 7.5,
+"double": false,
+"start": [
+"You got here through the warp\npanels? Most visitors give up."
+],
+"win": [
+"Porygon, you were meant to know\nthe way."
+],
+"again": [
+"The warp panels were my idea.\nI regret them most days."
+],
+"variants": {}
+},
+"pos": [
+5.0,
+0.0,
+-5.0
+],
+"heading": -1.0913
+}
+]
+},
+"t011r0409": {
+"name": "Silph Co., 9F",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go down to 8F",
+"zone": "t011r0408"
+},
+{
+"label": "Go up to 10F",
+"zone": "t011r0410"
+}
+],
+"people": [
+{
+"model": "npc_zx_df_pclady_f_0",
+"who": "the company nurse in the nap room",
+"lines": {
+"default": [
+"This is the nap room. Staff come up\nhere after the late shift.",
+"Your Pokémon look fine. You look\ntired, though. Sit a minute."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+},
+{
+"model": "npc_zx_dm_middle_a_m_01_2",
+"who": "Scientist Ed",
+"lines": {
+"default": [
+"Electabuzz is my favorite. It gives\nme a little shock hello each morning."
+]
+},
+"trainer": {
+"id": "TRID_RESEARCHER_13",
+"class": "Scientist",
+"name": "Ed",
+"team": [
+[
+110,
+35
+],
+[
+125,
+35
+],
+[
+101,
+35
+]
+],
+"prize": 2100,
+"sight": 6.0,
+"double": false,
+"start": [
+"I study type matchups. Let me see\nwhere your team is soft."
+],
+"win": [
+"Your team isn’t soft anywhere.\nRude."
+],
+"again": [
+"Electabuzz is my favorite. It gives\nme a little shock hello each morning."
+],
+"variants": {
+"seafoam": {
+"after": [
+"I saw two Electabuzz on the news,\nwalking home with Surge’s Raichu.",
+"Mine watched that clip with me\ntwice. It didn’t blink."
+]
+}
+}
+},
+"pos": [
+-2.0,
+0.0,
+-5.0
+],
+"heading": 0.6557
+},
+{
+"model": "npc_zx_df_tourist_f_0",
+"who": "Lady Celeste",
+"lines": {
+"default": [
+"Persian and I wait here every month\nwhile Father talks about money."
+]
+},
+"trainer": {
+"id": "TRID_ROCKETW_09",
+"class": "Lady",
+"name": "Celeste",
+"team": [
+[
+53,
+33
+]
+],
+"prize": 924,
+"sight": 7.5,
+"double": false,
+"start": [
+"Father sits on Silph’s board. I sit\nup here. I am terribly bored."
+],
+"win": [
+"Oh! That was not boring at all."
+],
+"again": [
+"Persian and I wait here every month\nwhile Father talks about money."
+],
+"variants": {}
+},
+"pos": [
+2.0,
+0.0,
+-5.0
+],
+"heading": -0.6557
+},
+{
+"model": "npc_zx_dm_businessman_m_0",
+"who": "Office Worker Glen",
+"lines": {
+"default": [
+"I caught my first Pokémon at\nthirty-two. Haunter, on a night walk.",
+"It followed me home. I let it."
+]
+},
+"trainer": {
+"id": "TRID_ROCKETM_22",
+"class": "Office Worker",
+"name": "Glen",
+"team": [
+[
+109,
+33
+],
+[
+93,
+33
+]
+],
+"prize": 924,
+"sight": 10.5,
+"double": false,
+"start": [
+"Your Pokémon really like you,\ndon’t they? I can tell."
+],
+"win": [
+"Gah! They like you, and they’re\nstrong too."
+],
+"again": [
+"I caught my first Pokémon at\nthirty-two. Haunter, on a night walk.",
+"It followed me home. I let it."
+],
+"variants": {}
+},
+"pos": [
+5.0,
+0.0,
+-5.0
+],
+"heading": -1.0913
+}
+]
+},
+"t011r0410": {
+"name": "Silph Co., 10F",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go down to 9F",
+"zone": "t011r0409"
+},
+{
+"label": "Go up to 11F",
+"zone": "t011r0411"
+}
+],
+"people": [
+{
+"model": "npc_zx_df_adult_b_f_01_2",
+"who": "records clerk who is scared of the archive Gastly",
+"lines": {
+"default": [
+"There’s a Gastly in the records room.\nIt hides in the oldest files.",
+"I shout before I go in.\nPlease don’t tell anyone I shout."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913,
+"action": "shop",
+"shop": [
+4,
+3,
+2,
+17,
+26,
+25,
+27,
+28,
+18,
+22,
+21,
+19,
+20,
+24,
+23
+]
+},
+{
+"model": "npc_zx_dm_middle_a_m_01_2",
+"who": "Scientist Travis",
+"lines": {
+"default": [
+"The lift’s been fixed for an hour.\nNobody told you? Sorry."
+]
+},
+"trainer": {
+"id": "TRID_RESEARCHER_14",
+"class": "Scientist",
+"name": "Travis",
+"team": [
+[
+88,
+35
+],
+[
+89,
+35
+]
+],
+"prize": 2100,
+"sight": 6.6,
+"double": false,
+"start": [
+"Ten floors on foot? Then you can\nhandle a Muk."
+],
+"win": [
+"Fine. You can handle a Muk."
+],
+"again": [
+"The lift’s been fixed for an hour.\nNobody told you? Sorry."
+],
+"variants": {}
+},
+"pos": [
+-2.0,
+0.0,
+-5.0
+],
+"heading": 0.6557
+},
+{
+"model": "npc_zx_em_police_m_0",
+"who": "Officer Bram",
+"lines": {
+"default": [
+"The President likes visitors.\nGo on up. Knock first."
+]
+},
+"trainer": {
+"id": "TRID_ROCKETM_23",
+"class": "Officer",
+"name": "Bram",
+"team": [
+[
+100,
+33
+],
+[
+20,
+33
+]
+],
+"prize": 924,
+"sight": 15.0,
+"double": false,
+"start": [
+"The boardroom’s one floor up.\nI just check folks on the way."
+],
+"win": [
+"Checked. You’re fine."
+],
+"again": [
+"The President likes visitors.\nGo on up. Knock first."
+],
+"variants": {}
+},
+"pos": [
+2.0,
+0.0,
+-5.0
+],
+"heading": -0.6557
+}
+]
+},
+"t011r0411": {
+"name": "Silph Co., 11F",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go down to 10F",
+"zone": "t011r0410"
+}
+],
+"people": [
+{
+"model": "npc_zx_dm_businessman_m_0",
+"who": "Silph's president",
+"lines": {
+"default": [
+"Welcome to Silph. I’m the president.\nMost of my visitors are older.",
+"Three years ago a young Trainer\nwalked into this room.",
+"This company owes that Trainer a\ngreat deal. We try to deserve it."
+],
+"signal": [
+"Every radio in Saffron cut out this\nmorning. Then a man’s voice.",
+"Our engineers say it’s a very old\nsignal. They won’t guess whose."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+},
+{
+"model": "npc_zx_df_middle_a_f_0",
+"who": "the president's secretary",
+"lines": {
+"default": [
+"The President has a meeting in five\nminutes. He has one every five.",
+"I keep his diary. He keeps his own\nPikachu calendar. Separately."
+]
+},
+"pos": [
+-2.0,
+0.0,
+-5.0
+],
+"heading": 0.6557
+},
+{
+"model": "npc_zx_dm_old_a_m_1",
+"who": "board member looking at the painting",
+"lines": {
+"default": [
+"That painting? Someone’s guess at a\nLegendary Pokémon. Long ago.",
+"The board can’t agree which one.\nWe argue about it at every meeting."
+]
+},
+"pos": [
+2.0,
+0.0,
+-5.0
+],
+"heading": -0.6557
+},
+{
+"model": "npc_zx_df_old_a_f_1",
+"who": "board member waiting for the meeting, knitting",
+"lines": {
+"default": [
+"The meeting was meant to start an\nhour ago. I brought my knitting.",
+"It’s a scarf for my Lapras.\nIt’s a very long scarf."
+]
+},
+"pos": [
+5.0,
+0.0,
+-5.0
+],
+"heading": -1.0913
+},
+{
+"model": "npc_zx_em_fat_m_2",
+"who": "board member who came in on the Magnet Train",
+"lines": {
+"default": [
+"I came in on the Magnet Train this\nmorning. Fastest nap of my life."
+]
+},
+"pos": [
+-5.0,
+0.0,
+-7.5
+],
+"heading": 0.7755
+},
+{
+"model": "npc_zx_df_adult_b_f_01_0",
+"who": "board member who keeps the research files",
+"lines": {
+"default": [
+"Our oldest research files are in\nthat cabinet. Graphs, mostly.",
+"There’s a photo of a cute Pokémon\nin one. Nobody knows why."
+],
+"nightbefore": [
+"The board’s closing Silph tomorrow\nnight. Everyone’s going.",
+"Something about the causeway.\nI’m bringing a flask of soup."
+]
+},
+"pos": [
+-2.0,
+0.0,
+-7.5
+],
+"heading": 0.3737
+},
+{
+"model": "npc_sh2_police",
+"who": "Officer Hale",
+"lines": {
+"default": [
+"Drowzee keeps me awake on long\nshifts. Funny, that."
+]
+},
+"trainer": {
+"id": "TRID_ROCKETM_24",
+"class": "Officer",
+"name": "Hale",
+"team": [
+[
+96,
+33
+],
+[
+41,
+33
+],
+[
+42,
+33
+]
+],
+"prize": 924,
+"sight": 9.0,
+"double": false,
+"start": [
+"Halt! ...Sorry. Habit.\nDo you have an appointment?"
+],
+"win": [
+"Well. You have one now."
+],
+"again": [
+"Drowzee keeps me awake on long\nshifts. Funny, that."
+],
+"variants": {}
+},
+"pos": [
+2.0,
+0.0,
+-7.5
+],
+"heading": -0.3737
+},
+{
+"model": "npc_sh2_miniskirt",
+"who": "Lass Yumi",
+"lines": {
+"default": [
+"Wigglytuff was a little Igglybuff\nwhen Grandpa gave it to me.",
+"Now it doesn’t fit through his\noffice door. We use the big one."
+]
+},
+"trainer": {
+"id": "TRID_MASTER_040",
+"class": "Lass",
+"name": "Yumi",
+"team": [
+[
+40,
+75
+]
+],
+"prize": 1500,
+"sight": 6.0,
+"double": false,
+"start": [
+"Grandpa says I can battle anyone\nwho gets this far. Wigglytuff!"
+],
+"win": [
+"That strength is the real deal!\nGrandpa, did you see?"
+],
+"again": [
+"Wigglytuff was a little Igglybuff\nwhen Grandpa gave it to me.",
+"Now it doesn’t fit through his\noffice door. We use the big one."
+],
+"variants": {}
+},
+"pos": [
+5.0,
+0.0,
+-7.5
+],
+"heading": -0.7755
+}
+]
+},
+"underground01": {
+"name": "Underground Path (Routes 7-8)",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go to Underground Path entrance, Route 7",
+"zone": "r007u0101"
+},
+{
+"label": "Go to Underground Path entrance, Route 8",
+"zone": "r008u0101"
+}
+],
+"people": [
+{
+"model": "npc_zx_dm_elite_m_3",
+"who": "Ace Trainer Dave",
+"lines": {
+"default": [
+"My brother trains a Nidorina. We’ve\nnever settled who’s stronger."
+]
+},
+"trainer": {
+"id": "TRID_MASTER_033",
+"class": "Ace Trainer",
+"name": "Dave",
+"team": [
+[
+33,
+75
+]
+],
+"prize": 1500,
+"sight": 6.0,
+"double": false,
+"start": [
+"My brother and I meet down here to\ntrain. Nidorino first, then you!"
+],
+"win": [
+"Nidorino’s ears went flat. It\nsulks when that happens."
+],
+"again": [
+"My brother trains a Nidorina. We’ve\nnever settled who’s stronger."
+],
+"variants": {}
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+},
+{
+"model": "npc_zx_dm_elite_m_1",
+"who": "Ace Trainer Fred",
+"lines": {
+"default": [
+"The tunnel echoes when we battle.\nThe commuters hate it. We don’t."
+]
+},
+"trainer": {
+"id": "TRID_MASTER_030",
+"class": "Ace Trainer",
+"name": "Fred",
+"team": [
+[
+30,
+70
+]
+],
+"prize": 1400,
+"sight": 6.0,
+"double": false,
+"start": [
+"I’m Dave’s brother. My Nidorina’s\nbeaten his Nidorino twice. Ready?"
+],
+"win": [
+"Don’t tell Dave about this."
+],
+"again": [
+"The tunnel echoes when we battle.\nThe commuters hate it. We don’t."
+],
+"variants": {}
+},
+"pos": [
+-2.0,
+0.0,
+-5.0
+],
+"heading": 0.6557
+},
+{
+"model": "npc_sh2_wondervogel",
+"who": "Hiker Jim",
+"lines": {
+"default": [
+"I’m taking Onix down to Vermilion.\nIt’s never seen the sea."
+]
+},
+"trainer": {
+"id": "TRID_MASTER_095",
+"class": "Hiker",
+"name": "Jim",
+"team": [
+[
+95,
+70
+]
+],
+"prize": 1400,
+"sight": 6.0,
+"double": false,
+"start": [
+"Onix and I walk this tunnel twice a\nday. It barely fits. Battle?"
+],
+"win": [
+"Onix bumped its head on the roof.\nThat one’s on me."
+],
+"again": [
+"I’m taking Onix down to Vermilion.\nIt’s never seen the sea."
+],
+"variants": {}
+},
+"pos": [
+2.0,
+0.0,
+-5.0
+],
+"heading": -0.6557
+}
+]
+},
+"underground02": {
+"name": "Underground Path (Routes 5-6)",
+"model": "a_com_building_b01",
+"spawn": [
+0,
+0,
+-2.4
+],
+"heading": 3.1416,
+"entrances": [],
+"exits": [
+{
+"label": "Go to Underground Path entrance, Route 5",
+"zone": "r005u0101"
+},
+{
+"label": "Go to Underground Path entrance, Route 6",
+"zone": "r006u0101"
+}
+],
+"people": [
+{
+"model": "npc_zx_dm_middle_a_m_01_2",
+"who": "Scientist Murray",
+"lines": {
+"default": [
+"We study the old wiring under\nKanto. Some of it is very old."
+]
+},
+"trainer": {
+"id": "TRID_MASTER_081",
+"class": "Scientist",
+"name": "Murray",
+"team": [
+[
+81,
+70
+]
+],
+"prize": 1400,
+"sight": 6.0,
+"double": false,
+"start": [
+"Magnemite are drawn to the lamps in\nthis tunnel. Mine is no different!"
+],
+"win": [
+"Magnemite’s spinning. That’s bad."
+],
+"again": [
+"We study the old wiring under\nKanto. Some of it is very old."
+],
+"variants": {
+"signal": {
+"after": [
+"The cables down here hummed all\nnight. The same note, over and over."
+]
+}
+}
+},
+"pos": [
+-5.0,
+0.0,
+-5.0
+],
+"heading": 1.0913
+},
+{
+"model": "npc_zx_dm_middle_a_m_01_1",
+"who": "Scientist Julian",
+"lines": {
+"default": [
+"There’s an old Magneton on the\nSeafoam bridge. It hums like mine."
+]
+},
+"trainer": {
+"id": "TRID_MASTER_082",
+"class": "Scientist",
+"name": "Julian",
+"team": [
+[
+82,
+75
+]
+],
+"prize": 1500,
+"sight": 6.0,
+"double": false,
+"start": [
+"My Magneton hums near the old\ncables. Listen! Now, battle!"
+],
+"win": [
+"Its magnets went all crooked."
+],
+"again": [
+"There’s an old Magneton on the\nSeafoam bridge. It hums like mine."
+],
+"variants": {
+"seafoam": {
+"after": [
+"The Magneton on the Seafoam bridge\nhas gone home, they say. Quiet now."
+]
+}
+}
+},
+"pos": [
+-2.0,
+0.0,
+-5.0
+],
+"heading": 0.6557
+}
+]
+}
+},
+"house_exits": {
+"town001_t001r01": [
+{
+"label": "Go to Your house, 2F",
+"zone": "t001r0102"
+}
+],
+"town003_t003r01": [
+{
+"label": "Go to Pewter Museum, 2F",
+"zone": "t003r0102"
+}
+],
+"town005_t005r03": [
+{
+"label": "Go to Pokémon Tower, 2F",
+"zone": "t005r0302"
+}
+],
+"town007_t007r01": [
+{
+"label": "Go to Celadon Department Store, 2F",
+"zone": "t007r0102"
+}
+],
+"town007_t007r05": [
+{
+"label": "Go to Celadon Mansion, 2F",
+"zone": "t007r0502"
+}
+],
+"town007_t007r06": [
+{
+"label": "Go to Game Corner basement, B1F",
+"zone": "t007r0801"
+}
+],
+"town009_t009r01": [
+{
+"label": "Go to Pokémon Mansion, 3F",
+"zone": "t009r0103"
+},
+{
+"label": "Go to Pokémon Mansion, 2F",
+"zone": "t009r0102"
+},
+{
+"label": "Go to Pokémon Mansion, 4F",
+"zone": "t009r0104"
+}
+],
+"town009_t009r02": [
+{
+"label": "Go to Cinnabar Lab, 2F",
+"zone": "t009r0202"
+},
+{
+"label": "Go to Cinnabar Lab, 4F",
+"zone": "t009r0204"
+},
+{
+"label": "Go to Cinnabar Lab, 3F",
+"zone": "t009r0203"
+}
+],
+"town010_t010champ": [
+{
+"label": "Go to Will's room",
+"zone": "t010champ02"
+}
+],
+"town011_t011r01": [
+{
+"label": "Go to Upstairs, 2F",
+"zone": "t011r0102"
+}
+],
+"town011_t011r04": [
+{
+"label": "Go to Silph Co., 2F",
+"zone": "t011r0402"
+}
+]
+}
+}

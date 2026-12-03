@@ -85,7 +85,9 @@ func _begin_trainer(field, tr: Dictionary, node: Node3D) -> void:
 	trainer_node = node
 	TouchControls.clear_chips()
 	_build_hud()
-	Music.play("seq_ba_gym" if String(tr.get("id", "")).begins_with("gym") else "seq_ba_train")
+	var kanto: bool = f.get("KANTO_SONGS") == true      # HeartGold's Kanto battle themes in the open-world Kanto
+	var gym := String(tr.get("id", "")).begins_with("gym")
+	Music.play(("seq_gs_vs_gymreader_kanto" if gym else "seq_gs_vs_trainer_kanto") if kanto else ("seq_ba_gym" if gym else "seq_ba_train"))
 	_say("You are challenged by %s!" % String(tr.name), 1)
 	await _trainer_send()
 	if not is_inside_tree():
@@ -151,7 +153,7 @@ func _begin(field, w: Dictionary, level: int, first_line: String, mon: Dictionar
 	_say(first_line if first_line != "" else "A wild %s appeared!" % BattleRules.cap(Save.display_name(foe.mon)))
 	_face(foe_node, f.pos)
 	_anim(foe_node, "battle_00")
-	Music.play("seq_ba_poke")
+	Music.play("seq_gs_vs_norapoke_kanto" if f.get("KANTO_SONGS") == true else "seq_ba_poke")
 	var i := _first_able()
 	if i < 0:
 		_say("Your Pokémon are too tired to battle! You backed away.")

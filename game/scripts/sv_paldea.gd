@@ -336,7 +336,7 @@ func _process(dt: float) -> void:
 	if inside == "":
 		_grow_plants(1)
 	for w in _wild:
-		(w.node as Node3D).visible = inside == ""
+		(w.node as Node3D).visible = inside == String(w.get("cave", ""))
 	if inside != "" or _busy:
 		return
 	_ball_chip()

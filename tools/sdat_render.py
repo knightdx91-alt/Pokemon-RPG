@@ -235,6 +235,13 @@ def step_track(tr, events, index, tracks, voices, bank, swars, cache, var, ctx):
             t = Track(tr.seq, index[id(e.firstEvent)])
             t.tempo_set = None
             tracks.append(t)
+        elif k == 'JumpSequenceEvent' and id(e.destination) not in index:
+            # HeartGold has a jump into the middle of an event ndspy doesn't list: the track ends there
+            tr.ended = True
+            for v in tr.voices:
+                if v.state != 'release':
+                    v.state = 'release'
+            return
         elif k == 'JumpSequenceEvent':
             dest = index[id(e.destination)]
             if dest < tr.pc and dest in tr.visit and ctx['loop'] is None:
@@ -486,6 +493,15 @@ def main():
     sd = ndspy.soundArchive.SDAT(data)
     os.makedirs(out, exist_ok=True)
     for name in args[2:]:
+        try:
+            _render_one(sd, out, name, ogg)
+        except Exception as ex:          # a song whose jumps reach into another sequence's events: skipped
+            print(name, 'FAILED', type(ex).__name__, ex)
+
+
+def _render_one(sd, out, name, ogg):
+    import json
+    if True:
         if ogg:
             l, r, lp = render(sd, name, loop=True)
             secs, ls = write_ogg(os.path.join(out, name.lower() + '.ogg'), l, r, lp)

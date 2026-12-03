@@ -16,6 +16,7 @@ signal progress(done: int, total: int)
 var _layered := preload("res://shaders/sv_layered.gdshader")
 var _tiled := preload("res://shaders/sv_tiled.gdshader")
 var _wind := preload("res://shaders/sv_wind.gdshader")
+var _cave := preload("res://shaders/sv_cave.gdshader")
 var _templates := {}          # name -> Node3D (materials already swapped), duplicated per use
 var _std_shaders := {}        # "cull|alpha" -> Shader (see _standard)
 
@@ -137,6 +138,18 @@ func _fix_mesh(mesh: Mesh, images: Array) -> void:
 			mesh.surface_set_material(i, standard(m))
 			continue
 		var ex: Dictionary = m.get_meta("extras")
+		if ex.get("sv", "") == "cave":           # Kanto's caves (tools/lge_caves.py)
+			var cm := ShaderMaterial.new()
+			cm.shader = _cave
+			cm.set_shader_parameter("wall_tex", images[int(ex.wall)])
+			cm.set_shader_parameter("wall2_tex", images[int(ex.wall2)])
+			cm.set_shader_parameter("floor_tex", images[int(ex.floor)])
+			cm.set_shader_parameter("repeat_m", float(ex.get("repeat", 5.0)))
+			mesh.surface_set_material(i, cm)
+			continue
+		if ex.get("sv", "") == "water":
+			mesh.surface_set_material(i, water_material(Color(0.1, 0.27, 0.34, 0.82)))
+			continue
 		if ex.get("sv", "") == "tiled":
 			var tm := ShaderMaterial.new()
 			tm.shader = _tiled

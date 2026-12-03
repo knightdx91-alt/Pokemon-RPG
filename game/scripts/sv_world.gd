@@ -83,7 +83,7 @@ func extra_models() -> Array:
 	var late := late_models()
 	var out := ["plants_me_main_grass01", "plants_me_level_grass01"] + people_models().filter(func(m): return not late.has(m))
 	for k in INTERIORS:
-		if not out.has(INTERIORS[k].model):
+		if not out.has(INTERIORS[k].model) and not bool(INTERIORS[k].get("cave", false)):
 			out.append(INTERIORS[k].model)
 	for d in L.get("decor", []):
 		if not out.has(String(d.model)):
@@ -166,6 +166,9 @@ func _tile_at(x: float, z: float) -> Dictionary:
 	return _tiles.get(Vector2i(int(floor(x / T)), int(floor(z / T))), {})
 
 func height_at(x: float, z: float) -> float:
+	if _cave_xz(x):                                # in a cave: its own floor under the point (battles, wild Pokémon)
+		var f := _floor_at(Vector3(x, 0, z), pos.y + 2.0)
+		return pos.y if is_nan(f) else f
 	var t := _tile_at(x, z)
 	if t.is_empty():
 		return float(Wd.sea_floor)
@@ -188,6 +191,9 @@ func water_at(x: float, z: float) -> float:
 	return (t.water as PackedFloat32Array)[j * (T / 2) + i]
 
 func blocked_at(x: float, z: float) -> bool:
+	if _cave_xz(x):
+		var f := _floor_at(Vector3(x, 0, z), pos.y + 2.0)
+		return is_nan(f) or absf(f - pos.y) > 2.5
 	if _tile_at(x, z).is_empty():
 		return true                      # open sea (and tiles still downloading)
 	var h := height_at(x, z)
@@ -451,10 +457,13 @@ func _process(dt: float) -> void:
 		_kanto_watch(dt)
 	if _built and inside == "":
 		_stream(dt)
+		_place_mouths()
 	if _sea:
 		_sea.visible = inside == ""
 		_floor.visible = inside == ""
 	super._process(dt)
+	if _built and _in_cave() and not _busy and get("battle") == null:
+		_cave_wild(dt)
 
 # --- grass from the tiles ---------------------------------------------------------------------------------------
 
@@ -938,6 +947,285 @@ func _rooms() -> void:
 			var sp: Array = h.get("room_spawn", [0.0, 0.0, -5.0])
 			INTERIORS[String(h.key)] = {"model": String(h.room), "spawn": Vector3(float(sp[0]), float(sp[1]), float(sp[2])),
 				"heading": float(h.get("room_heading", 0.0))}
+	_caves()
+
+# --- Kanto's caves (tools/lge_caves.py -> data/kanto/caves.json): Let's Go's cave floors drawn with Scarlet's rock ------
+## Each cave is one room holding all its floors side by side; ladders and holes are warps inside it, the mouths lead out.
+## Its model downloads the first time you go in (sv_field._go_in). Wild Pokémon: FireRed's table for the floor you're on.
+var CAVES := {}
+var _cave_wild_t := 1.0
+const CAVE_WILD_MAX := 5
+
+func _caves() -> void:
+	cave_doors = []
+	var f := FileAccess.open("res://data/kanto/caves.json", FileAccess.READ)
+	if f == null:
+		return
+	var d = JSON.parse_string(f.get_as_text())
+	if not (d is Dictionary):
+		return
+	CAVES = d
+	_buildings()
+	for area in CAVES:
+		var c: Dictionary = CAVES[area]
+		var e0: Dictionary = c.entrances[0] if not (c.entrances as Array).is_empty() else {}
+		var sp0: Array = e0.get("spawn", [0.0, 0.0, 0.0])
+		INTERIORS[String(area)] = {"model": String(c.model), "spawn": Vector3(float(sp0[0]), float(sp0[1]), float(sp0[2])),
+			"heading": 0.0, "cave": true, "name": String(c.name)}
+		ROOM_WARPS[String(area)] = c.warps
+		for e in c.entrances:
+			var sp: Array = e.spawn
+			# face away from the nearest way out: into the cave
+			var best := INF
+			var h := 0.0
+			for w in c.warps:
+				if not w.has("out"):
+					continue
+				var q: Array = w.pos
+				var dd := Vector2(float(q[0]) - float(sp[0]), float(q[2]) - float(sp[2]))
+				if dd.length() < best:
+					best = dd.length()
+					h = atan2(-dd.x, -dd.y) if dd.length() > 0.1 else 0.0
+			cave_doors.append({"key": String(area), "world": e.world, "spawn": sp, "in_heading": h})
+
+## The cave mouths stand where Let's Go's doors are, placed once the land under them has streamed in.
+var _mouths: Array = []            # [{node, at: Vector2, placed}]
+
+# --- Kanto's buildings with no house of their own (tools/lge_buildings.py -> data/kanto/buildings.json): the route gates,
+## rest houses and Centers, the Underground Path, the S.S. Anne, upper floors, the Game Corner basement, the Elite Four.
+## Each floor is a Scarlet / Legends Z-A room; its doors are the chips at the way in.
+var BUILDINGS := {}
+
+func _buildings() -> void:
+	var f := FileAccess.open("res://data/kanto/buildings.json", FileAccess.READ)
+	if f == null:
+		return
+	var d = JSON.parse_string(f.get_as_text())
+	if not (d is Dictionary):
+		return
+	BUILDINGS = d.get("floors", {})
+	for z in BUILDINGS:
+		var b: Dictionary = BUILDINGS[z]
+		var sp: Array = b.spawn
+		INTERIORS[String(z)] = {"model": String(b.model), "spawn": Vector3(float(sp[0]), float(sp[1]), float(sp[2])),
+			"heading": float(b.heading), "name": String(b.name)}
+		ROOM_EXITS[String(z)] = b.exits
+		for e in b.entrances:
+			cave_doors.append({"key": String(z), "world": e.world, "spawn": sp, "in_heading": float(b.heading), "building": true})
+	var hx: Dictionary = d.get("house_exits", {})
+	for k in hx:
+		ROOM_EXITS[String(k)] = [{"label": "Go out", "door": true}] + (hx[k] as Array)
+
+## The people standing in those rooms (L.people, added once by people_models).
+func _building_people(out: Array) -> void:
+	for z in BUILDINGS:
+		for p in BUILDINGS[z].people:
+			var e: Dictionary = (p as Dictionary).duplicate()
+			e["room"] = String(z)
+			e["wander"] = false
+			if e.has("trainer"):
+				e["action"] = "battle"
+				e["trainer"] = _trainer_of(e.trainer)
+			out.append(e)
+
+# --- Kanto's own songs (HeartGold's Kanto themes, tools/sdat_render.py -> R2 music/v1) ---------------------------------
+const TOWN_SONG := {"town001": "seq_gs_t_masara", "town002": "seq_gs_c_tokiwa", "town003": "seq_gs_c_nibi",
+	"town004": "seq_gs_c_hanada", "town005": "seq_gs_t_chion", "town006": "seq_gs_c_kuchiba", "town007": "seq_gs_c_tamamushi",
+	"town008": "seq_gs_c_sekichiku", "town009": "seq_gs_t_guren", "town010": "seq_gs_pokesen", "town011": "seq_gs_c_yamabuki"}
+const CAVE_SONG := {"r023d01": "seq_gs_d_champroad"}
+## Routes by the four Kanto route themes of HeartGold (Route 1, Route 3, Route 11, Route 24 families).
+func _route_song(r: String) -> String:
+	var n := int(r.trim_prefix("road")) if r.begins_with("road") else 0
+	if n in [1, 2, 22, 23]:
+		return "seq_gs_r_1_26"
+	if n in [11, 12, 13, 14, 15, 19, 20, 21]:
+		return "seq_gs_r_10_11"
+	if n in [24, 25]:
+		return "seq_gs_r_12_24"
+	return "seq_gs_r_9_03"
+
+const KANTO_SONGS := true
+
+func update_music() -> void:
+	if get("battle") != null:
+		return                         # the battle has its own song
+	var song := ""
+	if inside != "":
+		if CAVES.has(inside):
+			song = CAVE_SONG.get(inside, "seq_gs_d_iwayama")
+		elif inside.contains("pc") or inside == "town010_t010champ":
+			song = "seq_gs_pokesen"
+		elif inside.contains("gym"):
+			song = "seq_gs_gym"
+		elif inside.contains("fs"):
+			song = "seq_gs_fs"
+		elif inside == "town001_t001r03":
+			song = "seq_gs_ohkido_rabo"
+		elif inside.begins_with("t010champ"):
+			song = "seq_gs_gym"
+		elif inside.begins_with("s001"):
+			song = "seq_gs_safari_house"
+		elif inside.begins_with("town"):
+			song = TOWN_SONG.get(inside.substr(0, 7), "seq_gs_t_masara")
+		else:
+			song = _route_song(route_here()) if not inside.begins_with("t") else TOWN_SONG.get("town" + inside.substr(1, 3), "seq_gs_pokesen")
+	else:
+		var best := TOWN_RADIUS
+		for h in L.houses:
+			if not h.has("door"):
+				continue
+			var d: Array = h.door
+			var dd := Vector2(pos.x, pos.z).distance_to(Vector2(float(d[0]), float(d[1])))
+			if dd < best:
+				best = dd
+				song = TOWN_SONG.get(String(h.get("town", "")), "")
+		if song == "":
+			var r := route_here()
+			song = "seq_gs_d_tokiwanomori3" if r == "forest001" else _route_song(r)
+	Music.play(song)
+
+func cave_mouths() -> void:
+	for c in cave_doors:
+		if c.get("building", false):
+			continue                 # a gate's or rest house's door is part of the land's own building shapes
+		var w: Array = c.world
+		var m := _mouth()
+		m.visible = false
+		add_child(m)
+		_mouths.append({"node": m, "at": Vector2(float(w[0]), float(w[2])), "placed": false})
+
+func _place_mouths() -> void:
+	for m in _mouths:
+		if m.placed or _tile_at(m.at.x, m.at.y).is_empty():
+			continue
+		var at := Vector3(m.at.x, height_at(m.at.x, m.at.y), m.at.y)
+		# the opening faces the open ground: the way with the most level, walkable land in front of it
+		var best := -INF
+		var a := 0.0
+		for i in 16:
+			var t := TAU * i / 16.0
+			var fx := at.x + sin(t) * 6.0
+			var fz := at.z + cos(t) * 6.0
+			var score := -absf(height_at(fx, fz) - at.y) - (100.0 if blocked_at(fx, fz) else 0.0)
+			if score > best:
+				best = score
+				a = t
+		var n: Node3D = m.node
+		n.rotation.y = a
+		n.position = at - Vector3(sin(a), 0, cos(a)) * 1.2
+		n.visible = inside == ""
+		m.placed = true
+
+## A cave mouth: a dark opening under a rough rock arch (Scarlet's cliff rock, layer 42 of the land's strip).
+func _mouth() -> Node3D:
+	var n := Node3D.new()
+	var rock := StandardMaterial3D.new()
+	rock.albedo_color = Color(0.42, 0.38, 0.34)
+	rock.roughness = 1.0
+	var dark := StandardMaterial3D.new()
+	dark.albedo_color = Color(0.02, 0.02, 0.03)
+	dark.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var hole := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(3.0, 3.2)
+	hole.mesh = q
+	hole.material_override = dark
+	hole.position = Vector3(0, 1.6, -0.6)
+	n.add_child(hole)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	for i in 9:                                   # boulders around the opening
+		var t := PI * (i / 8.0)
+		var b := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		var r := rng.randf_range(0.9, 1.5)
+		sm.radius = r
+		sm.height = r * 1.7
+		sm.radial_segments = 7
+		sm.rings = 4
+		b.mesh = sm
+		b.material_override = rock
+		b.position = Vector3(cos(t) * 2.3, sin(t) * 2.6 + 0.2, -0.9 + rng.randf_range(-0.3, 0.3))
+		b.rotation = Vector3(rng.randf() * TAU, rng.randf() * TAU, rng.randf() * TAU)
+		n.add_child(b)
+	return n
+
+func _in_cave() -> bool:
+	return inside != "" and bool(INTERIORS.get(inside, {}).get("cave", false))
+
+func _cave_xz(x: float) -> bool:
+	return _in_cave() and x > IN_AT.x - 2000.0
+
+## The floor of the cave you're in (room coordinates) and its FireRed table.
+func _cave_floor_here() -> Dictionary:
+	var c: Dictionary = CAVES.get(inside, {})
+	var lx := pos.x - IN_AT.x
+	var lz := pos.z - IN_AT.z
+	for z in c.get("floors", {}):
+		var fl: Dictionary = c.floors[z]
+		var b: Array = fl.box
+		if lx >= float(b[0]) and lz >= float(b[1]) and lx <= float(b[2]) and lz <= float(b[3]):
+			return fl
+	return {}
+
+func _cave_wild(dt: float) -> void:
+	for w in _wild.duplicate():
+		if String(w.get("cave", "")) == inside:
+			_wild_step(w, dt)
+	_cave_wild_t -= dt
+	if _cave_wild_t > 0.0 or _wild_loading:
+		return
+	_cave_wild_t = 0.8
+	for w in _wild.duplicate():
+		if String(w.get("cave", "")) == inside and (w.node as Node3D).position.distance_to(pos) > 30.0:
+			_wild_remove(w)
+	if _wild.filter(func(w): return String(w.get("cave", "")) == inside).size() >= CAVE_WILD_MAX:
+		return
+	var fl := _cave_floor_here()
+	var table: Array = fl.get("wild", [])
+	if table.is_empty():
+		return
+	for _try in 12:
+		var a := randf() * TAU
+		var r := randf_range(6.0, 18.0)
+		var x := pos.x + cos(a) * r
+		var z := pos.z + sin(a) * r
+		var y := _floor_at(Vector3(x, 0, z), pos.y + 3.0)
+		if is_nan(y) or absf(y - pos.y) > 2.5:
+			continue
+		var n := 0
+		for sp in table:
+			n += int(sp.w)
+		var roll := randi() % maxi(n, 1)
+		var pick: Dictionary = table[0]
+		for sp in table:
+			roll -= int(sp.w)
+			if roll < 0:
+				pick = sp
+				break
+		var key := inside
+		var w := await _wild_put(pick, Vector3(x, y, z))
+		if w.is_empty():
+			return
+		if inside != key:
+			_wild_remove(w)
+			return
+		w["cave"] = key
+		w["home"] = Vector2(x, z)
+		w["home_r"] = 6.0
+		return
+
+func _clear_cave_wild() -> void:
+	for w in _wild.duplicate():
+		if String(w.get("cave", "")) != "":
+			_wild.erase(w)
+			(w.node as Node3D).queue_free()
+
+func _go_out() -> void:
+	var was := inside
+	await super._go_out()
+	if was != "" and inside == "":
+		_clear_cave_wild()
 
 ## Each town as a circle around its doors (+15 m): no tall grass and no wild Pokémon inside.
 var _towns: Array = []            # [x, z, radius]
@@ -992,6 +1280,7 @@ func _houses() -> void:
 				_hbox[k].append(box)
 
 	_decor()
+	cave_mouths()
 
 ## The towns' flowers, grass tufts, street lamps and cuttable trees, where Let's Go places its own (layout "decor"; Scarlet
 ## plants, Legends Z-A lamps), as one MultiMesh per model and chunk. Trees and lamps block like trunks.
@@ -1106,6 +1395,8 @@ func route_here() -> String:
 ## Pokémon roam the open land as in Legends Arceus, not only the tall grass: half appear in tall grass, the rest
 ## anywhere on dry, walkable ground outside towns; they wander wherever they can walk.
 func _roam_ok(x: float, z: float) -> bool:
+	if _cave_xz(x):
+		return true
 	if _in_town(x, z):
 		return false
 	var y := height_at(x, z)
@@ -1164,6 +1455,17 @@ func _kanto_people(people: Array) -> Array:
 			"start": ["Rocket: They sit when we say sit.\nBest guard dogs we never fed."],
 			"win": ["...It didn’t even look at us.\nNot once."],
 			"again": ["The signal works on the radio.\nThis old ball just won’t listen."], "variants": {}}})
+	for area in K.get("caves", {}):                # cave floors' people and trainers at their Let's Go spots (room coordinates)
+		for p in K.caves[area]:
+			var e := {"model": p.model, "pos": p.pos, "heading": p.heading, "lines": p.lines, "wander": false,
+				"room": String(area), "who": p.get("who", ""), "zone": p.get("zone", "")}
+			if p.has("trainer"):
+				e["action"] = "battle"
+				e["trainer"] = _trainer_of(p.trainer)
+			out.append(e)
+	if BUILDINGS.is_empty():
+		_rooms()
+	_building_people(out)
 	var rooms: Dictionary = K.get("rooms", {})
 	var used := {}
 	for p in out:

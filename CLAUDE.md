@@ -1328,3 +1328,31 @@ git works).
   into the built names (a person keeps one preset by spot). 177 models used (711 MB in R2 sv/v4, 2-6 MB each): sv_field._fetch_late
   now fetches only within LATE_RANGE 350 m (room people by their building's door, `room_door` hook in sv_world; the room you're in
   first) and looks again every 2 s.
+- v0.4.93 (owner: "Do everything we are missing" for Kanto; first batch): (1) **Caves** (`tools/lge_caves.py <Let's Go romfs>`):
+  Mt. Moon, Rock Tunnel, Diglett's Cave, Seafoam Islands, Victory Road and Cerulean Cave are Let's Go's own cave floors (FieldGround /
+  Cliff / Rock meshes of bin/archive/field/<area>/<area>NN_00.gfpak, x2 scale, welded on a 0.4 m grid) drawn with Scarlet's rock
+  and earth layers (`shaders/sv_cave.gdshader`: world-space three-sided projection, floor texture by slope, vertex shade from Let's
+  Go's own colours) -> build/sv/cave_<area>.glb (R2 sv/v4, downloaded the first time you go in) + data/kanto/caves.json. All a cave's
+  floors sit side by side in one room (Let's Go lays them out that way); ladders / holes are ROOM_WARPS (a chip "Go down to B1F"
+  within 2.4 m), mouths lead out to the matching outdoor door. Each floor has FireRed's own wild table (map_wild), up to 5 Pokémon
+  within 6-18 m of you on the floor you're on; height_at / blocked_at / _roam_ok read the cave floor by ray while you're inside, so
+  battles work there. Outside, a cave mouth = a rough rock arch with a dark opening at each Let's Go door, turned toward the most
+  level open ground (built once its tile has streamed in). Cave people and trainers stand at their Let's Go spots (people.json
+  "caves"). (2) **Buildings** (`tools/lge_buildings.py <Let's Go romfs>` -> data/kanto/buildings.json, after kanto_story.py): 103
+  floors with no house of their own (route gates and their 2F, rest houses, the route Centers (nurse heals), the Underground Path,
+  the Safari Zone gate, the S.S. Anne's corridors / galley / deck / 18 cabins, the Game Corner basement, Saffron's gates, the upper
+  floors of your house, Pewter Museum, Pokémon Tower, Celadon Department Store and Mansion, Pokémon Mansion, Cinnabar Lab and Silph
+  Co., and the Elite Four rooms + the Champion + Hall of Fame) as Scarlet / Z-A stand-in rooms (plain hall a_com_building_b01, the
+  houses and Z-A flats, the gym lobbies for the Elite Four, a_t03_g01 for the Champion, Z-A's café for the galley, za_pokecen).
+  Doors are Let's Go's (placement section 4: destination + arrival point resolved to the floor whose doors lie nearest);
+  ROOM_EXITS at a room's way in = one chip, or "Where to?" + a list ("Go out to Route 12 (north side)", "Go up to 4F", "Go to
+  Will's room"); `_go_room` moves room to room without going outside; town houses with upper floors get those as extra exits
+  (house_exits). People per floor: kanto_story's "zones" (upper floors now get their own people, not the ground floor's), placed
+  on the room's spots facing the way in; Nurse Joy at the counter heals, the League clerks sell. (3) **Kanto music**: HeartGold's
+  own Kanto themes (`/tmp/hg.nds` from Drive id 1hvHYAXor7UuDIXEUIt55j4FLNEc7rWuP; sdat_render now skips a song it can't play, and a
+  jump into the middle of an event ndspy doesn't list ends that track; Mt. Moon / Victory Road songs have no loop point, so their
+  json loops the whole file; the Indigo theme TAIKAIMAE renders 7.8 s and isn't used) in
+  R2 music/v1: each town's theme near its doors, the four route families, Viridian Forest, Mt. Moon cave theme in caves, Victory
+  Road, Center / Gym / Mart / Oak's lab / Indigo; Kanto wild / trainer / Gym Leader battle themes (`KANTO_SONGS` in sv_world,
+  read by rt_battle). The field's 1 s music check no longer overrides a battle's song. Route-song families are our reading of
+  HGSS's names, not checked by ear.

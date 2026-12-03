@@ -238,10 +238,45 @@ def main():
         return [round(pos[0] + 1.6 * math.cos(a), 2), pos[1], round(pos[-1] + 1.6 * math.sin(a), 2)]
 
     LEADER_WHO = re.compile(r'^[A-Z][\w. ]*, (?:[A-Z]\w+ |the )?Gym Leader')
-    out = {"outdoor": [], "rooms": {}, "gyms": {}, "notices": {}, "waiting": []}
+    out = {"outdoor": [], "rooms": {}, "gyms": {}, "notices": {}, "waiting": [], "caves": {}}
+    cpath = os.path.join(ROOT, 'game/data/kanto/caves.json')
+    caves = json.load(open(cpath)) if os.path.exists(cpath) else {}
+
+    def in_cave(area, p):          # Let's Go cm -> the cave room's metres (tools/lge_caves.py)
+        s_ = caves[area].get('scale', 2.0) / 100.0
+        return [round(p[0] * s_, 2), round(p[1] * s_, 2), round(p[2] * s_, 2)]
+    def zone_people(zone, W, C):                     # a building floor with no house in the layout (tools/lge_buildings.py places it)
+        r = out['zones'].setdefault(zone, [])
+        for i, p in enumerate(W.get('people', [])):
+            r.append({"model": model_for(p['model'], None, '%s:p%d' % (zone, i)), "who": p.get('who', ''),
+                      "lines": tok(p['lines']), "at": C['people'][i]['pos']})
+        for i, t in enumerate(W.get('trainers', [])):
+            c = C['trainers'][i]
+            if not c['team']:
+                continue
+            tr = trainer_of(zone, i, t, c)
+            r.append({"model": model_for(t['model'], tr['class'], '%s:t%d' % (zone, i), tr['name']),
+                      "who": tr['class'] + ' ' + tr['name'], "lines": {"default": tr['again']}, "trainer": tr, "at": c['pos']})
+    out['zones'] = {}
     for zone, W in sorted(written.items()):
         C = canon.get(zone)
         if not C:
+            continue
+        if C['area'] in caves:                       # a cave floor (tools/lge_caves.py): people + trainers at their spots
+            r = out['caves'].setdefault(C['area'], [])
+            for i, p in enumerate(W.get('people', [])):
+                s = C['people'][i]
+                r.append({"zone": zone, "pos": in_cave(C['area'], s['pos']), "heading": round(math.radians(s['heading']), 4),
+                          "model": model_for(p['model'], None, '%s:p%d' % (zone, i)), "who": p.get('who', ''),
+                          "lines": tok(p['lines'])})
+            for i, t in enumerate(W.get('trainers', [])):
+                c = C['trainers'][i]
+                if not c['team']:
+                    continue
+                r.append({"zone": zone, "pos": in_cave(C['area'], c['pos']), "heading": round(math.radians(c['heading']), 4),
+                          "model": model_for(t['model'], t.get('class'), '%s:t%d' % (zone, i)),
+                          "who": '%s %s' % (t.get('class', ''), t.get('name', '')),
+                          "lines": {"default": tok(t['after'])}, "trainer": trainer_of(zone, i, t, c)})
             continue
         outdoor = bool(re.match(r'(town|road)\d{3}|forest\d{3}', zone)) and C['area'] in lay
         m = re.match(r't(\d{3})(r\d\d|pc\d\d|fs\d\d|gym\d\d)', zone)
@@ -266,8 +301,8 @@ def main():
         elif m:
             town, part = m.group(1), m.group(2)
             key = 'town%s_t%s%s' % (town, town, 'gym' if part.startswith('gym') else part)
-            if key not in houses:
-                out['waiting'].append(zone)
+            if key not in houses or (re.match(r'^t\d{3}r\d{4}$', zone) and zone[-2:] != '01'):
+                zone_people(zone, W, C)            # an upper floor gets its own room (tools/lge_buildings.py)
                 continue
             if part.startswith('gym'):
                 g = out['gyms'].setdefault(key, {"leader": None, "trainers": [], "people": []})
@@ -297,13 +332,13 @@ def main():
                     r.append({"model": model_for(t['model'], tr['class'], '%s:t%d' % (zone, i)), "who": tr['class'] + ' ' +
                               tr['name'], "lines": {"default": tr['again']}, "trainer": tr})
         else:
-            out['waiting'].append(zone)
+            zone_people(zone, W, C)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     json.dump(out, open(OUT, 'w'), ensure_ascii=False, indent=0)
     nt = sum(1 for p in out['outdoor'] if 'trainer' in p)
-    print('outdoor: %d people + %d trainers; rooms: %d (%d people); gyms: %d; waiting zones: %d -> %s' % (
+    print('outdoor: %d people + %d trainers; rooms: %d (%d people); gyms: %d; caves: %d (%d people); building floors: %d (%d people) -> %s' % (
         len(out['outdoor']) - nt, nt, len(out['rooms']), sum(len(v) for v in out['rooms'].values()), len(out['gyms']),
-        len(out['waiting']), OUT))
+        len(out['caves']), sum(len(v) for v in out['caves'].values()), len(out['zones']), sum(len(v) for v in out['zones'].values()), OUT))
 
 
 if __name__ == '__main__':

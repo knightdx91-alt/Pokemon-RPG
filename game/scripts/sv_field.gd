@@ -732,7 +732,23 @@ func water_at(_x: float, _z: float) -> float:
 
 # --- going inside ----------------------------------------------------------------------------------------------
 
+## Kanto's caves (sv_world: data/kanto/caves.json): [{key, world [x, y, z], spawn [x, y, z] room metres, heading}]. A cave is
+## one room holding all its floors; inside, ROOM_WARPS[key] = [{pos, to | out, label, heading}] jump between floors or lead out.
+var cave_doors: Array = []
+var ROOM_WARPS := {}
+## Rooms with more than one way on (gates, the floors of a tower, the Underground Path, the Elite Four): at the way in, one
+## chip (or "Where to?" and a list) for {label, out [x, y, z], heading} = out to the world, {zone} = another floor's room,
+## {house} = a town house's room, {door: true} = the house's own door.
+var ROOM_EXITS := {}
+var _enter_spawn = null
+
 func _near_door() -> String:
+	_enter_spawn = null
+	for c in cave_doors:
+		var w: Array = c.world
+		if Vector2(pos.x, pos.z).distance_to(Vector2(float(w[0]), float(w[2]))) < 4.0:
+			_enter_spawn = c
+			return String(c.key)
 	for h in L.houses:
 		var d: Array = h.door
 		if Vector2(pos.x, pos.z).distance_to(Vector2(float(d[0]), float(d[1]))) < 3.0:
@@ -742,11 +758,33 @@ func _near_door() -> String:
 func _update_chips() -> void:
 	if _in_battle():
 		return
+	if inside != "" and ROOM_WARPS.has(inside):
+		var best = null
+		var bd := 2.4
+		for w in ROOM_WARPS[inside]:
+			var q: Array = w.pos
+			var d := Vector2(pos.x, pos.z).distance_to(Vector2(IN_AT.x + float(q[0]), IN_AT.z + float(q[2])))
+			if d < bd and absf(pos.y - (IN_AT.y + float(q[1]))) < 3.0:
+				bd = d
+				best = w
+		if best != null:
+			if _warp_shown != best:
+				_warp_shown = best
+				TouchControls.show_chip("door", String(best.label), _room_warp.bind(best))
+		elif TouchControls.has_chip("door"):
+			_warp_shown = null
+			TouchControls.hide_chip("door")
+		_update_talk()
+		return
 	if inside != "":
 		var sp: Vector3 = IN_AT + INTERIORS[inside].spawn
 		if Vector2(pos.x, pos.z).distance_to(Vector2(sp.x, sp.z)) < 2.0:
 			if not TouchControls.has_chip("door"):
-				TouchControls.show_chip("door", "Go out", _go_out)
+				var ex: Array = ROOM_EXITS.get(inside, [])
+				if ex.is_empty():
+					TouchControls.show_chip("door", "Go out", _go_out)
+				else:
+					TouchControls.show_chip("door", String(ex[0].label) if ex.size() == 1 else "Where to?", _room_exit)
 		elif TouchControls.has_chip("door"):
 			TouchControls.hide_chip("door")
 		return
@@ -757,6 +795,18 @@ func _update_chips() -> void:
 	elif TouchControls.has_chip("door"):
 		TouchControls.hide_chip("door")
 	_update_talk()
+
+var _load_label: Label
+func _show_loading(t: String) -> void:
+	if _load_label == null:
+		_load_label = Label.new()
+		_load_label.add_theme_font_size_override("font_size", 26)
+		_load_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+		_load_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		_load_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_fade.get_parent().add_child(_load_label)
+	_load_label.text = t
+	_load_label.visible = t != ""
 
 func _fade_to(a: float) -> void:
 	var tw := create_tween()
@@ -771,6 +821,16 @@ func _go_in(key: String) -> void:
 	_play("idle")
 	se("seq_se_dp_door_open")
 	await _fade_to(1.0)
+	var model := String(INTERIORS[key].model)
+	if not SvAssets.has(model):                 # caves come down the first time you go in
+		_show_loading("Getting " + String(INTERIORS[key].get("name", "the room")) + " ready…")
+		var ok: bool = await SvAssets.fetch_all([model])
+		_show_loading("")
+		if not ok:
+			await _fade_to(0.0)
+			_busy = false
+			await _say(["Couldn't download this place. Check the connection and try again."])
+			return
 	se("seq_se_dp_door_close2")
 	_outdoor = _outdoor.filter(func(o): return is_instance_valid(o))   # streamed land can be gone by now
 	for n in _outdoor:
@@ -793,14 +853,23 @@ func _go_in(key: String) -> void:
 	for n in _npcs + _rprops:
 		if String(n.get("room", "")) != "":
 			(n.node as Node3D).visible = String(n.room) == key
-	_light_inside(true)
+	var cave := bool(INTERIORS[key].get("cave", false))
+	_light_inside(true, cave)
 	pos = IN_AT + INTERIORS[key].spawn
 	heading = float(INTERIORS[key].heading)
+	if _enter_spawn != null and String(_enter_spawn.key) == key:
+		var sp: Array = _enter_spawn.spawn
+		pos = IN_AT + Vector3(float(sp[0]), float(sp[1]), float(sp[2]))
+		heading = float(_enter_spawn.get("in_heading", heading))
 	yaw = rad_to_deg(heading) + 180.0
 	await get_tree().physics_frame          # let the room's collision settle before standing on it
-	pos.y = _floor_in(pos)
-	_room_floor = pos.y
-	_dress_room()
+	if cave:
+		pos.y = _cave_floor(pos)
+		_room_floor = -INF                   # a cave has floors above and below the way in
+	else:
+		pos.y = _floor_in(pos)
+		_room_floor = pos.y
+		_dress_room()
 	_unstick()
 	player.position = pos
 	player.rotation = Vector3(0, heading, 0)
@@ -831,6 +900,10 @@ func _go_out() -> void:
 		n.visible = true
 	_light_inside(false)
 	var out := _exit_at(key)
+	if _exit_override != null:
+		out = _exit_override
+		_exit_override = null
+	_warp_shown = null
 	pos = out[0]
 	heading = out[1]                          # facing away from the door
 	yaw = rad_to_deg(heading) + 180.0
@@ -847,8 +920,29 @@ func _go_out() -> void:
 var _room_light: DirectionalLight3D
 var _out_light := {}
 
-func _light_inside(on: bool) -> void:
+func _light_inside(on: bool, cave := false) -> void:
 	var e := _env.environment
+	if on and cave:                              # caves: cool and dim, no sky; Let's Go's shading does the rest
+		_out_light = {"amb_src": e.ambient_light_source, "amb": e.ambient_light_energy, "amb_col": e.ambient_light_color,
+			"fog": e.fog_enabled, "exp": e.tonemap_exposure, "bg": e.background_mode}
+		_out_ambient = e.ambient_light_energy
+		_sun.visible = false
+		e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		e.ambient_light_color = Color(0.82, 0.86, 1.0)
+		e.ambient_light_energy = 0.5
+		e.fog_enabled = false
+		e.tonemap_exposure = 0.95
+		e.background_mode = Environment.BG_COLOR
+		e.background_color = Color(0.015, 0.015, 0.02)
+		if _room_light == null:
+			_room_light = DirectionalLight3D.new()
+			_room_light.light_color = Color(1.0, 0.97, 0.92)
+			_room_light.shadow_enabled = false
+			add_child(_room_light)
+		_room_light.rotation_degrees = Vector3(-72, 20, 0)
+		_room_light.light_energy = 0.45
+		_room_light.visible = true
+		return
 	if on:
 		_out_light = {"amb_src": e.ambient_light_source, "amb": e.ambient_light_energy, "amb_col": e.ambient_light_color,
 			"fog": e.fog_enabled, "exp": e.tonemap_exposure}
@@ -867,6 +961,7 @@ func _light_inside(on: bool) -> void:
 			_room_light.light_color = Color(1.0, 0.97, 0.92)
 			_room_light.shadow_enabled = false
 			add_child(_room_light)
+		_room_light.light_energy = 0.55
 		_room_light.visible = true
 	else:
 		_sun.visible = true
@@ -894,6 +989,86 @@ func _exit_at(key: String) -> Array:
 ## put a ball at a fixed height over the CURRENT floor, which touched the step after next, so stairs were a wall.
 const STEP_UP := 0.32
 const STEP_DOWN := 0.6
+
+var _warp_shown = null
+var _exit_override = null
+
+## The highest cave floor at most 4 m above p (arrivals can be on a ledge a little above the warp's height).
+func _cave_floor(p: Vector3) -> float:
+	var f := _floor_at(p, p.y + 4.0)
+	return p.y if is_nan(f) else f
+
+## Leave a room with several ways on: pick one (a list when there are more than one).
+func _room_exit() -> void:
+	if _busy or inside == "":
+		return
+	var ex: Array = ROOM_EXITS.get(inside, [])
+	if ex.is_empty():
+		await _go_out()
+		return
+	var i := 0
+	if ex.size() > 1:
+		_busy = true
+		var m := ZaMenu.open_list(self, ex.map(func(e): return String(e.label)), "Where to?")
+		await m.closed
+		_busy = false
+		i = m.picked
+		if i < 0 or i >= ex.size():
+			return
+	var e: Dictionary = ex[i]
+	if e.has("out"):
+		var o: Array = e.out
+		_exit_override = [Vector3(float(o[0]), float(o[1]), float(o[2])), float(e.get("heading", 0.0))]
+		await _go_out()
+	elif e.has("zone") or e.has("house"):
+		await _go_room(String(e.get("zone", e.get("house", ""))))
+	else:
+		await _go_out()
+
+## From one room straight into another (stairs, a lift, the next Elite Four room): no outdoor step in between.
+func _go_room(key: String) -> void:
+	if not INTERIORS.has(key):
+		return
+	_busy = true
+	TouchControls.hide_chip("door")
+	_play("idle")
+	se("seq_se_dp_kaidan2")
+	await _fade_to(1.0)
+	for n in _npcs + _rprops:
+		if String(n.get("room", "")) != "":
+			(n.node as Node3D).visible = false
+	if _interior:
+		_interior.queue_free()
+		_interior = null
+	inside = ""
+	_warp_shown = null
+	_enter_spawn = null
+	_busy = false
+	await _go_in(key)
+
+## A jump to another floor of the same cave, or out to the open world.
+func _room_warp(w: Dictionary) -> void:
+	if _busy or inside == "":
+		return
+	if w.has("out"):
+		var o: Array = w.out
+		_exit_override = [Vector3(float(o[0]), float(o[1]), float(o[2])), float(w.get("heading", 0.0))]
+		await _go_out()
+		return
+	_busy = true
+	TouchControls.hide_chip("door")
+	_warp_shown = null
+	_play("idle")
+	se("seq_se_dp_kaidan2")
+	await _fade_to(1.0)
+	var t: Array = w.to
+	pos = IN_AT + Vector3(float(t[0]), float(t[1]), float(t[2]))
+	pos.y = _cave_floor(pos)
+	_unstick()
+	player.position = pos
+	_update_camera(1.0)
+	await _fade_to(0.0)
+	_busy = false
 
 func _see_through(mi: MeshInstance3D) -> bool:
 	for i in mi.mesh.get_surface_count():

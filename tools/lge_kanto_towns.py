@@ -251,9 +251,13 @@ FRLG_ENC = '/home/user/Pokemon-Game/data/encounters/kanto.json'
 
 def route_wild(name):
     """Route's grass Pokémon from FireRed (pokefirered's wild_encounters.json): [{dex, name, w, h, speed, min, max}]."""
+    return map_wild('MAP_VIRIDIAN_FOREST' if name.startswith('forest') else 'MAP_ROUTE%d' % int(name[4:7]))
+
+
+def map_wild(want):
+    """Any FireRed map's land Pokémon (MAP_MT_MOON_1F ...)."""
     if not os.path.exists(FRLG_ENC):
         return []
-    want = 'MAP_VIRIDIAN_FOREST' if name.startswith('forest') else 'MAP_ROUTE%d' % int(name[4:7])
     enc = json.load(open(FRLG_ENC))['wild_encounter_groups'][0]['encounters']
     e = next((e for e in enc if e['map'] == want and e['base_label'].endswith('_FireRed') and 'land_mons' in e), None)
     if not e:
