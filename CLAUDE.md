@@ -1089,3 +1089,7 @@ git works).
   renderer here): sv_wind.gdshader `foliage` (SvAssets sets it for wind "leaves"): the normal is mirrored into the upper
   hemisphere and leaned 60 % toward the sky (the usual foliage lighting), so no leaf card faces away from the sky light; ALBEDO
   is clamped and the gust pow() guarded so no NaN reaches the lighting. Not verified on the phone's GPU from here.
+- v0.4.76 (owner: "get the pokemon roaming around too"): Pallet (sv_pallet.gd) had Route 1's table (paldea.json wild: Pidgey 55,
+  Rattata 45) but no grass dense enough for `_is_tall`, so nothing ever spawned. Now as in the open-world Kanto: up to 8, 8-40 m
+  away, half in tall grass, the rest anywhere dry and walkable outside the town (`_in_town` = the houses' centre + farthest house
+  + 22 m) and inside the land's region; they wander anywhere they can walk outside town. Checked here: 8 appear north of town.
