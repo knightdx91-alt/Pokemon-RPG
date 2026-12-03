@@ -486,7 +486,7 @@ func _foe_at_trainer() -> void:
 		_flash(f.pos + Vector3(0, 1.0, 0), col)
 		if f.has_method("_play"):
 			f._play("idle")
-		_say("You were hit by %s's %s!" % [BattleRules.cap(foe.name), String(m.get("name", "?"))], 2)
+		_say("You were hit by %s's %s!" % [String(foe.name), String(m.get("name", "?"))], 2)
 	if BattleRules.melee(id) and is_instance_valid(foe_node):
 		tw = create_tween()
 		tw.tween_property(foe_node, "position", start, 0.22)
