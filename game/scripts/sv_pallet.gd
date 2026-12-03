@@ -20,7 +20,9 @@ var _town_c := Vector2.INF
 var _town_r := 0.0
 
 func _ready() -> void:
-	wild_max = 8
+	wild_max = 16
+	wild_every = 0.6
+	herd_chance = 0.3
 	wild_near = 8.0
 	wild_far = 40.0
 	wild_keep = 65.0

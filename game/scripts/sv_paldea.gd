@@ -325,6 +325,9 @@ const TALL_MIN := 6                 # clumps that make a 4 m cell tall grass
 var _wild: Array = []               # [{node, sp, target, wait, walking, offset, grow}]
 var _wild_t := 2.0
 var _wild_loading := false
+var wild_every := 1.5               # seconds between spawns (sv_world: 0.4, Legends Arceus' busy fields)
+var herd_chance := 0.0              # chance a spawn brings 1-2 more of the same species next to it (sv_world 0.35)
+var _herd: Dictionary = {}          # {sp, spot, left}: the rest of a herd still to appear
 
 func _process(dt: float) -> void:
 	super._process(dt)
@@ -339,7 +342,7 @@ func _process(dt: float) -> void:
 	_ball_chip()
 	_wild_t -= dt
 	if _wild_t <= 0.0:
-		_wild_t = 1.5
+		_wild_t = wild_every
 		_wild_spawn()
 	for w in _wild.duplicate():
 		_wild_step(w, dt)
@@ -374,9 +377,23 @@ func _wild_spawn() -> void:
 			_wild_remove(w)
 	if _wild_loading or _wild.size() >= wild_max:
 		return
-	# a tall-grass cell 12 to 35 m away
+	# a tall-grass cell 12 to 35 m away (or next to the herd that just appeared)
 	var spot := Vector3.INF
-	for _try in 20:
+	var herd_sp: Dictionary = {}
+	if not _herd.is_empty():
+		herd_sp = _herd.sp
+		var c: Vector3 = _herd.spot
+		_herd.left = int(_herd.left) - 1
+		if int(_herd.left) <= 0:
+			_herd = {}
+		for _try in 10:
+			var a := randf() * TAU
+			var x := c.x + cos(a) * randf_range(1.5, 4.0)
+			var z := c.z + sin(a) * randf_range(1.5, 4.0)
+			if _roam_ok(x, z) and not blocked_at(x, z):
+				spot = Vector3(x, height_at(x, z), z)
+				break
+	for _try in (0 if spot != Vector3.INF else 20):
 		var a := randf() * TAU
 		var r := randf_range(wild_near, wild_far)
 		var x := pos.x + cos(a) * r
@@ -386,7 +403,9 @@ func _wild_spawn() -> void:
 			break
 	if spot == Vector3.INF:
 		return
-	var sp := _wild_pick()
+	var sp := herd_sp if not herd_sp.is_empty() else _wild_pick()
+	if herd_sp.is_empty() and randf() < herd_chance and _wild.size() + 3 <= wild_max:
+		_herd = {"sp": sp, "spot": spot, "left": 1 + randi() % 2}
 	_wild_loading = true
 	var path: String = await ModelCache.fetch(ModelCache.key_for(int(sp.dex)))
 	_wild_loading = false

@@ -1204,3 +1204,6 @@ git works).
 - v0.4.85 (owner: "make the wild Pokémon bigger, they're way too small"): `BattleRules.shown_height(h)` = 1.5 x real height, at
   least 0.65 m, at most 5 m, used for wild Pokémon (spawn scale + touch distance), the buddy, and both battle Pokémon, so they
   all match. Rides keep their own 1.5 x.
+- v0.4.86 (owner: "raise the spawn rate of Pokémon in the wild, like it is in Arceus"): sv_paldea `wild_every` (seconds between
+  spawns) and `herd_chance` (a spawn brings 1-2 more of the same species 1.5-4 m away, `_herd`); sv_world: up to 26 Pokémon,
+  8-50 m away, one every 0.4 s, herds 35 %; sv_pallet 16, 0.6 s, 30 %. Measured here on Route 1: 26 out within ~25 s.

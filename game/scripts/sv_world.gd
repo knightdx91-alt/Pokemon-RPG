@@ -196,10 +196,14 @@ func blocked_at(x: float, z: float) -> bool:
 # --- streaming --------------------------------------------------------------------------------------------------
 
 func _ready() -> void:
-	wild_max = 12
-	wild_near = 15.0
-	wild_far = 60.0
-	wild_keep = 85.0
+	# Legends Arceus-busy land (owner, 3 Dec 2026: "raise the spawn rate, like it is in Arceus"): up to 26 around you, one
+	# every 0.4 s, a third of them in herds of 2-3 of the same species
+	wild_max = 26
+	wild_near = 8.0
+	wild_far = 50.0
+	wild_keep = 80.0
+	wild_every = 0.4
+	herd_chance = 0.35
 	# the tiles around the start before the first picture
 	var sp: Array = Wd.spawn
 	pos = Vector3(float(sp[0]), float(sp[1]), float(sp[2]))
