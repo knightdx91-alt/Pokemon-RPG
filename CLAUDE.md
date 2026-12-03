@@ -1414,3 +1414,6 @@ git works).
   (`_incoming`) Dodge rolls the trainer, otherwise it rolls your Pokémon 2.6 m (`_pokemon_roll`, 0.45 s in which the foe's moves
   miss it: "<name> dodged the attack!"). sv_field / sv_world skip the player's own walking while piloting. Battle chips (Lock on) now
   sit top left (`TouchControls.chips_left`), off the fight.
+- v0.4.97 (owner: "have an option to switch back and forth between trainer and pokemon"): in any battle a chip next to Lock on swaps
+  who the stick moves (`_pilot_chip` / `_toggle_pilot`: "Move trainer" while you control the Pokémon, "Move Pokémon" otherwise);
+  Battle Style only picks how a battle starts.

@@ -386,6 +386,27 @@ func _pilot_mine(dt: float) -> void:
 	_face(me_node, here + dir, dt, 12.0)
 	_anim(me_node, "field_03" if speed > 3.0 else "field_02")
 
+## Swap who the stick moves, any time in a battle (owner, 3 Dec 2026): your Pokémon or your trainer. The chip names
+## the one you'd switch to.
+func _pilot_chip() -> void:
+	if f != null and f.has_method("piloting"):
+		TouchControls.show_chip("pilot", "Move trainer" if pilot else "Move Pokémon", _toggle_pilot)
+
+func _toggle_pilot() -> void:
+	if over:
+		return
+	pilot = not pilot
+	f.se("seq_se_dp_select")
+	if pilot:
+		_stepped = true                  # you're already where you want to be
+	else:
+		_trainer_walking = false
+		if "cam_dist" in f:
+			f.cam_dist = 4.6
+		if f.has_method("_play"):
+			f._play("idle")
+	_pilot_chip()
+
 ## The stick as a direction on the ground, relative to the camera (zero when it's let go).
 func _stick_dir() -> Vector3:
 	var v: Vector2 = TouchControls.vector()
@@ -885,6 +906,7 @@ func _end(result: String) -> void:
 	paused = true
 	TouchControls.hide_chip("dodge")
 	TouchControls.hide_chip("lock")
+	TouchControls.hide_chip("pilot")
 	TouchControls.chips_left = false
 	if pilot and "cam_dist" in f:
 		f.cam_dist = 4.6                  # Z-A's walking distance again
@@ -1214,6 +1236,7 @@ func _build_hud() -> void:
 	_refresh_ball()
 	TouchControls.chips_left = true
 	TouchControls.show_chip("lock", "Lock on", _toggle_lock)
+	_pilot_chip()
 
 func over_hud(p: Vector2) -> bool:
 	if hud == null or over:
