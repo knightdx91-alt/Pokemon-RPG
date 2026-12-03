@@ -810,6 +810,7 @@ func _update_chips() -> void:
 					TouchControls.show_chip("door", String(ex[0].label) if ex.size() == 1 else "Where to?", _room_exit)
 		elif TouchControls.has_chip("door"):
 			TouchControls.hide_chip("door")
+		_update_talk()                      # people in rooms (it used to return first: Mom had no Talk)
 		return
 	var near := _near_door()
 	if near != "" and INTERIORS.has(near):

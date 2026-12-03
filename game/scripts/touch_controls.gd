@@ -50,6 +50,7 @@ func _ready() -> void:
 	add_child(_knob)
 	_chip_box = VBoxContainer.new()
 	_chip_box.alignment = BoxContainer.ALIGNMENT_END
+	_chip_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_chip_box)
 	_menu_btn = _chip_button("Menu")
 	_menu_btn.pressed.connect(func(): menu_pressed.emit())
@@ -97,7 +98,11 @@ func show_chip(id: String, label: String, cb: Callable) -> void:
 	var b := _chip_button(label)
 	b.pressed.connect(cb)
 	_chip_box.add_child(b)
-	_chips.append({"id": id, "button": b, "cb": cb})
+	if id == "talk":                     # the person in front of you comes first (Ⓐ / Enter), as in Z-A
+		_chip_box.move_child(b, 0)
+		_chips.push_front({"id": id, "button": b, "cb": cb})
+	else:
+		_chips.append({"id": id, "button": b, "cb": cb})
 	_refresh()
 
 func hide_chip(id: String) -> void:
@@ -141,10 +146,12 @@ func _layout() -> void:
 		p.size = p.custom_minimum_size
 		(p.get_theme_stylebox("panel") as StyleBoxFlat).set_corner_radius_all(int(p.size.x))
 		(p.get_theme_stylebox("panel") as StyleBoxFlat).set_border_width_all(int(maxf(2.0, 2.0 * s)))
-	for b in [_menu_btn] + _chips.map(func(c): return c.button):
-		_style_chip(b)
-	_chip_box.add_theme_constant_override("separation", int(14 * s))
-	_chip_box.size = Vector2(160 * s, vs.y * 0.5)
+	_style_chip(_menu_btn, "button_x")
+	for i in _chips.size():
+		_style_chip(_chips[i].button, GLYPHS[mini(i, GLYPHS.size() - 1)])
+		(_chips[i].button as Control).size_flags_horizontal = Control.SIZE_SHRINK_BEGIN if chips_left else Control.SIZE_SHRINK_END
+	_chip_box.add_theme_constant_override("separation", int(2 * s))
+	_chip_box.size = Vector2(minf(vs.x * 0.5, 700.0 * _ui_scale()), vs.y * 0.5)
 	_chip_box.position = Vector2(vs.x - gutter - _chip_box.size.x, vs.y - gutter - _chip_box.size.y - vs.y * 0.03)
 	if chips_left:                       # in a battle the move diamond owns the bottom right: chips go top left, out of the fight
 		_chip_box.size = Vector2(_chip_box.size.x, vs.y * 0.3)
@@ -177,27 +184,60 @@ func _circle(fill: Color, edge: Color) -> Panel:
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return p
 
+## Chips look like Legends Z-A's field guide (hud_guide_00's lines: cmn_opguide_parts_02 = a button mark + the word on a
+## soft dark shadow, bottom right): "Ⓐ Talk", "Ⓨ Fly". They stay tappable; the mark says which pad button does the same.
+const GLYPHS := ["button_a", "button_y", "button_r", "button_l", "button_zr", "button_zl"]
+const PAD_FOR := [JOY_BUTTON_A, JOY_BUTTON_Y, JOY_BUTTON_RIGHT_SHOULDER, JOY_BUTTON_LEFT_SHOULDER]
+
 func _chip_button(label: String) -> Button:
 	var b := Button.new()
-	b.text = label
+	b.set_meta("label", label)
 	b.focus_mode = Control.FOCUS_NONE
+	b.size_flags_horizontal = Control.SIZE_SHRINK_END
+	b.button_down.connect(func(): b.modulate = Color(0.75, 0.75, 0.75))
+	b.button_up.connect(func(): b.modulate = Color.WHITE)
 	_style_chip(b)
 	return b
 
-func _style_chip(b: Button) -> void:
-	var s := _scale()
-	for st in ["normal", "hover", "pressed"]:
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color(0.06, 0.07, 0.12, 0.62 if st != "pressed" else 0.85)
-		sb.border_color = Color(1, 1, 1, 0.55)
-		sb.set_border_width_all(int(maxf(2.0, 2.0 * s)))
-		sb.set_corner_radius_all(int(28 * s))
-		sb.set_content_margin_all(14 * s)
-		sb.content_margin_left = 26 * s
-		sb.content_margin_right = 26 * s
-		b.add_theme_stylebox_override(st, sb)
-	b.add_theme_font_size_override("font_size", int(22 * s))
-	b.add_theme_color_override("font_color", Color.WHITE)
+func _ui_scale() -> float:
+	var vs := get_viewport().get_visible_rect().size
+	return clampf(minf(vs.x, vs.y) / 1080.0, 0.6, 3.0)
+
+func _style_chip(b: Button, glyph := "") -> void:
+	var s := _ui_scale()
+	var empty := StyleBoxEmpty.new()
+	for st in ["normal", "hover", "pressed", "focus", "disabled"]:
+		b.add_theme_stylebox_override(st, empty)
+	b.text = ""
+	var ui: Ui2d = b.get_meta("ui") if b.has_meta("ui") else null
+	if ui == null:
+		ui = Ui2d.make("hud", "cmn_opguide_parts_02")
+		ui.process_mode = Node.PROCESS_MODE_ALWAYS
+		b.add_child(ui)
+		b.set_meta("ui", ui)
+		ui.play("active", false, -1.0, true)
+	if glyph == "":
+		glyph = String(b.get_meta("glyph", "button_a"))
+	b.set_meta("glyph", glyph)
+	ui.play(glyph, false, -1.0, true)
+	var tw := 120.0
+	var t := ui.pane("T_option_00")
+	if t:
+		t.text = String(b.get_meta("label", ""))
+		t.p_size.x = 1200.0
+		t.apply()
+		tw = t.text_width()
+		t.p_size.x = tw + 8.0
+		t.apply()
+	var bg := ui.pane("W_bg_00")
+	var w := maxf(300.0, tw + 200.0)
+	if bg:
+		bg.p_size.x = w
+		bg.apply()
+	ui.scale = Vector2.ONE * s
+	b.custom_minimum_size = Vector2(w * 0.82, 76.0) * s
+	b.size = b.custom_minimum_size
+	ui.position = b.custom_minimum_size * 0.5 - Vector2(960.0, 540.0) * s
 
 # --- input ---
 
@@ -234,6 +274,11 @@ func _unhandled_input(e: InputEvent) -> void:
 	if e.is_action_pressed("ui_accept") or (e is InputEventJoypadButton and e.pressed and e.button_index == JOY_BUTTON_A):
 		if _chips.size() > 0 and _covers == 0:
 			_chips[0].cb.call()
+			get_viewport().set_input_as_handled()
+	elif e is InputEventJoypadButton and e.pressed and PAD_FOR.find(e.button_index) > 0:
+		var k := PAD_FOR.find(e.button_index)
+		if k < _chips.size() and _covers == 0:
+			_chips[k].cb.call()
 			get_viewport().set_input_as_handled()
 	elif e.is_action_pressed("ui_cancel") or (e is InputEventJoypadButton and e.pressed and e.button_index == JOY_BUTTON_B):
 		back_pressed.emit()

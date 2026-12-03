@@ -1431,3 +1431,9 @@ git works).
   into `_dblock`. (5) ZaFont loads its fonts as imported resources (`_otf`): the APK packs only the imported font, so reading
   the raw .otf failed on phones and the system font drew ₽ (U+E300) as 締. Satchel "streaks": not reproduced here (opengl3
   and Vulkan mobile both clean at 2000x1510).
+- v0.4.99 (owner: "None of them have a talk thing, also is that the way the talk thing is supposed to be in Legends Z-A or how
+  the fly or go out buttons are supposed to be?"): (1) sv_field `_update_chips` returned before `_update_talk()` in rooms without
+  ROOM_WARPS (every house), so nobody indoors could be talked to; fixed. (2) TouchControls chips now look like Z-A's field guide
+  (hud_guide_00's lines = hud cmn_opguide_parts_02: button mark + word on a soft dark shadow, bottom right): `_style_chip` puts a
+  Ui2d in each (still a Button, transparent, so taps work), scaled short side / 1080; marks by order GLYPHS (A, Y, R, L, ZR, ZL;
+  pad A / Y / RB / LB press chips 0-3), Menu = X. A "talk" chip goes first (A / Enter). Battle chips on the left align left.
