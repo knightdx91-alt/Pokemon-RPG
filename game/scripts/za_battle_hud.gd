@@ -25,6 +25,19 @@ var waza: Ui2d
 var foe_plate: Ui2d
 var foe_full: Ui2d
 var ballui: Ui2d
+var warning: Ui2d
+var hurt: ColorRect
+var _warn_on := false
+var plus_ready := false
+var tballs: Ui2d
+var dodge_btn: Ui2d
+const HURT_SHADER := """shader_type canvas_item;
+uniform float amount = 0.0;
+void fragment() {
+	vec2 d = UV - 0.5;
+	float r = length(d * vec2(1.0, 0.8)) * 1.6;
+	COLOR = vec4(0.85, 0.05, 0.08, smoothstep(0.55, 1.05, r) * amount);
+}"""
 var _rows: Array = []               # [{L, t}]
 var _banners: Array = []            # [{L, node, t}]
 var _type_names := ["Normal", "Fighting", "Flying", "Poison", "Ground", "Rock", "Bug", "Ghost", "Steel", "Fire",
@@ -50,6 +63,22 @@ func _ready() -> void:
 	foe_plate.play("in", false, -1.0, true)
 	foe_plate.settle("in")
 	ballui = _add("hud", "hud_ball_00", "in")
+	dodge_btn = Ui2d.make("opguide", "cmn_opguide_parts_00")
+	add_child(dodge_btn)
+	dodge_btn.play("button_b", false, -1.0, true)
+	dodge_btn.play("active", false, -1.0, true)
+	_text(dodge_btn, "T_option_00", "Dodge")
+	warning = _add("battle", "btl_app_warning_00", "")
+	warning.visible = false
+	hurt = ColorRect.new()
+	hurt.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hurt.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var sm := ShaderMaterial.new()
+	sm.shader = Shader.new()
+	sm.shader.code = HURT_SHADER
+	hurt.material = sm
+	add_child(hurt)
+	move_child(hurt, 0)
 	for n in ["L_status_00", "L_sick_00"]:
 		_hide(plate, n)
 	_hide(waza, "N_ng_00")
@@ -85,6 +114,14 @@ func _layout() -> void:
 	for L in [plate, plist]:
 		_pin(L, Vector2(0, 1))
 	_pin(waza, Vector2(1, 1))
+	_pin(warning, Vector2(0.5, 0))
+	dodge_btn.scale = Vector2(s, s) * 1.4
+	dodge_btn.position = Vector2.ZERO
+	var r := _dodge_rect()
+	dodge_btn.position += waza.position + Vector2(1600.0, 610.0) * s - r.get_center()
+	if tballs:
+		_pin(tballs, Vector2(0.5, 0))
+		tballs.position.y += 150.0 * s
 	# the ball picker sits bottom centre in Z-A's layout; on a tall phone it moves up above the moves
 	_pin(ballui, Vector2(0.5, 1))
 	if vs.x < vs.y:
@@ -94,6 +131,45 @@ func _layout() -> void:
 func _pin(L: Ui2d, corner: Vector2) -> void:
 	L.scale = Vector2(s, s)
 	L.position = Vector2((vs.x - W * s) * corner.x, (vs.y - H * s) * corner.y)
+
+## Z-A's red eye banner at the top: a wild Pokémon is about to attack you, the trainer (dir -1 left, 0 ahead, 1 right).
+func warn(on: bool, dir := 0) -> void:
+	if on == _warn_on:
+		return
+	_warn_on = on
+	if on:
+		warning.visible = true
+		warning.play("mode_poke", false, -1.0, true)
+		warning.play("dir_left" if dir < 0 else ("dir_right" if dir > 0 else "dir_center"), false, -1.0, true)
+		warning.play("in")
+	else:
+		warning.play("out")
+		var tw := create_tween()
+		tw.tween_interval(0.35)
+		tw.tween_callback(func(): if not _warn_on: warning.visible = false)
+
+## Z-A's row of the opposing trainer's Poké Balls at the top: `left` still able to fight out of `total`.
+func show_trainer_balls(left: int, total: int) -> void:
+	if tballs == null:
+		tballs = _add("battle", "btl_app_trainer_ball_00", "in")
+		_layout()
+	var row := tballs.part("L_ball_set_00")
+	if row == null:
+		row = tballs
+	for i in 12:
+		var e := row.pane("P_empty_%02d" % i)
+		if e:
+			e.hide_pane()
+	for i in 6:
+		var b := row.part("L_ball_%02d" % i)
+		if b == null:
+			continue
+		b.visible = i < total
+		b.modulate = Color.WHITE if i < left else Color(0.35, 0.35, 0.4, 0.8)
+
+## The red edges that show how hurt you are (0 = fine, 1 = about to fall).
+func hurt_amount(a: float) -> void:
+	(hurt.material as ShaderMaterial).set_shader_parameter("amount", clampf(a, 0.0, 1.0))
 
 # --- filling in ---------------------------------------------------------------------------------------------------
 
@@ -139,12 +215,30 @@ func show_party(active: int) -> void:
 func show_foe(foe: Dictionary) -> void:
 	var mon: Dictionary = foe.mon
 	_text(foe_plate, "T_name_00", Save.display_name(mon))
-	_text(foe_plate, "T_lvl_00", str(int(mon.level)))
+	_text(foe_plate, "T_lvl_00", "Lv. %d" % int(mon.level))
 	_gender(foe_plate.part("L_seibetsu_00"), String(mon.get("gender", "none")))
 	var g := foe_plate.pane("N_seibetsu_00")
 	if g and String(mon.get("gender", "none")) == "none":
 		g.hide_pane()
 	_hp(foe_plate.part("L_gauge_00"), float(BattleRules.hp(foe)) / maxf(1.0, BattleRules.max_hp(foe)))
+	_after_text(foe_plate.pane("T_lvl_00"), foe_plate.pane("N_seibetsu_00"))
+
+## Put an icon just after a text pane's glyphs: the gender mark leaves the alignment row (which drew it over the
+## level's digits) and is placed by hand right of the centred "Lv. N".
+func _after_text(t: Ui2dPane, g: Ui2dPane) -> void:
+	if t == null or g == null:
+		return
+	var row := t.get_parent() as Ui2dPane
+	if g.get_parent() == row:
+		g.reparent(row.get_parent(), true)
+		row.layout_align()
+	var w := t.text_width()
+	var hx: float = [0.5, 0.0, 1.0][t.text_pos & 3] if (t.text_pos & 3) < 3 else 0.5
+	var ox: float = Ui2dPane.ORIGIN_X.get(t.origin & 3, 0.5)
+	var right := -ox * t.p_size.x + (t.p_size.x - w) * hx + w
+	var at := t.get_global_transform() * Vector2(right * 1.08 + 16.0, 0.0)
+	g.global_position = at
+	g.pos_override = g.position
 
 func show_moves(me: Dictionary) -> void:
 	var struggle: bool = not me.is_empty() and not BattleRules.any_pp(me.mon)
@@ -244,9 +338,13 @@ func show_cooldowns(cd: Array, cd_max: Array, queued: int) -> void:
 			continue
 		var r := clampf(float(cd[i]) / maxf(float(cd_max[i]), 0.01), 0.0, 1.0)
 		var state := "lock" if r > 0.0 else ("select" if queued == i else "active")
-		if _gauge_shown.get(i, "") != state:
-			_gauge_shown[i] = state
+		var key := state + ("+" if plus_ready else "")
+		if _gauge_shown.get(i, "") != key:
+			_gauge_shown[i] = key
 			p.play(state, false, -1.0, true)
+			if plus_ready:
+				p.play("plus", false, -1.0, true)
+				p.play("plus_%02d" % i, false, -1.0, true)
 		p.play("gauge_cd", false, 100.0 * (1.0 - r), true)
 
 # --- per frame ----------------------------------------------------------------------------------------------------
@@ -378,5 +476,22 @@ func _part_rect(L: Ui2d) -> Rect2:
 static func _grow(r: Rect2, m: float) -> Rect2:
 	return r.grow(m)
 
+## The Dodge guide (Ⓑ Dodge) above the moves.
+func dodge_at(p: Vector2) -> bool:
+	var r := _dodge_rect()
+	return r.size.x > 0.0 and _grow(r, 24.0 * s).has_point(p)
+
+func _dodge_rect() -> Rect2:
+	var r := Rect2()
+	var first := true
+	for n in dodge_btn.panes:
+		var pn: Ui2dPane = dodge_btn.panes[n]
+		if (pn.kind == "pic" or pn.kind == "txt" or pn.kind == "wnd") and pn.is_visible_in_tree():
+			var g := pn.global_rect()
+			if g.size.x > 0.0:
+				r = g if first else r.merge(g)
+				first = false
+	return r
+
 func over(p: Vector2) -> bool:
-	return move_at(p) >= 0 or party_at(p) >= 0 or ball_at(p) != ""
+	return move_at(p) >= 0 or party_at(p) >= 0 or ball_at(p) != "" or dodge_at(p)

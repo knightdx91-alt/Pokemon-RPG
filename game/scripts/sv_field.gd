@@ -900,8 +900,7 @@ func _floor_in(p: Vector3) -> float:
 # --- people and signs ------------------------------------------------------------------------------------------
 
 var _npcs: Array = []           # [{node, anim, lines, heading}]
-var _box: PanelContainer
-var _box_text: Label
+var _box: ZaMsgBox
 var _pages: Array = []
 var _talking: Dictionary = {}
 
@@ -957,29 +956,13 @@ func _people() -> void:
 		var home := n.position
 		_npcs.append({"node": n, "anim": ap, "lines": p.lines, "heading": float(p.heading), "blink": _blinker(n),
 			"action": String(p.get("action", "")), "shop": p.get("shop", []), "after": p.get("after", []),
+			"trainer": p.get("trainer", {}),
 			"home": home, "target": home, "wait": randf_range(1.0, 6.0), "walking": false,
 			"radius": 0.0 if room != "" else (4.5 if bool(p.get("wander", false)) else 2.5), "room": room})
 	# the speech box: bottom of the screen, tap to go on
 	var cl := CanvasLayer.new()
 	cl.layer = 4
-	_box = PanelContainer.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(1, 1, 1, 0.95)
-	sb.border_color = Color(0.18, 0.2, 0.28)
-	sb.set_border_width_all(3)
-	sb.set_corner_radius_all(18)
-	sb.set_content_margin_all(22)
-	_box.add_theme_stylebox_override("panel", sb)
-	_box.anchor_left = 0.05
-	_box.anchor_right = 0.95
-	_box.anchor_top = 0.72
-	_box.anchor_bottom = 0.95
-	_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_box_text = Label.new()
-	_box_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_box_text.add_theme_font_size_override("font_size", 30)
-	_box_text.add_theme_color_override("font_color", Color(0.2, 0.2, 0.25))
-	_box.add_child(_box_text)
+	_box = ZaMsgBox.new()
 	_box.visible = false
 	cl.add_child(_box)
 	add_child(cl)
@@ -1026,7 +1009,7 @@ func _talk(t: Dictionary) -> void:
 	var nm := _names()
 	_pages = []
 	for l in t.lines:
-		_pages.append(String(l).replace("{PLAYER}", nm[0]).replace("{RIVAL}", nm[1]))
+		_pages.append_array(_box.paginate(String(l).replace("{PLAYER}", nm[0]).replace("{RIVAL}", nm[1])))
 	if t.kind == "talk":                     # turn to face the player
 		var n: Dictionary = t.npc
 		var to := Vector2(pos.x, pos.z) - Vector2(n.node.position.x, n.node.position.z)
@@ -1051,7 +1034,7 @@ func _next_page() -> void:
 		if done.get("kind", "") == "talk" and String(done.npc.get("action", "")) != "":
 			_run_action(done.npc)
 		return
-	_box_text.text = _pages.pop_front()
+	_box.show_page(_pages.pop_front())
 	se("seq_se_dp_select")                    # Platinum's text sound (SE_CONFIRM)
 	_box.visible = true
 
@@ -1071,7 +1054,7 @@ func _say(lines: Array) -> void:
 	var nm := _names()
 	_pages = []
 	for l in lines:
-		_pages.append(String(l).replace("{PLAYER}", nm[0]).replace("{RIVAL}", nm[1]))
+		_pages.append_array(_box.paginate(String(l).replace("{PLAYER}", nm[0]).replace("{RIVAL}", nm[1])))
 	_talking = {"kind": "say"}
 	TouchControls.hide_chip("talk")
 	_busy = true

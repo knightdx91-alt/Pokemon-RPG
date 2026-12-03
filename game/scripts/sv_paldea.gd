@@ -484,6 +484,37 @@ func _wild_meet(w: Dictionary, line := "", mon := {}) -> void:
 		elif is_instance_valid(pm):
 			pm.queue_free())
 
+## A battle with a trainer standing in the field (Gym Leaders): their team one after another; win and they're beaten
+## for good (Save "beaten"), Gym Leaders hand over their badge.
+func trainer_battle(tr: Dictionary, node: Node3D) -> void:
+	if battle != null:
+		return
+	TouchControls.hide_chip("ball")
+	TouchControls.hide_chip("talk")
+	TouchControls.hide_chip("door")
+	_play("idle")
+	_busy = false
+	battle = RtBattle.begin_trainer(self, tr, node)
+	var result: String = await battle.finished
+	battle = null
+	if result == "win":
+		var beaten: Array = Save.data.get("beaten", [])
+		if not beaten.has(String(tr.id)):
+			beaten.append(String(tr.id))
+		Save.data["beaten"] = beaten
+		var badge := String(tr.get("badge", ""))
+		if badge != "":
+			var have: Array = Save.data.get("badges", [])
+			if not have.has(badge):
+				have.append(badge)
+			Save.data["badges"] = have
+		Save.save_game()
+		if is_instance_valid(node):
+			await _say(tr.get("win", ["You win!"]))
+			if badge != "":
+				se("seq_fanfa5")
+				await _say(["{PLAYER} received the %s!" % badge])
+
 ## Before a battle a ball can be thrown at a wild Pokémon nearby (Z-A): from behind, while it isn't looking, the
 ## catch gets a bonus; if it breaks free, it battles you.
 func _near_wild() -> Dictionary:

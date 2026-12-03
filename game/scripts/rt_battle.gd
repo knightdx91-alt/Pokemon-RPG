@@ -48,7 +48,18 @@ var _u := 1.0
 var _sheet: PanelContainer
 var _pick := -2                     # waiting for a tap on the party row (after a faint)
 var _refresh_t := 0.0
-var paused_catch := false           # the foe is inside a ball
+var _levelled: Array = []         # party members that gained a level this battle (evolution check)
+var paused_catch := false
+var trainer_hp := 100.0              # you: wild Pokémon can attack you too (Z-A); dodge out of the way
+var _trainer_quiet := 0.0            # seconds since you were last hit (you recover after 3 s)
+var _iframes := 0.0                  # rolling: attacks pass through you
+var _roll_cd := 0.0
+var _aim_trainer := false            # the foe's next move goes at you
+var _hurt_flash := 0.0
+var plus := 0.0                      # Plus charge: fills as your Pokémon lands and takes hits; full = the next move is a Plus Move           # the foe is inside a ball
+
+var trainer := {}                    # a trainer battle: {name, team, prize, ...} + "left" (the next team member)
+var trainer_node: Node3D
 
 # --- starting -----------------------------------------------------------------------------------------------------
 
@@ -58,6 +69,71 @@ static func begin(field, w: Dictionary, level: int, first_line := "", mon := {})
 	field.add_child(b)
 	b._begin(field, w, level, first_line, mon)
 	return b
+
+## Start a battle with a trainer (Gym Leaders): `tr` = {name, team [[dex, level]...], prize}, `node` = the trainer.
+static func begin_trainer(field, tr: Dictionary, node: Node3D) -> RtBattle:
+	var b := RtBattle.new()
+	field.add_child(b)
+	b._begin_trainer(field, tr, node)
+	return b
+
+func _begin_trainer(field, tr: Dictionary, node: Node3D) -> void:
+	f = field
+	BattleRules.init()
+	trainer = tr.duplicate(true)
+	trainer["left"] = 0
+	trainer_node = node
+	TouchControls.clear_chips()
+	_build_hud()
+	Music.play("seq_ba_gym" if String(tr.get("id", "")).begins_with("gym") else "seq_ba_train")
+	_say("You are challenged by %s!" % String(tr.name), 1)
+	await _trainer_send()
+	if not is_inside_tree():
+		return
+	var i := _first_able()
+	if i < 0:
+		_end("lose")
+		return
+	await _send_out(i)
+
+## The trainer throws out their next Pokémon a little in front of them.
+func _trainer_send() -> void:
+	paused = true
+	var team: Array = trainer.team
+	var e: Array = team[int(trainer.left)]
+	trainer.left = int(trainer.left) + 1
+	var mon := BattleRules.wild_mon(int(e[0]), int(e[1]))
+	foe = BattleRules.make(mon, false)
+	foe.name = "the opposing " + Save.display_name(mon)
+	_seen(int(e[0]))
+	if hud:
+		hud.show_trainer_balls(team.size() - int(trainer.left) + 1, team.size())
+	var from: Vector3 = trainer_node.position if is_instance_valid(trainer_node) else f.pos + Vector3(0, 0, 6)
+	var to_me := _flat(f.pos - from).normalized()
+	var spot: Vector3 = from + to_me * 2.4
+	spot.y = f.height_at(spot.x, spot.z)
+	_say("%s sent out %s!" % [String(trainer.name), Save.display_name(mon)], 1)
+	f.se("seq_se_dp_nageru")
+	await _ball_arc(from + Vector3(0, 1.4, 0), spot + Vector3(0, 0.3, 0), 0.5)
+	f.se("seq_se_dp_bowa4")
+	_flash(spot + Vector3(0, 0.4, 0), Color(1, 1, 1))
+	if foe_node != null and is_instance_valid(foe_node):
+		foe_node.queue_free()
+	foe_node = await _evo_model(int(e[0]), spot)
+	foe_h = float(foe_node.get_meta("h"))
+	foe_off = foe_node.position.y - spot.y
+	var sc: Vector3 = foe_node.get_meta("s")
+	foe_node.scale = sc * 0.02
+	_face(foe_node, f.pos)
+	_anim(foe_node, "battle_00")
+	var tw := create_tween()
+	tw.tween_property(foe_node, "scale", sc, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	await tw.finished
+	_refresh_foe()
+	foe_cd = 2.0
+	foe_next = -1
+	if not me.is_empty():
+		paused = false
 
 func _begin(field, w: Dictionary, level: int, first_line: String, mon: Dictionary) -> void:
 	f = field
@@ -173,7 +249,7 @@ func _process(dt: float) -> void:
 	if foe_node == null or not is_instance_valid(foe_node):
 		return
 	# walk far enough away and you get away
-	if not paused and _flat(foe_node.position - f.pos).length() > RUN_FAR:
+	if not paused and trainer.is_empty() and _flat(foe_node.position - f.pos).length() > RUN_FAR:
 		f.se("seq_se_dp_nigeru")
 		_say("You got away safely!")
 		_end("run")
@@ -183,6 +259,14 @@ func _process(dt: float) -> void:
 		return
 	for k in 4:
 		cd[k] = maxf(0.0, cd[k] - dt)
+	_iframes = maxf(0.0, _iframes - dt)
+	_roll_cd = maxf(0.0, _roll_cd - dt)
+	_trainer_quiet += dt
+	if _trainer_quiet > 3.0:
+		trainer_hp = minf(100.0, trainer_hp + 12.0 * dt)
+	_hurt_flash = maxf(0.0, _hurt_flash - dt * 2.0)
+	if hud:
+		hud.hurt_amount((1.0 - trainer_hp / 100.0) * 0.8 + _hurt_flash)
 	_ticks(dt)
 	if over:
 		return
@@ -241,11 +325,13 @@ func _move_foe(dt: float) -> void:
 		return
 	foe_cd -= dt
 	var here := foe_node.position - Vector3(0, foe_off, 0)
-	var target := me_node.position - Vector3(0, me_off, 0)
 	if foe_next < 0:
 		foe_next = _foe_pick()
+		var pw := int(BattleRules.mv(_foe_move_id()).get("power", 0))
+		_aim_trainer = pw > 0 and randf() < 0.3
+	var target: Vector3 = f.pos if _aim_trainer else me_node.position - Vector3(0, me_off, 0)
 	var mid := _foe_move_id()
-	var reach := _reach(mid, foe_h, me_h)
+	var reach := _reach(mid, foe_h, 1.6 if _aim_trainer else me_h)
 	var gap := _flat(target - here)
 	if gap.length() > reach * 0.85:
 		var n := here + gap.normalized() * minf(gap.length() - reach * 0.7, FOE_SPEED * dt)
@@ -257,7 +343,10 @@ func _move_foe(dt: float) -> void:
 		_anim(foe_node, "battle_00")
 	_face(foe_node, target, dt, 6.0)
 	if foe_cd <= 0.0 and gap.length() <= reach:
-		_foe_attack()
+		if _aim_trainer:
+			_foe_at_trainer()
+		else:
+			_foe_attack()
 
 func _foe_pick() -> int:
 	var ok: Array = []
@@ -308,7 +397,15 @@ func _mine_attack(slot: int) -> void:
 	cd[slot] = c
 	cd_max[slot] = c
 	acting = true
+	var boosted := plus >= 100.0 and id != BattleRules.STRUGGLE and String(BattleRules.mv(id).get("cat", "")) != "Status"
+	if boosted:
+		me["plus"] = true
+		plus = 0.0
+		if hud:
+			hud.plus_ready = false
+		_say("%s used a Plus Move!" % Save.display_name(me.mon), 0)
 	await _act(me, me_node, me_off, foe, foe_node, foe_off, foe_h, id)
+	me.erase("plus")
 	acting = false
 	_refresh_moves()
 
@@ -328,6 +425,106 @@ func _foe_attack() -> void:
 	await _act(foe, foe_node, foe_off, me, me_node, me_off, me_h, id)
 	foe_acting = false
 
+## The wild Pokémon goes for you instead of your Pokémon (Legends Z-A): the red eye warns, a ring marks where you
+## stand, and the move lands there a moment later; roll out of it with Dodge.
+func _foe_at_trainer() -> void:
+	var id := _foe_move_id()
+	if BattleRules.can_act(foe) != "":
+		_foe_attack()
+		return
+	if foe_next >= 0:
+		foe.mon.moves[foe_next].pp = maxi(0, int(foe.mon.moves[foe_next].pp) - 1)
+	foe_cd = BattleRules.cooldown(foe, id) * randf_range(1.3, 1.7)
+	foe_next = -1
+	_aim_trainer = false
+	foe_acting = true
+	var m := BattleRules.mv(id)
+	var col: Color = SvUi.TYPE_COLORS.get(String(m.get("type", "Normal")), Color(0.9, 0.9, 0.9))
+	var spot: Vector3 = f.pos
+	var side := 0
+	if f.get("cam"):
+		var sp: Vector2 = f.cam.unproject_position(foe_node.position)
+		var w := get_viewport().get_visible_rect().size.x
+		side = -1 if sp.x < w * 0.33 else (1 if sp.x > w * 0.67 else 0)
+	if hud:
+		hud.warn(true, side)
+		hud.banner(foe_node, foe_h, String(m.get("name", "?")), false)
+	f.se("seq_se_dp_select")
+	var mark := _glow(Color(1.0, 0.15, 0.1), 0.9)
+	mark.position = spot + Vector3(0, 0.05, 0)
+	mark.scale = Vector3(0.3, 0.04, 0.3)
+	mark.material_override.albedo_color.a = 0.55
+	var tw := create_tween()
+	tw.tween_property(mark, "scale", Vector3(1.0, 0.04, 1.0), 0.9)
+	_face(foe_node, spot)
+	await _wait(0.9)
+	if over or not is_instance_valid(foe_node):
+		mark.queue_free()
+		foe_acting = false
+		return
+	var start := foe_node.position
+	_once(foe_node, "attack_00" if String(m.get("cat", "")) == "Physical" else "attack_01")
+	if BattleRules.melee(id):
+		var to := _flat(spot - foe_node.position)
+		tw = create_tween()
+		tw.tween_property(foe_node, "position", start + to.normalized() * maxf(0.0, to.length() - 0.3), 0.18)
+		await tw.finished
+	else:
+		await _shot(foe_node.position + Vector3(0, foe_h * 0.5 - foe_off, 0), spot + Vector3(0, 0.9, 0), col, false)
+	mark.queue_free()
+	if hud:
+		hud.warn(false)
+	if over:
+		foe_acting = false
+		return
+	if _flat(f.pos - spot).length() < 1.15 and _iframes <= 0.0:
+		var pw := float(m.get("power", 40))
+		trainer_hp -= clampf(18.0 + pw * 0.25, 20.0, 45.0)
+		_trainer_quiet = 0.0
+		_hurt_flash = 0.6
+		f.se("seq_se_dp_kouka_m")
+		_flash(f.pos + Vector3(0, 1.0, 0), col)
+		if f.has_method("_play"):
+			f._play("idle")
+		_say("You were hit by %s's %s!" % [BattleRules.cap(foe.name), String(m.get("name", "?"))], 2)
+	if BattleRules.melee(id) and is_instance_valid(foe_node):
+		tw = create_tween()
+		tw.tween_property(foe_node, "position", start, 0.22)
+		await tw.finished
+	foe_acting = false
+	if trainer_hp <= 0.0 and not over:
+		paused = true
+		_say("You were knocked down!", 2)
+		await _wait(1.2)
+		await _blackout()
+
+## Dodge: a quick roll the way the stick points (sideways from the foe when it's centred); attacks miss you during it.
+func dodge() -> void:
+	if over or paused or _roll_cd > 0.0:
+		return
+	_roll_cd = 0.9
+	_iframes = 0.45
+	var dir := Vector3.ZERO
+	var v: Vector2 = TouchControls.vector() if TouchControls.has_method("vector") else Vector2.ZERO
+	if v.length() > 0.2 and f.get("cam"):
+		var bz: Vector3 = f.cam.global_transform.basis.z
+		var bx: Vector3 = f.cam.global_transform.basis.x
+		dir = _flat(bx * v.x + bz * v.y)
+	if dir.length() < 0.1 and foe_node:
+		var to := _flat(foe_node.position - f.pos).normalized()
+		dir = Vector3(-to.z, 0, to.x) * (1.0 if randf() < 0.5 else -1.0)
+	dir = dir.normalized()
+	f.se("seq_se_dp_nigeru")
+	var from: Vector3 = f.pos
+	var steps := 8
+	for i in steps:
+		var n: Vector3 = from + dir * 2.6 * float(i + 1) / steps
+		if f.blocked_at(n.x, n.z):
+			break
+		n.y = f.height_at(n.x, n.z)
+		f.pos = n
+		await get_tree().process_frame
+
 ## Show a move and apply it when it lands.
 func _act(a: Dictionary, an: PokemonModel, aoff: float, d: Dictionary, dn: PokemonModel, doff: float, dh: float, id: int) -> void:
 	var m := BattleRules.mv(id)
@@ -338,6 +535,12 @@ func _act(a: Dictionary, an: PokemonModel, aoff: float, d: Dictionary, dn: Pokem
 	if hud:
 		hud.banner(an, me_h if a == me else foe_h, String(m.get("name", "?")), a == me)
 	var hit_at := dn.position + Vector3(0, dh * 0.5 - doff, 0)
+	# Scarlet's own attack motion (attack01 physical, attack02 special / status); the move lands ~40 % into it
+	var al := _once(an, "attack_00" if cat == "Physical" else "attack_01")
+	if al > 0.0 and not BattleRules.melee(id):
+		await get_tree().create_timer(minf(al * 0.4, 0.6)).timeout
+		if not is_instance_valid(an) or not is_instance_valid(dn) or over:
+			return
 	if BattleRules.melee(id):
 		var to := _flat(dn.position - an.position)
 		var tw := create_tween()
@@ -352,11 +555,21 @@ func _act(a: Dictionary, an: PokemonModel, aoff: float, d: Dictionary, dn: Pokem
 	if not is_inside_tree() or over or not is_instance_valid(an) or not is_instance_valid(dn):
 		return
 	var r := BattleRules.use_move(a, d, id)
+	if r.hit and int(r.dmg) > 0:
+		var was := plus
+		plus = minf(100.0, plus + (14.0 if a == me else 9.0))
+		if was < 100.0 and plus >= 100.0:
+			if hud:
+				hud.plus_ready = true
+			f.se("seq_se_dp_kaifuku")
+			_say("%s can use a Plus Move!" % Save.display_name(me.mon), 0)
 	if r.self:
 		_shake(an)
 	if r.hit and cat != "Status" and int(r.dmg) > 0:
 		f.se("seq_se_dp_kouka_h" if r.eff > 1.0 else ("seq_se_dp_kouka_l" if r.eff < 1.0 else "seq_se_dp_kouka_m"))
 		_shake(dn)
+		if not BattleRules.fainted(d):
+			_once(dn, "damage_00")
 		_flash(hit_at, col)
 	elif r.hit and cat == "Status" and not m.get("self", false):
 		_ring(dn.position - Vector3(0, doff, 0), col)
@@ -383,14 +596,37 @@ func _foe_fainted() -> void:
 	paused = true
 	f.se("seq_se_dp_poke_dead3")
 	_say("%s fainted!" % BattleRules.cap(foe.name))
+	var down := _once(foe_node, "down_00")
+	if down > 0.0:
+		await _wait(minf(down, 1.6))
 	var tw := create_tween()
 	tw.tween_property(foe_node, "scale", foe_node.scale * 0.02, 0.6).set_delay(0.3)
 	await tw.finished
-	Music.play("seq_winpoke")
+	if not trainer.is_empty() and int(trainer.left) < (trainer.team as Array).size():
+		_once(me_node, "glad_00")
+		await _give_exp()
+		foe_node.queue_free()
+		foe_node = null
+		await _trainer_send()
+		paused = false
+		return
+	Music.play("seq_wintrainer" if not trainer.is_empty() else "seq_winpoke")
+	_once(me_node, "glad_00")
 	await _wait(0.6)
+	if not trainer.is_empty():
+		if hud:
+			hud.show_trainer_balls(0, (trainer.team as Array).size())
+		_say("You defeated %s!" % String(trainer.name), 1)
+		await _wait(1.2)
 	await _give_exp()
+	if not trainer.is_empty():
+		var prize := int(trainer.get("prize", 0))
+		Save.data["money"] = int(Save.data.get("money", 0)) + prize
+		_say("You got \ue300%d for winning!" % prize, 2)
+		await _wait(1.2)
 	await _wait(1.0)
 	await _recall()
+	await _evolutions()
 	_end("win")
 
 ## Scarlet's EXP. Share: every Pokémon in the party that can still fight gets the full EXP and the EVs.
@@ -405,6 +641,8 @@ func _give_exp() -> void:
 		if not ups.is_empty():
 			f.se("seq_se_dp_exp")
 		await _wait(0.9)
+		if not ups.is_empty() and not _levelled.has(p):
+			_levelled.append(p)
 		for u in ups:
 			_say("%s grew to Lv. %d!" % [Save.display_name(p), int(u.level)])
 			await _wait(1.0)
@@ -420,12 +658,10 @@ func _learn(p: Dictionary, id: int) -> void:
 		_say("%s learned %s!" % [Save.display_name(p), name])
 		await _wait(1.0)
 		return
-	var opts: Array = []
-	for m in p.moves:
-		opts.append("Forget " + String(Save.moves.get(str(int(m.id)), {}).get("name", "?")))
-	opts.append("Don't learn " + name)
-	var pick := await _choose("%s wants to learn %s, but it already knows four moves. Forget one?" % [Save.display_name(p), name], opts)
-	if pick < 4:
+	_say("%s wants to learn %s, but it already knows four moves." % [Save.display_name(p), name], 2)
+	await _wait(0.8)
+	var pick := await ZaMoveScreen.ask(self, p, id)
+	if pick >= 0:
 		var old := String(Save.moves.get(str(int(p.moves[pick].id)), {}).get("name", "?"))
 		BattleRules.learn(p, id, pick)
 		_say("%s forgot %s and learned %s!" % [Save.display_name(p), old, name])
@@ -440,6 +676,9 @@ func _my_fainted() -> void:
 	queued = -1
 	f.se("seq_se_dp_poke_dead3")
 	_say("%s fainted!" % Save.display_name(me.mon))
+	var down := _once(me_node, "down_00")
+	if down > 0.0:
+		await _wait(minf(down, 1.6))
 	var tw := create_tween()
 	tw.tween_property(me_node, "scale", me_node.scale * 0.02, 0.6).set_delay(0.3)
 	await tw.finished
@@ -476,6 +715,10 @@ func _end(result: String) -> void:
 		return
 	over = true
 	paused = true
+	TouchControls.hide_chip("dodge")
+	if hud:
+		hud.warn(false)
+		hud.hurt_amount(0.0)
 	if me_node != null and is_instance_valid(me_node):
 		me_node.queue_free()
 	if hud:
@@ -489,10 +732,116 @@ func _end(result: String) -> void:
 	await get_tree().create_timer(2.2).timeout
 	queue_free()
 
+# --- evolution ----------------------------------------------------------------------------------------------------
+
+## After the battle, every party member that levelled up and meets its evolution condition evolves where you stand, as
+## Legends Z-A shows it in the field: the Pokémon is wrapped in light, its old and new shapes swap faster and faster, a
+## burst, the new Pokémon roars, Platinum's evolution music and fanfare.
+func _evolutions() -> void:
+	for p in _levelled:
+		if int(p.hp) <= 0:
+			continue
+		var to := BattleRules.level_evolution(p)
+		if to > 0:
+			await _evolve(p, to)
+	_levelled.clear()
+
+func _evolve(p: Dictionary, to: int) -> void:
+	var name := Save.display_name(p)
+	var old_dex := int(p.dex)
+	var fwd := _flat(-f.cam.global_transform.basis.z) if f.get("cam") else Vector3(0, 0, 1)
+	if fwd.length() < 0.1:
+		fwd = Vector3(0, 0, 1)
+	var spot: Vector3 = f.pos + fwd.normalized() * 2.2
+	spot.y = f.height_at(spot.x, spot.z)
+	var a := await _evo_model(old_dex, spot)
+	var b := await _evo_model(to, spot)
+	if not is_inside_tree():
+		return
+	b.visible = false
+	var h := maxf(float(a.get_meta("h")), float(b.get_meta("h")))
+	Music.play("seq_shinka")
+	_say("What? %s is evolving!" % name)
+	f.se("seq_se_dp_bowa4")
+	var sa: Vector3 = a.get_meta("s")
+	a.scale = sa * 0.02
+	var tw := create_tween()
+	tw.tween_property(a, "scale", sa, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	await tw.finished
+	_anim(a, "battle_00")
+	await _wait(1.6)
+	var glow := _glow(Color(0.85, 0.95, 1.0), h * 0.75)
+	glow.position = spot + Vector3(0, h * 0.5, 0)
+	glow.material_override.albedo_color.a = 0.0
+	tw = create_tween()
+	tw.tween_property(glow.material_override, "albedo_color:a", 0.9, 1.4)
+	await tw.finished
+	f.se("seq_se_dp_w025")
+	var gap := 0.55
+	while gap > 0.05:
+		a.visible = not a.visible
+		b.visible = not a.visible
+		await _wait(gap)
+		gap *= 0.84
+	a.visible = false
+	b.visible = true
+	_flash(spot + Vector3(0, h * 0.5, 0), Color(1, 1, 1))
+	_ring(spot, Color(0.8, 0.95, 1.0))
+	a.queue_free()
+	var learn := BattleRules.evolve(p, to)
+	_anim(b, "battle_00")
+	tw = create_tween()
+	tw.tween_property(glow.material_override, "albedo_color:a", 0.0, 0.8)
+	tw.tween_callback(glow.queue_free)
+	await tw.finished
+	_once(b, "roar_00")
+	Music.play("")
+	f.se("seq_fanfa5")
+	_say("Congratulations! Your %s evolved into %s!" % [name, String(Save.sp(to).get("name", "?"))])
+	await _wait(4.8)
+	for id in learn:
+		await _learn(p, int(id))
+	var sb: Vector3 = b.get_meta("s")
+	_flash(b.position + Vector3(0, h * 0.5, 0), Color(1, 0.3, 0.3))
+	tw = create_tween()
+	tw.tween_property(b, "scale", sb * 0.02, 0.25)
+	await tw.finished
+	b.queue_free()
+
+## A Pokémon model at its real height on a spot facing you (meta "h" height, "s" full scale).
+func _evo_model(dex: int, spot: Vector3) -> PokemonModel:
+	var n := PokemonModel.new()
+	f.add_child(n)
+	var path: String = await ModelCache.fetch(ModelCache.key_for(dex))
+	if path == "" or not n.load_model(path):
+		var box := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radius = 0.25
+		sm.height = 0.5
+		box.mesh = sm
+		n.add_child(box)
+	if f.has_method("_lit"):
+		f._lit(n)
+	var bb := n.visible_aabb()
+	var hh := float(BattleRules.species.get(str(dex), {}).get("h", 0.0))
+	if hh <= 0.0:
+		hh = clampf(bb.size.y, 0.4, 2.0)
+	hh = clampf(hh, 0.3, 2.6)
+	var sc := hh / maxf(bb.size.y, 0.001)
+	n.position = spot + Vector3(0, -bb.position.y * sc, 0)
+	n.scale = Vector3.ONE * sc
+	n.set_meta("h", hh)
+	n.set_meta("s", n.scale)
+	_face(n, f.pos)
+	return n
+
 # --- catching -----------------------------------------------------------------------------------------------------
 
 func throw_ball() -> void:
 	if paused or over:
+		return
+	if not trainer.is_empty():
+		_say("You can't catch another trainer's Pokémon!", 2)
 		return
 	var n := int(Save.data.get("bag", {}).get(str(ball), 0))
 	if n <= 0:
@@ -569,6 +918,7 @@ func _caught() -> void:
 	await _give_exp()
 	await _recall()
 	foe_node.queue_free()
+	await _evolutions()
 	_end("caught")
 
 ## Add a caught Pokémon to the party (or the box when six are with you) and to the Pokédex.
@@ -701,6 +1051,9 @@ func _say(text: String, side := -1) -> void:
 func _input(e: InputEvent) -> void:
 	if over or hud == null or UpdateUI.open:
 		return
+	if e.is_action_pressed("ui_cancel"):
+		dodge()
+		return
 	if _sheet != null and is_instance_valid(_sheet):
 		return
 	var at := Vector2.INF
@@ -710,6 +1063,10 @@ func _input(e: InputEvent) -> void:
 			and e.device != InputEvent.DEVICE_ID_EMULATION:
 		at = e.position
 	if at == Vector2.INF:
+		return
+	if hud.dodge_at(at):
+		get_viewport().set_input_as_handled()
+		dodge()
 		return
 	var m := hud.move_at(at)
 	var p := hud.party_at(at)
@@ -816,8 +1173,21 @@ func _face(n: Node3D, at: Vector3, dt := 1.0, rate := 0.0) -> void:
 	var a := atan2(d.x, d.z)
 	n.rotation.y = a if rate <= 0.0 else lerp_angle(n.rotation.y, a, 1.0 - exp(-rate * dt))
 
+var _hold := {}                     # node id -> time (ms) until which a one-off motion keeps playing
+
+## Play a one-off motion (attack, hit, faint) if the model has it; returns its length in seconds (0 = it has none).
+func _once(n: PokemonModel, name: String) -> float:
+	if n == null or not is_instance_valid(n) or not n.motions().has(name) or n.anim_player == null:
+		return 0.0
+	n.play(name)
+	var l := n.anim_player.get_animation(name).length
+	_hold[n.get_instance_id()] = Time.get_ticks_msec() + int(l * 1000.0)
+	return l
+
 func _anim(n: PokemonModel, name: String) -> void:
 	if n == null or not is_instance_valid(n):
+		return
+	if Time.get_ticks_msec() < int(_hold.get(n.get_instance_id(), 0)):
 		return
 	var ms := n.motions()
 	if not ms.has(name):

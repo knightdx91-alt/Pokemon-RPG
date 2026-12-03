@@ -1121,3 +1121,33 @@ git works).
   tex2_mode 0 (their masks are named "...mask..." and read as gauges otherwise). The field Menu (Z-A bag) opens mid-battle
   and pauses it. Not yet: attack motions / effects per move, Plus moves and the Plus gauge, dodge roll, trainer battles,
   evolution, the waza_remember screen for forgetting moves.
+- v0.4.78 (owner: "Do all this": attack motions, foe level, Z-A move screen, dodge, Plus, trainers, evolution, pale models,
+  every menu Z-A's): (1) Pokémon from Scarlet / Z-A re-converted WITH battle motions (tools/sv_pokemon.py MOTIONS: attack_00 =
+  00400_attack01 physical, attack_01 = 00410_attack02 special/status, damage_00 = 00500_damage01, down_00 = 00520 down01_start,
+  roar_00 = 00300_roar01, glad_00 = 00550_glad01; one-shot set ONCE, loop off) -> R2 models/v3/sva (292) + zaa (59), first in
+  ModelCache.SOURCES. RtBattle `_once()` plays a one-off motion and holds `_anim` until it ends; ranged moves land ~40 % in.
+  (2) Foe plate "Lv. N" + gender mark placed by hand after the text (`_after_text`: the mark was inside the alignment row).
+  (3) `scripts/za_move_screen.gd` (ZaMoveScreen.ask) = Z-A's waza_remember_00 when a 5th move is offered: tap a move, tap again.
+  (4) Evolution: tools/battle_data.py writes species `evo` [[method, level, argument, target]] (Gen 7 table, form 0); after a
+  battle every party member that levelled (`_levelled`) and meets a level-up method (`BattleRules.level_evolution`: 1/2/3
+  friendship 160 any/day/night, 4 level, 9-13 Tyrogue / Wurmple, 21 knows move, 23/24 gender, 29 Sylveon, 32/33 day/night;
+  day = 4:00-19:59; stones / trades not yet) evolves in the field (`_evolve`: glow, old / new model swapping faster, burst,
+  roar, Platinum SEQ_SHINKA + SEQ_FANFA5, moves learnt on evolving = Scarlet learnset level 0 or >= 253). Friendship +5 a level
+  (+3 from 100). Z-A has no evolution UI layout (only demo / vsdemo).
+  (5) Wild Pokémon attack you too (Z-A): 30 % of damaging moves aim at the trainer; Z-A's red-eye banner
+  (battle/btl_app_warning_00, dir_left / center / right by the foe's screen side), a red ring on the ground, the move lands
+  there 0.9 s later; hit = 20-45 of your 100 HP, red screen edges (hud `hurt_amount`, shader), recover after 3 s; 0 = knocked
+  down -> blackout. "Dodge" chip (TouchControls) = a 2.6 m roll the way the stick points (sideways otherwise), 0.45 s of
+  safety, 0.9 s cooldown. (6) Plus Moves: hits landed (+14) / taken (+9) fill `plus`; at 100 the move diamond plays each
+  part's "plus" / "plus_0N" and the next damaging move is a Plus Move (power x1.5). Z-A's own gauge (btl_app_gauge_00) is the
+  Mega gauge with radial-masked panes our Ui2dPane can't draw, so it isn't shown. (7) Trainer battles: the eight Kanto Gym
+  Leaders battle (FireRed's teams in tools/kanto_gym_teams.json; world_layout people `action: "battle"`, `trainer` {name, id,
+  badge, team [[dex, level]], prize, win, again}; lge_kanto_towns.py writes them). RtBattle.begin_trainer: "You are challenged
+  by...", the trainer throws each Pokémon from where they stand, Z-A's ball row (btl_app_trainer_ball_00) at the top, no
+  running, no catching, prize money, SEQ_BA_GYM / SEQ_BA_TRAIN + SEQ_WINTRAIN; win -> Save "beaten" + "badges".
+  (8) Menus: the field speech box is Z-A's msg_00 (`scripts/za_msg_box.gd` ZaMsgBox: paginate() into two-line pages that fit);
+  the Poké Mart is Z-A's shop_top_00 (ZaMenu.open_shop: tap to look, tap again / A to buy); sv_world `_pick` (fly-to list) is
+  ZaMenu.open_list on the same layout without prices / icons (`await m.closed`, `m.picked`). Still not Z-A: the intro (SvUi),
+  the title's list. (9) Pale Pokémon: the albedo textures are Scarlet's own (Charmander
+  body avg 215,162,119, Pikachu 213,183,90; no layer masks on these): the paleness is our sun / tonemap, not the conversion.
+  Testing a battle here: opengl3 + Engine.time_scale 3 + root.scaling_3d_scale 0.35 (llvmpipe does ~1 frame / 3 s otherwise).

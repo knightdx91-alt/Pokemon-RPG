@@ -80,7 +80,9 @@ def main():
         if s['form'] != 0:
             continue
         ev = {k: v for k, v in (s.get('ev_yield') or {}).items() if v}
-        species[str(s['species'])] = {'catch': s.get('catch_rate') or 45, 'exp': s.get('base_exp') or 60, 'ev': ev}
+        evo = [[e['method'], e['level'], e['argument'], e['species']] for e in (s.get('evolutions') or [])
+               if e.get('form', 0) == 0 and e['species']]
+        species[str(s['species'])] = {'catch': s.get('catch_rate') or 45, 'exp': s.get('base_exp') or 60, 'ev': ev, **({'evo': evo} if evo else {})}
     for e in json.load(open(os.path.join(SRC, 'data/pokemon/pokedex.json'))).values():   # real heights (Gen 1-4)
         if e.get('num') and str(e['num']) in species and e.get('height_m'):
             species[str(e['num'])]['h'] = e['height_m']

@@ -359,8 +359,18 @@ def main():
             advice = pages(by.get('msg_%s01_gym_03' % dest, '')) or ["Fight hard, champ to be!"]
             g = spec["guide"]; ld = spec["leader"]; st = spec["staff"]
             add('tr1500_villagerm', [g[0], 0.0, g[1]], g[2], pages(by.get('msg_%s01_gym_01' % dest, '')).copy()[:1] + advice, key)
-            add('tr1000_brother', [ld[0], 0.0, ld[1]], ld[2], ["I'm %s, the Gym Leader of %s." % (leader, tname),
-                "Our battle will have to wait: Gym battles aren't in the game yet."], key)
+            gym = json.load(open(os.path.join(os.path.dirname(__file__), 'kanto_gym_teams.json'))).get(town)
+            if gym:      # a battle (FireRed's teams, tools/kanto_gym_teams.json)
+                leader = gym['name']
+                add('tr1000_brother', [ld[0], 0.0, ld[1]], ld[2], ["I'm %s, the Gym Leader of %s." % (leader, tname),
+                    "Show me what you and your Pokémon can do!"], key, action="battle", trainer={
+                        'name': 'Gym Leader ' + leader, 'id': 'gym_' + town, 'badge': gym['badge'], 'team': gym['team'],
+                        'prize': 100 * max(l for _, l in gym['team']),
+                        'win': ["Well done. You've earned the %s." % gym['badge']],
+                        'again': ["You've already beaten me. Keep going, there are more Gyms out there!"]})
+            else:
+                add('tr1000_brother', [ld[0], 0.0, ld[1]], ld[2], ["I'm %s, the Gym Leader of %s." % (leader, tname),
+                    "Our battle will have to wait: Gym battles aren't in the game yet."], key)
             add('tr1510_villagerf', [st[0], 0.0, st[1]], st[2], ["Welcome to the %s Pokémon Gym!" % tname.replace(' City', '').replace(' Island', ''),
                 "The Gym Leader is %s." % leader], key)
             if statue:

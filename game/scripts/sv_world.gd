@@ -797,38 +797,11 @@ func _fly_to_menu() -> void:
 	if pick >= 0:
 		_fly_to(list[pick])
 
-## A simple list of places (the Z-A map screen takes this over later).
-func _pick(names: Array, title := "", cancel := "Cancel") -> int:
-	var cl := CanvasLayer.new()
-	cl.layer = 20
-	add_child(cl)
-	var panel := PanelContainer.new()
-	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	var box := VBoxContainer.new()
-	panel.add_child(box)
-	cl.add_child(panel)
-	if title != "":
-		var t := Label.new()
-		t.text = title
-		t.add_theme_font_size_override("font_size", 28)
-		box.add_child(t)
-	var chosen := [-2]
-	for i in names.size():
-		var b := Button.new()
-		b.text = names[i]
-		b.add_theme_font_size_override("font_size", 28)
-		b.pressed.connect(func(): chosen[0] = i)
-		box.add_child(b)
-	var c := Button.new()
-	c.text = cancel
-	c.add_theme_font_size_override("font_size", 28)
-	c.pressed.connect(func(): chosen[0] = -1)
-	box.add_child(c)
-	panel.position -= panel.get_combined_minimum_size() * 0.5
-	while chosen[0] == -2 and is_inside_tree():
-		await get_tree().process_frame
-	cl.queue_free()
-	return chosen[0]
+## A list of choices on Z-A's list layout (ZaMenu.open_list); -1 = backed out.
+func _pick(names: Array, title := "", _cancel := "Cancel") -> int:
+	var m := ZaMenu.open_list(self, names, title if title != "" else "Fly to")
+	await m.closed
+	return m.picked
 
 ## Map flying without a loading screen: climb into the clouds, cross above them while the place's tiles stream in, dive
 ## down through the clouds and land.
@@ -1029,28 +1002,22 @@ func _npc_action(n: Dictionary) -> void:
 			Save.save_game()
 		"shop":
 			await _shop(n.get("shop", []))
+		"battle":
+			var tr: Dictionary = n.get("trainer", {})
+			if (Save.data.get("beaten", []) as Array).has(String(tr.get("id", ""))):
+				await _say(tr.get("again", ["Good battle!"]))
+				return
+			var able := (Save.data.get("party", []) as Array).filter(func(p): return int(p.hp) > 0)
+			if able.is_empty():
+				await _say(["Your Pok\u00e9mon can't battle right now. Heal them at a Pok\u00e9mon Center first."])
+				return
+			await trainer_battle(tr, n.node)
 
-## The Poké Mart: tap an item to buy one (Let's Go's own words around it).
+## The Poké Mart: Legends Z-A's shop screen (ZaMenu.open_shop), then the clerk's goodbye.
 func _shop(ids: Array) -> void:
 	_busy = true
-	while is_inside_tree():
-		var names := []
-		for id in ids:
-			var it: Dictionary = Save.item(id)
-			var have := int(Save.data.get("bag", {}).get(str(id), 0))
-			names.append("%s   \ue300%d   (in bag: %d)" % [String(it.get("name", "?")), int(it.get("price", 0)), have])
-		var pick := await _pick(names, "Money: \ue300%d" % int(Save.data.get("money", 0)), "Done")
-		if pick < 0:
-			break
-		var id := int(ids[pick])
-		var price := int(Save.item(id).get("price", 0))
-		if int(Save.data.get("money", 0)) < price:
-			await _say(["You don\u2019t have enough money."])
-			_busy = true
-			continue
-		Save.data["money"] = int(Save.data.get("money", 0)) - price
-		Save.add_item(id, 1)
-		se("seq_se_dp_regi")                     # the till
+	var m := ZaMenu.open_shop(self, ids)
+	await m.closed
 	Save.save_game()
 	await _say(["Please come again!"])
 	_busy = false

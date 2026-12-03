@@ -249,7 +249,10 @@ static func _move_damage(a: Dictionary, d: Dictionary, m: Dictionary, crit: bool
 	var phys := String(m.get("cat", "Physical")) == "Physical"
 	var atk := stat(a, "atk" if phys else "spa", crit, true)
 	var df := stat(d, "def" if phys else "spd", crit, false)
-	var dmg := float(_damage_raw(int(a.mon.level), int(m.get("power", 40)), atk, df))
+	var pw := int(m.get("power", 40))
+	if a.get("plus", false):
+		pw = int(pw * 1.5)                 # a Plus Move hits harder
+	var dmg := float(_damage_raw(int(a.mon.level), pw, atk, df))
 	if crit:
 		dmg = floor(dmg * 1.5)
 	dmg = floor(dmg * randi_range(85, 100) / 100.0)
@@ -418,6 +421,7 @@ static func give_exp(mon: Dictionary, n: int, foe_dex: int) -> Array:
 		var old_max := int(Save.stats(mon).hp)
 		mon.level = int(mon.level) + 1
 		var new_max := int(Save.stats(mon).hp)
+		mon.friendship = mini(255, int(mon.get("friendship", 70)) + (5 if int(mon.get("friendship", 70)) < 100 else 3))
 		if int(mon.hp) > 0:
 			mon.hp = int(mon.hp) + new_max - old_max
 		var learn: Array = []
@@ -432,6 +436,67 @@ static func _knows(mon: Dictionary, id: int) -> bool:
 		if int(m.id) == id:
 			return true
 	return false
+
+## The species a party member evolves into after it levelled up (Gen 7's evolution table, level-up methods only:
+## stones, trades and places aren't in the game yet), or 0.
+static func level_evolution(mon: Dictionary) -> int:
+	init()
+	var lv := int(mon.level)
+	var fr := int(mon.get("friendship", 70))
+	var h: int = Time.get_time_dict_from_system().hour
+	var day: bool = h >= 4 and h < 20
+	var st := Save.stats(mon)
+	var g := String(mon.get("gender", "none"))
+	for e in species.get(str(int(mon.dex)), {}).get("evo", []):
+		var m := int(e[0])
+		var need := int(e[1])
+		var arg := int(e[2])
+		var ok := false
+		match m:
+			1: ok = fr >= 160
+			2: ok = fr >= 160 and day
+			3: ok = fr >= 160 and not day
+			4: ok = lv >= need
+			9: ok = lv >= need and int(st.atk) > int(st.def)
+			10: ok = lv >= need and int(st.atk) == int(st.def)
+			11: ok = lv >= need and int(st.atk) < int(st.def)
+			12: ok = lv >= need and int(mon.ivs.hp) % 2 == 0     # Wurmple: Game Freak uses the encryption constant
+			13: ok = lv >= need and int(mon.ivs.hp) % 2 == 1
+			21: ok = _knows(mon, arg)
+			23: ok = lv >= need and g == "male"
+			24: ok = lv >= need and g == "female"
+			29: ok = fr >= 160 and _knows_type(mon, "Fairy")
+			32: ok = lv >= need and day
+			33: ok = lv >= need and not day
+		if ok:
+			return int(e[3])
+	return 0
+
+static func _knows_type(mon: Dictionary, t: String) -> bool:
+	for m in mon.moves:
+		if String(Save.moves.get(str(int(m.id)), {}).get("type", "")) == t:
+			return true
+	return false
+
+## Turn a party member into another species: same nickname, IVs, EVs, nature; HP keeps its damage. Returns the moves
+## the new species learns on evolving or at its current level.
+static func evolve(mon: Dictionary, to: int) -> Array:
+	var old_max := int(Save.stats(mon).hp)
+	mon.dex = to
+	var new_max := int(Save.stats(mon).hp)
+	if int(mon.hp) > 0:
+		mon.hp = clampi(int(mon.hp) + new_max - old_max, 1, new_max)
+	var learn: Array = []
+	for e in Save.sp(to).get("moves", []):
+		var l := int(e[0])
+		if (l == 0 or l >= 253 or l == int(mon.level)) and not _knows(mon, int(e[1])) and not learn.has(int(e[1])):
+			learn.append(int(e[1]))
+	for k in ["seen", "caught"]:
+		var a: Array = Save.data.get(k, [])
+		if not a.has(to):
+			a.append(to)
+		Save.data[k] = a
+	return learn
 
 ## Teach a move; returns false when four are known already (the player chooses one to forget).
 static func learn(mon: Dictionary, id: int, replace := -1) -> bool:

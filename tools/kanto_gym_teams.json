@@ -1,0 +1,166 @@
+{
+ "town003": {
+  "name": "Brock",
+  "town": "Pewter City",
+  "badge": "Boulder Badge",
+  "team": [
+   [
+    74,
+    12
+   ],
+   [
+    95,
+    14
+   ]
+  ]
+ },
+ "town004": {
+  "name": "Misty",
+  "town": "Cerulean City",
+  "badge": "Cascade Badge",
+  "team": [
+   [
+    120,
+    18
+   ],
+   [
+    121,
+    21
+   ]
+  ]
+ },
+ "town006": {
+  "name": "Lt. Surge",
+  "town": "Vermilion City",
+  "badge": "Thunder Badge",
+  "team": [
+   [
+    100,
+    21
+   ],
+   [
+    25,
+    18
+   ],
+   [
+    26,
+    24
+   ]
+  ]
+ },
+ "town007": {
+  "name": "Erika",
+  "town": "Celadon City",
+  "badge": "Rainbow Badge",
+  "team": [
+   [
+    71,
+    29
+   ],
+   [
+    114,
+    24
+   ],
+   [
+    45,
+    29
+   ]
+  ]
+ },
+ "town008": {
+  "name": "Koga",
+  "town": "Fuchsia City",
+  "badge": "Soul Badge",
+  "team": [
+   [
+    109,
+    37
+   ],
+   [
+    89,
+    39
+   ],
+   [
+    109,
+    37
+   ],
+   [
+    110,
+    43
+   ]
+  ]
+ },
+ "town011": {
+  "name": "Sabrina",
+  "town": "Saffron City",
+  "badge": "Marsh Badge",
+  "team": [
+   [
+    64,
+    38
+   ],
+   [
+    122,
+    37
+   ],
+   [
+    49,
+    38
+   ],
+   [
+    65,
+    43
+   ]
+  ]
+ },
+ "town009": {
+  "name": "Blaine",
+  "town": "Cinnabar Island",
+  "badge": "Volcano Badge",
+  "team": [
+   [
+    58,
+    42
+   ],
+   [
+    77,
+    40
+   ],
+   [
+    78,
+    42
+   ],
+   [
+    59,
+    47
+   ]
+  ]
+ },
+ "town002": {
+  "name": "Giovanni",
+  "town": "Viridian City",
+  "badge": "Earth Badge",
+  "team": [
+   [
+    111,
+    45
+   ],
+   [
+    51,
+    42
+   ],
+   [
+    31,
+    44
+   ],
+   [
+    34,
+    45
+   ],
+   [
+    112,
+    50
+   ]
+  ]
+ }
+}

@@ -105,6 +105,9 @@ func visible_aabb() -> AABB:
 		var b := m.transform * m.get_aabb()
 		out = b if first else out.merge(b)
 		first = false
+	if _scene == null:
+		aabb = out
+		return out
 	var sk := _scene.find_child("*", true, false) as Skeleton3D
 	for c in _scene.find_children("*", "Skeleton3D", true, false):
 		sk = c

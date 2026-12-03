@@ -33,7 +33,8 @@ func _ready() -> void:
 ## Z-A's (same converter, models/v<N>/za1/), then Sword / Shield's (tools/swsh_models.py -> sw3/); the rest keep Ultra
 ## Moon's. Only base forms for now.
 static var _lists: Dictionary = {}
-const SOURCES := [["sv2", "res://data/sv2_models.json"], ["za2", "res://data/za2_models.json"],
+const SOURCES := [["sva", "res://data/sva_models.json"], ["zaa", "res://data/zaa_models.json"],
+	["sv2", "res://data/sv2_models.json"], ["za2", "res://data/za2_models.json"],
 	["sv1f", "res://data/sv_fly.json"], ["za1f", "res://data/za_fly.json"],
 	["sv1", "res://data/sv_models.json"], ["za1", "res://data/za_models.json"],
 	["sw3", "res://data/swsh_models.json"]]   # raise a folder name when its converted files change

@@ -51,6 +51,30 @@ static func sfx(ev: String) -> void:
 	a.finished.connect(a.queue_free)
 	a.play()
 
+## Z-A's Poké Mart (shop/shop_top_00) on its own: the clerk's item list, tap to look, tap again to buy one.
+static func open_shop(f: Node, ids: Array) -> ZaMenu:
+	var m := ZaMenu.new()
+	m.field = f
+	m.shop_ids = ids
+	m.layer = 20
+	f.add_child(m)
+	return m
+
+var shop_ids: Array = []
+var list_names: Array = []           # open_list: a plain list on the shop layout (fly-to places ...)
+var list_title := ""
+var picked := -1
+
+## A list of choices on Z-A's shop list layout (no prices): `await m.closed`, then `m.picked` (-1 = backed out).
+static func open_list(f: Node, names: Array, title := "") -> ZaMenu:
+	var m := ZaMenu.new()
+	m.field = f
+	m.list_names = names
+	m.list_title = title
+	m.layer = 20
+	f.add_child(m)
+	return m
+
 static func open(f: Node) -> ZaMenu:
 	var m := ZaMenu.new()
 	m.field = f
@@ -86,6 +110,12 @@ func _ready() -> void:
 	_fill()
 	get_viewport().size_changed.connect(_fit)
 	_fit()
+	if not list_names.is_empty():
+		shop_ids = range(list_names.size())
+	if not shop_ids.is_empty():
+		L.visible = false
+		_push(_shop_screen())
+		return
 	_push(_main_screen())
 	sfx("PLAY_UI_COMMON_OPEN")
 
@@ -856,6 +886,142 @@ func _bag_screen() -> Dictionary:
 			_bag_detail()
 	_bag_fill_party(u)
 	return sc
+
+# --- the Poké Mart ------------------------------------------------------------------------------------------------
+const SHOP_ROWS := 7
+var _shop_scroll := 0
+var _shop_sel := -1
+
+func _shop_screen() -> Dictionary:
+	var u := Ui2d.make("shop", "shop_top_00")
+	var list := u.part("L_list_item_00")
+	var rows: Array = []
+	for i in SHOP_ROWS:
+		var b: Ui2d = list.part("L_button_item_00") if i == 0 else list.clone_part("L_button_item_00", Vector2(0, 96.0 * i))
+		rows.append({"ui": b, "hit": b.pane("P_bg_00")})
+	for n in ["L_list_item_01", "L_scrollbar_00"]:
+		var p := u.pane(n)
+		if p:
+			p.hide_pane()
+	var sb := list.pane("L_scrollbar_00")
+	if sb:
+		sb.hide_pane()
+	u.play("ptn_shop", false, 0.0, true)
+	var tt := u.pane("T_title_tab_00")
+	if tt:
+		tt.text = "Buy" if list_title == "" else list_title
+	var sc := {"L": u, "rows": rows, "sel": 0, "tap": _shop_tap, "bg": true, "scroll": _shop_key_scroll}
+	sc["bar"] = {"title": -1, "money": list_names.is_empty(), "items": [["button_a", "Buy" if list_names.is_empty() else "OK", func(): _shop_tap(int(_top().get("sel", 0)), true)],
+		["button_b", "Back", _pop]]}
+	sc["on_focus"] = func(k: int):
+		_shop_sel = _shop_scroll + k
+		_shop_detail()
+	_shop_rows.call_deferred()
+	return sc
+
+func _shop_rows() -> void:
+	var sc := _top()
+	if not sc.has("rows"):
+		return
+	var bag: Dictionary = Save.data.get("bag", {})
+	for i in SHOP_ROWS:
+		var b: Ui2d = sc.rows[i].ui
+		var idx := _shop_scroll + i
+		b.visible = idx < shop_ids.size()
+		if not b.visible:
+			continue
+		var it := Save.item(shop_ids[idx]) if list_names.is_empty() else {"name": list_names[idx]}
+		b.pane("T_name_00").text = String(it.get("name", "?"))
+		var pr := b.pane("T_price_00")
+		if pr:
+			pr.text = "\ue300" + commas(int(it.get("price", 0))) if list_names.is_empty() else ""
+		if not list_names.is_empty():
+			for hide in ["T_num_00", "P_icon_item_00", "N_cart_00", "N_cart_01", "L_icon_new_00", "P_deco_00"]:
+				var hp := b.pane(hide)
+				if hp:
+					hp.hide_pane()
+			continue
+		var nm := b.pane("T_num_00")
+		if nm:
+			nm.text = str(int(bag.get(str(int(shop_ids[idx])), 0)))
+		var ic := b.pane("P_icon_item_00")
+		if ic:
+			ic.tex = item_icon(int(it.get("icon", -1)))
+			ic.tex_lock = true
+			ic.apply_material()
+		for hide in ["L_icon_new_00", "N_cart_00", "N_soldout_00", "N_selectnum_00"]:
+			var p := b.pane(hide)
+			if p:
+				p.hide_pane()
+	_shop_detail()
+
+func _shop_detail(msg := "") -> void:
+	var u: Ui2d = _top().L
+	var nm := u.pane("T_name_00")
+	var dt := u.pane("T_detail_00")
+	var have := u.pane("T_num_00")
+	if _shop_sel < 0 or _shop_sel >= shop_ids.size():
+		_shop_sel = 0
+	if not list_names.is_empty():
+		if nm:
+			nm.text = String(list_names[_shop_sel])
+		if dt:
+			dt.text = msg
+		if have:
+			have.text = ""
+		for n in ["N_num_00", "P_icon_knr_00"]:
+			var hp := u.pane(n)
+			if hp:
+				hp.hide_pane()
+		return
+	var id := int(shop_ids[_shop_sel])
+	var it := Save.item(id)
+	if nm:
+		nm.text = String(it.get("name", ""))
+	if dt:
+		dt.text = msg if msg != "" else String(it.get("desc", ""))
+	if have:
+		have.text = str(int(Save.data.get("bag", {}).get(str(id), 0)))
+	for n in ["N_waza_00", "T_waza_id_00", "T_waza_name_00", "T_Lv_00", "T_class_00", "T_power_00", "T_power_value_00",
+			"T_cd_00", "T_cd_value_00", "T_waza_desc_00"]:
+		var p := u.pane(n)
+		if p:
+			p.hide_pane()
+
+func _shop_tap(i: int, buy := false) -> void:
+	var idx := _shop_scroll + i
+	if idx >= shop_ids.size():
+		return
+	if idx != _shop_sel and not buy:
+		_shop_sel = idx
+		_shop_detail()
+		return
+	if not list_names.is_empty():
+		picked = idx
+		close()
+		return
+	var id := int(shop_ids[idx])
+	var price := int(Save.item(id).get("price", 0))
+	if int(Save.data.get("money", 0)) < price:
+		sfx("PLAY_UI_COMMON_ERROR")
+		_shop_detail("You don\u2019t have enough money.")
+		return
+	Save.data["money"] = int(Save.data.get("money", 0)) - price
+	Save.add_item(id)
+	if field and field.has_method("se"):
+		field.se("seq_se_dp_regi")
+	_shop_rows()
+	_shop_detail("You bought a %s. Thank you!" % String(Save.item(id).get("name", "")))
+	_apply_bar(_top())
+
+func _shop_key_scroll(sel: int, d: int) -> bool:
+	var n := mini(SHOP_ROWS, shop_ids.size())
+	if (d > 0 and sel >= n - 1 and _shop_scroll + n < shop_ids.size()) or (d < 0 and sel == 0 and _shop_scroll > 0):
+		_shop_scroll = clampi(_shop_scroll + d, 0, maxi(0, shop_ids.size() - SHOP_ROWS))
+		_shop_sel = _shop_scroll + sel
+		_shop_rows()
+		return true
+	return false
 
 func _bag_open() -> void:
 	var sc := _bag_screen()

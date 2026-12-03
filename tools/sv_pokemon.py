@@ -19,7 +19,12 @@ MOTIONS = {'battle_00': ['00001_battlewait01_loop', '00000_defaultwait01_loop'],
            'field_02': ['00030_walk01_loop'], 'field_03': ['00100_run01_loop', '00030_walk01_loop'],
            # in the air (the 2xxxx set flyers have): hovering with wings beating, flying forward, flying fast. A ride uses these
            'fly_00': ['20000_defaultwait01_loop'], 'fly_02': ['20030_walk01_loop', '20000_defaultwait01_loop'],
-           'fly_03': ['20100_run01_loop', '20030_walk01_loop']}
+           'fly_03': ['20100_run01_loop', '20030_walk01_loop'],
+           # battle (real-time battles, v0.4.78): physical / special attack, hit, faint, and a roar / cheer
+           'attack_00': ['00400_attack01', '00410_attack02'], 'attack_01': ['00410_attack02', '00400_attack01'],
+           'damage_00': ['00500_damage01', '00501_damage02'], 'down_00': ['00520_down01_start'],
+           'roar_00': ['00300_roar01'], 'glad_00': ['00550_glad01']}
+ONCE = {'attack_00', 'attack_01', 'damage_00', 'down_00', 'roar_00', 'glad_00'}   # played once, not looped
 MAX_TEX = 1024
 
 
@@ -83,7 +88,7 @@ def convert(rf, dex, out_glb, shiny=False):
             a = sv_anim.read(d)
             anims[ours] = c
             side['motion_src'][ours] = c
-            side['motions'][ours] = {'frames': a['frames'], 'fps': float(a['fps']), 'loop': True, 'uv': {}, 'vis': {}}
+            side['motions'][ours] = {'frames': a['frames'], 'fps': float(a['fps']), 'loop': ours not in ONCE, 'uv': {}, 'vis': {}}
             break
     if 'field_00' not in anims:
         return False
