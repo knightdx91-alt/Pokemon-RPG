@@ -194,6 +194,10 @@ func visible_aabb() -> AABB:
 	aabb = out
 	return out
 
+## Where the model came from: "sv" (Scarlet / Legends Z-A, authored at the official height in metres), "swsh", or "" (Ultra Moon).
+func source() -> String:
+	return String(_side.get("source", ""))
+
 func motions() -> PackedStringArray:
 	return anim_player.get_animation_list() if anim_player else PackedStringArray()
 

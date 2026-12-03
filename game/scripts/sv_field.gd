@@ -459,6 +459,7 @@ var _buddy: PokemonModel
 var _buddy_dex := -1
 var _buddy_shiny := false
 var _buddy_loading := false
+var _buddy_size := 128           # the lead's own size roll (0..255; caught ones keep the wild one's)
 var _buddy_h := 0.5
 var _buddy_off := 0.0
 var _buddy_check := 0.0
@@ -471,12 +472,15 @@ func _buddy_step(dt: float) -> void:
 		_buddy_check = 0.5
 		var want := -1
 		var shiny := false
+		var size := 128
 		for p in Save.data.get("party", []):
 			if int(p.hp) > 0:
 				want = int(p.dex)
 				shiny = bool(p.get("shiny", false))
+				size = int(p.get("size", 128))
 				break
-		if (want != _buddy_dex or shiny != _buddy_shiny) and not _buddy_loading:
+		if (want != _buddy_dex or shiny != _buddy_shiny or size != _buddy_size) and not _buddy_loading:
+			_buddy_size = size
 			_buddy_load(want, shiny)
 	if _buddy == null or not is_instance_valid(_buddy):
 		return
@@ -542,12 +546,8 @@ func _buddy_load(dex: int, shiny: bool) -> void:
 	var bb := n.visible_aabb()
 	n.play("field_00" if n.motions().has("field_00") else "battle_00")
 	var floor_y := n.posed_floor()
-	BattleRules.init()
-	var h := float(BattleRules.species.get(str(dex), {}).get("h", 0.0))
-	if h <= 0.0:
-		h = clampf(bb.size.y, 0.4, 2.0)
-	h = BattleRules.shown_height(h)
-	var sc := h / maxf(bb.size.y, 0.001)
+	var sc := BattleRules.world_scale(n, dex, _buddy_size, bb)
+	var h := bb.size.y * sc
 	n.scale = Vector3.ONE * sc
 	_buddy_off = -floor_y * sc
 	_buddy_h = h

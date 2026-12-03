@@ -1207,3 +1207,13 @@ git works).
 - v0.4.86 (owner: "raise the spawn rate of Pokémon in the wild, like it is in Arceus"): sv_paldea `wild_every` (seconds between
   spawns) and `herd_chance` (a spawn brings 1-2 more of the same species 1.5-4 m away, `_herd`); sv_world: up to 26 Pokémon,
   8-50 m away, one every 0.4 s, herds 35 %; sv_pallet 16, 0.6 s, 30 %. Measured here on Route 1: 26 out within ~25 s.
+- v0.4.87 (owner: "get the actual formula from the game" for Pokémon size): Scarlet / Z-A models are authored at the official
+  height (model / official height median 1.02 over 188 Scarlet species, 1.00 over 34 Z-A) and drawn at that size x the
+  individual's size: each species' .trpokecfg root fields 1 / 2 = its range (Pikachu 0.96-1.44, Charizard 0.88-1.32, Z-A Pidgey
+  1.62-1.98, Aerodactyl 0.675-0.825; Snorlax / Gyarados have none = 1.0). The other fields are the menu camera's framing (bounding
+  box, rotation limits ±20). The names MinScale / MaxScale exist in main's strings, but the code using them reads generic
+  property maps, so the field meaning is read from the data, not proved from code. `tools/sv_poke_scale.py` -> data/poke_scale.json
+  (Scarlet first, Z-A for the rest); `BattleRules.size_factor(dex, roll)` = lerp(min, max, roll / 255), `world_scale(pm, dex, roll,
+  bb)` (source "sv": the factor; Shield / Ultra Moon models: official height x factor / box height). Each wild Pokémon rolls 0..255
+  (w.roll, w.h), a caught one keeps it as mon.size (buddy, battles and evolution use it; old party members = 128).
+  `shown_height` (0.4.85's 1.5x guess) is gone.

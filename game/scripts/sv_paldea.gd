@@ -418,9 +418,10 @@ func _wild_spawn() -> void:
 		return
 	_lit(pm)
 	var b := pm.visible_aabb()
-	var s := BattleRules.shown_height(float(sp.h)) / maxf(b.size.y, 0.001)
+	var roll := randi() % 256               # this one's own size (Scarlet / Z-A: between the species' MinScale and MaxScale)
+	var s := BattleRules.world_scale(pm, int(sp.dex), roll, b)
 	var w := {"node": pm, "sp": sp, "target": spot, "wait": randf_range(0.5, 3.0), "walking": false,
-		"offset": -pm.mesh_floor() * s, "scale": s, "grow": 0.0}
+		"offset": -pm.mesh_floor() * s, "scale": s, "grow": 0.0, "roll": roll, "h": b.size.y * s}
 	pm.scale = Vector3.ONE * 0.001
 	pm.rotation.y = randf() * TAU
 	_wild_anim(w, "field_00")
@@ -443,7 +444,7 @@ func _wild_step(w: Dictionary, dt: float) -> void:
 		pm.scale = Vector3.ONE * float(w.scale) * w.grow
 	var here := pm.position - Vector3(0, w.offset, 0)
 	var to_me := Vector2(pos.x - here.x, pos.z - here.z)
-	if to_me.length() < 0.6 + BattleRules.shown_height(float(w.sp.h)) * 0.6 and battle == null:
+	if to_me.length() < 0.6 + float(w.get("h", 0.5)) * 0.6 and battle == null:
 		_wild_meet(w)
 		return
 	if to_me.length() < 6.0 and not w.walking:            # it has noticed you

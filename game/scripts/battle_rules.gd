@@ -27,11 +27,32 @@ static var species := {}
 static var types: Array = []
 static var chart: Array = []
 
-## How tall a Pokémon is drawn in the world (owner, 3 Dec 2026: "the wild Pokémon are way too small"). Real heights put a
-## Pidgey (0.3 m) at the player's ankle; like Scarlet / Z-A, small ones are drawn bigger and everyone a little bigger than
-## life, so they read on a phone: 1.5 x real, at least 0.65 m, at most 5 m.
-static func shown_height(h: float) -> float:
-	return clampf(maxf(h * 1.5, 0.65), 0.65, 5.0)
+## How big a Pokémon is drawn in the world, as Scarlet / Legends Z-A do it (owner, 3 Dec 2026: "get the actual formula from
+## the game"): their models are authored at the official height (188 Scarlet species: model / official height median 1.02,
+## 34 Z-A ones 1.00) and drawn at that size, times the individual's size: a value between the species' MinScale and
+## MaxScale from its .trpokecfg (tools/sv_poke_scale.py -> data/poke_scale.json; Pikachu 0.96-1.44, Charizard 0.88-1.32;
+## species without a range, such as Snorlax, are always 1.0). `roll` = that individual's size, 0 (smallest) .. 255.
+static var _scale_table: Dictionary = {}
+static func size_factor(dex: int, roll: int) -> float:
+	if _scale_table.is_empty():
+		var d = JSON.parse_string(FileAccess.get_file_as_string("res://data/poke_scale.json")) if FileAccess.file_exists("res://data/poke_scale.json") else null
+		_scale_table = d if d is Dictionary else {"_": null}
+	var r = _scale_table.get(str(dex))
+	if r == null:
+		return 1.0
+	return lerpf(float(r[0]), float(r[1]), clampf(roll / 255.0, 0.0, 1.0))
+
+## The node scale that puts a loaded model at its world size, from its unscaled box `bb`. Scarlet / Z-A models already are
+## the right size (scale = the individual's factor); Shield and Ultra Moon ones are scaled to the official height.
+static func world_scale(pm: PokemonModel, dex: int, roll: int, bb: AABB) -> float:
+	var f := size_factor(dex, roll)
+	if pm != null and pm.source() == "sv":
+		return f
+	init()
+	var h := float(species.get(str(dex), {}).get("h", 0.0))
+	if h <= 0.0:
+		h = clampf(bb.size.y, 0.4, 2.0)
+	return h * f / maxf(bb.size.y, 0.001)
 
 static func init() -> void:
 	if not moves.is_empty():

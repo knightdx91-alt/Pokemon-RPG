@@ -141,8 +141,10 @@ func _begin(field, w: Dictionary, level: int, first_line: String, mon: Dictionar
 	BattleRules.init()
 	foe_node = w.node
 	foe_off = float(w.offset)
-	foe_h = BattleRules.shown_height(float(w.sp.get("h", 0.5)))
+	foe_h = float(w.get("h", 0.5))
 	foe = BattleRules.make(mon if not mon.is_empty() else BattleRules.wild_mon(int(w.sp.dex), level), true)
+	if not (foe.mon as Dictionary).has("size"):
+		foe.mon["size"] = int(w.get("roll", 128))       # its size goes with it if it's caught
 	_seen(int(w.sp.dex))
 	TouchControls.clear_chips()
 	_build_hud()
@@ -205,11 +207,8 @@ func _send_out(i: int) -> void:
 	if f.has_method("_lit"):
 		f._lit(me_node)
 	var bb := me_node.visible_aabb()
-	me_h = float(BattleRules.species.get(str(int(mon.dex)), {}).get("h", 0.0))
-	if me_h <= 0.0:
-		me_h = clampf(bb.size.y, 0.4, 2.0)
-	me_h = BattleRules.shown_height(me_h)
-	var s := me_h / maxf(bb.size.y, 0.001)
+	var s := BattleRules.world_scale(me_node, int(mon.dex), int(mon.get("size", 128)), bb)
+	me_h = bb.size.y * s
 	if me_node.motions().has("battle_00"):
 		me_node.play("battle_00")
 	me_off = -me_node.posed_floor() * s       # feet in the standing pose (some bind poses are mid-flight)
@@ -769,8 +768,8 @@ func _evolve(p: Dictionary, to: int) -> void:
 		fwd = Vector3(0, 0, 1)
 	var spot: Vector3 = f.pos + fwd.normalized() * 2.2
 	spot.y = f.height_at(spot.x, spot.z)
-	var a := await _evo_model(old_dex, spot)
-	var b := await _evo_model(to, spot)
+	var a := await _evo_model(old_dex, spot, int(p.get("size", 128)))
+	var b := await _evo_model(to, spot, int(p.get("size", 128)))
 	if not is_inside_tree():
 		return
 	b.visible = false
@@ -824,7 +823,7 @@ func _evolve(p: Dictionary, to: int) -> void:
 	b.queue_free()
 
 ## A Pokémon model at its real height on a spot facing you (meta "h" height, "s" full scale).
-func _evo_model(dex: int, spot: Vector3) -> PokemonModel:
+func _evo_model(dex: int, spot: Vector3, size_roll := 128) -> PokemonModel:
 	var n := PokemonModel.new()
 	f.add_child(n)
 	var path: String = await ModelCache.fetch(ModelCache.key_for(dex))
@@ -838,11 +837,8 @@ func _evo_model(dex: int, spot: Vector3) -> PokemonModel:
 	if f.has_method("_lit"):
 		f._lit(n)
 	var bb := n.visible_aabb()
-	var hh := float(BattleRules.species.get(str(dex), {}).get("h", 0.0))
-	if hh <= 0.0:
-		hh = clampf(bb.size.y, 0.4, 2.0)
-	hh = BattleRules.shown_height(hh)
-	var sc := hh / maxf(bb.size.y, 0.001)
+	var sc := BattleRules.world_scale(n, dex, size_roll, bb)
+	var hh := bb.size.y * sc
 	if n.motions().has("battle_00"):
 		n.play("battle_00")
 	n.position = spot + Vector3(0, -n.posed_floor() * sc, 0)
