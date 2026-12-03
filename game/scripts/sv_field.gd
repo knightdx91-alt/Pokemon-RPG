@@ -452,6 +452,107 @@ func _process(dt: float) -> void:
 	for n in _npcs:
 		_blink_step(n.blink, dt)
 		_wander(n, dt)
+	_buddy_step(dt)
+
+# --- your lead Pokémon walks with you (Legends Z-A / Scarlet) -------------------------------------------------------
+var _buddy: PokemonModel
+var _buddy_dex := -1
+var _buddy_shiny := false
+var _buddy_loading := false
+var _buddy_h := 0.5
+var _buddy_off := 0.0
+var _buddy_check := 0.0
+
+## The first Pokémon in the party that can still fight follows a step behind you, at its real size, walking / running as
+## you do. Away during battles (it's the one sent out), while flying and when nobody in the party can stand.
+func _buddy_step(dt: float) -> void:
+	_buddy_check -= dt
+	if _buddy_check <= 0.0:
+		_buddy_check = 0.5
+		var want := -1
+		var shiny := false
+		for p in Save.data.get("party", []):
+			if int(p.hp) > 0:
+				want = int(p.dex)
+				shiny = bool(p.get("shiny", false))
+				break
+		if (want != _buddy_dex or shiny != _buddy_shiny) and not _buddy_loading:
+			_buddy_load(want, shiny)
+	if _buddy == null or not is_instance_valid(_buddy):
+		return
+	var away: bool = get("battle") != null or get("flying") == true or get("gliding") == true or get("riding") == true
+	_buddy.visible = not away
+	if away:
+		return
+	var here := _buddy.position - Vector3(0, _buddy_off, 0)
+	var back := Vector3(sin(heading), 0, cos(heading))
+	var side := Vector3(back.z, 0, -back.x)
+	var gap := 0.9 + _buddy_h * 0.45
+	var target: Vector3 = pos - back * gap + side * 0.45
+	var to := Vector3(target.x - here.x, 0, target.z - here.z)
+	var d := to.length()
+	if d > 14.0 or absf(here.y - pos.y) > 6.0:
+		here = target                                   # through a door, after a warp: just there
+		d = 0.0
+	var speed := 0.0
+	if d > 0.25:
+		speed = clampf(d * 2.2, 1.5, 9.0)
+		here += to / d * minf(d, speed * dt)
+		_buddy.rotation.y = lerp_angle(_buddy.rotation.y, atan2(to.x, to.z), 1.0 - exp(-10.0 * dt))
+	else:
+		var face := Vector3(pos.x - here.x, 0, pos.z - here.z)
+		if face.length() > 0.1:
+			_buddy.rotation.y = lerp_angle(_buddy.rotation.y, atan2(face.x, face.z), 1.0 - exp(-3.0 * dt))
+	var y := _floor_in(Vector3(here.x, pos.y, here.z)) if inside != "" else height_at(here.x, here.z)
+	if absf(y - pos.y) > 3.0:
+		y = pos.y
+	_buddy.position = Vector3(here.x, y + _buddy_off, here.z)
+	var want_anim := "field_00"
+	if speed > 4.5:
+		want_anim = "field_03"
+	elif speed > 0.0:
+		want_anim = "field_02"
+	var ms := _buddy.motions()
+	if not ms.has(want_anim):
+		want_anim = "field_02" if want_anim == "field_03" and ms.has("field_02") else ("field_00" if ms.has("field_00") else "battle_00")
+	if _buddy.anim_player and _buddy.anim_player.current_animation != want_anim and ms.has(want_anim):
+		_buddy.play(want_anim)
+
+func _buddy_load(dex: int, shiny: bool) -> void:
+	_buddy_loading = true
+	if _buddy and is_instance_valid(_buddy):
+		_buddy.queue_free()
+	_buddy = null
+	_buddy_dex = dex
+	_buddy_shiny = shiny
+	if dex <= 0:
+		_buddy_loading = false
+		return
+	var path: String = await ModelCache.fetch(ModelCache.key_for(dex, 0, shiny))
+	_buddy_loading = false
+	if path == "" or not is_inside_tree() or dex != _buddy_dex:
+		return
+	var n := PokemonModel.new()
+	add_child(n)
+	if not n.load_model(path):
+		n.queue_free()
+		return
+	if has_method("_lit"):
+		call("_lit", n)
+	n.play("field_00" if n.motions().has("field_00") else "battle_00")
+	var bb := n.visible_aabb()
+	BattleRules.init()
+	var h := float(BattleRules.species.get(str(dex), {}).get("h", 0.0))
+	if h <= 0.0:
+		h = clampf(bb.size.y, 0.4, 2.0)
+	h = clampf(h, 0.3, 3.0)
+	var sc := h / maxf(bb.size.y, 0.001)
+	n.scale = Vector3.ONE * sc
+	_buddy_off = -bb.position.y * sc
+	_buddy_h = h
+	var back := Vector3(sin(heading), 0, cos(heading))
+	n.position = pos - back * (1.0 + h * 0.45) + Vector3(0, _buddy_off, 0)
+	_buddy = n
 
 func _play(name: String, speed := 1.0) -> void:
 	anim.speed_scale = speed

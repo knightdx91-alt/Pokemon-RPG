@@ -1162,3 +1162,8 @@ git works).
   materials (Gastly's SmokeMask / SmokeCore; untextured, Game Freak's smoke shader isn't in the files, the converter had made
   SmokeCore an orange fire glow) now use shaders/pokemon_gas.gdshader (unshaded see-through purple gas, thickest facing you,
   fading at the rim; core denser) via PokemonModel. sv_intro's status line is a dark pill above the speech box, hidden when empty.
+- v0.4.81 (owner: "in Z-A isn't your lead Pokémon supposed to follow you all the time?"): sv_field `_buddy_step` / `_buddy_load`:
+  the first party Pokémon with HP > 0 (shiny too) follows a step behind and to the side of you in every Scarlet / Z-A-style
+  scene (Pallet, Kanto, Hisui, rooms), real height (BattleRules species h, 0.3-3 m), field_00 / field_02 / field_03 by its speed,
+  jumps to you after a door or more than 14 m; hidden during battles, flying, gliding. Re-checks the lead every 0.5 s (faint,
+  evolution, party order).
