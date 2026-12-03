@@ -14,6 +14,7 @@ var _meshes: Dictionary = {} # mesh name -> MeshInstance3D (visibility tracks)
 const ENV_SHADER := preload("res://shaders/pokemon_env.gdshader")
 const LAYER_SHADER := preload("res://shaders/swsh_layer.gdshader")
 const BASE_SHADER := preload("res://shaders/swsh_base.gdshader")
+const GAS_SHADER := preload("res://shaders/pokemon_gas.gdshader")
 var _scene: Node3D
 var _t := 0.0
 var aabb := AABB()
@@ -66,6 +67,15 @@ func load_model(glb_path: String) -> bool:
 				sm.resource_name = mat.resource_name
 				m.set_surface_override_material(s, sm)
 				_mats.get_or_add(sm.resource_name, []).append(sm)
+				continue
+			if String(_side.get("source", "")) in ["swsh", "sv"] and mat.resource_name.to_lower().contains("smoke"):
+				var gm := ShaderMaterial.new()
+				gm.shader = GAS_SHADER
+				if mat.resource_name.to_lower().contains("core"):
+					gm.set_shader_parameter("density", 0.8)
+					gm.set_shader_parameter("rim", 1.2)
+				gm.resource_name = mat.resource_name
+				m.set_surface_override_material(s, gm)
 				continue
 			if String(_side.get("source", "")) in ["swsh", "sv"] and mat.transparency != BaseMaterial3D.TRANSPARENCY_ALPHA \
 					and not mat.emission_enabled and mat.shading_mode != BaseMaterial3D.SHADING_MODE_UNSHADED:

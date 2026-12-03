@@ -1158,3 +1158,7 @@ git works).
   alignment row with the sort icons (right-aligned, 298 px): it holds Z-A's "Sort by number" again; the picked Pokémon's number +
   name go in Z-A's pokedex_race_00 plate over the left half. Check pages at Fold sizes: scratchpad pm/z6.gd (6-mon party) with
   args <out> <w> <h> [status0..3|bag|dex|card|help|settings].
+- v0.4.80 (owner's intro shots: Gastly a solid white egg, "Getting them ready…" written over Oak): Shield models' "Smoke*"
+  materials (Gastly's SmokeMask / SmokeCore; untextured, Game Freak's smoke shader isn't in the files, the converter had made
+  SmokeCore an orange fire glow) now use shaders/pokemon_gas.gdshader (unshaded see-through purple gas, thickest facing you,
+  fading at the rim; core denser) via PokemonModel. sv_intro's status line is a dark pill above the speech box, hidden when empty.

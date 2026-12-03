@@ -75,10 +75,13 @@ func _ready() -> void:
 	TouchControls.enabled = false
 	_ui()
 	_status.text = "Loading..."
+	_status.visible = _status.text != ""
 	var ok: bool = await SvAssets.fetch_all([OAK, LAB, "player2_boy", "player2_girl"])
 	_status.text = ""
+	_status.visible = _status.text != ""
 	if not ok:
 		_status.text = "Couldn't download the models. Check the connection and try again."
+		_status.visible = _status.text != ""
 		return
 	_stage()
 	_run()
@@ -224,6 +227,11 @@ func _ui() -> void:
 	R.add_child(_fade)
 	_status = SvUi.label("", 28, Color.WHITE, true, HORIZONTAL_ALIGNMENT_CENTER)
 	_status.set_anchors_preset(Control.PRESET_CENTER)
+	var pill := StyleBoxFlat.new()
+	pill.bg_color = Color(0.08, 0.1, 0.18, 0.8)
+	pill.set_corner_radius_all(28)
+	_status.add_theme_stylebox_override("normal", pill)
+	_status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	R.add_child(_status)
 	_box = PanelContainer.new()
 	var s := SvUi.style(Color(0.07, 0.1, 0.17, 0.95), 22, 3, Color(0.95, 0.75, 0.2), 26)
@@ -267,8 +275,9 @@ func _layout() -> void:
 	_choices.size = Vector2(minf(380.0, R.size.x * 0.45), 0)
 	_choices.position = Vector2(R.size.x - _choices.size.x - 30.0, maxf(30.0, R.size.y - 260.0 - _choices.get_combined_minimum_size().y))
 	_face.position = Vector2(_box.position.x + 10.0, _box.position.y - 176.0)
-	_status.position = Vector2(R.size.x * 0.5 - 300, R.size.y * 0.45)
-	_status.size = Vector2(600, 60)
+	# a dark pill just above the speech box, clear of whoever stands in the middle of the screen
+	_status.size = Vector2(minf(600.0, R.size.x - 60.0), 56)
+	_status.position = Vector2((R.size.x - _status.size.x) * 0.5, _box.position.y - 76.0)
 
 func _input(e: InputEvent) -> void:
 	if UpdateUI.open:
@@ -550,9 +559,11 @@ func _partner_quiz() -> void:
 		var picks := quiz.suggest()
 		var paths := []
 		_status.text = "Getting them ready…"     # downloads can take a moment; Oak stays on screen meanwhile
+		_status.visible = _status.text != ""
 		for id in picks:
 			paths.append(await ModelCache.fetch(ModelCache.key_for(id)))
 		_status.text = ""
+		_status.visible = _status.text != ""
 		if "" in paths:
 			await _say(T.offline)
 			continue
