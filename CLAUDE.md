@@ -1445,3 +1445,11 @@ git works).
   stick's world direction (zero when standing). Ladders / holes in caves (ROOM_WARPS) keep their chips. Also: sv_world's
   `_near_door` never looked at `cave_doors`, so Kanto's cave mouths, gates and rest houses had no way in; it does now. Checked in
   xvfb: into your house from the doorstep in 5 frames, out again by walking back in 6.
+- v0.4.101 (owner: "Is talk prompts the same as the games?"): no, it was a corner button. Z-A's own talk prompt is ui pack
+  `arc/uidatafield_action_helpfield_action_help_00.arc.trpak` (exported to assets/ui2d/field_action_help): field_action_help_00 =
+  L_icon_00 (quest / map-jump markers, not used) + L_interact_00 at (39, -68) from the target's point = field_action_help_interact_00
+  (button mark P_btn_key_00 + T_action_00; T_name_00 / W_bg_01 hidden), words from field_action_help.mstxt (Talk, Investigate, Pick Up,
+  Enter, Leave, Climb Up...). sv_field `action_help(slot, key, label, world_point, cb)` / `action_help_off(slot)`: one prompt at a time,
+  projected from the person's head (+1.75 m) / the sign / the item ball each frame (`_ah_place`, hidden behind the camera, under menus,
+  in battle), scale short side / 1080, a transparent Button over it to tap, and a hidden TouchControls chip (`show_chip(..., hidden)`)
+  so A / Enter still work. Used for Talk (people), Investigate (signs) and Pick Up (sv_world item balls).

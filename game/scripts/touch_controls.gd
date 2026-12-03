@@ -93,9 +93,12 @@ var chips_left := false:
 		chips_left = v
 		_layout_later()
 
-func show_chip(id: String, label: String, cb: Callable) -> void:
+## hidden = the prompt is drawn elsewhere (sv_field's Z-A action help floats by the person); the chip still takes Enter / A.
+func show_chip(id: String, label: String, cb: Callable, hidden := false) -> void:
 	hide_chip(id)
 	var b := _chip_button(label)
+	if hidden:
+		b.visible = false
 	b.pressed.connect(cb)
 	_chip_box.add_child(b)
 	if id == "talk":                     # the person in front of you comes first (Ⓐ / Enter), as in Z-A

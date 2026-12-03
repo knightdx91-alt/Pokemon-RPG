@@ -1364,10 +1364,10 @@ func _items_step(dt: float) -> void:
 		if nd.visible and Vector2(pos.x - nd.position.x, pos.z - nd.position.z).length() < 1.6 and absf(pos.y - nd.position.y) < 1.5:
 			_item_near = it
 	if _item_near != null and not _busy and get("battle") == null:
-		if not TouchControls.has_chip("item"):
-			TouchControls.show_chip("item", "Pick up", _pick_up)
-	elif TouchControls.has_chip("item"):
-		TouchControls.hide_chip("item")
+		var nd2: Node3D = _item_near.node
+		action_help("item", "item:%d" % nd2.get_instance_id(), "Pick Up", nd2.global_position + Vector3(0, 0.6, 0), _pick_up)
+	else:
+		action_help_off("item")
 
 func _pick_up() -> void:
 	var it = _item_near
@@ -1378,7 +1378,7 @@ func _pick_up() -> void:
 	flags["item_" + String(e.id)] = true
 	Save.data["flags"] = flags
 	Save.add_item(int(e.item), 1)
-	TouchControls.hide_chip("item")
+	action_help_off("item")
 	if it.node:
 		(it.node as Node3D).queue_free()
 		it.node = null

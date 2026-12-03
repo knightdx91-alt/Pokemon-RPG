@@ -1,0 +1,1 @@
+{"tag":{"name":"icon_on_out","start":0,"end":0,"groups":["G_icon_onoff_00"]},"frames":4,"loop":false,"textures":[],"panes":{"N_icon_onoff_00":[{"tag":"FLPA","index":0,"target":1,"curve":2,"keys":[[3.0,0.0,0.0],[3.0,0.0,48.0],[4.0,48.0,48.0]]}]},"materials":{}}

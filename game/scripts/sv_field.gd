@@ -645,6 +645,7 @@ func _physics_process(dt: float) -> void:
 		player.rotation = Vector3(0, heading, 0)
 		_update_chips()
 		_update_camera(dt)
+		_ah_place()
 		return
 	var v := TouchControls.vector()
 	if Input.is_physical_key_pressed(KEY_Q):
@@ -681,6 +682,7 @@ func _physics_process(dt: float) -> void:
 	_update_chips()
 	player.rotation = Vector3(0, heading, 0)
 	_update_camera(dt)
+	_ah_place()
 
 var _cam_last := Vector3.INF
 
@@ -1382,19 +1384,117 @@ func _nearest_talk() -> Dictionary:
 		var d := me.distance_to(q)
 		if d < minf(bd, 2.6) and (q - me).normalized().dot(face) > 0.2:
 			bd = d
-			best = {"kind": "read", "lines": sgn.lines}
+			best = {"kind": "read", "lines": sgn.lines, "x": q.x, "z": q.y}
 	return best
 
 func _update_talk() -> void:
 	if _box.visible:
+		action_help_off("talk")
 		return
 	var t := _nearest_talk()
 	if t.is_empty():
-		if TouchControls.has_chip("talk"):
-			TouchControls.hide_chip("talk")
+		action_help_off("talk")
 		return
-	var label := "Talk" if t.kind == "talk" else "Read"
-	TouchControls.show_chip("talk", label, _talk.bind(t))
+	var at: Vector3
+	var key := ""
+	if t.kind == "talk":
+		var nd: Node3D = t.npc.node
+		at = nd.global_position + Vector3(0, 1.75, 0)
+		key = "talk:%d" % nd.get_instance_id()
+	else:
+		at = Vector3(float(t.get("x", pos.x)), pos.y + 1.4, float(t.get("z", pos.z)))
+		key = "read:%d" % hash(t.lines)
+	# Legends Z-A's own words (field_action_help.mstxt): Talk, and Investigate for things you look at
+	action_help("talk", key, "Talk" if t.kind == "talk" else "Investigate", at, _talk.bind(t))
+
+# --- Legends Z-A's action prompt (ui field_action_help: field_action_help_interact_00): "Ⓐ Talk" floating beside the person
+## or thing you can use, placed as the game places it (the interact part sits at (39, -68) from the target's point in
+## field_action_help_00). Tap it, or press A / Enter (a hidden chip keeps the keys working).
+var _ah_layer: CanvasLayer
+var _ah: Ui2d
+var _ah_btn: Button
+var _ah_slot := ""
+var _ah_key := ""
+var _ah_point := Vector3.ZERO
+var _ah_cb := Callable()
+var _ah_w := 120.0
+
+func action_help(slot: String, key: String, label: String, at: Vector3, cb: Callable) -> void:
+	if _ah_slot != "" and _ah_slot != slot:
+		return                              # one prompt at a time; the first holder keeps it
+	if _ah == null:
+		_ah_layer = CanvasLayer.new()
+		_ah_layer.layer = 45
+		add_child(_ah_layer)
+		_ah = Ui2d.make("field_action_help", "field_action_help_interact_00")
+		_ah_layer.add_child(_ah)
+		_ah_btn = Button.new()
+		_ah_btn.flat = true
+		_ah_btn.focus_mode = Control.FOCUS_NONE
+		var empty := StyleBoxEmpty.new()
+		for st in ["normal", "hover", "pressed", "focus"]:
+			_ah_btn.add_theme_stylebox_override(st, empty)
+		_ah_btn.pressed.connect(func(): if _ah_cb.is_valid() and not _busy: _ah_cb.call())
+		_ah_layer.add_child(_ah_btn)
+	_ah_point = at
+	if _ah_slot == slot and _ah_key == key:
+		if not TouchControls.has_chip(slot):      # chips cleared (a battle, a menu): keep A / Enter working
+			TouchControls.show_chip(slot, String(_ah.pane("T_action_00").text) if _ah.pane("T_action_00") else "Talk", cb, true)
+		return
+	_ah_slot = slot
+	_ah_key = key
+	_ah_cb = cb
+	var tl := _ah.pane("T_action_00")
+	if tl:
+		tl.text = label
+		tl.apply()
+		_ah_w = tl.text_width()
+	var nm := _ah.pane("T_name_00")
+	if nm:
+		nm.force_hidden = true
+		nm.apply()
+	for n in ["W_bg_01"]:
+		var pn := _ah.pane(n)
+		if pn:
+			pn.force_hidden = true
+			pn.apply()
+	_ah.visible = true
+	_ah_btn.visible = true
+	_ah.play("in")
+	_ah.play("keep", true)
+	TouchControls.show_chip(slot, label, cb, true)
+	_ah_place()
+
+func action_help_off(slot: String) -> void:
+	if TouchControls.has_chip(slot):
+		TouchControls.hide_chip(slot)
+	if _ah_slot != slot:
+		return
+	_ah_slot = ""
+	_ah_key = ""
+	_ah_cb = Callable()
+	if _ah:
+		_ah.visible = false
+		_ah_btn.visible = false
+
+func _ah_place() -> void:
+	if _ah == null or _ah_slot == "":
+		return
+	var covered := TouchControls.covered() or _busy or _in_battle()
+	if cam == null or cam.is_position_behind(_ah_point) or covered:
+		_ah.visible = false
+		_ah_btn.visible = false
+		return
+	var vs := get_viewport().get_visible_rect().size
+	var s := clampf(minf(vs.x, vs.y) / 1080.0, 0.6, 3.0)
+	var p := cam.unproject_position(_ah_point)
+	var origin := p + Vector2(39.0, 68.0) * s           # the interact part's place in field_action_help_00 (y down here)
+	_ah.scale = Vector2.ONE * s
+	_ah.position = origin - Vector2(960.0, 540.0) * s
+	_ah.visible = true
+	_ah_btn.visible = true
+	_ah_btn.position = origin + Vector2(-40.0, -44.0) * s
+	_ah_btn.size = Vector2(_ah_w + 120.0, 88.0) * s
 
 func _talk(t: Dictionary) -> void:
 	if _box.visible or _busy:
@@ -1413,7 +1513,7 @@ func _talk(t: Dictionary) -> void:
 		n.node.rotation.y = atan2(to.x, to.y)
 		_npc_stop(n)
 	_talking = t
-	TouchControls.hide_chip("talk")
+	action_help_off("talk")
 	TouchControls.hide_chip("door")
 	_play("idle")
 	_busy = true
@@ -1453,7 +1553,7 @@ func _say(lines: Array) -> void:
 	for l in StoryState.pick(lines):
 		_pages.append_array(_box.paginate(StoryState.fill(String(l), nm[0], nm[1])))
 	_talking = {"kind": "say"}
-	TouchControls.hide_chip("talk")
+	action_help_off("talk")
 	_busy = true
 	_next_page()
 	while _box.visible and is_inside_tree():

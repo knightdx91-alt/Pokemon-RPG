@@ -1,0 +1,1 @@
+{"tag":{"name":"icon_on_in","start":0,"end":0,"groups":["G_icon_on_00"]},"frames":4,"loop":false,"textures":[],"panes":{"N_icon_00":[{"tag":"FLPA","index":0,"target":1,"curve":2,"keys":[[0.0,0.0,41.16966247558594],[1.0,48.0,48.0]]}],"N_icon_01":[{"tag":"FLVC","index":0,"target":16,"curve":2,"keys":[[0.0,0.0,0.0],[4.0,255.0,0.0]]}]},"materials":{}}
