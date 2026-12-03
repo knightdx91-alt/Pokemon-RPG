@@ -5607,7 +5607,7 @@
 ]
 },
 "t007r0102": {
-"name": "Celadon Department Store, 2F",
+"name": "Celadon Mansion, 2F",
 "model": "a_com_building_b01",
 "spawn": [
 0,
@@ -5703,7 +5703,7 @@
 "from_house": "town007_t007r01"
 },
 "t007r0103": {
-"name": "Celadon Department Store, 3F",
+"name": "Celadon Mansion, 3F",
 "model": "a_com_building_b01",
 "spawn": [
 0,
@@ -5865,7 +5865,7 @@
 ]
 },
 "t007r0104": {
-"name": "Celadon Department Store, 4F",
+"name": "Celadon Mansion, 4F",
 "model": "a_com_building_b01",
 "spawn": [
 0,
@@ -5887,7 +5887,7 @@
 "people": []
 },
 "t007r0105": {
-"name": "Celadon Department Store, 5F",
+"name": "Celadon Mansion, 5F",
 "model": "a_com_building_b01",
 "spawn": [
 0,
@@ -5962,7 +5962,7 @@
 ]
 },
 "t007r0502": {
-"name": "Celadon Mansion, 2F",
+"name": "Celadon Department Store, 2F",
 "model": "a_com_building_b01",
 "spawn": [
 0,
@@ -6043,6 +6043,16 @@
 "heading": -1.0913,
 "action": "shop",
 "shop": [
+80,
+81,
+82,
+83,
+84,
+85,
+107,
+108,
+109,
+9001,
 4,
 3,
 2,
@@ -6119,7 +6129,7 @@
 "from_house": "town007_t007r05"
 },
 "t007r0503": {
-"name": "Celadon Mansion, 3F",
+"name": "Celadon Department Store, 3F",
 "model": "a_com_building_b01",
 "spawn": [
 0,
@@ -6155,6 +6165,16 @@
 "heading": 1.0913,
 "action": "shop",
 "shop": [
+80,
+81,
+82,
+83,
+84,
+85,
+107,
+108,
+109,
+9001,
 4,
 3,
 2,
@@ -6259,7 +6279,7 @@
 ]
 },
 "t007r0504": {
-"name": "Celadon Mansion, 4F",
+"name": "Celadon Department Store, 4F",
 "model": "a_com_building_b01",
 "spawn": [
 0,
@@ -6383,7 +6403,7 @@
 ]
 },
 "t007r0505": {
-"name": "Celadon Mansion, 5F",
+"name": "Celadon Department Store, 5F",
 "model": "a_com_building_b01",
 "spawn": [
 0,
@@ -6465,6 +6485,16 @@
 "heading": -1.0913,
 "action": "shop",
 "shop": [
+80,
+81,
+82,
+83,
+84,
+85,
+107,
+108,
+109,
+9001,
 4,
 3,
 2,
@@ -6531,7 +6561,7 @@
 ]
 },
 "t007r0506": {
-"name": "Celadon Mansion, 6F",
+"name": "Celadon Department Store, 6F",
 "model": "a_com_building_b01",
 "spawn": [
 0,
@@ -9702,25 +9732,7 @@
 0.0,
 -5.0
 ],
-"heading": 1.0913,
-"action": "shop",
-"shop": [
-4,
-3,
-2,
-17,
-26,
-25,
-27,
-28,
-18,
-22,
-21,
-19,
-20,
-24,
-23
-]
+"heading": 1.0913
 },
 {
 "model": "npc_zx_dm_adult_b_m_01_3",
@@ -10579,25 +10591,7 @@
 0.0,
 -5.0
 ],
-"heading": 1.0913,
-"action": "shop",
-"shop": [
-4,
-3,
-2,
-17,
-26,
-25,
-27,
-28,
-18,
-22,
-21,
-19,
-20,
-24,
-23
-]
+"heading": 1.0913
 },
 {
 "model": "npc_zx_dm_middle_a_m_01_2",
@@ -11173,13 +11167,13 @@
 ],
 "town007_t007r01": [
 {
-"label": "Go to Celadon Department Store, 2F",
+"label": "Go to Celadon Mansion, 2F",
 "zone": "t007r0102"
 }
 ],
 "town007_t007r05": [
 {
-"label": "Go to Celadon Mansion, 2F",
+"label": "Go to Celadon Department Store, 2F",
 "zone": "t007r0502"
 }
 ],

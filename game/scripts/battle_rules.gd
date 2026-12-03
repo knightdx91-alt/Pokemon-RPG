@@ -466,6 +466,33 @@ static func _knows(mon: Dictionary, id: int) -> bool:
 
 ## The species a party member evolves into after it levelled up (Gen 7's evolution table, level-up methods only:
 ## stones, trades and places aren't in the game yet), or 0.
+## Which item makes which Pokémon evolve (the usum table's item arguments don't map to our item ids): the target's stone.
+## Trade evolutions (methods 5 / 6) take the Linking Cord, as in Legends Arceus (there's no one to trade with).
+const STONE_TARGET := {
+	80: [182, 192, 547, 549, 695],                                    # Sun Stone
+	81: [31, 34, 36, 40, 301, 518],                                   # Moon Stone
+	82: [38, 59, 136, 514],                                           # Fire Stone
+	83: [26, 135, 604, 738],                                          # Thunder Stone
+	84: [62, 91, 121, 134, 272, 516],                                 # Water Stone
+	85: [45, 71, 103, 275, 512],                                      # Leaf Stone
+	107: [407, 468, 573, 671],                                        # Shiny Stone
+	108: [429, 430, 609, 681],                                        # Dusk Stone
+	109: [475, 478],                                                  # Dawn Stone
+}
+const LINKING_CORD := 9001
+
+## The Pokémon `mon` becomes when `item` is used on it (0 = no effect).
+static func item_evolution(mon: Dictionary, item: int) -> int:
+	init()
+	for e in species.get(str(int(mon.dex)), {}).get("evo", []):
+		var m := int(e[0])
+		var to := int(e[3])
+		if m == 8 and STONE_TARGET.get(item, []).has(to):
+			return to
+		if item == LINKING_CORD and (m == 5 or m == 6 or m == 7):
+			return to
+	return 0
+
 static func level_evolution(mon: Dictionary) -> int:
 	init()
 	var lv := int(mon.level)

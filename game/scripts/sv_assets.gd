@@ -112,7 +112,9 @@ func scene(name: String) -> Node3D:
 		var root: Node3D = doc.generate_scene(st)
 		var images: Array = st.get_images()
 		for mi in root.find_children("*", "MeshInstance3D", true, false):
+			_toon = name.begins_with("npc_sh2_")      # Pokémon Shield's people: its cel (toon) lighting
 			_fix_mesh((mi as MeshInstance3D).mesh, images)
+		_toon = false
 		_templates[name] = root
 	return (_templates[name] as Node3D).duplicate()
 
@@ -188,6 +190,8 @@ func _fix_mesh(mesh: Mesh, images: Array) -> void:
 			mesh.surface_set_material(i, standard(m))
 
 ## Our shader with a glTF material's settings (colour, texture, normal map, roughness map, alpha, culling, UV transform).
+var _toon := false
+
 func standard(m: BaseMaterial3D) -> ShaderMaterial:
 	var cull := m.cull_mode == BaseMaterial3D.CULL_DISABLED
 	var alpha := 0
@@ -195,9 +199,12 @@ func standard(m: BaseMaterial3D) -> ShaderMaterial:
 		alpha = 1
 	elif m.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
 		alpha = 2
-	var key := "%s|%d" % [cull, alpha]
+	var key := "%s|%d|%s" % [cull, alpha, _toon]
 	if not _std_shaders.has(key):
 		var modes := ["cull_disabled" if cull else "cull_back"]
+		if _toon:
+			modes.append("diffuse_toon")          # Shield draws its people with a two-tone light ramp
+			modes.append("specular_toon")
 		var a := ""
 		if alpha == 1:
 			a = "if (c.a < alpha_cut) { discard; }"

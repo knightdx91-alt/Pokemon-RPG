@@ -486,7 +486,7 @@ func _buddy_step(dt: float) -> void:
 			_buddy_load(want, shiny)
 	if _buddy == null or not is_instance_valid(_buddy):
 		return
-	var away: bool = get("battle") != null or get("flying") == true or get("gliding") == true or get("riding") == true
+	var away: bool = get("battle") != null or get("flying") == true or get("gliding") == true or get("riding") == true or get("surfing") == true
 	_buddy.visible = not away
 	if away:
 		return
@@ -1016,6 +1016,11 @@ func _room_exit() -> void:
 		if i < 0 or i >= ex.size():
 			return
 	var e: Dictionary = ex[i]
+	if has_method("_exit_blocked"):
+		var why: String = call("_exit_blocked", e)
+		if why != "":
+			await _say([why])
+			return
 	if e.has("out"):
 		var o: Array = e.out
 		_exit_override = [Vector3(float(o[0]), float(o[1]), float(o[2])), float(e.get("heading", 0.0))]

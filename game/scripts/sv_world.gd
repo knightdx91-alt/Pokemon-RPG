@@ -57,6 +57,7 @@ func people_models() -> Array:
 			"wander": false, "lines": ["Oak: Ah, {PLAYER}! Come in, come in.",
 			"Oak: Route 1 runs north out of town, all the way to Viridian City. Take your partner and see what's out there!"]})
 		L["people"] = _kanto_people(people)
+		_indigo_signs()
 	var out: Array = super.people_models()
 	for p in L.get("people", []):
 		if not out.has(String(p.model)):
@@ -464,6 +465,8 @@ func _process(dt: float) -> void:
 	super._process(dt)
 	if _built and _in_cave() and not _busy and get("battle") == null:
 		_cave_wild(dt)
+	if _built:
+		_items_step(dt)
 
 # --- grass from the tiles ---------------------------------------------------------------------------------------
 
@@ -575,7 +578,7 @@ func _can_fly() -> bool:
 
 func _update_chips() -> void:
 	if _in_battle():
-		for c in ["fly", "rise", "dive", "dash", "flyto", "land"]:
+		for c in ["fly", "rise", "dive", "dash", "flyto", "land", "surf"]:
 			TouchControls.hide_chip(c)
 		return
 	super._update_chips()
@@ -596,10 +599,25 @@ func _update_chips() -> void:
 				TouchControls.show_chip("land", "Land", _land)
 		elif TouchControls.has_chip("land"):
 			TouchControls.hide_chip("land")
+	elif surfing:
+		TouchControls.hide_chip("fly")
+		var ahead := pos + Vector3(sin(heading), 0, cos(heading)) * 2.2
+		if is_nan(water_surface(ahead.x, ahead.z)) and _landable(ahead.x, ahead.z):
+			if not TouchControls.has_chip("surf"):
+				TouchControls.show_chip("surf", "Get off", _surf_off)
+		elif TouchControls.has_chip("surf"):
+			TouchControls.hide_chip("surf")
 	elif not gliding and _can_fly():
 		if not TouchControls.has_chip("fly"):
 			var r := _rider_pick()
 			TouchControls.show_chip("fly", "Fly" + (" (borrowed Charizard)" if r[1] else ""), _take_off)
+		var ahead := pos + Vector3(sin(heading), 0, cos(heading)) * 2.2
+		if not is_nan(water_surface(ahead.x, ahead.z)):
+			if not TouchControls.has_chip("surf"):
+				var sr := _surfer_pick()
+				TouchControls.show_chip("surf", "Surf" + (" (borrowed Lapras)" if sr[1] else ""), _surf_on)
+		elif TouchControls.has_chip("surf"):
+			TouchControls.hide_chip("surf")
 
 func _landable(x: float, z: float) -> bool:
 	if blocked_at(x, z):
@@ -631,48 +649,9 @@ func _take_off() -> void:
 	_busy = true
 	_clear_fly_chips()
 	var r := _rider_pick()
-	_rider_dex = int(r[0])
-	var path: String = await ModelCache.fetch(ModelCache.key_for(_rider_dex))
-	if path == "" or not is_inside_tree():
+	if not await _mount(int(r[0]), "fly_00", 1.5, TILT):
 		_busy = false
 		return
-	var pm := PokemonModel.new()
-	add_child(pm)
-	if not pm.load_model(path):
-		pm.queue_free()
-		_busy = false
-		return
-	_lit(pm)
-	_rider_tilt = 0.0 if pm.motions().has("fly_00") else TILT
-	pm.play("fly_00" if pm.motions().has("fly_00") else "battle_00")
-	var b := pm.visible_aabb()
-	# a ride is drawn bigger than life (Let's Go / Scarlet do the same) so you sit on its back, not on its head
-	var real := maxf(float(Save.sp(_rider_dex).get("height", 170)) / 100.0, 1.8) * 1.5
-	var s := real / maxf(b.size.y, 0.001)
-	pm.scale = Vector3.ONE * s
-	# your feet go just under the middle of its body (its back), so you sit astride instead of standing on top
-	_rider_seat = Vector3(0, (b.position.y + b.size.y * SEAT) * s, -b.size.z * SEAT_BACK * s)   # behind the neck (it faces +z)
-	# Scarlet's in-air motions lift and lean the body far from its rest place (Charizard's hover: 0.7 m up), which the
-	# mesh box doesn't follow: the seat follows the back bone (spine_02, below the shoulders) every frame instead
-	_seat_sk = null
-	_seat_bone = -1
-	for c in pm.find_children("*", "Skeleton3D", true, false):
-		for bn in ["spine_02", "spine_01", "waist", "hips"]:
-			var i := (c as Skeleton3D).find_bone(bn)
-			if i >= 0:
-				_seat_sk = c
-				_seat_bone = i
-				_seat_rel = pm.global_transform.affine_inverse() * (c as Skeleton3D).global_transform
-				_seat_back = b.size.y * 0.12
-				_seat_up = b.size.y * 0.1
-				break
-		break
-	_rider_top = _rider_seat.y * cos(deg_to_rad(_rider_tilt)) - _sink()
-	pm.position = pos + Vector3(0, -b.position.y * s, 0)
-	pm.rotation.y = heading
-	_rider = pm
-	_update_seat()
-	_rider_top = _rider_seat.y * cos(deg_to_rad(_rider_tilt)) - _sink()
 	_rider_anim("fly_00")
 	_ride_pose()
 	# climb onto it and lift off (2 s)
@@ -687,6 +666,151 @@ func _take_off() -> void:
 	stamina = 1.0
 	_busy = false
 	_ride_pose()
+
+## Load a ride (its model at 1.5 x life for flyers), find its seat (its back bone) and put it under you.
+func _mount(dex: int, idle: String, big: float, tilt: float, seat_frac := -1.0) -> bool:
+	_rider_dex = dex
+	var path: String = await ModelCache.fetch(ModelCache.key_for(_rider_dex))
+	if path == "" or not is_inside_tree():
+		return false
+	var pm := PokemonModel.new()
+	add_child(pm)
+	if not pm.load_model(path):
+		pm.queue_free()
+		return false
+	_lit(pm)
+	_rider_tilt = 0.0 if pm.motions().has(idle) else tilt
+	pm.play(idle if pm.motions().has(idle) else "battle_00")
+	var b := pm.visible_aabb()
+	var real := maxf(float(Save.sp(_rider_dex).get("height", 170)) / 100.0, 1.8) * big
+	var s := real / maxf(b.size.y, 0.001)
+	pm.scale = Vector3.ONE * s
+	_rider_seat = Vector3(0, (b.position.y + b.size.y * SEAT) * s, -b.size.z * SEAT_BACK * s)
+	_seat_sk = null
+	_seat_bone = -1
+	if seat_frac > 0.0:                  # a swimmer: the seat is the top of its back (its bones sit low in the body)
+		_rider_seat = Vector3(0, (b.position.y + b.size.y * seat_frac) * s, 0)
+	for c in (pm.find_children("*", "Skeleton3D", true, false) if seat_frac <= 0.0 else []):
+		for bn in ["spine_02", "spine_01", "waist", "hips"]:
+			var i := (c as Skeleton3D).find_bone(bn)
+			if i >= 0:
+				_seat_sk = c
+				_seat_bone = i
+				_seat_rel = pm.global_transform.affine_inverse() * (c as Skeleton3D).global_transform
+				_seat_back = b.size.y * 0.12
+				_seat_up = b.size.y * 0.1
+				break
+		break
+	pm.position = pos + Vector3(0, -b.position.y * s, 0)
+	pm.rotation.y = heading
+	_rider = pm
+	_update_seat()
+	_rider_top = _rider_seat.y * cos(deg_to_rad(_rider_tilt)) - _sink()
+	return true
+
+# --- surfing (Let's Go / Scarlet: ride a big Water-type across lakes, rivers and the sea) -----------------------------
+var surfing := false
+const SURF_SPEED := 7.0
+const SURF_DASH := 1.8
+
+## The water surface at a point, NAN where it's land or too shallow to swim.
+func water_surface(x: float, z: float) -> float:
+	if inside != "":
+		return NAN
+	var h := height_at(x, z)
+	var w: float = water_at(x, z)
+	if not is_nan(w) and w > h + 0.6:
+		return w
+	if h < -0.6 and not _tile_at(x, z).is_empty():
+		return 0.0
+	return NAN
+
+## Your Water type of 1 m or more (Gyarados, Lapras, Blastoise...), else a borrowed Lapras: [dex, borrowed?]
+func _surfer_pick() -> Array:
+	for p in Save.data.get("party", []):
+		var dex := int(p.dex)
+		var sp := Save.sp(dex)
+		if (sp.get("types", []) as Array).has("Water") and int(sp.get("height", 0)) >= 100 and int(p.get("hp", 1)) > 0:
+			return [dex, false]
+	return [131, true]
+
+func _surf_on() -> void:
+	if surfing or flying or _busy:
+		return
+	var ahead := pos + Vector3(sin(heading), 0, cos(heading)) * 2.2
+	var ws := water_surface(ahead.x, ahead.z)
+	if is_nan(ws):
+		return
+	_busy = true
+	TouchControls.hide_chip("surf")
+	_clear_fly_chips()
+	if not await _mount(int(_surfer_pick()[0]), "field_00", 1.3, 0.0, 0.62):
+		_busy = false
+		return
+	se("seq_se_dp_kaidan2")
+	var start := pos
+	var t := 0.0
+	while t < 0.6 and is_inside_tree():                # hop onto its back
+		t += get_process_delta_time()
+		var k := clampf(t / 0.6, 0, 1)
+		pos = start.lerp(Vector3(ahead.x, ws + _rider_top, ahead.z), k)
+		pos.y += sin(k * PI) * 0.8
+		_ride_pose()
+		_place_flyer()
+		await get_tree().process_frame
+	surfing = true
+	_busy = false
+
+func _surf_off() -> void:
+	if not surfing or _busy:
+		return
+	var ahead := pos + Vector3(sin(heading), 0, cos(heading)) * 2.2
+	if not _landable(ahead.x, ahead.z):
+		return
+	_busy = true
+	TouchControls.hide_chip("surf")
+	var start := pos
+	var land := Vector3(ahead.x, height_at(ahead.x, ahead.z), ahead.z)
+	var t := 0.0
+	while t < 0.6 and is_inside_tree():
+		t += get_process_delta_time()
+		var k := clampf(t / 0.6, 0, 1)
+		pos = start.lerp(land, k)
+		pos.y += sin(k * PI) * 0.8
+		player.position = pos
+		await get_tree().process_frame
+	pos = land
+	surfing = false
+	if _rider:
+		_rider.queue_free()
+		_rider = null
+	_busy = false
+	_play("idle")
+
+func _surf_step(dt: float) -> void:
+	var v := TouchControls.vector()
+	var dir := _cam_dir(v)
+	if dir.length() > 1.0:
+		dir = dir.normalized()
+	var dash := TouchControls.chip_held("dash") or Input.is_physical_key_pressed(KEY_SHIFT)
+	var speed := SURF_SPEED * (SURF_DASH if dash else 1.0)
+	var nx := pos.x + dir.x * speed * dt
+	var nz := pos.z + dir.z * speed * dt
+	var ws := water_surface(nx, nz)
+	if not is_nan(ws):
+		pos.x = nx
+		pos.z = nz
+	var here := water_surface(pos.x, pos.z)
+	var y := (here if not is_nan(here) else 0.0) + _rider_top - 0.35 + sin(Time.get_ticks_msec() * 0.002) * 0.05
+	pos.y = lerpf(pos.y, y, 1.0 - exp(-6.0 * dt))
+	if dir.length() > 0.1:
+		heading = lerp_angle(heading, atan2(dir.x, dir.z), 1.0 - exp(-5.0 * dt))
+	_rider_anim("field_02" if dir.length() > 0.1 else "field_00")
+	_ride_pose()
+	_place_flyer()
+	cam_dist = lerpf(cam_dist, ZA_DIST + 2.0, 1.0 - exp(-2.0 * dt))
+	_update_chips()
+	_update_camera(dt)
 
 func _rider_anim(name: String) -> void:
 	if _rider == null:
@@ -745,6 +869,8 @@ func _physics_process(dt: float) -> void:
 		return
 	if flying:
 		_fly_step(dt)
+	elif surfing:
+		_surf_step(dt)
 	elif gliding:
 		_glide_step(dt)
 	else:
@@ -1016,6 +1142,36 @@ func _buildings() -> void:
 	for k in hx:
 		ROOM_EXITS[String(k)] = [{"label": "Go out", "door": true}] + (hx[k] as Array)
 
+## The Indigo Plateau's signs (Let's Go has no look-at spot there): outside the League's door and in each Elite Four room.
+func _indigo_signs() -> void:
+	var signs: Array = L.get("signs", [])
+	for h in L.get("houses", []):
+		if String(h.get("key", "")) == "town010_t010champ":
+			var d: Array = h.door
+			signs.append({"pos": [float(d[0]) + 3.0, 0.0, float(d[1]) + 4.0], "town": "town010",
+				"lines": ["INDIGO PLATEAU\nPokémon League Headquarters", "Only Trainers holding all eight Kanto Badges\nmay challenge the Elite Four."]})
+	var rooms := {"t010champ02": "WILL\nof the Elite Four", "t010champ03": "KOGA\nof the Elite Four",
+		"t010champ04": "BRUNO\nof the Elite Four", "t010champ05": "KAREN\nof the Elite Four",
+		"t010champ06": "The Champion's room", "t010champ07": "HALL OF FAME\nThe Champions of the Pokémon League"}
+	for z in rooms:
+		if BUILDINGS.has(z):
+			var sp: Array = BUILDINGS[z].spawn
+			signs.append({"pos": [float(sp[0]) + 1.6, 0.0, float(sp[2]) - 1.0], "room": z, "lines": [rooms[z]]})
+	L["signs"] = signs
+
+## The League's rules: eight Badges to go in, and each Elite Four member beaten before the next door opens.
+func _exit_blocked(e: Dictionary) -> String:
+	var to := String(e.get("zone", ""))
+	if to == "t010champ02" and (Save.data.get("badges", []) as Array).size() < 8:
+		return "League attendant: I'm sorry, only Trainers holding all eight Kanto Badges may go on."
+	if inside.begins_with("t010champ0") and to.begins_with("t010champ0") and to > inside:
+		var beaten: Array = Save.data.get("beaten", [])
+		for n in _npcs:
+			var tr: Dictionary = n.get("trainer", {})
+			if String(n.get("room", "")) == inside and not tr.is_empty() and not beaten.has(String(tr.get("id", ""))):
+				return "The way on stays shut until %s has been beaten." % String(tr.get("name", "this room's Trainer"))
+	return ""
+
 ## The people standing in those rooms (L.people, added once by people_models).
 func _building_people(out: Array) -> void:
 	for z in BUILDINGS:
@@ -1083,6 +1239,131 @@ func update_music() -> void:
 			var r := route_here()
 			song = "seq_gs_d_tokiwanomori3" if r == "forest001" else _route_song(r)
 	Music.play(song)
+
+# --- items lying around (tools/kanto_items.py -> data/kanto/items.json: FireRed's item balls) ------------------------
+var _items: Array = []              # [{e, node}]
+var _item_near = null
+
+func _load_items() -> void:
+	var f := FileAccess.open("res://data/kanto/items.json", FileAccess.READ)
+	if f == null:
+		return
+	var d = JSON.parse_string(f.get_as_text())
+	if not (d is Array):
+		return
+	for e in d:
+		_items.append({"e": e, "node": null})
+
+func _picked(e: Dictionary) -> bool:
+	return (Save.data.get("flags", {}) as Dictionary).has("item_" + String(e.id))
+
+## A Poké Ball on the ground with Scarlet's sparkle over it.
+func _ball_node() -> Node3D:
+	var n := Node3D.new()
+	for half in 2:
+		var mi := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radius = 0.16
+		sm.height = 0.16
+		sm.is_hemisphere = true
+		mi.mesh = sm
+		var m := StandardMaterial3D.new()
+		m.albedo_color = Color(0.86, 0.1, 0.12) if half == 0 else Color(0.95, 0.95, 0.95)
+		m.roughness = 0.35
+		mi.material_override = m
+		mi.rotation.x = 0.0 if half == 0 else PI
+		mi.position.y = 0.16
+		n.add_child(mi)
+	var glint := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(0.7, 0.7)
+	glint.mesh = q
+	var gm := StandardMaterial3D.new()
+	gm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	gm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	gm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	gm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	var img := Image.create(32, 32, false, Image.FORMAT_RGBA8)
+	for y in 32:
+		for x in 32:
+			var dx := absf(x - 15.5) / 15.5
+			var dy := absf(y - 15.5) / 15.5
+			var a := clampf(1.0 - minf(dx, dy) * 9.0, 0, 1) * clampf(1.0 - maxf(dx, dy), 0, 1) + clampf(0.6 - Vector2(dx, dy).length(), 0, 1)
+			img.set_pixel(x, y, Color(1.0, 0.95, 0.7, clampf(a, 0, 1)))
+	gm.albedo_texture = ImageTexture.create_from_image(img)
+	glint.material_override = gm
+	glint.position.y = 0.55
+	glint.name = "glint"
+	n.add_child(glint)
+	return n
+
+func _items_step(dt: float) -> void:
+	var t := Time.get_ticks_msec() * 0.003
+	_item_near = null
+	for it in _items:
+		var e: Dictionary = it.e
+		var room := String(e.get("room", ""))
+		if it.node == null:
+			if _picked(e):
+				continue
+			var p: Array = e.pos
+			if room == "":
+				if _tile_at(float(p[0]), float(p[2])).is_empty():
+					continue
+				var n := _ball_node()
+				n.position = Vector3(float(p[0]), height_at(float(p[0]), float(p[2])), float(p[2]))
+				add_child(n)
+				it.node = n
+			elif room == inside:
+				var at := IN_AT + Vector3(float(p[0]), 0.0, float(p[2]))
+				var y = p[1]
+				if y == null:                    # a cave floor: the ground under the spot
+					var q := PhysicsRayQueryParameters3D.create(at + Vector3(0, 80, 0), at + Vector3(0, -80, 0), 1)
+					var hit := get_world_3d().direct_space_state.intersect_ray(q)
+					if not hit:
+						continue
+					at.y = float(hit.position.y)
+				else:
+					at.y = IN_AT.y + float(y)
+				var n := _ball_node()
+				n.position = at
+				add_child(n)
+				it.node = n
+			else:
+				continue
+		var nd: Node3D = it.node
+		nd.visible = room == inside
+		if room != "" and room != inside:
+			nd.queue_free()                         # rebuilt next time you're in that room
+			it.node = null
+			continue
+		var g := nd.get_node("glint") as Node3D
+		g.scale = Vector3.ONE * (0.75 + 0.25 * sin(t + nd.position.x))
+		if nd.visible and Vector2(pos.x - nd.position.x, pos.z - nd.position.z).length() < 1.6 and absf(pos.y - nd.position.y) < 1.5:
+			_item_near = it
+	if _item_near != null and not _busy and get("battle") == null:
+		if not TouchControls.has_chip("item"):
+			TouchControls.show_chip("item", "Pick up", _pick_up)
+	elif TouchControls.has_chip("item"):
+		TouchControls.hide_chip("item")
+
+func _pick_up() -> void:
+	var it = _item_near
+	if it == null or _busy:
+		return
+	var e: Dictionary = it.e
+	var flags: Dictionary = Save.data.get("flags", {})
+	flags["item_" + String(e.id)] = true
+	Save.data["flags"] = flags
+	Save.add_item(int(e.item), 1)
+	TouchControls.hide_chip("item")
+	if it.node:
+		(it.node as Node3D).queue_free()
+		it.node = null
+	_play("idle")
+	se("seq_fanfa1")
+	await _say(["You found a %s!\nYou put it in your Bag." % String(Save.item(int(e.item)).get("name", e.name))])
+	Save.save_game()
 
 func cave_mouths() -> void:
 	for c in cave_doors:
@@ -1281,6 +1562,7 @@ func _houses() -> void:
 
 	_decor()
 	cave_mouths()
+	_load_items()
 
 ## The towns' flowers, grass tufts, street lamps and cuttable trees, where Let's Go places its own (layout "decor"; Scarlet
 ## plants, Legends Z-A lamps), as one MultiMesh per model and chunk. Trees and lamps block like trunks.
@@ -1550,7 +1832,7 @@ var _watch_t := 0.0
 
 func _watch_trainers(dt: float) -> void:
 	_watch_t -= dt
-	if _watch_t > 0.0 or _busy or get("battle") != null or get("flying") == true or (_box != null and _box.visible):
+	if _watch_t > 0.0 or _busy or get("battle") != null or get("flying") == true or get("surfing") == true or (_box != null and _box.visible):
 		return
 	_watch_t = 0.15
 	var beaten: Array = Save.data.get("beaten", [])

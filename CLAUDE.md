@@ -1356,3 +1356,26 @@ git works).
   Road, Center / Gym / Mart / Oak's lab / Indigo; Kanto wild / trainer / Gym Leader battle themes (`KANTO_SONGS` in sv_world,
   read by rt_battle). The field's 1 s music check no longer overrides a battle's song. Route-song families are our reading of
   HGSS's names, not checked by ear.
+- v0.4.94 (owner: "Keep going", second batch): (1) **Surfing** (sv_world `surfing`): a "Surf" chip when water deeper than 0.6 m
+  (`water_surface`: rivers / lakes from water.bin, or the sea at y 0 below -0.6 m ground) is 2.2 m ahead; your own Water type of
+  1 m or more, else a borrowed Lapras (`_surfer_pick`), drawn 1.3x life, your seat at 0.62 of its height (`_mount(..., seat_frac)`:
+  swimmers' back bones sit low in the body, so the box gives the seat); 7 m/s (Dash x1.8), field_00 / field_02 motions, gentle
+  bob; "Get off" when walkable land is 2.2 m ahead. No wild Pokémon or trainers start a battle while surfing; the buddy hides.
+  `_mount()` is the ride loading shared with flying. Not yet: Surf encounters (FireRed's water tables). (2) **Evolution by item**
+  (BattleRules `STONE_TARGET` = stone item id -> the targets it makes (the usum table's item arguments don't match our ids),
+  `LINKING_CORD` 9001 = trade evolutions (methods 5-7, Legends Arceus' way), `item_evolution(mon, item)`); the bag uses stones /
+  the Cord on a party member (za_menu `_bag_use_on`) -> `RtBattle.evolve_now(field, mon, to)`: the field evolution scene with a
+  caption strip in place of the battle HUD (move learning too). Linking Cord added to data/sv/items.json; the Celadon
+  Department Store's clerks (t007r05xx; Let's Go's t007r01 is Celadon Mansion, the names were swapped) sell the nine stones +
+  the Cord (lge_buildings STONES). (3) **Items in the world** (`tools/kanto_items.py <pokefirered>` -> data/kanto/items.json,
+  86 balls): FireRed's item balls (map.json object events with OBJ_EVENT_GFX_ITEM_BALL + data/scripts/item_ball_scripts.inc
+  `finditem`), placed by their fraction of the FireRed map over our route (snapped to the route's points), town (doors' box),
+  cave floor (its box, height by ray) or stand-in room (around its middle); TMs and key items left out (no TM system; Silph
+  Scope / Card Key aren't needed), Scarlet has no Repel. A red-and-white ball with a sparkle; "Pick up" within 1.6 m ->
+  Platinum's SEQ_FANFA1 + "You found a X!", Save flag item_<id>. Pokefirered: sparse clone in the scratchpad (git sparse-checkout
+  add data/maps data/layouts data/scripts). (4) Battle **lock-on** (rt_battle `locked`, chip "Lock on" / "Lock off"): the
+  camera keeps the foe in front of you. (5) **Indigo Plateau** signs (outside the League, a name plate in each Elite Four room),
+  all eight Badges needed to go in, and each Elite Four room's door stays shut until its Trainer is beaten
+  (`_exit_blocked`). (6) Shield people (npc_sh2_*) get Godot's toon lighting (diffuse_toon / specular_toon) for Shield's cel look;
+  their own lightToonTable ramp isn't exported. Still open: the Plus gauge picture, Surf encounters, Rocket grunt outfit, the Z-A
+  fly-to map.

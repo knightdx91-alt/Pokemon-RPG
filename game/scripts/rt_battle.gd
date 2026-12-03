@@ -732,6 +732,7 @@ func _end(result: String) -> void:
 	over = true
 	paused = true
 	TouchControls.hide_chip("dodge")
+	TouchControls.hide_chip("lock")
 	if hud:
 		hud.warn(false)
 		hud.hurt_amount(0.0)
@@ -761,6 +762,54 @@ func _evolutions() -> void:
 		if to > 0:
 			await _evolve(p, to)
 	_levelled.clear()
+
+var _caption: Label
+
+## An evolution outside a battle (an evolution stone or the Linking Cord used from the bag): the same field scene, with
+## a caption strip in place of the battle log.
+static func evolve_now(field, p: Dictionary, to: int) -> void:
+	var b := RtBattle.new()
+	field.add_child(b)
+	b.f = field
+	BattleRules.init()
+	var cl := CanvasLayer.new()
+	cl.layer = 8
+	b.add_child(cl)
+	var bar := PanelContainer.new()
+	bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	bar.offset_top = -150
+	bar.offset_bottom = -60
+	bar.offset_left = -420
+	bar.offset_right = 420
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.05, 0.07, 0.12, 0.85)
+	sb.set_corner_radius_all(18)
+	bar.add_theme_stylebox_override("panel", sb)
+	bar.visible = false
+	cl.add_child(bar)
+	b._caption = Label.new()
+	b._caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b._caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	b._caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	b._caption.add_theme_font_size_override("font_size", 26)
+	bar.add_child(b._caption)
+	b.sheet_layer = CanvasLayer.new()
+	b.sheet_layer.layer = 7
+	b.add_child(b.sheet_layer)
+	b.ui = Control.new()
+	b.ui.set_anchors_preset(Control.PRESET_FULL_RECT)
+	b.ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.sheet_layer.add_child(b.ui)
+	var vs: Vector2 = b.ui.get_viewport_rect().size
+	b._u = minf(vs.x, vs.y) / 720.0
+	field._busy = true
+	TouchControls.clear_chips()
+	await b._evolve(p, to)
+	field._busy = false
+	Save.save_game()
+	if field.has_method("update_music"):
+		field.update_music()
+	b.queue_free()
 
 func _evolve(p: Dictionary, to: int) -> void:
 	var name := Save.display_name(p)
@@ -1008,6 +1057,7 @@ func _build_hud() -> void:
 	var vs := ui.get_viewport_rect().size
 	_u = minf(vs.x, vs.y) / 720.0
 	_refresh_ball()
+	TouchControls.show_chip("lock", "Lock on", _toggle_lock)
 
 func over_hud(p: Vector2) -> bool:
 	if hud == null or over:
@@ -1046,6 +1096,10 @@ func _update_hud(dt: float) -> void:
 
 ## A line in Z-A's battle log (side: 0 yours, 1 theirs, 2 neither; -1 = tell from the line).
 func _say(text: String, side := -1) -> void:
+	if hud == null and _caption != null and text != "":
+		_caption.text = text
+		_caption.get_parent().visible = true
+		return
 	if hud == null or text == "":
 		return
 	print("[battle] ", text)
@@ -1169,7 +1223,21 @@ func _choose(text: String, options: Array) -> int:
 
 var _lock_left := 1.5                # seconds the camera still turns toward the foe (start of the fight, new foe)
 
+## Legends Z-A's lock-on (held ZL there; a chip here): the camera keeps your foe in front of you until you let go.
+var locked := false
+
+func _toggle_lock() -> void:
+	locked = not locked
+	TouchControls.show_chip("lock", "Lock off" if locked else "Lock on", _toggle_lock)
+
 func _lock_camera(dt: float) -> void:
+	if locked and foe_node != null and is_instance_valid(foe_node):
+		var dl := _flat(foe_node.position - f.pos)
+		if dl.length() > 0.5:
+			var wl := rad_to_deg(atan2(-dl.x, -dl.z))
+			f.yaw += clampf(wrapf(wl - f.yaw, -180.0, 180.0), -240.0 * dt, 240.0 * dt)
+			f._since_turn = 0.0
+		return
 	# at the start of a fight (and when a new foe comes out) the camera turns once toward the foe; after that it is
 	# yours to turn (owner, 3 Dec 2026: it kept snapping back). Touching it ends the turn at once.
 	_lock_left -= dt

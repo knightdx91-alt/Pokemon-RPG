@@ -1226,7 +1226,7 @@ func _bag_tap(i: int) -> void:
 		_bag_detail()
 		return
 	var it := Save.item(id)
-	if int(it.get("heal", 0)) > 0 or int(it.get("revive", 0)) > 0:
+	if int(it.get("heal", 0)) > 0 or int(it.get("revive", 0)) > 0 or BattleRules.STONE_TARGET.has(id) or id == BattleRules.LINKING_CORD:
 		_bag_using = not _bag_using
 		_bag_detail()
 
@@ -1302,6 +1302,14 @@ func _bag_use_on(i: int) -> void:
 	var it := Save.item(_bag_item)
 	var mx := int(Save.stats(p).hp)
 	var msg := "It won't have any effect."
+	var evo := BattleRules.item_evolution(p, _bag_item) if int(p.hp) > 0 else 0
+	if evo > 0:
+		Save.add_item(_bag_item, -1)
+		sfx("PLAY_UI_COMMON_DECIDE")
+		var fld = field
+		close()
+		RtBattle.evolve_now(fld, p, evo)
+		return
 	if int(it.get("revive", 0)) > 0 and int(p.hp) <= 0:
 		p.hp = maxi(1, mx / 2)
 		msg = "%s was revived!" % Save.display_name(p)

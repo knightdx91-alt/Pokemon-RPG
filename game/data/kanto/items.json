@@ -1,0 +1,935 @@
+[
+{
+"id": "fr_CeladonCity_FLAG_HIDE_CELADON_CITY_ETHER",
+"item": 38,
+"name": "Ether",
+"pos": [
+-441.01,
+null,
+-598.94
+]
+},
+{
+"id": "fr_CeruleanCave_1F_FLAG_HIDE_CERULEAN_CAVE_1F_NUGGET",
+"item": 92,
+"name": "Nugget",
+"room": "t004d01",
+"pos": [
+5.75,
+null,
+-9.19
+]
+},
+{
+"id": "fr_CeruleanCave_1F_FLAG_HIDE_CERULEAN_CAVE_1F_FULL_RESTORE",
+"item": 23,
+"name": "Full Restore",
+"room": "t004d01",
+"pos": [
+17.35,
+null,
+38.4
+]
+},
+{
+"id": "fr_CeruleanCave_1F_FLAG_HIDE_CERULEAN_CAVE_1F_MAX_ELIXIR",
+"item": 41,
+"name": "Max Elixir",
+"room": "t004d01",
+"pos": [
+57.95,
+null,
+-1.87
+]
+},
+{
+"id": "fr_CeruleanCave_2F_FLAG_HIDE_CERULEAN_CAVE_2F_PP_UP",
+"item": 51,
+"name": "PP Up",
+"room": "t004d01",
+"pos": [
+214.7,
+null,
+41.91
+]
+},
+{
+"id": "fr_CeruleanCave_2F_FLAG_HIDE_CERULEAN_CAVE_2F_ULTRA_BALL",
+"item": 2,
+"name": "Ultra Ball",
+"room": "t004d01",
+"pos": [
+266.7,
+null,
+35.65
+]
+},
+{
+"id": "fr_CeruleanCave_2F_FLAG_HIDE_CERULEAN_CAVE_2F_FULL_RESTORE",
+"item": 23,
+"name": "Full Restore",
+"room": "t004d01",
+"pos": [
+277.1,
+null,
+23.13
+]
+},
+{
+"id": "fr_CeruleanCave_B1F_FLAG_HIDE_CERULEAN_CAVE_B1F_ULTRA_BALL",
+"item": 2,
+"name": "Ultra Ball",
+"room": "t004d01",
+"pos": [
+477.35,
+null,
+15.13
+]
+},
+{
+"id": "fr_CeruleanCave_B1F_FLAG_HIDE_CERULEAN_CAVE_B1F_MAX_REVIVE",
+"item": 29,
+"name": "Max Revive",
+"room": "t004d01",
+"pos": [
+480.25,
+null,
+-9.28
+]
+},
+{
+"id": "fr_MtMoon_1F_FLAG_HIDE_MT_MOON_1F_PARALYZE_HEAL",
+"item": 22,
+"name": "Paralyze Heal",
+"room": "r004d01",
+"pos": [
+-5.75,
+null,
+45.12
+]
+},
+{
+"id": "fr_MtMoon_1F_FLAG_HIDE_MT_MOON_1F_POTION",
+"item": 17,
+"name": "Potion",
+"room": "r004d01",
+"pos": [
+54.25,
+null,
+69.62
+]
+},
+{
+"id": "fr_MtMoon_1F_FLAG_HIDE_MT_MOON_1F_RARE_CANDY",
+"item": 50,
+"name": "Rare Candy",
+"room": "r004d01",
+"pos": [
+94.25,
+null,
+76.97
+]
+},
+{
+"id": "fr_MtMoon_1F_FLAG_HIDE_MT_MOON_1F_ESCAPE_ROPE",
+"item": 78,
+"name": "Escape Rope",
+"room": "r004d01",
+"pos": [
+99.25,
+null,
+42.67
+]
+},
+{
+"id": "fr_MtMoon_1F_FLAG_HIDE_MT_MOON_1F_MOON_STONE",
+"item": 81,
+"name": "Moon Stone",
+"room": "r004d01",
+"pos": [
+-3.25,
+null,
+-3.88
+]
+},
+{
+"id": "fr_MtMoon_B2F_FLAG_HIDE_MT_MOON_B2F_STAR_PIECE",
+"item": 91,
+"name": "Star Piece",
+"room": "r004d01",
+"pos": [
+310.98,
+null,
+58.88
+]
+},
+{
+"id": "fr_MtMoon_B2F_FLAG_HIDE_MT_MOON_B2F_REVIVE",
+"item": 28,
+"name": "Revive",
+"room": "r004d01",
+"pos": [
+296.23,
+null,
+3.88
+]
+},
+{
+"id": "fr_MtMoon_B2F_FLAG_HIDE_MT_MOON_B2F_ANTIDOTE",
+"item": 18,
+"name": "Antidote",
+"room": "r004d01",
+"pos": [
+244.6,
+null,
+17.62
+]
+},
+{
+"id": "fr_PokemonMansion_1F_FLAG_HIDE_POKEMON_MANSION_1F_CARBOS",
+"item": 48,
+"name": "Carbos",
+"room": "town009_t009r01",
+"pos": [
+-4.5,
+0.0,
+-4.0
+]
+},
+{
+"id": "fr_PokemonMansion_1F_FLAG_HIDE_POKEMON_MANSION_1F_ESCAPE_ROPE",
+"item": 78,
+"name": "Escape Rope",
+"room": "town009_t009r01",
+"pos": [
+-1.5,
+0.0,
+-4.0
+]
+},
+{
+"id": "fr_PokemonMansion_1F_FLAG_HIDE_POKEMON_MANSION_1F_PROTEIN",
+"item": 46,
+"name": "Protein",
+"room": "town009_t009r01",
+"pos": [
+1.5,
+0.0,
+-4.0
+]
+},
+{
+"id": "fr_PokemonMansion_2F_FLAG_HIDE_POKEMON_MANSION_2F_CALCIUM",
+"item": 49,
+"name": "Calcium",
+"room": "t009r0102",
+"pos": [
+-4.5,
+0.0,
+-4.0
+]
+},
+{
+"id": "fr_PokemonMansion_2F_FLAG_HIDE_POKEMON_MANSION_2F_ZINC",
+"item": 52,
+"name": "Zinc",
+"room": "t009r0102",
+"pos": [
+-1.5,
+0.0,
+-4.0
+]
+},
+{
+"id": "fr_PokemonMansion_2F_FLAG_HIDE_POKEMON_MANSION_2F_HP_UP",
+"item": 45,
+"name": "HP Up",
+"room": "t009r0102",
+"pos": [
+1.5,
+0.0,
+-4.0
+]
+},
+{
+"id": "fr_PokemonMansion_3F_FLAG_HIDE_POKEMON_MANSION_3F_MAX_POTION",
+"item": 24,
+"name": "Max Potion",
+"room": "t009r0103",
+"pos": [
+-4.5,
+0.0,
+-4.0
+]
+},
+{
+"id": "fr_PokemonMansion_3F_FLAG_HIDE_POKEMON_MANSION_3F_IRON",
+"item": 47,
+"name": "Iron",
+"room": "t009r0103",
+"pos": [
+-1.5,
+0.0,
+-4.0
+]
+},
+{
+"id": "fr_PokemonMansion_B1F_FLAG_HIDE_POKEMON_MANSION_B1F_FULL_RESTORE",
+"item": 23,
+"name": "Full Restore",
+"room": "t009r0104",
+"pos": [
+-4.5,
+0.0,
+-4.0
+]
+},
+{
+"id": "fr_PokemonTower_3F_FLAG_HIDE_POKEMON_TOWER_3F_ESCAPE_ROPE",
+"item": 78,
+"name": "Escape Rope",
+"room": "t005r0303",
+"pos": [
+-4.5,
+0.0,
+-4.0
+]
+},
+{
+"id": "fr_PokemonTower_4F_FLAG_HIDE_POKEMON_TOWER_4F_ELIXIR",
+"item": 40,
+"name": "Elixir",
+"room": "t005r0304",
+"pos": [
+-4.5,
+0.0,
+-4.0
+]
+},
+{
+"id": "fr_PokemonTower_4F_FLAG_HIDE_POKEMON_TOWER_4F_AWAKENING",
+"item": 21,
+"name": "Awakening",
+"room": "t005r0304",
+"pos": [
+-1.5,
+0.0,
+-4.0
+]
+},
+{
+"id": "fr_PokemonTower_4F_FLAG_HIDE_POKEMON_TOWER_4F_GREAT_BALL",
+"item": 3,
+"name": "Great Ball",
+"room": "t005r0304",
+"pos": [
+1.5,
+0.0,
+-4.0
+]
+},
+{
+"id": "fr_PokemonTower_5F_FLAG_HIDE_POKEMON_TOWER_5F_NUGGET",
+"item": 92,
+"name": "Nugget",
+"room": "t005r0305",
+"pos": [
+-4.5,
+0.0,
+-4.0
+]
+},
+{
+"id": "fr_PokemonTower_5F_FLAG_HIDE_POKEMON_TOWER_5F_CLEANSE_TAG",
+"item": 224,
+"name": "Cleanse Tag",
+"room": "t005r0305",
+"pos": [
+-1.5,
+0.0,
+-4.0
+]
+},
+{
+"id": "fr_PokemonTower_6F_FLAG_HIDE_POKEMON_TOWER_6F_RARE_CANDY",
+"item": 50,
+"name": "Rare Candy",
+"room": "t005r0306",
+"pos": [
+-4.5,
+0.0,
+-4.0
+]
+},
+{
+"id": "fr_PokemonTower_6F_FLAG_HIDE_POKEMON_TOWER_6F_X_ACCURACY",
+"item": 60,
+"name": "X Accuracy",
+"room": "t005r0306",
+"pos": [
+-1.5,
+0.0,
+-4.0
+]
+},
+{
+"id": "fr_RockTunnel_1F_FLAG_HIDE_ROCK_TUNNEL_1F_PEARL",
+"item": 88,
+"name": "Pearl",
+"room": "r010d01",
+"pos": [
+79.94,
+null,
+53.49
+]
+},
+{
+"id": "fr_RockTunnel_1F_FLAG_HIDE_ROCK_TUNNEL_1F_ESCAPE_ROPE",
+"item": 78,
+"name": "Escape Rope",
+"room": "r010d01",
+"pos": [
+51.06,
+null,
+53.49
+]
+},
+{
+"id": "fr_RockTunnel_B1F_FLAG_HIDE_ROCK_TUNNEL_B1F_REVIVE",
+"item": 28,
+"name": "Revive",
+"room": "r010d01",
+"pos": [
+233.72,
+null,
+91.56
+]
+},
+{
+"id": "fr_RockTunnel_B1F_FLAG_HIDE_ROCK_TUNNEL_B1F_MAX_ETHER",
+"item": 39,
+"name": "Max Ether",
+"room": "r010d01",
+"pos": [
+252.53,
+null,
+-1.36
+]
+},
+{
+"id": "fr_RocketHideout_B1F_FLAG_HIDE_ROCKET_HIDEOUT_B1F_ESCAPE_ROPE",
+"item": 78,
+"name": "Escape Rope",
+"room": "t007r0801",
+"pos": [
+-4.5,
+0.0,
+-4.0
+]
+},
+{
+"id": "fr_RocketHideout_B1F_FLAG_HIDE_ROCKET_HIDEOUT_B1F_HYPER_POTION",
+"item": 25,
+"name": "Hyper Potion",
+"room": "t007r0801",
+"pos": [
+-1.5,
+0.0,
+-4.0
+]
+},
+{
+"id": "fr_RocketHideout_B2F_FLAG_HIDE_ROCKET_HIDEOUT_B2F_X_SPEED",
+"item": 59,
+"name": "X Speed",
+"room": "t007r0802",
+"pos": [
+-4.5,
+0.0,
+-4.0
+]
+},
+{
+"id": "fr_RocketHideout_B2F_FLAG_HIDE_ROCKET_HIDEOUT_B2F_MOON_STONE",
+"item": 81,
+"name": "Moon Stone",
+"room": "t007r0802",
+"pos": [
+-1.5,
+0.0,
+-4.0
+]
+},
+{
+"id": "fr_RocketHideout_B2F_FLAG_HIDE_ROCKET_HIDEOUT_B2F_SUPER_POTION",
+"item": 26,
+"name": "Super Potion",
+"room": "t007r0802",
+"pos": [
+1.5,
+0.0,
+-4.0
+]
+},
+{
+"id": "fr_RocketHideout_B3F_FLAG_HIDE_ROCKET_HIDEOUT_B3F_RARE_CANDY",
+"item": 50,
+"name": "Rare Candy",
+"room": "t007r0803",
+"pos": [
+-4.5,
+0.0,
+-4.0
+]
+},
+{
+"id": "fr_RocketHideout_B3F_FLAG_HIDE_ROCKET_HIDEOUT_B3F_BLACK_GLASSES",
+"item": 240,
+"name": "Black Glasses",
+"room": "t007r0803",
+"pos": [
+-1.5,
+0.0,
+-4.0
+]
+},
+{
+"id": "fr_RocketHideout_B4F_FLAG_HIDE_ROCKET_HIDEOUT_B4F_MAX_ETHER",
+"item": 39,
+"name": "Max Ether",
+"room": "t007r0804",
+"pos": [
+-4.5,
+0.0,
+-4.0
+]
+},
+{
+"id": "fr_RocketHideout_B4F_FLAG_HIDE_ROCKET_HIDEOUT_B4F_CALCIUM",
+"item": 49,
+"name": "Calcium",
+"room": "t007r0804",
+"pos": [
+-1.5,
+0.0,
+-4.0
+]
+},
+{
+"id": "fr_Route11_FLAG_HIDE_ROUTE11_X_DEFEND",
+"item": 58,
+"name": "X Defense",
+"pos": [
+666.1,
+null,
+-5.261237422281834e+28
+]
+},
+{
+"id": "fr_Route11_FLAG_HIDE_ROUTE11_GREAT_BALL",
+"item": 3,
+"name": "Great Ball",
+"pos": [
+666.1,
+null,
+-5.261237422281834e+28
+]
+},
+{
+"id": "fr_Route11_FLAG_HIDE_ROUTE11_AWAKENING",
+"item": 21,
+"name": "Awakening",
+"pos": [
+666.1,
+null,
+-1.4063768786957917e+31
+]
+},
+{
+"id": "fr_Route12_FLAG_HIDE_ROUTE12_IRON",
+"item": 47,
+"name": "Iron",
+"pos": [
+1286.7,
+null,
+1.1268385245589625e+21
+]
+},
+{
+"id": "fr_Route2_FLAG_HIDE_ROUTE2_ETHER",
+"item": 38,
+"name": "Ether",
+"pos": [
+-1223.7,
+null,
+71.7
+]
+},
+{
+"id": "fr_Route2_FLAG_HIDE_ROUTE2_PARALYZE_HEAL",
+"item": 22,
+"name": "Paralyze Heal",
+"pos": [
+-1223.7,
+null,
+71.7
+]
+},
+{
+"id": "fr_Route9_FLAG_HIDE_ROUTE9_BURN_HEAL",
+"item": 19,
+"name": "Burn Heal",
+"pos": [
+-89.9,
+null,
+-1254586887345646.8
+]
+},
+{
+"id": "fr_SSAnne_2F_Room2_FLAG_HIDE_SSANNE_2F_ROOM2_STARDUST",
+"item": 90,
+"name": "Stardust",
+"room": "t006r0317",
+"pos": [
+-4.5,
+0.0,
+-4.0
+]
+},
+{
+"id": "fr_SSAnne_2F_Room4_FLAG_HIDE_SSANNE_2F_ROOM4_X_ATTACK",
+"item": 57,
+"name": "X Attack",
+"room": "t006r0319",
+"pos": [
+-4.5,
+0.0,
+-4.0
+]
+},
+{
+"id": "fr_SSAnne_B1F_Room3_FLAG_HIDE_SSANNE_B1F_ROOM3_ETHER",
+"item": 38,
+"name": "Ether",
+"room": "t006r0324",
+"pos": [
+-4.5,
+0.0,
+-4.0
+]
+},
+{
+"id": "fr_SSAnne_B1F_Room5_FLAG_HIDE_SSANNE_B1F_ROOM5_SUPER_POTION",
+"item": 26,
+"name": "Super Potion",
+"room": "t006r0326",
+"pos": [
+-4.5,
+0.0,
+-4.0
+]
+},
+{
+"id": "fr_SSAnne_Kitchen_FLAG_HIDE_SSANNE_KITCHEN_GREAT_BALL",
+"item": 3,
+"name": "Great Ball",
+"room": "t006r0307",
+"pos": [
+-4.5,
+0.0,
+-4.0
+]
+},
+{
+"id": "fr_SeafoamIslands_1F_FLAG_HIDE_SEAFOAM_ISLANDS_1F_ICE_HEAL",
+"item": 20,
+"name": "Ice Heal",
+"room": "r020d01",
+"pos": [
+17.41,
+null,
+10.85
+]
+},
+{
+"id": "fr_SeafoamIslands_B1F_FLAG_HIDE_SEAFOAM_ISLANDS_B1F_WATER_STONE",
+"item": 84,
+"name": "Water Stone",
+"room": "r020d01",
+"pos": [
+235.54,
+null,
+40.47
+]
+},
+{
+"id": "fr_SeafoamIslands_B1F_FLAG_HIDE_SEAFOAM_ISLANDS_B1F_REVIVE",
+"item": 28,
+"name": "Revive",
+"room": "r020d01",
+"pos": [
+249.79,
+null,
+28.26
+]
+},
+{
+"id": "fr_SeafoamIslands_B2F_FLAG_HIDE_SEAFOAM_ISLANDS_B2F_BIG_PEARL",
+"item": 89,
+"name": "Big Pearl",
+"room": "r020d01",
+"pos": [
+428.53,
+null,
+28.63
+]
+},
+{
+"id": "fr_SeafoamIslands_B4F_FLAG_HIDE_SEAFOAM_ISLANDS_B4F_ULTRA_BALL",
+"item": 2,
+"name": "Ultra Ball",
+"room": "r020d01",
+"pos": [
+249.87,
+null,
+215.54
+]
+},
+{
+"id": "fr_SilphCo_10F_FLAG_HIDE_SILPH_CO_10F_CARBOS",
+"item": 48,
+"name": "Carbos",
+"room": "t011r0410",
+"pos": [
+-4.5,
+0.0,
+-4.0
+]
+},
+{
+"id": "fr_SilphCo_10F_FLAG_HIDE_SILPH_CO_10F_ULTRA_BALL",
+"item": 2,
+"name": "Ultra Ball",
+"room": "t011r0410",
+"pos": [
+-1.5,
+0.0,
+-4.0
+]
+},
+{
+"id": "fr_SilphCo_10F_FLAG_HIDE_SILPH_CO_10F_RARE_CANDY",
+"item": 50,
+"name": "Rare Candy",
+"room": "t011r0410",
+"pos": [
+1.5,
+0.0,
+-4.0
+]
+},
+{
+"id": "fr_SilphCo_11F_FLAG_HIDE_SILPH_CO_11F_ZINC",
+"item": 52,
+"name": "Zinc",
+"room": "t011r0411",
+"pos": [
+-4.5,
+0.0,
+-4.0
+]
+},
+{
+"id": "fr_SilphCo_3F_FLAG_HIDE_SILPH_CO_3F_HYPER_POTION",
+"item": 25,
+"name": "Hyper Potion",
+"room": "t011r0403",
+"pos": [
+-4.5,
+0.0,
+-4.0
+]
+},
+{
+"id": "fr_SilphCo_4F_FLAG_HIDE_SILPH_CO_4F_MAX_REVIVE",
+"item": 29,
+"name": "Max Revive",
+"room": "t011r0404",
+"pos": [
+-4.5,
+0.0,
+-4.0
+]
+},
+{
+"id": "fr_SilphCo_4F_FLAG_HIDE_SILPH_CO_4F_ESCAPE_ROPE",
+"item": 78,
+"name": "Escape Rope",
+"room": "t011r0404",
+"pos": [
+-1.5,
+0.0,
+-4.0
+]
+},
+{
+"id": "fr_SilphCo_4F_FLAG_HIDE_SILPH_CO_4F_FULL_HEAL",
+"item": 27,
+"name": "Full Heal",
+"room": "t011r0404",
+"pos": [
+1.5,
+0.0,
+-4.0
+]
+},
+{
+"id": "fr_SilphCo_5F_FLAG_HIDE_SILPH_CO_5F_PROTEIN",
+"item": 46,
+"name": "Protein",
+"room": "t011r0405",
+"pos": [
+-4.5,
+0.0,
+-4.0
+]
+},
+{
+"id": "fr_SilphCo_6F_FLAG_HIDE_SILPH_CO_6F_HP_UP",
+"item": 45,
+"name": "HP Up",
+"room": "t011r0406",
+"pos": [
+-4.5,
+0.0,
+-4.0
+]
+},
+{
+"id": "fr_SilphCo_6F_FLAG_HIDE_SILPH_CO_6F_X_SPECIAL",
+"item": 61,
+"name": "X Sp. Atk",
+"room": "t011r0406",
+"pos": [
+-1.5,
+0.0,
+-4.0
+]
+},
+{
+"id": "fr_SilphCo_7F_FLAG_HIDE_SILPH_CO_7F_CALCIUM",
+"item": 49,
+"name": "Calcium",
+"room": "t011r0407",
+"pos": [
+-4.5,
+0.0,
+-4.0
+]
+},
+{
+"id": "fr_SilphCo_8F_FLAG_HIDE_SILPH_CO_8F_IRON",
+"item": 47,
+"name": "Iron",
+"room": "t011r0408",
+"pos": [
+-4.5,
+0.0,
+-4.0
+]
+},
+{
+"id": "fr_VictoryRoad_1F_FLAG_HIDE_VICTORY_ROAD_1F_RARE_CANDY",
+"item": 50,
+"name": "Rare Candy",
+"room": "r023d01",
+"pos": [
+18.56,
+null,
+2.18
+]
+},
+{
+"id": "fr_VictoryRoad_2F_FLAG_HIDE_VICTORY_ROAD_2F_GUARD_SPEC",
+"item": 55,
+"name": "Guard Spec",
+"room": "r023d01",
+"pos": [
+249.61,
+null,
+14.63
+]
+},
+{
+"id": "fr_VictoryRoad_2F_FLAG_HIDE_VICTORY_ROAD_2F_FULL_HEAL",
+"item": 27,
+"name": "Full Heal",
+"room": "r023d01",
+"pos": [
+266.9,
+null,
+37.92
+]
+},
+{
+"id": "fr_VictoryRoad_3F_FLAG_HIDE_VICTORY_ROAD_3F_MAX_REVIVE",
+"item": 29,
+"name": "Max Revive",
+"room": "r023d01",
+"pos": [
+523.11,
+null,
+12.59
+]
+},
+{
+"id": "fr_ViridianCity_FLAG_HIDE_VIRIDIAN_CITY_POTION",
+"item": 17,
+"name": "Potion",
+"pos": [
+-1215.45,
+null,
+240.1
+]
+},
+{
+"id": "fr_ViridianForest_FLAG_HIDE_VIRIDIAN_FOREST_POKE_BALL",
+"item": 4,
+"name": "Poké Ball",
+"pos": [
+-1502.1,
+null,
+-545.2
+]
+},
+{
+"id": "fr_ViridianForest_FLAG_HIDE_VIRIDIAN_FOREST_ANTIDOTE",
+"item": 18,
+"name": "Antidote",
+"pos": [
+-1205.1,
+null,
+-747.7
+]
+},
+{
+"id": "fr_ViridianForest_FLAG_HIDE_VIRIDIAN_FOREST_POTION",
+"item": 17,
+"name": "Potion",
+"pos": [
+-1362.6,
+null,
+-599.2
+]
+},
+{
+"id": "fr_ViridianForest_FLAG_HIDE_VIRIDIAN_FOREST_POTION_2",
+"item": 17,
+"name": "Potion",
+"pos": [
+-1151.3,
+null,
+-386.4
+]
+}
+]

@@ -33,6 +33,7 @@ PI = math.pi
 HALL = 'a_com_building_b01'            # Scarlet's plain hall (gates, corridors, the Underground Path)
 HOUSES = ['a_com_house_a01', 'a_com_house_a02', 'a_com_house_a03', 't1_i001_3', 't1_i005', 't1_i001_5']
 LOBBIES = ['a_com_building_a01', 'a_com_building_a02', 'a_com_building_a03', 'a_com_building_a04']
+STONES = [80, 81, 82, 83, 84, 85, 107, 108, 109, 9001]   # Sun, Moon, Fire, Thunder, Water, Leaf, Shiny, Dusk, Dawn, Linking Cord
 HALL_SPEC = {"spawn": [0, 0, -2.4], "heading": PI, "spots": [[x, z] for z in (-5.0, -7.5, -10.0) for x in (-5.0, -2.0, 2.0, 5.0)]}
 
 
@@ -61,7 +62,7 @@ SGATE = {'t011g01': 'north', 't011g02': 'west', 't011g03': 'south', 't011g04': '
 
 
 UPPER = {'t001r01': 'Your house', 't003r01': 'Pewter Museum', 't005r03': 'Pokémon Tower',
-         't007r01': 'Celadon Department Store', 't007r05': 'Celadon Mansion', 't009r01': 'Pokémon Mansion',
+         't007r01': 'Celadon Mansion', 't007r05': 'Celadon Department Store', 't009r01': 'Pokémon Mansion',
          't009r02': 'Cinnabar Lab', 't011r04': 'Silph Co.'}
 
 
@@ -289,8 +290,11 @@ def main():
                 k += 1
                 hd = s[2] if len(s) > 2 else math.atan2(sp[0] - s[0], sp[2] - s[1])
                 e.update(pos=[round(s[0], 2), spec.get('floor', 0.0), round(s[1], 2)], heading=round(hd, 4))
-                if 'clerk' in who and 'shop' not in e:
-                    e.update(action='shop', shop=MART['town010'])
+                if 'clerk' in who and re.search(r'shop|counter|sales|mart|market', who) and 'shop' not in e:
+                    stock = MART['town010']
+                    if z.startswith('t007r05'):            # the Department Store: evolution stones and the Linking Cord
+                        stock = STONES + MART['town010']
+                    e.update(action='shop', shop=stock)
             out[z]['people'].append(e)
     if 't010champ06' in out and 't010champ07' in out:          # the Champion beaten: on to the Hall of Fame, then home
         out['t010champ06']['exits'].append({"label": 'Go on to the Hall of Fame', "zone": 't010champ07'})

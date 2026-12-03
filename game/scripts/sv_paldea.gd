@@ -615,7 +615,7 @@ func _wild_level(w: Dictionary) -> int:
 	return randi_range(int(w.sp.get("min", 2)), int(w.sp.get("max", 3)))
 
 func _wild_meet(w: Dictionary, line := "", mon := {}) -> void:
-	if battle != null or get("flying") == true or get("gliding") == true:
+	if battle != null or get("flying") == true or get("gliding") == true or get("surfing") == true:
 		return
 	_wild.erase(w)
 	w.node.scale = Vector3.ONE * float(w.scale)
