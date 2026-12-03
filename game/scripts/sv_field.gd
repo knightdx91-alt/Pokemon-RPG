@@ -661,6 +661,7 @@ func _physics_process(dt: float) -> void:
 		var fwd := Vector3(-sin(deg_to_rad(yaw)), 0, -cos(deg_to_rad(yaw)))
 		var right := Vector3(-fwd.z, 0, fwd.x)
 		var dir := (right * v.x + fwd * -v.y).normalized()
+		_move_dir = Vector2(dir.x, dir.z)
 		if inside != "":
 			speed = minf(speed, 3.0)          # no sprinting indoors
 		var step := dir * speed * dt
@@ -673,6 +674,7 @@ func _physics_process(dt: float) -> void:
 		heading = lerp_angle(heading, atan2(dir.x, dir.z), 1.0 - exp(-14.0 * dt))
 		_play("run" if running else "walk")
 	else:
+		_move_dir = Vector2.ZERO
 		_play("idle")
 	pos.y = _floor_in(pos) if inside != "" else height_at(pos.x, pos.z)
 	player.position = pos
@@ -799,25 +801,28 @@ func _update_chips() -> void:
 			TouchControls.hide_chip("door")
 		_update_talk()
 		return
+	# Doors work as in Legends Z-A: walk into one to go in, walk back out the way you came in to leave (no button)
+	if TouchControls.has_chip("door"):
+		TouchControls.hide_chip("door")
+	_warp_shown = null
 	if inside != "":
 		var sp: Vector3 = IN_AT + INTERIORS[inside].spawn
-		if Vector2(pos.x, pos.z).distance_to(Vector2(sp.x, sp.z)) < 2.0:
-			if not TouchControls.has_chip("door"):
-				var ex: Array = ROOM_EXITS.get(inside, [])
-				if ex.is_empty():
-					TouchControls.show_chip("door", "Go out", _go_out)
-				else:
-					TouchControls.show_chip("door", String(ex[0].label) if ex.size() == 1 else "Where to?", _room_exit)
-		elif TouchControls.has_chip("door"):
-			TouchControls.hide_chip("door")
+		# you arrive on the spot facing into the room; pushing back the way you came, on that spot or past it toward the
+		# doorway (within 2 m of the line through it), takes you out
+		if _move_dir != Vector2.ZERO and not _busy:
+			var h := float(INTERIORS[inside].get("heading", 0.0))
+			var out := -Vector2(sin(h), cos(h))
+			var rel := Vector2(pos.x - sp.x, pos.z - sp.z)
+			var along := rel.dot(out)
+			if _move_dir.dot(out) > 0.6 and absf(rel.cross(out)) < 2.0 and (rel.length() < 1.5 or along > 0.15):
+				_room_exit()
+				return
 		_update_talk()                      # people in rooms (it used to return first: Mom had no Talk)
 		return
 	var near := _near_door()
-	if near != "" and INTERIORS.has(near):
-		if not TouchControls.has_chip("door"):
-			TouchControls.show_chip("door", "Go in", _go_in.bind(near))
-	elif TouchControls.has_chip("door"):
-		TouchControls.hide_chip("door")
+	if near != "" and INTERIORS.has(near) and _walks_in(near) and not _busy:
+		_go_in(near)
+		return
 	_update_talk()
 
 var _load_label: Label
@@ -836,6 +841,28 @@ func _fade_to(a: float) -> void:
 	var tw := create_tween()
 	tw.tween_property(_fade, "color:a", a, 0.25)
 	await tw.finished
+
+var _move_dir := Vector2.ZERO          # where the stick is taking you (x, z), zero when standing
+
+## Walking into the door of `key` (near it, the stick pointing in): a house door within 2 m in front of it and 1.1 m of
+## its middle, pushing in against its facing; a cave mouth / gate within 2.5 m, pushing toward it.
+func _walks_in(key: String) -> bool:
+	if _move_dir == Vector2.ZERO:
+		return false
+	var me := Vector2(pos.x, pos.z)
+	if _enter_spawn != null and String(_enter_spawn.key) == key:
+		var w: Array = _enter_spawn.world
+		var to := Vector2(float(w[0]), float(w[2])) - me
+		return to.length() < 2.5 and (to.length() < 0.3 or _move_dir.dot(to.normalized()) > 0.6)
+	for h in L.get("houses", []):
+		if String(h.key) == key:
+			var dp: Array = h.door
+			var a := float((_exit_at(key) as Array)[1])
+			var out := Vector2(sin(a), cos(a))
+			var rel := me - Vector2(float(dp[0]), float(dp[1]))
+			var along := rel.dot(out)
+			return along < 2.0 and along > -1.0 and absf(rel.cross(out)) < 1.1 and _move_dir.dot(-out) > 0.6
+	return false
 
 func _go_in(key: String) -> void:
 	if _busy:

@@ -1757,6 +1757,12 @@ func _in_building(x: float, z: float, margin := 0.0) -> bool:
 	return false
 
 func _near_door() -> String:
+	_enter_spawn = null
+	for c in cave_doors:                  # cave mouths, gates, rest houses (it skipped these: no way in)
+		var w: Array = c.world
+		if Vector2(pos.x, pos.z).distance_to(Vector2(float(w[0]), float(w[2]))) < 4.0:
+			_enter_spawn = c
+			return String(c.key)
 	for h in L.get("houses", []):
 		if not h.has("room"):
 			continue

@@ -1437,3 +1437,11 @@ git works).
   (hud_guide_00's lines = hud cmn_opguide_parts_02: button mark + word on a soft dark shadow, bottom right): `_style_chip` puts a
   Ui2d in each (still a Button, transparent, so taps work), scaled short side / 1080; marks by order GLYPHS (A, Y, R, L, ZR, ZL;
   pad A / Y / RB / LB press chips 0-3), Menu = X. A "talk" chip goes first (A / Enter). Battle chips on the left align left.
+- v0.4.100 (owner: "Yes do that" = doors as in Legends Z-A, no Go in / Go out buttons): sv_field `_update_chips` no longer shows a
+  "door" chip. Outdoors `_walks_in(key)`: a house door when you're within 2 m in front of it and 1.1 m of its middle line, pushing
+  against its facing (`_exit_at`'s heading); a cave mouth / gate within 2.5 m, pushing toward it -> `_go_in`. Indoors: pushing back the
+  way you came in (opposite the room's arrival heading, dot > 0.6), on the arrival spot (1.5 m) or past it toward the doorway (within
+  2 m of the line through it) -> `_room_exit` (a list still asks "Where to?" when a room has several ways on). `_move_dir` = the
+  stick's world direction (zero when standing). Ladders / holes in caves (ROOM_WARPS) keep their chips. Also: sv_world's
+  `_near_door` never looked at `cave_doors`, so Kanto's cave mouths, gates and rest houses had no way in; it does now. Checked in
+  xvfb: into your house from the doorstep in 5 frames, out again by walking back in 6.
