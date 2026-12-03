@@ -67,7 +67,8 @@ def ibm4(b):
     return m
 
 
-def build(rf, out, parts=DEFAULT_PARTS, anims=DEFAULT_ANIMS, base_skel=BASE_SKEL, motion=MOTION, skip=None):
+def build(rf, out, parts=DEFAULT_PARTS, anims=DEFAULT_ANIMS, base_skel=BASE_SKEL, motion=MOTION, skip=None, part_slot=None):
+    """part_slot: where each part type's own bones start ({} = right after the base's: Legends Z-A's people)."""
     g = sv_model.Glb()
     cache = {}
     base = sv_skel.read(rf.file(base_skel))
@@ -122,7 +123,7 @@ def build(rf, out, parts=DEFAULT_PARTS, anims=DEFAULT_ANIMS, base_skel=BASE_SKEL
         for b in range(nbase):
             joints.append(node_of[('base', base_bone[b])] if b in base_bone else scene_roots[0])
             ibms.append(ibm4(base['bones'][b]) if base['bones'][b]['ibm'] is not None else np.eye(4))
-        slot = next((v for k, v in PART_SLOT.items() if k in mdl.rsplit('/', 1)[-1]), nbase)
+        slot = next((v for k, v in (PART_SLOT if part_slot is None else part_slot).items() if k in mdl.rsplit('/', 1)[-1]), nbase)
         while len(joints) < slot:                 # unused slots: bound to the head with an identity bind
             joints.append(name_node['head']); ibms.append(np.linalg.inv(bw[base['nodes'].index(next(n for n in base['nodes'] if n['name'] == 'head'))]))
         for b in range(len(part['bones'])):

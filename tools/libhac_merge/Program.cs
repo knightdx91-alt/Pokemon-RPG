@@ -1,5 +1,6 @@
 ﻿// Merge a Switch base game NSP with an update NCA (LibHac handles the compressed patch storage newer updates use)
 // and write the romfs files out. Usage: merge <prod.keys> <title.keys> <base.nsp> <update program.nca> <out dir> [prefix...]
+// The update may be "-" (base game only). A prefix "list" writes every path to <out dir>/paths.txt and extracts nothing.
 // Prefixes (e.g. /bin/archive/field) limit what is written; "exefs" also writes the update's exefs to <out dir>/exefs.
 using System;
 using System.IO;
@@ -29,13 +30,23 @@ foreach (var e in pfs.EnumerateEntries("/", "*.nca"))
     if (nca.Header.ContentType == NcaContentType.Program) { baseNca = nca; Console.WriteLine("base " + e.Name); }
 }
 
-var patch = new Nca(keySet, new LocalStorage(args[3], FileAccess.Read));
-IFileSystem fs = baseNca.OpenFileSystemWithPatch(patch, NcaSectionType.Data, IntegrityCheckLevel.None);
+Nca patch = args[3] == "-" ? null : new Nca(keySet, new LocalStorage(args[3], FileAccess.Read));
+IFileSystem fs = patch == null ? baseNca.OpenFileSystem(NcaSectionType.Data, IntegrityCheckLevel.None)
+    : baseNca.OpenFileSystemWithPatch(patch, NcaSectionType.Data, IntegrityCheckLevel.None);
 
 var prefixes = args.Length > 5 ? args[5..] : new string[0];
-bool Wanted(string p) { if (prefixes.Length == 0) return true; foreach (var x in prefixes) if (x != "exefs" && p.StartsWith(x)) return true; return false; }
+bool Wanted(string p) { if (prefixes.Length == 0) return true; foreach (var x in prefixes) if (x != "exefs" && x != "list" && p.StartsWith(x)) return true; return false; }
 
-if (Array.IndexOf(prefixes, "exefs") >= 0)
+if (Array.IndexOf(prefixes, "list") >= 0)
+{
+    Directory.CreateDirectory(args[4]);
+    using var w = new StreamWriter(System.IO.Path.Combine(args[4], "paths.txt"));
+    foreach (var e in fs.EnumerateEntries("/", "*", SearchOptions.RecurseSubdirectories))
+        if (e.Type == DirectoryEntryType.File) w.WriteLine($"{e.FullPath}\t{e.Size}");
+    Console.WriteLine("listed");
+    return;
+}
+if (patch != null && Array.IndexOf(prefixes, "exefs") >= 0)
 {
     IFileSystem ex = baseNca.OpenFileSystemWithPatch(patch, NcaSectionType.Code, IntegrityCheckLevel.None);
     foreach (var e in ex.EnumerateEntries("/", "*", SearchOptions.RecurseSubdirectories))

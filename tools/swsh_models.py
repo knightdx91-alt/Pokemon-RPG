@@ -228,9 +228,35 @@ def material_uv(anim, frames, base, bases=None):
     return out
 
 
-def convert(pack_path, out_glb, shiny=False):
-    pack = la_gfpak.Pack(pack_path)
-    stem = os.path.basename(pack_path)[:-6]                  # pm0025_00 / pm0891_00_00
+def mat_colors(m):
+    """Material field 14: named colours {name, inline struct of floats} (Col0SkinColor, Col0PrimaryColor, ...)."""
+    out = {}
+    for c in m.vec_table(14):
+        o = c.off(1)
+        if o:
+            out[c.string(0)] = struct.unpack_from('<3f', c.b, c.pos + o)
+    return out
+
+
+def color_change(img, msk, colors):
+    """Shield's Col0ColorChange: the mask's R / G / B mark where the skin / primary / secondary colour tints the
+    colour texture (multiplied; the colours are linear, the texture sRGB). Baked into the image."""
+    a = np.asarray(img.convert('RGBA'), np.float32) / 255.0
+    k = np.asarray(msk.convert('RGBA').resize(img.size), np.float32) / 255.0
+    rgb = a[..., :3]
+    for ch, name in enumerate(('Col0SkinColor', 'Col0PrimaryColor', 'Col0SecondaryColor')):
+        c = np.array(colors.get(name, (1, 1, 1)), np.float32) ** (1 / 2.2)
+        rgb = rgb * (1 - k[..., ch:ch + 1]) + rgb * c * k[..., ch:ch + 1]
+    a[..., :3] = rgb
+    return Image.fromarray(np.clip(a * 255 + 0.5, 0, 255).astype(np.uint8), 'RGBA')
+
+
+def convert(pack_path, out_glb, shiny=False, pack=None, stem=None, motions=None, bake_uv=False, tint=None):
+    """pack / stem / motions: another pack layout (swsh_trainers.py: model + animation packs merged, motions named
+    fi0001_wait01_loop...). bake_uv: put each material's static UV cell on the material (KHR_texture_transform), for
+    models loaded as plain glTF (townsfolk through SvAssets) rather than through PokemonModel's sidecar."""
+    pack = pack or la_gfpak.Pack(pack_path)
+    stem = stem or os.path.basename(pack_path)[:-6]          # pm0025_00 / pm0891_00_00
     pm = '_'.join(stem.split('_')[:2])
     normal, rare = model_files(pack)
     data = rare if shiny and rare else normal
@@ -266,6 +292,15 @@ def convert(pack_path, out_glb, shiny=False):
             world[i] = local[i] if i in roots else w(parent[i]) @ local[i]
         return world[i]
     skinned = [i for i, b in enumerate(bones) if b.has(4) and b.scalar(4, 'B')]
+    # Pokémon number vertex joints over the skinned bones only; trainers (swsh_trainers.py) over every bone (a
+    # shortpants vertex uses joint 136 = bone RThighEX, past the 125 skinned ones). A joint past the skinned list = all.
+    top = 0
+    for m_ in r.vec_table(8):
+        v_, _ = read_mesh(m_)
+        if 11 in v_:
+            top = max(top, int(np.rint(v_[11][:, :4] * 255).max()))
+    if top >= len(skinned):
+        skinned = list(range(len(bones)))
     ibm = np.array([np.linalg.inv(w(i)).T.reshape(-1) for i in skinned], np.float32)
     # materials
     mat_index = {}
@@ -293,8 +328,21 @@ def convert(pack_path, out_glb, shiny=False):
         lay = maps.get('LyCol0Tex') if switches.get('Layer1Enable') else None
         if col in texs:
             mu, mv = (x == 2 for x in col_wrap(m))
-            img = mirrored(texs[col], mu, mv)
-            gm['pbrMetallicRoughness']['baseColorTexture'] = {'index': g.texture('%s_%d%d' % (col, mu, mv), img)}
+            src = texs[col]
+            key = '%s_%d%d' % (col, mu, mv)
+            msk = maps.get('Col0ColChangeTex')
+            if switches.get('UseCol0ColorChange') and msk in texs:     # trainers / townsfolk: tints baked in
+                cols = mat_colors(m)
+                if tint and 'eye' not in m.string(0).lower():      # townsfolk looks (swsh_trainers.tints)
+                    hair = 'hair' in m.string(0).lower()
+                    pick = {'Col0SkinColor': tint.get('skin'),
+                            'Col0PrimaryColor': tint.get('hair') if hair else tint.get('cloth1'),
+                            'Col0SecondaryColor': tint.get('hair') if hair else tint.get('cloth2')}
+                    cols.update({k: v for k, v in pick.items() if v is not None})
+                src = color_change(src, texs[msk], cols)
+                key += '_%08x' % (hash(tuple(sorted(cols.items()))) & 0xffffffff)
+            img = mirrored(src, mu, mv)
+            gm['pbrMetallicRoughness']['baseColorTexture'] = {'index': g.texture(key, img)}
             if lay in texs:
                 lu, lv = (x == 2 for x in col_wrap(m, 'LyCol0Tex'))
                 fl = mat_floats(m)
@@ -312,6 +360,9 @@ def convert(pack_path, out_glb, shiny=False):
     meshes = r.vec_table(8)
     mesh_nodes = []
     for grp in r.vec_table(7):
+        gb = grp.scalar(0, 'I', 0)
+        if grp.has(3) and grp.scalar(3, 'I') == 1 and gb < len(bones) and bones[gb].string(0).endswith('_vis'):
+            continue                            # trainers' "_vis" face parts (closed eyes, blush...): shown on cue
         mi = grp.scalar(1, 'I')
         if mi >= len(meshes):
             continue
@@ -357,7 +408,15 @@ def convert(pack_path, out_glb, shiny=False):
             'layers': layers}
     g.animations = []
     by_name = {b.string(0): i for i, b in enumerate(bones)}
-    for ours, choices in MOTIONS.items():
+    if bake_uv:
+        for gm in g.mats:
+            t = gm.get('pbrMetallicRoughness', {}).get('baseColorTexture')
+            uv = base_uv.get(gm['name'])
+            if t is not None and uv and uv != [1.0, 1.0, 0.0, 0.0]:
+                su, sv, ou, ov = to_godot(uv, *wraps.get(gm['name'], (False, False)))
+                t['extensions'] = {'KHR_texture_transform': {'offset': [ou, ov], 'scale': [su, sv]}}
+                g.ext_used = ['KHR_texture_transform']
+    for ours, choices in (motions or MOTIONS).items():
         d, used = next(((x, c) for x, c in ((motion_file(pack, stem, c), c) for c in choices)
                         if x is not None), (None, None))
         if d is None:

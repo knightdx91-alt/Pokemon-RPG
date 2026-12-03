@@ -63,9 +63,11 @@ func _ready() -> void:
 	var cl := CanvasLayer.new()
 	cl.add_child(_loading)
 	add_child(cl)
-	SvAssets.progress.connect(func(d, t): _loading.text = "Downloading the Scarlet models: %d / %d" % [d, t])
+	var shown := func(d, t): _loading.text = "Downloading the Scarlet models: %d / %d" % [d, t]
+	SvAssets.progress.connect(shown)
 	var names: Array = L.models.keys() + [_player_model()] + extra_models()
 	var ok: bool = await SvAssets.fetch_all(names)
+	SvAssets.progress.disconnect(shown)        # later downloads (people arriving, sv_field._fetch_late) aren't this screen's
 	if not ok:
 		_loading.text = "Couldn't download the models. Check the internet connection, then open this again."
 		TouchControls.enabled = true
@@ -1033,35 +1035,19 @@ func _room_props() -> void:
 		add_child(n)
 		_rprops.append({"node": n, "room": String(r.room)})
 
+## Models of people that may arrive after the world opens (downloaded nearest first): a scene with many people
+## (the open-world Kanto: 96 looks) would otherwise download all of them before the player can move.
+func late_models() -> Array:
+	return []
+
+var _late: Array = []
+
 func _people() -> void:
 	_room_props()
+	var late := late_models()
 	for p in L.get("people", []):
-		var n := _model(String(p.model))
-		if n == null:
-			continue
-		var room := String(p.get("room", ""))          # people inside a house stand in its room (IN_AT + pos)
-		n.position = Vector3(float(p.pos[0]), float(p.pos[1]), float(p.pos[2])) + (IN_AT if room != "" else Vector3.ZERO)
-		n.rotation.y = float(p.heading)
-		add_child(n)
-		if room == "":
-			_outdoor.append(n)
-		else:
-			n.visible = false
-		var ap: AnimationPlayer = null
-		var aps := n.find_children("*", "AnimationPlayer", true, false)
-		if not aps.is_empty():
-			ap = aps[0]
-			for a in ap.get_animation_list():
-				ap.get_animation(a).loop_mode = Animation.LOOP_LINEAR
-			ap.play("idle")
-			ap.seek(randf() * 2.0, true)      # so they don't breathe in step
-		var home := n.position
-		_npcs.append({"node": n, "anim": ap, "lines": p.lines, "heading": float(p.heading), "blink": _blinker(n),
-			"show_if": String(p.get("show_if", "")), "hide_if": String(p.get("hide_if", "")), "snap": bool(p.get("snap", false)),
-			"action": String(p.get("action", "")), "shop": p.get("shop", []), "after": p.get("after", []),
-			"trainer": p.get("trainer", {}),
-			"home": home, "target": home, "wait": randf_range(1.0, 6.0), "walking": false,
-			"radius": 0.0 if room != "" else (4.5 if bool(p.get("wander", false)) else 2.5), "room": room})
+		if not _add_person(p) and late.has(String(p.model)) and not SvAssets.has(String(p.model)):
+			_late.append(p)
 	# the speech box: bottom of the screen, tap to go on
 	var cl := CanvasLayer.new()
 	cl.layer = 4
@@ -1069,6 +1055,61 @@ func _people() -> void:
 	_box.visible = false
 	cl.add_child(_box)
 	add_child(cl)
+	if not _late.is_empty():
+		_fetch_late()
+
+## Download the people who weren't there yet, the model of whoever is nearest first, and put them in.
+func _fetch_late() -> void:
+	while not _late.is_empty():
+		var best := ""
+		var bd := INF
+		var me := Vector2(pos.x, pos.z)
+		for p in _late:
+			var d := me.distance_to(Vector2(float(p.pos[0]), float(p.pos[2])))
+			if p.get("room", "") != "":
+				d += 200.0
+			if d < bd:
+				bd = d
+				best = String(p.model)
+		await SvAssets.fetch_all([best])
+		if not is_inside_tree():
+			return
+		var rest: Array = []
+		for p in _late:
+			if String(p.model) != best:
+				rest.append(p)
+			elif SvAssets.has(best):
+				_add_person(p)
+		_late = rest
+
+func _add_person(p: Dictionary) -> bool:
+	var n := _model(String(p.model))
+	if n == null:
+		return false
+	var room := String(p.get("room", ""))          # people inside a house stand in its room (IN_AT + pos)
+	n.position = Vector3(float(p.pos[0]), float(p.pos[1]), float(p.pos[2])) + (IN_AT if room != "" else Vector3.ZERO)
+	n.rotation.y = float(p.heading)
+	add_child(n)
+	if room == "":
+		_outdoor.append(n)
+	else:
+		n.visible = room == inside        # a late arrival in the room you're standing in shows at once
+	var ap: AnimationPlayer = null
+	var aps := n.find_children("*", "AnimationPlayer", true, false)
+	if not aps.is_empty():
+		ap = aps[0]
+		for a in ap.get_animation_list():
+			ap.get_animation(a).loop_mode = Animation.LOOP_LINEAR
+		ap.play("idle")
+		ap.seek(randf() * 2.0, true)      # so they don't breathe in step
+	var home := n.position
+	_npcs.append({"node": n, "anim": ap, "lines": p.lines, "heading": float(p.heading), "blink": _blinker(n),
+		"show_if": String(p.get("show_if", "")), "hide_if": String(p.get("hide_if", "")), "snap": bool(p.get("snap", false)),
+		"action": String(p.get("action", "")), "shop": p.get("shop", []), "after": p.get("after", []),
+		"trainer": p.get("trainer", {}),
+		"home": home, "target": home, "wait": randf_range(1.0, 6.0), "walking": false,
+		"radius": 0.0 if room != "" else (4.5 if bool(p.get("wander", false)) else 2.5), "room": room})
+	return true
 
 func _nearest_talk() -> Dictionary:
 	var me := Vector2(pos.x, pos.z)

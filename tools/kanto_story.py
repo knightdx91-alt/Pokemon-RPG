@@ -19,6 +19,7 @@ Where things go:
   have no building or cave in the world yet: they're listed in "waiting" and placed when those places exist.
 """
 import glob
+import hashlib
 import json
 import math
 import os
@@ -34,15 +35,96 @@ import lge_kanto                     # noqa: E402
 
 OUT = os.path.join(ROOT, 'game/data/kanto/people.json')
 LAYOUT = os.path.join(ROOT, 'game/assets/sv/world_layout.json')
-# the writers' looks -> the Paldea townsfolk models the game has (R2 sv/v4)
-MODEL = {'child_m': 'tr1320_jchildm', 'child_f': 'tr1340_jyouthf', 'youth_m': 'tr1000_brother', 'youth_f': 'tr1010_sister',
-         'adult_m': 'tr1500_villagerm', 'adult_f': 'tr1510_villagerf', 'old_m': 'tr1350_grandfather',
-         'old_f': 'tr1360_grandmother', 'worker': 'tr1500_villagerm', 'fisher': 'tr1500_villagerm',
-         'hiker': 'tr1500_villagerm', 'sailor': 'tr1000_brother', 'scientist': 'tr1400_breseacher',
-         'nurse': 'tr1510_villagerf', 'clerk': 'tr1380_villagefs', 'gentleman': 'tr1350_grandfather',
-         'lady': 'tr1010_sister', 'channeler': 'tr1360_grandmother', 'biker': 'tr1000_brother',
-         'swimmer': 'tr1000_brother', 'beauty': 'tr1010_sister', 'police': 'tr1500_villagerm', 'guide': 'tr1500_villagerm',
-         'leader': 'tr1500_villagerm'}
+# Who wears what (owner, 3 Dec 2026: "we need the models for Arceus, Z-A and Shield"): trainer classes first, then the
+# writers' looks. sh_ = Shield (tools/swsh_trainers.py), za_ = Legends Z-A (tools/za_people.py), la_ = Legends Arceus
+# (tools/la_trainers.py); all in R2 sv/v4 as npc_<id>.glb. A person's pick among several is fixed by their spot, so the
+# same Lass always looks the same. Left out on purpose: Shield models whose skin shows through the clothes (gentleman,
+# officelady, railroadman, youngF, middleF, madam, businessman, reporter, postman, clerkM, seabread, mother) and named characters
+# of either game (Magnolia, Sonia, Z-A's hope / jua / nu / sleeves / nu_member / boy / girl).
+ZA_CHILD_M = ['za_bu_child_a_m', 'za_bu_child_a_m_01', 'za_bu_child_a_m_02', 'za_bu_schoolkids_m']
+ZA_CHILD_F = ['za_bu_child_a_f', 'za_bu_child_a_f_01', 'za_bu_child_a_f_02', 'za_bu_schoolkids_f']
+CLASS_MODEL = {
+    'Ace Trainer': (['za_dm_elite_m'], ['za_df_elite_f']),
+    'Lass': ([], ['sh_miniskirt']),
+    'Beauty': ([], ['sh_model', 'za_gf_tall_f', 'za_gf_tall_f_01']),
+    'Scientist': (['za_dm_middle_a_m_01'], ['za_df_middle_a_f_01']),
+    'Bug Catcher': (ZA_CHILD_M, ZA_CHILD_F),
+    'Bird Keeper': (['sh_birddriver', 'za_dm_adult_a_m_01'], ['za_df_adult_a_f_01']),
+    'Camper': (['za_dm_backpacker_m'], ['za_df_backpacker_f']),
+    'Picnicker': (['za_dm_backpacker_m'], ['za_df_backpacker_f']),
+    'Coach Trainer': (['za_fm_jogger_m'], ['za_df_battlegirl_f', 'za_df_jogger_f']),
+    'Channeler': (['za_gm_tall_m_01'], ['la_miko', 'za_df_occult_f']),
+    'Black Belt': (['sh_karate'], ['za_df_battlegirl_f']),
+    'Psychic': (['za_gm_tall_m'], ['za_df_occult_f']),
+    'Hiker': (['sh_wondervogel', 'za_dm_backpacker_m'], ['za_df_backpacker_f']),
+    'Youngster': (['sh_shortpants', 'za_bu_schoolkids_m'], ZA_CHILD_F),
+    'Swimmer': (['za_fm_hunk_m_01'], ['sh_bikini']),
+    'Fisherman': (['sh_angler'], ['za_df_adult_a_f_01']),
+    'Punk Guy': (['za_fm_hunk_m'], ['za_ff_hunk_f']),
+    'Gentleman': (['za_dm_businessman_m'], ['za_gf_veteran_f']),
+    'Officer': (['za_em_police_m', 'sh_police'], ['za_ff_police_f']),
+    'Sailor': (['za_fm_hunk_m_01', 'sh_muscle_a'], ['za_ff_hunk_f']),
+    'Super Nerd': (['za_em_collector_m', 'za_em_fat_m'], ['za_df_artist_f']),
+    'Tamer': (['za_gm_tall_m_01'], ['za_gf_tall_f']),
+    'Gamer': (['za_em_tourist_m'], ['za_df_tourist_f']),
+    'Rocker': (['sh_musicianM'], ['za_df_jogger_f']),
+    'Engineer': (['za_fm_operator_m', 'za_fm_delivery_m'], ['za_ff_delivery_f', 'sh_workerF']),
+    'Biker': (['za_dm_driver_m'], ['za_df_driver_f']),
+    'Burglar': (['za_dm_driver_m'], ['za_df_driver_f']),
+    'Juggler': (['la_ninja1', 'la_ninja2'], ['la_ninja1']),
+    'Poké Maniac': (['za_em_collector_m'], ['za_df_artist_f']),
+    'Roughneck': (['za_fm_hunk_m'], ['za_ff_hunk_f']),
+    'Office Worker': (['za_dm_businessman_m'], ['za_df_ol_f']),
+    'Cue Ball': (['sh_muscle_b', 'za_fm_hunk_m'], ['za_ff_hunk_f']),
+    'Lady': ([], ['za_gf_veteran_f', 'za_df_tourist_f']),
+}
+LOOK_MODEL = {
+    'child_m': ZA_CHILD_M + ['sh_childrenM_a', 'sh_childrenM_b', 'sh_childrenM_c'],
+    'child_f': ZA_CHILD_F + ['sh_childrenF_a', 'sh_childrenF_b', 'sh_childrenF_c'],
+    'youth_m': ['za_gm_tall_m', 'za_gm_tall_m_01', 'za_dm_adult_a_m', 'za_dm_adult_a_m_01', 'za_dm_adult_a_m_02',
+                'sh_youngM_a', 'sh_youngM_b', 'sh_youngM_c'],
+    'youth_f': ['za_df_adult_a_f', 'za_df_adult_a_f_01', 'za_df_adult_a_f_02', 'za_gf_tall_f', 'za_gf_tall_f_01',
+                'za_df_adult_b_f_01'],
+    'adult_m': ['za_dm_adult_b_m', 'za_dm_adult_b_m_01', 'za_dm_middle_a_m', 'za_em_fat_m', 'za_fm_hunk_m_01',
+                'sh_middleM_a', 'sh_middleM_b', 'sh_middleM_c', 'sh_middleMbald_a', 'sh_middleMbald_b'],
+    'adult_f': ['za_df_adult_b_f', 'za_df_adult_b_f_01', 'za_df_middle_a_f', 'za_df_tourist_f', 'za_df_artist_f'],
+    'old_m': ['za_dm_old_a_m', 'sh_oldM_a', 'sh_oldM_b', 'sh_oldM_c'],
+    'old_f': ['za_df_old_a_f', 'sh_oldF_a', 'sh_oldF_b', 'sh_oldF_c'],
+    'worker': ['za_fm_operator_m', 'za_fm_delivery_m', 'za_ff_delivery_f', 'sh_workerF'],
+    'fisher': ['sh_angler'],
+    'hiker': ['sh_wondervogel', 'za_dm_backpacker_m', 'za_df_backpacker_f'],
+    'sailor': ['za_fm_hunk_m_01', 'sh_muscle_a', 'sh_muscle_c'],
+    'scientist': ['za_dm_middle_a_m_01', 'za_df_middle_a_f_01'],
+    'nurse': ['za_df_pclady_f'],
+    'clerk': ['za_df_waitress_f', 'za_em_waiter_m', 'sh_clerkF_a', 'sh_clerkF_b'],
+    'gentleman': ['za_dm_businessman_m'],
+    'lady': ['za_gf_veteran_f', 'za_df_tourist_f'],
+    'channeler': ['la_miko', 'za_df_occult_f'],
+    'biker': ['za_dm_driver_m', 'za_df_driver_f'],
+    'swimmer': ['sh_bikini', 'za_fm_hunk_m_01'],
+    'beauty': ['sh_model', 'za_gf_tall_f'],
+    'police': ['za_em_police_m', 'za_ff_police_f', 'sh_police'],
+    'guide': ['za_dm_middle_a_m', 'za_dm_adult_b_m'],
+}
+LEADER_MODEL = {'Brock': 'za_fm_hunk_m', 'Misty': 'sh_bikini', 'Lt. Surge': 'za_em_police_m', 'Erika': 'za_gf_veteran_f',
+                'Koga': 'la_ninja1', 'Janine': 'la_ninja2', 'Sabrina': 'za_df_occult_f', 'Blaine': 'za_dm_old_a_m',
+                'Giovanni': 'za_dm_businessman_m'}
+FEMALE_LOOKS = {'child_f', 'youth_f', 'adult_f', 'old_f', 'nurse', 'lady', 'channeler', 'beauty'}
+
+
+def model_for(look, cls=None, key='', name=''):
+    """npc_<id> for one person: their trainer class if it has models, else their look; one of several by spot."""
+    if name in LEADER_MODEL:
+        return 'npc_' + LEADER_MODEL[name]
+    pool = None
+    if cls in CLASS_MODEL:
+        m, f = CLASS_MODEL[cls]
+        pool = (f or m) if (look in FEMALE_LOOKS) else (m or f)
+    pool = pool or LOOK_MODEL.get(look) or LOOK_MODEL['adult_m']
+    h = int(hashlib.md5(key.encode()).hexdigest()[:8], 16)
+    return 'npc_' + pool[h % len(pool)]
+
+
 TOKENS = [('{P}', '{PLAYER}'), ('{R}', '{RIVAL}')]
 
 
@@ -120,10 +202,23 @@ def main():
                 v['again'] = v.pop('after')
             if 'lose' in v:
                 v['win'] = v.pop('lose')
-        tr = {"id": zone, "class": L.get('class', 'Gym Leader'), "name": L.get('name', ''), "team": L.get('team', []),
+        tr = {"id": zone, "class": L.get('class', 'Gym Leader'), "name": tok(L.get("name", "")), "team": L.get('team', []),
               "prize": 0, "sight": 0, "double": False, "start": tok(start), "win": tok(lose), "again": tok(after),
               "variants": tok(variants), "leader": True}
-        return {"model": 'npc_' + MODEL['leader'], "who": p.get('who', ''), "lines": {"default": tok(after)}, "trainer": tr}
+        return {"model": model_for('leader', 'Gym Leader', zone, L.get('name', '')), "who": p.get('who', ''), "lines": {"default": tok(after)}, "trainer": tr}
+
+    used = {}
+
+    def spread(pos):
+        """Let's Go stands several story-dependent people on one spot (one shows at a time); here they are all there at
+        once, so the second and later ones stand in a ring 1.6 m around it."""
+        k = tuple(pos)
+        n = used.get(k, 0)
+        used[k] = n + 1
+        if n == 0:
+            return pos
+        a = n * 2.4
+        return [round(pos[0] + 1.6 * math.cos(a), 2), pos[1], round(pos[-1] + 1.6 * math.sin(a), 2)]
 
     LEADER_WHO = re.compile(r'^[A-Z][\w. ]*, (?:[A-Z]\w+ |the )?Gym Leader')
     out = {"outdoor": [], "rooms": {}, "gyms": {}, "notices": {}, "waiting": []}
@@ -136,17 +231,17 @@ def main():
         if outdoor:
             for i, p in enumerate(W.get('people', [])):
                 s = C['people'][i]
-                out['outdoor'].append({"zone": zone, "pos": to_world(C['area'], s['pos'][0], s['pos'][2]),
+                out['outdoor'].append({"zone": zone, "pos": spread(to_world(C['area'], s['pos'][0], s['pos'][2])),
                                        "heading": round(math.radians(s['heading']), 4),
-                                       "model": 'npc_' + MODEL.get(p['model'], 'tr1500_villagerm'),
+                                       "model": model_for(p['model'], None, '%s:p%d' % (zone, i)),
                                        "who": p.get('who', ''), "lines": tok(p['lines'])})
             for i, t in enumerate(W.get('trainers', [])):
                 c = C['trainers'][i]
                 if not c['team']:
                     continue                           # an empty spot (Let's Go's Jessie & James): no battle
-                out['outdoor'].append({"zone": zone, "pos": to_world(C['area'], c['pos'][0], c['pos'][2]),
+                out['outdoor'].append({"zone": zone, "pos": spread(to_world(C['area'], c['pos'][0], c['pos'][2])),
                                        "heading": round(math.radians(c['heading']), 4),
-                                       "model": 'npc_' + MODEL.get(t['model'], 'tr1500_villagerm'),
+                                       "model": model_for(t['model'], t.get('class'), '%s:t%d' % (zone, i)),
                                        "who": '%s %s' % (t.get('class', ''), t.get('name', '')),
                                        "lines": {"default": tok(t['after'])}, "trainer": trainer_of(zone, i, t, c)})
             if W.get('notices'):
@@ -163,26 +258,26 @@ def main():
                     if not C['trainers'][i]['team']:
                         continue
                     tr = trainer_of(zone, i, t, C['trainers'][i])
-                    e = {"model": 'npc_' + MODEL.get(t['model'], 'tr1500_villagerm'), "who": tr['class'] + ' ' + tr['name'],
+                    e = {"model": model_for(t['model'], tr['class'], '%s:t%d' % (zone, i), tr['name']), "who": tr['class'] + ' ' + tr['name'],
                          "lines": {"default": tr['again']}, "trainer": tr}
                     (g.__setitem__('leader', e) if 'leader' in tr['class'].lower() else g['trainers'].append(e))
-                for p in W.get('people', []):
+                for pi, p in enumerate(W.get('people', [])):
                     if g['leader'] is None and (LEADER_WHO.match(p.get('who', '')) or 'battle' in p):
                         g['leader'] = leader_person(zone, p)
                         continue
-                    g['people'].append({"model": 'npc_' + MODEL.get(p['model'], 'tr1500_villagerm'),
+                    g['people'].append({"model": model_for(p['model'], None, '%s:p%d' % (zone, pi)),
                                         "who": p.get('who', ''), "lines": tok(p['lines'])})
                 if g['leader'] is None and zone in leaders:
                     g['leader'] = leader_person(zone, {"lines": {"default": leaders[zone].get('start', ['...'])}})
             else:
                 r = out['rooms'].setdefault(key, [])
-                r += [{"model": 'npc_' + MODEL.get(p['model'], 'tr1500_villagerm'), "who": p.get('who', ''),
-                       "lines": tok(p['lines'])} for p in W.get('people', [])]
+                r += [{"model": model_for(p['model'], None, '%s:p%d' % (zone, pi)), "who": p.get('who', ''),
+                       "lines": tok(p['lines'])} for pi, p in enumerate(W.get('people', []))]
                 for i, t in enumerate(W.get('trainers', [])):
                     if not C['trainers'][i]['team']:
                         continue
                     tr = trainer_of(zone, i, t, C['trainers'][i])
-                    r.append({"model": 'npc_' + MODEL.get(t['model'], 'tr1500_villagerm'), "who": tr['class'] + ' ' +
+                    r.append({"model": model_for(t['model'], tr['class'], '%s:t%d' % (zone, i)), "who": tr['class'] + ' ' +
                               tr['name'], "lines": {"default": tr['again']}, "trainer": tr})
         else:
             out['waiting'].append(zone)

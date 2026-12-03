@@ -124,6 +124,8 @@ class Glb:
                 j['textures'] = s.texs
         if getattr(s, 'skins', None):
             j['skins'] = s.skins
+        if getattr(s, 'ext_used', None):
+            j['extensionsUsed'] = s.ext_used
         if getattr(s, 'animations', None):
             j['animations'] = s.animations
         js = json.dumps(j).encode(); js += b' ' * ((4 - len(js) % 4) % 4)
@@ -187,6 +189,38 @@ def bake_layers(img, mask, layers, tint=False):
     return Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8))
 
 
+# Legends Z-A people (tools/za_people.py): which block of each material's ColorTableMap a look uses. The table is
+# 64 x 4: eight 8-pixel blocks of allowed colours (top rows lit, bottom rows shade); the LayerMaskMap's R, G, B, A
+# say where layers 1-4 are, the rest is layer 0. (Which block the game picks per person is in its palette files,
+# ik_chara/share/pallet, not decoded: za_people.py picks per look.) None = the table isn't used.
+ZA_PICK = None
+
+
+def bake_table(img, mask, table, name, path):
+    """Multiply the white albedo by the chosen table colours per layer (ZA_PICK: skin / hair blocks, cloth = blocks
+    for layers 0..4)."""
+    from PIL import Image
+    t = np.asarray(table.convert('RGB'), np.float32) / 255.0
+    nb = max(1, t.shape[1] // 8)
+    block = lambda k: t[0, min((k % nb) * 8 + 4, t.shape[1] - 1)]   # some tables are one 4-px block
+    if 'skin' in name or '/skin/' in path:
+        cols = [block(ZA_PICK.get('skin', 0))] * 5
+    elif 'hair' in name or '/hrs/' in path:
+        cols = [block(ZA_PICK.get('hair', 0))] + [block(k) for k in (1, 2, 3, 4)]
+    else:
+        cols = [block(k) for k in ZA_PICK.get('cloth', [0, 1, 2, 3, 4])]
+    a = np.asarray(img.convert('RGBA'), np.float32) / 255.0
+    mk = np.dstack([np.asarray(ch.resize(img.size), np.float32) for ch in mask.convert('RGBA').split()]) / 255.0 \
+        if mask is not None else np.zeros(a.shape[:2] + (4,), np.float32)
+    rgb = a[..., :3]
+    out = rgb * cols[0]
+    for k in range(4):
+        w = mk[..., k][..., None]
+        out = out * (1 - w) + rgb * cols[k + 1] * w
+    a[..., :3] = out
+    return Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8))
+
+
 def mat_gltf(g, rf, base, name, info, cache):
     m = {'name': name, 'pbrMetallicRoughness': {'metallicFactor': 0.0, 'roughnessFactor': 0.8}, 'doubleSided': False}
     if info is None:
@@ -209,6 +243,13 @@ def mat_gltf(g, rf, base, name, info, cache):
             mask = load_tex(rf, base, tx['LayerMaskMap'], cache)
             if mask is not None:
                 img = bake_layers(img, mask, layers, tint=POKEMON)
+        elif img is not None and ZA_PICK is not None and 'ColorTableMap' in tx and 'eye' not in name.lower() \
+                and sh.get('EnableColorTableMap', 'False') == 'True':
+            table = load_tex(rf, base, tx['ColorTableMap'], cache)
+            if table is not None:
+                mask = load_tex(rf, base, tx['LayerMaskMap'], cache) if 'LayerMaskMap' in tx else None
+                img = bake_table(img, mask, table, name, base + tx['ColorTableMap'])
+                info['vec4'].pop('BaseColor', None)        # the table already gives the colour
         if img is not None:
             m['pbrMetallicRoughness']['baseColorTexture'] = {'index': g.texture(base + tx['BaseColorMap'] + '#' + name, img)}
     tiled = None

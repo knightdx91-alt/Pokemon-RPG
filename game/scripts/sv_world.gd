@@ -65,10 +65,16 @@ func people_models() -> Array:
 		out = out + ["npc_oak3"]
 	return out
 
+## The trainers' and townsfolk's looks from Shield / Legends Z-A / Legends Arceus (npc_sh_ / npc_za_ / npc_la_, 96 of
+## them): they come down after the world opens, nearest first (sv_field._fetch_late).
+func late_models() -> Array:
+	return people_models().filter(func(m): return m.begins_with("npc_sh_") or m.begins_with("npc_za_") or m.begins_with("npc_la_"))
+
 func extra_models() -> Array:
 	_load_paldea()
 	_rooms()
-	var out := ["plants_me_main_grass01", "plants_me_level_grass01"] + people_models()
+	var late := late_models()
+	var out := ["plants_me_main_grass01", "plants_me_level_grass01"] + people_models().filter(func(m): return not late.has(m))
 	for k in INTERIORS:
 		if not out.has(INTERIORS[k].model):
 			out.append(INTERIORS[k].model)
@@ -1190,6 +1196,8 @@ func _kanto_people(people: Array) -> Array:
 				lt["team"] = old.get("team", [])           # the Gym's own team when the writers gave none
 			leader["trainer"] = lt
 			leader["lines"] = g.leader.lines
+			if String(g.leader.trainer.get("name", "")) == "{RIVAL}":     # Viridian: the rival leads the Gym (D32)
+				leader["model"] = "npc_tr1010_sister" if String(Save.data.get("rival_gender", "boy")) == "girl" else "npc_tr1000_brother"
 		var a := Vector2(float(house.get("room_spawn", [0, 0, 0])[0]), float(house.get("room_spawn", [0, 0, 0])[2]))
 		var b := Vector2(float(leader.pos[0]), float(leader.pos[2]))
 		var tr_list: Array = g.get("trainers", [])
@@ -1208,7 +1216,8 @@ func _kanto_people(people: Array) -> Array:
 func _trainer_of(t: Dictionary) -> Dictionary:
 	var name := String(t.get("name", ""))
 	var cls := String(t.get("class", ""))
-	return {"id": String(t.get("id", name)), "name": (cls + " " + name).strip_edges(), "team": t.get("team", []),
+	var nm := _names()
+	return {"id": String(t.get("id", name)), "name": StoryState.fill((cls + " " + name).strip_edges(), nm[0], nm[1]), "team": t.get("team", []),
 		"prize": int(t.get("prize", 100)), "sight": float(t.get("sight", 8.0)), "start": t.get("start", []),
 		"win": t.get("win", []), "again": t.get("again", []), "variants": t.get("variants", {})}
 

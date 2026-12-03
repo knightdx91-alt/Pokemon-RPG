@@ -1268,3 +1268,44 @@ git works).
   Viridian Forest Bug Catcher sees you, walks up, speaks, battles; the Seafoam post spawns, speaks, battles. Open for the owner:
   Viridian's Leader (HGSS's Blue = the rival's role, D29), the Magnet Train's destination (Johto not built), trainer looks (10
   townsfolk models only), the Tohjo post (Johto side).
+- v0.4.91 (owner, 3 Dec 2026: "Viridian is still your rival, the Magnet Train will lead to Johto once it's built, yes for number 3, we
+  need the models for Arceus, Z-A and Shield"; Books foundation.md D32-D34): (1) The rival is Viridian's Gym Leader: leaders.json
+  t002gym01 name "{R}" with their own team and lines; sv_world fills "{RIVAL}" in trainer names and gives the rival the brother /
+  sister model; StoryState.trainer_lines takes the highest active badges:N variant. The Magnet Train goes to Goldenrod once Johto
+  exists (D33); the rival battle in Victory Road (D34) waits for Victory Road (a "waiting" zone). (2) Trainer and townsfolk models
+  from three games, all plain glTF with idle / walk (+ run where the game has one) in R2 sv/v4 as npc_<id>.glb (96 used by Kanto):
+  * Shield (`tools/swsh_trainers.py <dir with bin/archive/chara/data/tr> <out>` -> npc_sh_<name>.glb): mdl/trNNNN_VV_<name>.gfpak
+    (GFBMDL + BNTX) merged with anm/<name>_trNNNN_VV_field01.gfpak (fi0001_wait01_loop / fi0060_walk01_loop / fi0070_run01_loop) via
+    `Merged`; swsh_models.convert(bake_uv, tint). Findings: vertex joints index ALL bones (not only skinned ones) once any index passes
+    the skinned count; material field 14 = colours {name, 3 floats} (Col0Skin / Primary / SecondaryColor) applied through the _msk
+    texture's R / G / B; groups whose bone name ends _vis with group field 3 = 1 are hidden face parts; generic townsfolk carry white
+    tints (the game picks them per person), so three looks each (_a / _b / _c) are baked from SKIN / HAIR / CLOTH. Eye / mouth atlas
+    cells baked as KHR_texture_transform (SvAssets.standard keeps uv1 scale / offset). Left out: models whose skin shows through the
+    clothes (gentleman, officelady, railroadman, middleF, madam, businessman, reporter, postman, clerkM, seabread, mother) and named
+    characters (doctor = Magnolia, assistant = Sonia, gym leaders). Shield's chara files backed up in private pokemon_shield/chara_v0/.
+  * Legends Z-A (`tools/za_people.py <Z-A romfs> <out> [look ...]` -> npc_za_<body>_<role>[_VV].glb, all 64 outfits): people are
+    parts on a body base, like Scarlet's player: ik_chara/model_cc_base/<b>/<b>_base.trskl (bu child, dm / df adult, em heavy, fm / ff
+    muscled, gm / gf tall; df / ff / gf have no skeleton of their own and hang on dm / fm / gm) + model_cc_vr/{face,hrs,drs}/<folder>/
+    <stem>.trmdl, folders recovered from pack names (`catalogue`, `looks`: an outfit's own face / hair by number, else by role). Each
+    part's own bones start at the lowest weighted joint past the base's 74 (`part_slot`; the dm face starts at 164), so
+    sv_character.build takes part_slot per kind. Motions: ik_chara/motion_cc_base/<b>/<ccNNNN_xxx_x>/; only the idle hashes
+    (<cc>_00_00001_defaultwait01_loop.tranm), walk / run are the looping clips whose root moves 1.2-2.2 / 3.5-7 m/s; children use
+    cc0001_kid_m / cc0002_kid_f, ff the fm pack. Shader IkCharacter = white albedo x ColorTableMap (8-px colour blocks, row 0 lit) per
+    LayerMaskMap layer: sv_model.bake_table with ZA_PICK (skin / hair / cloth blocks; eye materials skipped; some tables are a single
+    4-px block). The blocks are our pick, not read from the game's per-person palette files. Named characters (hope, jua, nu, sleeves,
+    nu_member, boy, girl) are built but not used. face_parts* (blush / sweat) and eyw_* (eyewear) are skipped.
+  * Legends Arceus (`tools/la_trainers.py <dir with bin/archive/chara/data/tr> <out> trNNNN_VV_<name> ...` -> npc_la_<name>.glb): one
+    gfpak per trainer with a Trinity model (bin/chara/data/tr/<name>/<name>.trmdl + .trskl, read through `PackFs`); motion names don't
+    hash, so idle = longest looping clip whose root stays put, walk = shortest looping clip moving 0.5-2.2 m/s, skipping clips that
+    scale the waist to ~0 (hide / additive clips: picked first, they threw the body away). Used: miko (Channelers), ninja1 / ninja2
+    (Fuchsia's Jugglers, Koga / Janine). Others are Hisui's named wardens / bosses.
+  `tools/kanto_story.py` picks models: `CLASS_MODEL` (trainer class -> male / female lists, gender from the writer's look),
+  `LOOK_MODEL` (the writers' looks), `LEADER_MODEL` (Gym Leaders by name); one of several by an md5 of zone + index, so a person keeps
+  their look. People's textures are 256 px (all three converters): 96 looks at 512 / 1024 were 184 MB, now ~117 MB. They no longer
+  hold the world back: sv_field `late_models()` (sv_world: every npc_sh_ / npc_za_ / npc_la_) are left out of the start download and
+  `_fetch_late()` brings them in after the world opens, the model of the nearest waiting person first, adding each person
+  (`_add_person`) as their model lands (checked: the world opened with 291 of 903 people, the rest arriving). The loading label's
+  progress handler is disconnected after the start download (it was freed and later downloads crashed into it). Shield's youngF
+  also shows skin through the trousers and is left out. libhac_merge takes "-" for no update and a "list" prefix (writes paths.txt). Contact sheets: scratchpad tm/sheet.gd
+  (run from game/ with --path .; NOANIM=1 for bind poses).
+  Spots: Let's Go stands several story-dependent people on one spot; kanto_story's `spread()` puts the second and later ones in a ring 1.6 m around it (six had stood inside each other at the Rock Tunnel exit).

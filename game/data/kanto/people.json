@@ -8,7 +8,7 @@
 -396.72
 ],
 "heading": 0.0,
-"model": "npc_tr1320_jchildm",
+"model": "npc_sh_childrenM_a",
 "who": "bug catcher who lost his friends",
 "lines": {
 "default": [
@@ -24,7 +24,7 @@
 -473.22
 ],
 "heading": 0.0,
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_adult_a_m",
 "who": "boy who ran out of Poké Balls",
 "lines": {
 "default": [
@@ -41,7 +41,7 @@
 -414.27
 ],
 "heading": 0.0,
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_bu_child_a_m_01",
 "who": "Bug Catcher Rick",
 "lines": {
 "default": [
@@ -81,7 +81,7 @@
 -774.72
 ],
 "heading": 0.0,
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_bu_child_a_m",
 "who": "Bug Catcher Doug",
 "lines": {
 "default": [
@@ -121,7 +121,7 @@
 -732.42
 ],
 "heading": -1.5708,
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_bu_child_a_m_01",
 "who": "Bug Catcher Sammy",
 "lines": {
 "default": [
@@ -161,7 +161,7 @@
 -386.82
 ],
 "heading": 0.0,
-"model": "npc_tr1340_jyouthf",
+"model": "npc_sh_miniskirt",
 "who": "Lass Joana",
 "lines": {
 "default": [
@@ -201,7 +201,7 @@
 -756.72
 ],
 "heading": 1.5708,
-"model": "npc_tr1340_jyouthf",
+"model": "npc_sh_miniskirt",
 "who": "Lass Jocelyn",
 "lines": {
 "default": [
@@ -241,7 +241,7 @@
 -621.72
 ],
 "heading": -1.5708,
-"model": "npc_tr1340_jyouthf",
+"model": "npc_sh_miniskirt",
 "who": "Lass Brittany",
 "lines": {
 "default": [
@@ -281,7 +281,7 @@
 -441.72
 ],
 "heading": 1.5708,
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_bu_schoolkids_m",
 "who": "Bug Catcher Brian",
 "lines": {
 "default": [
@@ -321,7 +321,7 @@
 -524.52
 ],
 "heading": 0.0,
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_bu_child_a_m_02",
 "who": "Bug Catcher Scott",
 "lines": {
 "default": [
@@ -361,7 +361,7 @@
 -866.52
 ],
 "heading": 0.0,
-"model": "npc_tr1010_sister",
+"model": "npc_sh_miniskirt",
 "who": "Lass Ikue",
 "lines": {
 "default": [
@@ -401,7 +401,7 @@
 715.23
 ],
 "heading": 0.7854,
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_bu_child_a_m_02",
 "who": "boy at the ledges",
 "lines": {
 "default": [
@@ -418,7 +418,7 @@
 571.23
 ],
 "heading": 0.0,
-"model": "npc_tr1000_brother",
+"model": "npc_za_gm_tall_m_01",
 "who": "boy whose Rattata is still at home",
 "lines": {
 "default": [
@@ -434,7 +434,7 @@
 809.73
 ],
 "heading": 5.4978,
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_middleM_a",
 "who": "man who walks the Viridian Mart orders down to Pallet",
 "lines": {
 "default": [
@@ -448,12 +448,12 @@
 {
 "zone": "road001",
 "pos": [
--1228.23,
+-1229.41,
 9.66,
-571.23
+572.31
 ],
 "heading": 0.0,
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_bu_schoolkids_m",
 "who": "Youngster Ronny",
 "lines": {
 "default": [
@@ -493,7 +493,7 @@
 85.23
 ],
 "heading": -1.5708,
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_adult_a_m_01",
 "who": "Bird Keeper Louey",
 "lines": {
 "default": [
@@ -533,7 +533,7 @@
 119.34
 ],
 "heading": 0.7854,
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_bu_schoolkids_m",
 "who": "Bug Catcher Hans",
 "lines": {
 "default": [
@@ -573,7 +573,7 @@
 -1333.26
 ],
 "heading": 0.0,
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_df_backpacker_f",
 "who": "hiker resting on the verge",
 "lines": {
 "default": [
@@ -589,7 +589,7 @@
 -1329.3
 ],
 "heading": 0.0,
-"model": "npc_tr1350_grandfather",
+"model": "npc_sh_oldM_c",
 "who": "old man who trims the hedges along the road",
 "lines": {
 "default": [
@@ -609,7 +609,7 @@
 -1776.6
 ],
 "heading": 0.7854,
-"model": "npc_tr1000_brother",
+"model": "npc_sh_youngM_b",
 "who": "young man resting after the tunnel",
 "lines": {
 "default": [
@@ -626,7 +626,7 @@
 -1699.2
 ],
 "heading": -1.5708,
-"model": "npc_tr1010_sister",
+"model": "npc_sh_miniskirt",
 "who": "Lass Janice",
 "lines": {
 "default": [
@@ -666,7 +666,7 @@
 -1733.04
 ],
 "heading": -3.1416,
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_bu_schoolkids_m",
 "who": "Youngster Ben",
 "lines": {
 "default": [
@@ -706,7 +706,7 @@
 -1699.2
 ],
 "heading": 3.1416,
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_bu_child_a_m_02",
 "who": "Bug Catcher Greg",
 "lines": {
 "default": [
@@ -746,7 +746,7 @@
 -1774.8
 ],
 "heading": 0.0,
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_bu_schoolkids_m",
 "who": "Youngster Calvin",
 "lines": {
 "default": [
@@ -786,7 +786,7 @@
 -1744.65
 ],
 "heading": 1.5708,
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_backpacker_m",
 "who": "Camper Victor",
 "lines": {
 "default": [
@@ -826,7 +826,7 @@
 -1692.45
 ],
 "heading": 3.1416,
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_backpacker_f",
 "who": "Picnicker Robin",
 "lines": {
 "default": [
@@ -866,7 +866,7 @@
 -1757.07
 ],
 "heading": 0.0,
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_elite_m",
 "who": "Ace Trainer Ronnie",
 "lines": {
 "default": [
@@ -906,7 +906,7 @@
 -1774.8
 ],
 "heading": 0.0,
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_fm_jogger_m",
 "who": "Coach Trainer Kareem",
 "lines": {
 "default": [
@@ -952,7 +952,7 @@
 -1920.87
 ],
 "heading": 0.0,
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_df_backpacker_f",
 "who": "hiker past the mountain",
 "lines": {
 "default": [
@@ -968,7 +968,7 @@
 -1978.2
 ],
 "heading": 0.5585,
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_adult_a_f",
 "who": "girl who hops the ledges",
 "lines": {
 "default": [
@@ -985,7 +985,7 @@
 -1962.0
 ],
 "heading": 4.7124,
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_fm_operator_m",
 "who": "road worker mending the ledge rails",
 "lines": {
 "default": [
@@ -1001,7 +1001,7 @@
 -1867.77
 ],
 "heading": -1.5708,
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_elite_m",
 "who": "Ace Trainer Alvin",
 "lines": {
 "default": [
@@ -1041,7 +1041,7 @@
 -1868.22
 ],
 "heading": 0.0,
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_fm_jogger_m",
 "who": "Coach Trainer Oberon",
 "lines": {
 "default": [
@@ -1081,7 +1081,7 @@
 -1367.55
 ],
 "heading": 0.0,
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_angler",
 "who": "fisherman at the pond",
 "lines": {
 "default": [
@@ -1097,7 +1097,7 @@
 -1586.97
 ],
 "heading": 0.0,
-"model": "npc_tr1400_breseacher",
+"model": "npc_za_dm_middle_a_m_01",
 "who": "Scientist Herbert",
 "lines": {
 "default": [
@@ -1137,7 +1137,7 @@
 -1643.76
 ],
 "heading": 0.0,
-"model": "npc_tr1010_sister",
+"model": "npc_sh_miniskirt",
 "who": "Lass Rena",
 "lines": {
 "default": [
@@ -1177,7 +1177,7 @@
 -1094.85
 ],
 "heading": 0.0,
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_adult_a_m",
 "who": "young man waiting for a friend coming up the tunnel",
 "lines": {
 "default": [
@@ -1194,7 +1194,7 @@
 -1274.04
 ],
 "heading": 0.0,
-"model": "npc_tr1000_brother",
+"model": "npc_sh_karate",
 "who": "Black Belt Tadashi",
 "lines": {
 "default": [
@@ -1234,7 +1234,7 @@
 197.1
 ],
 "heading": 1.5708,
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_dm_backpacker_m",
 "who": "Camper Ricky",
 "lines": {
 "default": [
@@ -1278,7 +1278,7 @@
 346.5
 ],
 "heading": -1.5708,
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_dm_backpacker_m",
 "who": "Camper Jeff",
 "lines": {
 "default": [
@@ -1318,7 +1318,7 @@
 208.8
 ],
 "heading": 1.5708,
-"model": "npc_tr1350_grandfather",
+"model": "npc_za_dm_businessman_m",
 "who": "Gentleman Edward",
 "lines": {
 "default": [
@@ -1358,7 +1358,7 @@
 197.1
 ],
 "heading": -1.5708,
-"model": "npc_tr1340_jyouthf",
+"model": "npc_za_df_backpacker_f",
 "who": "Picnicker Nancy",
 "lines": {
 "default": [
@@ -1402,7 +1402,7 @@
 346.5
 ],
 "heading": 1.5708,
-"model": "npc_tr1340_jyouthf",
+"model": "npc_za_df_backpacker_f",
 "who": "Picnicker Isabelle",
 "lines": {
 "default": [
@@ -1442,7 +1442,7 @@
 255.15
 ],
 "heading": -1.5708,
-"model": "npc_tr1000_brother",
+"model": "npc_sh_muscle_a",
 "who": "Sailor Elijah",
 "lines": {
 "default": [
@@ -1493,7 +1493,7 @@
 126.72
 ],
 "heading": -1.5708,
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_elite_m",
 "who": "Ace Trainer Finn",
 "lines": {
 "default": [
@@ -1533,7 +1533,7 @@
 -516.51
 ],
 "heading": -1.5708,
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_elite_m",
 "who": "Ace Trainer Austin",
 "lines": {
 "default": [
@@ -1574,7 +1574,7 @@
 -515.97
 ],
 "heading": 0.0,
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_fm_jogger_m",
 "who": "Coach Trainer Alpesh",
 "lines": {
 "default": [
@@ -1621,7 +1621,7 @@
 -394.74
 ],
 "heading": 3.1416,
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_elite_f",
 "who": "Ace Trainer Yvette",
 "lines": {
 "default": [
@@ -1676,7 +1676,7 @@
 -276.39
 ],
 "heading": 0.0,
-"model": "npc_tr1010_sister",
+"model": "npc_za_gf_tall_f_01",
 "who": "Beauty Aubrey",
 "lines": {
 "default": [
@@ -1716,7 +1716,7 @@
 -357.84
 ],
 "heading": 0.0,
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_em_tourist_m",
 "who": "Gamer Rich",
 "lines": {
 "default": [
@@ -1756,7 +1756,7 @@
 -323.19
 ],
 "heading": 0.0,
-"model": "npc_tr1000_brother",
+"model": "npc_sh_musicianM",
 "who": "Rocker Glenn",
 "lines": {
 "default": [
@@ -1802,7 +1802,7 @@
 -289.89
 ],
 "heading": -1.5708,
-"model": "npc_tr1340_jyouthf",
+"model": "npc_sh_miniskirt",
 "who": "Lass Andrea",
 "lines": {
 "default": [
@@ -1850,7 +1850,7 @@
 -341.19
 ],
 "heading": 0.0,
-"model": "npc_tr1000_brother",
+"model": "npc_za_em_fat_m",
 "who": "Super Nerd Leslie",
 "lines": {
 "default": [
@@ -1890,7 +1890,7 @@
 -289.89
 ],
 "heading": 1.5708,
-"model": "npc_tr1340_jyouthf",
+"model": "npc_sh_miniskirt",
 "who": "Lass Megan",
 "lines": {
 "default": [
@@ -1936,7 +1936,7 @@
 -250.74
 ],
 "heading": 3.1416,
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_em_tourist_m",
 "who": "Gamer Stan",
 "lines": {
 "default": [
@@ -1976,7 +1976,7 @@
 -353.79
 ],
 "heading": 0.0,
-"model": "npc_tr1000_brother",
+"model": "npc_za_em_fat_m",
 "who": "Super Nerd Aidan",
 "lines": {
 "default": [
@@ -2016,7 +2016,7 @@
 -239.58
 ],
 "heading": 3.1416,
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_bu_child_a_m_01",
 "who": "Bug Catcher Terry",
 "lines": {
 "default": [
@@ -2056,7 +2056,7 @@
 -287.73
 ],
 "heading": 0.0,
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_elite_f",
 "who": "Ace Trainer Kyla",
 "lines": {
 "default": [
@@ -2100,7 +2100,7 @@
 -1582.65
 ],
 "heading": -1.5708,
-"model": "npc_tr1340_jyouthf",
+"model": "npc_za_df_backpacker_f",
 "who": "Picnicker Alicia",
 "lines": {
 "default": [
@@ -2144,7 +2144,7 @@
 -1607.85
 ],
 "heading": 0.0,
-"model": "npc_tr1340_jyouthf",
+"model": "npc_za_df_backpacker_f",
 "who": "Picnicker Caitlin",
 "lines": {
 "default": [
@@ -2188,7 +2188,7 @@
 -1532.25
 ],
 "heading": 0.0,
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_backpacker_m",
 "who": "Hiker Jeremy",
 "lines": {
 "default": [
@@ -2228,7 +2228,7 @@
 -1533.6
 ],
 "heading": 0.0,
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_backpacker_m",
 "who": "Hiker Alan",
 "lines": {
 "default": [
@@ -2276,7 +2276,7 @@
 -1601.55
 ],
 "heading": 3.1416,
-"model": "npc_tr1320_jchildm",
+"model": "npc_sh_shortpants",
 "who": "Youngster Chris",
 "lines": {
 "default": [
@@ -2320,7 +2320,7 @@
 -1643.4
 ],
 "heading": 1.5708,
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_bu_schoolkids_m",
 "who": "Bug Catcher Conner",
 "lines": {
 "default": [
@@ -2360,7 +2360,7 @@
 -1597.05
 ],
 "heading": 1.5708,
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_dm_backpacker_m",
 "who": "Camper Drew",
 "lines": {
 "default": [
@@ -2404,7 +2404,7 @@
 -1650.15
 ],
 "heading": 1.5708,
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_karate",
 "who": "Black Belt Brice",
 "lines": {
 "default": [
@@ -2444,7 +2444,7 @@
 -1556.46
 ],
 "heading": 1.5708,
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_elite_m",
 "who": "Ace Trainer Arnold",
 "lines": {
 "default": [
@@ -2484,7 +2484,7 @@
 -556.29
 ],
 "heading": -1.5708,
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_wondervogel",
 "who": "Hiker Clark",
 "lines": {
 "default": [
@@ -2528,7 +2528,7 @@
 -570.69
 ],
 "heading": -1.5708,
-"model": "npc_tr1340_jyouthf",
+"model": "npc_za_df_backpacker_f",
 "who": "Picnicker Carol",
 "lines": {
 "default": [
@@ -2578,7 +2578,7 @@
 -523.89
 ],
 "heading": 0.0,
-"model": "npc_tr1000_brother",
+"model": "npc_za_em_collector_m",
 "who": "Poké Maniac Damian",
 "lines": {
 "default": [
@@ -2618,7 +2618,7 @@
 -535.23
 ],
 "heading": 1.5708,
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_dm_backpacker_m",
 "who": "Camper Trent",
 "lines": {
 "default": [
@@ -2662,7 +2662,7 @@
 -565.11
 ],
 "heading": 0.0,
-"model": "npc_tr1000_brother",
+"model": "npc_za_gm_tall_m",
 "who": "Psychic Frasier",
 "lines": {
 "default": [
@@ -2708,7 +2708,7 @@
 -490.59
 ],
 "heading": 2.2689,
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_elite_m",
 "who": "Ace Trainer Christopher",
 "lines": {
 "default": [
@@ -2748,7 +2748,7 @@
 -1682.55
 ],
 "heading": 0.0,
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_wondervogel",
 "who": "a hiker resting at the Rock Tunnel exit",
 "lines": {
 "default": [
@@ -2765,7 +2765,7 @@
 -1484.55
 ],
 "heading": 0.0,
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_middle_a_m",
 "who": "a man out on his morning walk with his Marowak",
 "lines": {
 "default": [
@@ -2777,12 +2777,12 @@
 {
 "zone": "road010_2",
 "pos": [
--89.91,
+-91.09,
 12.35,
--1682.55
+-1681.47
 ],
 "heading": 0.0,
-"model": "npc_tr1340_jyouthf",
+"model": "npc_za_bu_child_a_f",
 "who": "a little girl looking at the tunnel mouth",
 "lines": {
 "default": [
@@ -2793,12 +2793,12 @@
 {
 "zone": "road010_2",
 "pos": [
--89.91,
+-89.77,
 12.35,
--1682.55
+-1684.14
 ],
 "heading": 0.0,
-"model": "npc_tr1010_sister",
+"model": "npc_za_gf_tall_f_01",
 "who": "a girl who comes to hear the Power Plant hum",
 "lines": {
 "default": [
@@ -2813,12 +2813,12 @@
 {
 "zone": "road010_2",
 "pos": [
--89.91,
+-88.94,
 12.35,
--1682.55
+-1681.28
 ],
 "heading": 0.0,
-"model": "npc_tr1360_grandmother",
+"model": "npc_sh_oldF_c",
 "who": "an old woman who walks to the tower every Sunday",
 "lines": {
 "default": [
@@ -2830,12 +2830,12 @@
 {
 "zone": "road010_2",
 "pos": [
--89.91,
+-91.49,
 12.35,
--1682.55
+-1682.83
 ],
 "heading": 0.0,
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_fm_delivery_m",
 "who": "a road worker who clears the spring rockfalls",
 "lines": {
 "default": [
@@ -2857,7 +2857,7 @@
 -1432.35
 ],
 "heading": -1.5708,
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_dm_backpacker_m",
 "who": "Camper Vance",
 "lines": {
 "default": [
@@ -2901,7 +2901,7 @@
 -1310.85
 ],
 "heading": 0.0,
-"model": "npc_tr1000_brother",
+"model": "npc_za_em_collector_m",
 "who": "Poké Maniac Mark",
 "lines": {
 "default": [
@@ -2945,7 +2945,7 @@
 -1349.55
 ],
 "heading": 1.5708,
-"model": "npc_tr1400_breseacher",
+"model": "npc_za_dm_middle_a_m_01",
 "who": "Scientist Levi",
 "lines": {
 "default": [
@@ -2991,7 +2991,7 @@
 -1573.65
 ],
 "heading": -1.5708,
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_bu_schoolkids_m",
 "who": "Youngster Bret",
 "lines": {
 "default": [
@@ -3031,7 +3031,7 @@
 -1495.89
 ],
 "heading": 0.0,
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_jogger_f",
 "who": "Coach Trainer Tasha",
 "lines": {
 "default": [
@@ -3075,7 +3075,7 @@
 519.3
 ],
 "heading": 0.0,
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_bu_schoolkids_m",
 "who": "Youngster Eddie",
 "lines": {
 "default": [
@@ -3115,7 +3115,7 @@
 564.3
 ],
 "heading": 0.0,
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_em_tourist_m",
 "who": "Gamer Hugo",
 "lines": {
 "default": [
@@ -3155,7 +3155,7 @@
 627.3
 ],
 "heading": 1.5708,
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_fm_delivery_m",
 "who": "Engineer Braxton",
 "lines": {
 "default": [
@@ -3206,7 +3206,7 @@
 520.2
 ],
 "heading": 1.5708,
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_fm_delivery_m",
 "who": "Engineer Bernie",
 "lines": {
 "default": [
@@ -3256,7 +3256,7 @@
 654.75
 ],
 "heading": 1.5708,
-"model": "npc_tr1000_brother",
+"model": "npc_sh_muscle_a",
 "who": "Sailor Dirk",
 "lines": {
 "default": [
@@ -3306,7 +3306,7 @@
 625.5
 ],
 "heading": 0.0,
-"model": "npc_tr1000_brother",
+"model": "npc_sh_muscle_a",
 "who": "Sailor Yasu",
 "lines": {
 "default": [
@@ -3346,7 +3346,7 @@
 540.9
 ],
 "heading": 3.1416,
-"model": "npc_tr1350_grandfather",
+"model": "npc_za_dm_businessman_m",
 "who": "Gentleman Wilco",
 "lines": {
 "default": [
@@ -3386,7 +3386,7 @@
 561.15
 ],
 "heading": 0.0,
-"model": "npc_tr1010_sister",
+"model": "npc_sh_miniskirt",
 "who": "Lass Tomoe",
 "lines": {
 "default": [
@@ -3430,7 +3430,7 @@
 624.6
 ],
 "heading": 3.1416,
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_backpacker_m",
 "who": "Hiker Paul",
 "lines": {
 "default": [
@@ -3470,7 +3470,7 @@
 512.46
 ],
 "heading": 1.5708,
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_bu_child_a_m",
 "who": "Bug Catcher Bryson",
 "lines": {
 "default": [
@@ -3510,7 +3510,7 @@
 553.95
 ],
 "heading": 0.0,
-"model": "npc_tr1000_brother",
+"model": "npc_za_fm_jogger_m",
 "who": "Coach Trainer Will",
 "lines": {
 "default": [
@@ -3550,7 +3550,7 @@
 456.21
 ],
 "heading": 0.0,
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_adult_a_m",
 "who": "a man who has fished up a summer of Magikarp",
 "lines": {
 "default": [
@@ -3567,7 +3567,7 @@
 651.51
 ],
 "heading": 1.5708,
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_angler",
 "who": "a fisherman at the south end of the pier",
 "lines": {
 "default": [
@@ -3593,7 +3593,7 @@
 357.21
 ],
 "heading": 0.0,
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_middle_a_f",
 "who": "a woman bringing lunch to her husband on the pier",
 "lines": {
 "default": [
@@ -3613,7 +3613,7 @@
 738.81
 ],
 "heading": 0.0,
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_dm_backpacker_m",
 "who": "Camper Justin",
 "lines": {
 "default": [
@@ -3657,7 +3657,7 @@
 553.14
 ],
 "heading": 1.5708,
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_angler",
 "who": "Fisherman Andrew",
 "lines": {
 "default": [
@@ -3701,7 +3701,7 @@
 711.81
 ],
 "heading": 0.0,
-"model": "npc_tr1000_brother",
+"model": "npc_sh_musicianM",
 "who": "Rocker Luca",
 "lines": {
 "default": [
@@ -3741,7 +3741,7 @@
 318.78
 ],
 "heading": 3.1416,
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_angler",
 "who": "Fisherman Elliot",
 "lines": {
 "default": [
@@ -3785,7 +3785,7 @@
 254.61
 ],
 "heading": 3.1416,
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_angler",
 "who": "Fisherman Hank",
 "lines": {
 "default": [
@@ -3839,7 +3839,7 @@
 146.25
 ],
 "heading": 0.0,
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_angler",
 "who": "Fisherman Chip",
 "lines": {
 "default": [
@@ -3879,7 +3879,7 @@
 86.76
 ],
 "heading": -1.5708,
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_angler",
 "who": "Fisherman Ned",
 "lines": {
 "default": [
@@ -3919,7 +3919,7 @@
 -24.39
 ],
 "heading": 0.5934,
-"model": "npc_tr1010_sister",
+"model": "npc_za_gf_tall_f",
 "who": "Beauty Suzy",
 "lines": {
 "default": [
@@ -3959,7 +3959,7 @@
 -29.79
 ],
 "heading": -0.4363,
-"model": "npc_tr1010_sister",
+"model": "npc_za_gf_tall_f_01",
 "who": "Beauty Lucy",
 "lines": {
 "default": [
@@ -3999,7 +3999,7 @@
 813.51
 ],
 "heading": 3.1416,
-"model": "npc_tr1340_jyouthf",
+"model": "npc_sh_miniskirt",
 "who": "Lass Vicky",
 "lines": {
 "default": [
@@ -4039,7 +4039,7 @@
 651.51
 ],
 "heading": -1.5708,
-"model": "npc_tr1010_sister",
+"model": "npc_za_gf_tall_f_01",
 "who": "Beauty Evette",
 "lines": {
 "default": [
@@ -4079,7 +4079,7 @@
 764.01
 ],
 "heading": 0.0,
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_jogger_f",
 "who": "Coach Trainer Priya",
 "lines": {
 "default": [
@@ -4123,7 +4123,7 @@
 387.81
 ],
 "heading": 0.0,
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_elite_m",
 "who": "Ace Trainer Zach",
 "lines": {
 "default": [
@@ -4167,7 +4167,7 @@
 993.96
 ],
 "heading": 1.5708,
-"model": "npc_tr1000_brother",
+"model": "npc_za_fm_hunk_m",
 "who": "Punk Guy Jared",
 "lines": {
 "default": [
@@ -4207,7 +4207,7 @@
 949.41
 ],
 "heading": 1.5708,
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_backpacker_m",
 "who": "Camper Perry",
 "lines": {
 "default": [
@@ -4251,7 +4251,7 @@
 1011.51
 ],
 "heading": 1.5708,
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_backpacker_f",
 "who": "Picnicker Gwen",
 "lines": {
 "default": [
@@ -4295,7 +4295,7 @@
 993.51
 ],
 "heading": -1.5708,
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_bu_schoolkids_m",
 "who": "Bug Catcher Milo",
 "lines": {
 "default": [
@@ -4339,7 +4339,7 @@
 957.69
 ],
 "heading": 1.5708,
-"model": "npc_tr1000_brother",
+"model": "npc_sh_birddriver",
 "who": "Bird Keeper Robert",
 "lines": {
 "default": [
@@ -4383,7 +4383,7 @@
 975.96
 ],
 "heading": -1.5708,
-"model": "npc_tr1010_sister",
+"model": "npc_za_gf_tall_f",
 "who": "Beauty Sheila",
 "lines": {
 "default": [
@@ -4428,7 +4428,7 @@
 966.06
 ],
 "heading": 0.0,
-"model": "npc_tr1010_sister",
+"model": "npc_za_gf_tall_f_01",
 "who": "Beauty Lola",
 "lines": {
 "default": [
@@ -4468,7 +4468,7 @@
 998.91
 ],
 "heading": 1.5708,
-"model": "npc_tr1340_jyouthf",
+"model": "npc_za_df_backpacker_f",
 "who": "Picnicker Susie",
 "lines": {
 "default": [
@@ -4512,7 +4512,7 @@
 998.91
 ],
 "heading": -1.5708,
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_backpacker_m",
 "who": "Camper Nash",
 "lines": {
 "default": [
@@ -4556,7 +4556,7 @@
 976.41
 ],
 "heading": 0.0,
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_bu_schoolkids_m",
 "who": "Bug Catcher Kenny",
 "lines": {
 "default": [
@@ -4596,7 +4596,7 @@
 1127.79
 ],
 "heading": -0.5236,
-"model": "npc_tr1010_sister",
+"model": "npc_sh_model",
 "who": "Beauty Arianna",
 "lines": {
 "default": [
@@ -4636,7 +4636,7 @@
 945.81
 ],
 "heading": -1.5708,
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_elite_m",
 "who": "Ace Trainer Kite",
 "lines": {
 "default": [
@@ -4685,7 +4685,7 @@
 1187.01
 ],
 "heading": -1.5708,
-"model": "npc_tr1000_brother",
+"model": "npc_sh_birddriver",
 "who": "Bird Keeper Benny",
 "lines": {
 "default": [
@@ -4729,7 +4729,7 @@
 1297.26
 ],
 "heading": -1.5708,
-"model": "npc_tr1000_brother",
+"model": "npc_za_fm_hunk_m",
 "who": "Punk Guy Harvey",
 "lines": {
 "default": [
@@ -4773,7 +4773,7 @@
 1269.36
 ],
 "heading": 1.5708,
-"model": "npc_tr1000_brother",
+"model": "npc_za_fm_hunk_m",
 "who": "Punk Guy Malik",
 "lines": {
 "default": [
@@ -4814,7 +4814,7 @@
 1198.71
 ],
 "heading": 1.5708,
-"model": "npc_tr1000_brother",
+"model": "npc_za_fm_hunk_m",
 "who": "Punk Guy Felix",
 "lines": {
 "default": [
@@ -4854,7 +4854,7 @@
 1359.45
 ],
 "heading": 0.0,
-"model": "npc_tr1350_grandfather",
+"model": "npc_za_dm_adult_a_m_01",
 "who": "Bird Keeper Donald",
 "lines": {
 "default": [
@@ -4907,7 +4907,7 @@
 1234.71
 ],
 "heading": -1.5708,
-"model": "npc_tr1000_brother",
+"model": "npc_za_fm_hunk_m",
 "who": "Punk Guy Gerald",
 "lines": {
 "default": [
@@ -4947,7 +4947,7 @@
 975.51
 ],
 "heading": -1.5708,
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_backpacker_m",
 "who": "Camper Beck",
 "lines": {
 "default": [
@@ -4987,7 +4987,7 @@
 1012.41
 ],
 "heading": 0.0,
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_backpacker_m",
 "who": "Camper Carter",
 "lines": {
 "default": [
@@ -5031,7 +5031,7 @@
 1386.81
 ],
 "heading": 0.4887,
-"model": "npc_tr1010_sister",
+"model": "npc_sh_miniskirt",
 "who": "Lass Katrina",
 "lines": {
 "default": [
@@ -5071,7 +5071,7 @@
 944.91
 ],
 "heading": 0.0,
-"model": "npc_tr1010_sister",
+"model": "npc_sh_miniskirt",
 "who": "Lass Satoko",
 "lines": {
 "default": [
@@ -5113,7 +5113,7 @@
 1336.68
 ],
 "heading": 0.0,
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_elite_f",
 "who": "Ace Trainer Kindra",
 "lines": {
 "default": [
@@ -5163,7 +5163,7 @@
 1161.81
 ],
 "heading": -1.5708,
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_fm_hunk_m",
 "who": "Roughneck Zeek",
 "lines": {
 "default": [
@@ -5207,7 +5207,7 @@
 1317.51
 ],
 "heading": 3.1416,
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_backpacker_f",
 "who": "Picnicker Yazmin",
 "lines": {
 "default": [
@@ -5251,7 +5251,7 @@
 1394.01
 ],
 "heading": 3.1416,
-"model": "npc_tr1000_brother",
+"model": "npc_sh_birddriver",
 "who": "Bird Keeper Edwin",
 "lines": {
 "default": [
@@ -5291,7 +5291,7 @@
 1394.01
 ],
 "heading": 3.1416,
-"model": "npc_tr1010_sister",
+"model": "npc_sh_model",
 "who": "Beauty Lana",
 "lines": {
 "default": [
@@ -5339,7 +5339,7 @@
 1370.61
 ],
 "heading": 0.0,
-"model": "npc_tr1000_brother",
+"model": "npc_za_fm_hunk_m",
 "who": "Punk Guy Alex",
 "lines": {
 "default": [
@@ -5379,7 +5379,7 @@
 1370.61
 ],
 "heading": 0.0,
-"model": "npc_tr1000_brother",
+"model": "npc_za_fm_hunk_m",
 "who": "Punk Guy Ernest",
 "lines": {
 "default": [
@@ -5425,7 +5425,7 @@
 1308.33
 ],
 "heading": -2.241,
-"model": "npc_tr1010_sister",
+"model": "npc_sh_miniskirt",
 "who": "Lass Harleen",
 "lines": {
 "default": [
@@ -5465,7 +5465,7 @@
 1305.72
 ],
 "heading": -3.1416,
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_bu_child_a_m",
 "who": "Bug Catcher Lajos",
 "lines": {
 "default": [
@@ -5505,7 +5505,7 @@
 1305.72
 ],
 "heading": 3.1416,
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_jogger_f",
 "who": "Coach Trainer Midge",
 "lines": {
 "default": [
@@ -5551,7 +5551,7 @@
 1370.61
 ],
 "heading": 0.0,
-"model": "npc_tr1350_grandfather",
+"model": "npc_sh_birddriver",
 "who": "Bird Keeper Seymour",
 "lines": {
 "default": [
@@ -5592,7 +5592,7 @@
 -323.28
 ],
 "heading": -1.5708,
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_driver_m",
 "who": "Biker Lao",
 "lines": {
 "default": [
@@ -5638,7 +5638,7 @@
 -352.17
 ],
 "heading": 0.0,
-"model": "npc_tr1000_brother",
+"model": "npc_sh_muscle_b",
 "who": "Cue Ball Koji",
 "lines": {
 "default": [
@@ -5686,7 +5686,7 @@
 -330.48
 ],
 "heading": -1.5708,
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_driver_m",
 "who": "Biker Hideo",
 "lines": {
 "default": [
@@ -5732,7 +5732,7 @@
 -220.68
 ],
 "heading": 1.5708,
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_dm_backpacker_m",
 "who": "Camper Ruben",
 "lines": {
 "default": [
@@ -5776,7 +5776,7 @@
 -284.04
 ],
 "heading": 0.0,
-"model": "npc_tr1000_brother",
+"model": "npc_sh_birddriver",
 "who": "Bird Keeper Howie",
 "lines": {
 "default": [
@@ -5817,7 +5817,7 @@
 -408.69
 ],
 "heading": 0.0,
-"model": "npc_tr1350_grandfather",
+"model": "npc_sh_oldM_b",
 "who": "old man who remembers the Snorlax",
 "lines": {
 "default": [
@@ -5834,7 +5834,7 @@
 -314.19
 ],
 "heading": 0.0,
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_adult_a_f_02",
 "who": "young woman out running",
 "lines": {
 "default": [
@@ -5851,7 +5851,7 @@
 -419.85
 ],
 "heading": 0.0,
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_elite_m",
 "who": "Ace Trainer Jay",
 "lines": {
 "default": [
@@ -5891,7 +5891,7 @@
 304.02
 ],
 "heading": 1.5708,
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_artist_f",
 "who": "rider stopped halfway",
 "lines": {
 "default": [
@@ -5907,7 +5907,7 @@
 295.02
 ],
 "heading": 1.5708,
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_fm_hunk_m_01",
 "who": "rider stopped with her",
 "lines": {
 "default": [
@@ -5923,7 +5923,7 @@
 299.34
 ],
 "heading": 1.5708,
-"model": "npc_tr1320_jchildm",
+"model": "npc_sh_childrenM_c",
 "who": "child standing on the rail",
 "lines": {
 "default": [
@@ -5940,7 +5940,7 @@
 117.27
 ],
 "heading": -1.1292,
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_fm_delivery_m",
 "who": "road sweeper",
 "lines": {
 "default": [
@@ -5957,7 +5957,7 @@
 1091.52
 ],
 "heading": -0.6248,
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_angler",
 "who": "man fishing off the road",
 "lines": {
 "default": [
@@ -5974,7 +5974,7 @@
 1090.08
 ],
 "heading": 1.5097,
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_middle_a_m",
 "who": "painter at an easel",
 "lines": {
 "default": [
@@ -5991,7 +5991,7 @@
 -108.0
 ],
 "heading": 0.3857,
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_adult_a_f",
 "who": "girl who rides every week",
 "lines": {
 "default": [
@@ -6007,7 +6007,7 @@
 1025.37
 ],
 "heading": -0.4032,
-"model": "npc_tr1010_sister",
+"model": "npc_za_gf_veteran_f",
 "who": "lady with a Persian in her basket",
 "lines": {
 "default": [
@@ -6024,7 +6024,7 @@
 25.02
 ],
 "heading": -0.5428,
-"model": "npc_tr1000_brother",
+"model": "npc_sh_youngM_c",
 "who": "young man who keeps getting lost",
 "lines": {
 "default": [
@@ -6040,7 +6040,7 @@
 502.02
 ],
 "heading": -0.9076,
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_police",
 "who": "road officer",
 "lines": {
 "default": [
@@ -6064,7 +6064,7 @@
 -60.03
 ],
 "heading": -1.5708,
-"model": "npc_tr1360_grandmother",
+"model": "npc_sh_oldF_b",
 "who": "grandmother knitting by the road",
 "lines": {
 "default": [
@@ -6081,7 +6081,7 @@
 1136.52
 ],
 "heading": 0.1239,
-"model": "npc_tr1000_brother",
+"model": "npc_sh_youngM_c",
 "who": "rider who made it to the bottom",
 "lines": {
 "default": [
@@ -6097,7 +6097,7 @@
 513.72
 ],
 "heading": -1.5708,
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_driver_m",
 "who": "Biker Corey",
 "lines": {
 "default": [
@@ -6141,7 +6141,7 @@
 1029.24
 ],
 "heading": -1.5708,
-"model": "npc_tr1010_sister",
+"model": "npc_za_gf_tall_f",
 "who": "Beauty Samantha",
 "lines": {
 "default": [
@@ -6181,7 +6181,7 @@
 126.72
 ],
 "heading": -1.5708,
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_elite_m",
 "who": "Ace Trainer Johnson",
 "lines": {
 "default": [
@@ -6229,7 +6229,7 @@
 1102.86
 ],
 "heading": -1.5708,
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_elite_f",
 "who": "Ace Trainer Maria",
 "lines": {
 "default": [
@@ -6277,7 +6277,7 @@
 1080.27
 ],
 "heading": 1.5708,
-"model": "npc_tr1350_grandfather",
+"model": "npc_za_dm_businessman_m",
 "who": "Gentleman Orson",
 "lines": {
 "default": [
@@ -6319,7 +6319,7 @@
 -118.98
 ],
 "heading": 3.1416,
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_backpacker_f",
 "who": "Picnicker Dalia",
 "lines": {
 "default": [
@@ -6359,7 +6359,7 @@
 25.02
 ],
 "heading": 1.5708,
-"model": "npc_tr1340_jyouthf",
+"model": "npc_sh_miniskirt",
 "who": "Lass Mila",
 "lines": {
 "default": [
@@ -6399,7 +6399,7 @@
 351.36
 ],
 "heading": -1.5708,
-"model": "npc_tr1400_breseacher",
+"model": "npc_za_dm_middle_a_m_01",
 "who": "Scientist Albert",
 "lines": {
 "default": [
@@ -6440,7 +6440,7 @@
 936.36
 ],
 "heading": 3.1416,
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_backpacker_m",
 "who": "Hiker Farkas",
 "lines": {
 "default": [
@@ -6480,7 +6480,7 @@
 617.31
 ],
 "heading": 3.1416,
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_fm_jogger_m",
 "who": "Coach Trainer Grantley",
 "lines": {
 "default": [
@@ -6528,7 +6528,7 @@
 728.37
 ],
 "heading": 0.0,
-"model": "npc_tr1400_breseacher",
+"model": "npc_za_dm_middle_a_m_01",
 "who": "Scientist Elton",
 "lines": {
 "default": [
@@ -6584,7 +6584,7 @@
 1137.78
 ],
 "heading": 0.0,
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_backpacker_f",
 "who": "Picnicker Misaki",
 "lines": {
 "default": [
@@ -6634,7 +6634,7 @@
 -59.58
 ],
 "heading": 1.5708,
-"model": "npc_tr1010_sister",
+"model": "npc_sh_model",
 "who": "Beauty Alexis",
 "lines": {
 "default": [
@@ -6674,7 +6674,7 @@
 -28.08
 ],
 "heading": 0.0,
-"model": "npc_tr1340_jyouthf",
+"model": "npc_sh_miniskirt",
 "who": "Lass Aoi",
 "lines": {
 "default": [
@@ -6715,7 +6715,7 @@
 1460.43
 ],
 "heading": 0.0,
-"model": "npc_tr1000_brother",
+"model": "npc_sh_birddriver",
 "who": "Bird Keeper Jacob",
 "lines": {
 "default": [
@@ -6763,7 +6763,7 @@
 1511.64
 ],
 "heading": 3.1416,
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_birddriver",
 "who": "Bird Keeper Ramiro",
 "lines": {
 "default": [
@@ -6810,7 +6810,7 @@
 1458.27
 ],
 "heading": 1.5708,
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_adult_a_m_01",
 "who": "Bird Keeper Wilton",
 "lines": {
 "default": [
@@ -6854,7 +6854,7 @@
 1511.1
 ],
 "heading": 3.1416,
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_adult_a_m_01",
 "who": "Bird Keeper Theo",
 "lines": {
 "default": [
@@ -6894,7 +6894,7 @@
 1450.71
 ],
 "heading": 0.0,
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_bu_child_a_m_02",
 "who": "Bug Catcher Jake",
 "lines": {
 "default": [
@@ -6934,7 +6934,7 @@
 1671.03
 ],
 "heading": 0.0,
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_workerF",
 "who": "lifeguard at the Fuchsia end of the beach",
 "lines": {
 "default": [
@@ -6959,7 +6959,7 @@
 1664.73
 ],
 "heading": 0.7749,
-"model": "npc_tr1340_jyouthf",
+"model": "npc_za_bu_child_a_f_01",
 "who": "little girl at the beach with her dad",
 "lines": {
 "default": [
@@ -6980,7 +6980,7 @@
 1675.53
 ],
 "heading": -2.707,
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_angler",
 "who": "fisherman who works the shallows off Fuchsia",
 "lines": {
 "default": [
@@ -7001,7 +7001,7 @@
 1736.37
 ],
 "heading": 0.0,
-"model": "npc_tr1000_brother",
+"model": "npc_za_fm_hunk_m_01",
 "who": "Swimmer Richard",
 "lines": {
 "default": [
@@ -7041,7 +7041,7 @@
 1724.58
 ],
 "heading": -1.5708,
-"model": "npc_tr1000_brother",
+"model": "npc_za_fm_hunk_m_01",
 "who": "Swimmer Reece",
 "lines": {
 "default": [
@@ -7081,7 +7081,7 @@
 2007.81
 ],
 "heading": -1.5708,
-"model": "npc_tr1000_brother",
+"model": "npc_za_fm_hunk_m_01",
 "who": "Swimmer David",
 "lines": {
 "default": [
@@ -7135,7 +7135,7 @@
 1865.88
 ],
 "heading": 0.0,
-"model": "npc_tr1010_sister",
+"model": "npc_za_gf_tall_f_01",
 "who": "Beauty Alice",
 "lines": {
 "default": [
@@ -7179,7 +7179,7 @@
 2080.17
 ],
 "heading": -1.5708,
-"model": "npc_tr1010_sister",
+"model": "npc_sh_model",
 "who": "Beauty Connie",
 "lines": {
 "default": [
@@ -7219,7 +7219,7 @@
 2115.27
 ],
 "heading": 0.0,
-"model": "npc_tr1010_sister",
+"model": "npc_za_gf_tall_f_01",
 "who": "Beauty Anya",
 "lines": {
 "default": [
@@ -7263,7 +7263,7 @@
 1917.0
 ],
 "heading": 3.1416,
-"model": "npc_tr1000_brother",
+"model": "npc_za_fm_hunk_m_01",
 "who": "Swimmer Axle",
 "lines": {
 "default": [
@@ -7317,7 +7317,7 @@
 1984.68
 ],
 "heading": 0.0,
-"model": "npc_tr1000_brother",
+"model": "npc_za_fm_hunk_m_01",
 "who": "Swimmer Douglas",
 "lines": {
 "default": [
@@ -7366,7 +7366,7 @@
 1702.89
 ],
 "heading": -1.5708,
-"model": "npc_tr1010_sister",
+"model": "npc_za_gf_tall_f",
 "who": "Beauty Jo",
 "lines": {
 "default": [
@@ -7406,7 +7406,7 @@
 1931.4
 ],
 "heading": -1.5708,
-"model": "npc_tr1010_sister",
+"model": "npc_za_gf_tall_f",
 "who": "Beauty Beverly",
 "lines": {
 "default": [
@@ -7446,7 +7446,7 @@
 2149.29
 ],
 "heading": 3.1416,
-"model": "npc_tr1010_sister",
+"model": "npc_za_gf_tall_f",
 "who": "Beauty Shelly",
 "lines": {
 "default": [
@@ -7486,7 +7486,7 @@
 2074.05
 ],
 "heading": -0.9303,
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_artist_f",
 "who": "woman from the Seafoam shore who leaves berries on the bridge every morning",
 "lines": {
 "default": [
@@ -7517,7 +7517,7 @@
 2125.53
 ],
 "heading": 0.0,
-"model": "npc_tr1000_brother",
+"model": "npc_za_fm_hunk_m_01",
 "who": "Swimmer Darrin",
 "lines": {
 "default": [
@@ -7561,7 +7561,7 @@
 2032.83
 ],
 "heading": 0.0,
-"model": "npc_tr1010_sister",
+"model": "npc_za_gf_tall_f",
 "who": "Beauty Shirley",
 "lines": {
 "default": [
@@ -7619,7 +7619,7 @@
 2183.49
 ],
 "heading": 3.1416,
-"model": "npc_tr1010_sister",
+"model": "npc_sh_model",
 "who": "Beauty Tessa",
 "lines": {
 "default": [
@@ -7659,7 +7659,7 @@
 2064.78
 ],
 "heading": 3.1416,
-"model": "npc_tr1400_breseacher",
+"model": "npc_za_dm_middle_a_m_01",
 "who": "Scientist Francis",
 "lines": {
 "default": [
@@ -7708,7 +7708,7 @@
 2147.13
 ],
 "heading": 0.0,
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_backpacker_f",
 "who": "Picnicker Irene",
 "lines": {
 "default": [
@@ -7756,7 +7756,7 @@
 2024.82
 ],
 "heading": 0.0,
-"model": "npc_tr1000_brother",
+"model": "npc_za_fm_hunk_m_01",
 "who": "Swimmer Dean",
 "lines": {
 "default": [
@@ -7804,7 +7804,7 @@
 2083.5
 ],
 "heading": 0.0,
-"model": "npc_tr1000_brother",
+"model": "npc_sh_birddriver",
 "who": "Bird Keeper Roger",
 "lines": {
 "default": [
@@ -7866,7 +7866,7 @@
 2129.22
 ],
 "heading": 0.0,
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_backpacker_f",
 "who": "Picnicker Missy",
 "lines": {
 "default": [
@@ -7906,7 +7906,7 @@
 2129.13
 ],
 "heading": 3.1416,
-"model": "npc_tr1010_sister",
+"model": "npc_sh_model",
 "who": "Beauty Nora",
 "lines": {
 "default": [
@@ -7946,7 +7946,7 @@
 2069.73
 ],
 "heading": 0.0,
-"model": "npc_tr1010_sister",
+"model": "npc_za_gf_tall_f",
 "who": "Beauty Melissa",
 "lines": {
 "default": [
@@ -7990,7 +7990,7 @@
 2177.73
 ],
 "heading": 3.1416,
-"model": "npc_tr1010_sister",
+"model": "npc_za_gf_tall_f",
 "who": "Beauty Hansol",
 "lines": {
 "default": [
@@ -8030,7 +8030,7 @@
 1974.33
 ],
 "heading": 0.0,
-"model": "npc_tr1010_sister",
+"model": "npc_za_gf_tall_f",
 "who": "Beauty Prita",
 "lines": {
 "default": [
@@ -8070,7 +8070,7 @@
 2071.17
 ],
 "heading": -1.5708,
-"model": "npc_tr1400_breseacher",
+"model": "npc_za_dm_middle_a_m_01",
 "who": "Scientist Melvin",
 "lines": {
 "default": [
@@ -8117,7 +8117,7 @@
 2143.8
 ],
 "heading": -1.5708,
-"model": "npc_tr1010_sister",
+"model": "npc_za_gf_tall_f_01",
 "who": "Beauty Rose",
 "lines": {
 "default": [
@@ -8163,7 +8163,7 @@
 2146.23
 ],
 "heading": 3.1416,
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_elite_m",
 "who": "Ace Trainer Marty",
 "lines": {
 "default": [
@@ -8207,7 +8207,7 @@
 1345.23
 ],
 "heading": 3.1416,
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_angler",
 "who": "Fisherman Ronald",
 "lines": {
 "default": [
@@ -8251,7 +8251,7 @@
 1338.93
 ],
 "heading": 0.0,
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_angler",
 "who": "Fisherman Wade",
 "lines": {
 "default": [
@@ -8311,7 +8311,7 @@
 1852.2
 ],
 "heading": 0.0,
-"model": "npc_tr1000_brother",
+"model": "npc_za_fm_hunk_m_01",
 "who": "Swimmer Jerome",
 "lines": {
 "default": [
@@ -8351,7 +8351,7 @@
 1720.17
 ],
 "heading": 1.5708,
-"model": "npc_tr1000_brother",
+"model": "npc_za_fm_hunk_m_01",
 "who": "Swimmer Roland",
 "lines": {
 "default": [
@@ -8395,7 +8395,7 @@
 1585.44
 ],
 "heading": -1.5708,
-"model": "npc_tr1000_brother",
+"model": "npc_za_fm_hunk_m_01",
 "who": "Swimmer Jack",
 "lines": {
 "default": [
@@ -8443,7 +8443,7 @@
 1688.04
 ],
 "heading": 1.5708,
-"model": "npc_tr1000_brother",
+"model": "npc_sh_muscle_a",
 "who": "Sailor Claude",
 "lines": {
 "default": [
@@ -8500,7 +8500,7 @@
 1642.14
 ],
 "heading": 0.0,
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_angler",
 "who": "Fisherman Nolan",
 "lines": {
 "default": [
@@ -8544,7 +8544,7 @@
 1507.68
 ],
 "heading": 1.5708,
-"model": "npc_tr1000_brother",
+"model": "npc_za_fm_hunk_m_01",
 "who": "Swimmer Spencer",
 "lines": {
 "default": [
@@ -8588,7 +8588,7 @@
 1484.73
 ],
 "heading": 0.0,
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_fm_hunk_m",
 "who": "Roughneck Martin",
 "lines": {
 "default": [
@@ -8632,7 +8632,7 @@
 1889.73
 ],
 "heading": 1.5708,
-"model": "npc_tr1010_sister",
+"model": "npc_za_gf_tall_f_01",
 "who": "Beauty Nicole",
 "lines": {
 "default": [
@@ -8672,7 +8672,7 @@
 1760.31
 ],
 "heading": -1.5708,
-"model": "npc_tr1010_sister",
+"model": "npc_sh_model",
 "who": "Beauty Jill",
 "lines": {
 "default": [
@@ -8712,7 +8712,7 @@
 1379.43
 ],
 "heading": -1.5708,
-"model": "npc_tr1010_sister",
+"model": "npc_za_gf_tall_f",
 "who": "Beauty Haruka",
 "lines": {
 "default": [
@@ -8752,7 +8752,7 @@
 1380.15
 ],
 "heading": -1.5708,
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_battlegirl_f",
 "who": "Coach Trainer Pam",
 "lines": {
 "default": [
@@ -8802,7 +8802,7 @@
 310.23
 ],
 "heading": 4.7124,
-"model": "npc_tr1350_grandfather",
+"model": "npc_sh_oldM_a",
 "who": "old villager, veteran: raised tracker Growlithe in the war; lives on the road to the falls",
 "lines": {
 "default": [
@@ -8830,7 +8830,7 @@
 17.28
 ],
 "heading": 0.0,
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_adult_b_m",
 "who": "League road official near the Plateau end",
 "lines": {
 "default": [
@@ -8851,7 +8851,7 @@
 -63.72
 ],
 "heading": 0.0,
-"model": "npc_tr1350_grandfather",
+"model": "npc_sh_oldM_c",
 "who": "veteran; an old tracker who worked with the Arcanine now posted at Tohjo Falls",
 "lines": {
 "default": [
@@ -8875,7 +8875,7 @@
 -216.72
 ],
 "heading": 0.0,
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_police",
 "who": "police officer on the Route 23 patrol",
 "lines": {
 "default": [
@@ -8899,7 +8899,7 @@
 -774.72
 ],
 "heading": 0.0,
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_adult_a_f_01",
 "who": "young woman trainer on her fourth try at Victory Road",
 "lines": {
 "default": [
@@ -8916,7 +8916,7 @@
 -1062.72
 ],
 "heading": 0.0,
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_middle_a_m",
 "who": "gate guard at the Victory Road entrance",
 "lines": {
 "default": [
@@ -8933,7 +8933,7 @@
 -311.22
 ],
 "heading": 0.0,
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_wondervogel",
 "who": "hiker who digs in the cliffs",
 "lines": {
 "default": [
@@ -8950,7 +8950,7 @@
 -473.22
 ],
 "heading": 0.0,
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_bu_child_a_m_01",
 "who": "little boy waiting for his sister",
 "lines": {
 "default": [
@@ -8967,7 +8967,7 @@
 -680.22
 ],
 "heading": 3.1416,
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_elite_m",
 "who": "Ace Trainer Percy",
 "lines": {
 "default": [
@@ -9007,7 +9007,7 @@
 -852.84
 ],
 "heading": 1.5708,
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_elite_m",
 "who": "Ace Trainer Carlton",
 "lines": {
 "default": [
@@ -9047,7 +9047,7 @@
 -403.65
 ],
 "heading": 1.5708,
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_elite_m",
 "who": "Ace Trainer Jirard",
 "lines": {
 "default": [
@@ -9087,7 +9087,7 @@
 -1073.52
 ],
 "heading": 0.0,
-"model": "npc_tr1010_sister",
+"model": "npc_sh_miniskirt",
 "who": "Lass Sal",
 "lines": {
 "default": [
@@ -9127,7 +9127,7 @@
 -1188.72
 ],
 "heading": 0.0,
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_elite_m",
 "who": "Ace Trainer Edmund",
 "lines": {
 "default": [
@@ -9169,7 +9169,7 @@
 -1750.05
 ],
 "heading": 0.0,
-"model": "npc_tr1350_grandfather",
+"model": "npc_sh_oldM_b",
 "who": "old man who started the five-Trainer bridge challenge",
 "lines": {
 "default": [
@@ -9186,7 +9186,7 @@
 -1982.25
 ],
 "heading": 4.7124,
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_angler",
 "who": "fisherman at the north end of the bridge",
 "lines": {
 "default": [
@@ -9206,7 +9206,7 @@
 -2092.05
 ],
 "heading": 0.356,
-"model": "npc_tr1010_sister",
+"model": "npc_za_gf_tall_f",
 "who": "young woman walking to the Cape with her boyfriend",
 "lines": {
 "default": [
@@ -9226,7 +9226,7 @@
 -2096.55
 ],
 "heading": 0.0,
-"model": "npc_tr1000_brother",
+"model": "npc_sh_youngM_c",
 "who": "young man, her boyfriend, nervous",
 "lines": {
 "default": [
@@ -9237,12 +9237,12 @@
 {
 "zone": "road024",
 "pos": [
--89.91,
+-88.56,
 12.35,
--1682.55
+-1683.41
 ],
 "heading": -1.5708,
-"model": "npc_tr1340_jyouthf",
+"model": "npc_sh_childrenF_b",
 "who": "little girl training in secret",
 "lines": {
 "default": [
@@ -9258,7 +9258,7 @@
 -1943.55
 ],
 "heading": -1.5708,
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_dm_backpacker_m",
 "who": "Camper Kevin",
 "lines": {
 "default": [
@@ -9304,7 +9304,7 @@
 -1907.55
 ],
 "heading": 1.5708,
-"model": "npc_tr1340_jyouthf",
+"model": "npc_sh_miniskirt",
 "who": "Lass Reli",
 "lines": {
 "default": [
@@ -9344,7 +9344,7 @@
 -1871.55
 ],
 "heading": -1.5708,
-"model": "npc_tr1320_jchildm",
+"model": "npc_sh_shortpants",
 "who": "Youngster Timmy",
 "lines": {
 "default": [
@@ -9384,7 +9384,7 @@
 -1835.55
 ],
 "heading": 1.5708,
-"model": "npc_tr1340_jyouthf",
+"model": "npc_sh_miniskirt",
 "who": "Lass Ali",
 "lines": {
 "default": [
@@ -9424,7 +9424,7 @@
 -1799.55
 ],
 "heading": -1.5708,
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_bu_child_a_m",
 "who": "Bug Catcher Cale",
 "lines": {
 "default": [
@@ -9464,7 +9464,7 @@
 -1921.05
 ],
 "heading": 0.0,
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_dm_backpacker_m",
 "who": "Camper Shane",
 "lines": {
 "default": [
@@ -9504,7 +9504,7 @@
 -2008.17
 ],
 "heading": 0.0,
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_bu_schoolkids_m",
 "who": "Bug Catcher Olly",
 "lines": {
 "default": [
@@ -9544,7 +9544,7 @@
 -1920.24
 ],
 "heading": -1.5708,
-"model": "npc_tr1010_sister",
+"model": "npc_sh_miniskirt",
 "who": "Lass Summer",
 "lines": {
 "default": [
@@ -9584,7 +9584,7 @@
 -2083.41
 ],
 "heading": 1.5708,
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_wondervogel",
 "who": "Hiker Franklin",
 "lines": {
 "default": [
@@ -9624,7 +9624,7 @@
 -2042.73
 ],
 "heading": 3.1416,
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_angler",
 "who": "Fisherman Wayne",
 "lines": {
 "default": [
@@ -9668,7 +9668,7 @@
 -2101.05
 ],
 "heading": 0.0,
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_adult_a_m_01",
 "who": "Bird Keeper Joey",
 "lines": {
 "default": [
@@ -9714,7 +9714,7 @@
 -2091.42
 ],
 "heading": 0.0,
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_bu_schoolkids_m",
 "who": "Youngster Dan",
 "lines": {
 "default": [
@@ -9764,7 +9764,7 @@
 -2037.42
 ],
 "heading": 3.1416,
-"model": "npc_tr1340_jyouthf",
+"model": "npc_za_df_backpacker_f",
 "who": "Picnicker Kelsey",
 "lines": {
 "default": [
@@ -9804,7 +9804,7 @@
 -2083.05
 ],
 "heading": 0.0,
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_dm_backpacker_m",
 "who": "Camper Dustin",
 "lines": {
 "default": [
@@ -9844,7 +9844,7 @@
 -2037.51
 ],
 "heading": 3.1416,
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_backpacker_m",
 "who": "Hiker Nob",
 "lines": {
 "default": [
@@ -9888,7 +9888,7 @@
 -2055.78
 ],
 "heading": 1.5708,
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_bu_schoolkids_m",
 "who": "Youngster Chad",
 "lines": {
 "default": [
@@ -9928,7 +9928,7 @@
 -2055.87
 ],
 "heading": -1.5708,
-"model": "npc_tr1340_jyouthf",
+"model": "npc_sh_miniskirt",
 "who": "Lass Haley",
 "lines": {
 "default": [
@@ -9972,7 +9972,7 @@
 -2029.14
 ],
 "heading": 1.5708,
-"model": "npc_tr1000_brother",
+"model": "npc_za_gm_tall_m",
 "who": "Psychic Harrison",
 "lines": {
 "default": [
@@ -10012,7 +10012,7 @@
 -2073.24
 ],
 "heading": 0.0,
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_battlegirl_f",
 "who": "Coach Trainer Amala",
 "lines": {
 "default": [
@@ -10052,7 +10052,7 @@
 1061.73
 ],
 "heading": 4.7124,
-"model": "npc_tr1010_sister",
+"model": "npc_za_gf_tall_f",
 "who": "girl whose Pidgey roosts on the fence",
 "lines": {
 "default": [
@@ -10069,7 +10069,7 @@
 899.73
 ],
 "heading": 0.0,
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_middleM_c",
 "who": "radio repairman; half the town brings him their sets",
 "lines": {
 "default": [
@@ -10093,7 +10093,7 @@
 915.03
 ],
 "heading": 3.1416,
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_angler",
 "who": "fisherman at the south shore (the sea road to Cinnabar)",
 "lines": {
 "default": [
@@ -10117,7 +10117,7 @@
 1021.23
 ],
 "heading": 0.0,
-"model": "npc_tr1360_grandmother",
+"model": "npc_za_df_old_a_f",
 "who": "old woman, knew Red as a boy",
 "lines": {
 "default": [
@@ -10141,7 +10141,7 @@
 899.73
 ],
 "heading": 0.0,
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_bu_schoolkids_m",
 "who": "small boy, waiting to turn ten",
 "lines": {
 "default": [
@@ -10156,12 +10156,12 @@
 {
 "zone": "town001",
 "pos": [
--1439.73,
+-1440.91,
 5.83,
-899.73
+900.81
 ],
 "heading": 0.0,
-"model": "npc_tr1000_brother",
+"model": "npc_za_gm_tall_m_01",
 "who": "young man who runs Route 1 every morning",
 "lines": {
 "default": [
@@ -10173,12 +10173,12 @@
 {
 "zone": "town001",
 "pos": [
--1439.73,
+-1439.59,
 5.83,
-899.73
+898.14
 ],
 "heading": 0.0,
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_adult_b_f",
 "who": "woman with a carrot patch by the lab",
 "lines": {
 "default": [
@@ -10197,12 +10197,12 @@
 {
 "zone": "town001",
 "pos": [
--1439.73,
+-1438.76,
 5.83,
-899.73
+901.0
 ],
 "heading": 0.0,
-"model": "npc_tr1340_jyouthf",
+"model": "npc_za_bu_child_a_f_02",
 "who": "little girl, {R}’s biggest fan",
 "lines": {
 "default": [
@@ -10213,12 +10213,12 @@
 {
 "zone": "town001",
 "pos": [
--1439.73,
+-1441.31,
 5.83,
-899.73
+899.45
 ],
 "heading": 0.0,
-"model": "npc_tr1350_grandfather",
+"model": "npc_za_dm_old_a_m",
 "who": "retired postman on the bench",
 "lines": {
 "default": [
@@ -10239,7 +10239,7 @@
 960.3
 ],
 "heading": 0.0,
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_tourist_f",
 "who": "mother whose son left on his journey this spring",
 "lines": {
 "default": [
@@ -10260,7 +10260,7 @@
 991.35
 ],
 "heading": 0.0,
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_adult_a_f_02",
 "who": "teenage girl who grew up next to the lab",
 "lines": {
 "default": [
@@ -10280,7 +10280,7 @@
 425.7
 ],
 "heading": 0.0,
-"model": "npc_tr1350_grandfather",
+"model": "npc_sh_oldM_c",
 "who": "old man who always meant to challenge the Gym",
 "lines": {
 "default": [
@@ -10303,7 +10303,7 @@
 355.68
 ],
 "heading": 0.0,
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_bu_child_a_m_02",
 "who": "boy whose Pokémon naps in its ball",
 "lines": {
 "default": [
@@ -10322,7 +10322,7 @@
 437.94
 ],
 "heading": 0.0,
-"model": "npc_tr1320_jchildm",
+"model": "npc_sh_childrenM_a",
 "who": "bug catcher who learned about Weedle the hard way",
 "lines": {
 "default": [
@@ -10338,7 +10338,7 @@
 246.24
 ],
 "heading": 3.1416,
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_adult_b_f_01",
 "who": "woman who takes food up to the dogs at the falls",
 "lines": {
 "default": [
@@ -10365,7 +10365,7 @@
 401.4
 ],
 "heading": 0.0,
-"model": "npc_tr1010_sister",
+"model": "npc_za_gf_tall_f",
 "who": "girl whose Gloom lives in the flowerbed",
 "lines": {
 "default": [
@@ -10381,7 +10381,7 @@
 485.73
 ],
 "heading": 4.7124,
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_adult_b_m_01",
 "who": "man who can always spot a Pallet kid",
 "lines": {
 "default": [
@@ -10400,7 +10400,7 @@
 481.23
 ],
 "heading": 0.0,
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_adult_a_f_01",
 "who": "girl who wants to be a Breeder",
 "lines": {
 "default": [
@@ -10419,7 +10419,7 @@
 303.93
 ],
 "heading": 0.0,
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_workerF",
 "who": "worker painting the fences",
 "lines": {
 "default": [
@@ -10438,7 +10438,7 @@
 346.23
 ],
 "heading": 0.0,
-"model": "npc_tr1360_grandmother",
+"model": "npc_za_df_old_a_f",
 "who": "old woman who remembers a quiet boy from Pallet",
 "lines": {
 "default": [
@@ -10455,7 +10455,7 @@
 314.73
 ],
 "heading": 3.1416,
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_middleM_b",
 "who": "father, up from Fuchsia for his daughter’s Gym try",
 "lines": {
 "default": [
@@ -10471,7 +10471,7 @@
 314.73
 ],
 "heading": 3.1416,
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_artist_f",
 "who": "mother, up from Fuchsia",
 "lines": {
 "default": [
@@ -10490,7 +10490,7 @@
 319.23
 ],
 "heading": 3.1416,
-"model": "npc_tr1340_jyouthf",
+"model": "npc_za_bu_child_a_f_02",
 "who": "their daughter, about to challenge the Gym",
 "lines": {
 "default": [
@@ -10506,7 +10506,7 @@
 244.44
 ],
 "heading": 1.5708,
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_adult_a_m",
 "who": "boy watching who goes into the Gym",
 "lines": {
 "default": [
@@ -10526,7 +10526,7 @@
 244.44
 ],
 "heading": 4.7124,
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_adult_b_f_01",
 "who": "his friend",
 "lines": {
 "default": [
@@ -10542,7 +10542,7 @@
 321.75
 ],
 "heading": 0.0,
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_ff_police_f",
 "who": "the Officer on duty",
 "lines": {
 "default": [
@@ -10572,7 +10572,7 @@
 401.94
 ],
 "heading": -1.5708,
-"model": "npc_tr1010_sister",
+"model": "npc_sh_miniskirt",
 "who": "Lass Amy",
 "lines": {
 "default": [
@@ -10612,7 +10612,7 @@
 482.85
 ],
 "heading": 1.5708,
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_gm_tall_m",
 "who": "Psychic Angelo",
 "lines": {
 "default": [
@@ -10652,7 +10652,7 @@
 -1716.3
 ],
 "heading": 0.0,
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_adult_b_f_01",
 "who": "woman who walks up Mt. Moon on clear nights",
 "lines": {
 "default": [
@@ -10673,7 +10673,7 @@
 -1896.3
 ],
 "heading": 0.0,
-"model": "npc_tr1000_brother",
+"model": "npc_za_gm_tall_m_01",
 "who": "young man, hiking-town local",
 "lines": {
 "default": [
@@ -10694,7 +10694,7 @@
 -1720.8
 ],
 "heading": 0.0,
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_bu_child_a_m",
 "who": "teen who sweeps the museum steps",
 "lines": {
 "default": [
@@ -10712,7 +10712,7 @@
 -1783.8
 ],
 "heading": 0.0,
-"model": "npc_tr1350_grandfather",
+"model": "npc_sh_oldM_b",
 "who": "old gardener, Geodude in his flower beds",
 "lines": {
 "default": [
@@ -10729,7 +10729,7 @@
 -1657.8
 ],
 "heading": 0.0,
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_middle_a_f",
 "who": "baker who opens early for hikers",
 "lines": {
 "default": [
@@ -10750,7 +10750,7 @@
 -1722.6
 ],
 "heading": 0.0,
-"model": "npc_tr1340_jyouthf",
+"model": "npc_za_bu_child_a_f",
 "who": "girl with her Caterpie",
 "lines": {
 "default": [
@@ -10767,7 +10767,7 @@
 -1654.2
 ],
 "heading": 1.5708,
-"model": "npc_tr1350_grandfather",
+"model": "npc_sh_oldM_a",
 "who": "old man on the bench, weather watcher",
 "lines": {
 "default": [
@@ -10791,7 +10791,7 @@
 -1654.2
 ],
 "heading": 4.7124,
-"model": "npc_tr1360_grandmother",
+"model": "npc_za_df_old_a_f",
 "who": "old woman on the bench, his opponent",
 "lines": {
 "default": [
@@ -10812,7 +10812,7 @@
 -1824.3
 ],
 "heading": 0.0,
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_backpacker_m",
 "who": "hiker cooling off at the foot of the mountain",
 "lines": {
 "default": [
@@ -10836,7 +10836,7 @@
 -1645.2
 ],
 "heading": 3.1416,
-"model": "npc_tr1320_jchildm",
+"model": "npc_sh_childrenM_b",
 "who": "boy who brings the bench players tea",
 "lines": {
 "default": [
@@ -10853,7 +10853,7 @@
 -1824.3
 ],
 "heading": 0.0,
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_fm_operator_m",
 "who": "stonemason",
 "lines": {
 "default": [
@@ -10874,7 +10874,7 @@
 -1869.3
 ],
 "heading": 4.7124,
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_adult_b_f",
 "who": "mother of the boy who wants to ride a Pokémon",
 "lines": {
 "default": [
@@ -10891,7 +10891,7 @@
 -1873.8
 ],
 "heading": -0.7854,
-"model": "npc_tr1320_jchildm",
+"model": "npc_sh_childrenM_b",
 "who": "boy who wants to ride a Pokémon",
 "lines": {
 "default": [
@@ -10908,7 +10908,7 @@
 -1771.29
 ],
 "heading": 0.0,
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_adult_a_f_02",
 "who": "young woman whose cousin lives in Johto",
 "lines": {
 "default": [
@@ -10929,7 +10929,7 @@
 -1752.3
 ],
 "heading": 0.0,
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_police",
 "who": "town police officer",
 "lines": {
 "default": [
@@ -10960,7 +10960,7 @@
 -1612.8
 ],
 "heading": -0.4485,
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_artist_f",
 "who": "woman who remembers Red's first Gym win",
 "lines": {
 "default": [
@@ -10980,7 +10980,7 @@
 -1713.33
 ],
 "heading": -1.5708,
-"model": "npc_tr1010_sister",
+"model": "npc_sh_miniskirt",
 "who": "Lass Emma",
 "lines": {
 "default": [
@@ -11021,7 +11021,7 @@
 -1623.6
 ],
 "heading": 2.4435,
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_adult_a_m_01",
 "who": "Bird Keeper Ralph",
 "lines": {
 "default": [
@@ -11061,7 +11061,7 @@
 -1489.5
 ],
 "heading": 4.7124,
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_fm_operator_m",
 "who": "carpenter who mends the bridge rails",
 "lines": {
 "default": [
@@ -11078,7 +11078,7 @@
 -1671.03
 ],
 "heading": 0.0,
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_adult_a_m_02",
 "who": "young man who runs to the Cape every morning",
 "lines": {
 "default": [
@@ -11098,7 +11098,7 @@
 -1477.44
 ],
 "heading": 1.5708,
-"model": "npc_tr1360_grandmother",
+"model": "npc_za_df_old_a_f",
 "who": "old woman with an Oddish that loves the river",
 "lines": {
 "default": [
@@ -11115,7 +11115,7 @@
 -1529.55
 ],
 "heading": 0.0,
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_bu_schoolkids_m",
 "who": "small boy who plans to challenge Misty",
 "lines": {
 "default": [
@@ -11132,7 +11132,7 @@
 -1580.13
 ],
 "heading": 0.0,
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_ff_police_f",
 "who": "police officer, the town beat",
 "lines": {
 "default": [
@@ -11153,7 +11153,7 @@
 -1555.92
 ],
 "heading": 0.0,
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_adult_a_f_02",
 "who": "young woman whose Psyduck won’t listen",
 "lines": {
 "default": [
@@ -11171,7 +11171,7 @@
 -1648.53
 ],
 "heading": 0.0,
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_ff_delivery_f",
 "who": "Power Plant night-shift worker who lives in Cerulean",
 "lines": {
 "default": [
@@ -11197,7 +11197,7 @@
 -1489.05
 ],
 "heading": 1.5708,
-"model": "npc_tr1350_grandfather",
+"model": "npc_sh_oldM_b",
 "who": "old man who fished the river forty years",
 "lines": {
 "default": [
@@ -11220,7 +11220,7 @@
 -1678.5
 ],
 "heading": 3.1416,
-"model": "npc_tr1340_jyouthf",
+"model": "npc_za_bu_child_a_f",
 "who": "little girl who loves the old Bike Shop",
 "lines": {
 "default": [
@@ -11237,7 +11237,7 @@
 -1648.53
 ],
 "heading": 0.0,
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_middleM_c",
 "who": "tourist couple’s husband, here for the sights",
 "lines": {
 "default": [
@@ -11258,7 +11258,7 @@
 -1594.35
 ],
 "heading": 0.0,
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_adult_b_m",
 "who": "guard at Cerulean Cave",
 "lines": {
 "default": [
@@ -11275,7 +11275,7 @@
 -1558.08
 ],
 "heading": -0.7854,
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_adult_a_f",
 "who": "young woman out walking with her friend",
 "lines": {
 "default": [
@@ -11294,7 +11294,7 @@
 -1553.4
 ],
 "heading": 2.0944,
-"model": "npc_tr1000_brother",
+"model": "npc_sh_youngM_b",
 "who": "young man, her friend",
 "lines": {
 "default": [
@@ -11310,7 +11310,7 @@
 -1490.85
 ],
 "heading": 0.0,
-"model": "npc_tr1360_grandmother",
+"model": "npc_sh_oldF_b",
 "who": "old woman who lives by the house with the patched wall",
 "lines": {
 "default": [
@@ -11327,7 +11327,7 @@
 -1570.95
 ],
 "heading": 0.0,
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_adult_b_f_01",
 "who": "schoolteacher with her class",
 "lines": {
 "default": [
@@ -11346,7 +11346,7 @@
 -1570.95
 ],
 "heading": 0.0,
-"model": "npc_tr1320_jchildm",
+"model": "npc_sh_childrenM_c",
 "who": "schoolboy on the class trip",
 "lines": {
 "default": [
@@ -11362,7 +11362,7 @@
 -1570.95
 ],
 "heading": 0.0,
-"model": "npc_tr1340_jyouthf",
+"model": "npc_za_bu_child_a_f",
 "who": "schoolgirl on the class trip",
 "lines": {
 "default": [
@@ -11378,7 +11378,7 @@
 -1570.95
 ],
 "heading": 0.0,
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_bu_schoolkids_m",
 "who": "schoolboy who saw the bridge Electabuzz on TV",
 "lines": {
 "default": [
@@ -11397,7 +11397,7 @@
 -1710.27
 ],
 "heading": 0.0,
-"model": "npc_tr1000_brother",
+"model": "npc_sh_karate",
 "who": "Black Belt Yuen",
 "lines": {
 "default": [
@@ -11437,7 +11437,7 @@
 -1648.53
 ],
 "heading": 0.0,
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_fm_jogger_m",
 "who": "Coach Trainer Harjit",
 "lines": {
 "default": [
@@ -11493,7 +11493,7 @@
 -1614.87
 ],
 "heading": 1.5708,
-"model": "npc_tr1010_sister",
+"model": "npc_za_gf_tall_f_01",
 "who": "Beauty Camille",
 "lines": {
 "default": [
@@ -11533,7 +11533,7 @@
 -1593.99
 ],
 "heading": 1.5708,
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_occult_f",
 "who": "Psychic Avery",
 "lines": {
 "default": [
@@ -11573,7 +11573,7 @@
 -335.25
 ],
 "heading": 0.0,
-"model": "npc_tr1320_jchildm",
+"model": "npc_sh_childrenM_b",
 "who": "a boy asking about ghosts",
 "lines": {
 "default": [
@@ -11589,7 +11589,7 @@
 -335.79
 ],
 "heading": 1.5708,
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_middleMbald_a",
 "who": "a man who likes Lavender quiet",
 "lines": {
 "default": [
@@ -11605,7 +11605,7 @@
 -328.23
 ],
 "heading": 0.0,
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_adult_a_m_01",
 "who": "a young man tired of the old ghost talk",
 "lines": {
 "default": [
@@ -11621,7 +11621,7 @@
 -284.76
 ],
 "heading": 0.0,
-"model": "npc_tr1360_grandmother",
+"model": "npc_sh_oldF_b",
 "who": "an old woman smelling the incense",
 "lines": {
 "default": [
@@ -11637,7 +11637,7 @@
 -277.29
 ],
 "heading": 3.1416,
-"model": "npc_tr1340_jyouthf",
+"model": "npc_sh_childrenF_a",
 "who": "a girl with her Nidoran♀",
 "lines": {
 "default": [
@@ -11653,7 +11653,7 @@
 -317.79
 ],
 "heading": 0.0,
-"model": "npc_tr1340_jyouthf",
+"model": "npc_sh_childrenF_b",
 "who": "a girl who got told on by the Gastly",
 "lines": {
 "default": [
@@ -11669,7 +11669,7 @@
 -297.99
 ],
 "heading": 3.1416,
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_artist_f",
 "who": "a woman whose brother fishes by the Seafoam bridge",
 "lines": {
 "default": [
@@ -11692,7 +11692,7 @@
 -317.79
 ],
 "heading": 0.0,
-"model": "npc_tr1350_grandfather",
+"model": "npc_sh_oldM_c",
 "who": "an old man on a bench who saw Red",
 "lines": {
 "default": [
@@ -11709,7 +11709,7 @@
 -307.62
 ],
 "heading": -1.5708,
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_fm_operator_m",
 "who": "the man who lights the lanterns on the tower path",
 "lines": {
 "default": [
@@ -11728,7 +11728,7 @@
 -222.39
 ],
 "heading": 0.0,
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_middle_a_m",
 "who": "a shopkeeper taking the air",
 "lines": {
 "default": [
@@ -11750,7 +11750,7 @@
 -218.79
 ],
 "heading": 1.5708,
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_adult_a_f_02",
 "who": "a young woman saving up to adopt from the Pokémon House",
 "lines": {
 "default": [
@@ -11767,7 +11767,7 @@
 -349.29
 ],
 "heading": 0.0,
-"model": "npc_tr1360_grandmother",
+"model": "npc_sh_oldF_c",
 "who": "Mr. Fuji's next-door neighbor",
 "lines": {
 "default": [
@@ -11783,7 +11783,7 @@
 -320.94
 ],
 "heading": 0.3491,
-"model": "npc_tr1000_brother",
+"model": "npc_za_gm_tall_m",
 "who": "Psychic Arin",
 "lines": {
 "default": [
@@ -11823,7 +11823,7 @@
 -248.22
 ],
 "heading": 0.0,
-"model": "npc_tr1000_brother",
+"model": "npc_za_gm_tall_m",
 "who": "Psychic Danny",
 "lines": {
 "default": [
@@ -11863,7 +11863,7 @@
 -248.58
 ],
 "heading": -0.3491,
-"model": "npc_tr1000_brother",
+"model": "npc_za_gm_tall_m",
 "who": "Psychic Ross",
 "lines": {
 "default": [
@@ -11903,7 +11903,7 @@
 565.38
 ],
 "heading": 0.0,
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_adult_a_f_02",
 "who": "young woman who runs the harbour wall",
 "lines": {
 "default": [
@@ -11923,7 +11923,7 @@
 510.57
 ],
 "heading": 0.0,
-"model": "npc_tr1350_grandfather",
+"model": "npc_sh_oldM_c",
 "who": "old man who watches the ships",
 "lines": {
 "default": [
@@ -11948,7 +11948,7 @@
 519.3
 ],
 "heading": 4.7124,
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_adult_b_m_01",
 "who": "man whose Machop is flattening his plot",
 "lines": {
 "default": [
@@ -11965,7 +11965,7 @@
 486.27
 ],
 "heading": 0.0,
-"model": "npc_tr1340_jyouthf",
+"model": "npc_za_bu_schoolkids_f",
 "who": "his daughter, bringing lunch",
 "lines": {
 "default": [
@@ -11982,7 +11982,7 @@
 461.7
 ],
 "heading": 0.0,
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_tourist_f",
 "who": "sailor's wife waiting at the quay",
 "lines": {
 "default": [
@@ -12002,7 +12002,7 @@
 461.7
 ],
 "heading": 0.0,
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_fm_operator_m",
 "who": "dock worker with a crate",
 "lines": {
 "default": [
@@ -12022,7 +12022,7 @@
 640.8
 ],
 "heading": 3.1416,
-"model": "npc_tr1350_grandfather",
+"model": "npc_za_dm_old_a_m",
 "who": "old dockhand, a veteran who drove supply carts for Surge's outfit",
 "lines": {
 "default": [
@@ -12049,7 +12049,7 @@
 487.71
 ],
 "heading": -0.6981,
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_bu_schoolkids_m",
 "who": "boy who wants to ride a Lapras",
 "lines": {
 "default": [
@@ -12066,7 +12066,7 @@
 492.3
 ],
 "heading": 0.0,
-"model": "npc_tr1000_brother",
+"model": "npc_sh_youngM_c",
 "who": "young man outside the Gym",
 "lines": {
 "default": [
@@ -12087,7 +12087,7 @@
 550.8
 ],
 "heading": 0.0,
-"model": "npc_tr1340_jyouthf",
+"model": "npc_za_bu_child_a_f_02",
 "who": "girl whose Pikachu will be a Raichu",
 "lines": {
 "default": [
@@ -12098,12 +12098,12 @@
 {
 "zone": "town006",
 "pos": [
-704.25,
+703.07,
 0.66,
-550.8
+551.88
 ],
 "heading": 0.0,
-"model": "npc_tr1360_grandmother",
+"model": "npc_za_df_old_a_f",
 "who": "her grandmother",
 "lines": {
 "default": [
@@ -12119,7 +12119,7 @@
 577.8
 ],
 "heading": 4.7124,
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_angler",
 "who": "fisherman on the pier",
 "lines": {
 "default": [
@@ -12146,7 +12146,7 @@
 586.8
 ],
 "heading": 4.7124,
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_bu_child_a_m_02",
 "who": "the fisherman's son",
 "lines": {
 "default": [
@@ -12162,7 +12162,7 @@
 648.27
 ],
 "heading": -0.7837,
-"model": "npc_tr1000_brother",
+"model": "npc_sh_muscle_a",
 "who": "harbour master",
 "lines": {
 "default": [
@@ -12188,7 +12188,7 @@
 454.5
 ],
 "heading": 1.5708,
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_karate",
 "who": "Black Belt Randy",
 "lines": {
 "default": [
@@ -12229,7 +12229,7 @@
 463.5
 ],
 "heading": 0.0,
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_adult_a_m_01",
 "who": "Bird Keeper Moe",
 "lines": {
 "default": [
@@ -12269,7 +12269,7 @@
 -488.88
 ],
 "heading": 4.7124,
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_adult_a_f_01",
 "who": "girl with a Koffing",
 "lines": {
 "default": [
@@ -12285,7 +12285,7 @@
 -295.29
 ],
 "heading": 1.5708,
-"model": "npc_tr1350_grandfather",
+"model": "npc_sh_oldM_c",
 "who": "old man who loves the Gym",
 "lines": {
 "default": [
@@ -12304,7 +12304,7 @@
 -514.89
 ],
 "heading": 0.0,
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_tourist_f",
 "who": "woman proud of the city",
 "lines": {
 "default": [
@@ -12321,7 +12321,7 @@
 -295.65
 ],
 "heading": 4.7124,
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_adult_b_m",
 "who": "man who lost at the Game Corner",
 "lines": {
 "default": [
@@ -12337,7 +12337,7 @@
 -432.27
 ],
 "heading": 4.7124,
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_middle_a_m",
 "who": "man with his Poliwrath",
 "lines": {
 "default": [
@@ -12353,7 +12353,7 @@
 -312.66
 ],
 "heading": 3.1416,
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_middleMbald_a",
 "who": "the Poliwrath man’s friend",
 "lines": {
 "default": [
@@ -12369,7 +12369,7 @@
 -397.98
 ],
 "heading": 0.0,
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_fm_delivery_m",
 "who": "street sweeper by the Game Corner",
 "lines": {
 "default": [
@@ -12385,7 +12385,7 @@
 -444.69
 ],
 "heading": 0.0,
-"model": "npc_tr1350_grandfather",
+"model": "npc_sh_oldM_c",
 "who": "old snack seller",
 "lines": {
 "default": [
@@ -12405,7 +12405,7 @@
 -271.44
 ],
 "heading": 0.0,
-"model": "npc_tr1010_sister",
+"model": "npc_za_gf_tall_f_01",
 "who": "girl with a Jigglypuff",
 "lines": {
 "default": [
@@ -12421,7 +12421,7 @@
 -265.05
 ],
 "heading": -0.5114,
-"model": "npc_tr1010_sister",
+"model": "npc_za_gf_tall_f_01",
 "who": "the Jigglypuff girl’s friend",
 "lines": {
 "default": [
@@ -12437,7 +12437,7 @@
 -510.39
 ],
 "heading": 0.3491,
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_bu_child_a_m_02",
 "who": "little boy who wants a Koffing",
 "lines": {
 "default": [
@@ -12453,7 +12453,7 @@
 -438.75
 ],
 "heading": 0.5585,
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_middleM_b",
 "who": "man by the balloon cart",
 "lines": {
 "default": [
@@ -12469,7 +12469,7 @@
 -400.41
 ],
 "heading": 0.0,
-"model": "npc_tr1360_grandmother",
+"model": "npc_sh_oldF_b",
 "who": "grandmother",
 "lines": {
 "default": [
@@ -12485,7 +12485,7 @@
 -518.04
 ],
 "heading": 0.0,
-"model": "npc_tr1320_jchildm",
+"model": "npc_sh_childrenM_a",
 "who": "her grandson",
 "lines": {
 "default": [
@@ -12501,7 +12501,7 @@
 -300.69
 ],
 "heading": -1.5708,
-"model": "npc_tr1340_jyouthf",
+"model": "npc_za_bu_child_a_f",
 "who": "girl scout who took a wrong turn",
 "lines": {
 "default": [
@@ -12517,7 +12517,7 @@
 -300.69
 ],
 "heading": 1.5708,
-"model": "npc_tr1000_brother",
+"model": "npc_za_gm_tall_m",
 "who": "young man with a Rattata",
 "lines": {
 "default": [
@@ -12533,7 +12533,7 @@
 -242.19
 ],
 "heading": -1.5708,
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_fm_operator_m",
 "who": "city gardener with a Gloom",
 "lines": {
 "default": [
@@ -12549,7 +12549,7 @@
 -248.13
 ],
 "heading": -1.2409,
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_adult_b_f_01",
 "who": "woman who sews accessories",
 "lines": {
 "default": [
@@ -12565,7 +12565,7 @@
 -444.69
 ],
 "heading": -0.7453,
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_middleMbald_b",
 "who": "man reading the paper",
 "lines": {
 "default": [
@@ -12585,7 +12585,7 @@
 -435.69
 ],
 "heading": 1.4835,
-"model": "npc_tr1340_jyouthf",
+"model": "npc_sh_childrenF_c",
 "who": "kid sitting on a wall",
 "lines": {
 "default": [
@@ -12607,7 +12607,7 @@
 -444.78
 ],
 "heading": 0.0,
-"model": "npc_tr1400_breseacher",
+"model": "npc_za_dm_middle_a_m_01",
 "who": "Scientist Cory",
 "lines": {
 "default": [
@@ -12647,7 +12647,7 @@
 -268.29
 ],
 "heading": 0.0,
-"model": "npc_tr1340_jyouthf",
+"model": "npc_sh_miniskirt",
 "who": "Lass Dianne",
 "lines": {
 "default": [
@@ -12687,7 +12687,7 @@
 1426.23
 ],
 "heading": 1.3544,
-"model": "npc_tr1320_jchildm",
+"model": "npc_sh_childrenM_c",
 "who": "boy scout at the Pokémon pens",
 "lines": {
 "default": [
@@ -12704,7 +12704,7 @@
 1432.53
 ],
 "heading": 4.7124,
-"model": "npc_tr1350_grandfather",
+"model": "npc_sh_oldM_a",
 "who": "old ferryman, retired, who ran the boats to the islands",
 "lines": {
 "default": [
@@ -12734,7 +12734,7 @@
 1358.73
 ],
 "heading": 0.0,
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_middleMbald_b",
 "who": "big man waiting for his wife by the pens",
 "lines": {
 "default": [
@@ -12746,12 +12746,12 @@
 {
 "zone": "town008",
 "pos": [
--112.23,
+-113.41,
 2.07,
-1358.73
+1359.81
 ],
 "heading": 0.0,
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_bu_child_a_m",
 "who": "small boy who mistook a Voltorb for a Poké Ball",
 "lines": {
 "default": [
@@ -12768,7 +12768,7 @@
 1370.79
 ],
 "heading": -1.5708,
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_adult_b_f_01",
 "who": "keeper of the Chansey pen",
 "lines": {
 "default": [
@@ -12786,7 +12786,7 @@
 1369.98
 ],
 "heading": -0.7505,
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_ff_delivery_f",
 "who": "man watching the Voltorb pen",
 "lines": {
 "default": [
@@ -12804,7 +12804,7 @@
 1309.23
 ],
 "heading": 0.0,
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_tourist_f",
 "who": "young mother at the Kangaskhan pen",
 "lines": {
 "default": [
@@ -12821,7 +12821,7 @@
 1318.59
 ],
 "heading": 0.0,
-"model": "npc_tr1360_grandmother",
+"model": "npc_za_df_old_a_f",
 "who": "old woman feeding the Slowpoke",
 "lines": {
 "default": [
@@ -12838,7 +12838,7 @@
 1394.73
 ],
 "heading": -0.6964,
-"model": "npc_tr1400_breseacher",
+"model": "npc_za_dm_middle_a_m_01",
 "who": "fossil researcher at the Omanyte tank",
 "lines": {
 "default": [
@@ -12855,7 +12855,7 @@
 1572.12
 ],
 "heading": 0.0,
-"model": "npc_tr1340_jyouthf",
+"model": "npc_za_bu_child_a_f_01",
 "who": "girl drawing the Kabuto",
 "lines": {
 "default": [
@@ -12871,7 +12871,7 @@
 1390.23
 ],
 "heading": 3.1416,
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_workerF",
 "who": "rancher checking the Tauros fence",
 "lines": {
 "default": [
@@ -12888,7 +12888,7 @@
 1359.63
 ],
 "heading": 0.6824,
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_angler",
 "who": "fisherman who looks after the Lapras pool",
 "lines": {
 "default": [
@@ -12909,7 +12909,7 @@
 1358.73
 ],
 "heading": -0.3718,
-"model": "npc_tr1000_brother",
+"model": "npc_za_gm_tall_m_01",
 "who": "teen who adores the Psyduck",
 "lines": {
 "default": [
@@ -12925,7 +12925,7 @@
 1595.7
 ],
 "heading": 1.5202,
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_em_police_m",
 "who": "police officer and his Growlithe",
 "lines": {
 "default": [
@@ -12946,7 +12946,7 @@
 1438.38
 ],
 "heading": 0.0,
-"model": "npc_tr1010_sister",
+"model": "npc_za_gf_tall_f_01",
 "who": "girl who brushes the Vulpix",
 "lines": {
 "default": [
@@ -12962,7 +12962,7 @@
 1426.23
 ],
 "heading": 1.5708,
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_angler",
 "who": "angler at the harbor, sees the bridge from the boats",
 "lines": {
 "default": [
@@ -12995,7 +12995,7 @@
 1354.68
 ],
 "heading": 3.1416,
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_adult_b_f_01",
 "who": "young woman trainer who wants a Lapras",
 "lines": {
 "default": [
@@ -13012,7 +13012,7 @@
 1318.14
 ],
 "heading": 0.0,
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_elite_m",
 "who": "Ace Trainer Mac",
 "lines": {
 "default": [
@@ -13052,7 +13052,7 @@
 1426.32
 ],
 "heading": 3.1416,
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_elite_m",
 "who": "Ace Trainer Jaxson",
 "lines": {
 "default": [
@@ -13092,7 +13092,7 @@
 2065.23
 ],
 "heading": 3.1416,
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_adult_a_f_02",
 "who": "young woman who grew up on Cinnabar and keeps an eye on the hill",
 "lines": {
 "default": [
@@ -13113,7 +13113,7 @@
 2191.59
 ],
 "heading": 1.5708,
-"model": "npc_tr1350_grandfather",
+"model": "npc_sh_oldM_a",
 "who": "old man who has lived on Cinnabar since before the Lab",
 "lines": {
 "default": [
@@ -13138,7 +13138,7 @@
 2056.23
 ],
 "heading": -3.0561,
-"model": "npc_tr1320_jchildm",
+"model": "npc_sh_childrenM_c",
 "who": "boy with a Magmar",
 "lines": {
 "default": [
@@ -13155,7 +13155,7 @@
 2189.25
 ],
 "heading": 4.7124,
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_angler",
 "who": "harbour fisherman",
 "lines": {
 "default": [
@@ -13180,7 +13180,7 @@
 2056.23
 ],
 "heading": -0.6667,
-"model": "npc_tr1340_jyouthf",
+"model": "npc_za_bu_schoolkids_f",
 "who": "girl with a Staryu",
 "lines": {
 "default": [
@@ -13197,7 +13197,7 @@
 2138.58
 ],
 "heading": 0.0,
-"model": "npc_tr1010_sister",
+"model": "npc_sh_miniskirt",
 "who": "Lass Cindy",
 "lines": {
 "default": [
@@ -13237,7 +13237,7 @@
 -1479.87
 ],
 "heading": 0.0,
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_fm_operator_m",
 "who": "League groundskeeper outside the Plateau",
 "lines": {
 "default": [
@@ -13257,7 +13257,7 @@
 -865.53
 ],
 "heading": 0.0,
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_adult_b_f",
 "who": "commuter on her daily route",
 "lines": {
 "default": [
@@ -13274,7 +13274,7 @@
 -600.03
 ],
 "heading": 0.0,
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_em_police_m",
 "who": "Silph security guard at the front door",
 "lines": {
 "default": [
@@ -13294,7 +13294,7 @@
 -311.58
 ],
 "heading": -0.6213,
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_adult_b_m",
 "who": "tourist who has walked past Silph four times",
 "lines": {
 "default": [
@@ -13310,7 +13310,7 @@
 -312.03
 ],
 "heading": 0.7767,
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_adult_b_f_01",
 "who": "tourist who wanted to go shopping",
 "lines": {
 "default": [
@@ -13327,7 +13327,7 @@
 -397.53
 ],
 "heading": 3.1416,
-"model": "npc_tr1340_jyouthf",
+"model": "npc_za_bu_child_a_f_02",
 "who": "child on the city tour",
 "lines": {
 "default": [
@@ -13344,7 +13344,7 @@
 -397.53
 ],
 "heading": 3.1416,
-"model": "npc_tr1350_grandfather",
+"model": "npc_sh_oldM_a",
 "who": "old man on the tour who remembers Saffron small",
 "lines": {
 "default": [
@@ -13361,7 +13361,7 @@
 -397.53
 ],
 "heading": 3.1416,
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_tourist_f",
 "who": "tourist from Hoenn who came the long way",
 "lines": {
 "default": [
@@ -13384,7 +13384,7 @@
 -406.53
 ],
 "heading": 0.0,
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_middle_a_m",
 "who": "tour guide leading the group",
 "lines": {
 "default": [
@@ -13401,7 +13401,7 @@
 -613.53
 ],
 "heading": 0.0,
-"model": "npc_tr1350_grandfather",
+"model": "npc_za_dm_businessman_m",
 "who": "gentleman who flies anywhere for a good story",
 "lines": {
 "default": [
@@ -13425,7 +13425,7 @@
 -595.53
 ],
 "heading": 0.0,
-"model": "npc_tr1340_jyouthf",
+"model": "npc_sh_childrenF_a",
 "who": "girl who wants to work at Silph",
 "lines": {
 "default": [
@@ -13441,7 +13441,7 @@
 -487.53
 ],
 "heading": 0.0,
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_workerF",
 "who": "city power engineer",
 "lines": {
 "default": [
@@ -13465,7 +13465,7 @@
 -298.53
 ],
 "heading": 1.5708,
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_adult_a_m_02",
 "who": "Ace Trainer who asks where you're from",
 "lines": {
 "default": [
@@ -13482,7 +13482,7 @@
 -393.03
 ],
 "heading": 4.7124,
-"model": "npc_tr1400_breseacher",
+"model": "npc_za_dm_middle_a_m_01",
 "who": "scientist who loves Steel types",
 "lines": {
 "default": [
@@ -13499,7 +13499,7 @@
 -496.53
 ],
 "heading": 0.0,
-"model": "npc_tr1010_sister",
+"model": "npc_za_gf_tall_f_01",
 "who": "member of the Trainer Fan Club",
 "lines": {
 "default": [
@@ -13516,7 +13516,7 @@
 -298.53
 ],
 "heading": 1.5708,
-"model": "npc_tr1000_brother",
+"model": "npc_sh_youngM_c",
 "who": "commuter running for the Magnet Train",
 "lines": {
 "default": [
@@ -13532,7 +13532,7 @@
 -555.03
 ],
 "heading": 0.0,
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_adult_b_f_01",
 "who": "mother whose son crews a ship on the long way to Hoenn",
 "lines": {
 "default": [
@@ -13560,7 +13560,7 @@
 -411.03
 ],
 "heading": 0.0,
-"model": "npc_tr1350_grandfather",
+"model": "npc_sh_oldM_a",
 "who": "newsstand owner who watches every bulletin",
 "lines": {
 "default": [
@@ -13581,7 +13581,7 @@
 -514.53
 ],
 "heading": 3.1416,
-"model": "npc_tr1360_grandmother",
+"model": "npc_sh_oldF_c",
 "who": "old woman who feeds the Pidgey in the square",
 "lines": {
 "default": [
@@ -13601,7 +13601,7 @@
 -600.03
 ],
 "heading": 1.5708,
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_adult_a_m",
 "who": "Sabrina fan outside the Gym",
 "lines": {
 "default": [
@@ -13620,7 +13620,7 @@
 -417.42
 ],
 "heading": -2.0316,
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_em_police_m",
 "who": "police officer walking the beat",
 "lines": {
 "default": [
@@ -13646,7 +13646,7 @@
 -328.86
 ],
 "heading": 0.0,
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_ff_delivery_f",
 "who": "delivery man with his Machoke",
 "lines": {
 "default": [
@@ -13663,7 +13663,7 @@
 -321.03
 ],
 "heading": -0.8535,
-"model": "npc_tr1320_jchildm",
+"model": "npc_sh_childrenM_b",
 "who": "boy whose dad works at Silph",
 "lines": {
 "default": [
@@ -13680,7 +13680,7 @@
 -456.03
 ],
 "heading": 0.0,
-"model": "npc_tr1350_grandfather",
+"model": "npc_sh_oldM_c",
 "who": "retired Silph ball-maker on a bench",
 "lines": {
 "default": [
@@ -13696,7 +13696,7 @@
 -406.53
 ],
 "heading": 0.0,
-"model": "npc_tr1340_jyouthf",
+"model": "npc_sh_childrenF_a",
 "who": "girl pointing out the Copycat's house",
 "lines": {
 "default": [
@@ -13713,7 +13713,7 @@
 -600.03
 ],
 "heading": -0.6685,
-"model": "npc_tr1010_sister",
+"model": "npc_za_gf_tall_f",
 "who": "young traveller saving for Johto",
 "lines": {
 "default": [
@@ -13736,7 +13736,7 @@
 -448.02
 ],
 "heading": 3.1416,
-"model": "npc_tr1350_grandfather",
+"model": "npc_sh_oldM_a",
 "who": "retired Silph ball-maker, the other one",
 "lines": {
 "default": [
@@ -13752,7 +13752,7 @@
 -493.11
 ],
 "heading": -1.5708,
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_elite_m",
 "who": "Ace Trainer Garret",
 "lines": {
 "default": [
@@ -13792,7 +13792,7 @@
 -616.5
 ],
 "heading": 0.0,
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_elite_m",
 "who": "Ace Trainer Raymond",
 "lines": {
 "default": [
@@ -13832,7 +13832,7 @@
 -520.02
 ],
 "heading": 0.0,
-"model": "npc_tr1340_jyouthf",
+"model": "npc_sh_miniskirt",
 "who": "Lass Chel",
 "lines": {
 "default": [
@@ -13868,7 +13868,7 @@
 "rooms": {
 "town001_t001r01": [
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_tourist_f",
 "who": "Mom",
 "lines": {
 "default": [
@@ -13894,7 +13894,7 @@
 }
 },
 {
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_bu_schoolkids_m",
 "who": "neighbor kid who comes over to play the player’s console",
 "lines": {
 "default": [
@@ -13906,7 +13906,7 @@
 ],
 "town001_t001r02": [
 {
-"model": "npc_tr1010_sister",
+"model": "npc_za_gf_tall_f_01",
 "who": "{R}’s big sister",
 "lines": {
 "default": [
@@ -13922,7 +13922,7 @@
 ],
 "town001_t001r03": [
 {
-"model": "npc_tr1400_breseacher",
+"model": "npc_za_df_middle_a_f_01",
 "who": "aide who sorts Pokédex data",
 "lines": {
 "default": [
@@ -13932,7 +13932,7 @@
 }
 },
 {
-"model": "npc_tr1400_breseacher",
+"model": "npc_za_df_middle_a_f_01",
 "who": "aide who looks after the Poké Balls",
 "lines": {
 "default": [
@@ -13942,7 +13942,7 @@
 }
 },
 {
-"model": "npc_tr1400_breseacher",
+"model": "npc_za_dm_middle_a_m_01",
 "who": "aide who minds the lab Bulbasaur",
 "lines": {
 "default": [
@@ -13951,7 +13951,7 @@
 }
 },
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_adult_b_f",
 "who": "mother who brought her daughter to meet the Professor",
 "lines": {
 "default": [
@@ -13961,7 +13961,7 @@
 }
 },
 {
-"model": "npc_tr1400_breseacher",
+"model": "npc_za_df_middle_a_f_01",
 "who": "aide who keeps the lab radio on for the weather",
 "lines": {
 "default": [
@@ -13974,7 +13974,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_adult_a_m_01",
 "who": "schoolboy who helps feed the lab Pokémon",
 "lines": {
 "default": [
@@ -13983,7 +13983,7 @@
 }
 },
 {
-"model": "npc_tr1400_breseacher",
+"model": "npc_za_dm_middle_a_m_01",
 "who": "aide; the Professor taped the Raichu news",
 "lines": {
 "default": [
@@ -13997,7 +13997,7 @@
 }
 },
 {
-"model": "npc_tr1400_breseacher",
+"model": "npc_za_dm_middle_a_m_01",
 "who": "visiting researcher from Goldenrod, came the long way",
 "lines": {
 "default": [
@@ -14015,7 +14015,7 @@
 }
 },
 {
-"model": "npc_tr1400_breseacher",
+"model": "npc_za_df_middle_a_f_01",
 "who": "aide at the specimen table",
 "lines": {
 "default": [
@@ -14026,7 +14026,7 @@
 ],
 "town002_t002fs01": [
 {
-"model": "npc_tr1380_villagefs",
+"model": "npc_sh_clerkF_b",
 "who": "Mart clerk",
 "lines": {
 "default": [
@@ -14041,7 +14041,7 @@
 }
 },
 {
-"model": "npc_tr1010_sister",
+"model": "npc_za_gf_tall_f",
 "who": "girl buying Poké Balls for her brother",
 "lines": {
 "default": [
@@ -14050,7 +14050,7 @@
 }
 },
 {
-"model": "npc_tr1320_jchildm",
+"model": "npc_sh_childrenM_a",
 "who": "boy who can’t decide what to buy",
 "lines": {
 "default": [
@@ -14059,7 +14059,7 @@
 }
 },
 {
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_bu_schoolkids_m",
 "who": "Youngster Ken",
 "lines": {
 "default": [
@@ -14094,7 +14094,7 @@
 ],
 "town002_t002pc01": [
 {
-"model": "npc_tr1350_grandfather",
+"model": "npc_za_dm_businessman_m",
 "who": "gentleman who comes for the puzzle pages",
 "lines": {
 "default": [
@@ -14104,7 +14104,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_adult_a_m",
 "who": "young traveller who never asked why Centers are free",
 "lines": {
 "default": [
@@ -14117,7 +14117,7 @@
 }
 },
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_pclady_f",
 "who": "Nurse Joy",
 "lines": {
 "default": [
@@ -14130,7 +14130,7 @@
 }
 },
 {
-"model": "npc_tr1380_villagefs",
+"model": "npc_sh_clerkF_b",
 "who": "clerk who minds the storage system",
 "lines": {
 "default": [
@@ -14139,7 +14139,7 @@
 }
 },
 {
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_bu_child_a_m",
 "who": "boy with more Pokémon than he can carry",
 "lines": {
 "default": [
@@ -14148,7 +14148,7 @@
 }
 },
 {
-"model": "npc_tr1340_jyouthf",
+"model": "npc_za_bu_child_a_f_02",
 "who": "girl with a bossy Pikachu",
 "lines": {
 "default": [
@@ -14157,7 +14157,7 @@
 }
 },
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_pclady_f",
 "who": "nurse in training",
 "lines": {
 "default": [
@@ -14169,7 +14169,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_gm_tall_m",
 "who": "Psychic Anton",
 "lines": {
 "default": [
@@ -14204,7 +14204,7 @@
 ],
 "town002_t002r01": [
 {
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_adult_b_f_01",
 "who": "girl memorizing her notes",
 "lines": {
 "default": [
@@ -14213,7 +14213,7 @@
 }
 },
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_adult_b_f",
 "who": "teacher",
 "lines": {
 "default": [
@@ -14225,7 +14225,7 @@
 }
 },
 {
-"model": "npc_tr1340_jyouthf",
+"model": "npc_za_bu_child_a_f",
 "who": "girl who walks her Pokémon a lot",
 "lines": {
 "default": [
@@ -14234,7 +14234,7 @@
 }
 },
 {
-"model": "npc_tr1320_jchildm",
+"model": "npc_sh_childrenM_a",
 "who": "boy studying types",
 "lines": {
 "default": [
@@ -14243,7 +14243,7 @@
 }
 },
 {
-"model": "npc_tr1010_sister",
+"model": "npc_sh_miniskirt",
 "who": "Lass Hana",
 "lines": {
 "default": [
@@ -14278,7 +14278,7 @@
 ],
 "town002_t002r02": [
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_adult_b_m_01",
 "who": "man who named his Spearow Speary",
 "lines": {
 "default": [
@@ -14288,7 +14288,7 @@
 }
 },
 {
-"model": "npc_tr1340_jyouthf",
+"model": "npc_za_bu_child_a_f",
 "who": "his daughter",
 "lines": {
 "default": [
@@ -14297,7 +14297,7 @@
 }
 },
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_adult_b_f_01",
 "who": "his wife",
 "lines": {
 "default": [
@@ -14308,7 +14308,7 @@
 ],
 "town003_t003fs01": [
 {
-"model": "npc_tr1380_villagefs",
+"model": "npc_za_em_waiter_m",
 "who": "Mart clerk",
 "lines": {
 "default": [
@@ -14318,7 +14318,7 @@
 }
 },
 {
-"model": "npc_tr1320_jchildm",
+"model": "npc_sh_childrenM_a",
 "who": "boy buying his first Poké Ball",
 "lines": {
 "default": [
@@ -14328,7 +14328,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_za_gm_tall_m_01",
 "who": "young man stocking up for the road",
 "lines": {
 "default": [
@@ -14342,7 +14342,7 @@
 ],
 "town003_t003pc01": [
 {
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_adult_a_f",
 "who": "young woman who lost to Brock with a Fire type",
 "lines": {
 "default": [
@@ -14352,7 +14352,7 @@
 }
 },
 {
-"model": "npc_tr1320_jchildm",
+"model": "npc_sh_childrenM_b",
 "who": "boy trading his Clefairy",
 "lines": {
 "default": [
@@ -14361,7 +14361,7 @@
 }
 },
 {
-"model": "npc_tr1340_jyouthf",
+"model": "npc_sh_childrenF_b",
 "who": "girl trading her Pikachu",
 "lines": {
 "default": [
@@ -14371,7 +14371,7 @@
 }
 },
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_pclady_f",
 "who": "Nurse Joy",
 "lines": {
 "default": [
@@ -14385,7 +14385,7 @@
 }
 },
 {
-"model": "npc_tr1380_villagefs",
+"model": "npc_za_em_waiter_m",
 "who": "Center helper at the counter",
 "lines": {
 "default": [
@@ -14395,7 +14395,7 @@
 }
 },
 {
-"model": "npc_tr1360_grandmother",
+"model": "npc_za_df_old_a_f",
 "who": "old woman knitting by the window",
 "lines": {
 "default": [
@@ -14409,7 +14409,7 @@
 }
 },
 {
-"model": "npc_tr1350_grandfather",
+"model": "npc_za_dm_businessman_m",
 "who": "gentleman on the phone with his daughter",
 "lines": {
 "default": [
@@ -14423,7 +14423,7 @@
 }
 },
 {
-"model": "npc_tr1010_sister",
+"model": "npc_sh_miniskirt",
 "who": "Lass Marge",
 "lines": {
 "default": [
@@ -14458,7 +14458,7 @@
 ],
 "town003_t003r01": [
 {
-"model": "npc_tr1350_grandfather",
+"model": "npc_za_dm_old_a_m",
 "who": "old man who has visited since boyhood",
 "lines": {
 "default": [
@@ -14468,7 +14468,7 @@
 }
 },
 {
-"model": "npc_tr1400_breseacher",
+"model": "npc_za_dm_middle_a_m_01",
 "who": "museum scientist at the fossil hall",
 "lines": {
 "default": [
@@ -14478,7 +14478,7 @@
 }
 },
 {
-"model": "npc_tr1380_villagefs",
+"model": "npc_sh_clerkF_a",
 "who": "museum receptionist",
 "lines": {
 "default": [
@@ -14487,7 +14487,7 @@
 }
 },
 {
-"model": "npc_tr1340_jyouthf",
+"model": "npc_sh_childrenF_b",
 "who": "little girl in front of the skeleton",
 "lines": {
 "default": [
@@ -14496,7 +14496,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_middleMbald_b",
 "who": "schoolteacher",
 "lines": {
 "default": [
@@ -14506,7 +14506,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_backpacker_m",
 "who": "Hiker Hisato",
 "lines": {
 "default": [
@@ -14539,7 +14539,7 @@
 }
 },
 {
-"model": "npc_tr1400_breseacher",
+"model": "npc_za_df_middle_a_f_01",
 "who": "museum scientist at the space exhibit",
 "lines": {
 "default": [
@@ -14549,7 +14549,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_za_gm_tall_m",
 "who": "teen who doubts the Moon Stone",
 "lines": {
 "default": [
@@ -14559,7 +14559,7 @@
 }
 },
 {
-"model": "npc_tr1350_grandfather",
+"model": "npc_sh_oldM_a",
 "who": "old man who loves space news",
 "lines": {
 "default": [
@@ -14569,7 +14569,7 @@
 }
 },
 {
-"model": "npc_tr1340_jyouthf",
+"model": "npc_sh_childrenF_c",
 "who": "little girl who wants the player's Pokémon",
 "lines": {
 "default": [
@@ -14578,7 +14578,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_middleM_c",
 "who": "her father",
 "lines": {
 "default": [
@@ -14588,7 +14588,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_wondervogel",
 "who": "Hiker Valentino",
 "lines": {
 "default": [
@@ -14623,7 +14623,7 @@
 ],
 "town003_t003r02": [
 {
-"model": "npc_tr1360_grandmother",
+"model": "npc_sh_oldF_a",
 "who": "grandmother the traded Nidoran listens to",
 "lines": {
 "default": [
@@ -14633,7 +14633,7 @@
 }
 },
 {
-"model": "npc_tr1320_jchildm",
+"model": "npc_sh_childrenM_a",
 "who": "boy trying to train the Nidoran",
 "lines": {
 "default": [
@@ -14642,7 +14642,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_middleMbald_b",
 "who": "father of the house",
 "lines": {
 "default": [
@@ -14654,7 +14654,7 @@
 ],
 "town003_t003r03": [
 {
-"model": "npc_tr1350_grandfather",
+"model": "npc_za_dm_old_a_m",
 "who": "retired Mt. Moon miner",
 "lines": {
 "default": [
@@ -14664,7 +14664,7 @@
 }
 },
 {
-"model": "npc_tr1320_jchildm",
+"model": "npc_sh_childrenM_b",
 "who": "his grandson, practising throws",
 "lines": {
 "default": [
@@ -14674,7 +14674,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_wondervogel",
 "who": "Hiker Kenji",
 "lines": {
 "default": [
@@ -14709,7 +14709,7 @@
 ],
 "town004_t004fs01": [
 {
-"model": "npc_tr1380_villagefs",
+"model": "npc_sh_clerkF_a",
 "who": "Poké Mart clerk",
 "lines": {
 "default": [
@@ -14718,7 +14718,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_adult_a_m_02",
 "who": "young man with a habit after every Gym",
 "lines": {
 "default": [
@@ -14727,7 +14727,7 @@
 }
 },
 {
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_adult_a_f_01",
 "who": "young woman buying berries for the river Psyduck",
 "lines": {
 "default": [
@@ -14739,7 +14739,7 @@
 ],
 "town004_t004pc01": [
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_pclady_f",
 "who": "Nurse Joy",
 "lines": {
 "default": [
@@ -14752,7 +14752,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_adult_a_m_02",
 "who": "young man who reads about Bill",
 "lines": {
 "default": [
@@ -14762,7 +14762,7 @@
 }
 },
 {
-"model": "npc_tr1350_grandfather",
+"model": "npc_za_dm_businessman_m",
 "who": "gentleman who knew Bill as a boy",
 "lines": {
 "default": [
@@ -14776,7 +14776,7 @@
 }
 },
 {
-"model": "npc_tr1320_jchildm",
+"model": "npc_sh_childrenM_c",
 "who": "boy comparing Pokémon",
 "lines": {
 "default": [
@@ -14786,7 +14786,7 @@
 }
 },
 {
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_adult_a_f_02",
 "who": "young woman who traded with a Johto girl",
 "lines": {
 "default": [
@@ -14796,7 +14796,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_wondervogel",
 "who": "hiker down from Mt. Moon",
 "lines": {
 "default": [
@@ -14806,7 +14806,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_sh_muscle_c",
 "who": "sailor on shore leave; his ship runs the long way",
 "lines": {
 "default": [
@@ -14824,7 +14824,7 @@
 }
 },
 {
-"model": "npc_tr1360_grandmother",
+"model": "npc_za_df_old_a_f",
 "who": "old woman who comes in to sit",
 "lines": {
 "default": [
@@ -14835,7 +14835,7 @@
 ],
 "town004_t004r01": [
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_middleM_c",
 "who": "man whose house was burgled by Team Rocket in Red’s day",
 "lines": {
 "default": [
@@ -14848,7 +14848,7 @@
 }
 },
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_adult_b_f_01",
 "who": "his wife",
 "lines": {
 "default": [
@@ -14858,7 +14858,7 @@
 }
 },
 {
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_bu_schoolkids_m",
 "who": "Youngster Denis",
 "lines": {
 "default": [
@@ -14893,7 +14893,7 @@
 ],
 "town004_t004r02": [
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_middle_a_f",
 "who": "woman whose husband rebuilds old radios",
 "lines": {
 "default": [
@@ -14909,7 +14909,7 @@
 ],
 "town004_t004r03": [
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_middle_a_f",
 "who": "woman with a much-loved Onix",
 "lines": {
 "default": [
@@ -14919,7 +14919,7 @@
 }
 },
 {
-"model": "npc_tr1320_jchildm",
+"model": "npc_sh_childrenM_c",
 "who": "her son",
 "lines": {
 "default": [
@@ -14928,7 +14928,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_elite_m",
 "who": "Ace Trainer Grayson",
 "lines": {
 "default": [
@@ -14969,7 +14969,7 @@
 ],
 "town004_t004r04": [
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_adult_b_m_01",
 "who": "bike collector who bought what the shop left behind",
 "lines": {
 "default": [
@@ -14979,7 +14979,7 @@
 }
 },
 {
-"model": "npc_tr1320_jchildm",
+"model": "npc_sh_childrenM_c",
 "who": "boy who likes bikes",
 "lines": {
 "default": [
@@ -14988,7 +14988,7 @@
 }
 },
 {
-"model": "npc_tr1010_sister",
+"model": "npc_za_gf_tall_f",
 "who": "young woman who came for one bike",
 "lines": {
 "default": [
@@ -14998,7 +14998,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_sh_birddriver",
 "who": "Bird Keeper Barney",
 "lines": {
 "default": [
@@ -15033,7 +15033,7 @@
 ],
 "town004_t004r05": [
 {
-"model": "npc_tr1340_jyouthf",
+"model": "npc_za_bu_child_a_f_02",
 "who": "girl with an Oddish",
 "lines": {
 "default": [
@@ -15042,7 +15042,7 @@
 }
 },
 {
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_bu_child_a_m_01",
 "who": "boy with a Sandshrew",
 "lines": {
 "default": [
@@ -15052,7 +15052,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_middleMbald_a",
 "who": "their father",
 "lines": {
 "default": [
@@ -15061,7 +15061,7 @@
 }
 },
 {
-"model": "npc_tr1360_grandmother",
+"model": "npc_sh_oldF_c",
 "who": "their grandmother; her son drives a cart to Vermilion",
 "lines": {
 "default": [
@@ -15075,7 +15075,7 @@
 }
 },
 {
-"model": "npc_tr1010_sister",
+"model": "npc_sh_miniskirt",
 "who": "Lass Kimberly",
 "lines": {
 "default": [
@@ -15110,7 +15110,7 @@
 ],
 "town004_t004r06": [
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_backpacker_m",
 "who": "hiker who fusses over his Clefairy",
 "lines": {
 "default": [
@@ -15120,7 +15120,7 @@
 }
 },
 {
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_adult_a_f",
 "who": "his daughter",
 "lines": {
 "default": [
@@ -15131,7 +15131,7 @@
 ],
 "town005_t005fs01": [
 {
-"model": "npc_tr1380_villagefs",
+"model": "npc_za_df_waitress_f",
 "who": "the Mart clerk",
 "lines": {
 "default": [
@@ -15143,7 +15143,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_middleMbald_b",
 "who": "a man shopping for his Machoke's big match",
 "lines": {
 "default": [
@@ -15155,7 +15155,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_adult_a_m_01",
 "who": "a young man buying Revives",
 "lines": {
 "default": [
@@ -15164,7 +15164,7 @@
 }
 },
 {
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_bu_child_a_m_01",
 "who": "a boy allowed to buy one thing",
 "lines": {
 "default": [
@@ -15175,7 +15175,7 @@
 ],
 "town005_t005pc01": [
 {
-"model": "npc_tr1350_grandfather",
+"model": "npc_za_dm_businessman_m",
 "who": "an old gentleman who remembers Red",
 "lines": {
 "default": [
@@ -15185,7 +15185,7 @@
 }
 },
 {
-"model": "npc_tr1340_jyouthf",
+"model": "npc_sh_childrenF_a",
 "who": "a girl from the Pokémon House",
 "lines": {
 "default": [
@@ -15194,7 +15194,7 @@
 }
 },
 {
-"model": "npc_tr1320_jchildm",
+"model": "npc_sh_childrenM_b",
 "who": "a boy whose Gastly hid in the vent",
 "lines": {
 "default": [
@@ -15203,7 +15203,7 @@
 }
 },
 {
-"model": "npc_tr1380_villagefs",
+"model": "npc_za_em_waiter_m",
 "who": "the Poké Mart clerk (counter spot)",
 "lines": {
 "default": [
@@ -15212,7 +15212,7 @@
 }
 },
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_pclady_f",
 "who": "Nurse Joy (counter spot)",
 "lines": {
 "default": [
@@ -15225,7 +15225,7 @@
 }
 },
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_middle_a_f",
 "who": "a woman reading the Pokémon House flyer",
 "lines": {
 "default": [
@@ -15240,7 +15240,7 @@
 ],
 "town005_t005r01": [
 {
-"model": "npc_tr1000_brother",
+"model": "npc_za_gm_tall_m",
 "who": "a young man who helps Mr. Fuji feed the Pokémon",
 "lines": {
 "default": [
@@ -15249,7 +15249,7 @@
 }
 },
 {
-"model": "npc_tr1340_jyouthf",
+"model": "npc_sh_childrenF_b",
 "who": "a girl hugging the Pokémon",
 "lines": {
 "default": [
@@ -15258,7 +15258,7 @@
 }
 },
 {
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_bu_schoolkids_m",
 "who": "a boy who looks after the house's Nidorino",
 "lines": {
 "default": [
@@ -15268,7 +15268,7 @@
 }
 },
 {
-"model": "npc_tr1360_grandmother",
+"model": "npc_za_df_old_a_f",
 "who": "a volunteer who looks after the house's Psyduck",
 "lines": {
 "default": [
@@ -15277,7 +15277,7 @@
 }
 },
 {
-"model": "npc_tr1350_grandfather",
+"model": "npc_sh_oldM_b",
 "who": "Mr. Fuji",
 "lines": {
 "default": [
@@ -15290,7 +15290,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_wondervogel",
 "who": "Hiker Julius",
 "lines": {
 "default": [
@@ -15325,7 +15325,7 @@
 ],
 "town005_t005r02": [
 {
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_adult_b_f_01",
 "who": "a young woman who carves the little name stones for the tower",
 "lines": {
 "default": [
@@ -15337,7 +15337,7 @@
 ],
 "town005_t005r03": [
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_middle_a_m",
 "who": "the tower keeper at the door",
 "lines": {
 "default": [
@@ -15347,7 +15347,7 @@
 }
 },
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_middle_a_f",
 "who": "a woman visiting",
 "lines": {
 "default": [
@@ -15356,7 +15356,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_fm_hunk_m_01",
 "who": "a man who comes up for his Clefairy",
 "lines": {
 "default": [
@@ -15366,7 +15366,7 @@
 }
 },
 {
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_adult_b_f_01",
 "who": "a young woman who visits her Growlithe",
 "lines": {
 "default": [
@@ -15376,7 +15376,7 @@
 }
 },
 {
-"model": "npc_tr1360_grandmother",
+"model": "npc_za_df_occult_f",
 "who": "a Channeler who keeps the tower",
 "lines": {
 "default": [
@@ -15386,7 +15386,7 @@
 }
 },
 {
-"model": "npc_tr1350_grandfather",
+"model": "npc_sh_oldM_a",
 "who": "an old veteran who visits once a year",
 "lines": {
 "default": [
@@ -15400,7 +15400,7 @@
 }
 },
 {
-"model": "npc_tr1360_grandmother",
+"model": "npc_za_df_occult_f",
 "who": "a Channeler on the second floor",
 "lines": {
 "default": [
@@ -15409,7 +15409,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_middleM_b",
 "who": "a man who brings cheese for his Rattata's stone",
 "lines": {
 "default": [
@@ -15418,7 +15418,7 @@
 }
 },
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_jogger_f",
 "who": "Coach Trainer Holly",
 "lines": {
 "default": [
@@ -15451,7 +15451,7 @@
 }
 },
 {
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_bu_child_a_m",
 "who": "a boy visiting his grandpa's Pidgeot",
 "lines": {
 "default": [
@@ -15460,7 +15460,7 @@
 }
 },
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_tourist_f",
 "who": "a woman with fresh flowers",
 "lines": {
 "default": [
@@ -15469,7 +15469,7 @@
 }
 },
 {
-"model": "npc_tr1360_grandmother",
+"model": "npc_za_df_old_a_f",
 "who": "an old woman who leaves a coin for her Meowth",
 "lines": {
 "default": [
@@ -15478,7 +15478,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_za_gm_tall_m_01",
 "who": "one of Mr. Fuji's helpers, mending the steps",
 "lines": {
 "default": [
@@ -15487,7 +15487,7 @@
 }
 },
 {
-"model": "npc_tr1360_grandmother",
+"model": "npc_za_df_occult_f",
 "who": "a Channeler listening at a window",
 "lines": {
 "default": [
@@ -15496,7 +15496,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_adult_b_m_01",
 "who": "a man visiting his Machoke",
 "lines": {
 "default": [
@@ -15505,7 +15505,7 @@
 }
 },
 {
-"model": "npc_tr1340_jyouthf",
+"model": "npc_sh_childrenF_b",
 "who": "a girl walking very fast",
 "lines": {
 "default": [
@@ -15514,7 +15514,7 @@
 }
 },
 {
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_tourist_f",
 "who": "a lady reading the name stones",
 "lines": {
 "default": [
@@ -15524,7 +15524,7 @@
 }
 },
 {
-"model": "npc_tr1360_grandmother",
+"model": "npc_za_df_occult_f",
 "who": "Channeler Hope",
 "lines": {
 "default": [
@@ -15557,7 +15557,7 @@
 }
 },
 {
-"model": "npc_tr1360_grandmother",
+"model": "npc_la_miko",
 "who": "Channeler Patricia",
 "lines": {
 "default": [
@@ -15594,7 +15594,7 @@
 }
 },
 {
-"model": "npc_tr1360_grandmother",
+"model": "npc_la_miko",
 "who": "Channeler Carly",
 "lines": {
 "default": [
@@ -15627,7 +15627,7 @@
 }
 },
 {
-"model": "npc_tr1360_grandmother",
+"model": "npc_za_df_occult_f",
 "who": "Channeler Laurel",
 "lines": {
 "default": [
@@ -15662,7 +15662,7 @@
 }
 },
 {
-"model": "npc_tr1360_grandmother",
+"model": "npc_la_miko",
 "who": "Channeler Jody",
 "lines": {
 "default": [
@@ -15699,7 +15699,7 @@
 }
 },
 {
-"model": "npc_tr1360_grandmother",
+"model": "npc_za_df_occult_f",
 "who": "Channeler Paula",
 "lines": {
 "default": [
@@ -15736,7 +15736,7 @@
 }
 },
 {
-"model": "npc_tr1340_jyouthf",
+"model": "npc_sh_miniskirt",
 "who": "Lass Hazel",
 "lines": {
 "default": [
@@ -15769,7 +15769,7 @@
 }
 },
 {
-"model": "npc_tr1360_grandmother",
+"model": "npc_la_miko",
 "who": "the Channeler who keeps the resting circle",
 "lines": {
 "default": [
@@ -15779,7 +15779,7 @@
 }
 },
 {
-"model": "npc_tr1360_grandmother",
+"model": "npc_za_df_occult_f",
 "who": "Channeler Ruth",
 "lines": {
 "default": [
@@ -15812,7 +15812,7 @@
 }
 },
 {
-"model": "npc_tr1360_grandmother",
+"model": "npc_la_miko",
 "who": "Channeler Tammy",
 "lines": {
 "default": [
@@ -15853,7 +15853,7 @@
 }
 },
 {
-"model": "npc_tr1360_grandmother",
+"model": "npc_za_df_occult_f",
 "who": "Channeler Karina",
 "lines": {
 "default": [
@@ -15890,7 +15890,7 @@
 }
 },
 {
-"model": "npc_tr1360_grandmother",
+"model": "npc_za_df_occult_f",
 "who": "Channeler Janae",
 "lines": {
 "default": [
@@ -15935,7 +15935,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_za_gm_tall_m",
 "who": "Psychic Vlad",
 "lines": {
 "default": [
@@ -15968,7 +15968,7 @@
 }
 },
 {
-"model": "npc_tr1360_grandmother",
+"model": "npc_la_miko",
 "who": "a Channeler near the top floors",
 "lines": {
 "default": [
@@ -15977,7 +15977,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_middleM_a",
 "who": "one of Mr. Fuji's helpers, carrying water",
 "lines": {
 "default": [
@@ -15986,7 +15986,7 @@
 }
 },
 {
-"model": "npc_tr1340_jyouthf",
+"model": "npc_sh_childrenF_b",
 "who": "a girl with a Jigglypuff",
 "lines": {
 "default": [
@@ -15996,7 +15996,7 @@
 }
 },
 {
-"model": "npc_tr1360_grandmother",
+"model": "npc_za_df_occult_f",
 "who": "Channeler Angelica",
 "lines": {
 "default": [
@@ -16037,7 +16037,7 @@
 }
 },
 {
-"model": "npc_tr1360_grandmother",
+"model": "npc_za_df_occult_f",
 "who": "Channeler Jennifer",
 "lines": {
 "default": [
@@ -16070,7 +16070,7 @@
 }
 },
 {
-"model": "npc_tr1360_grandmother",
+"model": "npc_za_df_occult_f",
 "who": "Channeler Emilia",
 "lines": {
 "default": [
@@ -16111,7 +16111,7 @@
 }
 },
 {
-"model": "npc_tr1340_jyouthf",
+"model": "npc_sh_miniskirt",
 "who": "Lass Charlotte",
 "lines": {
 "default": [
@@ -16150,7 +16150,7 @@
 }
 },
 {
-"model": "npc_tr1360_grandmother",
+"model": "npc_la_miko",
 "who": "the eldest Channeler, at the oldest stones",
 "lines": {
 "default": [
@@ -16160,7 +16160,7 @@
 }
 },
 {
-"model": "npc_tr1350_grandfather",
+"model": "npc_sh_oldM_b",
 "who": "an old helper of Mr. Fuji's",
 "lines": {
 "default": [
@@ -16173,7 +16173,7 @@
 }
 },
 {
-"model": "npc_tr1010_sister",
+"model": "npc_za_gf_tall_f",
 "who": "a young woman, one of Mr. Fuji's helpers",
 "lines": {
 "default": [
@@ -16182,7 +16182,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_za_gm_tall_m_01",
 "who": "a young man who cleans the top windows",
 "lines": {
 "default": [
@@ -16194,7 +16194,7 @@
 }
 },
 {
-"model": "npc_tr1340_jyouthf",
+"model": "npc_sh_miniskirt",
 "who": "Lass Emily",
 "lines": {
 "default": [
@@ -16229,7 +16229,7 @@
 ],
 "town005_t005r04": [
 {
-"model": "npc_tr1350_grandfather",
+"model": "npc_za_dm_old_a_m",
 "who": "an old man who names every Pokémon that passes his window",
 "lines": {
 "default": [
@@ -16241,7 +16241,7 @@
 ],
 "town006_t006fs01": [
 {
-"model": "npc_tr1380_villagefs",
+"model": "npc_za_em_waiter_m",
 "who": "Mart clerk",
 "lines": {
 "default": [
@@ -16250,7 +16250,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_adult_b_m",
 "who": "man stocking up on Repels",
 "lines": {
 "default": [
@@ -16259,7 +16259,7 @@
 }
 },
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_adult_b_f",
 "who": "young mother with a shopping list",
 "lines": {
 "default": [
@@ -16273,7 +16273,7 @@
 ],
 "town006_t006pc01": [
 {
-"model": "npc_tr1000_brother",
+"model": "npc_sh_muscle_c",
 "who": "sailor whose Tentacool caught a chill",
 "lines": {
 "default": [
@@ -16282,7 +16282,7 @@
 }
 },
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_middle_a_f",
 "who": "woman from Hoenn who came the long way",
 "lines": {
 "default": [
@@ -16299,7 +16299,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_adult_a_m_02",
 "who": "boy reciting type matchups",
 "lines": {
 "default": [
@@ -16308,7 +16308,7 @@
 }
 },
 {
-"model": "npc_tr1380_villagefs",
+"model": "npc_sh_clerkF_a",
 "who": "clerk at the counter",
 "lines": {
 "default": [
@@ -16320,7 +16320,7 @@
 }
 },
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_pclady_f",
 "who": "Nurse Joy",
 "lines": {
 "default": [
@@ -16333,7 +16333,7 @@
 }
 },
 {
-"model": "npc_tr1350_grandfather",
+"model": "npc_za_dm_old_a_m",
 "who": "old man reading the paper",
 "lines": {
 "default": [
@@ -16350,7 +16350,7 @@
 ],
 "town006_t006r01": [
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_middleMbald_a",
 "who": "member with a Pikachu",
 "lines": {
 "default": [
@@ -16360,7 +16360,7 @@
 }
 },
 {
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_adult_a_f_01",
 "who": "member with a Seel",
 "lines": {
 "default": [
@@ -16370,7 +16370,7 @@
 }
 },
 {
-"model": "npc_tr1360_grandmother",
+"model": "npc_sh_oldF_a",
 "who": "old lady with a sleeping Clefairy",
 "lines": {
 "default": [
@@ -16379,7 +16379,7 @@
 }
 },
 {
-"model": "npc_tr1350_grandfather",
+"model": "npc_za_dm_businessman_m",
 "who": "the Chairman",
 "lines": {
 "default": [
@@ -16394,7 +16394,7 @@
 }
 },
 {
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_bu_child_a_m_01",
 "who": "kid member with a Rattata",
 "lines": {
 "default": [
@@ -16403,7 +16403,7 @@
 }
 },
 {
-"model": "npc_tr1380_villagefs",
+"model": "npc_za_em_waiter_m",
 "who": "club secretary",
 "lines": {
 "default": [
@@ -16413,7 +16413,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_elite_m",
 "who": "Ace Trainer Carl",
 "lines": {
 "default": [
@@ -16448,7 +16448,7 @@
 ],
 "town006_t006r02": [
 {
-"model": "npc_tr1320_jchildm",
+"model": "npc_sh_childrenM_c",
 "who": "boy practising his throw",
 "lines": {
 "default": [
@@ -16457,7 +16457,7 @@
 }
 },
 {
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_adult_a_f",
 "who": "his older sister",
 "lines": {
 "default": [
@@ -16466,7 +16466,7 @@
 }
 },
 {
-"model": "npc_tr1340_jyouthf",
+"model": "npc_za_bu_child_a_f_01",
 "who": "younger sister",
 "lines": {
 "default": [
@@ -16475,7 +16475,7 @@
 }
 },
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_adult_b_f",
 "who": "their mother",
 "lines": {
 "default": [
@@ -16489,7 +16489,7 @@
 ],
 "town006_t006r04": [
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_middleMbald_b",
 "who": "man who writes to his sister in Hoenn",
 "lines": {
 "default": [
@@ -16503,7 +16503,7 @@
 }
 },
 {
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_bu_child_a_m",
 "who": "his son",
 "lines": {
 "default": [
@@ -16512,7 +16512,7 @@
 }
 },
 {
-"model": "npc_tr1010_sister",
+"model": "npc_za_gf_tall_f_01",
 "who": "girl who wants to sail",
 "lines": {
 "default": [
@@ -16521,7 +16521,7 @@
 }
 },
 {
-"model": "npc_tr1360_grandmother",
+"model": "npc_sh_oldF_b",
 "who": "grandmother with a Nidoran",
 "lines": {
 "default": [
@@ -16532,7 +16532,7 @@
 ],
 "town006_t006r05": [
 {
-"model": "npc_tr1350_grandfather",
+"model": "npc_za_dm_businessman_m",
 "who": "gentleman fond of bird Pokémon",
 "lines": {
 "default": [
@@ -16541,7 +16541,7 @@
 }
 },
 {
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_tourist_f",
 "who": "his wife",
 "lines": {
 "default": [
@@ -16553,7 +16553,7 @@
 ],
 "town007_t007pc01": [
 {
-"model": "npc_tr1350_grandfather",
+"model": "npc_za_dm_businessman_m",
 "who": "retired gentleman",
 "lines": {
 "default": [
@@ -16563,7 +16563,7 @@
 }
 },
 {
-"model": "npc_tr1340_jyouthf",
+"model": "npc_za_bu_child_a_f_01",
 "who": "girl scout with gossip",
 "lines": {
 "default": [
@@ -16573,7 +16573,7 @@
 }
 },
 {
-"model": "npc_tr1320_jchildm",
+"model": "npc_sh_childrenM_a",
 "who": "boy without a bike",
 "lines": {
 "default": [
@@ -16583,7 +16583,7 @@
 }
 },
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_pclady_f",
 "who": "Nurse Joy",
 "lines": {
 "default": [
@@ -16596,7 +16596,7 @@
 }
 },
 {
-"model": "npc_tr1380_villagefs",
+"model": "npc_za_em_waiter_m",
 "who": "shop clerk at the counter",
 "lines": {
 "default": [
@@ -16609,7 +16609,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_fm_hunk_m_01",
 "who": "traveller up from Fuchsia",
 "lines": {
 "default": [
@@ -16619,7 +16619,7 @@
 }
 },
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_adult_b_f_01",
 "who": "mother waiting with her son",
 "lines": {
 "default": [
@@ -16629,7 +16629,7 @@
 }
 },
 {
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_adult_a_f",
 "who": "girl writing to a pen pal",
 "lines": {
 "default": [
@@ -16646,7 +16646,7 @@
 }
 },
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_tourist_f",
 "who": "woman with an Abra in the corner",
 "lines": {
 "default": [
@@ -16658,7 +16658,7 @@
 ],
 "town007_t007r01": [
 {
-"model": "npc_tr1340_jyouthf",
+"model": "npc_sh_childrenF_b",
 "who": "girl who lives on the second floor",
 "lines": {
 "default": [
@@ -16667,7 +16667,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_adult_b_m_01",
 "who": "tenant paying rent",
 "lines": {
 "default": [
@@ -16677,7 +16677,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_fm_delivery_m",
 "who": "handyman",
 "lines": {
 "default": [
@@ -16687,7 +16687,7 @@
 }
 },
 {
-"model": "npc_tr1360_grandmother",
+"model": "npc_za_df_old_a_f",
 "who": "the manager, an old woman",
 "lines": {
 "default": [
@@ -16701,7 +16701,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_middleMbald_b",
 "who": "man waiting to pitch a game",
 "lines": {
 "default": [
@@ -16711,7 +16711,7 @@
 }
 },
 {
-"model": "npc_tr1380_villagefs",
+"model": "npc_za_df_waitress_f",
 "who": "receptionist",
 "lines": {
 "default": [
@@ -16721,7 +16721,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_gm_tall_m",
 "who": "Psychic Rui",
 "lines": {
 "default": [
@@ -16755,7 +16755,7 @@
 }
 },
 {
-"model": "npc_tr1400_breseacher",
+"model": "npc_za_dm_middle_a_m_01",
 "who": "programmer",
 "lines": {
 "default": [
@@ -16765,7 +16765,7 @@
 }
 },
 {
-"model": "npc_tr1400_breseacher",
+"model": "npc_za_df_middle_a_f_01",
 "who": "programmer, concentrating",
 "lines": {
 "default": [
@@ -16774,7 +16774,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_za_gm_tall_m",
 "who": "graphic artist",
 "lines": {
 "default": [
@@ -16784,7 +16784,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_adult_b_m",
 "who": "story writer",
 "lines": {
 "default": [
@@ -16794,7 +16794,7 @@
 }
 },
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_adult_b_f",
 "who": "sound designer",
 "lines": {
 "default": [
@@ -16804,7 +16804,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_fm_jogger_m",
 "who": "Coach Trainer Morimoto",
 "lines": {
 "default": [
@@ -16858,7 +16858,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_adult_b_m_01",
 "who": "man who runs the trading board",
 "lines": {
 "default": [
@@ -16868,7 +16868,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_elite_m",
 "who": "Ace Trainer Tim",
 "lines": {
 "default": [
@@ -16904,7 +16904,7 @@
 ],
 "town007_t007r03": [
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_fm_delivery_m",
 "who": "the cook",
 "lines": {
 "default": [
@@ -16918,7 +16918,7 @@
 }
 },
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_middle_a_f",
 "who": "woman whose Pokémon catch colds",
 "lines": {
 "default": [
@@ -16927,7 +16927,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_middleM_b",
 "who": "man who knows the old story",
 "lines": {
 "default": [
@@ -16941,7 +16941,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_middleM_c",
 "who": "big eater",
 "lines": {
 "default": [
@@ -16950,7 +16950,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_adult_b_m",
 "who": "Game Corner regular on a break",
 "lines": {
 "default": [
@@ -16962,7 +16962,7 @@
 ],
 "town007_t007r04": [
 {
-"model": "npc_tr1360_grandmother",
+"model": "npc_za_df_old_a_f",
 "who": "the hotel’s desk clerk, an old woman",
 "lines": {
 "default": [
@@ -16979,7 +16979,7 @@
 }
 },
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_adult_b_f_01",
 "who": "woman on holiday",
 "lines": {
 "default": [
@@ -16989,7 +16989,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_middleM_b",
 "who": "her boyfriend",
 "lines": {
 "default": [
@@ -16998,7 +16998,7 @@
 }
 },
 {
-"model": "npc_tr1320_jchildm",
+"model": "npc_sh_childrenM_b",
 "who": "her little brother",
 "lines": {
 "default": [
@@ -17007,7 +17007,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_elite_m",
 "who": "Ace Trainer Dominic",
 "lines": {
 "default": [
@@ -17041,7 +17041,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_elite_m",
 "who": "Ace Trainer Satch",
 "lines": {
 "default": [
@@ -17085,7 +17085,7 @@
 ],
 "town007_t007r05": [
 {
-"model": "npc_tr1380_villagefs",
+"model": "npc_za_df_waitress_f",
 "who": "information desk staff",
 "lines": {
 "default": [
@@ -17095,7 +17095,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_fm_hunk_m_01",
 "who": "tired man on the bench",
 "lines": {
 "default": [
@@ -17105,7 +17105,7 @@
 }
 },
 {
-"model": "npc_tr1360_grandmother",
+"model": "npc_za_df_old_a_f",
 "who": "old woman meeting friends",
 "lines": {
 "default": [
@@ -17115,7 +17115,7 @@
 }
 },
 {
-"model": "npc_tr1340_jyouthf",
+"model": "npc_za_bu_child_a_f_02",
 "who": "little girl who wants a bow",
 "lines": {
 "default": [
@@ -17124,7 +17124,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_adult_a_m_02",
 "who": "her bored brother",
 "lines": {
 "default": [
@@ -17134,7 +17134,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_adult_b_m_01",
 "who": "man reading the TM shelf",
 "lines": {
 "default": [
@@ -17143,7 +17143,7 @@
 }
 },
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_adult_b_f_01",
 "who": "trainer comparing TMs",
 "lines": {
 "default": [
@@ -17152,7 +17152,7 @@
 }
 },
 {
-"model": "npc_tr1320_jchildm",
+"model": "npc_sh_childrenM_b",
 "who": "camper amazed by the shop",
 "lines": {
 "default": [
@@ -17161,7 +17161,7 @@
 }
 },
 {
-"model": "npc_tr1380_villagefs",
+"model": "npc_sh_clerkF_a",
 "who": "counter clerk",
 "lines": {
 "default": [
@@ -17170,7 +17170,7 @@
 }
 },
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_artist_f",
 "who": "mother stocking up",
 "lines": {
 "default": [
@@ -17180,7 +17180,7 @@
 }
 },
 {
-"model": "npc_tr1010_sister",
+"model": "npc_sh_miniskirt",
 "who": "Lass Yue",
 "lines": {
 "default": [
@@ -17213,7 +17213,7 @@
 }
 },
 {
-"model": "npc_tr1380_villagefs",
+"model": "npc_za_df_waitress_f",
 "who": "game shop clerk",
 "lines": {
 "default": [
@@ -17222,7 +17222,7 @@
 }
 },
 {
-"model": "npc_tr1320_jchildm",
+"model": "npc_sh_childrenM_c",
 "who": "boy making a trade",
 "lines": {
 "default": [
@@ -17231,7 +17231,7 @@
 }
 },
 {
-"model": "npc_tr1320_jchildm",
+"model": "npc_sh_childrenM_a",
 "who": "boy on the other side of the trade",
 "lines": {
 "default": [
@@ -17240,7 +17240,7 @@
 }
 },
 {
-"model": "npc_tr1340_jyouthf",
+"model": "npc_za_bu_child_a_f_02",
 "who": "girl explaining ID numbers",
 "lines": {
 "default": [
@@ -17249,7 +17249,7 @@
 }
 },
 {
-"model": "npc_tr1400_breseacher",
+"model": "npc_za_dm_middle_a_m_01",
 "who": "Scientist Alphonse",
 "lines": {
 "default": [
@@ -17282,7 +17282,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_sh_youngM_b",
 "who": "man buying a gift for his girlfriend",
 "lines": {
 "default": [
@@ -17292,7 +17292,7 @@
 }
 },
 {
-"model": "npc_tr1320_jchildm",
+"model": "npc_sh_childrenM_c",
 "who": "boy scout",
 "lines": {
 "default": [
@@ -17301,7 +17301,7 @@
 }
 },
 {
-"model": "npc_tr1340_jyouthf",
+"model": "npc_za_bu_child_a_f_01",
 "who": "girl with a Thunder Stone",
 "lines": {
 "default": [
@@ -17311,7 +17311,7 @@
 }
 },
 {
-"model": "npc_tr1380_villagefs",
+"model": "npc_za_df_waitress_f",
 "who": "gift shop staff",
 "lines": {
 "default": [
@@ -17320,7 +17320,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_elite_m",
 "who": "Ace Trainer Dax",
 "lines": {
 "default": [
@@ -17353,7 +17353,7 @@
 }
 },
 {
-"model": "npc_tr1350_grandfather",
+"model": "npc_za_dm_businessman_m",
 "who": "gentleman choosing a bow tie",
 "lines": {
 "default": [
@@ -17363,7 +17363,7 @@
 }
 },
 {
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_adult_a_f_02",
 "who": "teen girl at the accessories",
 "lines": {
 "default": [
@@ -17372,7 +17372,7 @@
 }
 },
 {
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_tourist_f",
 "who": "lady trying on a Diglett hat",
 "lines": {
 "default": [
@@ -17381,7 +17381,7 @@
 }
 },
 {
-"model": "npc_tr1380_villagefs",
+"model": "npc_sh_clerkF_b",
 "who": "accessory market clerk",
 "lines": {
 "default": [
@@ -17390,7 +17390,7 @@
 }
 },
 {
-"model": "npc_tr1350_grandfather",
+"model": "npc_sh_oldM_b",
 "who": "old man buying a ribbon",
 "lines": {
 "default": [
@@ -17400,7 +17400,7 @@
 }
 },
 {
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_bu_child_a_m",
 "who": "little boy who wants ears",
 "lines": {
 "default": [
@@ -17409,7 +17409,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_sh_youngM_a",
 "who": "young man with a big Pokémon",
 "lines": {
 "default": [
@@ -17418,7 +17418,7 @@
 }
 },
 {
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_bu_child_a_m",
 "who": "boy whose sister is a Trainer",
 "lines": {
 "default": [
@@ -17428,7 +17428,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_df_backpacker_f",
 "who": "hiker who took the stairs",
 "lines": {
 "default": [
@@ -17437,7 +17437,7 @@
 }
 },
 {
-"model": "npc_tr1340_jyouthf",
+"model": "npc_za_bu_child_a_f_02",
 "who": "girl at the vending machines",
 "lines": {
 "default": [
@@ -17446,7 +17446,7 @@
 }
 },
 {
-"model": "npc_tr1360_grandmother",
+"model": "npc_za_df_old_a_f",
 "who": "old woman feeding the Pidgey",
 "lines": {
 "default": [
@@ -17456,7 +17456,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_middleM_a",
 "who": "man looking out over the city",
 "lines": {
 "default": [
@@ -17470,7 +17470,7 @@
 ],
 "town007_t007r06": [
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_middle_a_m",
 "who": "regular who saw Erika once",
 "lines": {
 "default": [
@@ -17479,7 +17479,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_middleM_b",
 "who": "man who remembers the old owners",
 "lines": {
 "default": [
@@ -17492,7 +17492,7 @@
 }
 },
 {
-"model": "npc_tr1350_grandfather",
+"model": "npc_sh_oldM_c",
 "who": "old man with a high score",
 "lines": {
 "default": [
@@ -17501,7 +17501,7 @@
 }
 },
 {
-"model": "npc_tr1400_breseacher",
+"model": "npc_za_dm_middle_a_m_01",
 "who": "Game Corner staff",
 "lines": {
 "default": [
@@ -17511,7 +17511,7 @@
 }
 },
 {
-"model": "npc_tr1010_sister",
+"model": "npc_za_gf_veteran_f",
 "who": "lady with a Staryu",
 "lines": {
 "default": [
@@ -17520,7 +17520,7 @@
 }
 },
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_adult_b_f",
 "who": "the Staryu lady’s friend",
 "lines": {
 "default": [
@@ -17529,7 +17529,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_middleM_c",
 "who": "karate man on the stairs",
 "lines": {
 "default": [
@@ -17538,7 +17538,7 @@
 }
 },
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_middle_a_f",
 "who": "woman taking a break",
 "lines": {
 "default": [
@@ -17551,7 +17551,7 @@
 }
 },
 {
-"model": "npc_tr1320_jchildm",
+"model": "npc_sh_childrenM_c",
 "who": "kid at the fighting game",
 "lines": {
 "default": [
@@ -17560,7 +17560,7 @@
 }
 },
 {
-"model": "npc_tr1340_jyouthf",
+"model": "npc_za_bu_child_a_f_01",
 "who": "kid at the surfing game",
 "lines": {
 "default": [
@@ -17569,7 +17569,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_sh_youngM_c",
 "who": "youth saving for a prize",
 "lines": {
 "default": [
@@ -17578,7 +17578,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_middleM_a",
 "who": "man who came here in the old days",
 "lines": {
 "default": [
@@ -17588,7 +17588,7 @@
 }
 },
 {
-"model": "npc_tr1360_grandmother",
+"model": "npc_sh_oldF_c",
 "who": "old woman watching her husband play",
 "lines": {
 "default": [
@@ -17598,7 +17598,7 @@
 }
 },
 {
-"model": "npc_tr1400_breseacher",
+"model": "npc_za_dm_middle_a_m_01",
 "who": "Scientist Jordan",
 "lines": {
 "default": [
@@ -17633,7 +17633,7 @@
 ],
 "town007_t007r07": [
 {
-"model": "npc_tr1380_villagefs",
+"model": "npc_sh_clerkF_b",
 "who": "staff at the poster",
 "lines": {
 "default": [
@@ -17642,7 +17642,7 @@
 }
 },
 {
-"model": "npc_tr1350_grandfather",
+"model": "npc_sh_oldM_b",
 "who": "the Game Corner’s owner",
 "lines": {
 "default": [
@@ -17652,7 +17652,7 @@
 }
 },
 {
-"model": "npc_tr1380_villagefs",
+"model": "npc_za_df_waitress_f",
 "who": "staff checking stock",
 "lines": {
 "default": [
@@ -17663,7 +17663,7 @@
 ],
 "town008_t008fs01": [
 {
-"model": "npc_tr1380_villagefs",
+"model": "npc_za_df_waitress_f",
 "who": "Poké Mart clerk",
 "lines": {
 "default": [
@@ -17677,7 +17677,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_middleM_b",
 "who": "man looking for souvenirs",
 "lines": {
 "default": [
@@ -17689,7 +17689,7 @@
 }
 },
 {
-"model": "npc_tr1010_sister",
+"model": "npc_za_gf_tall_f_01",
 "who": "young woman checking her list",
 "lines": {
 "default": [
@@ -17701,7 +17701,7 @@
 ],
 "town008_t008pc01": [
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_pclady_f",
 "who": "Nurse Joy",
 "lines": {
 "default": [
@@ -17715,7 +17715,7 @@
 }
 },
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_pclady_f",
 "who": "Center aide stocking towels",
 "lines": {
 "default": [
@@ -17726,7 +17726,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_middleM_c",
 "who": "man resting his Pokémon team",
 "lines": {
 "default": [
@@ -17736,7 +17736,7 @@
 }
 },
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_adult_b_f",
 "who": "woman from Viridian visiting her sister",
 "lines": {
 "default": [
@@ -17746,7 +17746,7 @@
 }
 },
 {
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_bu_child_a_m",
 "who": "boy scout with a Pokédex",
 "lines": {
 "default": [
@@ -17756,7 +17756,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_angler",
 "who": "fisherman waiting on his Poliwhirl",
 "lines": {
 "default": [
@@ -17773,7 +17773,7 @@
 }
 },
 {
-"model": "npc_tr1010_sister",
+"model": "npc_za_gf_tall_f_01",
 "who": "young woman writing a postcard",
 "lines": {
 "default": [
@@ -17783,7 +17783,7 @@
 }
 },
 {
-"model": "npc_tr1010_sister",
+"model": "npc_sh_miniskirt",
 "who": "Lass Mizuki",
 "lines": {
 "default": [
@@ -17818,7 +17818,7 @@
 ],
 "town008_t008r01": [
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_workerF",
 "who": "Safari Zone groundskeeper, big and cheerful",
 "lines": {
 "default": [
@@ -17828,7 +17828,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_workerF",
 "who": "Safari Zone engineer who fixes the fences",
 "lines": {
 "default": [
@@ -17838,7 +17838,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_middleMbald_b",
 "who": "groundskeeper eating lunch",
 "lines": {
 "default": [
@@ -17848,7 +17848,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_za_gm_tall_m",
 "who": "young engineer, new to the job",
 "lines": {
 "default": [
@@ -17860,7 +17860,7 @@
 ],
 "town008_t008r02": [
 {
-"model": "npc_tr1350_grandfather",
+"model": "npc_za_dm_old_a_m",
 "who": "the Safari Zone Warden, old and slow-spoken",
 "lines": {
 "default": [
@@ -17874,7 +17874,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_za_gm_tall_m",
 "who": "the Warden’s grandson, keeping house",
 "lines": {
 "default": [
@@ -17887,7 +17887,7 @@
 ],
 "town008_t008r03": [
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_wondervogel",
 "who": "hiker lodging between mountain trips",
 "lines": {
 "default": [
@@ -17896,7 +17896,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_adult_b_m_01",
 "who": "karate man who swims every morning",
 "lines": {
 "default": [
@@ -17910,7 +17910,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_angler",
 "who": "fisherman mending a net",
 "lines": {
 "default": [
@@ -17929,7 +17929,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_sh_muscle_c",
 "who": "sailor feeding a Pinap Berry to his Wingull",
 "lines": {
 "default": [
@@ -17942,7 +17942,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_karate",
 "who": "Black Belt Ryuji",
 "lines": {
 "default": [
@@ -17977,7 +17977,7 @@
 ],
 "town008_t008r04": [
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_adult_b_f",
 "who": "mother hanging laundry",
 "lines": {
 "default": [
@@ -17988,7 +17988,7 @@
 }
 },
 {
-"model": "npc_tr1350_grandfather",
+"model": "npc_za_dm_old_a_m",
 "who": "grandfather polishing a Moon Stone",
 "lines": {
 "default": [
@@ -17998,7 +17998,7 @@
 }
 },
 {
-"model": "npc_tr1320_jchildm",
+"model": "npc_sh_childrenM_a",
 "who": "little brother with a toy Poké Ball",
 "lines": {
 "default": [
@@ -18010,7 +18010,7 @@
 ],
 "town008_t008r05": [
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_middleM_c",
 "who": "man who rents the room",
 "lines": {
 "default": [
@@ -18021,7 +18021,7 @@
 }
 },
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_adult_b_f",
 "who": "his neighbour, borrowing sugar",
 "lines": {
 "default": [
@@ -18033,7 +18033,7 @@
 ],
 "town009_t009fs01": [
 {
-"model": "npc_tr1380_villagefs",
+"model": "npc_za_df_waitress_f",
 "who": "Mart clerk at the counter",
 "lines": {
 "default": [
@@ -18046,7 +18046,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_fm_delivery_m",
 "who": "Mart worker stocking shelves",
 "lines": {
 "default": [
@@ -18056,7 +18056,7 @@
 }
 },
 {
-"model": "npc_tr1400_breseacher",
+"model": "npc_za_df_middle_a_f_01",
 "who": "Lab scientist buying Repels",
 "lines": {
 "default": [
@@ -18071,7 +18071,7 @@
 ],
 "town009_t009pc01": [
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_pclady_f",
 "who": "Nurse Joy",
 "lines": {
 "default": [
@@ -18084,7 +18084,7 @@
 }
 },
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_adult_b_f",
 "who": "woman who came to visit the Gym",
 "lines": {
 "default": [
@@ -18094,7 +18094,7 @@
 }
 },
 {
-"model": "npc_tr1350_grandfather",
+"model": "npc_za_dm_businessman_m",
 "who": "gentleman who likes trading",
 "lines": {
 "default": [
@@ -18104,7 +18104,7 @@
 }
 },
 {
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_bu_child_a_m",
 "who": "boy who knows an evolution trick",
 "lines": {
 "default": [
@@ -18114,7 +18114,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_sh_muscle_a",
 "who": "sailor waiting on his boat's engine",
 "lines": {
 "default": [
@@ -18131,7 +18131,7 @@
 }
 },
 {
-"model": "npc_tr1400_breseacher",
+"model": "npc_za_dm_middle_a_m_01",
 "who": "Lab scientist on a break",
 "lines": {
 "default": [
@@ -18142,7 +18142,7 @@
 ],
 "town009_t009r01": [
 {
-"model": "npc_tr1400_breseacher",
+"model": "npc_za_dm_middle_a_m_01",
 "who": "Lab scientist in the hall",
 "lines": {
 "default": [
@@ -18152,7 +18152,7 @@
 }
 },
 {
-"model": "npc_tr1380_villagefs",
+"model": "npc_sh_clerkF_a",
 "who": "Lab receptionist by the founder's photo",
 "lines": {
 "default": [
@@ -18162,7 +18162,7 @@
 }
 },
 {
-"model": "npc_tr1400_breseacher",
+"model": "npc_za_dm_middle_a_m_01",
 "who": "young scientist in the hallway",
 "lines": {
 "default": [
@@ -18172,7 +18172,7 @@
 }
 },
 {
-"model": "npc_tr1400_breseacher",
+"model": "npc_za_df_middle_a_f_01",
 "who": "scientist who found a fossil in Mt. Moon",
 "lines": {
 "default": [
@@ -18182,7 +18182,7 @@
 }
 },
 {
-"model": "npc_tr1400_breseacher",
+"model": "npc_za_df_middle_a_f_01",
 "who": "scientist on the sofa",
 "lines": {
 "default": [
@@ -18191,7 +18191,7 @@
 }
 },
 {
-"model": "npc_tr1400_breseacher",
+"model": "npc_za_dm_middle_a_m_01",
 "who": "scientist who explains the room",
 "lines": {
 "default": [
@@ -18200,7 +18200,7 @@
 }
 },
 {
-"model": "npc_tr1400_breseacher",
+"model": "npc_za_dm_middle_a_m_01",
 "who": "scientist who studies Eevee",
 "lines": {
 "default": [
@@ -18209,7 +18209,7 @@
 }
 },
 {
-"model": "npc_tr1010_sister",
+"model": "npc_za_gf_tall_f_01",
 "who": "assistant whose Eevee growls at the machines",
 "lines": {
 "default": [
@@ -18219,7 +18219,7 @@
 }
 },
 {
-"model": "npc_tr1400_breseacher",
+"model": "npc_za_dm_middle_a_m_01",
 "who": "scientist who doesn't rush evolution",
 "lines": {
 "default": [
@@ -18228,7 +18228,7 @@
 }
 },
 {
-"model": "npc_tr1400_breseacher",
+"model": "npc_za_df_middle_a_f_01",
 "who": "scientist by the machine",
 "lines": {
 "default": [
@@ -18238,7 +18238,7 @@
 }
 },
 {
-"model": "npc_tr1400_breseacher",
+"model": "npc_za_dm_middle_a_m_01",
 "who": "very busy scientist",
 "lines": {
 "default": [
@@ -18247,7 +18247,7 @@
 }
 },
 {
-"model": "npc_tr1400_breseacher",
+"model": "npc_za_df_middle_a_f_01",
 "who": "scientist at the cold machine",
 "lines": {
 "default": [
@@ -18256,7 +18256,7 @@
 }
 },
 {
-"model": "npc_tr1400_breseacher",
+"model": "npc_za_dm_middle_a_m_01",
 "who": "scientist who likes small things",
 "lines": {
 "default": [
@@ -18265,7 +18265,7 @@
 }
 },
 {
-"model": "npc_tr1400_breseacher",
+"model": "npc_za_dm_middle_a_m_01",
 "who": "tired scientist",
 "lines": {
 "default": [
@@ -18274,7 +18274,7 @@
 }
 },
 {
-"model": "npc_tr1400_breseacher",
+"model": "npc_za_df_middle_a_f_01",
 "who": "scientist at the computer, who also reads the weather",
 "lines": {
 "default": [
@@ -18287,7 +18287,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_backpacker_m",
 "who": "Hiker Lionel",
 "lines": {
 "default": [
@@ -18322,7 +18322,7 @@
 ],
 "town009_t009r02": [
 {
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_bu_schoolkids_m",
 "who": "boy who explores the Mansion",
 "lines": {
 "default": [
@@ -18332,7 +18332,7 @@
 }
 },
 {
-"model": "npc_tr1400_breseacher",
+"model": "npc_za_dm_middle_a_m_01",
 "who": "Scientist Ted",
 "lines": {
 "default": [
@@ -18369,7 +18369,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_elite_m",
 "who": "Ace Trainer Jace",
 "lines": {
 "default": [
@@ -18402,7 +18402,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_driver_m",
 "who": "Burglar Arnie",
 "lines": {
 "default": [
@@ -18435,7 +18435,7 @@
 }
 },
 {
-"model": "npc_tr1400_breseacher",
+"model": "npc_za_dm_middle_a_m_01",
 "who": "Scientist Gordon",
 "lines": {
 "default": [
@@ -18468,7 +18468,7 @@
 }
 },
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_jogger_f",
 "who": "Coach Trainer Rita",
 "lines": {
 "default": [
@@ -18509,7 +18509,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_elite_m",
 "who": "Ace Trainer Louis",
 "lines": {
 "default": [
@@ -18546,7 +18546,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_driver_m",
 "who": "Burglar Simon",
 "lines": {
 "default": [
@@ -18583,7 +18583,7 @@
 }
 },
 {
-"model": "npc_tr1400_breseacher",
+"model": "npc_za_dm_middle_a_m_01",
 "who": "Scientist Braydon",
 "lines": {
 "default": [
@@ -18626,7 +18626,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_driver_m",
 "who": "Burglar Lewis",
 "lines": {
 "default": [
@@ -18671,7 +18671,7 @@
 }
 },
 {
-"model": "npc_tr1400_breseacher",
+"model": "npc_za_dm_middle_a_m_01",
 "who": "Scientist Ivan",
 "lines": {
 "default": [
@@ -18715,7 +18715,7 @@
 ],
 "town011_t011fs01": [
 {
-"model": "npc_tr1380_villagefs",
+"model": "npc_za_em_waiter_m",
 "who": "clerk at the counter, opens early for office workers",
 "lines": {
 "default": [
@@ -18727,7 +18727,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_middle_a_m",
 "who": "commuter who walks in from Route 6 in his work clothes",
 "lines": {
 "default": [
@@ -18737,7 +18737,7 @@
 }
 },
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_tourist_f",
 "who": "woman stocking up on Revives for her Jigglypuff",
 "lines": {
 "default": [
@@ -18752,7 +18752,7 @@
 ],
 "town011_t011pc01": [
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_pclady_f",
 "who": "Nurse Joy",
 "lines": {
 "default": [
@@ -18765,7 +18765,7 @@
 }
 },
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_pclady_f",
 "who": "trainee helper at the counter",
 "lines": {
 "default": [
@@ -18774,7 +18774,7 @@
 }
 },
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_tourist_f",
 "who": "woman waiting on her Slowpoke",
 "lines": {
 "default": [
@@ -18783,7 +18783,7 @@
 }
 },
 {
-"model": "npc_tr1350_grandfather",
+"model": "npc_za_dm_businessman_m",
 "who": "old gentleman who has lived across from Silph all his life",
 "lines": {
 "default": [
@@ -18798,7 +18798,7 @@
 }
 },
 {
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_bu_child_a_m_02",
 "who": "boy with big plans",
 "lines": {
 "default": [
@@ -18810,7 +18810,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_adult_a_m_02",
 "who": "young man with a Box full of Magikarp",
 "lines": {
 "default": [
@@ -18821,7 +18821,7 @@
 ],
 "town011_t011r01": [
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_artist_f",
 "who": "Copycat’s mother",
 "lines": {
 "default": [
@@ -18831,7 +18831,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_middleM_b",
 "who": "Copycat’s father",
 "lines": {
 "default": [
@@ -18840,7 +18840,7 @@
 }
 },
 {
-"model": "npc_tr1360_grandmother",
+"model": "npc_za_df_old_a_f",
 "who": "Copycat’s grandmother, who knits",
 "lines": {
 "default": [
@@ -18849,7 +18849,7 @@
 }
 },
 {
-"model": "npc_tr1340_jyouthf",
+"model": "npc_sh_childrenF_a",
 "who": "the Copycat, a girl who copies everyone",
 "lines": {
 "default": [
@@ -18860,7 +18860,7 @@
 }
 },
 {
-"model": "npc_tr1320_jchildm",
+"model": "npc_sh_childrenM_c",
 "who": "the Copycat’s friend, playing a game",
 "lines": {
 "default": [
@@ -18872,7 +18872,7 @@
 ],
 "town011_t011r02": [
 {
-"model": "npc_tr1010_sister",
+"model": "npc_za_gf_tall_f",
 "who": "teenage girl, Lt. Surge’s biggest fan",
 "lines": {
 "default": [
@@ -18885,7 +18885,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_middleM_c",
 "who": "man who admires Karen of the Elite Four",
 "lines": {
 "default": [
@@ -18895,7 +18895,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_adult_b_m",
 "who": "young man who admires Bruno",
 "lines": {
 "default": [
@@ -18905,7 +18905,7 @@
 }
 },
 {
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_adult_a_f_02",
 "who": "girl who collects rumours about Mt. Silver",
 "lines": {
 "default": [
@@ -18917,7 +18917,7 @@
 ],
 "town011_t011r03": [
 {
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_adult_a_f",
 "who": "teenage girl writing to her pen pal in Johto",
 "lines": {
 "default": [
@@ -18933,7 +18933,7 @@
 }
 },
 {
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_bu_child_a_m_01",
 "who": "her little brother, who keeps a Pidgey",
 "lines": {
 "default": [
@@ -18942,7 +18942,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_sh_youngM_a",
 "who": "boy who likes the Copycat next door",
 "lines": {
 "default": [
@@ -18954,7 +18954,7 @@
 ],
 "town011_t011r04": [
 {
-"model": "npc_tr1380_villagefs",
+"model": "npc_sh_clerkF_b",
 "who": "Silph receptionist",
 "lines": {
 "default": [
@@ -18967,7 +18967,7 @@
 }
 },
 {
-"model": "npc_tr1400_breseacher",
+"model": "npc_za_dm_middle_a_m_01",
 "who": "Silph inventor nobody listens to",
 "lines": {
 "default": [
@@ -18976,7 +18976,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_middleMbald_a",
 "who": "Silph staffer whose mother checks the labels",
 "lines": {
 "default": [
@@ -18985,7 +18985,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_middleMbald_b",
 "who": "Silph staffer back from a long lunch",
 "lines": {
 "default": [
@@ -18994,7 +18994,7 @@
 }
 },
 {
-"model": "npc_tr1380_villagefs",
+"model": "npc_sh_clerkF_b",
 "who": "Silph staffer behind on orders",
 "lines": {
 "default": [
@@ -19003,7 +19003,7 @@
 }
 },
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_adult_b_f",
 "who": "Silph staffer who brought her Clefairy to work",
 "lines": {
 "default": [
@@ -19012,7 +19012,7 @@
 }
 },
 {
-"model": "npc_tr1350_grandfather",
+"model": "npc_za_dm_businessman_m",
 "who": "salesman waiting in the lobby",
 "lines": {
 "default": [
@@ -19024,7 +19024,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_ff_police_f",
 "who": "Silph security guard by the lifts",
 "lines": {
 "default": [
@@ -19040,7 +19040,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_elite_m",
 "who": "Ace Trainer Leopold",
 "lines": {
 "default": [
@@ -19073,7 +19073,7 @@
 }
 },
 {
-"model": "npc_tr1400_breseacher",
+"model": "npc_za_df_middle_a_f_01",
 "who": "Silph staffer in the Potion lab",
 "lines": {
 "default": [
@@ -19082,7 +19082,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_em_police_m",
 "who": "Officer Harlan",
 "lines": {
 "default": [
@@ -19115,7 +19115,7 @@
 }
 },
 {
-"model": "npc_tr1400_breseacher",
+"model": "npc_za_dm_middle_a_m_01",
 "who": "Scientist Jerry",
 "lines": {
 "default": [
@@ -19154,7 +19154,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_za_em_fat_m",
 "who": "Super Nerd Wesley",
 "lines": {
 "default": [
@@ -19195,7 +19195,7 @@
 }
 },
 {
-"model": "npc_tr1400_breseacher",
+"model": "npc_za_dm_middle_a_m_01",
 "who": "Scientist Connor",
 "lines": {
 "default": [
@@ -19228,7 +19228,7 @@
 }
 },
 {
-"model": "npc_tr1380_villagefs",
+"model": "npc_sh_clerkF_a",
 "who": "Silph sales clerk",
 "lines": {
 "default": [
@@ -19237,7 +19237,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_ff_delivery_f",
 "who": "delivery worker looking for the right floor",
 "lines": {
 "default": [
@@ -19246,7 +19246,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_za_em_fat_m",
 "who": "Super Nerd Gil",
 "lines": {
 "default": [
@@ -19279,7 +19279,7 @@
 }
 },
 {
-"model": "npc_tr1400_breseacher",
+"model": "npc_za_dm_middle_a_m_01",
 "who": "Scientist Jose",
 "lines": {
 "default": [
@@ -19316,7 +19316,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_middleM_a",
 "who": "Silph staffer on a quiet break",
 "lines": {
 "default": [
@@ -19325,7 +19325,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_police",
 "who": "Officer Clancy",
 "lines": {
 "default": [
@@ -19362,7 +19362,7 @@
 }
 },
 {
-"model": "npc_tr1350_grandfather",
+"model": "npc_za_dm_businessman_m",
 "who": "Gentleman Ellis",
 "lines": {
 "default": [
@@ -19399,7 +19399,7 @@
 }
 },
 {
-"model": "npc_tr1400_breseacher",
+"model": "npc_za_dm_middle_a_m_01",
 "who": "Scientist Rodney",
 "lines": {
 "default": [
@@ -19440,7 +19440,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_karate",
 "who": "Black Belt Masahiro",
 "lines": {
 "default": [
@@ -19474,7 +19474,7 @@
 }
 },
 {
-"model": "npc_tr1400_breseacher",
+"model": "npc_za_df_middle_a_f_01",
 "who": "Silph staffer who drops Poké Balls off the roof",
 "lines": {
 "default": [
@@ -19483,7 +19483,7 @@
 }
 },
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_tourist_f",
 "who": "Silph staffer worn out from battling visitors",
 "lines": {
 "default": [
@@ -19492,7 +19492,7 @@
 }
 },
 {
-"model": "npc_tr1400_breseacher",
+"model": "npc_za_df_middle_a_f_01",
 "who": "scientist proud of Porygon",
 "lines": {
 "default": [
@@ -19501,7 +19501,7 @@
 }
 },
 {
-"model": "npc_tr1380_villagefs",
+"model": "npc_za_df_waitress_f",
 "who": "Silph staffer whose Pokémon only Tackles",
 "lines": {
 "default": [
@@ -19510,7 +19510,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_adult_b_m",
 "who": "man who traded his Kadabra and got it back",
 "lines": {
 "default": [
@@ -19520,7 +19520,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_ff_delivery_f",
 "who": "Silph radio repairman",
 "lines": {
 "default": [
@@ -19532,7 +19532,7 @@
 }
 },
 {
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_tourist_f",
 "who": "visitor on a tour whose guide went for coffee",
 "lines": {
 "default": [
@@ -19541,7 +19541,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_em_police_m",
 "who": "Officer Bram",
 "lines": {
 "default": [
@@ -19578,7 +19578,7 @@
 }
 },
 {
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_elite_f",
 "who": "Ace Trainer Nadia",
 "lines": {
 "default": [
@@ -19615,7 +19615,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_la_ninja2",
 "who": "Juggler Dalton",
 "lines": {
 "default": [
@@ -19656,7 +19656,7 @@
 }
 },
 {
-"model": "npc_tr1400_breseacher",
+"model": "npc_za_dm_middle_a_m_01",
 "who": "Scientist Beau",
 "lines": {
 "default": [
@@ -19689,7 +19689,7 @@
 }
 },
 {
-"model": "npc_tr1380_villagefs",
+"model": "npc_sh_clerkF_b",
 "who": "mail room clerk who reads the children's letters",
 "lines": {
 "default": [
@@ -19699,7 +19699,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_middleM_c",
 "who": "newly engaged office worker (he)",
 "lines": {
 "default": [
@@ -19709,7 +19709,7 @@
 }
 },
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_adult_b_f",
 "who": "newly engaged office worker (she)",
 "lines": {
 "default": [
@@ -19719,7 +19719,7 @@
 }
 },
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_artist_f",
 "who": "office worker who follows the news",
 "lines": {
 "default": [
@@ -19733,7 +19733,7 @@
 }
 },
 {
-"model": "npc_tr1350_grandfather",
+"model": "npc_sh_oldM_c",
 "who": "employee of thirty-one years who takes the stairs",
 "lines": {
 "default": [
@@ -19743,7 +19743,7 @@
 }
 },
 {
-"model": "npc_tr1380_villagefs",
+"model": "npc_za_dm_businessman_m",
 "who": "Office Worker Rina",
 "lines": {
 "default": [
@@ -19780,7 +19780,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_em_police_m",
 "who": "Officer Dirk",
 "lines": {
 "default": [
@@ -19817,7 +19817,7 @@
 }
 },
 {
-"model": "npc_tr1400_breseacher",
+"model": "npc_za_dm_middle_a_m_01",
 "who": "Scientist Taylor",
 "lines": {
 "default": [
@@ -19861,7 +19861,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_fm_operator_m",
 "who": "worker in line at the drinks machine",
 "lines": {
 "default": [
@@ -19870,7 +19870,7 @@
 }
 },
 {
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_adult_a_f",
 "who": "new intern, second in line",
 "lines": {
 "default": [
@@ -19880,7 +19880,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_workerF",
 "who": "tester who opens and closes Poké Balls by hand",
 "lines": {
 "default": [
@@ -19890,7 +19890,7 @@
 }
 },
 {
-"model": "npc_tr1350_grandfather",
+"model": "npc_za_dm_old_a_m",
 "who": "older staff member who once gave a boy from Pallet a Lapras",
 "lines": {
 "default": [
@@ -19901,7 +19901,7 @@
 }
 },
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_tourist_f",
 "who": "designer who picked the Ultra Ball's yellow",
 "lines": {
 "default": [
@@ -19911,7 +19911,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_middleMbald_a",
 "who": "writer of the leaflet in every Poké Ball box",
 "lines": {
 "default": [
@@ -19921,7 +19921,7 @@
 }
 },
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_adult_b_f_01",
 "who": "staff member whose Chansey comes to work",
 "lines": {
 "default": [
@@ -19931,7 +19931,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_za_em_fat_m",
 "who": "Super Nerd Ellis",
 "lines": {
 "default": [
@@ -19968,7 +19968,7 @@
 }
 },
 {
-"model": "npc_tr1400_breseacher",
+"model": "npc_za_dm_middle_a_m_01",
 "who": "Scientist Joshua",
 "lines": {
 "default": [
@@ -20008,7 +20008,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_fm_operator_m",
 "who": "Engineer Mara",
 "lines": {
 "default": [
@@ -20049,7 +20049,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_fm_operator_m",
 "who": "lab worker who drop-tests every ball",
 "lines": {
 "default": [
@@ -20059,7 +20059,7 @@
 }
 },
 {
-"model": "npc_tr1350_grandfather",
+"model": "npc_za_dm_businessman_m",
 "who": "Gentleman Arthur",
 "lines": {
 "default": [
@@ -20096,7 +20096,7 @@
 }
 },
 {
-"model": "npc_tr1400_breseacher",
+"model": "npc_za_dm_middle_a_m_01",
 "who": "Scientist Hazel",
 "lines": {
 "default": [
@@ -20133,7 +20133,7 @@
 }
 },
 {
-"model": "npc_tr1400_breseacher",
+"model": "npc_za_dm_middle_a_m_01",
 "who": "Scientist Parker",
 "lines": {
 "default": [
@@ -20170,7 +20170,7 @@
 }
 },
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_pclady_f",
 "who": "the company nurse in the nap room",
 "lines": {
 "default": [
@@ -20180,7 +20180,7 @@
 }
 },
 {
-"model": "npc_tr1400_breseacher",
+"model": "npc_za_dm_middle_a_m_01",
 "who": "Scientist Ed",
 "lines": {
 "default": [
@@ -20228,7 +20228,7 @@
 }
 },
 {
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_tourist_f",
 "who": "Lady Celeste",
 "lines": {
 "default": [
@@ -20261,7 +20261,7 @@
 }
 },
 {
-"model": "npc_tr1380_villagefs",
+"model": "npc_za_dm_businessman_m",
 "who": "Office Worker Glen",
 "lines": {
 "default": [
@@ -20300,7 +20300,7 @@
 }
 },
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_adult_b_f",
 "who": "records clerk who is scared of the archive Gastly",
 "lines": {
 "default": [
@@ -20310,7 +20310,7 @@
 }
 },
 {
-"model": "npc_tr1400_breseacher",
+"model": "npc_za_dm_middle_a_m_01",
 "who": "Scientist Travis",
 "lines": {
 "default": [
@@ -20347,7 +20347,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_em_police_m",
 "who": "Officer Bram",
 "lines": {
 "default": [
@@ -20384,7 +20384,7 @@
 }
 },
 {
-"model": "npc_tr1350_grandfather",
+"model": "npc_za_dm_businessman_m",
 "who": "Silph's president",
 "lines": {
 "default": [
@@ -20399,7 +20399,7 @@
 }
 },
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_artist_f",
 "who": "the president's secretary",
 "lines": {
 "default": [
@@ -20409,7 +20409,7 @@
 }
 },
 {
-"model": "npc_tr1350_grandfather",
+"model": "npc_sh_oldM_a",
 "who": "board member looking at the painting",
 "lines": {
 "default": [
@@ -20419,7 +20419,7 @@
 }
 },
 {
-"model": "npc_tr1360_grandmother",
+"model": "npc_sh_oldF_c",
 "who": "board member waiting for the meeting, knitting",
 "lines": {
 "default": [
@@ -20429,7 +20429,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_fm_hunk_m_01",
 "who": "board member who came in on the Magnet Train",
 "lines": {
 "default": [
@@ -20438,7 +20438,7 @@
 }
 },
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_adult_b_f",
 "who": "board member who keeps the research files",
 "lines": {
 "default": [
@@ -20452,7 +20452,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_police",
 "who": "Officer Hale",
 "lines": {
 "default": [
@@ -20493,7 +20493,7 @@
 }
 },
 {
-"model": "npc_tr1340_jyouthf",
+"model": "npc_sh_miniskirt",
 "who": "Lass Yumi",
 "lines": {
 "default": [
@@ -20530,7 +20530,7 @@
 ],
 "town011_t011r05": [
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_middleMbald_b",
 "who": "senior Black Belt minding the dojo while the master is away",
 "lines": {
 "default": [
@@ -20544,7 +20544,7 @@
 }
 },
 {
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_adult_b_f_01",
 "who": "student who prefers kicks",
 "lines": {
 "default": [
@@ -20554,7 +20554,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_adult_a_m_01",
 "who": "student who prefers punches",
 "lines": {
 "default": [
@@ -20563,7 +20563,7 @@
 }
 },
 {
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_bu_schoolkids_m",
 "who": "the youngest student, nine",
 "lines": {
 "default": [
@@ -20573,7 +20573,7 @@
 }
 },
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_middle_a_f",
 "who": "student who remembers losing the Gym title to Sabrina",
 "lines": {
 "default": [
@@ -20583,7 +20583,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_karate",
 "who": "Black Belt Hitoshi",
 "lines": {
 "default": [
@@ -20616,7 +20616,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_karate",
 "who": "Black Belt Aaron",
 "lines": {
 "default": [
@@ -20649,7 +20649,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_karate",
 "who": "Black Belt Hideki",
 "lines": {
 "default": [
@@ -20682,7 +20682,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_karate",
 "who": "Black Belt Mike",
 "lines": {
 "default": [
@@ -20715,7 +20715,7 @@
 }
 },
 {
-"model": "npc_tr1350_grandfather",
+"model": "npc_sh_karate",
 "who": "Black Belt Wong",
 "lines": {
 "default": [
@@ -20748,7 +20748,7 @@
 }
 },
 {
-"model": "npc_tr1350_grandfather",
+"model": "npc_sh_karate",
 "who": "Black Belt Cheng",
 "lines": {
 "default": [
@@ -20781,7 +20781,7 @@
 }
 },
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_battlegirl_f",
 "who": "Coach Trainer Leona",
 "lines": {
 "default": [
@@ -20820,7 +20820,7 @@
 ],
 "town011_t011r06": [
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_adult_b_m",
 "who": "Mr. Psychic",
 "lines": {
 "default": [
@@ -20830,7 +20830,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_za_gm_tall_m",
 "who": "Psychic Jaime",
 "lines": {
 "default": [
@@ -20867,29 +20867,55 @@
 "gyms": {
 "town002_t002gym": {
 "leader": {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_adult_b_m_01",
 "who": "",
 "lines": {
 "default": [
-"Most Trainers end their Kanto road\nhere. Where does yours go?"
+"Don’t get comfortable. I’ll be at\nthe League before you are."
 ]
 },
 "trainer": {
 "id": "t002gym01",
 "class": "Gym Leader",
-"name": "",
-"team": [],
+"name": "{RIVAL}",
+"team": [
+[
+18,
+47
+],
+[
+65,
+45
+],
+[
+112,
+47
+],
+[
+130,
+48
+],
+[
+103,
+48
+],
+[
+59,
+50
+]
+],
 "prize": 0,
 "sight": 0,
 "double": false,
 "start": [
-"You came a long way for this Badge.\nLet’s see if it was worth the walk."
+"So you made it all the way here.\nI’ve been waiting, {PLAYER}.",
+"This Gym is mine now. Grandpa says\nit suits me. Let’s find out."
 ],
 "win": [
-"That’s it, then. The Earth Badge\nis yours."
+"...Fine. You beat me fair.\nThe Earth Badge. Take it."
 ],
 "again": [
-"Most Trainers end their Kanto road\nhere. Where does yours go?"
+"Don’t get comfortable. I’ll be at\nthe League before you are."
 ],
 "variants": {},
 "leader": true
@@ -20897,7 +20923,7 @@
 },
 "trainers": [
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_elite_m",
 "who": "Ace Trainer Samuel",
 "lines": {
 "default": [
@@ -20930,7 +20956,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_gm_tall_m_01",
 "who": "Tamer Cole",
 "lines": {
 "default": [
@@ -20967,7 +20993,7 @@
 }
 },
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_elite_f",
 "who": "Ace Trainer Kelly",
 "lines": {
 "default": [
@@ -21000,7 +21026,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_elite_m",
 "who": "Ace Trainer Yuji",
 "lines": {
 "default": [
@@ -21037,7 +21063,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_gm_tall_m_01",
 "who": "Tamer Jason",
 "lines": {
 "default": [
@@ -21070,7 +21096,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_karate",
 "who": "Black Belt Takashi",
 "lines": {
 "default": [
@@ -21105,7 +21131,7 @@
 ],
 "people": [
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_adult_b_m",
 "who": "the Leader’s assistant, who rakes the floor",
 "lines": {
 "default": [
@@ -21114,7 +21140,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_adult_b_m",
 "who": "Gym guide",
 "lines": {
 "default": [
@@ -21131,7 +21157,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_adult_a_m",
 "who": "trainee who keeps coming back to watch",
 "lines": {
 "default": [
@@ -21140,7 +21166,7 @@
 }
 },
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_adult_b_f_01",
 "who": "League referee",
 "lines": {
 "default": [
@@ -21152,7 +21178,7 @@
 },
 "town003_t003gym": {
 "leader": {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_fm_hunk_m",
 "who": "Brock, Gym Leader (HGSS voice; battle is scripted elsewhere)",
 "lines": {
 "default": [
@@ -21198,7 +21224,7 @@
 },
 "trainers": [
 {
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_backpacker_f",
 "who": "Picnicker Amara",
 "lines": {
 "default": [
@@ -21231,7 +21257,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_backpacker_m",
 "who": "Camper Liam",
 "lines": {
 "default": [
@@ -21266,7 +21292,7 @@
 ],
 "people": [
 {
-"model": "npc_tr1340_jyouthf",
+"model": "npc_sh_childrenF_a",
 "who": "Brock's little sister, watching from the stands",
 "lines": {
 "default": [
@@ -21276,7 +21302,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_backpacker_m",
 "who": "hiker on the stands",
 "lines": {
 "default": [
@@ -21285,7 +21311,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_df_backpacker_f",
 "who": "second hiker, his friend",
 "lines": {
 "default": [
@@ -21295,7 +21321,7 @@
 }
 },
 {
-"model": "npc_tr1350_grandfather",
+"model": "npc_sh_oldM_c",
 "who": "old man who hauled the Gym's stones",
 "lines": {
 "default": [
@@ -21305,7 +21331,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_adult_a_m_01",
 "who": "schoolboy who comes every day",
 "lines": {
 "default": [
@@ -21315,7 +21341,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_adult_b_m",
 "who": "Gym guide",
 "lines": {
 "default": [
@@ -21330,7 +21356,7 @@
 }
 },
 {
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_adult_b_f_01",
 "who": "girl on the stands who came to watch the battles",
 "lines": {
 "default": [
@@ -21339,7 +21365,7 @@
 }
 },
 {
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_adult_a_f",
 "who": "her friend, who came for the Onix",
 "lines": {
 "default": [
@@ -21351,7 +21377,7 @@
 },
 "town004_t004gym": {
 "leader": {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_bikini",
 "who": "Misty, Cerulean Gym Leader (HGSS canon voice)",
 "lines": {
 "default": [
@@ -21392,7 +21418,7 @@
 "trainers": [],
 "people": [
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_adult_b_m",
 "who": "Gym guide",
 "lines": {
 "default": [
@@ -21402,7 +21428,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_za_fm_hunk_m_01",
 "who": "Swimmer who trains with Misty",
 "lines": {
 "default": [
@@ -21411,7 +21437,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_sh_bikini",
 "who": "Swimmer with a sleepy Seel",
 "lines": {
 "default": [
@@ -21420,7 +21446,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_za_fm_hunk_m_01",
 "who": "Swimmer who once swam in from the Cape",
 "lines": {
 "default": [
@@ -21429,7 +21455,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_adult_b_m",
 "who": "father watching, his daughter battles next week",
 "lines": {
 "default": [
@@ -21438,7 +21464,7 @@
 }
 },
 {
-"model": "npc_tr1340_jyouthf",
+"model": "npc_za_bu_child_a_f_01",
 "who": "little girl who wants a Starmie",
 "lines": {
 "default": [
@@ -21447,7 +21473,7 @@
 }
 },
 {
-"model": "npc_tr1350_grandfather",
+"model": "npc_sh_oldM_c",
 "who": "old man who has watched every Leader here",
 "lines": {
 "default": [
@@ -21461,7 +21487,7 @@
 }
 },
 {
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_adult_a_f_02",
 "who": "young woman in the front row",
 "lines": {
 "default": [
@@ -21470,7 +21496,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_adult_a_m_02",
 "who": "young man selling towels on battle days",
 "lines": {
 "default": [
@@ -21479,7 +21505,7 @@
 }
 },
 {
-"model": "npc_tr1010_sister",
+"model": "npc_za_gf_veteran_f",
 "who": "lady cooling her feet",
 "lines": {
 "default": [
@@ -21488,7 +21514,7 @@
 }
 },
 {
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_bu_child_a_m_01",
 "who": "small boy amazed by Lapras",
 "lines": {
 "default": [
@@ -21497,7 +21523,7 @@
 }
 },
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_middle_a_f",
 "who": "his mother",
 "lines": {
 "default": [
@@ -21509,7 +21535,7 @@
 },
 "town006_t006gym": {
 "leader": {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_em_police_m",
 "who": "Lt. Surge, Gym Leader, veteran (battle intro, Crystal's war line; text-plan §5.1)",
 "lines": {
 "default": [
@@ -21554,7 +21580,7 @@
 },
 "trainers": [
 {
-"model": "npc_tr1000_brother",
+"model": "npc_sh_muscle_a",
 "who": "Sailor Dwayne",
 "lines": {
 "default": [
@@ -21600,7 +21626,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_sh_musicianM",
 "who": "Rocker Baily",
 "lines": {
 "default": [
@@ -21645,7 +21671,7 @@
 }
 },
 {
-"model": "npc_tr1350_grandfather",
+"model": "npc_za_dm_businessman_m",
 "who": "Gentleman Gregory",
 "lines": {
 "default": [
@@ -21699,7 +21725,7 @@
 ],
 "people": [
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_middle_a_m",
 "who": "Gym guide",
 "lines": {
 "default": [
@@ -21718,7 +21744,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_ff_delivery_f",
 "who": "dock worker on his lunch break",
 "lines": {
 "default": [
@@ -21727,7 +21753,7 @@
 }
 },
 {
-"model": "npc_tr1320_jchildm",
+"model": "npc_sh_childrenM_a",
 "who": "boy watching the battles",
 "lines": {
 "default": [
@@ -21739,7 +21765,7 @@
 }
 },
 {
-"model": "npc_tr1340_jyouthf",
+"model": "npc_za_bu_schoolkids_f",
 "who": "little girl in the stands",
 "lines": {
 "default": [
@@ -21748,7 +21774,7 @@
 }
 },
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_tourist_f",
 "who": "her mother",
 "lines": {
 "default": [
@@ -21757,7 +21783,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_fm_operator_m",
 "who": "electrician who keeps the Gym's wiring",
 "lines": {
 "default": [
@@ -21771,7 +21797,7 @@
 }
 },
 {
-"model": "npc_tr1360_grandmother",
+"model": "npc_za_df_old_a_f",
 "who": "old woman who lives next door",
 "lines": {
 "default": [
@@ -21784,7 +21810,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_sh_muscle_c",
 "who": "sailor on shore leave",
 "lines": {
 "default": [
@@ -21793,7 +21819,7 @@
 }
 },
 {
-"model": "npc_tr1010_sister",
+"model": "npc_za_gf_tall_f",
 "who": "young woman, Surge's biggest fan",
 "lines": {
 "default": [
@@ -21802,7 +21828,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_sh_youngM_a",
 "who": "young man who lost this morning",
 "lines": {
 "default": [
@@ -21812,7 +21838,7 @@
 }
 },
 {
-"model": "npc_tr1350_grandfather",
+"model": "npc_za_dm_old_a_m",
 "who": "old man who helped build the Gym",
 "lines": {
 "default": [
@@ -21821,7 +21847,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_adult_b_m",
 "who": "news reporter who filmed the Raichu",
 "lines": {
 "default": [
@@ -21834,7 +21860,7 @@
 }
 },
 {
-"model": "npc_tr1340_jyouthf",
+"model": "npc_za_bu_child_a_f_01",
 "who": "small girl who misses the Raichu",
 "lines": {
 "default": [
@@ -21846,7 +21872,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_angler",
 "who": "fisherman off duty",
 "lines": {
 "default": [
@@ -21855,7 +21881,7 @@
 }
 },
 {
-"model": "npc_tr1010_sister",
+"model": "npc_za_gf_veteran_f",
 "who": "lady who came in out of the heat",
 "lines": {
 "default": [
@@ -21864,7 +21890,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_sh_youngM_a",
 "who": "young man hoping to join the Gym",
 "lines": {
 "default": [
@@ -21882,7 +21908,7 @@
 },
 "town007_t007gym": {
 "leader": {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_gf_veteran_f",
 "who": "Erika, Gym Leader",
 "lines": {
 "default": [
@@ -21917,7 +21943,7 @@
 },
 "trainers": [
 {
-"model": "npc_tr1340_jyouthf",
+"model": "npc_sh_miniskirt",
 "who": "Lass Kay",
 "lines": {
 "default": [
@@ -21951,7 +21977,7 @@
 }
 },
 {
-"model": "npc_tr1010_sister",
+"model": "npc_sh_model",
 "who": "Beauty Mai",
 "lines": {
 "default": [
@@ -21984,7 +22010,7 @@
 }
 },
 {
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_backpacker_f",
 "who": "Picnicker Tina",
 "lines": {
 "default": [
@@ -22017,7 +22043,7 @@
 }
 },
 {
-"model": "npc_tr1010_sister",
+"model": "npc_za_gf_tall_f_01",
 "who": "Beauty Tamia",
 "lines": {
 "default": [
@@ -22054,7 +22080,7 @@
 }
 },
 {
-"model": "npc_tr1010_sister",
+"model": "npc_sh_model",
 "who": "Beauty Lori",
 "lines": {
 "default": [
@@ -22087,7 +22113,7 @@
 }
 },
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_elite_f",
 "who": "Ace Trainer Mary",
 "lines": {
 "default": [
@@ -22124,7 +22150,7 @@
 }
 },
 {
-"model": "npc_tr1340_jyouthf",
+"model": "npc_sh_miniskirt",
 "who": "Lass Lina",
 "lines": {
 "default": [
@@ -22167,7 +22193,7 @@
 ],
 "people": [
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_middle_a_m",
 "who": "Gym guide",
 "lines": {
 "default": [
@@ -22183,7 +22209,7 @@
 },
 "town008_t008gym": {
 "leader": {
-"model": "npc_tr1500_villagerm",
+"model": "npc_la_ninja2",
 "who": "Janine, Fuchsia Gym Leader (Koga’s daughter; Koga is in the Elite Four)",
 "lines": {
 "default": [
@@ -22244,7 +22270,7 @@
 },
 "trainers": [
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_gm_tall_m_01",
 "who": "Tamer Phil",
 "lines": {
 "default": [
@@ -22283,7 +22309,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_elite_m",
 "who": "Ace Trainer Kayden",
 "lines": {
 "default": [
@@ -22320,7 +22346,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_la_ninja1",
 "who": "Juggler Kirk",
 "lines": {
 "default": [
@@ -22356,7 +22382,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_la_ninja1",
 "who": "Juggler Harry",
 "lines": {
 "default": [
@@ -22397,7 +22423,7 @@
 }
 },
 {
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_elite_f",
 "who": "Ace Trainer Annie",
 "lines": {
 "default": [
@@ -22436,7 +22462,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_gm_tall_m_01",
 "who": "Tamer Edgar",
 "lines": {
 "default": [
@@ -22479,7 +22505,7 @@
 ],
 "people": [
 {
-"model": "npc_tr1360_grandmother",
+"model": "npc_sh_oldF_c",
 "who": "grandmother who knew Koga as a boy",
 "lines": {
 "default": [
@@ -22489,7 +22515,7 @@
 }
 },
 {
-"model": "npc_tr1320_jchildm",
+"model": "npc_sh_childrenM_a",
 "who": "boy in a homemade ninja mask",
 "lines": {
 "default": [
@@ -22498,7 +22524,7 @@
 }
 },
 {
-"model": "npc_tr1340_jyouthf",
+"model": "npc_sh_childrenF_c",
 "who": "girl copying Janine’s hairstyle",
 "lines": {
 "default": [
@@ -22508,7 +22534,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_angler",
 "who": "fisherman on his day off",
 "lines": {
 "default": [
@@ -22518,7 +22544,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_middle_a_m",
 "who": "man who walked into a wall",
 "lines": {
 "default": [
@@ -22527,7 +22553,7 @@
 }
 },
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_adult_b_f_01",
 "who": "woman timing challengers with a watch",
 "lines": {
 "default": [
@@ -22537,7 +22563,7 @@
 }
 },
 {
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_adult_a_f",
 "who": "teenage girl, Janine’s old classmate",
 "lines": {
 "default": [
@@ -22547,7 +22573,7 @@
 }
 },
 {
-"model": "npc_tr1350_grandfather",
+"model": "npc_sh_oldM_b",
 "who": "old man asleep in the stands",
 "lines": {
 "default": [
@@ -22556,7 +22582,7 @@
 }
 },
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_adult_b_f_01",
 "who": "young mother with a Koffing toy",
 "lines": {
 "default": [
@@ -22566,7 +22592,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_backpacker_m",
 "who": "hiker resting his feet",
 "lines": {
 "default": [
@@ -22576,7 +22602,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_workerF",
 "who": "Safari Zone ranger on break",
 "lines": {
 "default": [
@@ -22586,7 +22612,7 @@
 }
 },
 {
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_bu_child_a_m",
 "who": "boy taking notes on the walls",
 "lines": {
 "default": [
@@ -22596,7 +22622,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_middleMbald_b",
 "who": "a Fuchsia baker",
 "lines": {
 "default": [
@@ -22606,7 +22632,7 @@
 }
 },
 {
-"model": "npc_tr1340_jyouthf",
+"model": "npc_za_bu_child_a_f_02",
 "who": "girl from Celadon visiting family",
 "lines": {
 "default": [
@@ -22616,7 +22642,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_sh_muscle_c",
 "who": "sailor ashore for the day",
 "lines": {
 "default": [
@@ -22630,7 +22656,7 @@
 }
 },
 {
-"model": "npc_tr1360_grandmother",
+"model": "npc_sh_oldF_b",
 "who": "old woman knitting purple scarves",
 "lines": {
 "default": [
@@ -22640,7 +22666,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_adult_a_m",
 "who": "young trainer waiting his turn",
 "lines": {
 "default": [
@@ -22649,7 +22675,7 @@
 }
 },
 {
-"model": "npc_tr1340_jyouthf",
+"model": "npc_za_bu_schoolkids_f",
 "who": "twin sisters, one of them",
 "lines": {
 "default": [
@@ -22658,7 +22684,7 @@
 }
 },
 {
-"model": "npc_tr1340_jyouthf",
+"model": "npc_za_bu_child_a_f",
 "who": "twin sisters, the other",
 "lines": {
 "default": [
@@ -22667,7 +22693,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_middleM_a",
 "who": "man who saw Red’s challenge years ago",
 "lines": {
 "default": [
@@ -22677,7 +22703,7 @@
 }
 },
 {
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_adult_a_f",
 "who": "teen girl with a Venonat in her arms",
 "lines": {
 "default": [
@@ -22687,7 +22713,7 @@
 }
 },
 {
-"model": "npc_tr1350_grandfather",
+"model": "npc_za_dm_old_a_m",
 "who": "retired schoolteacher",
 "lines": {
 "default": [
@@ -22697,7 +22723,7 @@
 }
 },
 {
-"model": "npc_tr1320_jchildm",
+"model": "npc_sh_childrenM_c",
 "who": "little boy with a balloon",
 "lines": {
 "default": [
@@ -22706,7 +22732,7 @@
 }
 },
 {
-"model": "npc_tr1380_villagefs",
+"model": "npc_za_em_waiter_m",
 "who": "woman selling cold drinks in the stands",
 "lines": {
 "default": [
@@ -22715,7 +22741,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_middleMbald_b",
 "who": "a man from Vermilion here on business",
 "lines": {
 "default": [
@@ -22725,7 +22751,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_za_gm_tall_m",
 "who": "teenage boy cheering too loudly",
 "lines": {
 "default": [
@@ -22734,7 +22760,7 @@
 }
 },
 {
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_adult_a_f_01",
 "who": "quiet girl watching Janine closely",
 "lines": {
 "default": [
@@ -22744,7 +22770,7 @@
 }
 },
 {
-"model": "npc_tr1350_grandfather",
+"model": "npc_sh_oldM_b",
 "who": "grandfather with his grandson on his knee",
 "lines": {
 "default": [
@@ -22754,7 +22780,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_middle_a_m",
 "who": "Fuchsia Gym guide by the door",
 "lines": {
 "default": [
@@ -22770,7 +22796,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_sh_youngM_a",
 "who": "ninja student practising stillness",
 "lines": {
 "default": [
@@ -22779,7 +22805,7 @@
 }
 },
 {
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_adult_a_f_02",
 "who": "ninja student with a Grimer",
 "lines": {
 "default": [
@@ -22788,7 +22814,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_adult_a_m",
 "who": "ninja student, the youngest",
 "lines": {
 "default": [
@@ -22797,7 +22823,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_adult_a_m_01",
 "who": "ninja student studying a scroll",
 "lines": {
 "default": [
@@ -22807,7 +22833,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_sh_youngM_a",
 "who": "ninja student waiting for a turn",
 "lines": {
 "default": [
@@ -22820,7 +22846,7 @@
 },
 "town009_t009gym": {
 "leader": {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_old_a_m",
 "who": "Blaine, Gym Leader (HGSS canon voice; the old photo with Fuji; no Watch line)",
 "lines": {
 "default": [
@@ -22863,7 +22889,7 @@
 "trainers": [],
 "people": [
 {
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_adult_a_f_01",
 "who": "quiz helper who reads Blaine's questions from the podium",
 "lines": {
 "default": [
@@ -22873,7 +22899,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_za_gm_tall_m",
 "who": "stagehand at the podium who works the buzzer",
 "lines": {
 "default": [
@@ -22883,7 +22909,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_middleMbald_b",
 "who": "firebreather who practises in the Gym",
 "lines": {
 "default": [
@@ -22892,7 +22918,7 @@
 }
 },
 {
-"model": "npc_tr1010_sister",
+"model": "npc_za_gf_tall_f",
 "who": "young woman who lost the quiz",
 "lines": {
 "default": [
@@ -22901,7 +22927,7 @@
 }
 },
 {
-"model": "npc_tr1360_grandmother",
+"model": "npc_sh_oldF_b",
 "who": "old woman, a longtime fan of the quiz",
 "lines": {
 "default": [
@@ -22911,7 +22937,7 @@
 }
 },
 {
-"model": "npc_tr1340_jyouthf",
+"model": "npc_za_bu_child_a_f_01",
 "who": "little girl who wants to ask the questions",
 "lines": {
 "default": [
@@ -22920,7 +22946,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_adult_a_m_02",
 "who": "young man who knows his Pokédex",
 "lines": {
 "default": [
@@ -22930,7 +22956,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_middle_a_m",
 "who": "man who sits by the warm floor",
 "lines": {
 "default": [
@@ -22939,7 +22965,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_fm_delivery_m",
 "who": "Gym worker who fixes the quiz machines",
 "lines": {
 "default": [
@@ -22948,7 +22974,7 @@
 }
 },
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_middle_a_f",
 "who": "visitor from Celadon",
 "lines": {
 "default": [
@@ -22957,7 +22983,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_sh_youngM_a",
 "who": "young trainer studying types",
 "lines": {
 "default": [
@@ -22966,7 +22992,7 @@
 }
 },
 {
-"model": "npc_tr1350_grandfather",
+"model": "npc_za_dm_old_a_m",
 "who": "old man still stuck on one of Blaine's riddles",
 "lines": {
 "default": [
@@ -22976,7 +23002,7 @@
 }
 },
 {
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_bu_schoolkids_m",
 "who": "boy who loves Magmar",
 "lines": {
 "default": [
@@ -22986,7 +23012,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_adult_b_m",
 "who": "Gym guide by the door",
 "lines": {
 "default": [
@@ -22996,7 +23022,7 @@
 }
 },
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_middle_a_f",
 "who": "Blaine's assistant who writes the quiz",
 "lines": {
 "default": [
@@ -23006,7 +23032,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_adult_b_m",
 "who": "man in the front row",
 "lines": {
 "default": [
@@ -23015,7 +23041,7 @@
 }
 },
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_tourist_f",
 "who": "woman at the end of the row",
 "lines": {
 "default": [
@@ -23024,7 +23050,7 @@
 }
 },
 {
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_bu_child_a_m",
 "who": "boy in the audience",
 "lines": {
 "default": [
@@ -23033,7 +23059,7 @@
 }
 },
 {
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_adult_b_f_01",
 "who": "young woman in the audience",
 "lines": {
 "default": [
@@ -23042,7 +23068,7 @@
 }
 },
 {
-"model": "npc_tr1350_grandfather",
+"model": "npc_sh_oldM_b",
 "who": "old man in the audience",
 "lines": {
 "default": [
@@ -23051,7 +23077,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_workerF",
 "who": "lights operator up in the booth",
 "lines": {
 "default": [
@@ -23060,7 +23086,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_adult_b_m",
 "who": "announcer up in the booth",
 "lines": {
 "default": [
@@ -23072,7 +23098,7 @@
 },
 "town011_t011gym": {
 "leader": {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_df_occult_f",
 "who": "Sabrina, the Gym Leader (HGSS voice)",
 "lines": {
 "default": [
@@ -23113,7 +23139,7 @@
 },
 "trainers": [
 {
-"model": "npc_tr1000_brother",
+"model": "npc_za_gm_tall_m",
 "who": "Psychic Johan",
 "lines": {
 "default": [
@@ -23150,7 +23176,7 @@
 }
 },
 {
-"model": "npc_tr1360_grandmother",
+"model": "npc_la_miko",
 "who": "Channeler Stacy",
 "lines": {
 "default": [
@@ -23187,7 +23213,7 @@
 }
 },
 {
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_elite_f",
 "who": "Ace Trainer Amanda",
 "lines": {
 "default": [
@@ -23220,7 +23246,7 @@
 }
 },
 {
-"model": "npc_tr1360_grandmother",
+"model": "npc_za_df_occult_f",
 "who": "Channeler Imari",
 "lines": {
 "default": [
@@ -23261,7 +23287,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_za_dm_elite_m",
 "who": "Ace Trainer Cameron",
 "lines": {
 "default": [
@@ -23300,7 +23326,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_za_gm_tall_m",
 "who": "Psychic Preston",
 "lines": {
 "default": [
@@ -23335,7 +23361,7 @@
 ],
 "people": [
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_middle_a_m",
 "who": "Gym guide by the door",
 "lines": {
 "default": [
@@ -23346,7 +23372,7 @@
 }
 },
 {
-"model": "npc_tr1360_grandmother",
+"model": "npc_sh_oldF_b",
 "who": "old woman who watched Sabrina grow up",
 "lines": {
 "default": [
@@ -23355,7 +23381,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_sh_youngM_a",
 "who": "psychic trainee in the stands",
 "lines": {
 "default": [
@@ -23364,7 +23390,7 @@
 }
 },
 {
-"model": "npc_tr1340_jyouthf",
+"model": "npc_za_bu_child_a_f",
 "who": "little girl keeping the crowd quiet",
 "lines": {
 "default": [
@@ -23373,7 +23399,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_middleM_c",
 "who": "Silph office worker on his lunch hour",
 "lines": {
 "default": [
@@ -23382,7 +23408,7 @@
 }
 },
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_tourist_f",
 "who": "woman whose Abra teleports at random",
 "lines": {
 "default": [
@@ -23391,7 +23417,7 @@
 }
 },
 {
-"model": "npc_tr1010_sister",
+"model": "npc_za_gf_tall_f_01",
 "who": "teenager who spots the Dojo kids",
 "lines": {
 "default": [
@@ -23400,7 +23426,7 @@
 }
 },
 {
-"model": "npc_tr1350_grandfather",
+"model": "npc_sh_oldM_c",
 "who": "old man who remembers the old Gym",
 "lines": {
 "default": [
@@ -23409,7 +23435,7 @@
 }
 },
 {
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_bu_schoolkids_m",
 "who": "boy who wants a Mr. Mime",
 "lines": {
 "default": [
@@ -23418,7 +23444,7 @@
 }
 },
 {
-"model": "npc_tr1350_grandfather",
+"model": "npc_za_dm_businessman_m",
 "who": "gentleman who brings his Kadabra",
 "lines": {
 "default": [
@@ -23427,7 +23453,7 @@
 }
 },
 {
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_tourist_f",
 "who": "lady who always sits in the same seat",
 "lines": {
 "default": [
@@ -23436,7 +23462,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_workerF",
 "who": "repairman who fixes the warp panels",
 "lines": {
 "default": [
@@ -23445,7 +23471,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_sh_youngM_a",
 "who": "teenager here mostly for the snacks",
 "lines": {
 "default": [
@@ -23454,7 +23480,7 @@
 }
 },
 {
-"model": "npc_tr1010_sister",
+"model": "npc_za_gf_tall_f",
 "who": "woman who reads challengers’ faces",
 "lines": {
 "default": [
@@ -23463,7 +23489,7 @@
 }
 },
 {
-"model": "npc_tr1340_jyouthf",
+"model": "npc_za_bu_schoolkids_f",
 "who": "girl whose sister is a Channeler here",
 "lines": {
 "default": [
@@ -23472,7 +23498,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_dm_middle_a_m",
 "who": "Vermilion man who follows Surge’s Gym",
 "lines": {
 "default": [
@@ -23484,7 +23510,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_za_df_backpacker_f",
 "who": "hiker who came the long way in",
 "lines": {
 "default": [
@@ -23493,7 +23519,7 @@
 }
 },
 {
-"model": "npc_tr1360_grandmother",
+"model": "npc_sh_oldF_b",
 "who": "old woman with a Mr. Mime at home",
 "lines": {
 "default": [
@@ -23502,7 +23528,7 @@
 }
 },
 {
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_adult_b_f_01",
 "who": "teenage fan of Sabrina",
 "lines": {
 "default": [
@@ -23511,7 +23537,7 @@
 }
 },
 {
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_bu_child_a_m",
 "who": "boy showing off a bent spoon",
 "lines": {
 "default": [
@@ -23520,7 +23546,7 @@
 }
 },
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_pclady_f",
 "who": "nurse off shift from the Center",
 "lines": {
 "default": [
@@ -23529,7 +23555,7 @@
 }
 },
 {
-"model": "npc_tr1350_grandfather",
+"model": "npc_za_dm_businessman_m",
 "who": "gentleman who promised to be home early",
 "lines": {
 "default": [
@@ -23538,7 +23564,7 @@
 }
 },
 {
-"model": "npc_tr1000_brother",
+"model": "npc_za_gm_tall_m_01",
 "who": "young man who’s heard about Espeon",
 "lines": {
 "default": [
@@ -23547,7 +23573,7 @@
 }
 },
 {
-"model": "npc_tr1500_villagerm",
+"model": "npc_sh_middleMbald_a",
 "who": "map seller nobody buys from",
 "lines": {
 "default": [
@@ -23556,7 +23582,7 @@
 }
 },
 {
-"model": "npc_tr1340_jyouthf",
+"model": "npc_sh_childrenF_a",
 "who": "girl whose dad says Psychics can’t lose",
 "lines": {
 "default": [
@@ -23565,7 +23591,7 @@
 }
 },
 {
-"model": "npc_tr1350_grandfather",
+"model": "npc_sh_oldM_c",
 "who": "old man who knew Sabrina’s father",
 "lines": {
 "default": [
@@ -23574,7 +23600,7 @@
 }
 },
 {
-"model": "npc_tr1360_grandmother",
+"model": "npc_za_df_occult_f",
 "who": "Channeler visiting from Lavender",
 "lines": {
 "default": [
@@ -23583,7 +23609,7 @@
 }
 },
 {
-"model": "npc_tr1010_sister",
+"model": "npc_za_gf_tall_f",
 "who": "teenager whose radio cut out",
 "lines": {
 "default": [
@@ -23595,7 +23621,7 @@
 }
 },
 {
-"model": "npc_tr1510_villagerf",
+"model": "npc_za_df_artist_f",
 "who": "woman proud of her city",
 "lines": {
 "default": [
@@ -23604,7 +23630,7 @@
 }
 },
 {
-"model": "npc_tr1010_sister",
+"model": "npc_za_df_tourist_f",
 "who": "lady visiting from Celadon",
 "lines": {
 "default": [
@@ -23616,7 +23642,7 @@
 }
 },
 {
-"model": "npc_tr1320_jchildm",
+"model": "npc_za_bu_child_a_m_01",
 "who": "boy who thinks he can read Sabrina’s mind",
 "lines": {
 "default": [
