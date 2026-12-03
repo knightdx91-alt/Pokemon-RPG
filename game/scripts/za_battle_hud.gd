@@ -330,14 +330,16 @@ func _hp(g: Ui2d, r: float) -> void:
 	g.play("gauge_scale_delay", false, 100.0 * r, true)
 	g.play("color_red" if r <= 0.2 else ("color_yellow" if r <= 0.5 else "color_green"), false, -1.0, true)
 
-## Cooldowns: each move's gauge fills back up; a move on cooldown dims (Z-A's "lock").
+## Cooldowns: each move's gauge fills back up; a move on cooldown goes grey and refills (Z-A's "passive").
 func show_cooldowns(cd: Array, cd_max: Array, queued: int) -> void:
 	for i in 4:
 		var p := waza.part("L_waza_%02d" % i)
 		if p == null:
 			continue
 		var r := clampf(float(cd[i]) / maxf(float(cd_max[i]), 0.01), 0.0, 1.0)
-		var state := "lock" if r > 0.0 else ("select" if queued == i else "active")
+		# Z-A's "passive" is the cooling-down look (grey diamond refilling from the bottom, gauge_cd); its "lock" is the
+		# padlock for a move that can't be used and never shows the gauge (0.4.77-0.4.82 played lock: no gauge at all)
+		var state := "passive" if r > 0.0 else ("select" if queued == i else "active")
 		var key := state + ("+" if plus_ready else "")
 		if _gauge_shown.get(i, "") != key:
 			_gauge_shown[i] = key

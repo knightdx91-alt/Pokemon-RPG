@@ -1179,3 +1179,8 @@ git works).
   play, not its code (Z-A's battle logic is in its stripped C++; lock-on is a held button there). (5) `pokemon_icons.png` was built
   from Scarlet folder numbers (Oranguru showed Goodra): `tools/sv_ui_data.py pokemon_icons()` maps dex -> folder through the
   poke_resource_table like the models.
+- v0.4.83 (owner: "Is there supposed to be cool down timers on the moves?"): the gauge never showed. In btl_app_waza_parts_*,
+  "lock" is the padlock state for an unusable move (it never shows N_passive_01, the parent of the cooldown gauge); the
+  cooling-down look is "passive": grey diamond refilling from the bottom (gauge_cd 0..100 slides P_cd_gauge_01's half-white mask,
+  rotated -135, plus the sweep line P_cd_line_00). ZaBattleHud.show_cooldowns plays passive during a cooldown now. Test:
+  scratchpad cd/t.gd renders the move diamond at chosen gauge values.
