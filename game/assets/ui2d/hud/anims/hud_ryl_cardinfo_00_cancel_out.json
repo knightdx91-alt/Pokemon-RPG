@@ -1,0 +1,1 @@
+{"tag":{"name":"cancel_out","start":0,"end":0,"groups":["G_inout_00"]},"frames":6,"loop":false,"textures":[],"panes":{"N_pos_00":[{"tag":"FLPA","index":0,"target":0,"curve":2,"keys":[[0.0,-348.0,0.0],[3.0,-150.0,143.7897186279297],[6.0,0.0,0.0]]},{"tag":"FLPA","index":0,"target":1,"curve":2,"keys":[[0.0,-146.0,0.0],[3.0,-72.0,57.425228118896484],[6.0,2.0,0.0]]}]},"materials":{}}

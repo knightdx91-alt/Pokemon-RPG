@@ -1,0 +1,1 @@
+{"tag":{"name":"ptn_status","start":0,"end":0,"groups":["ptn_status"]},"frames":1,"loop":false,"textures":[],"panes":{"P_up_00":[{"tag":"FLVI","index":0,"target":0,"curve":1,"keys":[[0.0,1,0.0],[1.0,0,0.0]]}],"P_down_00":[{"tag":"FLVI","index":0,"target":0,"curve":1,"keys":[[0.0,0,0.0],[1.0,1,0.0]]}]},"materials":{}}

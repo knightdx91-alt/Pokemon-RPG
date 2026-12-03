@@ -336,6 +336,7 @@ func _process(dt: float) -> void:
 		(w.node as Node3D).visible = inside == ""
 	if inside != "" or _busy:
 		return
+	_ball_chip()
 	_wild_t -= dt
 	if _wild_t <= 0.0:
 		_wild_t = 1.5
@@ -422,7 +423,7 @@ func _wild_step(w: Dictionary, dt: float) -> void:
 		pm.scale = Vector3.ONE * float(w.scale) * w.grow
 	var here := pm.position - Vector3(0, w.offset, 0)
 	var to_me := Vector2(pos.x - here.x, pos.z - here.z)
-	if to_me.length() < 0.6 + float(w.sp.h):
+	if to_me.length() < 0.6 + float(w.sp.h) and battle == null:
 		_wild_meet(w)
 		return
 	if to_me.length() < 6.0 and not w.walking:            # it has noticed you
@@ -455,15 +456,105 @@ func _wild_step(w: Dictionary, dt: float) -> void:
 	pm.position = Vector3(nx, height_at(nx, nz) + w.offset, nz)
 	pm.rotation.y = lerp_angle(pm.rotation.y, atan2(d.x, d.y), 1.0 - exp(-8.0 * dt))
 
-func _wild_meet(w: Dictionary) -> void:
-	var pm: PokemonModel = w.node
-	var to := Vector2(pos.x, pos.z) - Vector2(pm.position.x, pm.position.z)
-	pm.rotation.y = atan2(to.x, to.y)
-	_wild_anim(w, "battle_00")
-	var lv := randi_range(int(w.sp.get("min", 2)), int(w.sp.get("max", 3)))
-	_talk({"kind": "wild", "lines": ["A wild %s appeared! (Lv. %d)" % [w.sp.name, lv],
-		"Battles aren't in the game yet, so the wild %s ran off into the grass." % w.sp.name]})
-	_wild_remove(w)
+## Walking into a wild Pokémon starts a real-time battle right there (rt_battle.gd, Legends Z-A's way).
+var battle: RtBattle
+
+func _wild_level(w: Dictionary) -> int:
+	return randi_range(int(w.sp.get("min", 2)), int(w.sp.get("max", 3)))
+
+func _wild_meet(w: Dictionary, line := "", mon := {}) -> void:
+	if battle != null or get("flying") == true or get("gliding") == true:
+		return
+	_wild.erase(w)
+	w.node.scale = Vector3.ONE * float(w.scale)
+	TouchControls.hide_chip("ball")
+	TouchControls.hide_chip("talk")
+	TouchControls.hide_chip("door")
+	_play("idle")
+	battle = RtBattle.begin(self, w, _wild_level(w), line, mon)
+	battle.finished.connect(func(result: String):
+		battle = null
+		var pm: Node3D = w.node
+		if is_instance_valid(pm) and result == "run":
+			var tw := create_tween()
+			tw.tween_property(pm, "scale", Vector3.ONE * 0.001, 0.4)
+			tw.tween_callback(pm.queue_free)
+		elif is_instance_valid(pm) and result != "lose":
+			pm.queue_free()
+		elif is_instance_valid(pm):
+			pm.queue_free())
+
+## Before a battle a ball can be thrown at a wild Pokémon nearby (Z-A): from behind, while it isn't looking, the
+## catch gets a bonus; if it breaks free, it battles you.
+func _near_wild() -> Dictionary:
+	var best := {}
+	var bd := 12.0
+	for w in _wild:
+		var d := Vector2(w.node.position.x - pos.x, w.node.position.z - pos.z).length()
+		if d < bd and float(w.grow) >= 1.0:
+			bd = d
+			best = w
+	return best
+
+func _ball_chip() -> void:
+	if battle != null or get("flying") == true:
+		TouchControls.hide_chip("ball")
+		return
+	var has := false
+	for b in [4, 3, 2, 1]:
+		if int(Save.data.get("bag", {}).get(str(b), 0)) > 0:
+			has = true
+	var w := _near_wild()
+	if has and not w.is_empty() and Save.data.get("party", []).size() > 0:
+		if not TouchControls.has_chip("ball"):
+			TouchControls.show_chip("ball", "Throw ball", _throw_free)
+	elif TouchControls.has_chip("ball"):
+		TouchControls.hide_chip("ball")
+
+func _throw_free() -> void:
+	var w := _near_wild()
+	if w.is_empty() or battle != null or _busy:
+		return
+	var ball := 4
+	for b in [4, 3, 2, 1]:
+		if int(Save.data.get("bag", {}).get(str(b), 0)) > 0:
+			ball = b
+			break
+	TouchControls.hide_chip("ball")
+	_wild.erase(w)
+	_busy = true
+	_play("idle")
+	var pm: Node3D = w.node
+	var to_me := Vector2(pos.x - pm.position.x, pos.z - pm.position.z).normalized()
+	var facing := Vector2(sin(pm.rotation.y), cos(pm.rotation.y))
+	var bonus := 2.0 if facing.dot(to_me) < 0.0 else 1.0          # Z-A's back strike
+	BattleRules.init()
+	var mon := BattleRules.wild_mon(int(w.sp.dex), _wild_level(w))
+	var b := BattleRules.make(mon, true)
+	var caught := await RtBattle.throw_at(self, pm, float(w.offset), float(w.sp.get("h", 0.5)), b, ball, bonus, self)
+	_busy = false
+	if caught:
+		RtBattle.add_caught(mon, ball)
+		Save.save_game()
+		await _say(["Gotcha! %s was caught!" % Save.display_name(mon) + (" (A surprise throw from behind!)" if bonus > 1.0 else ""),
+			("%s joined your team." if Save.data.party.has(mon) else "%s was sent to the box.") % Save.display_name(mon)])
+		pm.queue_free()
+		return
+	_wild_meet(w, "Oh no! The wild %s broke free and noticed you!" % Save.display_name(mon), mon)
+
+## Losing every battle: back home, everyone healed.
+func blackout() -> void:
+	var tw := create_tween()
+	tw.tween_property(_fade, "color:a", 1.0, 0.5)
+	await tw.finished
+	var sp: Array = L.spawn
+	pos = Vector3(float(sp[0]), 0.0, float(sp[2]))
+	pos.y = height_at(pos.x, pos.z)
+	player.position = pos
+	_update_camera(1.0)
+	await get_tree().create_timer(0.4).timeout
+	tw = create_tween()
+	tw.tween_property(_fade, "color:a", 0.0, 0.5)
 
 func _wild_remove(w: Dictionary) -> void:
 	_wild.erase(w)

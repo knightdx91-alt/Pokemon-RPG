@@ -1,0 +1,1 @@
+{"tag":{"name":"ptn_texture","start":0,"end":0,"groups":["G_ptn_texture_00"]},"frames":1,"loop":false,"textures":["map_dungeon_b_00^o","map_dungeon_b_01^o"],"panes":{},"materials":{"P_map_00":[{"tag":"FLTP","index":1,"target":0,"curve":1,"keys":[[0.0,0,0.0],[1.0,1,0.0]]}]}}

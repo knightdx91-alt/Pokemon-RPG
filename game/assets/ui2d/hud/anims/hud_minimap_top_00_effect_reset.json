@@ -1,0 +1,1 @@
+{"tag":{"name":"effect_reset","start":0,"end":0,"groups":["G_effect_01"]},"frames":0,"loop":false,"textures":[],"panes":{"P_ef_01":[{"tag":"FLVC","index":0,"target":16,"curve":2,"keys":[[0.0,0.0,0.0]]}],"P_ef_02":[{"tag":"FLVC","index":0,"target":16,"curve":2,"keys":[[0.0,0.0,0.0]]}]},"materials":{}}

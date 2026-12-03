@@ -1,0 +1,1 @@
+{"tag":{"name":"info_ptn_card","start":0,"end":0,"groups":["G_info_ptn_card"]},"frames":1,"loop":false,"textures":[],"panes":{"T_power_00":[{"tag":"FLVC","index":0,"target":16,"curve":2,"keys":[[0.0,0.0,0.0],[1.0,0.0,0.0],[1.0,255.0,0.0]]}]},"materials":{}}

@@ -469,7 +469,8 @@ func _input(e: InputEvent) -> void:
 	var half := get_viewport().get_visible_rect().size.x * 0.5
 	if e is InputEventScreenTouch:
 		var t := e as InputEventScreenTouch
-		if t.pressed and t.position.x >= half and _cam_touch == -1 and t.index != TouchControls.stick_touch():
+		if t.pressed and t.position.x >= half and _cam_touch == -1 and t.index != TouchControls.stick_touch() \
+				and not _over_ui(t.position):
 			_cam_touch = t.index
 		elif not t.pressed and t.index == _cam_touch:
 			_cam_touch = -1
@@ -477,6 +478,15 @@ func _input(e: InputEvent) -> void:
 		_turn_cam((e as InputEventScreenDrag).relative)
 	elif e is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
 		_turn_cam((e as InputEventMouseMotion).relative)
+
+## Battle buttons sit on the right half: a touch there isn't a camera drag (rt_battle.gd).
+func _over_ui(p: Vector2) -> bool:
+	var b = get("battle")
+	return b != null and is_instance_valid(b) and b.over_hud(p)
+
+func _in_battle() -> bool:
+	var b = get("battle")
+	return b != null and is_instance_valid(b)
 
 func _turn_cam(rel: Vector2) -> void:
 	yaw -= rel.x * TURN
@@ -626,6 +636,8 @@ func _near_door() -> String:
 	return ""
 
 func _update_chips() -> void:
+	if _in_battle():
+		return
 	if inside != "":
 		var sp: Vector3 = IN_AT + INTERIORS[inside].spawn
 		if Vector2(pos.x, pos.z).distance_to(Vector2(sp.x, sp.z)) < 2.0:

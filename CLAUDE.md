@@ -1093,3 +1093,31 @@ git works).
   Rattata 45) but no grass dense enough for `_is_tall`, so nothing ever spawned. Now as in the open-world Kanto: up to 8, 8-40 m
   away, half in tall grass, the rest anywhere dry and walkable outside the town (`_in_town` = the houses' centre + farthest house
   + 22 m) and inside the land's region; they wander anywhere they can walk outside town. Checked here: 8 appear north of town.
+- ⚔️ Real-time battles like Legends Z-A (v0.4.77, owner's pick 3 Dec 2026: "Real time (Z-A)", then "exactly the same, menus,
+  UI, GUI and everything"). Rules: `scripts/battle_rules.gd` (BattleRules, pure logic: Scarlet's damage formula, crits, STAB,
+  type chart, stages, status, accuracy, catch formula with the low-level bonus + 4 shake checks, the scaled EXP formula,
+  EVs, level-ups, move learning; real time = a "turn" is TURN_S 3 s, poison / burn / seeds / binding tick every 4 s, flinch
+  stuns, paralysis halves Speed). Data: `python3 tools/battle_data.py [/home/user/Pokemon-Game]` -> game/data/battle/
+  {moves,species,types}.json (move effects from battle_moves.json, catch rate / base EXP / EVs / real height from
+  battle_species.json + pokedex.json, the 18x18 chart). Fight: `scripts/rt_battle.gd` (RtBattle): walking into a wild
+  Pokémon (sv_paldea `_wild_meet`) starts it on the spot, the first able party member is thrown out, follows you between you
+  and the foe and runs in to use the move you tap (contact moves 1.1 m reach, others 8 m); cooldowns grow with power, Speed
+  shortens them; the wild one closes in and uses random moves on its own cooldowns; walk 30 m away to escape; the camera eases
+  behind you facing the foe. Lunge / glowing type-coloured shots stand in for attack motions (models carry none yet).
+  Catching: the ball picker (or the field's "Throw ball" chip before a battle, x2 back-strike bonus from behind, a failed
+  throw starts the battle). Win = whole party EXP + EVs (Scarlet's EXP. Share), level-ups, learn moves (a sheet asks which
+  to forget). Faint = tap the next Pokémon on the party row; none left = home (L.spawn), healed, half the money. Platinum
+  sounds (sdat_render: NAGERU, BOWA4, SUIKOMU, KON, GETTING, KOUKA_M/L/H, KAIFUKU, EXP, NIGERU, POKE_DEAD3) and music
+  SEQ_BA_POKE / SEQ_WINPOKE (R2 music/v1).
+  HUD = Z-A's own layouts (`scripts/za_battle_hud.gd`, ZaBattleHud; exported with `tools/za_ui_export.py` from every
+  btl_app_* and hud_* pack into assets/ui2d/battle + hud, then `ui2d.py --index`): btl_app_pokeplate_00 (bottom-left card,
+  Mystery Dungeon face portrait, falling back to the box icon), hud_pokelist_00 (party row: tap = switch), btl_app_waza_00
+  (move diamond; per part "set" / "type" frame = type index / "lock" during cooldown + "gauge_cd" 0..100), the first
+  L_pokeplate_00 of btl_app_pokeplate_enemy_00 over the foe (the layout is moved so that plate's anchor sits over its head;
+  don't hide N_chance_* / N_lockon_* / N_last_00, they're the ancestors of everything), btl_app_skill_name_parts_00 banners
+  ("ptn" 0 blue yours / 1 red theirs), btl_app_announce_parts_00 log rows on the right ("ptn_base" 0 blue, 2 red, 1 green;
+  "ptn_type" is the line kind, not the side; rows sit on the layout's right edge), hud_ball_00 (◀ ball ▶). Each 1920x1080
+  layout is scaled by short side / 1080 and pinned to its corner. Box icons drawn into Z-A panes need tex_srt reset and
+  tex2_mode 0 (their masks are named "...mask..." and read as gauges otherwise). The field Menu (Z-A bag) opens mid-battle
+  and pauses it. Not yet: attack motions / effects per move, Plus moves and the Plus gauge, dodge roll, trainer battles,
+  evolution, the waza_remember screen for forgetting moves.

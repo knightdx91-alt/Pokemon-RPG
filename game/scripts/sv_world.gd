@@ -525,6 +525,10 @@ func _can_fly() -> bool:
 	return inside == "" and not _busy and not _travel
 
 func _update_chips() -> void:
+	if _in_battle():
+		for c in ["fly", "rise", "dive", "dash", "flyto", "land"]:
+			TouchControls.hide_chip(c)
+		return
 	super._update_chips()
 	if inside != "" and TouchControls.has_chip("fly"):
 		TouchControls.hide_chip("fly")           # no flying indoors

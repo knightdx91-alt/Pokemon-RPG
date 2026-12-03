@@ -1,0 +1,914 @@
+class_name RtBattle
+extends Node
+## Real-time battles like Legends Z-A (owner's pick, 3 Dec 2026), on Scarlet's rules (battle_rules.gd).
+##   - No battle screen: the fight happens where you meet the Pokémon. You keep walking; your Pokémon follows,
+##     stands between you and the foe, and runs in to use a move when you tap it.
+##   - Four move buttons with cooldowns (Z-A's: stronger moves wait longer, Speed shortens the wait), Struggle when
+##     nothing has PP left. The wild Pokémon comes at your Pokémon and uses its own moves on its own cooldowns.
+##   - Poké Balls are thrown from your hand at the foe (also before a battle: a ball thrown at a Pokémon that hasn't
+##     seen you, from behind, gets Z-A's back-strike bonus). Pokémon and Bag buttons switch / heal. Walk 30 m away
+##     to get away. Winning gives the whole party EXP and EVs (Scarlet's EXP. Share), level-ups learn moves.
+##   - A fainted Pokémon makes you pick the next; with none left you hurry home and everyone is healed.
+## Attacks are shown with a lunge (contact moves) or a glowing shot in the move's type colour; the models carry no
+## attack motions yet.
+
+signal finished(result: String)
+
+const FOLLOW := 1.8                 # metres from you your Pokémon stands, toward the foe
+const MELEE := 1.1                  # extra reach of a contact move beyond the two bodies
+const RANGED := 8.0
+const RUN_FAR := 30.0
+const SPEED := 5.5
+const FOE_SPEED := 3.0
+
+var f                               # the field (sv_paldea.gd and up)
+var foe: Dictionary
+var foe_node: PokemonModel
+var foe_off := 0.0
+var foe_h := 0.5
+var me: Dictionary
+var me_node: PokemonModel
+var me_off := 0.0
+var me_h := 0.5
+var cd := [0.0, 0.0, 0.0, 0.0]
+var cd_max := [1.0, 1.0, 1.0, 1.0]
+var queued := -1
+var acting := false
+var foe_acting := false
+var foe_cd := 2.5
+var foe_next := -1
+var paused := true                  # sending out, catching, choosing
+var over := false
+var ball := 4
+
+var hud: ZaBattleHud
+var sheet_layer: CanvasLayer
+var ui: Control
+var _u := 1.0
+var _sheet: PanelContainer
+var _pick := -2                     # waiting for a tap on the party row (after a faint)
+var _refresh_t := 0.0
+var paused_catch := false           # the foe is inside a ball
+
+# --- starting -----------------------------------------------------------------------------------------------------
+
+## Start a battle with a wild Pokémon from the field's list (`w` = its entry: node, sp, offset, scale).
+static func begin(field, w: Dictionary, level: int, first_line := "", mon := {}) -> RtBattle:
+	var b := RtBattle.new()
+	field.add_child(b)
+	b._begin(field, w, level, first_line, mon)
+	return b
+
+func _begin(field, w: Dictionary, level: int, first_line: String, mon: Dictionary) -> void:
+	f = field
+	BattleRules.init()
+	foe_node = w.node
+	foe_off = float(w.offset)
+	foe_h = float(w.sp.get("h", 0.5))
+	foe = BattleRules.make(mon if not mon.is_empty() else BattleRules.wild_mon(int(w.sp.dex), level), true)
+	_seen(int(w.sp.dex))
+	TouchControls.clear_chips()
+	_build_hud()
+	_say(first_line if first_line != "" else "A wild %s appeared!" % BattleRules.cap(Save.display_name(foe.mon)))
+	_face(foe_node, f.pos)
+	_anim(foe_node, "battle_00")
+	Music.play("seq_ba_poke")
+	var i := _first_able()
+	if i < 0:
+		_say("Your Pokémon are too tired to battle! You backed away.")
+		await get_tree().create_timer(1.5).timeout
+		_end("run")
+		return
+	await _send_out(i)
+	paused = false
+
+func _seen(dex: int) -> void:
+	var seen: Array = Save.data.get("seen", [])
+	if not seen.has(dex):
+		seen.append(dex)
+	Save.data["seen"] = seen
+
+func _first_able() -> int:
+	var party: Array = Save.data.get("party", [])
+	for i in party.size():
+		if int(party[i].hp) > 0:
+			return i
+	return -1
+
+## Throw a ball from your hand to a spot near the foe, then your Pokémon pops out of it.
+func _send_out(i: int) -> void:
+	paused = true
+	var mon: Dictionary = Save.data.party[i]
+	me = BattleRules.make(mon)
+	me["index"] = i
+	_refresh_me()
+	_refresh_moves()
+	var to_foe := _flat(foe_node.position - f.pos).normalized()
+	var spot: Vector3 = f.pos + to_foe * FOLLOW + Vector3(-to_foe.z, 0, to_foe.x) * 0.6
+	spot.y = f.height_at(spot.x, spot.z)
+	_say("Go! %s!" % Save.display_name(mon))
+	f.se("seq_se_dp_nageru")
+	await _ball_arc(f.pos + Vector3(0, 1.4, 0), spot + Vector3(0, 0.3, 0), 0.5)
+	f.se("seq_se_dp_bowa4")
+	_flash(spot + Vector3(0, 0.4, 0), Color(1, 1, 1))
+	var path: String = await ModelCache.fetch(ModelCache.key_for(int(mon.dex)))
+	if not is_inside_tree():
+		return
+	if me_node != null and is_instance_valid(me_node):
+		me_node.queue_free()
+	me_node = PokemonModel.new()
+	f.add_child(me_node)
+	if path == "" or not me_node.load_model(path):
+		var box := MeshInstance3D.new()          # no model (offline): a marker so the battle still works
+		var sm := SphereMesh.new()
+		sm.radius = 0.25
+		sm.height = 0.5
+		box.mesh = sm
+		me_node.add_child(box)
+	if f.has_method("_lit"):
+		f._lit(me_node)
+	var bb := me_node.visible_aabb()
+	me_h = float(BattleRules.species.get(str(int(mon.dex)), {}).get("h", 0.0))
+	if me_h <= 0.0:
+		me_h = clampf(bb.size.y, 0.4, 2.0)
+	me_h = clampf(me_h, 0.3, 2.6)
+	var s := me_h / maxf(bb.size.y, 0.001)
+	me_off = -bb.position.y * s
+	me_node.position = spot + Vector3(0, me_off, 0)
+	me_node.scale = Vector3.ONE * s * 0.02
+	_face(me_node, foe_node.position)
+	_anim(me_node, "battle_00")
+	var tw := create_tween()
+	tw.tween_property(me_node, "scale", Vector3.ONE * s, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	await tw.finished
+	for k in 4:
+		cd[k] = 0.6
+		cd_max[k] = 0.6
+	paused = false
+
+func _recall() -> void:
+	if me_node == null or not is_instance_valid(me_node):
+		return
+	_flash(me_node.position + Vector3(0, me_h * 0.5, 0), Color(1, 0.3, 0.3))
+	var tw := create_tween()
+	tw.tween_property(me_node, "scale", me_node.scale * 0.02, 0.25)
+	await tw.finished
+	me_node.queue_free()
+	me_node = null
+
+# --- the fight ----------------------------------------------------------------------------------------------------
+
+func _process(dt: float) -> void:
+	if over or f == null:
+		return
+	var menu = f.get("_menu")
+	if menu != null and is_instance_valid(menu) and menu.visible:
+		if hud:
+			hud.visible = false
+		return
+	if hud and not hud.visible:
+		hud.visible = true
+		_refresh_t = 0.0
+	_update_hud(dt)
+	if foe_node == null or not is_instance_valid(foe_node):
+		return
+	# walk far enough away and you get away
+	if not paused and _flat(foe_node.position - f.pos).length() > RUN_FAR:
+		f.se("seq_se_dp_nigeru")
+		_say("You got away safely!")
+		_end("run")
+		return
+	_lock_camera(dt)
+	if paused or me.is_empty() or me_node == null:
+		return
+	for k in 4:
+		cd[k] = maxf(0.0, cd[k] - dt)
+	_ticks(dt)
+	if over:
+		return
+	_move_mine(dt)
+	_move_foe(dt)
+
+func _ticks(dt: float) -> void:
+	for pair in [[me, foe, false], [foe, me, true]]:
+		var r := BattleRules.step(pair[0], pair[1], dt)
+		for l in r.lines:
+			_say(l)
+		if int(r.hurt) > 0:
+			_refresh_me()
+			_refresh_foe()
+			if BattleRules.fainted(pair[0]):
+				if pair[2]:
+					_foe_fainted()
+				else:
+					_my_fainted()
+				return
+
+## Your Pokémon: beside you facing the foe, or running in to reach it with the move you tapped.
+func _move_mine(dt: float) -> void:
+	if acting:
+		return
+	var here := me_node.position - Vector3(0, me_off, 0)
+	var foe_at := foe_node.position - Vector3(0, foe_off, 0)
+	var to_foe := _flat(foe_at - f.pos).normalized()
+	var want: Vector3 = f.pos + to_foe * FOLLOW + Vector3(-to_foe.z, 0, to_foe.x) * 0.6
+	var reach := 0.0
+	if queued >= 0:
+		reach = _reach(_slot_move(queued), me_h, foe_h)
+		var d := _flat(foe_at - here).length()
+		if d <= reach:
+			var s := queued
+			queued = -1
+			_mine_attack(s)
+			return
+		want = foe_at - _flat(foe_at - here).normalized() * (reach * 0.8)
+	var step := _flat(want - here)
+	if step.length() > 0.15:
+		var v := minf(step.length(), (SPEED if queued >= 0 or step.length() > 3.0 else 2.2) * dt)
+		var n := here + step.normalized() * v
+		if not f.blocked_at(n.x, n.z):
+			n.y = f.height_at(n.x, n.z)
+			me_node.position = n + Vector3(0, me_off, 0)
+		_face(me_node, here + step, dt, 10.0)
+		_anim(me_node, "field_03" if v / dt > 3.0 else "field_02")
+	else:
+		_face(me_node, foe_at, dt, 6.0)
+		_anim(me_node, "battle_00")
+
+## The wild Pokémon: closes in on yours and uses a random move with PP whenever its cooldown is over.
+func _move_foe(dt: float) -> void:
+	if foe_acting:
+		return
+	foe_cd -= dt
+	var here := foe_node.position - Vector3(0, foe_off, 0)
+	var target := me_node.position - Vector3(0, me_off, 0)
+	if foe_next < 0:
+		foe_next = _foe_pick()
+	var mid := _foe_move_id()
+	var reach := _reach(mid, foe_h, me_h)
+	var gap := _flat(target - here)
+	if gap.length() > reach * 0.85:
+		var n := here + gap.normalized() * minf(gap.length() - reach * 0.7, FOE_SPEED * dt)
+		if not f.blocked_at(n.x, n.z):
+			n.y = f.height_at(n.x, n.z)
+			foe_node.position = n + Vector3(0, foe_off, 0)
+		_anim(foe_node, "field_02")
+	else:
+		_anim(foe_node, "battle_00")
+	_face(foe_node, target, dt, 6.0)
+	if foe_cd <= 0.0 and gap.length() <= reach:
+		_foe_attack()
+
+func _foe_pick() -> int:
+	var ok: Array = []
+	for i in foe.mon.moves.size():
+		if int(foe.mon.moves[i].pp) > 0:
+			ok.append(i)
+	return -1 if ok.is_empty() else ok[randi() % ok.size()]
+
+func _foe_move_id() -> int:
+	if foe_next < 0 or foe_next >= foe.mon.moves.size():
+		return BattleRules.STRUGGLE
+	return int(foe.mon.moves[foe_next].id)
+
+func _slot_move(i: int) -> int:
+	if not BattleRules.any_pp(me.mon):
+		return BattleRules.STRUGGLE
+	return int(me.mon.moves[i].id)
+
+func _reach(id: int, my_h: float, their_h: float) -> float:
+	var bodies := 0.35 * (my_h + their_h) + 0.3
+	return bodies + (MELEE if BattleRules.melee(id) else RANGED)
+
+## A move button was tapped: run in and use it (or say why not).
+func tap_move(i: int) -> void:
+	if paused or over or me.is_empty():
+		return
+	var struggle := not BattleRules.any_pp(me.mon)
+	if not struggle and (i >= me.mon.moves.size() or int(me.mon.moves[i].pp) <= 0):
+		_say("There's no PP left for this move!")
+		return
+	if cd[i] > 0.0:
+		return
+	f.se("seq_se_dp_select")
+	queued = i
+
+func _mine_attack(slot: int) -> void:
+	var id := _slot_move(slot)
+	var why := BattleRules.can_act(me)
+	if why != "":
+		if why != "*":
+			_say(why)
+		cd[slot] = 1.0
+		cd_max[slot] = 1.0
+		return
+	if id != BattleRules.STRUGGLE:
+		me.mon.moves[slot].pp = maxi(0, int(me.mon.moves[slot].pp) - 1)
+	var c := BattleRules.cooldown(me, id)
+	cd[slot] = c
+	cd_max[slot] = c
+	acting = true
+	await _act(me, me_node, me_off, foe, foe_node, foe_off, foe_h, id)
+	acting = false
+	_refresh_moves()
+
+func _foe_attack() -> void:
+	var id := _foe_move_id()
+	var why := BattleRules.can_act(foe)
+	foe_cd = 1.0
+	if why != "":
+		if why != "*":
+			_say(why)
+		return
+	if foe_next >= 0:
+		foe.mon.moves[foe_next].pp = maxi(0, int(foe.mon.moves[foe_next].pp) - 1)
+	foe_cd = BattleRules.cooldown(foe, id) * randf_range(1.2, 1.6)
+	foe_next = -1
+	foe_acting = true
+	await _act(foe, foe_node, foe_off, me, me_node, me_off, me_h, id)
+	foe_acting = false
+
+## Show a move and apply it when it lands.
+func _act(a: Dictionary, an: PokemonModel, aoff: float, d: Dictionary, dn: PokemonModel, doff: float, dh: float, id: int) -> void:
+	var m := BattleRules.mv(id)
+	var type := String(m.get("type", "Normal"))
+	var col: Color = SvUi.TYPE_COLORS.get(type, Color(0.9, 0.9, 0.9))
+	var cat := String(m.get("cat", "Physical"))
+	var start := an.position
+	if hud:
+		hud.banner(an, me_h if a == me else foe_h, String(m.get("name", "?")), a == me)
+	var hit_at := dn.position + Vector3(0, dh * 0.5 - doff, 0)
+	if BattleRules.melee(id):
+		var to := _flat(dn.position - an.position)
+		var tw := create_tween()
+		tw.tween_property(an, "position", start + to.normalized() * maxf(0.0, to.length() - 0.35 * dh - 0.2), 0.16)
+		await tw.finished
+	elif cat == "Status" and m.get("self", false):
+		_ring(an.position - Vector3(0, aoff, 0), col)
+		await get_tree().create_timer(0.3).timeout
+	else:
+		await _shot(an.position + Vector3(0, 0.5 * me_h if a == me else 0.5 * foe_h, 0) - Vector3(0, aoff, 0), hit_at, col,
+			cat == "Status")
+	if not is_inside_tree() or over or not is_instance_valid(an) or not is_instance_valid(dn):
+		return
+	var r := BattleRules.use_move(a, d, id)
+	if r.self:
+		_shake(an)
+	if r.hit and cat != "Status" and int(r.dmg) > 0:
+		f.se("seq_se_dp_kouka_h" if r.eff > 1.0 else ("seq_se_dp_kouka_l" if r.eff < 1.0 else "seq_se_dp_kouka_m"))
+		_shake(dn)
+		_flash(hit_at, col)
+	elif r.hit and cat == "Status" and not m.get("self", false):
+		_ring(dn.position - Vector3(0, doff, 0), col)
+	if int(r.heal) > 0:
+		f.se("seq_se_dp_kaifuku")
+	for l in r.lines:
+		_say(l)
+	_refresh_me()
+	_refresh_foe()
+	if BattleRules.melee(id) and is_instance_valid(an):
+		var back := create_tween()
+		back.tween_property(an, "position", start, 0.22)
+		await back.finished
+	if BattleRules.fainted(foe):
+		_foe_fainted()
+	elif BattleRules.fainted(me):
+		_my_fainted()
+
+# --- endings ------------------------------------------------------------------------------------------------------
+
+func _foe_fainted() -> void:
+	if paused or over:
+		return
+	paused = true
+	f.se("seq_se_dp_poke_dead3")
+	_say("%s fainted!" % BattleRules.cap(foe.name))
+	var tw := create_tween()
+	tw.tween_property(foe_node, "scale", foe_node.scale * 0.02, 0.6).set_delay(0.3)
+	await tw.finished
+	Music.play("seq_winpoke")
+	await _wait(0.6)
+	await _give_exp()
+	await _wait(1.0)
+	await _recall()
+	_end("win")
+
+## Scarlet's EXP. Share: every Pokémon in the party that can still fight gets the full EXP and the EVs.
+func _give_exp() -> void:
+	var party: Array = Save.data.get("party", [])
+	for p in party:
+		if int(p.hp) <= 0:
+			continue
+		var n := BattleRules.exp_from(foe, int(p.level))
+		var ups := BattleRules.give_exp(p, n, int(foe.mon.dex))
+		_say("%s gained %d Exp. Points!" % [Save.display_name(p), n])
+		if not ups.is_empty():
+			f.se("seq_se_dp_exp")
+		await _wait(0.9)
+		for u in ups:
+			_say("%s grew to Lv. %d!" % [Save.display_name(p), int(u.level)])
+			await _wait(1.0)
+			for id in u.learn:
+				await _learn(p, int(id))
+	if not me.is_empty():
+		me.stats = Save.stats(me.mon)
+		_refresh_me()
+
+func _learn(p: Dictionary, id: int) -> void:
+	var name := String(Save.moves.get(str(id), {}).get("name", "?"))
+	if BattleRules.learn(p, id):
+		_say("%s learned %s!" % [Save.display_name(p), name])
+		await _wait(1.0)
+		return
+	var opts: Array = []
+	for m in p.moves:
+		opts.append("Forget " + String(Save.moves.get(str(int(m.id)), {}).get("name", "?")))
+	opts.append("Don't learn " + name)
+	var pick := await _choose("%s wants to learn %s, but it already knows four moves. Forget one?" % [Save.display_name(p), name], opts)
+	if pick < 4:
+		var old := String(Save.moves.get(str(int(p.moves[pick].id)), {}).get("name", "?"))
+		BattleRules.learn(p, id, pick)
+		_say("%s forgot %s and learned %s!" % [Save.display_name(p), old, name])
+	else:
+		_say("%s did not learn %s." % [Save.display_name(p), name])
+	await _wait(1.0)
+
+func _my_fainted() -> void:
+	if paused or over:
+		return
+	paused = true
+	queued = -1
+	f.se("seq_se_dp_poke_dead3")
+	_say("%s fainted!" % Save.display_name(me.mon))
+	var tw := create_tween()
+	tw.tween_property(me_node, "scale", me_node.scale * 0.02, 0.6).set_delay(0.3)
+	await tw.finished
+	me_node.queue_free()
+	me_node = null
+	if _first_able() < 0:
+		await _blackout()
+		return
+	_say("Choose the next Pokémon from your party.", 2)
+	_pick = -1
+	while _pick < 0 and is_inside_tree():
+		await get_tree().process_frame
+	var i := _pick
+	_pick = -2
+	await _send_out(i)
+
+func _blackout() -> void:
+	_say("You have no more Pokémon that can fight!")
+	await _wait(1.6)
+	_say("You hurried back home, protecting your exhausted Pokémon.")
+	await _wait(1.6)
+	for p in Save.data.get("party", []):
+		p.hp = int(Save.stats(p).hp)
+		p.status = ""
+		for m in p.moves:
+			m.pp = int(Save.moves.get(str(int(m.id)), {}).get("pp", 10))
+	Save.data["money"] = int(Save.data.get("money", 0)) / 2
+	if f.has_method("blackout"):
+		await f.blackout()
+	_end("lose")
+
+func _end(result: String) -> void:
+	if over:
+		return
+	over = true
+	paused = true
+	if me_node != null and is_instance_valid(me_node):
+		me_node.queue_free()
+	if hud:
+		var tw := create_tween()
+		tw.tween_interval(2.0)
+		tw.tween_callback(hud.queue_free)
+	Save.save_game()
+	finished.emit(result)
+	if f.has_method("update_music"):
+		f.update_music()
+	await get_tree().create_timer(2.2).timeout
+	queue_free()
+
+# --- catching -----------------------------------------------------------------------------------------------------
+
+func throw_ball() -> void:
+	if paused or over:
+		return
+	var n := int(Save.data.get("bag", {}).get(str(ball), 0))
+	if n <= 0:
+		_next_ball()
+		if int(Save.data.get("bag", {}).get(str(ball), 0)) <= 0:
+			_say("You don't have any Poké Balls!")
+			return
+	if _flat(foe_node.position - f.pos).length() > 18.0:
+		_say("It's too far away to throw a ball!")
+		return
+	paused = true
+	queued = -1
+	paused_catch = true
+	var r := await throw_at(f, foe_node, foe_off, foe_h, foe, ball, 1.0, self)
+	if r:
+		_caught()
+	else:
+		paused_catch = false
+		paused = false
+		foe_cd = 1.0
+
+## Throw a ball at a Pokémon and see whether it's caught (also used before a battle, from the field).
+static func throw_at(field, node: Node3D, off: float, h: float, b: Dictionary, ball_id: int, bonus: float, host: Node) -> bool:
+	Save.add_item(ball_id, -1)
+	field.se("seq_se_dp_nageru")
+	var target: Vector3 = node.position + Vector3(0, h * 0.5 - off, 0)
+	var bn := _ball_node(field)
+	await _arc(host, bn, field.pos + Vector3(0, 1.5, 0), target, 0.55)
+	field.se("seq_se_dp_suikomu")
+	var size := node.scale
+	var tw := host.create_tween()
+	tw.tween_property(node, "scale", node.scale * 0.02, 0.25)
+	await tw.finished
+	node.visible = false
+	var ground: Vector3 = node.position - Vector3(0, off, 0) + Vector3(0, 0.12, 0)
+	var drop := host.create_tween()
+	drop.tween_property(bn, "position", ground, 0.3).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	await drop.finished
+	var shakes := BattleRules.catch_shakes(b, ball_id, bonus)
+	for i in mini(shakes, 3):
+		await host.get_tree().create_timer(0.55).timeout
+		field.se("seq_se_dp_kon")
+		var sh := host.create_tween()
+		sh.tween_property(bn, "rotation:z", 0.45, 0.1)
+		sh.tween_property(bn, "rotation:z", -0.45, 0.15)
+		sh.tween_property(bn, "rotation:z", 0.0, 0.1)
+		await sh.finished
+	await host.get_tree().create_timer(0.6).timeout
+	if shakes >= 4:
+		field.se("seq_se_dp_getting")
+		var dim := host.create_tween()
+		dim.tween_property(bn, "scale", Vector3.ONE * 0.6, 0.6).set_delay(0.8)
+		dim.tween_callback(bn.queue_free)
+		return true
+	field.se("seq_se_dp_bowa4")
+	bn.queue_free()
+	node.visible = true
+	var pop := host.create_tween()
+	pop.tween_property(node, "scale", size, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	await pop.finished
+	return false
+
+func _caught() -> void:
+	_say("Gotcha! %s was caught!" % Save.display_name(foe.mon))
+	Music.play("seq_winpoke")
+	add_caught(foe.mon, ball)
+	await _wait(1.2)
+	var party: Array = Save.data.party
+	if party.has(foe.mon):
+		_say("%s joined your team." % Save.display_name(foe.mon))
+	else:
+		_say("%s was sent to the box." % Save.display_name(foe.mon))
+	await _wait(1.0)
+	await _give_exp()
+	await _recall()
+	foe_node.queue_free()
+	_end("caught")
+
+## Add a caught Pokémon to the party (or the box when six are with you) and to the Pokédex.
+static func add_caught(mon: Dictionary, ball_id: int) -> void:
+	mon.ball = ball_id
+	mon.met = "Route 1"
+	mon.met_level = int(mon.level)
+	var party: Array = Save.data.get("party", [])
+	if party.size() < 6:
+		party.append(mon)
+	else:
+		var box: Array = Save.data.get("box", [])
+		box.append(mon)
+		Save.data["box"] = box
+	Save.data["party"] = party
+	var dex := int(mon.dex)
+	for k in ["seen", "caught"]:
+		var a: Array = Save.data.get(k, [])
+		if not a.has(dex):
+			a.append(dex)
+		Save.data[k] = a
+
+func _next_ball(dir := 1) -> void:
+	var bag: Dictionary = Save.data.get("bag", {})
+	var order := [4, 3, 2, 1]
+	var start := order.find(ball)
+	for k in range(1, 5):
+		var b: int = order[posmod(start + k * dir, 4)]
+		if int(bag.get(str(b), 0)) > 0:
+			ball = b
+			break
+	_refresh_ball()
+
+# --- switching and items ------------------------------------------------------------------------------------------
+
+## What an item does to a Pokémon ("" = nothing). `dry`: only check.
+func _item_use(id: int, mon: Dictionary, dry: bool) -> String:
+	var it := Save.item(id)
+	var mh := int(Save.stats(mon).hp)
+	var heal := int(it.get("heal", 0))
+	var cures := {18: ["psn", "tox"], 19: ["brn"], 20: ["frz"], 21: ["slp"], 22: ["par"], 27: ["*"], 23: ["*"]}
+	var st := String(mon.status)
+	var does_cure: bool = cures.has(id) and st != "" and (cures[id][0] == "*" or st in cures[id])
+	var does_heal: bool = heal > 0 and int(mon.hp) < mh and int(mon.hp) > 0 and int(it.get("revive", 0)) == 0
+	if not does_cure and not does_heal:
+		return ""
+	if dry:
+		return "ok"
+	var name := Save.display_name(mon)
+	if does_cure:
+		mon.status = ""
+		if not me.is_empty() and me.mon == mon:
+			me.sleep = 0.0
+	if does_heal:
+		var before := int(mon.hp)
+		mon.hp = mini(mh, before + (mh if heal >= 255 else heal))
+		return "%s's HP was restored by %d points." % [name, int(mon.hp) - before]
+	return "%s was cured." % name
+
+# --- the screen ---------------------------------------------------------------------------------------------------
+
+func _build_hud() -> void:
+	hud = ZaBattleHud.new(self)
+	add_child(hud)
+	sheet_layer = CanvasLayer.new()
+	sheet_layer.layer = 7
+	add_child(sheet_layer)
+	ui = Control.new()
+	ui.set_anchors_preset(Control.PRESET_FULL_RECT)
+	ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sheet_layer.add_child(ui)
+	var vs := ui.get_viewport_rect().size
+	_u = minf(vs.x, vs.y) / 720.0
+	_refresh_ball()
+
+func over_hud(p: Vector2) -> bool:
+	if hud == null or over:
+		return false
+	return hud.over(p) or (_sheet != null and is_instance_valid(_sheet))
+
+func _refresh_me() -> void:
+	if hud:
+		hud.show_mine(me)
+
+func _refresh_foe() -> void:
+	if hud:
+		hud.show_foe(foe)
+
+func _refresh_moves() -> void:
+	if hud:
+		hud.show_moves(me)
+
+func _refresh_ball() -> void:
+	if hud:
+		hud.show_balls(ball)
+
+func _update_hud(dt: float) -> void:
+	if hud == null:
+		return
+	hud.show_cooldowns(cd, cd_max, queued)
+	if foe_node != null and is_instance_valid(foe_node):
+		hud.follow(f.cam, foe_node.position + Vector3(0, foe_h - foe_off + 0.25, 0), foe_node.visible and not BattleRules.fainted(foe) and not paused_catch)
+	_refresh_t -= dt
+	if _refresh_t <= 0.0:
+		_refresh_t = 0.3
+		_refresh_me()
+		_refresh_foe()
+		_refresh_moves()
+		_refresh_ball()
+
+## A line in Z-A's battle log (side: 0 yours, 1 theirs, 2 neither; -1 = tell from the line).
+func _say(text: String, side := -1) -> void:
+	if hud == null or text == "":
+		return
+	print("[battle] ", text)
+	var dex := 0
+	if side < 0:
+		side = 2
+		if not me.is_empty() and text.begins_with(BattleRules.cap(me.name)):
+			side = 0
+		elif not foe.is_empty() and (text.begins_with(BattleRules.cap(foe.name)) or text.contains("wild")):
+			side = 1
+	if side == 0 and not me.is_empty():
+		dex = int(me.mon.dex)
+	elif side == 1 and not foe.is_empty():
+		dex = int(foe.mon.dex)
+	hud.log_line(text, side, dex)
+
+## Taps on Z-A's own HUD: a move, a party Pokémon (send it out), the ball picker.
+func _input(e: InputEvent) -> void:
+	if over or hud == null or UpdateUI.open:
+		return
+	if _sheet != null and is_instance_valid(_sheet):
+		return
+	var at := Vector2.INF
+	if e is InputEventScreenTouch and e.pressed:
+		at = e.position
+	elif e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT \
+			and e.device != InputEvent.DEVICE_ID_EMULATION:
+		at = e.position
+	if at == Vector2.INF:
+		return
+	var m := hud.move_at(at)
+	var p := hud.party_at(at)
+	var bl := hud.ball_at(at)
+	if m < 0 and p < 0 and bl == "":
+		return
+	get_viewport().set_input_as_handled()
+	if m >= 0:
+		tap_move(m)
+	elif p >= 0:
+		_party_tap(p)
+	elif bl == "throw":
+		throw_ball()
+	elif bl != "":
+		_next_ball(-1 if bl == "prev" else 1)
+
+func _party_tap(i: int) -> void:
+	var party: Array = Save.data.get("party", [])
+	if i >= party.size():
+		return
+	if int(party[i].hp) <= 0:
+		_say("%s has no energy left to battle!" % Save.display_name(party[i]), 2)
+		return
+	if _pick == -1:
+		_pick = i
+		return
+	if paused or over or i == int(me.get("index", -1)):
+		return
+	paused = true
+	queued = -1
+	f.se("seq_se_dp_select")
+	_say("%s, come back!" % Save.display_name(me.mon), 0)
+	await _recall()
+	await _send_out(i)
+
+func _btn_style(bt: Button, bg: Color, size: int) -> void:
+	for st in ["normal", "hover", "focus", "disabled"]:
+		bt.add_theme_stylebox_override(st, SvUi.style(bg, int(14 * _u), 0, Color.TRANSPARENT, int(8 * _u)))
+	bt.add_theme_stylebox_override("pressed", SvUi.style(bg.lightened(0.25), int(14 * _u), 0, Color.TRANSPARENT, int(8 * _u)))
+	bt.add_theme_font_override("font", SvUi.font(true))
+	bt.add_theme_font_size_override("font_size", size)
+	for c in ["font_color", "font_pressed_color", "font_hover_color"]:
+		bt.add_theme_color_override(c, Color.WHITE)
+	bt.add_theme_color_override("font_disabled_color", Color(1, 1, 1, 0.6))
+
+func _wait(s: float) -> void:
+	await get_tree().create_timer(s).timeout
+
+## A centred sheet with a question and one button per option; returns the option's number.
+func _choose(text: String, options: Array) -> int:
+	var sheet := PanelContainer.new()
+	_sheet = sheet
+	sheet.add_theme_stylebox_override("panel", SvUi.style(Color(0.08, 0.11, 0.2, 0.96), int(20 * _u), 0, Color.TRANSPARENT, int(20 * _u)))
+	var vs := ui.get_viewport_rect().size
+	sheet.custom_minimum_size = Vector2(minf(vs.x - 40 * _u, 640 * _u), 0)
+	ui.add_child(sheet)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", int(10 * _u))
+	sheet.add_child(v)
+	var q := SvUi.label(text, int(26 * _u), Color.WHITE)
+	q.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(q)
+	var chosen := [-1]
+	for i in options.size():
+		var b := Button.new()
+		b.text = String(options[i])
+		b.focus_mode = Control.FOCUS_NONE
+		_btn_style(b, Color(0.2, 0.27, 0.42), int(24 * _u))
+		b.custom_minimum_size = Vector2(0, 64 * _u)
+		b.disabled = String(options[i]).begins_with("~")
+		if b.disabled:
+			b.text = b.text.substr(1)
+		b.pressed.connect(func(): chosen[0] = i)
+		v.add_child(b)
+	await get_tree().process_frame
+	sheet.position = (vs - sheet.size) * 0.5
+	while chosen[0] < 0 and is_instance_valid(sheet):
+		await get_tree().process_frame
+	f.se("seq_se_dp_select")
+	sheet.queue_free()
+	_sheet = null
+	return chosen[0]
+
+# --- looks --------------------------------------------------------------------------------------------------------
+
+func _lock_camera(dt: float) -> void:
+	# keep the foe in view: the camera eases round behind you, facing it, unless you're turning it yourself
+	if f._cam_touch != -1 or foe_node == null:
+		return
+	var d := _flat(foe_node.position - f.pos)
+	if d.length() < 0.5:
+		return
+	var want := rad_to_deg(atan2(-d.x, -d.z))
+	f.yaw += clampf(wrapf(want - f.yaw, -180.0, 180.0), -90.0 * dt, 90.0 * dt)
+	f._since_turn = 0.0
+
+static func _flat(v: Vector3) -> Vector3:
+	return Vector3(v.x, 0, v.z)
+
+func _face(n: Node3D, at: Vector3, dt := 1.0, rate := 0.0) -> void:
+	var d := _flat(at - n.position)
+	if d.length() < 0.01:
+		return
+	var a := atan2(d.x, d.z)
+	n.rotation.y = a if rate <= 0.0 else lerp_angle(n.rotation.y, a, 1.0 - exp(-rate * dt))
+
+func _anim(n: PokemonModel, name: String) -> void:
+	if n == null or not is_instance_valid(n):
+		return
+	var ms := n.motions()
+	if not ms.has(name):
+		name = "battle_00" if ms.has("battle_00") else "field_00"
+	if n.motion != name and ms.has(name):
+		n.play(name)
+
+func _shake(n: Node3D) -> void:
+	if n == null or not is_instance_valid(n):
+		return
+	var base := n.position
+	var tw := create_tween()
+	for k in 3:
+		tw.tween_property(n, "position", base + Vector3(randf_range(-0.08, 0.08), 0, randf_range(-0.08, 0.08)), 0.04)
+	tw.tween_property(n, "position", base, 0.05)
+
+func _glow(col: Color, radius: float) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = radius
+	sm.height = radius * 2.0
+	sm.radial_segments = 16
+	sm.rings = 8
+	mi.mesh = sm
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mat.albedo_color = Color(col.r, col.g, col.b, 0.9)
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	f.add_child(mi)
+	return mi
+
+func _flash(at: Vector3, col: Color) -> void:
+	var g := _glow(col.lightened(0.3), 0.25)
+	g.position = at
+	var tw := create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(g, "scale", Vector3.ONE * 3.0, 0.25)
+	tw.tween_property(g.material_override, "albedo_color:a", 0.0, 0.25)
+	tw.chain().tween_callback(g.queue_free)
+
+func _ring(at: Vector3, col: Color) -> void:
+	var g := _glow(col, 0.5)
+	g.position = at + Vector3(0, 0.1, 0)
+	g.scale = Vector3(1, 0.08, 1)
+	var tw := create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(g, "scale", Vector3(3.0, 0.08, 3.0), 0.4)
+	tw.tween_property(g.material_override, "albedo_color:a", 0.0, 0.4)
+	tw.chain().tween_callback(g.queue_free)
+
+func _shot(from: Vector3, to: Vector3, col: Color, soft: bool) -> void:
+	var g := _glow(col, 0.12 if soft else 0.18)
+	g.position = from
+	var t := clampf(from.distance_to(to) / 18.0, 0.12, 0.45)
+	var tw := create_tween()
+	tw.tween_property(g, "position", to, t)
+	await tw.finished
+	g.queue_free()
+
+static func _ball_node(field) -> Node3D:
+	var root := Node3D.new()
+	for half in 2:
+		var mi := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radius = 0.09
+		sm.height = 0.09
+		sm.is_hemisphere = true
+		mi.mesh = sm
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color(0.85, 0.1, 0.12) if half == 0 else Color(0.95, 0.95, 0.95)
+		mat.roughness = 0.35
+		mi.material_override = mat
+		if half == 1:
+			mi.rotation.x = PI
+		root.add_child(mi)
+	field.add_child(root)
+	return root
+
+static func _arc(host: Node, n: Node3D, from: Vector3, to: Vector3, t: float) -> void:
+	n.position = from
+	var tw := host.create_tween()
+	tw.tween_method(func(k: float):
+		if is_instance_valid(n):
+			n.position = from.lerp(to, k) + Vector3(0, sin(k * PI) * maxf(0.8, from.distance_to(to) * 0.18), 0)
+			n.rotation.x = k * TAU * 2.0, 0.0, 1.0, t)
+	await tw.finished
+
+func _ball_arc(from: Vector3, to: Vector3, t: float) -> void:
+	var bn := _ball_node(f)
+	await _arc(self, bn, from, to, t)
+	bn.queue_free()
