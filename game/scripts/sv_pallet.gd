@@ -20,12 +20,12 @@ var _town_c := Vector2.INF
 var _town_r := 0.0
 
 func _ready() -> void:
-	wild_max = 16
-	wild_every = 0.6
-	herd_chance = 0.3
-	wild_near = 8.0
-	wild_far = 40.0
-	wild_keep = 65.0
+	use_spawners = true             # Legends Arceus' spawners, as in the open world
+	wild_max = 24
+	wild_every = 0.3
+	wild_near = 12.0
+	wild_far = 55.0
+	wild_keep = 85.0
 	super._ready()
 
 func _in_town(x: float, z: float) -> bool:

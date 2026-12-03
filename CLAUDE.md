@@ -1217,3 +1217,14 @@ git works).
   bb)` (source "sv": the factor; Shield / Ultra Moon models: official height x factor / box height). Each wild Pokémon rolls 0..255
   (w.roll, w.h), a caught one keeps it as mon.size (buddy, battles and evolution use it; old party members = 128).
   `shown_height` (0.4.85's 1.5x guess) is gone.
+- v0.4.88 (owner: "the spawn formula in Legends Arceus and Shield"): Legends Arceus' own spawn rules, read from
+  bin/archive/field/resident_release.gfpak (pkNX PlacementSpawnerData / EncounterTable schemas; spawner members 1107 / 1169 /
+  1386 / 1541 / 1696, encounter tables 49 / 51 / 58 / 63 / 68): fixed spawners a median 17-29 m apart, radius 3-15 m, Min/Max
+  count mostly 1/1 or 1/2, 4/4 for groups; slots weighted by BaseProbability (100 common, 2 = the rare alpha copy) times a
+  time-of-day multiplier (Eligibility fields 7-10 morning / day / evening / night; -1 = not set). sv_paldea `use_spawners`:
+  a spawner per 22 m cell (80 %, seeded by the cell), radius 4-12, count 1 (65 %), 1-2 (32 %), a group of 4 of one species
+  (3 %); fills when 12-60 m from you, stays empty once its Pokémon are caught / beaten until you're 90 m away; its Pokémon
+  wander within radius + 3 m. Species = the route table's weights x `game/data/la_time.json` (19 species LA limits to night,
+  e.g. Zubat, Drifloon, Hoothoot, or to daytime, e.g. Starly). Morning 4-9, day 10-16, evening 17-19, night 20-3.
+  sv_world and sv_pallet use it (herds replaced by the groups). Shield's spawn data isn't in the private backup
+  (pokemon_shield/romfs_v1.3.2 holds 3.7 of 13 GB, no bin/archive, no exefs), so nothing from Shield yet.

@@ -343,7 +343,10 @@ func _process(dt: float) -> void:
 	_wild_t -= dt
 	if _wild_t <= 0.0:
 		_wild_t = wild_every
-		_wild_spawn()
+		if use_spawners:
+			_spawner_tick()
+		else:
+			_wild_spawn()
 	for w in _wild.duplicate():
 		_wild_step(w, dt)
 
@@ -369,6 +372,109 @@ func _wild_pick() -> Dictionary:
 		if r < 0:
 			return sp
 	return table[0]
+
+## Legends Arceus' spawners (its PlacementSpawner data, resident_release.gfpak): fixed points across the land, a median
+## 17-29 m apart, each with a radius of 3-15 m and a count of Pokémon it keeps there: mostly 1, often 1-2, now and then a
+## group of 4 of one species. A spawner fills when it comes into range and stays empty once its Pokémon are caught or
+## beaten, until you've gone far away. Species: the table's weights (BaseProbability) times the time-of-day multiplier of
+## Legends Arceus' slots (la_time.json: 0 = never at that time, e.g. Zubat only at night, Starly only by day).
+var use_spawners := false
+const SPAWN_CELL := 22.0
+var _spawners: Dictionary = {}        # "i,j" -> {c, r, left, group}
+static var _la_time: Dictionary = {}
+
+func _spawner_at(i: int, j: int) -> Dictionary:
+	var key := "%d,%d" % [i, j]
+	if _spawners.has(key):
+		return _spawners[key]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(key + ":spawner")
+	var sp := {}
+	if rng.randf() < 0.8:
+		var x := (i + rng.randf_range(0.15, 0.85)) * SPAWN_CELL
+		var z := (j + rng.randf_range(0.15, 0.85)) * SPAWN_CELL
+		var k := rng.randf()
+		var n := 4 if k < 0.03 else (1 + rng.randi() % 2 if k < 0.35 else 1)
+		sp = {"key": key, "x": x, "z": z, "r": rng.randf_range(4.0, 12.0), "n": n, "left": n, "group": {}, "ok": -1}
+	_spawners[key] = sp
+	return sp
+
+func _time_period() -> int:
+	var h: int = Time.get_datetime_dict_from_system().hour
+	if h >= 20 or h < 4:
+		return 3
+	if h < 10:
+		return 0
+	return 1 if h < 17 else 2
+
+func _pick_timed() -> Dictionary:
+	if _la_time.is_empty():
+		var f := FileAccess.open("res://data/la_time.json", FileAccess.READ)
+		_la_time = JSON.parse_string(f.get_as_text()) if f else {"_": 0}
+	var t := _time_period()
+	var sp := {}
+	for _try in 12:
+		sp = _wild_pick()
+		var m: Array = _la_time.get(str(int(sp.dex)), [])
+		if m.is_empty() or randf() < float(m[t]):
+			return sp
+	return sp
+
+func _spawner_tick() -> void:
+	var ci := floori(pos.x / SPAWN_CELL)
+	var cj := floori(pos.z / SPAWN_CELL)
+	var reach := ceili(wild_far / SPAWN_CELL) + 1
+	# far away: its Pokémon go and the spawner can fill again next time
+	for key in _spawners.keys():
+		var s: Dictionary = _spawners[key]
+		if s.is_empty():
+			if absi(int(key.get_slice(",", 0)) - ci) > reach + 3 or absi(int(key.get_slice(",", 1)) - cj) > reach + 3:
+				_spawners.erase(key)
+			continue
+		if Vector2(s.x - pos.x, s.z - pos.z).length() > wild_keep:
+			for w in _wild.duplicate():
+				if w.get("spawner", "") == key:
+					_wild_remove(w)
+			_spawners.erase(key)
+	if _wild_loading or _wild.size() >= wild_max:
+		return
+	# the nearest spawner in range that still has Pokémon to put out
+	var best := {}
+	var bd := wild_far
+	for i in range(ci - reach, ci + reach + 1):
+		for j in range(cj - reach, cj + reach + 1):
+			var s := _spawner_at(i, j)
+			if s.is_empty() or int(s.left) <= 0:
+				continue
+			var d := Vector2(s.x - pos.x, s.z - pos.z).length()
+			if d >= bd or d < wild_near:
+				continue
+			if int(s.ok) == -1:
+				s.ok = 1 if _roam_ok(s.x, s.z) and not blocked_at(s.x, s.z) else 0
+			if int(s.ok) == 1:
+				bd = d
+				best = s
+	if best.is_empty():
+		return
+	var spot := Vector3.INF
+	for _try in 10:
+		var a := randf() * TAU
+		var r := sqrt(randf()) * float(best.r)
+		var x := float(best.x) + cos(a) * r
+		var z := float(best.z) + sin(a) * r
+		if _roam_ok(x, z) and not blocked_at(x, z):
+			spot = Vector3(x, height_at(x, z), z)
+			break
+	best.left = int(best.left) - 1
+	if spot == Vector3.INF:
+		return
+	var sp: Dictionary = best.group if int(best.n) == 4 and not best.group.is_empty() else _pick_timed()
+	best.group = sp
+	var w := await _wild_put(sp, spot)
+	if not w.is_empty():
+		w["spawner"] = best.key
+		w["home"] = Vector2(best.x, best.z)
+		w["home_r"] = float(best.r) + 3.0
 
 func _wild_spawn() -> void:
 	# drop the ones left far behind
@@ -406,16 +512,19 @@ func _wild_spawn() -> void:
 	var sp := herd_sp if not herd_sp.is_empty() else _wild_pick()
 	if herd_sp.is_empty() and randf() < herd_chance and _wild.size() + 3 <= wild_max:
 		_herd = {"sp": sp, "spot": spot, "left": 1 + randi() % 2}
+	await _wild_put(sp, spot)
+
+func _wild_put(sp: Dictionary, spot: Vector3) -> Dictionary:
 	_wild_loading = true
 	var path: String = await ModelCache.fetch(ModelCache.key_for(int(sp.dex)))
 	_wild_loading = false
 	if path == "" or not is_inside_tree():
-		return
+		return {}
 	var pm := PokemonModel.new()
 	add_child(pm)
 	if not pm.load_model(path):
 		pm.queue_free()
-		return
+		return {}
 	_lit(pm)
 	var b := pm.visible_aabb()
 	var roll := randi() % 256               # this one's own size (Scarlet / Z-A: between the species' MinScale and MaxScale)
@@ -428,6 +537,7 @@ func _wild_spawn() -> void:
 	w.offset = -pm.posed_floor() * s          # in its standing pose (some bind poses are mid-flight)
 	pm.position = spot + Vector3(0, w.offset, 0)
 	_wild.append(w)
+	return w
 
 func _wild_anim(w: Dictionary, name: String) -> void:
 	var pm: PokemonModel = w.node
@@ -457,6 +567,8 @@ func _wild_step(w: Dictionary, dt: float) -> void:
 			var a := randf() * TAU
 			var r := randf_range(1.5, 5.0)
 			var t := here + Vector3(cos(a) * r, 0, sin(a) * r)
+			if w.has("home") and Vector2(t.x, t.z).distance_to(w.home) > float(w.home_r):
+				continue                    # stays around its spawner, as in Legends Arceus
 			if _roam_ok(t.x, t.z) and not blocked_at(t.x, t.z) \
 					and absf(height_at(t.x, t.z) - here.y) < 0.8 * r + 0.3:
 				w.target = t
