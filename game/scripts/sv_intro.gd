@@ -150,8 +150,6 @@ func _free_rects() -> Array:
 	var bottom := (_box.position.y - 14.0) / H if _box.visible else 0.96
 	var rects := []
 	var top := 0.04
-	if _car_bar != null:
-		top = (_car_bar.position.y + _car_bar.size.y + 14.0) / H
 	var left := 0.03
 	if _face.visible:
 		left = (_face.position.x + 190.0) / W
@@ -577,7 +575,8 @@ func _partner_quiz() -> void:
 			var s := 1.0 / maxf(maxf(b.size.y, b.size.x), 0.001)
 			pm.scale = Vector3.ONE * s
 			pm.set_meta("s", s)
-			pm.position = SPOT + Vector3(0.0, -b.position.y * s, 0.0)
+			pm.set_meta("off", -pm.mesh_floor() * s)
+			pm.position = SPOT + Vector3(0.0, -pm.mesh_floor() * s, 0.0)
 			pm.rotation.y = 0.0
 			pm.visible = false
 			pm.play("field_00" if pm.motions().has("field_00") else "battle_00")
@@ -614,13 +613,11 @@ func _partner_quiz() -> void:
 	_oak.visible = true
 	_frame_oak()
 
-# --- one suggested Pokémon at a time: ‹ name 1 / 3 › at the top, swipe or tap the arrows (owner, 2 Dec 2026: "maybe have
+# --- one suggested Pokémon at a time: swipe (or left / right) to the next; no bar on top (owner, 3 Dec 2026) (owner, 2 Dec 2026: "maybe have
 # a thing where you can scroll between them"); a row of three never fit a tall phone's screen with the buttons up
 var _car_n := 0
 var _car_i := 0
 var _car_names: Array = []
-var _car_bar: PanelContainer
-var _car_label: Label
 var _car_pick: Button
 var _swipe_from := Vector2(-1, -1)
 
@@ -628,29 +625,11 @@ func _carousel(names: Array, line: String, others: bool) -> int:
 	_car_names = names
 	_car_n = names.size()
 	_car_i = 0
-	_car_bar = SvUi.panel(Color(0.07, 0.1, 0.17, 0.95), 22, 8)
-	_car_bar.add_theme_stylebox_override("panel", SvUi.style(Color(0.07, 0.1, 0.17, 0.95), 22, 3, Color(0.95, 0.75, 0.2), 8))
-	var h := HBoxContainer.new()
-	h.add_theme_constant_override("separation", 10)
-	var prev := SvUi.button("‹", func(): _car_go(-1), 44, 76)
-	var next := SvUi.button("›", func(): _car_go(1), 44, 76)
-	for b in [prev, next]:
-		(b as Button).alignment = HORIZONTAL_ALIGNMENT_CENTER
-		(b as Button).custom_minimum_size = Vector2(96, 76)
-	_car_label = SvUi.label("", 30, Color.WHITE, true, HORIZONTAL_ALIGNMENT_CENTER)
-	_car_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_car_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	h.add_child(prev)
-	h.add_child(_car_label)
-	h.add_child(next)
-	_car_bar.add_child(h)
-	R.add_child(_car_bar)
-	_car_place()
-	R.resized.connect(_car_place)
 	_car_pick = null
 	_car_show(0, 0)
 	await get_tree().process_frame
-	_reframe(0.3)
+	await get_tree().process_frame
+	_car_frame(0.3)
 	await _say(line, "Professor Oak", true)
 	for ch in _choices.get_children():
 		ch.queue_free()
@@ -663,26 +642,15 @@ func _carousel(names: Array, line: String, others: bool) -> int:
 	_layout()
 	await get_tree().process_frame
 	_layout()
-	_reframe(0.3)
+	_car_frame(0.3)
 	while _chosen < 0:
 		await get_tree().process_frame
 	for ch in _choices.get_children():
 		ch.queue_free()
-	R.resized.disconnect(_car_place)
-	_car_bar.queue_free()
-	_car_bar = null
 	_car_n = 0
 	await get_tree().process_frame
 	_reframe(0.3)
 	return _chosen
-
-func _car_place() -> void:
-	if _car_bar == null:
-		return
-	var w := minf(R.size.x - 40.0, 680.0)
-	_car_bar.custom_minimum_size = Vector2(w, 0)
-	_car_bar.size = Vector2(w, 0)
-	_car_bar.position = Vector2((R.size.x - w) * 0.5, 22.0)
 
 func _car_go(d: int) -> void:
 	if _car_n == 0:
@@ -702,9 +670,21 @@ func _car_show(i: int, d: int) -> void:
 		var t := create_tween().set_parallel(true).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		t.tween_property(pm, "position:x", SPOT.x, 0.3)
 		t.tween_property(pm, "scale", Vector3.ONE * s, 0.3)
-	_car_label.text = "%s   %d / %d" % [_car_names[i], i + 1, _car_n]
+	_car_frame(0.3)
 	if _car_pick:
 		_car_pick.text = "Choose " + String(_car_names[i])
+
+## Frames the Pokémon on show by its posed size (bones included), so tall ones such as Onix keep their heads in view.
+func _car_frame(secs: float) -> void:
+	if _car_i >= _shown.size():
+		return
+	var pm := _shown[_car_i] as PokemonModel
+	var s := float(pm.get_meta("s", 1.0))
+	var b := pm.visible_aabb()
+	var top := SPOT.y + float(pm.get_meta("off", 0.0)) + (b.position.y + b.size.y) * s
+	var h := maxf(top - SPOT.y, 0.6)
+	var w := maxf(maxf(b.size.x, b.size.z) * s, 0.6)
+	_frame_on(SPOT + Vector3(0.0, h * 0.5, 0.0), w, h, secs)
 
 ## Shows a species' face (when Mystery Dungeon DX has one) above the speech box.
 func _show_face(dex: int, expression: String) -> void:
@@ -755,10 +735,19 @@ func _gender_choice() -> void:
 	_frame_on(SPOT + Vector3(0.0, 0.8, 0.0), 2.3, 1.7)
 	while true:
 		await _say(T.gender, "Professor Oak", true)
-		_gender = ["boy", "girl"][await _choose(["Boy", "Girl"])]
+		var g := await _choose(["Boy", "Girl"])
+		_gender = ["boy", "girl"][g]
+		# only the chosen one on stage while Oak asks to confirm
+		for j in _shown.size():
+			(_shown[j] as Node3D).visible = j == g
+		var at := SPOT + Vector3(-0.7 if g == 0 else 0.7, 0.0, 0.0)
+		_frame_on(at + Vector3(0.0, 0.9, 0.0), 0.9, 1.9)
 		await _say(T[_gender], "Professor Oak", true)
 		if await _choose(["Yes", "No"]) == 0:
 			break
+		for n in _shown:
+			(n as Node3D).visible = true
+		_frame_on(SPOT + Vector3(0.0, 0.8, 0.0), 2.3, 1.7)
 	_clear_shown()
 	_oak.visible = true
 	_frame_oak()

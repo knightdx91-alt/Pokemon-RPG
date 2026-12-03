@@ -120,6 +120,7 @@ func _trainer_send() -> void:
 	if foe_node != null and is_instance_valid(foe_node):
 		foe_node.queue_free()
 	foe_node = await _evo_model(int(e[0]), spot)
+	_lock_left = 1.5
 	foe_h = float(foe_node.get_meta("h"))
 	foe_off = foe_node.position.y - spot.y
 	var sc: Vector3 = foe_node.get_meta("s")
@@ -288,14 +289,26 @@ func _ticks(dt: float) -> void:
 					_my_fainted()
 				return
 
-## Your Pokémon: beside you facing the foe, or running in to reach it with the move you tapped.
+## Your Pokémon: holds its ground facing the foe (it doesn't trail you while it fights), closes in when the foe
+## drifts off, runs in to reach it with the move you tapped, and only comes back to you when you're far away.
+const HOLD_NEAR := 1.6              # it backs off a little if the foe is closer than this
+const HOLD_FAR := 5.0               # it closes in to HOLD_FAR - 1 when the foe is farther than this
+const LEASH := 14.0                 # you this far from it: it comes back beside you
+
 func _move_mine(dt: float) -> void:
 	if acting:
 		return
 	var here := me_node.position - Vector3(0, me_off, 0)
 	var foe_at := foe_node.position - Vector3(0, foe_off, 0)
 	var to_foe := _flat(foe_at - f.pos).normalized()
-	var want: Vector3 = f.pos + to_foe * FOLLOW + Vector3(-to_foe.z, 0, to_foe.x) * 0.6
+	var want: Vector3 = here
+	var gap := _flat(foe_at - here)
+	if _flat(f.pos - here).length() > LEASH:
+		want = f.pos + to_foe * FOLLOW + Vector3(-to_foe.z, 0, to_foe.x) * 0.6
+	elif gap.length() > HOLD_FAR:
+		want = foe_at - gap.normalized() * (HOLD_FAR - 1.0)
+	elif gap.length() < HOLD_NEAR + foe_h * 0.5:
+		want = foe_at - gap.normalized() * (HOLD_NEAR + foe_h * 0.5 + 0.3)
 	var reach := 0.0
 	if queued >= 0:
 		reach = _reach(_slot_move(queued), me_h, foe_h)
@@ -1152,9 +1165,15 @@ func _choose(text: String, options: Array) -> int:
 
 # --- looks --------------------------------------------------------------------------------------------------------
 
+var _lock_left := 1.5                # seconds the camera still turns toward the foe (start of the fight, new foe)
+
 func _lock_camera(dt: float) -> void:
-	# keep the foe in view: the camera eases round behind you, facing it, unless you're turning it yourself
-	if f._cam_touch != -1 or foe_node == null:
+	# at the start of a fight (and when a new foe comes out) the camera turns once toward the foe; after that it is
+	# yours to turn (owner, 3 Dec 2026: it kept snapping back). Touching it ends the turn at once.
+	_lock_left -= dt
+	if f._cam_touch != -1:
+		_lock_left = 0.0
+	if _lock_left <= 0.0 or foe_node == null:
 		return
 	var d := _flat(foe_node.position - f.pos)
 	if d.length() < 0.5:

@@ -103,6 +103,16 @@ func load_model(glb_path: String) -> bool:
 ## Bounds of what is showing in the current pose (call after play()): the visible meshes' rest bounds, moved by
 ## how far the skeleton's bones moved on average (a battle idle can lift a Pokémon well off the ground), merged
 ## with the posed bone positions.
+## Lowest point of the visible meshes in their bind pose (the feet): bones are left out, since rigs carry
+## helper bones below the body that would lift the model off the ground.
+func mesh_floor() -> float:
+	var y := INF
+	for n in _meshes:
+		var m: MeshInstance3D = _meshes[n]
+		if m.visible:
+			y = minf(y, (m.transform * m.get_aabb()).position.y)
+	return 0.0 if y == INF else y
+
 func visible_aabb() -> AABB:
 	if anim_player and anim_player.is_playing():
 		anim_player.advance(0.0)

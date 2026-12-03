@@ -33,6 +33,24 @@ def text(rf, name):
     return [t for _, t in sv_text.load(rf, "message/dat/English/common/" + name)]
 
 
+def pokemon_icons(rf, icons, cols=32):
+    """pokemon_icons.png, index = dex - 1. Scarlet's pmNNNN folders are NOT dex numbers from Gen 6 on, so each species'
+    folder comes from the game's poke_resource_table (sv_pokemon.catalog); 3 Dec 2026: Oranguru (765) showed Goodra's icon."""
+    import sv_pokemon
+    folder = sv_pokemon.catalog(rf)
+    sheet = Image.new("RGBA", (cols * 64, 33 * 64))
+    for dex in range(1, 1026):
+        f = folder.get(dex)
+        if f is None:
+            continue
+        d = rf.file("pokemon/data/pm%04d/pm%04d_00_00/icon/pm%04d_00_00_00.bntx" % (f, f, f))
+        if d is None:
+            continue
+        im = sv_bntx.read(d)[1].convert("RGBA").resize((64, 64), Image.LANCZOS)
+        sheet.paste(im, (((dex - 1) % cols) * 64, ((dex - 1) // cols) * 64))
+    sheet.save(os.path.join(icons, "pokemon_icons.png"))
+
+
 def main(romfs, game):
     rf = Romfs(romfs)
     out = os.path.join(game, "data/sv")
@@ -103,14 +121,7 @@ def main(romfs, game):
     for k, im in enumerate(icon_imgs):
         sheet.paste(im, ((k % cols) * 64, (k // cols) * 64))
     sheet.save(os.path.join(icons, "item_icons.png"))
-    sheet = Image.new("RGBA", (cols * 64, 33 * 64))
-    for dex in range(1, 1026):
-        d = rf.file("pokemon/data/pm%04d/pm%04d_00_00/icon/pm%04d_00_00_00.bntx" % (dex, dex, dex))
-        if d is None:
-            continue
-        im = sv_bntx.read(d)[1].convert("RGBA").resize((64, 64), Image.LANCZOS)
-        sheet.paste(im, (((dex - 1) % cols) * 64, ((dex - 1) // cols) * 64))
-    sheet.save(os.path.join(icons, "pokemon_icons.png"))
+    pokemon_icons(rf, icons)
     print("species", len(species), "moves", len(moves), "items", len(items), "item icons", len(icon_imgs))
 
 

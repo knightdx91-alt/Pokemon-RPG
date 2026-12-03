@@ -539,8 +539,9 @@ func _buddy_load(dex: int, shiny: bool) -> void:
 		return
 	if has_method("_lit"):
 		call("_lit", n)
-	n.play("field_00" if n.motions().has("field_00") else "battle_00")
 	var bb := n.visible_aabb()
+	var floor_y := n.mesh_floor()
+	n.play("field_00" if n.motions().has("field_00") else "battle_00")
 	BattleRules.init()
 	var h := float(BattleRules.species.get(str(dex), {}).get("h", 0.0))
 	if h <= 0.0:
@@ -548,7 +549,7 @@ func _buddy_load(dex: int, shiny: bool) -> void:
 	h = clampf(h, 0.3, 3.0)
 	var sc := h / maxf(bb.size.y, 0.001)
 	n.scale = Vector3.ONE * sc
-	_buddy_off = -bb.position.y * sc
+	_buddy_off = -floor_y * sc
 	_buddy_h = h
 	var back := Vector3(sin(heading), 0, cos(heading))
 	n.position = pos - back * (1.0 + h * 0.45) + Vector3(0, _buddy_off, 0)
@@ -664,7 +665,7 @@ func _auto_orbit(dt: float) -> void:
 	if _cam_last != Vector3.INF:
 		_moved += Vector2(pos.x - _cam_last.x, pos.z - _cam_last.z).length()
 	_cam_last = pos
-	if _cam_touch != -1 or _since_turn < ZA_AUTO_WAIT or _moved < ZA_MOVE_TOL:
+	if _cam_touch != -1 or _since_turn < ZA_AUTO_WAIT or _moved < ZA_MOVE_TOL or _in_battle():
 		return
 	if TouchControls.vector().length() < 0.15:
 		_moved = 0.0

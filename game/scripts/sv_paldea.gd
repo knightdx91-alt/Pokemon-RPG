@@ -401,7 +401,7 @@ func _wild_spawn() -> void:
 	var b := pm.visible_aabb()
 	var s := float(sp.h) / maxf(b.size.y, 0.001)
 	var w := {"node": pm, "sp": sp, "target": spot, "wait": randf_range(0.5, 3.0), "walking": false,
-		"offset": -b.position.y * s, "scale": s, "grow": 0.0}
+		"offset": -pm.mesh_floor() * s, "scale": s, "grow": 0.0}
 	pm.scale = Vector3.ONE * 0.001
 	pm.position = spot + Vector3(0, w.offset, 0)
 	pm.rotation.y = randf() * TAU

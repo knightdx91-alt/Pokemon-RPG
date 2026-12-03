@@ -1167,3 +1167,15 @@ git works).
   scene (Pallet, Kanto, Hisui, rooms), real height (BattleRules species h, 0.3-3 m), field_00 / field_02 / field_03 by its speed,
   jumps to you after a door or more than 14 m; hidden during battles, flying, gliding. Re-checks the lead every 0.5 s (faint,
   evolution, party order).
+- v0.4.82 (owner: "Onix cut off", "do away with the top strip", "focus on the chosen gender", "the following Pokémon is above
+  the ground", "the battle camera keeps snapping back and my Pokémon follows me while it fights"): (1) `PokemonModel.mesh_floor()`
+  = lowest point of the visible meshes in bind pose; rigs carry helper bones below the feet (Pikachu's dip 9 cm once posed), and
+  `visible_aabb()` expands to bones, so ground offsets (buddy, wild Pokémon, intro partners) now use mesh_floor, measured before
+  any motion plays. (2) Intro carousel: no top bar, swipe / left-right only; `_car_frame()` frames each Pokémon by its posed box
+  (bones included) so tall ones keep their heads. (3) Gender confirmation shows and frames only the chosen model; "No" brings both
+  back. (4) Battles: the camera turns toward the foe only for the first 1.5 s (and when a trainer's next Pokémon comes out),
+  touching it ends that; the field's auto-swing behind you is off during battles. Your Pokémon holds its ground near the foe
+  (closes in past 5 m, backs off when crowded) and only comes back when you're 14 m from it. This is our reading of Z-A's
+  play, not its code (Z-A's battle logic is in its stripped C++; lock-on is a held button there). (5) `pokemon_icons.png` was built
+  from Scarlet folder numbers (Oranguru showed Goodra): `tools/sv_ui_data.py pokemon_icons()` maps dex -> folder through the
+  poke_resource_table like the models.
