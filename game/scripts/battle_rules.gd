@@ -27,6 +27,12 @@ static var species := {}
 static var types: Array = []
 static var chart: Array = []
 
+## How tall a Pokémon is drawn in the world (owner, 3 Dec 2026: "the wild Pokémon are way too small"). Real heights put a
+## Pidgey (0.3 m) at the player's ankle; like Scarlet / Z-A, small ones are drawn bigger and everyone a little bigger than
+## life, so they read on a phone: 1.5 x real, at least 0.65 m, at most 5 m.
+static func shown_height(h: float) -> float:
+	return clampf(maxf(h * 1.5, 0.65), 0.65, 5.0)
+
 static func init() -> void:
 	if not moves.is_empty():
 		return

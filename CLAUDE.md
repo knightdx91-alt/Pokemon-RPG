@@ -1201,3 +1201,6 @@ git works).
   town001_t001r01; a saved {"scene": "sv_world", pos / inside}; old sv_pallet saves start on your doorstep); Professor Oak is added
   to the lab room (town001_t001r03) by sv_world.people_models. Land check (2 m flood fill of kanto.npz heights / water / slope
   from Pallet): every town and route connects except Cinnabar and Routes 20 / 21 (sea, as in the originals: fly there).
+- v0.4.85 (owner: "make the wild Pokémon bigger, they're way too small"): `BattleRules.shown_height(h)` = 1.5 x real height, at
+  least 0.65 m, at most 5 m, used for wild Pokémon (spawn scale + touch distance), the buddy, and both battle Pokémon, so they
+  all match. Rides keep their own 1.5 x.

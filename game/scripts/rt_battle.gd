@@ -141,7 +141,7 @@ func _begin(field, w: Dictionary, level: int, first_line: String, mon: Dictionar
 	BattleRules.init()
 	foe_node = w.node
 	foe_off = float(w.offset)
-	foe_h = float(w.sp.get("h", 0.5))
+	foe_h = BattleRules.shown_height(float(w.sp.get("h", 0.5)))
 	foe = BattleRules.make(mon if not mon.is_empty() else BattleRules.wild_mon(int(w.sp.dex), level), true)
 	_seen(int(w.sp.dex))
 	TouchControls.clear_chips()
@@ -208,7 +208,7 @@ func _send_out(i: int) -> void:
 	me_h = float(BattleRules.species.get(str(int(mon.dex)), {}).get("h", 0.0))
 	if me_h <= 0.0:
 		me_h = clampf(bb.size.y, 0.4, 2.0)
-	me_h = clampf(me_h, 0.3, 2.6)
+	me_h = BattleRules.shown_height(me_h)
 	var s := me_h / maxf(bb.size.y, 0.001)
 	if me_node.motions().has("battle_00"):
 		me_node.play("battle_00")
@@ -841,7 +841,7 @@ func _evo_model(dex: int, spot: Vector3) -> PokemonModel:
 	var hh := float(BattleRules.species.get(str(dex), {}).get("h", 0.0))
 	if hh <= 0.0:
 		hh = clampf(bb.size.y, 0.4, 2.0)
-	hh = clampf(hh, 0.3, 2.6)
+	hh = BattleRules.shown_height(hh)
 	var sc := hh / maxf(bb.size.y, 0.001)
 	if n.motions().has("battle_00"):
 		n.play("battle_00")

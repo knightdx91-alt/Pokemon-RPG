@@ -546,7 +546,7 @@ func _buddy_load(dex: int, shiny: bool) -> void:
 	var h := float(BattleRules.species.get(str(dex), {}).get("h", 0.0))
 	if h <= 0.0:
 		h = clampf(bb.size.y, 0.4, 2.0)
-	h = clampf(h, 0.3, 3.0)
+	h = BattleRules.shown_height(h)
 	var sc := h / maxf(bb.size.y, 0.001)
 	n.scale = Vector3.ONE * sc
 	_buddy_off = -floor_y * sc
