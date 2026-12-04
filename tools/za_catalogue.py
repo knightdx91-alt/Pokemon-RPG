@@ -146,27 +146,57 @@ def names(root, work, extra):
             return True
         return False
 
-    # 1. pack main files
-    for pi in range(len(rf.names)):
-        if any(h in found for h in by_pack[pi]) and len(by_pack[pi]) == 1:
-            continue
-        p = tr.recover_path(rf, pi, max_slashes=7)
-        if p:
-            try_name(p)
-    print('after pack names', len(found), flush=True)
-    # 2. program / Lua / extra strings
+    # strings from the program, the Lua scripts and every file
     pool = set()
     for f in extra:
         pool |= program_strings(f)
-    for s in pool:
-        try_name(s); try_name(s.lower())
-    print('after program strings', len(found), flush=True)
-    # 3 + 4. iterate: relative strings, then siblings
     all_strings = set()
     for ss in file_strings.values():
         all_strings |= ss
-    for s in all_strings:
-        try_name(s)
+    for s in pool | all_strings:
+        try_name(s); try_name(s.lower())
+    print('after strings', len(found), flush=True)
+    # pack main files: put the slashes back, using every folder any string names
+    def pack_names():
+        dirs = {}
+        for s in itertools.chain(pool, all_strings, found.values()):
+            parts = s.split('/')
+            for k in range(1, len(parts)):
+                d = '/'.join(parts[:k])
+                if d and '.' not in d[:1]:
+                    dirs.setdefault(d.replace('/', ''), set()).add(d)
+        lens = sorted({len(k) for k in dirs}, reverse=True)
+        for pi in range(len(rf.names)):
+            if all(h in found for h in by_pack[pi]):
+                continue
+            name = rf.names[pi]
+            sq = name[4:-6] if name.startswith('arc/') and name.endswith('.trpak') else name
+            hit = False
+            for L in lens:
+                if L >= len(sq) or hit:
+                    continue
+                for d in dirs.get(sq[:L], ()):
+                    rest = sq[L:]
+                    cuts = [j for j in range(1, len(rest) - 1) if rest[j] not in '_.' and rest[j - 1] != '_' and '.' not in rest[:j]]
+                    for k in range(0, 3):
+                        for comb in itertools.combinations(cuts, k):
+                            q, last = [], 0
+                            for c in comb:
+                                q.append(rest[last:c]); last = c
+                            q.append(rest[last:])
+                            if try_name(d + '/' + '/'.join(q)):
+                                hit = True; break
+                        if hit:
+                            break
+                    if hit:
+                        break
+            if not hit:
+                p = tr.recover_path(rf, pi, max_slashes=3)
+                if p:
+                    try_name(p)
+    pack_names()
+    print('after pack names', len(found), flush=True)
+    # 3 + 4. iterate: relative strings, then siblings
     exts = set()
     for _ in range(6):
         before = len(found)
@@ -201,6 +231,7 @@ def names(root, work, extra):
             if m:
                 for d in ext_dirs.get(m.group(1), ()):
                     try_name(d + '/' + s)
+        pack_names()
         print('round: %d names' % len(found), flush=True)
         pickle.dump(found, open(nf, 'wb'))
         if len(found) == before:
