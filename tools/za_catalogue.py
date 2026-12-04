@@ -235,6 +235,43 @@ def names(root, work, extra):
     pack_names()
     save('after pack names')
 
+    def numbers():
+        # numbered files: each run of digits in a known name, every value seen at that spot in names of the same shape,
+        # and the full range of a run (up to 4 digits) with the other runs kept
+        groups = collections.defaultdict(list)
+        for p in found.values():
+            parts = re.split(r'(\d+)', p)
+            if len(parts) < 3:
+                continue
+            key = tuple(parts[0::2]) + tuple(len(x) for x in parts[1::2])
+            groups[key].append(parts[1::2])
+        cands = []
+        for key, vals in groups.items():
+            n = len(vals[0]); texts = key[:n + 1]; widths = key[n + 1:]
+            seen = [sorted({v[i] for v in vals}) for i in range(n)]
+            total = 1
+            for sv in seen:
+                total *= len(sv)
+            combos = itertools.product(*seen) if total <= 300000 else []
+            for c in combos:
+                cands.append(''.join(t + (c[i] if i < n else '') for i, t in enumerate(texts)))
+            for i, w in enumerate(widths):
+                if w > 4:
+                    continue
+                rng = ['%0*d' % (w, k) for k in range(10 ** w)]
+                bases = {tuple(v[:i] + v[i + 1:]) for v in vals}
+                if len(bases) * len(rng) > 2000000:
+                    bases = set(list(bases)[:max(1, 2000000 // len(rng))])
+                for b in bases:
+                    for r in rng:
+                        c = list(b[:i]) + [r] + list(b[i:])
+                        cands.append(''.join(t + (c[j] if j < n else '') for j, t in enumerate(texts)))
+                if len(cands) > 3000000:
+                    try_many(cands); cands = []
+        try_many(cands)
+    numbers()
+    save('after numbers')
+
     for rnd in range(8):
         before = len(found)
         exts = collections.Counter()
@@ -301,6 +338,7 @@ def names(root, work, extra):
                 try_many(cands); cands = []
         try_many(cands)
         pack_names()
+        numbers()
         save('round %d' % rnd)
         if len(found) == before:
             break
