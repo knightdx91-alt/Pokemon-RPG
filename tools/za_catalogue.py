@@ -132,6 +132,7 @@ def walk(rf, by_pack, found, try_many):
         if any(h not in found for h in hs):
             frontier += [found[h] for h in hs if h in found and re.search(r'\d', found[h])]
     rounds = 0
+    before = set(found)
     while frontier:
         rounds += 1
         cands = []
@@ -154,10 +155,11 @@ def walk(rf, by_pack, found, try_many):
                     st = ''.join(q)
                     for e in ((ext, 'bin', 'bfbs') if ext in ('bin', 'bfbs') else (ext,)):
                         cands.append(st + ('.' + e if e else ''))
-        before = set(found)
-        for j in range(0, len(cands), 3000000):
-            try_many(cands[j:j + 3000000])
+                if len(cands) > 2000000:
+                    try_many(cands); cands = []
+        try_many(cands)
         frontier = [found[h] for h in found if h not in before]
+        before = set(found)
         print('  walk %d: +%d' % (rounds, len(frontier)), flush=True)
 
 
