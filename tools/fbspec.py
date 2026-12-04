@@ -716,7 +716,8 @@ def describe_values(c, typ):
         return '%s .. %s, %d%s distinct' % (fmt_val(lo), fmt_val(hi), len(vals), more)
     if len(vals) <= 8:
         return ', '.join('%s (%d)' % (fmt_val(v), c[v]) for v, _ in c.most_common() if v != '<more>')
-    return '%d%s distinct, e.g. %s' % (len(vals), more, ', '.join(fmt_val(v) for v, _ in c.most_common(6)))
+    return '%d%s distinct, e.g. %s' % (len(vals), more, ', '.join(fmt_val(v) for v, _ in c.most_common(7)
+                                                                 if v != '<more>'))
 
 
 def doc(schema, d, out, title, names=None, intro='', limit=None):
@@ -779,6 +780,8 @@ def doc(schema, d, out, title, names=None, intro='', limit=None):
                 vs = ('length ' + describe_values(cn, 'uint') + ('; ' + vs if c else '')) if cn else 'never present'
             elif f.type in schema.tables or f.type in schema.unions:
                 vs = '(table)'
+            if f.type == 'none':
+                vs = 'never present in any file'
             L.append('| %d | %s | %s | %s | %s | %s |' % (f.slot, f.name, typ, f.doc or 'unknown',
                                                          '%d / %d' % (pres[1], pres[0]), vs))
         L.append('')
