@@ -123,6 +123,43 @@ def program_strings(main_raw):
 _FNV = None
 
 
+def dense(rf, by_pack, found, try_many, budget=3000000):
+    """Packs with unnamed files: every numbered name in them, all digit runs varied together (ranges cut to fit a
+    budget per shape), with every extension the pack's named files use plus bin / bfbs."""
+    cands = []
+    for pi, hs in by_pack.items():
+        if all(h in found for h in hs):
+            continue
+        known = [found[h] for h in hs if h in found]
+        exts = {EXT.search(p).group(1) for p in known if EXT.search(p)} | {'bin', 'bfbs'}
+        shapes = {}
+        for p in known:
+            stem = EXT.sub('', p)
+            parts = re.split(r'(\d+)', stem)
+            if len(parts) < 3:
+                continue
+            shapes[(tuple(parts[0::2]), tuple(len(x) for x in parts[1::2]))] = 1
+        for texts, widths in shapes:
+            if len(widths) > 4:
+                continue
+            ranges = [10 ** w for w in widths]
+            while True:
+                tot = 1
+                for r in ranges:
+                    tot *= r
+                if tot * len(exts) <= budget:
+                    break
+                i = max(range(len(ranges)), key=lambda k: ranges[k])
+                ranges[i] = max(1, ranges[i] // 2)
+            for combo in itertools.product(*[range(r) for r in ranges]):
+                st = ''.join(t + ('%0*d' % (widths[i], combo[i]) if i < len(widths) else '') for i, t in enumerate(texts))
+                for e in exts:
+                    cands.append(st + '.' + e)
+            if len(cands) > 4000000:
+                try_many(cands); cands = []
+    try_many(cands)
+
+
 def hash_many(strs):
     """FNV-1a 64 (Game Freak's basis) of many strings at once, in C (~/tools/fnvbatch/libfnv.so; Python if missing)."""
     global _FNV
@@ -273,6 +310,8 @@ def names(root, work, extra):
         try_many(cands)
     numbers()
     save('after numbers')
+    dense(rf, by_pack, found, try_many)
+    save('after dense numbers')
 
     for rnd in range(8):
         before = len(found)
@@ -341,6 +380,7 @@ def names(root, work, extra):
         try_many(cands)
         pack_names()
         numbers()
+        dense(rf, by_pack, found, try_many)
         save('round %d' % rnd)
         if len(found) == before:
             break
