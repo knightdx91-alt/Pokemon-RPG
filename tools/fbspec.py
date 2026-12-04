@@ -327,9 +327,16 @@ class Reader:
         if o % 4:
             raise ReadError('%s: string at 0x%x not aligned' % (key, o))
         n = u32(self.b, o)
-        self.take(o, 4 + n + 1, 'string')
+        self.need(o, 4 + n + 1, 'string')
         if self.b[o + 4 + n] != 0:
             raise ReadError('%s: string at 0x%x has no NUL' % (key, o))
+        if self.objs.get(o) != 4 + n:
+            self.take(o, 4 + n, 'string')
+            # the terminating NUL may double as the first byte of the next object (seen in .trabt: an empty string
+            # whose NUL is an empty vector's zero length); it is a zero byte either way
+            self.mark[o + 4 + n] = 1
+        else:
+            self.shared += 1
         s = self.b[o + 4:o + 4 + n].decode('utf-8', 'replace')
         self.note(key, s)
         return s
