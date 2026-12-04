@@ -144,6 +144,12 @@ class Schema:
         for t, fl in self.tables.items():
             have = {f.name for f in fl}
             for f in list(fl):
+                if f.type.startswith('[') and f.type[1:-1] in self.unions and f.name + '_type' not in have:
+                    if 'id' not in f.attrs:
+                        raise SyntaxError('give the union vector %s.%s an (id:)' % (t, f.name))
+                    fl.insert(fl.index(f), Field(f.name + '_type', '[ubyte]', f.slot - 1,
+                                                 'type of each element of ' + f.name, {}))
+                    continue
                 if f.type in self.unions and f.name + '_type' not in have:
                     if 'id' not in f.attrs:
                         raise SyntaxError('declare union %s before %s.%s, or give it an (id:)' % (f.type, t, f.name))
@@ -296,6 +302,22 @@ class Reader:
             if not 1 <= k <= len(members):
                 raise ReadError('%s: union type %d not in the schema' % (key, k))
             return {'type': members[k - 1], 'value': self.table(members[k - 1], tgt, key + '<' + members[k - 1] + '>')}
+        if t.startswith('[') and t[1:-1] in self.s.unions:
+            kinds = sibling.get(f.name + '_type')
+            members = self.s.unions[t[1:-1]]
+            self.need(tgt, 4, 'vector')
+            n = u32(b, tgt)
+            if kinds is None or len(kinds) != n:
+                raise ReadError('%s: union vector without a matching type vector' % key)
+            self.take(tgt, 4 + 4 * n, 'vector')
+            out = []
+            for k, kind in enumerate(kinds):
+                if not 1 <= kind <= len(members):
+                    raise ReadError('%s: union type %d not in the schema' % (key, kind))
+                q = tgt + 4 + 4 * k
+                m = members[kind - 1]
+                out.append({'type': m, 'value': self.table(m, q + u32(b, q), key + '[]<' + m + '>')})
+            return out
         if t.startswith('['):
             return self.vector(t[1:-1], tgt, key)
         raise ReadError('unknown type ' + t)
@@ -815,7 +837,10 @@ def index_owners(schema):
             k = key + '.' + f.name
             if ty.startswith('['):
                 et = ty[1:-1]
-                if et in schema.tables:
+                if et in schema.unions:
+                    for m in schema.unions[et]:
+                        walk(m, k + '[]<' + m + '>', depth + 1)
+                elif et in schema.tables:
                     walk(et, k + '[]', depth + 1)
                 elif et in schema.structs:
                     swalk(et, k + '[]')
