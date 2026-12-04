@@ -123,6 +123,44 @@ def program_strings(main_raw):
 _FNV = None
 
 
+def walk(rf, by_pack, found, try_many):
+    """Numbered names in packs with unnamed files: change one run of digits at a time over its whole range (up to 4
+    digits), keep every hit as a new starting point, until nothing new turns up."""
+    seen = set()
+    frontier = []
+    for pi, hs in by_pack.items():
+        if any(h not in found for h in hs):
+            frontier += [found[h] for h in hs if h in found and re.search(r'\d', found[h])]
+    rounds = 0
+    while frontier:
+        rounds += 1
+        cands = []
+        for p in frontier:
+            m = EXT.search(p)
+            stem, ext = (p[:m.start()], m.group(1)) if m else (p, None)
+            parts = re.split(r'(\d+)', stem)
+            nums = parts[1::2]
+            for i, v in enumerate(nums):
+                w = len(v)
+                if w > 4:
+                    continue
+                key = (tuple(parts[0::2]), tuple(nums[:i]), tuple(nums[i + 1:]), i, ext)
+                if key in seen:
+                    continue
+                seen.add(key)
+                for k in range(10 ** w):
+                    q = list(parts)
+                    q[2 * i + 1] = '%0*d' % (w, k)
+                    st = ''.join(q)
+                    for e in ((ext, 'bin', 'bfbs') if ext in ('bin', 'bfbs') else (ext,)):
+                        cands.append(st + ('.' + e if e else ''))
+        before = set(found)
+        for j in range(0, len(cands), 3000000):
+            try_many(cands[j:j + 3000000])
+        frontier = [found[h] for h in found if h not in before]
+        print('  walk %d: +%d' % (rounds, len(frontier)), flush=True)
+
+
 def dense(rf, by_pack, found, try_many, budget=3000000):
     """Packs with unnamed files: every numbered name in them, all digit runs varied together (ranges cut to fit a
     budget per shape), with every extension the pack's named files use plus bin / bfbs."""
@@ -310,8 +348,8 @@ def names(root, work, extra):
         try_many(cands)
     numbers()
     save('after numbers')
-    dense(rf, by_pack, found, try_many)
-    save('after dense numbers')
+    walk(rf, by_pack, found, try_many)
+    save('after number walk')
 
     for rnd in range(8):
         before = len(found)
@@ -380,7 +418,7 @@ def names(root, work, extra):
         try_many(cands)
         pack_names()
         numbers()
-        dense(rf, by_pack, found, try_many)
+        walk(rf, by_pack, found, try_many)
         save('round %d' % rnd)
         if len(found) == before:
             break
