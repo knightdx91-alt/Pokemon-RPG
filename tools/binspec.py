@@ -33,15 +33,23 @@ class Bytes:
             raise Bad('%s at 0x%x overlaps another part' % (what, o))
         self.mark[o:o + n] = b'\x01' * n
 
+    def pad(self, o, n, what):
+        """Zero padding the format requires (alignment): marked as explained once checked to be zero."""
+        if n <= 0:
+            return
+        if any(self.b[o:o + n]):
+            raise Bad('%s at 0x%x not zero' % (what, o))
+        self.take(o, n, what)
+
     def u(self, fmt, o, what):
-        n = struct.calcsize(fmt)
+        n = struct.calcsize('<' + fmt)
         self.take(o, n, what)
         return struct.unpack_from('<' + fmt, self.b, o)
 
-    def stat(self, key, v):
+    def stat(self, key, v, n=1):
         c = self.stats[key]
         if len(c) < 2000 or v in c:
-            c[v] += 1
+            c[v] += n
 
     def leftovers(self, pad=16):
         bad, k, n = [], 0, len(self.b)
@@ -508,7 +516,467 @@ def check_havok(x):
         raise Bad('blobs end at 0x%x' % o)
 
 
-CHECKERS = {'dat': check_dat_any, 'tbl': check_tbl, 'trtx': check_trtx, 'imap': check_imap, 'havok': check_havok, 'trcol': check_havok, 'hkx': check_havok, 'trnm': check_havok}
+# ------------------------------------------------------------------------------------------------------------ BNTX
+def check_bntx(x):
+    """Nintendo Switch texture container (BNTX, version 4.1). Marks and checks: the 0x20 header, the "NX  " block with
+    its memory-pool area, the texture-info pointer array, _STR (string pool), _DIC (radix-tree dictionary of texture
+    names), every BRTI (texture info: size, format, mips, layout, its pointer slots and mip-offset array), BRTD (pixel
+    data: each texture's bytes = its image size at its first mip offset) and _RLT (relocation table)."""
+    b = x.b
+    magic, z0, ver, bom, align, asz, fname, flags, first, rlt, size = x.u('4sIIHBBIHHII', 0, 'header')
+    x.stat('version', hex(ver))
+    if magic != b'BNTX' or bom != 0xFEFF or size != len(b):
+        raise Bad('header')
+    tag, count, info, brtd, dic, pool, poolptr, poolbase, z1 = x.u('4sIQQQQQII', 0x20, 'NX block')
+    if tag != b'NX  ':
+        raise Bad('NX tag')
+    x.stat('textures', count)
+    # memory pool: zero bytes from pool to the info pointer array (a GPU memory-pool object filled at run time)
+    x.pad(pool, info - pool, 'memory pool')
+    infos = x.u('%dQ' % count, info, 'info pointers')
+    # _STR
+    st = first
+    tag, nxt, bsz, z2, scount = x.u('4sIIII', st, '_STR header')
+    if tag != b'_STR':
+        raise Bad('_STR')
+    o = st + 0x14
+    for k in range(scount + 1):                       # an empty string first, then the names
+        (ln,) = x.u('H', o, 'string length')
+        x.take(o + 2, ln + 1, 'string')
+        o = (o + 2 + ln + 1 + 1) // 2 * 2
+    # _DIC
+    tag, dcount = x.u('4sI', dic, '_DIC header')
+    if tag != b'_DIC':
+        raise Bad('_DIC')
+    for k in range(dcount + 1):
+        x.u('iHHQ', dic + 8 + 16 * k, 'dictionary node')
+    datas = []
+    for p in infos:
+        tag, nxt, bsz, z4 = x.u('4sIII', p, 'BRTI header')
+        if tag != b'BRTI':
+            raise Bad('BRTI')
+        (fl, dim, tile, swz, mips, samples, rsv, fmt, acc, w, h, d, arr, lay1, lay2) = x.u('BBHHHHHIIiiiiII', p + 0x10, 'BRTI fields')
+        x.take(p + 0x3C, 20, 'BRTI reserved')
+        if any(b[p + 0x3C:p + 0x50]):
+            raise Bad('BRTI reserved not zero')
+        isz, ali, comp, tdim = x.u('IIII', p + 0x50, 'BRTI size')
+        name, parent, mipp, udata, tex, view, udesc, udic = x.u('8Q', p + 0x60, 'BRTI pointers')
+        x.stat('format', hex(fmt))
+        x.stat('dim', dim)
+        x.stat('mips', mips)
+        x.stat('tile mode', tile)
+        if parent != 0x20:
+            raise Bad('BRTI parent')
+        for q, n in ((tex, 0x100), (view, 0x100)):
+            x.take(q, n, 'BRTI run-time slot')
+            if any(b[q:q + n]):
+                raise Bad('run-time slot not zero')
+        moffs = x.u('%dQ' % mips, mipp, 'mip offsets')
+        datas.append((moffs[0], isz))
+        if any(moffs[i] < moffs[i - 1] for i in range(1, mips)):
+            raise Bad('mip offsets out of order')
+    # zero padding from the end of the last structure before BRTD so that the pixel data starts aligned
+    k = x.mark.rfind(1, 0, brtd) + 1
+    x.pad(k, brtd - k, 'padding before BRTD')
+    tag, z5, dsz = x.u('4sIQ', brtd, 'BRTD header')
+    if tag != b'BRTD':
+        raise Bad('BRTD')
+    for off, isz in datas:
+        if not brtd + 0x10 <= off and off + isz <= brtd + dsz:
+            raise Bad('texture data outside BRTD')
+        x.take(off, isz, 'texture data')
+    # gaps between textures inside BRTD and up to _RLT: alignment padding
+    k = brtd + 0x10
+    for off, isz in sorted(datas):
+        x.pad(k, off - k, 'BRTD alignment')
+        k = off + isz
+    x.pad(k, rlt - k, 'padding before _RLT')
+    # _RLT
+    tag, self_, nsec, z6 = x.u('4sIII', rlt, '_RLT header')
+    if tag != b'_RLT' or self_ != rlt:
+        raise Bad('_RLT')
+    nent = 0
+    for k in range(nsec):
+        ptr, off, sz, idx, cnt = x.u('QIIII', rlt + 0x10 + 0x18 * k, 'RLT section')
+        nent += cnt
+    for k in range(nent):
+        x.u('IHBB', rlt + 0x10 + 0x18 * nsec + 8 * k, 'RLT entry')
+    x.stat('bytes', 'ok')
+
+
+# --------------------------------------------------------------------------------------------------------- Lua 5.4
+def check_blua(x):
+    """Lua 5.4 precompiled chunk (luac format 0): header (signature, version 0x54, LUAC_DATA, instruction / integer /
+    number sizes, LUAC_INT 0x5678, LUAC_NUM 370.5), upvalue count, then the main function: source, line range, params,
+    vararg, stack size, code, constants, upvalues, nested functions and debug info, recursively. Sizes are Lua's
+    varints (7 bits per byte, most significant first, last byte has bit 7 set)."""
+    b = x.b
+    sig, ver, fmt, data, si, sint, snum, lint, lnum, nup = x.u('4sBB6sBBBqdB', 0, 'header')
+    if sig != b'\x1bLua' or ver != 0x54 or data != b'\x19\x93\r\n\x1a\n' or lint != 0x5678 or lnum != 370.5:
+        raise Bad('Lua header')
+    x.stat('sizes', (si, sint, snum))
+    o = [struct.calcsize('<4sBB6sBBBqdB')]
+
+    def vint():
+        v = 0
+        while True:
+            c = b[o[0]]
+            x.take(o[0], 1, 'varint')
+            o[0] += 1
+            v = (v << 7) | (c & 0x7F)
+            if c & 0x80:
+                return v
+
+    def byte():
+        x.take(o[0], 1, 'byte')
+        o[0] += 1
+        return b[o[0] - 1]
+
+    def string():
+        n = vint()
+        if n:
+            x.take(o[0], n - 1, 'string')
+            o[0] += n - 1
+        return n
+
+    def function(depth):
+        if depth > 200:
+            raise Bad('nesting')
+        string()                      # source
+        vint(); vint()                # line defined, last line defined
+        byte(); byte(); byte()        # params, is_vararg, max stack size
+        n = vint()
+        x.take(o[0], 4 * n, 'code')
+        o[0] += 4 * n
+        x.stats['instructions']['total'] += n
+        for _ in range(vint()):       # constants
+            t = byte()
+            if t in (0x03, 0x13):     # float / integer
+                x.take(o[0], 8, 'number')
+                o[0] += 8
+            elif t in (0x04, 0x14):   # short / long string
+                string()
+            elif t not in (0x00, 0x01, 0x11):
+                raise Bad('constant type 0x%x' % t)
+            x.stat('constant type', t)
+        for _ in range(vint()):       # upvalues: in stack, index, kind
+            byte(); byte(); byte()
+        for _ in range(vint()):       # nested functions
+            function(depth + 1)
+        n = vint()                    # line info (one signed byte per instruction)
+        x.take(o[0], n, 'line info')
+        o[0] += n
+        for _ in range(vint()):       # absolute line info
+            vint(); vint()
+        for _ in range(vint()):       # local variables
+            string(); vint(); vint()
+        for _ in range(vint()):       # upvalue names
+            string()
+        x.stats['functions']['total'] += 1
+    function(0)
+    if o[0] != len(b):
+        raise Bad('chunk ends at 0x%x of 0x%x' % (o[0], len(b)))
+
+
+# ------------------------------------------------------------------------------------------------------------ SARC
+def sarc_hash(name, key):
+    h = 0
+    for c in name:
+        h = (h * key + (c if c < 0x80 else c - 0x100)) & 0xFFFFFFFF
+    return h
+
+
+def check_sarc(x):
+    """SARC archive (the UI .arc files and the unnamed SARCs): header, SFAT (one 16-byte node per file, sorted by name
+    hash), SFNT (names), file data. Checks every name hash, name offset, data range and that gaps between files are zero
+    padding; embedded files with a known checker (BNTX) are checked too. Counts embedded files by their magic."""
+    b = x.b
+    magic, hsz, bom, size, data, ver, rsv = x.u('4sHHIIHH', 0, 'SARC header')
+    if magic != b'SARC' or hsz != 0x14 or bom != 0xFEFF or size != len(b):
+        raise Bad('SARC header')
+    tag, fsz, n, key = x.u('4sHHI', 0x14, 'SFAT header')
+    if tag != b'SFAT':
+        raise Bad('SFAT')
+    nodes = [x.u('IIII', 0x20 + 16 * k, 'SFAT node') for k in range(n)]
+    nt = 0x20 + 16 * n
+    tag, nsz, z = x.u('4sHH', nt, 'SFNT header')
+    if tag != b'SFNT':
+        raise Bad('SFNT')
+    names_start = nt + 8
+    prev = -1
+    ranges = []
+    for h, attr, s0, e0 in nodes:
+        if h < prev:
+            raise Bad('SFAT not sorted by hash')
+        prev = h
+        if attr >> 24 == 1:
+            no = names_start + (attr & 0xFFFFFF) * 4
+            end = b.index(b'\0', no)
+            name = b[no:end]
+            x.take(no, end - no + 1, 'name')
+            if sarc_hash(name, key) != h:
+                raise Bad('name hash')
+            k = end + 1
+            k2 = (k + 3) // 4 * 4
+            if any(b[k:k2]):
+                raise Bad('name padding')
+            x.take(k, k2 - k, 'name padding')
+            ext = name.rsplit(b'.', 1)[-1].decode('latin1') if b'.' in name else ''
+            x.stat('file extension', ext)
+        ranges.append((data + s0, data + e0))
+    k = x.mark.rfind(1, 0, data) + 1
+    x.pad(k, data - k, 'padding before data')
+    k = data
+    for s0, e0 in sorted(ranges):
+        x.pad(k, s0 - k, 'padding between files')
+        if e0 > len(b) or s0 > e0:
+            raise Bad('file range')
+        sub = b[s0:e0]
+        x.stat('file magic', sub[:4].decode('latin1') if sub[:4].isalnum() or sub[:4] in (b'FLYT', b'FLAN', b'BNTX', b'BNSH') else 'other')
+        if sub[:4] == b'BNTX':
+            y = Bytes(sub)
+            check_bntx(y)
+            if y.leftovers():
+                raise Bad('embedded BNTX has unexplained bytes')
+            x.stat('embedded BNTX checked', 1)
+        elif sub[:4] == b'FCPX':
+            y = Bytes(sub)
+            check_bfcpx(y)
+            if y.leftovers():
+                raise Bad('embedded FCPX has unexplained bytes')
+            x.stat('embedded FCPX checked', 1)
+        elif sub[:4] == b'SARC':
+            y = Bytes(sub)
+            check_sarc(y)
+            if y.leftovers():
+                raise Bad('embedded SARC has unexplained bytes')
+            for k2, v2 in y.stats.items():
+                for vv, nn in v2.items():
+                    x.stat('inner ' + k2, vv, nn)
+            x.stat('embedded SARC checked', 1)
+        x.take(s0, e0 - s0, 'file data')
+        k = max(k, e0)
+    x.pad(k, len(b) - k, 'padding at the end')
+
+
+# ----------------------------------------------------------------------------------------------------------- bfcpx
+def check_bfcpx(x):
+    """FCPX v9 complex-font description: a tree of nodes, every node offset relative to the node that holds it.
+    Node 0 = bitmap font (name, char ranges), 1 = scalable font (size, faces, each face: name, settings, char ranges),
+    2 = pair (first, second; the first is tried before the second). Strings NUL-terminated, 4-aligned."""
+    b = x.b
+    magic, bom, hs, ver, size, one, root = x.u('4sHHIIII', 0, 'header')
+    if magic != b'FCPX' or bom != 0xFEFF or hs != 0x14 or size != len(b):
+        raise Bad('FCPX header')
+    x.stat('version', '%#x' % ver)
+    x.stat('header u32 at 0x10', one)
+    seen = set()
+
+    def name(o):
+        if o in seen:
+            return
+        seen.add(o)
+        e = b.index(b'\0', o)
+        x.take(o, e - o + 1, 'name')
+        k = (e + 4) // 4 * 4
+        x.pad(e + 1, min(k, len(b)) - e - 1, 'name padding')
+        x.stat('font file extension', b[o:e].rsplit(b'.', 1)[-1].decode('latin1'))
+
+    def ranges(base, n, off):
+        if n > 16:
+            raise Bad('more than 16 ranges (the loader copies 16)')
+        for i in range(n):
+            a, z = x.u('II', base + off + 8 * i, 'char range')
+            if a > z:
+                raise Bad('range')
+        x.stat('range count', n)
+
+    def node(o, depth):
+        t = x.u('I', o, 'node type')[0]
+        x.stat('node type', t)
+        if t == 2:
+            f, s2 = x.u('II', o + 4, 'pair offsets')
+            node(o + f, depth + 1)
+            node(o + s2, depth + 1)
+        elif t == 0:
+            no, n, ro = x.u('III', o + 4, 'bitmap font')
+            name(o + no)
+            ranges(o, n, ro)
+        elif t == 1:
+            sz, u2, n, fo, alt, r5, r6, r7 = x.u('fIIIHHII', o + 4, 'scalable font')
+            x.stat('scalable size', sz)
+            x.stat('scalable u32 at +8', u2)
+            x.stat('scalable u16 at +0x14', alt)
+            if r5 or r6 or r7:
+                raise Bad('scalable reserved not zero')
+            for i in range(n):
+                fa = o + fo + 0x28 * i
+                (w0, w1, w2, no, bw, fl, s12, f14, h18, h1a, h1c, h1e, rn, ro) = x.u('fffIBBhfHHHHII', fa, 'face')
+                for k, v in (('face +0x00', w0), ('face +0x04', w1), ('face +0x08', w2), ('face u8 +0x10', bw),
+                             ('face flags +0x11', fl), ('face s16 +0x12', s12), ('face +0x14', f14),
+                             ('face u16 +0x18', h18), ('face u16 +0x1a', h1a), ('face u16 +0x1c', h1c),
+                             ('face u16 +0x1e', h1e)):
+                    x.stat(k, round(v, 4) if isinstance(v, float) else v)
+                name(o + no)
+                ranges(o, rn, ro)
+        else:
+            raise Bad('node type %d' % t)
+    node(0x14 + root, 0)
+
+
+# ----------------------------------------------------------------------------------------------------------- bffnt
+def check_bffnt(x):
+    """FFNT v4 bitmap font: header + blocks (FINF, TGLP with its BNTX glyph sheets, CWDH width runs, CMAP code maps,
+    optional KRNG kerning). Every in-file pointer (FINF -> TGLP/CWDH/CMAP, the CWDH and CMAP chains) points 8 bytes into
+    its block and is checked; the sheet BNTX is checked with the BNTX checker."""
+    b = x.b
+    magic, bom, hs, ver, size, nb, z = x.u('4sHHIIHH', 0, 'header')
+    if magic != b'FFNT' or bom != 0xFEFF or hs != 0x14 or size != len(b) or z:
+        raise Bad('FFNT header')
+    x.stat('version', '%#x' % ver)
+    blocks = {}
+    o = hs
+    for i in range(nb):
+        tag, sz = x.u('4sI', o, 'block header')
+        blocks.setdefault(tag, []).append(o)
+        tg = tag.decode('latin1')
+        x.stat('block', tg)
+        if tag == b'FINF':
+            (ft, h, w, asc, lf, alt, dl, dgw, dcw, enc, tg_, cw_, cm_) = x.u('BBBBHHbBBBIII', o + 8, 'FINF')
+            x.stat('font type', ft)
+            x.stat('encoding', enc)
+            finf = (tg_, cw_, cm_)
+            if sz != 0x20:
+                raise Bad('FINF size')
+        elif tag == b'TGLP':
+            cw, ch, ns, mw, ss, base, fmt, cols, rows, sw, sh, so = x.u('BBBBIHHHHHHI', o + 8, 'TGLP')
+            x.stat('sheet format', fmt)
+            x.stat('sheet count', ns)
+            x.pad(o + 0x28, so - o - 0x28, 'padding before the sheets')
+            if so + ns * ss != o + sz:
+                raise Bad('TGLP sheet size')
+            y = Bytes(b[so:so + ns * ss])
+            check_bntx(y)
+            if y.leftovers():
+                raise Bad('sheet BNTX has unexplained bytes')
+            x.take(so, ns * ss, 'glyph sheets (BNTX)')
+        elif tag == b'CWDH':
+            first, last, nxt = x.u('HHI', o + 8, 'CWDH')
+            n = last - first + 1
+            x.take(o + 16, 3 * n, 'glyph widths (s8 left, u8 glyph width, u8 char width)')
+            x.pad(o + 16 + 3 * n, sz - 16 - 3 * n, 'CWDH padding')
+        elif tag == b'CMAP':
+            cb, ce, method, z2, nxt = x.u('IIHHI', o + 8, 'CMAP')
+            x.stat('cmap method', method)
+            q = o + 0x18
+            if method == 0:
+                x.u('HH', q, 'direct: first index, pad')
+                used = 4
+            elif method == 1:
+                n = ce - cb + 1
+                x.u('%dH' % n, q, 'table indices')
+                used = 2 * n
+            elif method == 2:
+                n = x.u('I', q, 'scan count')[0]
+                for k in range(n):
+                    c, ind, z3 = x.u('IHH', q + 4 + 8 * k, 'scan entry')
+                    if z3:
+                        raise Bad('scan pad')
+                used = 4 + 8 * n
+            else:
+                raise Bad('cmap method')
+            x.pad(q + used, o + sz - q - used, 'CMAP padding')
+        elif tag == b'KRNG':
+            n = x.u('I', o + 8, 'kerning first count')[0]
+            base8 = o + 8
+            end = base8 + 4 + 8 * n
+            for k in range(n):
+                c1, off = x.u('II', base8 + 4 + 8 * k, 'kerning first entry')
+                m = x.u('I', base8 + off, 'kerning second count')[0]
+                for j in range(m):
+                    c2, kv, z4 = x.u('IhH', base8 + off + 4 + 8 * j, 'kerning pair')
+                    if z4:
+                        raise Bad('kerning pad')
+                    x.stat('kerning value', kv)
+                end = max(end, base8 + off + 4 + 8 * m)
+            x.pad(end, o + sz - end, 'KRNG padding')
+        else:
+            raise Bad('block %r' % tag)
+        o += sz
+    if o != len(b):
+        raise Bad('blocks do not end at the file end')
+    tg_, cw_, cm_ = finf
+    if tg_ - 8 not in blocks.get(b'TGLP', []) or cw_ - 8 not in blocks.get(b'CWDH', []) or cm_ - 8 not in blocks.get(b'CMAP', []):
+        raise Bad('FINF pointers')
+    for tag, off_at, fmt in ((b'CWDH', 12, 'I'), (b'CMAP', 0x14, 'I')):
+        for bo in blocks.get(tag, []):
+            nxt = struct.unpack_from('<I', b, bo + off_at)[0]
+            if nxt and nxt - 8 not in blocks[tag]:
+                raise Bad('%s chain' % tag.decode())
+
+
+# ----------------------------------------------------------------------------------------------------------- bfotf
+BFOTF_KEY = bytes.fromhex('49621806')
+
+
+def check_bfotf(x):
+    """Nintendo-wrapped OpenType / TrueType font (.bfotf / .bfttf): every 4 bytes XOR'd with a fixed key; word 0 =
+    signature 0x7F9A0218, word 1 = big-endian size of the font that follows. The unwrapped font is checked as an
+    sfnt: table directory sorted by tag, every table inside the file, every table checksum right (head with its
+    checksum-adjustment word taken as 0), the whole-font checksum adjustment right, and every byte not in a table zero
+    (4-byte table padding)."""
+    b = x.b
+    n4 = len(b) // 4 * 4
+    k = (BFOTF_KEY * (n4 // 4))
+    d = bytes(p ^ q for p, q in zip(b[:n4], k)) + b[n4:]
+    sig, size = struct.unpack_from('>II', d, 0)
+    if sig != 0x7F9A0218 or size + 8 != len(b):
+        raise Bad('bfotf signature / size')
+    x.take(0, 8, 'signature + size')
+    f = d[8:]
+    flavour, nt = struct.unpack_from('>IH', f, 0)
+    x.stat('sfnt flavour', f[:4].decode('latin1') if flavour != 0x10000 else 'TrueType')
+    x.take(8, 12 + 16 * nt, 'sfnt header + table directory')
+    tags = []
+
+    def csum(buf):
+        buf = buf + bytes(-len(buf) % 4)
+        return sum(struct.unpack('>%dI' % (len(buf) // 4), buf)) & 0xFFFFFFFF
+    for i in range(nt):
+        tag, cs, off, ln = struct.unpack_from('>4sIII', f, 12 + 16 * i)
+        tags.append(tag)
+        if off + ln > len(f):
+            raise Bad('table outside the font')
+        t = f[off:off + ln]
+        if tag == b'head':
+            t = t[:8] + b'\0\0\0\0' + t[12:]
+            adj = struct.unpack_from('>I', f, off + 8)[0]
+        if csum(t) != cs:
+            raise Bad('checksum of %r' % tag)
+        x.take(8 + off, ln, 'table')
+        x.stat('table', tag.decode('latin1'))
+    if tags != sorted(tags):
+        raise Bad('table directory not sorted')
+    # the font checksum: sum over the font with the adjustment word zeroed must give 0xB1B0AFBA - adj
+    ho = [struct.unpack_from('>I', f, 12 + 16 * i + 8)[0] for i in range(nt) if tags[i] == b'head'][0]
+    z = f[:ho + 8] + b'\0\0\0\0' + f[ho + 12:]
+    if (0xB1B0AFBA - csum(z)) & 0xFFFFFFFF != adj:
+        raise Bad('font checksum adjustment')
+    m = x.mark
+    k2 = 0
+    while True:
+        k2 = m.find(0, k2)
+        if k2 < 0:
+            break
+        e = m.find(1, k2)
+        e = len(b) if e < 0 else e
+        if any(d[k2:e]):
+            raise Bad('non-zero bytes outside the tables')
+        x.take(k2, e - k2, 'table padding')
+        k2 = e
+
+
+CHECKERS = {'dat': check_dat_any, 'tbl': check_tbl, 'trtx': check_trtx, 'imap': check_imap, 'havok': check_havok, 'trcol': check_havok, 'hkx': check_havok, 'trnm': check_havok, 'bntx': check_bntx, 'blua': check_blua, 'sarc': check_sarc, 'arc': check_sarc, 'bfcpx': check_bfcpx, 'bffnt': check_bffnt, 'bfotf': check_bfotf}
 
 
 def run(kind, d, show=10):
