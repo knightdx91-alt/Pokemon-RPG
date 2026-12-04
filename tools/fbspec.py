@@ -301,7 +301,16 @@ class Reader:
             members = self.s.unions[t]
             if not 1 <= k <= len(members):
                 raise ReadError('%s: union type %d not in the schema' % (key, k))
-            return {'type': members[k - 1], 'value': self.table(members[k - 1], tgt, key + '<' + members[k - 1] + '>')}
+            m = members[k - 1]
+            if m in self.s.structs:          # a union of structs (FlatBuffers C++ allows it): the offset leads to the struct
+                s_, a_ = self.s.size_align(m)
+                if tgt % a_:
+                    raise ReadError('%s: struct %s at 0x%x not aligned' % (key, m, tgt))
+                self.take(tgt, s_, 'struct ' + m)
+                return {'type': m, 'value': self.struct_(m, tgt, key + '<' + m + '>')}
+            if m == 'string':
+                return {'type': m, 'value': self.string(tgt, key + '<string>')}
+            return {'type': m, 'value': self.table(m, tgt, key + '<' + m + '>')}
         if t.startswith('[') and t[1:-1] in self.s.unions:
             kinds = sibling.get(f.name + '_type')
             members = self.s.unions[t[1:-1]]
@@ -644,6 +653,79 @@ class Infer:
                 d[(path, i)] = k.most_common(1)[0][0]
         return d
 
+    def draft_valid(self, root_name='Root'):
+        """A schema that parses and reads: every slot gets a concrete type (ambiguous ones get the best guess, marked
+        'guess' in the doc comment so a person checks it)."""
+        names = {}
+        order = sorted(self.types, key=lambda s: (s.count('.'), s))
+        for path in order:
+            names[path] = root_name if path == 'R' else (root_name + '_' + path[2:].replace('.', '_').replace('[]', 'v'))
+        structs = set()
+        out = []
+        for path in order:
+            T = self.types[path]
+            out.append('/// %d instances' % self.count[path])
+            out.append('table %s {' % names[path])
+            top = max(list(T) + [-1])
+            maxslots = max(self.nslots[path]) if self.nslots[path] else 0
+            for i in range(maxslots):
+                if i not in T:
+                    out.append('  slot%d:none (id: %d);' % (i, i))
+                    continue
+                so = T[i]
+                kinds = collections.Counter({a: c for a, c in so.kinds.items() if a != 'empty'})
+                main = kinds.most_common(1)[0][0] if kinds else 'vec'
+                gap = min(so.gaps) if so.gaps else None
+                note = ''
+                if main == 'table' and (path + '.%d' % i) in names:
+                    typ = names[path + '.%d' % i]
+                elif main == 'vtab' and (path + '.%d[]' % i) in names:
+                    typ = '[%s]' % names[path + '.%d[]' % i]
+                elif main == 'vstr':
+                    typ = '[string]'
+                elif main == 'str':
+                    typ = 'string'
+                elif main in ('vec', 'vtab', 'table'):
+                    g = guess_vec(so.vec_bytes)
+                    typ = {'ubyte': '[ubyte]', 'ushort': '[ushort]', 'uint/float': '[float]', '8B': '[ulong]',
+                           '12B': '[Vec3]', '16B': '[Vec4]'}.get(g.split('?')[0], '[ubyte]')
+                    if typ in ('[Vec3]', '[Vec4]'):
+                        structs.add(typ[1:-1])
+                    note = 'guess: ' + g
+                else:
+                    g = guess_scalar(gap, so)
+                    if g.startswith('S') and '(last)' in g:
+                        w = int(g[1:].split('?')[0])
+                        vals = [bytes.fromhex(v) for v in so.vals if all(ch in '0123456789abcdef' for ch in v)]
+                        if w >= 12 and w < 16:
+                            typ = 'Vec3'; structs.add('Vec3')
+                        elif w >= 16:
+                            typ = 'Vec4'; structs.add('Vec4')
+                        elif w >= 8 and any(len(v) >= 8 and v[4:8] != b'\0\0\0\0' for v in vals):
+                            typ = 'ulong'
+                        elif w >= 4 and any(len(v) >= 4 and v[1:4] != b'\0\0\0' for v in vals):
+                            typ = 'float' if any(len(v) >= 4 and struct.unpack('<I', v[:4])[0] > 0xffffff for v in vals) else 'uint'
+                        elif w >= 2 and any(len(v) >= 2 and v[1] for v in vals):
+                            typ = 'ushort'
+                        else:
+                            typ = 'ubyte'
+                        note = 'guess: last field, width not fixed by the files'
+                    else:
+                        typ = {'ubyte': 'ubyte', 'ushort': 'ushort', 'ulong': 'ulong', 'Vec3?': 'Vec3',
+                               'Vec4?': 'Vec4', 'float': 'float', 'uint': 'uint'}.get(g.split(' ')[0], 'ubyte')
+                        if typ in ('Vec3', 'Vec4'):
+                            structs.add(typ)
+                ex = ', '.join(repr(v)[:30] for v, _ in so.vals.most_common(4))
+                out.append('  /// %s%s' % (note + '; ' if note else '', ('e.g. ' + ex) if ex else ''))
+                out.append('  f%d:%s (id: %d);' % (i, typ, i))
+            out.append('}')
+        head = []
+        if 'Vec3' in structs:
+            head += ['struct Vec3 { x:float; y:float; z:float; }']
+        if 'Vec4' in structs:
+            head += ['struct Vec4 { x:float; y:float; z:float; w:float; }']
+        return '\n'.join(head + out + ['root_type %s;' % root_name])
+
     def draft(self):
         """A draft schema: one table per path, slot types from what every instance agreed on."""
         out = []
@@ -835,10 +917,11 @@ def index_owners(schema):
     """Map every key prefix the reader can produce to the table that holds its fields."""
     OWNERS.clear()
 
-    def walk(t, key, depth):
-        if depth > 30 or key in OWNERS:
+    def walk(t, key, depth, chain=()):
+        if depth > 30 or key in OWNERS or t in chain:
             return
         OWNERS[key] = t
+        chain = chain + (t,)
         for f in schema.tables[t]:
             ty = f.type
             k = key + '.' + f.name
@@ -846,18 +929,21 @@ def index_owners(schema):
                 et = ty[1:-1]
                 if et in schema.unions:
                     for m in schema.unions[et]:
-                        walk(m, k + '[]<' + m + '>', depth + 1)
+                        walk(m, k + '[]<' + m + '>', depth + 1, chain)
                 elif et in schema.tables:
-                    walk(et, k + '[]', depth + 1)
+                    walk(et, k + '[]', depth + 1, chain)
                 elif et in schema.structs:
                     swalk(et, k + '[]')
             elif ty in schema.tables:
-                walk(ty, k, depth + 1)
+                walk(ty, k, depth + 1, chain)
             elif ty in schema.structs:
                 swalk(ty, k)
             elif ty in schema.unions:
                 for m in schema.unions[ty]:
-                    walk(m, k + '<' + m + '>', depth + 1)
+                    if m in schema.tables:
+                        walk(m, k + '<' + m + '>', depth + 1, chain)
+                    elif m in schema.structs:
+                        swalk(m, k + '<' + m + '>')
 
     def swalk(t, key):
         OWNERS[key + '#struct'] = t
@@ -937,8 +1023,11 @@ def main(argv):
             if nd == dec:
                 break
             dec = nd
-        print('// %d files' % inf.files)
-        print(inf.draft())
+        if '--valid' in argv:
+            print(inf.draft_valid(argv[argv.index('--valid') + 1]))
+        else:
+            print('// %d files' % inf.files)
+            print(inf.draft())
     elif cmd in ('check', 'doc'):
         sch = Schema(open(argv[2]).read())
         index_owners(sch)
