@@ -120,10 +120,32 @@ def program_strings(main_raw):
     return {s for s in strings_of(d)} | {m.group(0).decode() for m in re.finditer(rb'[a-z0-9_]{3,80}', d)}
 
 
+_FNV = None
+
+
+def hash_many(strs):
+    """FNV-1a 64 (Game Freak's basis) of many strings at once, in C (~/tools/fnvbatch/libfnv.so; Python if missing)."""
+    global _FNV
+    import numpy as np, ctypes
+    if _FNV is None:
+        lib = os.environ.get('FNV_LIB', os.path.expanduser('~/tools/fnvbatch/libfnv.so'))
+        _FNV = ctypes.CDLL(lib) if os.path.exists(lib) else False
+    enc = [x.encode() for x in strs]
+    if not _FNV:
+        return np.array([tr.fnv1a(x) for x in strs], dtype=np.uint64)
+    buf = b''.join(enc)
+    lens = np.array([len(x) for x in enc], dtype=np.uint32)
+    out = np.empty(len(enc), dtype=np.uint64)
+    _FNV.fnv_batch(ctypes.c_char_p(buf), lens.ctypes.data_as(ctypes.c_void_p), ctypes.c_size_t(len(enc)),
+                   out.ctypes.data_as(ctypes.c_void_p))
+    return out
+
+
 def names(root, work, extra):
+    import numpy as np
     rf = tr.Romfs(root)
     sc = pickle.load(open(os.path.join(work, 'scan.pkl'), 'rb'))
-    want = set(rf.file_hashes)
+    want = np.array(sorted(rf.file_hashes), dtype=np.uint64)
     by_pack = collections.defaultdict(set)
     for h, k in rf.file_index.items():
         by_pack[rf.file_pack[k]].add(h)
@@ -137,14 +159,25 @@ def names(root, work, extra):
     if os.path.exists(nf):
         found = pickle.load(open(nf, 'rb'))
 
+    def try_many(cands):
+        cands = [c for c in set(cands) if c and len(c) <= 250]
+        new = 0
+        for i in range(0, len(cands), 2000000):
+            part = cands[i:i + 2000000]
+            hs = hash_many(part)
+            hit = np.isin(hs, want)
+            for j in np.nonzero(hit)[0]:
+                h = int(hs[j])
+                if h not in found:
+                    found[h] = part[j]; new += 1
+        return new
+
     def try_name(s):
-        if not s or len(s) > 250:
-            return False
-        h = tr.fnv1a(s)
-        if h in want and h not in found:
-            found[h] = s
-            return True
-        return False
+        return try_many([s]) > 0
+
+    def save(tag):
+        pickle.dump(found, open(nf, 'wb'))
+        print('%s: %d names' % (tag, len(found)), flush=True)
 
     # strings from the program, the Lua scripts and every file
     pool = set()
@@ -153,27 +186,26 @@ def names(root, work, extra):
     all_strings = set()
     for ss in file_strings.values():
         all_strings |= ss
-    for s in pool | all_strings:
-        try_name(s); try_name(s.lower())
-    print('after strings', len(found), flush=True)
-    # pack main files: put the slashes back, using every folder any string names
+    try_many(list(pool | all_strings) + [x.lower() for x in pool])
+    save('after strings')
+
     def pack_names():
         dirs = {}
         for s in itertools.chain(pool, all_strings, found.values()):
             parts = s.split('/')
             for k in range(1, len(parts)):
                 d = '/'.join(parts[:k])
-                if d and '.' not in d[:1]:
+                if d and d[0] != '.':
                     dirs.setdefault(d.replace('/', ''), set()).add(d)
         lens = sorted({len(k) for k in dirs}, reverse=True)
+        cands = []
         for pi in range(len(rf.names)):
             if all(h in found for h in by_pack[pi]):
                 continue
             name = rf.names[pi]
             sq = name[4:-6] if name.startswith('arc/') and name.endswith('.trpak') else name
-            hit = False
             for L in lens:
-                if L >= len(sq) or hit:
+                if L >= len(sq):
                     continue
                 for d in dirs.get(sq[:L], ()):
                     rest = sq[L:]
@@ -184,60 +216,92 @@ def names(root, work, extra):
                             for c in comb:
                                 q.append(rest[last:c]); last = c
                             q.append(rest[last:])
-                            if try_name(d + '/' + '/'.join(q)):
-                                hit = True; break
-                        if hit:
-                            break
-                    if hit:
-                        break
-            if not hit:
-                p = tr.recover_path(rf, pi, max_slashes=3)
-                if p:
-                    try_name(p)
+                            cands.append(d + '/' + '/'.join(q))
+                    break
+            # no known folder: up to 4 slashes anywhere
+            cuts = [j for j in range(1, len(sq) - 1) if sq[j] not in '_.' and sq[j - 1] != '_' and '.' not in sq[:j]]
+            if len(cuts) <= 40:
+                for k in range(0, 5 if len(cuts) <= 24 else 4):
+                    for comb in itertools.combinations(cuts, k):
+                        q, last = [], 0
+                        for c in comb:
+                            q.append(sq[last:c]); last = c
+                        q.append(sq[last:])
+                        cands.append('/'.join(q))
+            if len(cands) > 3000000:
+                try_many(cands); cands = []
+        try_many(cands)
+
     pack_names()
-    print('after pack names', len(found), flush=True)
-    # 3 + 4. iterate: relative strings, then siblings
-    exts = set()
-    for _ in range(6):
+    save('after pack names')
+
+    for rnd in range(8):
         before = len(found)
-        for h, path in list(found.items()):
-            base = posixpath.dirname(path)
-            for s in file_strings.get(h, ()):
-                try_name(posixpath.normpath(posixpath.join(base, s)))
-        for p in found.values():
-            m = EXT.search(p)
-            if m:
-                exts.add(m.group(1))
-        dirs = {posixpath.dirname(p) for p in found.values()}
-        stems = collections.defaultdict(set)   # folder -> stems known there
-        for p in found.values():
-            b = posixpath.basename(p)
-            stems[posixpath.dirname(p)].add(b.split('.')[0])
-        # sibling extensions in the same folder
-        for d, ss in stems.items():
-            for st in ss:
-                for e in exts:
-                    try_name('%s/%s.%s' % (d, st, e) if d else '%s.%s' % (st, e))
-        # bare strings (no folder) placed in every folder that holds files of that extension
+        exts = collections.Counter()
         ext_dirs = collections.defaultdict(set)
         for p in found.values():
             m = EXT.search(p)
             if m:
+                exts[m.group(1)] += 1
                 ext_dirs[m.group(1)].add(posixpath.dirname(p))
+        # strings joined to the folder of the file holding them
+        cands = []
+        for h, path in found.items():
+            base = posixpath.dirname(path)
+            for s in file_strings.get(h, ()):
+                cands.append(posixpath.normpath(posixpath.join(base, s)))
+        try_many(cands)
+        # pack-guided: for every pack with unnamed files, its folders x every name its files mention x extensions
+        top_exts = [e for e, _ in exts.most_common(60)]
+        cands = []
+        for pi, hs in by_pack.items():
+            un = [h for h in hs if h not in found]
+            if not un:
+                continue
+            known = [found[h] for h in hs if h in found]
+            ds = set()
+            for p in known:
+                d = posixpath.dirname(p)
+                ds.add(d); ds.add(posixpath.dirname(d))
+                ds.add(posixpath.join(d, posixpath.basename(p).split('.')[0]))
+            if not ds:
+                continue
+            words = set()
+            for h in hs:
+                for s in file_strings.get(h, ()):
+                    words.add(posixpath.basename(s))
+            for p in known:
+                words.add(posixpath.basename(p))
+            stems = {w.split('.')[0] for w in words}
+            pe = {EXT.search(p).group(1) for p in known if EXT.search(p)} | set(top_exts[:25])
+            for d in ds:
+                for w in words:
+                    cands.append(d + '/' + w)
+                for st in stems:
+                    for e in pe:
+                        cands.append('%s/%s.%s' % (d, st, e))
+                        cands.append('%s/%s/%s.%s' % (d, st, st, e))
+            if len(cands) > 4000000:
+                try_many(cands); cands = []
+        try_many(cands)
+        # bare file names (no folder) in every folder that holds files of that extension
+        cands = []
         for s in all_strings:
             if '/' in s:
                 continue
             m = EXT.search(s)
             if m:
-                for d in ext_dirs.get(m.group(1), ()):
-                    try_name(d + '/' + s)
+                ds = ext_dirs.get(m.group(1), ())
+                if len(ds) <= 3000:
+                    cands.extend(d + '/' + s for d in ds)
+            if len(cands) > 4000000:
+                try_many(cands); cands = []
+        try_many(cands)
         pack_names()
-        print('round: %d names' % len(found), flush=True)
-        pickle.dump(found, open(nf, 'wb'))
+        save('round %d' % rnd)
         if len(found) == before:
             break
     print('named %d of %d (%.1f%%)' % (len(found), len(want), 100.0 * len(found) / len(want)))
-
 
 
 # --- what each format is (what we know; the rest is marked unknown) -------------------------------------------------------
@@ -306,7 +370,7 @@ def code(work, main_raw):
     """Functions in the program that use each extension / top folder name as a string (a reader or writer of it)."""
     os.environ['SV_MAIN'] = main_raw
     import sv_code as sc
-    idx = sc.load(main_raw)
+    _, idx = sc.load(main_raw)
     found = pickle.load(open(os.path.join(work, 'names.pkl'), 'rb'))
     exts = collections.Counter()
     tops = collections.Counter()
