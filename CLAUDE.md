@@ -1464,3 +1464,19 @@ git works).
 - v0.4.103 (owner: "Instead of showing the B just show the words"): ZaMenu's guide bars (the bottom bar `_apply_bar` and the in-page
   guides `_guides`) hide each guide's button mark (cmn_opguide_parts_00 P_option_ds_00) unless a controller is connected
   (`ZaMenu.pad_marks()` = Input.get_connected_joypads() not empty); words-only guides sit BAR_GAP_WORDS 44 apart (76 with marks).
+- v0.4.104 (owner: "would it be better to stick to the layout of Let's Go, how big it is and the way the terrain was" -> "Yes go back"):
+  Kanto is back to x3 (tools/lge_kanto.py SCALE = TOWN_SCALE = VSCALE = 3, N 2048 = 4 x 4 tiles, region origin -1024; Kanto ~1.6 km
+  across). At x9 Let's Go's pieces were stretched and the land between them invented. Now Let's Go's own ground is kept as drawn:
+  no dirt-track cut (its paths keep their width), the roll noise is a faint 0.25 / 0.1 m, no invented groves or lone trees on the
+  routes (a few bushes at the edges, town trees / bushes stay), and the made-up land (seams, the border) ends in a ragged coast
+  beyond 150 m (+-45 m noise) from real ground instead of filling the grid to a square edge (EDGE 120). Since SCALE == TOWN_SCALE
+  the warp is linear, so every old world coordinate is exactly / 3 (the Watch posts in sv_world.WATCH were divided). kanto_map.py
+  draws 2 m a pixel (1024 x 1024). Rebuilt in order: lge_kanto -> world_tiles -> lge_kanto_towns -> kanto_yards -> world_tiles ->
+  kanto_surf -> lge_caves -> kanto_story -> lge_buildings -> kanto_items -> kanto_map, then tiles uploaded to R2 world/v1 (new
+  hashes, so phones re-download). Let's Go's field / message / trainer / chara tr folders come from the private bucket
+  (`r2_private.py down lets_go_eevee/romfs/bin/archive/field ...`); /tmp/lge had only the caves. The x9 build is kept in
+  build/world/v1_x9 (not uploaded). Towns: Let's Go paints whole towns as path, so the street cut stays in towns only (half
+  width 4.5 m, lawns between); routes keep Let's Go's paths as drawn.
+- v0.4.105: saved locations from the x9 world are moved onto the x3 land (sv_world `_x3_save`: pos x / z divided by 3 once,
+  marked `kanto_x3`; za_menu / sv_menu write the mark); the Seafoam guard and the Power Plant grunt in `people_models` were still at
+  x9 coordinates.

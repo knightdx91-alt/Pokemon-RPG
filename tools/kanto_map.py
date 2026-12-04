@@ -4,7 +4,7 @@
 
 Land is shaded by height (low meadow green to high rocky brown) with a soft hill shade from the north-west, rivers and
 lakes from the water grid and the sea below sea level in Z-A's muted map blues; paved ground and paths (splat layers
-52 / 21) are drawn lighter so the roads read. 4 m a pixel (1536 x 1536 for the 6144 m grid).
+52 / 21) are drawn lighter so the roads read. 2 m a pixel (1024 x 1024 for the 2048 m grid).
 
 Usage: python3 tools/kanto_map.py  -> game/assets/sv/kanto/map.png + map.json {region: [x0, x1, z0, z1]}
 """
@@ -16,7 +16,7 @@ from PIL import Image, ImageFilter
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 OUT = os.path.join(ROOT, 'game/assets/sv/kanto')
-STEP = 4                         # metres a pixel
+STEP = 2                         # metres a pixel
 ROAD_LAYERS = (52, 21)           # paved town streets, worn path (tools/lge_kanto.py)
 
 

@@ -715,7 +715,7 @@ func _store_location() -> void:
 	if field == null or not ("pos" in field):
 		return
 	var loc := {"scene": String(field.get_meta("scene_id", "sv_pallet")), "inside": String(field.get("inside")),
-		"pos": [field.pos.x, field.pos.y, field.pos.z], "heading": float(field.get("heading"))}
+		"pos": [field.pos.x, field.pos.y, field.pos.z], "heading": float(field.get("heading")), "kanto_x3": true}
 	Save.data["location"] = loc
 
 static func _commas(n: int) -> String:

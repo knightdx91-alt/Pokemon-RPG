@@ -30,10 +30,12 @@ from lge_model import read_mesh, bone_world
 from scipy import ndimage
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-N = 6144                       # region grid, metres (a multiple of the 512 m world tile)
-# Let's Go's Kanto is ~545 m across. Owner, 2 Dec 2026: x3 first, then "bigger, like Sword and Shield": routes x9 and
-# towns x6 (owner: "make the towns bigger too, add more buildings"), joined smoothly (warp()), so the walk between towns is two to three times longer while a town keeps its buildings together.
-SCALE, TOWN_SCALE, VSCALE = 9.0, 9.0, 3.0   # one scale: towns smaller than routes pinched the land between routes (Fuchsia)
+N = 2048                       # region grid, metres (a multiple of the 512 m world tile)
+# Let's Go's Kanto is ~545 m across. Owner, 2 Dec 2026: x3 first, then "bigger, like Sword and Shield" (x9); 4 Dec 2026
+# back to x3 ("Yes go back": at x9 the land between Let's Go's pieces was stretched and filled with made-up ground, so the
+# world felt empty). Let's Go's own ground, paths, cliffs and tree walls are kept as they are; only the seams and the
+# world's edge are made up.
+SCALE, TOWN_SCALE, VSCALE = 3.0, 3.0, 3.0
 U0 = 341.33                    # Let's Go metres (from X0 / Z0) at the grid's middle
 BLEND = 30.0                   # Let's Go metres over which a town's scale eases into the route scale
 WARP_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'build/world/kanto_warp.json')
@@ -62,7 +64,7 @@ def warp(x_cm, z_cm):
     return gx, gz
 SEA_CM = -22.0                 # Let's Go's sea surface
 X0, Z0 = -18133.0, -44133.0    # Let's Go cm (in the stitched layout) at grid (0, 0): Kanto in the middle
-EDGE = 220.0                   # the last metres before the grid's edge slope down into the open sea
+EDGE = 120.0                   # the last metres before the grid's edge slope down into the open sea
 # Scarlet layer numbers (assets/sv/paldea/layers.png)
 L_GRASS, L_GRASS2, L_DARK, L_PATH, L_SOIL, L_SAND, L_ROCK, L_PAVE = 0, 1, 3, 20, 14, 16, 42, 52
 L_MEADOW, L_LUSH, L_WORN, L_ROCK2 = 5, 11, 21, 43
@@ -277,7 +279,10 @@ def main():
     kf = blur(known.astype(np.float32), 120 * k)
     wf = blur((known & wet).astype(np.float32), 120 * k)
     sea_share = np.where(kf > 1e-4, wf / np.maximum(kf, 1e-4), 0)
-    ocean = ~known & (sea_share > 0.3)
+    # and far from any real ground the made-up hills end in a ragged coast (at x3 the grid has room to spare round Kanto)
+    cn = blur(rng.standard_normal((N + 1, N + 1)).astype(np.float32), 40)
+    far = dist > 150 + 45 * cn / max(float(cn.std()), 1e-6)
+    ocean = ~known & ((sea_share > 0.3) | far)
     ocean = ndimage.binary_opening(ocean, iterations=4)
     depth = -1.0 - np.minimum(ndimage.distance_transform_edt(ocean) * 0.15, 8.0)
     hill = np.where(ocean, depth, hill)
@@ -313,18 +318,17 @@ def main():
     tsoft = blur(town.astype(np.float32), 20)
     dwet = ndimage.distance_transform_edt(~wet)
     amp = np.clip((dwet - 6) / 30, 0, 1) * np.clip(1 - tsoft * 1.5, 0, 1)
-    roll = (fbm(40, 21) * 0.75 + fbm(12, 22) * 0.3) * amp       # gentle rises and dips, ~1 m, long and soft
+    roll = (fbm(40, 21) * 0.25 + fbm(12, 22) * 0.1) * amp       # a faint unevenness only: Let's Go's own shapes stay
     h = np.where(known & ~ocean, h + roll, h)
     h = np.where(known & (dwet > 2), blur(h, 1.3), h)            # rounded ledge edges instead of hard steps
-    # Let's Go's dirt paths grew with the map (x9): a 3 m path is a 27 m field. Outside towns keep dirt only along the
-    # middle of a wide path (a track 5-9 m wide with ragged edges); the rest goes back to grass
-    pth = grd & (share > 0.5)          # towns too: streets instead of one big dirt yard
+    # Let's Go's own route paths are kept as drawn (at x3 a path is as wide as it should be). Towns are painted as path almost
+    # everywhere in Let's Go, so there the ground keeps paving only along the middle of each street (~9 m wide), lawns between
+    pth = grd & (share > 0.5) & town
     d_in = ndimage.distance_transform_edt(pth)
-    dmax = blur(ndimage.maximum_filter(d_in, size=41), 10)        # the path's half width nearby, smooth (no boxy ends)
-    half = np.where(town, 6.0, 3.2) + 1.4 * fbm(18, 28) + 0.8 * fbm(5, 29)
+    dmax = blur(ndimage.maximum_filter(d_in, size=31), 8)
+    half = 4.5 + 1.0 * fbm(18, 28) + 0.6 * fbm(5, 29)
     keep = np.clip(1.0 - (dmax - d_in - half) / 2.5, 0, 1)
-    share = np.where(pth, share * keep, np.where(grd, share * np.clip(1.0 - (dmax - half) / 2.5, 0, 1)
-                                                 * (share <= 0.5), share))
+    share = np.where(pth, share * keep, share)
     # ground layers (per metre: two layers + weights)
     gy, gx = np.gradient(h)
     steep = np.hypot(gx, gy) > 0.9
@@ -377,10 +381,7 @@ def main():
             if not (grd[iz_, ix_] and not road[iz_, ix_] and not town[iz_, ix_] and not steep[iz_, ix_]
                     and 3 < drim[iz_, ix_] < 16 and droad[iz_, ix_] >= 1 and grass[min(iz_ * 2, N * 2 - 1), min(ix_ * 2, N * 2 - 1)] <= NEG / 2):
                 continue
-            g_ = grove[iz_, ix_]
-            if g_ > 1.0 and rng.random() < 0.45:
-                pts.append((jx, jz))
-            elif g_ > 0.2 and rng.random() < 0.15:
+            if grove[iz_, ix_] > 0.6 and rng.random() < 0.12:     # a few bushes along the edges only
                 bush_pts.append((jx, jz))
     # the open middles too: groves where the grove noise is high, lone trees and bushes everywhere else (not on paths)
     for z in range(0, N, 4):
@@ -396,12 +397,7 @@ def main():
                     pts.append((jx, jz))
                 elif rng.random() < 0.06:
                     bush_pts.append((jx, jz))
-            elif g_ > 1.3 and rng.random() < 0.5:
-                pts.append((jx, jz))
-            elif rng.random() < 0.006:
-                pts.append((jx, jz))
-            elif rng.random() < 0.02:
-                bush_pts.append((jx, jz))
+            # out on the routes Let's Go's own trees stand; nothing invented in the open
     # flower patches: on the meadow patches and town lawns (tools/lge_kanto_towns.py turns them into Scarlet flowers)
     flowers = []
     for z in range(0, N, 5):

@@ -776,7 +776,7 @@ func _store_location() -> void:
 	if field == null or not ("pos" in field):
 		return
 	Save.data["location"] = {"scene": String(field.get_meta("scene_id", "sv_pallet")), "inside": String(field.get("inside")),
-		"pos": [field.pos.x, field.pos.y, field.pos.z], "heading": float(field.get("heading")),
+		"pos": [field.pos.x, field.pos.y, field.pos.z], "heading": float(field.get("heading")), "kanto_x3": true,
 		"name": String((Save.data.get("location", {}) as Dictionary).get("name", "Pallet Town"))}
 
 # --- Settings (Z-A's option_gamesetting) --------------------------------------------------------------------

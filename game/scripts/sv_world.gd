@@ -241,6 +241,7 @@ func _ready() -> void:
 	# the tiles around the start before the first picture
 	var sp: Array = Wd.spawn
 	pos = Vector3(float(sp[0]), float(sp[1]), float(sp[2]))
+	_x3_save(start)
 	if start.has("pos") and String(start.get("scene", "")) == "sv_world" and String(start.get("inside", "")) == "":
 		var p: Array = start.pos
 		pos = Vector3(float(p[0]), float(p[1]), float(p[2]))
@@ -1071,6 +1072,14 @@ func _environment() -> void:
 static var start := {}
 const HOME := "town001_t001r01"
 
+## Saves from before 0.4.104 hold a position in the old x9 Kanto: the land is x3 now and the map is the same one scaled, so
+## the spot is the old one / 3 (the heights didn't change).
+static func _x3_save(loc: Dictionary) -> void:
+	if loc.has("pos") and not loc.get("kanto_x3", false) and String(loc.get("scene", "")) == "sv_world":
+		var p: Array = loc.pos
+		loc["pos"] = [float(p[0]) / 3.0, float(p[1]), float(p[2]) / 3.0]
+	loc["kanto_x3"] = true
+
 func _after_build() -> void:
 	set_meta("scene_id", "sv_world")
 	var loc: Dictionary = start
@@ -1884,11 +1893,11 @@ func _kanto_people(people: Array) -> Array:
 			e["trainer"] = _trainer_of(p.trainer)
 			e["wander"] = false
 		out.append(e)
-	out.append({"model": "npc_tr1500_villagerm", "pos": [-554.0, 0.0, 2089.0], "heading": PI, "wander": false,
+	out.append({"model": "npc_tr1500_villagerm", "pos": [-184.7, 0.0, 696.3], "heading": PI, "wander": false,
 		"hide_if": "seafoam", "who": "Lt. Surge", "snap": true,
 		"lines": ["Lt. Surge: My Raichu’s out on that bridge\nwith the Electabuzz. Won’t come home.",
 			"It was with me in the war. Guess it\nremembers them better than I did."]})
-	out.append({"model": "npc_zx_dm_businessman_m_0", "pos": [1786.0, 0.0, -1314.0], "heading": PI / 2, "wander": false,
+	out.append({"model": "npc_zx_dm_businessman_m_0", "pos": [595.3, 0.0, -438.0], "heading": PI / 2, "wander": false,
 		"show_if": "signal", "hide_if": "powerplant", "who": "Team Rocket grunt", "action": "battle", "snap": true,
 		"lines": [], "trainer": {"id": "rocket_powerplant", "name": "Team Rocket Grunt",
 			"team": [[109, 24], [100, 24], [24, 25]], "prize": 600, "sight": 9.0,
@@ -2069,9 +2078,9 @@ const NEWS := ["Announcer: And now, the news.",
 	"Reporter: Fishermen say every\nsentry on every crossing stood up",
 	"at the same moment last night.\nNobody can say why."]
 const WATCH := {
-	"seafoam": {"at": Vector2(-558, 2092), "species": "Electabuzz", "name": "The Watch",
+	"seafoam": {"at": Vector2(-186, 697.3), "species": "Electabuzz", "name": "The Watch",
 		"sentries": [[125, -1.6, 0.0], [125, 1.6, 0.0], [82, 0.0, -2.6], [26, 0.0, 1.8]], "team": [125, 125, 82]},
-	"powerplant": {"at": Vector2(1790, -1318), "species": "Electrode", "name": "The Watch",
+	"powerplant": {"at": Vector2(596.7, -439.3), "species": "Electrode", "name": "The Watch",
 		"sentries": [[101, 0.0, 0.0]], "team": [101]},
 }
 var _sentries := {}            # site -> [PokemonModel]
