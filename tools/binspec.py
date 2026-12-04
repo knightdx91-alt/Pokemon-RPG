@@ -976,7 +976,151 @@ def check_bfotf(x):
         k2 = e
 
 
-CHECKERS = {'dat': check_dat_any, 'tbl': check_tbl, 'trtx': check_trtx, 'imap': check_imap, 'havok': check_havok, 'trcol': check_havok, 'hkx': check_havok, 'trnm': check_havok, 'bntx': check_bntx, 'blua': check_blua, 'sarc': check_sarc, 'arc': check_sarc, 'bfcpx': check_bfcpx, 'bffnt': check_bffnt, 'bfotf': check_bfotf}
+# ------------------------------------------------------------------------------------------------------------ bnsh
+def nx_relocations(x, rlt):
+    """Read an nn::util relocation table (_RLT) fully; return {slot offset: pointer value} for every pointer it lists."""
+    b = x.b
+    tag, own, ns, z = x.u('4sIII', rlt, '_RLT header')
+    if tag != b'_RLT' or own != rlt or z:
+        raise Bad('_RLT')
+    secs = [x.u('QIIII', rlt + 16 + 24 * i, '_RLT section') for i in range(ns)]
+    eo = rlt + 16 + 24 * ns
+    ne = sum(s_[4] for s_ in secs)
+    P = {}
+    for (pp, so, sz, fe, n) in secs:
+        if pp:
+            raise Bad('_RLT section pointer')
+        for e in range(fe, fe + n):
+            off, sc, oc, pc = x.u('IHBB', eo + 8 * e, '_RLT entry')
+            for k in range(sc):
+                base = off + k * (oc + pc) * 8
+                for j in range(oc):
+                    v = struct.unpack_from('<Q', b, base + 8 * j)[0]
+                    if not so <= v <= so + sz:
+                        raise Bad('relocated pointer outside its section')
+                    P[base + 8 * j] = v
+    if eo + 8 * ne != len(b):
+        raise Bad('_RLT does not end the file')
+    return P, secs
+
+
+def check_bnsh(x):
+    """BNSH (nn::gfx shader container, NVN). Header like BNTX; block grsc = the container; variations -> programs ->
+    per-stage code records -> NVN control sections and GPU code in the memory pool; _STR; _RLT. The relocation table is
+    replayed: every pointer read below must be a slot it lists, and every slot it lists must be read below."""
+    b = x.b
+    (magic, z0, ver, bom, align, asz, name, flags, first, rlt, size) = x.u('4sIIHBBIHHII', 0, 'header')
+    if magic != b'BNSH' or z0 or bom != 0xFEFF or size != len(b) or first != 0x60:
+        raise Bad('BNSH header')
+    x.stat('version', '%#x' % ver)
+    x.pad(0x20, 0x40, 'header reserved')
+    P, secs = nx_relocations(x, rlt)
+    used = set()
+
+    def ptr(o, what):
+        x.take(o, 8, what)
+        v = struct.unpack_from('<Q', b, o)[0]
+        if o in P:
+            used.add(o)
+            return v
+        if v:
+            raise Bad('%s: non-zero pointer not in _RLT' % what)
+        return 0
+    tag, nxt, bsz, z1 = x.u('4sIII', 0x60, 'grsc header')
+    if tag != b'grsc' or z1:
+        raise Bad('grsc')
+    api, apiv, ctype, r1, r2, compv, nvar = x.u('HHBBHII', 0x70, 'container')
+    x.stat('api type / version / code type', (api, apiv, ctype, r1, r2))
+    x.stat('compiler version', '%#x' % compv)
+    va = ptr(0x80, 'variation array')
+    pool = ptr(0x88, 'memory pool')
+    x.u('8H', 0x90, 'container u16 x 8')
+    x.pad(0xA0, 0x20, 'container reserved')
+    progs, codes, ctrls, blobs = set(), set(), set(), set()
+    for i in range(nvar):
+        v = va + 0x40 * i
+        if ptr(v, 'source program') or ptr(v + 8, 'IL program'):
+            raise Bad('source / IL program')
+        pr = ptr(v + 16, 'binary program')
+        if ptr(v + 24, 'parent') != 0x60:
+            raise Bad('variation parent')
+        x.pad(v + 32, 32, 'variation reserved')
+        if pr in progs:
+            raise Bad('program shared')
+        progs.add(pr)
+        x.u('BBBBI', pr, 'program flags')
+        x.stat('program flags', b[pr:pr + 8].hex())
+        for k, st in enumerate(('vertex', 'hull', 'domain', 'geometry', 'pixel', 'compute')):
+            c = ptr(pr + 8 + 8 * k, st + ' code')
+            if c:
+                x.stat('stage', st)
+                codes.add(c)
+        x.pad(pr + 0x38, 0x28, 'program reserved')
+        osz, z2 = x.u('II', pr + 0x60, 'object size')
+        ob = ptr(pr + 0x68, 'program object')
+        x.pad(ob, osz, 'program object (run-time, zero)')
+        if ptr(pr + 0x70, 'parent variation') != v:
+            raise Bad('program parent')
+        if ptr(pr + 0x78, 'reflection'):
+            raise Bad('reflection present (not specified yet)')
+        x.pad(pr + 0x80, 0x20, 'program reserved')
+    for c in codes:
+        x.pad(c, 8, 'code reserved')
+        ct = ptr(c + 8, 'control section')
+        cd = ptr(c + 16, 'GPU code')
+        csz, ksz = x.u('II', c + 24, 'code / control sizes')
+        x.pad(c + 32, 8, 'code reserved')
+        rec, pw = x.u('II', c + 40, 'scratch memory: recommended, per warp')
+        if rec != 256 * pw:
+            raise Bad('scratch memory relation')
+        x.stat('scratch per warp', pw)
+        x.pad(c + 48, 16, 'code reserved')
+        if ct not in ctrls:
+            ctrls.add(ct)
+            if x.u('I', ct, 'NVN control magic')[0] != 0x98761234:
+                raise Bad('control magic')
+            x.take(ct + 4, ksz - 4, 'NVN control section (compiler output)')
+            x.stat('control size', ksz)
+        if cd not in blobs:
+            blobs.add(cd)
+            x.take(cd, csz, 'GPU code')
+    pp, psz = x.u('II', pool, 'memory pool property, size')
+    x.stat('pool property', '%#x' % pp)
+    pd = ptr(pool + 8, 'memory pool data')
+    x.pad(pool + 16, 16, 'memory pool reserved')
+    ptr(pool + 32, 'memory pool object (run-time, zero)')
+    if pd + psz > len(b):
+        raise Bad('pool size')
+    tag, z3, ssz, z4, ns_ = x.u('4sIIII', nxt + 0x60, '_STR header') if b[nxt + 0x60:nxt + 0x64] == b'_STR' else (None,) * 5
+    if tag is None:
+        k = b.find(b'_STR', 0x60)
+        tag, z3, ssz, z4, ns_ = x.u('4sIIII', k, '_STR header')
+    else:
+        k = nxt + 0x60
+    q = k + 20
+    for i in range(ns_ + 1):
+        n = x.u('H', q, 'string length')[0]
+        x.take(q + 2, n + 1, 'string')
+        q = (q + 2 + n + 1 + 1) // 2 * 2
+    if set(P) - used:
+        raise Bad('%d relocated slots never read' % len(set(P) - used))
+    x.stat('variations', min(nvar, 10) if nvar < 10 else '10+')
+    # whatever is left must be zero: alignment, pool slack, run-time object space
+    m = x.mark
+    k2 = 0
+    while True:
+        k2 = m.find(0, k2)
+        if k2 < 0:
+            break
+        e = m.find(1, k2)
+        e = len(b) if e < 0 else e
+        if any(b[k2:e]):
+            raise Bad('unexplained non-zero bytes at %#x' % k2)
+        x.take(k2, e - k2, 'zero (alignment / run-time space)')
+        k2 = e
+
+
+CHECKERS = {'dat': check_dat_any, 'tbl': check_tbl, 'trtx': check_trtx, 'imap': check_imap, 'havok': check_havok, 'trcol': check_havok, 'hkx': check_havok, 'trnm': check_havok, 'bntx': check_bntx, 'blua': check_blua, 'sarc': check_sarc, 'arc': check_sarc, 'bfcpx': check_bfcpx, 'bffnt': check_bffnt, 'bfotf': check_bfotf, 'bnsh': check_bnsh}
 
 
 def run(kind, d, show=10):
