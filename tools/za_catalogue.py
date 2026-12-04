@@ -273,7 +273,10 @@ def names(root, work, extra):
             for p in known:
                 words.add(posixpath.basename(p))
             stems = {w.split('.')[0] for w in words}
-            pe = {EXT.search(p).group(1) for p in known if EXT.search(p)} | set(top_exts[:25])
+            own = {EXT.search(p).group(1) for p in known if EXT.search(p)}
+            pe = own | set(top_exts[:25])
+            if len(ds) * len(stems) * len(pe) > 3000000:
+                pe = own or set(top_exts[:5])
             for d in ds:
                 for w in words:
                     cands.append(d + '/' + w)
@@ -281,8 +284,8 @@ def names(root, work, extra):
                     for e in pe:
                         cands.append('%s/%s.%s' % (d, st, e))
                         cands.append('%s/%s/%s.%s' % (d, st, st, e))
-            if len(cands) > 4000000:
-                try_many(cands); cands = []
+                if len(cands) > 2000000:
+                    try_many(cands); cands = []
         try_many(cands)
         # bare file names (no folder) in every folder that holds files of that extension
         cands = []
