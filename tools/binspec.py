@@ -24,6 +24,7 @@ class Bytes:
         self.b = b
         self.mark = bytearray(len(b))
         self.stats = collections.defaultdict(collections.Counter)
+        self.collect = None
 
     def take(self, o, n, what):
         if o < 0 or o + n > len(self.b):
@@ -231,7 +232,283 @@ def check_trtx(x):
     x.stat('size', (w, h, mips))
 
 
-CHECKERS = {'dat': check_dat_any, 'tbl': check_tbl, 'trtx': check_trtx}
+def check_imap(x):
+    """AI influence map (.imap): four sections, each a 64-byte header (u32 header size 0x40, u32 data size, then
+    section fields, zero-padded) followed by its data. 0 version (u32 3), 1 flags (u32), 2 grid (u16 cell size 8,
+    s16 x0, s16 z0 in cells, u16 width, u16 height, u16 kind: 3 = 2-byte cells, 2 = 3-byte cells (1 file), 4 = no cells stored; data =
+    width x height cells, padded to 4 bytes), 3 records (u32 record size 24, u32 count; data = count x 24 bytes). Checks the sections tile the file,
+    the header padding is zero and the data sizes match."""
+    o = 0
+    for k in range(4):
+        hs, ds = x.u('II', o, 'section %d header' % k)
+        if hs != 0x40:
+            raise Bad('section %d header size %d' % (k, hs))
+        if k == 0:
+            (ver,) = x.u('I', o + 8, 'version')
+            x.stat('version', ver)
+        elif k == 1:
+            (flags,) = x.u('I', o + 8, 'flags')
+            x.stat('flags', flags)
+        elif k == 2:
+            cell, x0, z0, w, h, kind = x.u('Hhh3H', o + 8, 'grid')
+            x.stat('cell size', cell)
+            x.stat('grid kind, data', (kind, 'cells' if ds else 'none'))
+            per = {3: 2, 2: 3}.get(kind, 0)
+            if ds not in (0, (w * h * per + 3) // 4 * 4) or (ds == 0) != (kind == 4):
+                raise Bad('grid %dx%d kind %d, data %d' % (w, h, kind, ds))
+        else:
+            rs, n = x.u('II', o + 8, 'records')
+            if rs != 24 or ds != n * rs:
+                raise Bad('records %d x %d, data %d' % (n, rs, ds))
+            x.stat('records', min(n, 1000) // 100 * 100)
+        hdr_used = {0: 12, 1: 12, 2: 20, 3: 16}[k]
+        x.take(o + hdr_used, 0x40 - hdr_used, 'section %d header padding' % k)
+        if any(x.b[o + hdr_used:o + 0x40]):
+            raise Bad('section %d header padding not zero' % k)
+        x.take(o + 0x40, ds, 'section %d data' % k)
+        o += 0x40 + ds
+    if o != len(x.b):
+        raise Bad('sections end at 0x%x, file 0x%x' % (o, len(x.b)))
+
+
+# ------------------------------------------------------------------------------------------------- Havok tagfiles
+def hk_vint(b, o):
+    """Havok's packed integer: 0xxxxxxx = 1 byte; 10xxxxxx = 2 bytes (14 bits); 110xxxxx = 3 bytes (21 bits);
+    11100xxx = 4 bytes (27 bits); 11101xxx = 5 bytes (35 bits); 11110xxx = 9 bytes, big-endian."""
+    c = b[o]
+    if not c & 0x80:
+        return c, o + 1
+    t = c >> 3
+    if 0x10 <= t <= 0x17:
+        return ((c << 8) | b[o + 1]) & 0x3FFF, o + 2
+    if 0x18 <= t <= 0x1B:
+        return ((c << 16) | (b[o + 1] << 8) | b[o + 2]) & 0x1FFFFF, o + 3
+    if t == 0x1C:
+        return ((c << 24) | (b[o + 1] << 16) | (b[o + 2] << 8) | b[o + 3]) & 0x7FFFFFF, o + 4
+    if t == 0x1D:
+        return ((c & 7) << 32) | struct.unpack_from('>I', b, o + 1)[0], o + 5
+    if t == 0x1E:
+        return struct.unpack_from('>Q', b, o + 1)[0] & 0x7FFFFFFFFFFFFFFF, o + 9 - 1 + 1 if False else o + 9
+    raise Bad('packed int 0x%x at 0x%x' % (c, o))
+
+
+def hk_sections(x, o, end, what):
+    """A tagfile section list: u32 big-endian (2 flag bits << 30 | size including this 8-byte header), 4-char tag."""
+    out = []
+    while o < end:
+        (sz,) = struct.unpack_from('>I', x.b, o)
+        tag = x.b[o + 4:o + 8].decode('latin1')
+        size = sz & 0x3FFFFFFF
+        x.take(o, 8, 'section header')
+        x.stat('section', (what, tag, sz >> 30))
+        if size < 8 or o + size > end:
+            raise Bad('section %s at 0x%x size %d' % (tag, o, size))
+        out.append((tag, o + 8, o + size))
+        o += size
+    if o != end:
+        raise Bad('sections overrun')
+    return out
+
+
+def hk_types(x, secs):
+    """Decode TST1 / FST1 (NUL-separated strings), TNA1 (type names + template parameters) and TBDY (type bodies);
+    every one must end exactly at its section's end. Returns {type index: (name, size, members)}."""
+    b = x.b
+    s, e = secs['TST1']
+    x.take(s, e - s, 'TST1')
+    tst = b[s:e].split(b'\0')
+    s, e = secs['FST1']
+    x.take(s, e - s, 'FST1')
+    fst = b[s:e].split(b'\0')
+    s, e = secs['TNA1']
+    o = s
+    n, o = hk_vint(b, o)
+    names = [None]
+    for i in range(1, n):
+        ni, o = hk_vint(b, o)
+        nt, o = hk_vint(b, o)
+        for _ in range(nt):
+            _, o = hk_vint(b, o)
+            _, o = hk_vint(b, o)
+        names.append(tst[ni].decode('latin1') if ni < len(tst) else '?')
+    if any(b[o:e]):
+        raise Bad('TNA1 has data after its last type')
+    x.take(s, e - s, 'TNA1')
+    s, e = secs['TBDY']
+    o = s
+    types = {}
+    while o < e:
+        ti, o = hk_vint(b, o)
+        if ti == 0:
+            continue
+        par, o = hk_vint(b, o)
+        fl, o = hk_vint(b, o)
+        sub = size = 0
+        mem = []
+        if fl & 1:
+            sub, o = hk_vint(b, o)
+        if fl & 2 and (sub & 0xF) >= 6:
+            _, o = hk_vint(b, o)
+        if fl & 4:
+            _, o = hk_vint(b, o)
+        if fl & 8:
+            size, o = hk_vint(b, o)
+            _, o = hk_vint(b, o)
+        if fl & 16:
+            _, o = hk_vint(b, o)
+        if fl & 32:
+            nm, o = hk_vint(b, o)
+            for _ in range(nm & 0xFFFF):
+                a, o = hk_vint(b, o)
+                mf, o = hk_vint(b, o)
+                if mf & 0x80:                       # one more packed int (3, 4 or 15 seen); meaning not known
+                    ex, o = hk_vint(b, o)
+                    x.stat('member extra', ex)
+                off, o = hk_vint(b, o)
+                t, o = hk_vint(b, o)
+                mem.append((a, mf, off, t))
+        if fl & 64:
+            ni, o = hk_vint(b, o)
+            for _ in range(ni):
+                _, o = hk_vint(b, o)
+                _, o = hk_vint(b, o)
+        if fl & 128:
+            _, o = hk_vint(b, o)
+        if fl & ~0xFF:
+            x.stat('TBDY unknown flag bits', fl & ~0xFF)
+        types[ti] = (names[ti] if ti < len(names) else '?', size, mem, par)
+        if x.collect is not None:
+            x.collect.append({'name': names[ti] if ti < len(names) else '?', 'parent': names[par] if 0 < par < len(names) else '',
+                              'flags': fl, 'format': sub, 'size': size,
+                              'members': [(fst[a].decode('latin1') if a < len(fst) else '?', mf, off,
+                                           names[t] if t < len(names) else '?') for a, mf, off, t in mem]})
+        x.stat('type', names[ti] if ti < len(names) else '?')
+    if o != e:
+        raise Bad('TBDY overrun')
+    x.take(s, e - s, 'TBDY')
+    return types
+
+
+def hk_size(types, t, depth=0):
+    """Byte size of a type: its own, else its parent's (typedefs like hkUint32 have only a parent)."""
+    while t in types and depth < 20:
+        nm, size, mem, par = types[t]
+        if size:
+            return size
+        t = par
+        depth += 1
+    return 0
+
+
+def check_tagfile(x, o, end, compendium=None):
+    secs = {}
+    for tag, s, e in hk_sections(x, o, end, 'top'):
+        secs[tag] = (s, e)
+        if tag in ('TYPE', 'INDX'):
+            for t2, s2, e2 in hk_sections(x, s, e, tag):
+                secs[t2] = (s2, e2)
+    b = x.b
+    types = compendium
+    if 'SDKV' in secs:
+        s, e = secs['SDKV']
+        x.take(s, e - s, 'SDKV')
+        x.stat('sdk version', b[s:e].decode('latin1'))
+    if 'TCID' in secs:
+        s, e = secs['TCID']
+        x.take(s, e - s, 'TCID')
+        x.stat('TCID ids', (e - s) // 8)
+    if 'TCRF' in secs:
+        s, e = secs['TCRF']
+        x.take(s, e - s, 'TCRF')
+    if 'TBDY' in secs:
+        types = hk_types(x, secs)
+    for tag in ('TPTR', 'TPAD'):
+        if tag in secs:
+            s, e = secs[tag]
+            if any(b[s:e]):
+                raise Bad(tag + ' not zero')
+            x.take(s, e - s, tag)
+    if 'THSH' in secs:
+        s, e = secs['THSH']
+        n, q = hk_vint(b, s)
+        for _ in range(n):
+            _, q = hk_vint(b, q)
+            q += 4
+        if q > e or any(b[q:e]):
+            raise Bad('THSH overrun')
+        x.take(s, e - s, 'THSH')
+    if 'DATA' in secs:
+        ds, de = secs['DATA']
+        cov = bytearray(de - ds)
+        if 'ITEM' in secs:
+            s, e = secs['ITEM']
+            if (e - s) % 12:
+                raise Bad('ITEM size')
+            x.take(s, e - s, 'ITEM')
+            for k in range(1, (e - s) // 12):
+                ft, off, cnt = struct.unpack_from('<3I', b, s + 12 * k)
+                t, kind = ft & 0xFFFFFF, ft >> 24
+                x.stat('item kind', kind)
+                size = hk_size(types or {}, t) * cnt
+                if off + size > de - ds:
+                    raise Bad('item %d runs past DATA' % k)
+                cov[off:off + size] = b'\x01' * size
+        if 'PTCH' in secs:
+            s, e = secs['PTCH']
+            q = s
+            while q < e:
+                t, n = struct.unpack_from('<2I', b, q)
+                offs = struct.unpack_from('<%dI' % n, b, q + 8)
+                if any(v >= de - ds for v in offs):
+                    raise Bad('patch outside DATA')
+                q += 8 + 4 * n
+            if q != e:
+                raise Bad('PTCH overrun')
+            x.take(s, e - s, 'PTCH')
+        x.take(ds, de - ds, 'DATA')
+        tot = de - ds
+        x.stat('DATA bytes', 'total')
+        x.stats['DATA coverage']['items'] += cov.count(1)
+        x.stats['DATA coverage']['all'] += tot
+        nz = sum(1 for i in range(tot) if not cov[i] and b[ds + i])
+        x.stats['DATA coverage']['uncovered non-zero'] += nz
+    return types
+
+
+def check_havok(x):
+    """Havok 2022 ("20220200") tagfiles: .trcol / .hkx / unnamed "havok" (a TAG0 tree), and .trnm (a list of named
+    blobs: u32 count, then per blob u32 name length, name, u32 size, blob; blob 0 "TypeCompendium" is a TCM0 holding the
+    types the other TAG0 blobs refer to through TCRF)."""
+    b = x.b
+    if b[4:8] in (b'TAG0', b'TCM0'):
+        (sz,) = struct.unpack_from('>I', b, 0)
+        if (sz & 0x3FFFFFFF) != len(b):
+            raise Bad('TAG0 size')
+        x.take(0, 8, 'TAG0 header')
+        check_tagfile(x, 8, len(b))
+        return
+    (n,) = x.u('I', 0, 'blob count')
+    o = 4
+    comp = None
+    for k in range(n):
+        (ln,) = x.u('I', o, 'name length')
+        x.take(o + 4, ln, 'name')
+        name = b[o + 4:o + 4 + ln].decode('latin1')
+        o += 4 + ln
+        (size,) = x.u('I', o, 'blob size')
+        o += 4
+        tag = b[o + 4:o + 8]
+        x.take(o, 8, tag.decode('latin1') + ' header')
+        x.stat('blob', (k, name, tag.decode('latin1')))
+        t = check_tagfile(x, o + 8, o + size, comp)
+        if tag == b'TCM0':
+            comp = t
+        o += size
+    if o != len(b):
+        raise Bad('blobs end at 0x%x' % o)
+
+
+CHECKERS = {'dat': check_dat_any, 'tbl': check_tbl, 'trtx': check_trtx, 'imap': check_imap, 'havok': check_havok, 'trcol': check_havok, 'hkx': check_havok, 'trnm': check_havok}
 
 
 def run(kind, d, show=10):

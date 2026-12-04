@@ -254,7 +254,14 @@ class Reader:
         if vt not in self.vtables:
             self.mark[vt:vt + vl] = b'\x01' * vl
             self.vtables.add(vt)
-        self.take(p, tl, 'table ' + typ)
+        if self.objs.get(p) == -tl:
+            self.shared += 1
+        else:
+            # only the soffset and each field's own bytes count as explained: a field read with too narrow a type
+            # leaves its other bytes unmarked, and a non-zero leftover fails the file
+            self.take(p, 4, 'table ' + typ)
+            self.objs[p] = -tl
+        self.need(p, tl, 'table ' + typ)
         fields = {f.slot: f for f in self.s.tables[typ]}
         nslots = (vl - 4) // 2
         out = {}
@@ -272,6 +279,13 @@ class Reader:
             s, _ = self.s.size_align(f.type)
             if fo + s > tl:
                 raise ReadError('%s.%s: field runs past the table' % (typ, f.name))
+            if fo < 4:
+                raise ReadError('%s.%s: field inside the soffset' % (typ, f.name))
+            if self.objs.get(-(p + fo)) is None:
+                self.objs[-(p + fo)] = s
+                if self.mark.find(1, p + fo, p + fo + s) >= 0:
+                    raise ReadError('%s.%s: field overlaps another field' % (typ, f.name))
+                self.mark[p + fo:p + fo + s] = b'\x01' * s
             out[f.name] = self.value(f, p + fo, key + '.' + f.name, out)
         if self.stats is not None:
             for f in self.s.tables[typ]:
