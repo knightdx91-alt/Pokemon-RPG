@@ -50,10 +50,24 @@ def sniff(b):
     if len(b) < 8:
         return 'tiny'
     h = b[:4]
+    if b[4:8] == b'TAG0':
+        return 'havok'                       # Havok tagfile: u32 big-endian size + "TAG0"
+    if b[8:24] == b'TypeCompendium':
+        return 'havok'
     if all(32 <= c < 127 for c in h):
         return 'magic:' + h.decode()
     # FlatBuffer: root offset, optional 4-char file identifier, vtable before the root table
     root = struct.unpack_from('<I', b, 0)[0]
+    if root == 4 and len(b) > 12:
+        root = 4
+        try:
+            vt = root - struct.unpack_from('<i', b, root)[0]
+            if 0 <= vt < len(b) - 4:
+                vlen, tlen = struct.unpack_from('<HH', b, vt)
+                if 4 <= vlen < 512 and vlen % 2 == 0:
+                    return 'fb'
+        except struct.error:
+            pass
     if 8 <= root < len(b) - 4 and root % 4 == 0:
         try:
             soff = struct.unpack_from('<i', b, root)[0]
@@ -94,6 +108,24 @@ def _worker(args):
             files.append((h, comp, len(data), size, sniff(d), strings_of(d)))
         res.append((pi, files))
     return res
+
+
+def resniff(root, work):
+    """Identify the still-unnamed files again with the current sniff() (cheaper than a full scan)."""
+    rf = tr.Romfs(root)
+    found = pickle.load(open(os.path.join(work, 'names.pkl'), 'rb'))
+    by_pack = collections.defaultdict(list)
+    for h, k in rf.file_index.items():
+        if h not in found:
+            by_pack[rf.file_pack[k]].append(h)
+    out = {}
+    for pi in sorted(by_pack, key=lambda i: rf.pack_off[i] or 0):
+        d = rf.pack(pi)
+        for h in by_pack[pi]:
+            if h in d:
+                out[h] = sniff(d[h])
+    pickle.dump(out, open(os.path.join(work, 'resniff.pkl'), 'wb'))
+    print('resniffed', len(out), collections.Counter(out.values()).most_common(8))
 
 
 def scan(root, work):
@@ -454,6 +486,7 @@ FORMATS = {
     'bflyt': 'UI layout (Nintendo ui2d; tools/ui2d.py)',
     'bflan': 'UI layout animation (Nintendo ui2d)',
     'bflim': 'UI image (Nintendo)',
+    'sarc': 'Nintendo SARC archive (ui2d: bflyt / bflan / bntx of one view)',
     'bfbs': 'FlatBuffers binary schema (describes another FlatBuffer file type)',
     'bfsar': 'Sound archive (Nintendo)',
     'blua': 'Lua 5.4 bytecode: the game scripts (Haxe output)',
@@ -484,16 +517,33 @@ FORMATS = {
     'ccdata': 'Person record: which face / hair / outfit parts and colour presets a character uses (tools/za_people.py)',
     'trnm': 'Navigation mesh (field/navmesh)',
     'bfcpx': 'Font container (points at the font files used per language)', 'bfotf': 'OpenType font (Nintendo-wrapped)',
+    'traef': 'Animation events: sound / voice / effect events on a clip\'s frames, with typed parameters (format-notes.md)',
+    'trcrv': 'Animation curves: keyed float curves for a clip',
+    'tracs': 'Animation state machine: layers, states, transitions and their conditions',
+    'tracl': 'Animation layers and the bones they drive', 'tracr': 'Animation clip list: clip name -> tranm / tracm / traef files',
+    'tracp': 'Animation parameters: named variables and setters', 'tracn': 'Animation set root: names the set\'s tracs / tracl / spring files',
+    'trtml': 'Timeline: frame-timed commands (bullets, animations, colour blends, labels) for moves, cutscenes, effects',
+    'tralk': 'Look-at: head / eye tracking joints, limits, eye UV movement', 'trslp': 'Slope adaptation settings',
+    'trssp': 'Spring bones (jiggle physics) and their collision capsules', 'trbik': 'Foot IK: leg chains and limits',
+    'trmdt': 'Motion-detector list (points at a .trmdd)', 'trmdd': 'Motion detector: footstep contact thresholds and sounds',
+    'trmae': 'Effect attach points: joint -> particle file', 'truno': 'Ride / mount settings', 'trspn': 'Small per-form setting',
+    'trbsm': 'Small per-form setting (empty in this game)', 'trslt': 'Small per-form setting (empty in this game)',
+    'trcma': 'Cutscene camera animation', 'trabb': 'AI blackboard: the variables a behaviour uses, with defaults',
+    'trvat': 'Vertex animation textures (townsfolk talking loops)', 'ccdatam': 'Person preset list -> .ccdata + variation',
+    'trhcl': 'Collision layers: ids, names and which collide', 'trcol': 'Collision (Havok tagfile, hknp shapes)',
+    'imap': 'AI influence map grid for a battle area', 'trlgt': 'Lights (point / spot / height-map) and their settings',
+    'ptcl': 'Particle effects (Nintendo VFXB effect binary)', 'havok': 'Havok tagfile (collision, navmesh, physics data)',
+    'trsha': 'Shader definition: shader name -> programs, settings, defaults', 'trcrv_': '',
     'trscn': 'Scene: object placements and components (FlatBuffer)', 'trsot': 'Scene object template',
     'trsog': 'Scene object group', 'trenv': 'Environment / lighting settings', 'trlgt': 'Light settings',
     'trsky': 'Sky settings', 'trcam': 'Camera settings', 'trmcl': 'Model collision', 'trpt': 'Particle',
 }
 
 MAGICS = {
-    'magic:BNTX': 'bntx', 'magic:SARC': 'sarc (ui2d archive of bflyt / bflan / bntx)', 'magic:FLYT': 'bflyt',
+    'magic:BNTX': 'bntx', 'magic:SARC': 'sarc', 'magic:FLYT': 'bflyt',
     'magic:FLAN': 'bflan', 'magic:BKHD': 'Wwise bank', 'magic:AKPK': 'Wwise package', 'magic:RIFF': 'RIFF (wav / wem)',
     'magic:FFNT': 'bffnt', 'magic:BNSH': 'bnsh', 'magic:FRES': 'bfres', 'magic:Yaz0': 'Yaz0-compressed',
-    'magic:EFTB': 'Nintendo effect binary', 'magic:VFXB': 'Nintendo effect binary (VFXB)', 'magic:MsgS': 'msbt',
+    'magic:EFTB': 'Nintendo effect binary', 'magic:VFXB': 'ptcl', 'fb:BFBS': 'bfbs', 'magic:MsgS': 'msbt',
     'magic:FWAV': 'bfwav', 'magic:FSTM': 'bfstm', 'magic:OggS': 'Ogg', 'magic:HKXT': 'Havok',
 }
 
@@ -549,9 +599,11 @@ def write(root, work, outd):
     by_path = {v: k for k, v in found.items()}
     info = {}
     strings = {}
+    rs = os.path.join(work, 'resniff.pkl')
+    resniff = pickle.load(open(rs, 'rb')) if os.path.exists(rs) else {}
     for pi, files in sc_.items():
         for h, comp, csz, size, fmt, ss in files or []:
-            info[h] = (pi, comp, csz, size, fmt)
+            info[h] = (pi, comp, csz, size, resniff.get(h, fmt))
             strings[h] = ss
     pack_main = {}
     for h, p in found.items():
@@ -698,5 +750,7 @@ if __name__ == '__main__':
         names(sys.argv[2], sys.argv[3], sys.argv[4:])
     elif cmd == 'code':
         code(sys.argv[2], sys.argv[3])
+    elif cmd == 'resniff':
+        resniff(sys.argv[2], sys.argv[3])
     elif cmd == 'write':
         write(sys.argv[2], sys.argv[3], sys.argv[4])
