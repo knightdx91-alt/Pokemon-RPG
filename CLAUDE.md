@@ -1461,3 +1461,6 @@ git works).
   the one prompt (Talk wins). (2) Every ZaMenu page has a B guide in the bottom bar: Summary, Pokédex, Map and Trainer Card gained
   "Ⓑ Back" (sc "bar" items ["button_b", "Back", _pop]); the main menu has "Ⓑ Close", the bag / shop / help / settings already had theirs.
   The phone's back gesture also goes back one page.
+- v0.4.103 (owner: "Instead of showing the B just show the words"): ZaMenu's guide bars (the bottom bar `_apply_bar` and the in-page
+  guides `_guides`) hide each guide's button mark (cmn_opguide_parts_00 P_option_ds_00) unless a controller is connected
+  (`ZaMenu.pad_marks()` = Input.get_connected_joypads() not empty); words-only guides sit BAR_GAP_WORDS 44 apart (76 with marks).

@@ -572,6 +572,10 @@ func _guides(sc: Dictionary, holder: String, items: Array) -> void:
 		var t := g.pane("T_option_00")
 		if t:
 			t.text = String(it[2])
+		var mark := g.pane("P_option_ds_00")
+		if mark:
+			mark.force_hidden = not pad_marks()
+			mark.apply()
 		gs.append({"hit": gp, "cb": it[3]})
 	sc["guides"] = gs
 
@@ -636,12 +640,17 @@ func _apply_bar(sc: Dictionary) -> void:
 		var t := g.pane("T_option_00")
 		if t:
 			t.text = String(it[1])
+		# a phone has no B / L / R buttons: just the words (the button marks come back with a controller)
+		var mark := g.pane("P_option_ds_00")
+		if mark:
+			mark.force_hidden = not pad_marks()
+			mark.apply()
 		var tw := t.text_width() if t else 120.0
 		if first:
 			x = gp.p_pos.x
 			first = false
 		else:
-			x -= tw + BAR_GAP
+			x -= tw + (BAR_GAP if pad_marks() else BAR_GAP_WORDS)
 		gp.p_pos.x = x
 		gp.apply()
 		gs.append({"hit": gp, "cb": it[2], "bar": true})
@@ -649,6 +658,11 @@ func _apply_bar(sc: Dictionary) -> void:
 
 ## Space between two guides: the button icon, its gap to the label and the space before the next one.
 const BAR_GAP := 76.0
+const BAR_GAP_WORDS := 44.0
+
+## Button marks (Ⓑ, Ⓛ, ...) only when a controller is connected; on touch the guides are words you tap.
+static func pad_marks() -> bool:
+	return not Input.get_connected_joypads().is_empty()
 
 ## A row made from a button part of `u` named `part` (its box is the part pane's).
 static func row_of(u: Ui2d, part: String) -> Dictionary:
