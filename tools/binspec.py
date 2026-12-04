@@ -366,12 +366,15 @@ def hk_types(x, secs):
             _, o = hk_vint(b, o)
         if fl & 32:
             nm, o = hk_vint(b, o)
+            if nm >> 16:
+                x.stat('member count high bits by type', (names[ti] if ti < len(names) else '?', nm >> 16, nm & 0xFFFF))
             for _ in range(nm & 0xFFFF):
                 a, o = hk_vint(b, o)
                 mf, o = hk_vint(b, o)
                 if mf & 0x80:                       # one more packed int (3, 4 or 15 seen); meaning not known
                     ex, o = hk_vint(b, o)
                     x.stat('member extra', ex)
+                    x.stat('member extra by member', (names[ti] if ti < len(names) else '?', fst[a].decode('latin1') if a < len(fst) else '?', ex))
                 off, o = hk_vint(b, o)
                 t, o = hk_vint(b, o)
                 mem.append((a, mf, off, t))
@@ -723,11 +726,13 @@ def check_sarc(x):
             x.take(k, k2 - k, 'name padding')
             ext = name.rsplit(b'.', 1)[-1].decode('latin1') if b'.' in name else ''
             x.stat('file extension', ext)
-        ranges.append((data + s0, data + e0))
+        else:
+            ext = ''
+        ranges.append((data + s0, data + e0, ext))
     k = x.mark.rfind(1, 0, data) + 1
     x.pad(k, data - k, 'padding before data')
     k = data
-    for s0, e0 in sorted(ranges):
+    for s0, e0, ext in sorted(ranges):
         x.pad(k, s0 - k, 'padding between files')
         if e0 > len(b) or s0 > e0:
             raise Bad('file range')
@@ -739,6 +744,16 @@ def check_sarc(x):
             if y.leftovers():
                 raise Bad('embedded BNTX has unexplained bytes')
             x.stat('embedded BNTX checked', 1)
+        elif ext == 'bushvt':
+            y = Bytes(sub)
+            check_bushvt(y)
+            x.stat('embedded bushvt checked', 1)
+        elif sub[:4] in (b'FLYT', b'FLAN', b'BNSH'):
+            y = Bytes(sub)
+            {b'FLYT': check_bflyt, b'FLAN': check_bflan, b'BNSH': check_bnsh}[sub[:4]](y)
+            if y.leftovers():
+                raise Bad('embedded %s has unexplained bytes' % sub[:4].decode())
+            x.stat('embedded %s checked' % sub[:4].decode(), 1)
         elif sub[:4] == b'FCPX':
             y = Bytes(sub)
             check_bfcpx(y)
@@ -1276,7 +1291,385 @@ def check_ptcl(x):
         k2 = e
 
 
-CHECKERS = {'dat': check_dat_any, 'tbl': check_tbl, 'trtx': check_trtx, 'imap': check_imap, 'havok': check_havok, 'trcol': check_havok, 'hkx': check_havok, 'trnm': check_havok, 'bntx': check_bntx, 'blua': check_blua, 'sarc': check_sarc, 'arc': check_sarc, 'bfcpx': check_bfcpx, 'bffnt': check_bffnt, 'bfotf': check_bfotf, 'bnsh': check_bnsh, 'ptcl': check_ptcl}
+# ----------------------------------------------------------------------------------------------------------- bflan
+def ui2d_usd1(x, o, hdr_taken=False):
+    """usd1 user data: tag, u32 size, u16 count, u16 0, then count x 12-byte entries (u32 name offset, u32 data offset,
+    both relative to the entry; u16 data count; u8 type 0 string / 1 s32 / 2 f32; u8 0). Returns the block end."""
+    b = x.b
+    if hdr_taken:
+        tag, sz = struct.unpack_from('<4sI', b, o)
+        n, z = x.u('HH', o + 8, 'usd1 count')
+    else:
+        tag, sz, n, z = x.u('4sIHH', o, 'usd1 header')
+    if tag != b'usd1' or z:
+        raise Bad('usd1')
+    targets = set()
+    for i in range(n):
+        e = o + 12 + 12 * i
+        no, do = struct.unpack_from('<II', b, e)
+        targets.update((e + no, e + do))
+    for i in range(n):
+        e = o + 12 + 12 * i
+        no, do, cnt, ty, z2 = x.u('IIHBB', e, 'usd1 entry')
+        x.stat('user data type', ty)
+        k = b.index(b'\0', e + no)
+        x.take(e + no, k - e - no + 1, 'user data name')
+        x.stat('user data name', b[e + no:k].decode('latin1'))
+        if ty == 0:
+            x.take(e + do, cnt, 'user data string')
+            if b[e + do + cnt] == 0:
+                x.take(e + do + cnt, 1, 'NUL')
+        elif ty in (1, 2):
+            x.u('%d%s' % (cnt, 'i' if ty == 1 else 'f'), e + do, 'user data values')
+        elif ty == 3:
+            # "ui2dsys" system data: u16 0, u16 item count, item offsets (relative to the block); item = u32 kind + data.
+            d = e + do
+            v, c = x.u('HH', d, 'system data header')
+            its = [d + x.u('I', d + 4 + 4 * j, 'system item offset')[0] for j in range(c)]
+            for io in its:
+                en = min([t for t in targets | set(its) if t > io] + [o + struct.unpack_from('<I', b, o + 4)[0]])
+                kind = x.u('I', io, 'system item kind')[0]
+                x.stat('system item kind', kind)
+                if kind == 0:
+                    n2 = x.u('I', io + 4, 'string count')[0]
+                    for j in range(n2):
+                        so = io + x.u('I', io + 8 + 4 * j, 'string offset')[0]
+                        k2 = b.index(b'\0', so)
+                        x.take(so, k2 - so + 1, 'system string')
+                else:
+                    last = max([q for q in range(io + 4, en) if b[q]] or [io + 3])
+                    x.take(io + 4, last - io - 3, 'system item %d data (kept whole)' % kind)
+        else:
+            raise Bad('user data type %d' % ty)
+    return o + sz
+
+
+def ui2d_info(x, io):
+    """Animation info: tag (FLPA FLVC ...), u8 target count, 3 pad, target offsets (relative to the info); target: u8 index,
+    u8 target, u8 curve (0 constant, 1 step, 2 hermite), pad, u16 key count, pad, u32 key offset (relative to the target)."""
+    itag, nt, z6, z7 = x.u('4sBBH', io, 'info')
+    x.stat('info tag', itag.decode('latin1'))
+    for q in range(nt):
+        to = io + x.u('I', io + 8 + 4 * q, 'target offset')[0]
+        idx, tgt, curve, z8, nk, z9, ko = x.u('BBBBHHI', to, 'target')
+        x.stat('curve', curve)
+        if curve == 2:
+            x.u('%df' % (3 * nk), to + ko, 'hermite keys (frame, value, slope)')
+        elif curve == 1:
+            for kk in range(nk):
+                x.u('fHH', to + ko + 8 * kk, 'step key (frame, value)')
+        elif curve == 0:
+            x.u('%df' % (2 * nk), to + ko, 'constant keys')
+        else:
+            raise Bad('curve %d' % curve)
+
+
+def check_bflan(x):
+    """ui2d layout animation (FLAN v9): pat1 (animation tag: order, groups, frame range) and pai1 (animation info:
+    frame count, loop, textures, per-pane / per-material entries -> tagged infos -> targets -> key frames)."""
+    b = x.b
+    m, bom, hs, ver, size, ns, z = x.u('4sHHIIHH', 0, 'header')
+    if m != b'FLAN' or bom != 0xFEFF or hs != 0x14 or size != len(b) or z:
+        raise Bad('FLAN header')
+    x.stat('version', '%#x' % ver)
+    o = hs
+
+    def name(a, n, what):
+        x.take(a, n, what)
+        if any(b[b.index(b'\0', a, a + n) if b'\0' in b[a:a + n] else a + n:a + n]):
+            raise Bad('name padding')
+
+    for i in range(ns):
+        tag, sz = x.u('4sI', o, 'section header')
+        if tag == b'pat1':
+            order, ng, no, go, ud, st, en, bind, z2, z3 = x.u('HHIIIhhBBH', o + 8, 'pat1')
+            x.stat('pat1 child binding', bind)
+            x.stat('pat1 user data offset', ud)
+            if z2 or z3:
+                raise Bad('pat1 reserved')
+            if ud:
+                ui2d_usd1(x, o + ud)
+            e = b.index(b'\0', o + no)
+            x.take(o + no, e - o + 1 - no, 'tag name')
+            x.pad(e + 1, o + go - e - 1, 'tag name padding')
+            for g in range(ng):
+                name(o + go + 36 * g, 36, 'group name')
+            pe = o + (ud if ud else sz)
+            x.pad(o + go + 36 * ng, pe - (o + go + 36 * ng), 'pat1 padding')
+        elif tag == b'pai1':
+            fr, loop, z4, ntex, nent, eo = x.u('HBBHHI', o + 8, 'pai1')
+            x.stat('loop', loop)
+            tt = o + 0x14
+            tend = tt
+            for t in range(ntex):
+                to = x.u('I', tt + 4 * t, 'texture name offset')[0]
+                e = b.index(b'\0', tt + to)
+                x.take(tt + to, e - tt - to + 1, 'texture name')
+                tend = max(tend, e + 1)
+            tend = max(tend, tt + 4 * ntex)
+            x.pad(tend, o + eo - tend, 'texture names padding')
+            for k in range(nent):
+                en_ = o + x.u('I', o + eo + 4 * k, 'entry offset')[0]
+                name(en_, 28, 'entry name')
+                ni, kind, z5 = x.u('BBH', en_ + 28, 'entry info count, kind')
+                x.stat('entry kind', kind)
+                for j in range(ni):
+                    io = en_ + x.u('I', en_ + 32 + 4 * j, 'info offset')[0]
+                    ui2d_info(x, io)
+        else:
+            raise Bad('section %r' % tag)
+        o += sz
+    m2 = x.mark
+    k2 = 0
+    while True:
+        k2 = m2.find(0, k2)
+        if k2 < 0:
+            break
+        e = m2.find(1, k2)
+        e = len(b) if e < 0 else e
+        if any(b[k2:e]):
+            raise Bad('unexplained non-zero bytes at %#x (%d)' % (k2, e - k2))
+        x.take(k2, e - k2, 'zero (alignment)')
+        k2 = e
+
+
+# ----------------------------------------------------------------------------------------------------------- bflyt
+def ui2d_pane(x, o):
+    """The 76-byte pane base at section + 8: u8 flags, u8 origin, u8 alpha, u8 scale flags, name[24], user info[8],
+    translate xyz, rotate xyz, scale xy, size wh (f32)."""
+    fl, org, al, fl2 = x.u('BBBB', o + 8, 'pane flags, origin, alpha, flags 2')
+    x.take(o + 12, 24, 'pane name')
+    x.take(o + 36, 8, 'pane user info')
+    x.u('10f', o + 44, 'translate xyz, rotate xyz, scale xy, size wh')
+    x.stat('pane flags', fl)
+    return o + 84
+
+
+def ui2d_names(x, o, sz, what):
+    """txl1 / fnl1: u16 count, u16 0, count x u32 offsets (relative to the table at +0xC), names."""
+    n, z = x.u('HH', o + 8, what + ' count')
+    for i in range(n):
+        no = x.u('I', o + 12 + 4 * i, what + ' name offset')[0]
+        a = o + 12 + no
+        e = x.b.index(b'\0', a)
+        x.take(a, e - a + 1, what + ' name')
+
+
+BFLYT_TODO = set()
+
+
+def check_bflyt(x):
+    """ui2d layout (FLYT v9): header + sections; panes nest with pas1 / pae1, groups with grs1 / gre1."""
+    b = x.b
+    m, bom, hs, ver, size, ns, z = x.u('4sHHIIHH', 0, 'header')
+    if m != b'FLYT' or bom != 0xFEFF or hs != 0x14 or size != len(b) or z:
+        raise Bad('FLYT header')
+    x.stat('version', '%#x' % ver)
+    o = hs
+    def section(o):
+        tag, sz = x.u('4sI', o, 'section header')
+        t = tag.decode('latin1')
+        x.stat('section', t)
+        if tag == b'lyt1':
+            org, z1, z2 = x.u('BBH', o + 8, 'origin type')
+            x.u('4f', o + 12, 'layout size wh, parts size wh')
+            e = b.index(b'\0', o + 28)
+            x.take(o + 28, e - o - 27, 'layout name')
+        elif tag in (b'txl1', b'fnl1'):
+            ui2d_names(x, o, sz, 'texture' if tag == b'txl1' else 'font')
+        elif tag in (b'pas1', b'pae1', b'grs1', b'gre1'):
+            if sz != 8:
+                raise Bad('%s size' % t)
+        elif tag in (b'pan1', b'bnd1', b'scr1'):
+            ui2d_pane(x, o)
+            if sz != 84:
+                raise Bad('%s size %d' % (t, sz))
+        elif tag == b'pic1':
+            e = ui2d_pane(x, o)
+            x.u('4I', e, 'vertex colours (RGBA8 x 4)')
+            mi, nc, f = x.u('HBB', e + 16, 'material index, tex coord count, flags')
+            x.stat('pic1 flags', f)
+            x.u('%df' % (8 * nc), e + 20, 'tex coords (4 corners x uv)')
+            if e + 20 + 32 * nc != o + sz:
+                raise Bad('pic1 size')
+        elif tag == b'grp1':
+            x.take(o + 8, 34, 'group name')
+            n = x.u('H', o + 42, 'group pane count')[0]
+            for k in range(n):
+                x.take(o + 44 + 24 * k, 24, 'group pane name')
+            if o + 44 + 24 * n != o + sz:
+                raise Bad('grp1 size')
+        elif tag == b'usd1':
+            ui2d_usd1(x, o, True)
+        elif tag == b'mat1':
+            n, z1 = x.u('HH', o + 8, 'material count')
+            offs = [o + x.u('I', o + 12 + 4 * k, 'material offset')[0] for k in range(n)]
+            for k, m0 in enumerate(offs):
+                end = offs[k + 1] if k + 1 < n else o + sz
+                x.take(m0, 28, 'material name')
+                fl, ext = x.u('II', m0 + 28, 'material flags, extra flags')
+                x.stat('material flag bits', tuple(i for i in range(32) if fl >> i & 1 and i > 8))
+                x.stat('material extra flags', '%#x' % ext)
+                q = m0 + 36
+                x.u('II', q, 'black colour, white colour')
+                q += 8
+                for _ in range(fl & 3):
+                    x.u('HBB', q, 'texture map (texture, wrap s, wrap t)'); q += 4
+                for _ in range(fl >> 2 & 3):
+                    x.u('5f', q, 'texture SRT (translate xy, rotate, scale xy)'); q += 20
+                for _ in range(fl >> 4 & 3):
+                    x.u('BBH12B', q, 'tex coord gen (matrix, source, 0, 12 bytes)'); q += 16
+                for _ in range(fl >> 6 & 7):
+                    x.u('4B', q, 'TEV stage'); q += 4
+                if fl >> 9 & 1:
+                    x.u('B3xf', q, 'alpha compare (function, reference)'); q += 8
+                if fl >> 10 & 1:
+                    x.u('4B', q, 'blend mode (op, src, dst, logic)'); q += 4
+                if fl >> 12 & 1:
+                    x.u('4B', q, 'alpha blend mode'); q += 4
+                if fl >> 14 & 1:
+                    x.u('3f', q, 'indirect (rotate, scale xy)'); q += 12
+                for _ in range(fl >> 15 & 3):
+                    x.u('5f', q, 'projection map (5 x f32)'); q += 20
+                if fl >> 17 & 1:
+                    x.u('II', q, 'font shadow (black, white)'); q += 8
+                if fl >> 19 & 1:
+                    n19 = 28 + 16 * (fl >> 6 & 7)
+                    x.take(q, n19, 'detailed combiner (28 + 16 per TEV stage, kept whole)'); q += n19
+                if q < end:
+                    x.take(q, end - q, 'TODO material tail')
+                    x.stat('material tail', (tuple(i for i in range(17, 32) if fl >> i & 1), end - q))
+                elif q > end:
+                    raise Bad('material overruns')
+        elif tag == b'txt1':
+            e = ui2d_pane(x, o)
+            buf, sb, mi, fi, pos, al, tf, z1 = x.u('HHHHBBBB', e, 'text: buffer bytes, string bytes, material, font, position, alignment, flags, 0')
+            x.stat('txt1 flags', tf)
+            x.u('f', e + 12, 'italic ratio')
+            to = x.u('I', e + 16, 'text offset')[0]
+            x.u('II4f', e + 20, 'colours top / bottom, font size xy, character space, line space')
+            tid = x.u('I', e + 44, 'text id offset')[0]
+            x.u('4fIIf', e + 48, 'shadow offset xy, scale xy, colours top / bottom, italic ratio')
+            lw, pct = x.u('II', e + 76, 'line width offset, per-character transform offset')
+            x.stat('txt1 has text id / line width / per-char transform', (bool(tid), bool(lw), bool(pct)))
+            if to:
+                x.take(o + to, sb, 'text (UTF-16, NUL-terminated)')
+            if tid:
+                k = b.index(b'\0', o + tid)
+                x.take(o + tid, k - o - tid + 1, 'text id (message label)')
+            if lw:
+                raise Bad('txt1 line width table not seen before')
+            if pct:
+                hdr = x.u('ffBBBBI3I', o + pct, 'per-character transform: offset, width, loop, origin v, has info, 0, 4 x u32')
+                x.stat('per-char transform header', tuple(round(v, 3) if isinstance(v, float) else v for v in hdr))
+                ui2d_info(x, o + pct + 0x20)
+        elif tag == b'wnd1':
+            e = ui2d_pane(x, o)
+            x.u('4h4H', e, 'window: content inflation l r t b, frame size l r t b')
+            nf, wf, z1, co, fo = x.u('BBHII', e + 16, 'frame count, window flags, 0, content offset, frame table offset')
+            x.stat('wnd1 frames / flags', (nf, wf))
+            x.u('4I', o + co, 'content vertex colours')
+            mi, nc, z2 = x.u('HBB', o + co + 16, 'content material, tex coord count, 0')
+            x.u('%df' % (8 * nc), o + co + 20, 'content tex coords')
+            q = o + co + 20 + 32 * nc
+            for k in range(nf):
+                fr = o + x.u('I', o + fo + 4 * k, 'frame offset')[0]
+                fm, flip, z3 = x.u('HBB', fr, 'frame material, texture flip, 0')
+                x.stat('frame flip', flip)
+                q = max(q, fr + 4)
+            if q != o + sz and any(b[q:o + sz]):
+                x.stat('wnd1 tail', o + sz - q)
+        elif tag == b'ctl1':
+            n = x.u('I', o + 8, 'ctl1 record count')[0]
+            for k in range(n):
+                r = o + 12 + 0x30 * k
+                a_, c_ = x.u('II', r, 'pane name offsets (first, second)')
+                for no in sorted({a_, c_}):         # both may name the same string
+                    kk = b.index(b'\0', o + no)
+                    if not x.mark[o + no]:
+                        x.take(o + no, kk - o - no + 1, 'pane name')
+                fv = x.u('6f', r + 8, 'ctl1 record: 6 x f32 (0, 0, 0, 0, 0, 0 or 0, 0, 1, 1, 1, 1)')
+                x.stat('ctl1 record floats', fv)
+                v = x.u('4BIIf', r + 32, 'ctl1 record values')
+                x.stat('ctl1 record values', v)
+        elif tag == b'ali1':
+            e = ui2d_pane(x, o)
+            ha, z1, z2, gap, fl = x.u('BBHfI', e, 'alignment: horizontal mode, 0, 0, spacing, flags')
+            x.stat('ali1 mode / flags', (ha, fl))
+        elif tag == b'cnt1':
+            def strz(a, what):
+                k = b.index(b'\0', a)
+                x.take(a, k - a + 1, what)
+            cno, po, npn, nan, ppo, apo = x.u('IIHHII', o + 8, 'control header')
+            strz(o + 0x1C, 'control user name')
+            strz(o + cno, 'control name')
+            for k in range(npn):
+                x.take(o + po + 24 * k, 24, 'bound pane name')
+            ao = o + po + 24 * npn
+            for k in range(nan):
+                strz(ao + x.u('I', ao + 4 * k, 'animation name offset')[0], 'bound animation name')
+            for base, cnt, what in ((o + ppo, npn, 'pane parameter name'), (o + apo, nan, 'animation parameter name')):
+                for k in range(cnt):
+                    strz(base + x.u('I', base + 4 * k, what + ' offset')[0], what)
+            x.stat('control', b[o + 0x1C:b.index(b'\0', o + 0x1C)].decode('latin1'))
+        elif tag == b'prt1':
+            e = ui2d_pane(x, o)
+            n, mx, my = x.u('Iff', e, 'part property count, magnify xy')
+            q = e + 12
+            for k in range(n):
+                x.take(q, 24, 'property pane name')
+                us, bu, mu, z1, po, uo, bo = x.u('BBBBIII', q + 24, 'usage flags, offsets: pane, user data, basic info')
+                x.stat('prt1 usage', (us, bu, mu, bool(po), bool(uo), bool(bo)))
+                if po:
+                    section(o + po)
+                if uo:
+                    ui2d_usd1(x, o + uo)
+                if bo:
+                    x.take(o + bo, 8, 'basic info: user info')
+                    x.u('10fB3x', o + bo + 8, 'basic info: translate xyz, rotate xyz, scale xy, size wh, alpha')
+                q += 40
+            k2 = b.index(b'\0', q)
+            x.take(q, k2 - q + 1, 'part layout name')
+        else:
+            BFLYT_TODO.add(t)
+            x.take(o + 8, sz - 8, 'TODO ' + t)
+            x.stat('TODO', t)
+        return sz
+    for i in range(ns):
+        sz = section(o)
+        o += sz
+    if o != len(b):
+        raise Bad('sections do not end at the file end')
+    m2 = x.mark
+    k2 = 0
+    while True:
+        k2 = m2.find(0, k2)
+        if k2 < 0:
+            break
+        e = m2.find(1, k2)
+        e = len(b) if e < 0 else e
+        if any(b[k2:e]):
+            raise Bad('unexplained non-zero bytes at %#x (%d)' % (k2, e - k2))
+        x.take(k2, e - k2, 'zero (alignment / name padding)')
+        k2 = e
+
+
+def check_bushvt(x):
+    """ui2d user-shader variation table (.bushvt, inside UI archives): u32 record count, then records of a 4-char tag
+    ("NORM", "DRSH" ...), u32 value count and that many u32 values."""
+    b = x.b
+    n = x.u('I', 0, 'record count')[0]
+    q = 4
+    for i in range(n):
+        tag, c = x.u('4sI', q, 'record tag, value count')
+        x.stat('bushvt tag / count', (tag.decode('latin1'), c))
+        x.u('%dI' % c, q + 8, 'values')
+        q += 8 + 4 * c
+    if q != len(b):
+        raise Bad('bushvt size')
+
+
+CHECKERS = {'dat': check_dat_any, 'tbl': check_tbl, 'trtx': check_trtx, 'imap': check_imap, 'havok': check_havok, 'trcol': check_havok, 'hkx': check_havok, 'trnm': check_havok, 'bntx': check_bntx, 'blua': check_blua, 'sarc': check_sarc, 'arc': check_sarc, 'bfcpx': check_bfcpx, 'bffnt': check_bffnt, 'bfotf': check_bfotf, 'bnsh': check_bnsh, 'ptcl': check_ptcl, 'bflan': check_bflan, 'bflyt': check_bflyt, 'bushvt': check_bushvt}
 
 
 def run(kind, d, show=10):
