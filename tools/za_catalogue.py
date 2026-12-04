@@ -52,7 +52,7 @@ def sniff(b):
     h = b[:4]
     if b[4:8] == b'TAG0':
         return 'havok'                       # Havok tagfile: u32 big-endian size + "TAG0"
-    if b[8:24] == b'TypeCompendium':
+    if b[8:22] == b'TypeCompendium':
         return 'havok'
     if all(32 <= c < 127 for c in h):
         return 'magic:' + h.decode()
@@ -486,6 +486,7 @@ FORMATS = {
     'bflyt': 'UI layout (Nintendo ui2d; tools/ui2d.py)',
     'bflan': 'UI layout animation (Nintendo ui2d)',
     'bflim': 'UI image (Nintendo)',
+    'trtx': 'Trinity texture wrapper ("TRTX0010" + "TRTD" header around a DDS / DX10 image; scene-editor pick icons)',
     'sarc': 'Nintendo SARC archive (ui2d: bflyt / bflan / bntx of one view)',
     'bfbs': 'FlatBuffers binary schema (describes another FlatBuffer file type)',
     'bfsar': 'Sound archive (Nintendo)',
@@ -540,7 +541,7 @@ FORMATS = {
 }
 
 MAGICS = {
-    'magic:BNTX': 'bntx', 'magic:SARC': 'sarc', 'magic:FLYT': 'bflyt',
+    'magic:BNTX': 'bntx', 'magic:AHTB': 'tbl', 'magic:TRTX': 'trtx', 'magic:BNSH': 'bnsh', 'magic:FCPX': 'bfcpx', 'magic:FFNT': 'bffnt', 'magic:SARC': 'sarc', 'magic:FLYT': 'bflyt',
     'magic:FLAN': 'bflan', 'magic:BKHD': 'Wwise bank', 'magic:AKPK': 'Wwise package', 'magic:RIFF': 'RIFF (wav / wem)',
     'magic:FFNT': 'bffnt', 'magic:BNSH': 'bnsh', 'magic:FRES': 'bfres', 'magic:Yaz0': 'Yaz0-compressed',
     'magic:EFTB': 'Nintendo effect binary', 'magic:VFXB': 'ptcl', 'fb:BFBS': 'bfbs', 'magic:MsgS': 'msbt',
