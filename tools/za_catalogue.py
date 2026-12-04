@@ -535,6 +535,8 @@ FORMATS = {
     'imap': 'AI influence map grid for a battle area', 'trlgt': 'Lights (point / spot / height-map) and their settings',
     'ptcl': 'Particle effects (Nintendo VFXB effect binary)', 'havok': 'Havok tagfile (collision, navmesh, physics data)',
     'trsha': 'Shader definition: shader name -> programs, settings, defaults', 'trcrv_': '',
+    'fb': 'FlatBuffer whose name is not recovered yet; its pack (pack_main_file in files.tsv.gz) says what it belongs to',
+    'fb:BFBS': 'FlatBuffers binary schema', 'raw': 'Headerless binary (no magic); mostly ik_message/sort/<language>/ = per-language text sort-order tables; the pack says what each belongs to',
     'trscn': 'Scene: object placements and components (FlatBuffer)', 'trsot': 'Scene object template',
     'trsog': 'Scene object group', 'trenv': 'Environment / lighting settings', 'trlgt': 'Light settings',
     'trsky': 'Sky settings', 'trcam': 'Camera settings', 'trmcl': 'Model collision', 'trpt': 'Particle',
@@ -643,6 +645,8 @@ def write(root, work, outd):
             if m:
                 return m.group(1)
         f = info.get(h, (0, 0, 0, 0, '?'))[4]
+        if f.startswith('bin:') or f.startswith('magic:'):
+            f = MAGICS.get(f, 'raw')
         return MAGICS.get(f, f)
 
     # files
