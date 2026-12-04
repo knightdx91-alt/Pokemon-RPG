@@ -1037,6 +1037,19 @@ def check_bnsh(x):
     x.u('8H', 0x90, 'container u16 x 8')
     x.pad(0xA0, 0x20, 'container reserved')
     progs, codes, ctrls, blobs = set(), set(), set(), set()
+    refl_seen, dic_seen = set(), set()
+
+    def nx_dic(o):
+        tag, n = x.u('4si', o, '_DIC header')
+        if tag != b'_DIC':
+            raise Bad('_DIC')
+        if o in dic_seen:
+            return n
+        dic_seen.add(o)
+        for j in range(n + 1):
+            x.u('iHH', o + 8 + 16 * j, '_DIC node (reference bit, left, right)')
+            ptr(o + 8 + 16 * j + 8, '_DIC node name')
+        return n
     for i in range(nvar):
         v = va + 0x40 * i
         if ptr(v, 'source program') or ptr(v + 8, 'IL program'):
@@ -1061,8 +1074,32 @@ def check_bnsh(x):
         x.pad(ob, osz, 'program object (run-time, zero)')
         if ptr(pr + 0x70, 'parent variation') != v:
             raise Bad('program parent')
-        if ptr(pr + 0x78, 'reflection'):
-            raise Bad('reflection present (not specified yet)')
+        rf = ptr(pr + 0x78, 'reflection')
+        if rf and rf not in refl_seen:
+            refl_seen.add(rf)
+            x.stat('reflection', 1)
+            for k, st in enumerate(('vertex', 'hull', 'domain', 'geometry', 'pixel', 'compute')):
+                sr = ptr(rf + 8 * k, st + ' reflection')
+                if sr and sr not in refl_seen:
+                    refl_seen.add(sr)
+                    counts = []
+                    for j, dn in enumerate(('input', 'output', 'sampler', 'constant buffer', 'unordered access buffer')):
+                        dic = ptr(sr + 8 * j, dn + ' dictionary')
+                        counts.append(nx_dic(dic) if dic else 0)
+                    offs = x.u('4i', sr + 0x28, 'slot offsets: output, sampler, constant buffer, unordered access')
+                    sl = ptr(sr + 0x38, 'shader slot array')
+                    wg = x.u('3I', sr + 0x40, 'compute work group size')
+                    oimg = x.u('i', sr + 0x4C, 'slot offset: image')[0]
+                    img = ptr(sr + 0x50, 'image dictionary')
+                    counts.append(nx_dic(img) if img else 0)
+                    x.pad(sr + 0x58, 8, 'stage reflection reserved')
+                    exp = [counts[0], sum(counts[:2]), sum(counts[:3]), sum(counts[:4])]
+                    if list(offs) != exp or oimg != sum(counts[:5]):
+                        raise Bad('reflection slot offsets')
+                    if sl:
+                        x.take(sl, 4 * sum(counts), 'shader slot per resource (s32)')
+                    x.stat('reflected stage', st)
+            x.pad(rf + 0x30, 0x10, 'reflection reserved')
         x.pad(pr + 0x80, 0x20, 'program reserved')
     for c in codes:
         x.pad(c, 8, 'code reserved')
@@ -1120,7 +1157,126 @@ def check_bnsh(x):
         k2 = e
 
 
-CHECKERS = {'dat': check_dat_any, 'tbl': check_tbl, 'trtx': check_trtx, 'imap': check_imap, 'havok': check_havok, 'trcol': check_havok, 'hkx': check_havok, 'trnm': check_havok, 'bntx': check_bntx, 'blua': check_blua, 'sarc': check_sarc, 'arc': check_sarc, 'bfcpx': check_bfcpx, 'bffnt': check_bffnt, 'bfotf': check_bfotf, 'bnsh': check_bnsh}
+# ------------------------------------------------------------------------------------------------------------ ptcl
+VFX_NONE = 0xFFFFFFFF
+VFX_BIN_SIZED = {b'GRTF', b'GTNT', b'G3PR', b'G3NT', b'GRSN', b'GRSC', b'PRMA', b'PRIM'}   # size = data length
+
+
+def check_ptcl(x):
+    """VFXB v22 effect binary (nn::vfx). A tree of 0x20-byte section headers (magic, u32 size, u32 child, u32 next,
+    u32 attribute, u32 data offset, u32 0, u16 child count, u16 0; offsets relative to the section, 0xFFFFFFFF = none).
+    Emitter sets -> emitters (fixed 0xAC0-byte data) -> attribute blocks (fixed-size blocks; EA** key-frame curves);
+    GRTF textures (name table + BNTX), G3PR models (name table + BFRES), GRSN / GRSC shaders (BNSH), PRMA primitives.
+    Embedded BNTX and BNSH are re-checked byte-exact; BFRES is range-checked (header, size, relocation table)."""
+    b = x.b
+    magic, sp, ver, bom, align, asz, z0, z1, first, z5, size = x.u('4s4sIHBBIHHII', 0, 'header')
+    if magic != b'VFXB' or sp != b'    ' or bom != 0xFEFF or size != len(b):
+        raise Bad('VFXB header')
+    x.stat('version', '%#x' % ver)
+    x.stat('header u32 at 0x10, u16 at 0x14, u32 at 0x18', (z0, z1, z5))
+    x.pad(0x20, first - 0x20, 'header padding')
+
+    def data(o, a, n, what):
+        x.take(o + a, n, what)
+
+    def sec(o, depth, parent, limit):
+        k = 0
+        while True:
+            mg, sz, ch, nx, at, bo, z2, n, z3 = x.u('4sIIIIIIHH', o, 'section header')
+            if z2 or z3:
+                raise Bad('section header reserved')
+            tag = mg.decode('latin1')
+            x.stat('section', tag)
+            if mg in VFX_BIN_SIZED:
+                if bo != VFX_NONE and sz:
+                    d0 = o + bo
+                    blob = b[d0:d0 + sz]
+                    if mg == b'GRTF':
+                        y = Bytes(blob)
+                        check_bntx(y)
+                        if y.leftovers():
+                            raise Bad('GRTF BNTX unexplained')
+                        x.take(d0, sz, 'textures (BNTX)')
+                    elif mg in (b'GRSN', b'GRSC'):
+                        y = Bytes(blob)
+                        check_bnsh(y)
+                        if y.leftovers():
+                            raise Bad('shader BNSH unexplained')
+                        x.take(d0, sz, 'shaders (BNSH)')
+                    elif mg == b'G3PR':
+                        if blob[:8] != b'FRES    ' or struct.unpack_from('<I', blob, 0x1C)[0] != sz:
+                            raise Bad('G3PR BFRES header')
+                        x.take(d0, sz, 'models (BFRES)')
+                        x.stat('BFRES version', blob[8:12].hex())
+                    elif mg in (b'GTNT', b'G3NT'):
+                        q = d0
+                        while True:
+                            hid, nxt_e, ln = x.u('QII', q, 'name entry')
+                            if mg == b'GTNT':
+                                x.take(q + 16, ln + 1, 'texture name')
+                                end = q + 16 + ln + 1
+                            else:
+                                x.take(q + 16, 8, 'model entry bytes')
+                                end = q + 24
+                            if not nxt_e:
+                                x.pad(end, d0 + sz - end, 'name table padding')
+                                break
+                            x.pad(end, q + nxt_e - end, 'name entry padding')
+                            q += nxt_e
+                        x.stat(tag + ' entries', 1)
+                    elif mg == b'PRIM':
+                        x.take(d0, 0x58, 'primitive header')
+                        x.stat('PRIM header', 1)
+                        x.take(d0 + 0x58, sz - 0x58, 'primitive vertex streams (0xCC fill between)')
+                    elif mg == b'PRMA':
+                        pass
+                else:
+                    if sz and bo == VFX_NONE:
+                        raise Bad('size without data')
+            elif mg == b'EMTR':
+                data(o, bo, 0xAC0, 'emitter data')
+                if at != VFX_NONE and at != bo + 0xAC0:
+                    x.pad(o + bo + 0xAC0, at - bo - 0xAC0, 'zero after emitter data')
+                x.stat('emitter', 1)
+            elif mg in (b'ESTA', b'ESET'):
+                if ch != VFX_NONE and ch > bo:
+                    data(o, bo, ch - bo, tag + ' data')
+                    x.stat(tag + ' data size', ch - bo)
+            else:
+                ln = sz - bo
+                if mg[:2] == b'EA':
+                    en, cnt, z4 = x.u('III', o + bo, 'curve header')
+                    if 12 + 16 * cnt != ln:
+                        raise Bad('curve size')
+                    x.take(o + bo + 12, 16 * cnt, 'curve keys (x, y, z, time)')
+                    x.stat('curve keys', cnt)
+                else:
+                    data(o, bo, ln, tag + ' block')
+                    x.stat(tag + ' size', ln)
+            if ch != VFX_NONE:
+                sec(o + ch, depth + 1, mg, 1 if mg in (b'GRTF', b'G3PR') else None)   # their name table's 'next' runs past it
+            if at != VFX_NONE:
+                sec(o + at, depth + 1, mg + b'@', None)
+            k += 1
+            if nx == VFX_NONE or (limit and k >= limit):
+                break
+            o += nx
+    sec(first, 0, None, None)
+    m = x.mark
+    k2 = 0
+    while True:
+        k2 = m.find(0, k2)
+        if k2 < 0:
+            break
+        e = m.find(1, k2)
+        e = len(b) if e < 0 else e
+        if any(b[k2:e]):
+            raise Bad('unexplained non-zero bytes at %#x (%d)' % (k2, e - k2))
+        x.take(k2, e - k2, 'zero (alignment)')
+        k2 = e
+
+
+CHECKERS = {'dat': check_dat_any, 'tbl': check_tbl, 'trtx': check_trtx, 'imap': check_imap, 'havok': check_havok, 'trcol': check_havok, 'hkx': check_havok, 'trnm': check_havok, 'bntx': check_bntx, 'blua': check_blua, 'sarc': check_sarc, 'arc': check_sarc, 'bfcpx': check_bfcpx, 'bffnt': check_bffnt, 'bfotf': check_bfotf, 'bnsh': check_bnsh, 'ptcl': check_ptcl}
 
 
 def run(kind, d, show=10):
