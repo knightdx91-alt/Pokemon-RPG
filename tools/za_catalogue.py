@@ -239,7 +239,10 @@ def names(root, work, extra):
         # numbered files: each run of digits in a known name, every value seen at that spot in names of the same shape,
         # and the full range of a run (up to 4 digits) with the other runs kept
         groups = collections.defaultdict(list)
-        for p in found.values():
+        open_packs = {pi for pi, hs in by_pack.items() if any(h not in found for h in hs)}
+        for h, p in found.items():
+            if rf.file_pack[rf.file_index[h]] not in open_packs:
+                continue
             parts = re.split(r'(\d+)', p)
             if len(parts) < 3:
                 continue
@@ -256,12 +259,11 @@ def names(root, work, extra):
             for c in combos:
                 cands.append(''.join(t + (c[i] if i < n else '') for i, t in enumerate(texts)))
             for i, w in enumerate(widths):
-                if w > 4:
+                if w > 4 or len(seen[i]) < 2:
                     continue
                 rng = ['%0*d' % (w, k) for k in range(10 ** w)]
                 bases = {tuple(v[:i] + v[i + 1:]) for v in vals}
-                if len(bases) * len(rng) > 2000000:
-                    bases = set(list(bases)[:max(1, 2000000 // len(rng))])
+                bases = set(sorted(bases)[:max(1, 200000 // len(rng))])
                 for b in bases:
                     for r in rng:
                         c = list(b[:i]) + [r] + list(b[i:])
