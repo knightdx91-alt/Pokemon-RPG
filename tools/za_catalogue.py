@@ -130,7 +130,11 @@ def walk(rf, by_pack, found, try_many):
     frontier = []
     for pi, hs in by_pack.items():
         if any(h not in found for h in hs):
-            frontier += [found[h] for h in hs if h in found and re.search(r'\d', found[h])]
+            reps = {}   # one name per shape per pack; hits seed the rest
+            for h in hs:
+                if h in found and re.search(r'\d', found[h]):
+                    reps.setdefault(re.sub(r'\d', '#', found[h]), found[h])
+            frontier += list(reps.values())
     rounds = 0
     before = set(found)
     while frontier:
