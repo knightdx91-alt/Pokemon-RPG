@@ -624,7 +624,12 @@ class Infer:
                 return 'vstr'
         if want == 'vec' and okv and t + 4 + n <= len(b):
             return 'vec'
-        # no decision yet (or the bytes refuse it): guess
+        # no decision yet (or the bytes refuse it): guess. A vector whose every element is a valid table beats a short
+        # string ("vector of 1 element at offset 0x20" also reads as the string " ")
+        if okv and 0 < n < 1000000 and t + 4 + 4 * n <= len(b):
+            el = [t + 4 + 4 * e + u32(b, t + 4 + 4 * e) for e in range(n)]
+            if all(t < x < len(b) and is_table(b, x) for x in el):
+                return 'vtab'
         if is_string(b, t) and u32(b, t) > 0:
             return 'str'
         if okv and n == 0:
@@ -1062,6 +1067,164 @@ def main(argv):
         lo = r.leftovers()
         if lo:
             print('unexplained:', ['0x%x+%d' % x for x in lo], file=sys.stderr)
+
+
+# ------------------------------------------------------------------------------------------------- from a .bfbs schema
+_BASE = ['none', 'utype', 'bool', 'byte', 'ubyte', 'short', 'ushort', 'int', 'uint', 'long', 'ulong', 'float',
+         'double', 'string', 'vector', 'obj', 'union', 'array', 'vector64']
+
+
+def from_bfbs(data):
+    """A schema in this tool's language from a FlatBuffers binary schema (.bfbs): real names, ids, structs, enums,
+    unions. Fixed-size arrays in structs become numbered fields."""
+    sch = Schema(BFBS_SCHEMA)
+    r = Reader(sch, data).read()
+    objs = r.get('objects', [])
+    enums = r.get('enums', [])
+    def nm(n):
+        return re.sub(r'[^A-Za-z0-9_]', '_', n)
+
+    def tname(t, field_obj_struct=False):
+        b = _BASE[t.get('base_type', 0)]
+        if b in ('vector', 'vector64'):
+            e = _BASE[t.get('element', 0)]
+            if e == 'obj':
+                return '[%s]' % nm(objs[t['index']]['name'])
+            if e == 'union':
+                return '[%s]' % nm(enums[t['index']]['name'])
+            if e == 'string':
+                return '[string]'
+            return '[%s]' % e
+        if b == 'obj':
+            return nm(objs[t['index']]['name'])
+        if b == 'union':
+            return nm(enums[t['index']]['name'])
+        return b
+    L = []
+    for e in enums:
+        if e.get('is_union'):
+            mem = [nm(objs[v['union_type']['index']]['name']) if _BASE[v.get('union_type', {}).get('base_type', 0)] == 'obj'
+                   else 'string' for v in sorted(e['values'], key=lambda v: v.get('value', 0)) if v.get('value', 0) > 0]
+            L.append('union %s { %s }' % (nm(e['name']), ', '.join(mem)))
+    for o in objs:
+        kind = 'struct' if o.get('is_struct') else 'table'
+        L.append('%s %s {' % (kind, nm(o['name'])))
+        for f in sorted(o['fields'], key=lambda f: f.get('id', 0)):
+            t = f['type']
+            b = _BASE[t.get('base_type', 0)]
+            if b == 'utype':
+                continue                      # written by this tool as <union field>_type
+            doc = f['name'] + (' (deprecated)' if f.get('deprecated') else '')
+            if kind == 'struct':
+                if b == 'array':
+                    e = _BASE[t.get('element', 0)]
+                    et = nm(objs[t['index']]['name']) if e == 'obj' else e
+                    for k in range(t.get('fixed_length', 0)):
+                        L.append('  /// %s[%d]' % (f['name'], k))
+                        L.append('  %s_%d:%s;' % (nm(f['name']), k, et))
+                    continue
+                L.append('  /// %s' % doc)
+                L.append('  %s:%s;' % (nm(f['name']), tname(t)))
+            else:
+                L.append('  /// %s' % doc)
+                L.append('  %s:%s (id: %d);' % (nm(f['name']), tname(t), f.get('id', 0)))
+        L.append('}')
+    root = r.get('root_table')
+    if root:
+        L.append('root_type %s;' % nm(root['name']))
+    if r.get('file_ident'):
+        L.append('file_identifier "%s";' % r['file_ident'])
+    return '\n'.join(L)
+
+
+# FlatBuffers' own reflection.fbs (public), in this tool's schema language
+BFBS_SCHEMA = '''
+table Type {
+  base_type:byte (id: 0);
+  element:byte (id: 1);
+  index:int (id: 2);
+  fixed_length:ushort (id: 3);
+  base_size:uint (id: 4);
+  element_size:uint (id: 5);
+}
+table KeyValue {
+  key:string (id: 0);
+  value:string (id: 1);
+}
+table EnumVal {
+  name:string (id: 0);
+  value:long (id: 1);
+  object:none (id: 2);
+  union_type:Type (id: 3);
+  documentation:[string] (id: 4);
+  attributes:[KeyValue] (id: 5);
+}
+table Enum {
+  name:string (id: 0);
+  values:[EnumVal] (id: 1);
+  is_union:bool (id: 2);
+  underlying_type:Type (id: 3);
+  attributes:[KeyValue] (id: 4);
+  documentation:[string] (id: 5);
+  declaration_file:string (id: 6);
+}
+table Field {
+  name:string (id: 0);
+  type:Type (id: 1);
+  id:ushort (id: 2);
+  offset:ushort (id: 3);
+  default_integer:long (id: 4);
+  default_real:double (id: 5);
+  deprecated:bool (id: 6);
+  required:bool (id: 7);
+  key:bool (id: 8);
+  attributes:[KeyValue] (id: 9);
+  documentation:[string] (id: 10);
+  optional:bool (id: 11);
+  padding:ushort (id: 12);
+  offset64:bool (id: 13);
+}
+table Object {
+  name:string (id: 0);
+  fields:[Field] (id: 1);
+  is_struct:bool (id: 2);
+  minalign:int (id: 3);
+  bytesize:int (id: 4);
+  attributes:[KeyValue] (id: 5);
+  documentation:[string] (id: 6);
+  declaration_file:string (id: 7);
+}
+table RPCCall {
+  name:string (id: 0);
+  request:Object (id: 1);
+  response:Object (id: 2);
+  attributes:[KeyValue] (id: 3);
+  documentation:[string] (id: 4);
+}
+table Service {
+  name:string (id: 0);
+  calls:[RPCCall] (id: 1);
+  attributes:[KeyValue] (id: 2);
+  documentation:[string] (id: 3);
+  declaration_file:string (id: 4);
+}
+table SchemaFile {
+  filename:string (id: 0);
+  included_filenames:[string] (id: 1);
+}
+table Schema {
+  objects:[Object] (id: 0);
+  enums:[Enum] (id: 1);
+  file_ident:string (id: 2);
+  file_ext:string (id: 3);
+  root_table:Object (id: 4);
+  services:[Service] (id: 5);
+  advanced_features:ulong (id: 6);
+  fbs_files:[SchemaFile] (id: 7);
+}
+file_identifier "BFBS";
+root_type Schema;
+'''
 
 
 if __name__ == '__main__':

@@ -188,7 +188,50 @@ def check_dat_any(x):
     return check_dat_sort(x)
 
 
-CHECKERS = {'dat': check_dat_any, 'tbl': check_tbl}
+def check_trtx(x):
+    """Trinity texture wrapper around a DDS: "TRTX0010" header, one "TRTD" record (offset / size of the DDS and
+    the texture's size, mips, format), then the DDS itself (standard 124-byte header + DX10 extension + data).
+    Checks: offsets, the DDS size = record size, width / height / mip count agree between the record and the DDS,
+    the data length = the sum of the mip levels for the block size of the DXGI format."""
+    magic, hdr = x.u('8sQ', 0, 'TRTX header')
+    if magic != b'TRTX0010':
+        raise Bad('magic %r' % magic)
+    tag, count, off1 = x.u('4sIQ', 0x10, 'TRTD record')
+    z1, off2 = x.u('QQ', 0x20, 'record offsets')
+    size, w, h = x.u('QII', 0x30, 'record size')
+    depth, unk44, arr, fmt = x.u('4I', 0x40, 'record dims')
+    mips, unk54, pitch, z5c = x.u('4I', 0x50, 'record mips')
+    off3, z68 = x.u('QQ', 0x60, 'record data offset')
+    for k, v in (('header size', hdr), ('count', count), ('off1', off1), ('off2', off2), ('off3', off3),
+                 ('depth', depth), ('unk44', unk44), ('array', arr), ('format', fmt), ('unk54', unk54),
+                 ('pitch', pitch), ('zeros', (z1, z5c, z68))):
+        x.stat(k, v)
+    if tag != b'TRTD' or count != 1 or not (hdr == off1 == off2 == off3 == 0x70):
+        raise Bad('record header')
+    if 0x70 + size != len(x.b):
+        raise Bad('DDS size %d, file %d' % (size, len(x.b)))
+    d = 0x70
+    dm, dsize, flags, dh, dw, dpitch, ddepth, dmips = x.u('4s7I', d, 'DDS header')
+    x.take(d + 32, 44, 'DDS reserved')
+    pf = x.u('2I4s5I', d + 76, 'DDS pixel format')
+    caps = x.u('5I', d + 108, 'DDS caps')
+    dx = x.u('5I', d + 128, 'DX10 header')
+    if dm != b'DDS ' or dsize != 124 or pf[2] != b'DX10':
+        raise Bad('DDS header')
+    if (dw, dh, dmips) != (w, h, mips):
+        raise Bad('size / mips differ between TRTD and DDS')
+    bc = {70: 8, 71: 8, 72: 8, 73: 16, 74: 16, 75: 16, 76: 16, 77: 16, 78: 16, 79: 8, 80: 8, 81: 8, 82: 16, 83: 16,
+          84: 16, 94: 16, 95: 16, 96: 16, 97: 16, 98: 16, 99: 16}
+    bs = bc.get(dx[0])
+    if bs is None:
+        raise Bad('DXGI format %d not handled' % dx[0])
+    data = sum(max(1, ((w >> i) + 3) // 4) * max(1, ((h >> i) + 3) // 4) * bs for i in range(mips))
+    x.take(d + 148, data, 'DDS data')
+    x.stat('dxgi format', dx[0])
+    x.stat('size', (w, h, mips))
+
+
+CHECKERS = {'dat': check_dat_any, 'tbl': check_tbl, 'trtx': check_trtx}
 
 
 def run(kind, d, show=10):
