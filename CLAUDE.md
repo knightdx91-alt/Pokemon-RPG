@@ -1505,4 +1505,23 @@ git works).
   this pass: key-repeat timing and cursor wrap rules (UikitGridPanel / UikitCursor create callbacks aren't read yet).
   Godot for previews here: the 4.5.1 release zip into ~/tools/godot, `apt-get install -y mesa-vulkan-drivers`, then
   `godot --headless --path game --import` once. APK not released this session (no Android SDK / export templates installed):
-  run `tools/build_android.sh` WITHOUT --bump to ship 0.4.106 (version.cfg already raised).
+  run `tools/build_android.sh` WITHOUT --bump to ship the raised version.
+- v0.4.107 (owner: "do the ui toolkit"): Z-A's UI kit navigation, from its code (addresses in the PRIVATE Pokemon-Game repo,
+  catalogue/code/systems/ui_uikit.md). (1) `ui/system/bin/uvc_project_setting.bin` (loaded by UikitManager::Initialize) = the kit's
+  two enums: input actions 1-21 (LEFT RIGHT UP DOWN DECIDE CANCEL SP_1 SP_2 L R ZL ZR .. PLUS MINUS .. STICK_R_*) and default sounds
+  1-14 (DECIDE CANCEL SELECT OPEN CLOSE CATCH RELEASE BEEP CURSOR_RETURN PAGE_SCROLL TAB SELECT_END PAGE_SWTICH [sic] CURSOR_PAUSE);
+  the .truiv views' empty sound strings = these defaults. (2) Grid panel (`scripts/za_ui_grid.gd`, ZaUiGrid): cells row- or
+  column-major; per-axis loop mode 0 stop / 1 wrap in the row or column / 2 carry into the next row, wrapping at the grid's end;
+  a step skips empty, disabled and same-button cells; sounds: move, + return on a wrap, end when blocked with room the other way,
+  and a HELD repeat that would wrap stops and plays pause once (first press wraps). ZaMenu `_nav` / `_process` use it: screen keys
+  "cols", "loop" [h, v], "usable"; one-column lists keep "lr" and "scroll"; OS key echo is ignored, the kit repeats itself.
+  Repeat timing (REPEAT_DELAY 0.4 s / REPEAT_EVERY 0.1 s) is OURS: system/hid/Setting/HidInputSetting.bin holds bindings only and the
+  pad classes' repeat check wasn't traced to its numbers. (3) Element defaults from the create callbacks: Button active / passive /
+  select / unselect / key_select / cancel / keep (+ bounding pane), Cursor normal / loop / catch / decide, Body in / keep / out /
+  f_in / f_in_keep / f_out, ContextMenuItem plate / text / select / unselect / key_select / keep, ScrollPanel frame / barStart / barEnd
+  / barBody / barBounding, Gauge body / gauge / number / green / yellow, Switch select00/01 + arrow00/01, Tooltip bg / text / in / out.
+  (4) Sounds added from Z-A's UI.bnk (`tools/za_ui_sounds.py` EVENTS): CURSOR_RETURN, SELECT_END, CURSOR_PAUSE, PAGE_SWTICH, CATCH,
+  RELEASE, SORT_COMPLETION, BAG_FAVORITE(_REMOVE); PLAY_UI_COMMON_ERROR doesn't exist in Z-A (the shop's "can't afford" now BEEP).
+  (5) `tools/za_romfs_get.py <out> <path>...` reads single files from the private Z-A romfs tar with ranged requests (index cached in
+  ~/.cache); Oodle needs ~/tools/ooz/libooz.so (build: CLAUDE.md Scarlet section). Checked in xvfb: presses step and wrap, a held
+  key walks to the end and pauses, the bag still pages.

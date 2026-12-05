@@ -417,7 +417,7 @@ func _pop() -> void:
 	_refresh_main()
 	_apply_bar(_top())
 
-func _focus(i: int, first := false) -> void:
+func _focus(i: int, first := false, quiet := false) -> void:
 	var sc := _top()
 	if sc.is_empty() or (sc.rows as Array).is_empty():
 		return
@@ -427,7 +427,8 @@ func _focus(i: int, first := false) -> void:
 	sc["sel"] = sel
 	if not first and old != sel:
 		(sc.rows[old].ui as Ui2d).play("unselect")
-		sfx(String(sc.get("sel_sfx", "PLAY_UI_COMMON_SELECT")))
+		if not quiet:
+			sfx(String(sc.get("sel_sfx", "PLAY_UI_COMMON_SELECT")))
 	(sc.rows[sel].ui as Ui2d).play("select")
 	(sc.rows[sel].ui as Ui2d).play_keep()
 	_place_cursor.call_deferred()
@@ -508,25 +509,90 @@ func _input(e: InputEvent) -> void:
 			return
 	var n: int = (sc.rows as Array).size()
 	var sel := int(sc.get("sel", 0))
+	if e is InputEventKey and (e as InputEventKey).echo:
+		return                             # held keys repeat through _process (the UI kit's own repeat), not the OS
 	if e.is_action_pressed("ui_cancel") or (e is InputEventKey and e.pressed and not e.echo and (e as InputEventKey).keycode == KEY_X):
 		get_viewport().set_input_as_handled()
 		_pop()
-	elif n > 0 and e.is_action_pressed("ui_down"):
+	elif e.is_action_pressed("ui_down") or e.is_action_pressed("ui_up") or e.is_action_pressed("ui_left") or e.is_action_pressed("ui_right"):
 		get_viewport().set_input_as_handled()
-		if sc.has("scroll") and bool((sc.scroll as Callable).call(sel, 1)):
-			return
-		_focus((sel + 1) % n)
-	elif n > 0 and e.is_action_pressed("ui_up"):
-		get_viewport().set_input_as_handled()
-		if sc.has("scroll") and bool((sc.scroll as Callable).call(sel, -1)):
-			return
-		_focus((sel + n - 1) % n)
-	elif sc.has("lr") and (e.is_action_pressed("ui_left") or e.is_action_pressed("ui_right")):
-		get_viewport().set_input_as_handled()
-		(sc.lr as Callable).call(sel, -1 if e.is_action_pressed("ui_left") else 1)
+		var d := Vector2i(int(e.is_action_pressed("ui_right")) - int(e.is_action_pressed("ui_left")),
+			int(e.is_action_pressed("ui_down")) - int(e.is_action_pressed("ui_up")))
+		_held_dir = d
+		_held_t = 0.0
+		_nav(d, false)
 	elif n > 0 and e.is_action_pressed("ui_accept"):
 		get_viewport().set_input_as_handled()
 		_activate(sel)
+
+# --- the UI kit's cursor movement (ZaUiGrid; Z-A's UikitGridPanel) ------------------------------------------------
+# A screen may set "cols" (default 1 = a vertical list), "loop" [horizontal, vertical] (ZaUiGrid.STOP / WRAP / CARRY;
+# default [STOP, WRAP]), "usable" (index -> bool) and keeps "scroll" (list paging) and "lr" (left / right on a one-column
+# list) as before. Sounds: move = the screen's sel_sfx (PLAY_UI_COMMON_SELECT), a wrap adds PLAY_UI_COMMON_CURSOR_RETURN,
+# a blocked move with somewhere to go the other way plays PLAY_UI_COMMON_SELECT_END, and a held repeat that would wrap
+# stops at the edge and plays PLAY_UI_COMMON_CURSOR_PAUSE once.
+# Repeat timing: not found in Z-A's data (HidInputSetting.bin holds bindings only) or decoded from its input code yet;
+# REPEAT_DELAY / REPEAT_EVERY are our stand-ins.
+const REPEAT_DELAY := 0.40
+const REPEAT_EVERY := 0.10
+var _held_dir := Vector2i.ZERO
+var _held_t := 0.0
+var _paused := false
+
+func _process(dt: float) -> void:
+	if _held_dir == Vector2i.ZERO:
+		return
+	var still := Vector2i(int(Input.is_action_pressed("ui_right")) - int(Input.is_action_pressed("ui_left")),
+		int(Input.is_action_pressed("ui_down")) - int(Input.is_action_pressed("ui_up")))
+	if still != _held_dir or _closing or _screens.is_empty() or _sub != null:
+		_held_dir = Vector2i.ZERO
+		_paused = false
+		return
+	var before := _held_t
+	_held_t += dt
+	if _held_t < REPEAT_DELAY:
+		return
+	var k0 := floori((before - REPEAT_DELAY) / REPEAT_EVERY) if before >= REPEAT_DELAY else -1
+	var k1 := floori((_held_t - REPEAT_DELAY) / REPEAT_EVERY)
+	if k1 > k0:
+		_nav(_held_dir, true)
+
+func _nav(d: Vector2i, repeat: bool) -> void:
+	var sc := _top()
+	if sc.is_empty():
+		return
+	var n: int = (sc.rows as Array).size()
+	var sel := int(sc.get("sel", 0))
+	var cols: int = maxi(1, int(sc.get("cols", 1)))
+	if cols == 1 and d.x != 0:
+		if sc.has("lr"):
+			(sc.lr as Callable).call(sel, d.x)
+		return
+	if n <= 0:
+		return
+	if sc.has("scroll") and d.y != 0 and bool((sc.scroll as Callable).call(sel, d.y)):
+		_paused = false
+		sfx(String(sc.get("sel_sfx", "PLAY_UI_COMMON_SELECT")))   # the list moved under the cursor: still a cursor move
+		return
+	var rows: int = ceili(float(n) / float(cols))
+	var loop: Array = sc.get("loop", [ZaUiGrid.STOP, ZaUiGrid.WRAP])
+	var usable: Callable = sc.get("usable", func(i: int) -> bool: return i < n and (sc.rows[i] as Dictionary).get("hit") != null)
+	var r := ZaUiGrid.move(sel, d, cols, rows, int(loop[0]), int(loop[1]), usable)
+	if repeat and bool(r.moved) and bool(r.wrapped):
+		# a held key doesn't wrap: the cursor waits at the edge (one pause sound until it moves again)
+		if not _paused:
+			sfx("PLAY_UI_COMMON_CURSOR_PAUSE")
+			_paused = true
+		return
+	_paused = false
+	if not bool(r.moved):
+		if not repeat and bool(ZaUiGrid.move(sel, -d, cols, rows, int(loop[0]), int(loop[1]), usable).moved):
+			sfx("PLAY_UI_COMMON_SELECT_END")
+		return
+	_focus(int(r.sel), false, true)
+	sfx(String(sc.get("sel_sfx", "PLAY_UI_COMMON_SELECT")))
+	if bool(r.wrapped):
+		sfx("PLAY_UI_COMMON_CURSOR_RETURN")
 
 func _tap(pos: Vector2) -> void:
 	var sc := _top()
@@ -1088,7 +1154,7 @@ func _shop_tap(i: int, buy := false) -> void:
 	var id := int(shop_ids[idx])
 	var price := int(Save.item(id).get("price", 0))
 	if int(Save.data.get("money", 0)) < price:
-		sfx("PLAY_UI_COMMON_ERROR")
+		sfx("PLAY_UI_COMMON_BEEP")         # Z-A has no PLAY_UI_COMMON_ERROR; BEEP is its "can't" sound
 		_shop_detail("You don\u2019t have enough money.")
 		return
 	Save.data["money"] = int(Save.data.get("money", 0)) - price
