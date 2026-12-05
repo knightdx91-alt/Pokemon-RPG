@@ -1219,8 +1219,10 @@ def check_ptcl(x):
                             raise Bad('shader BNSH unexplained')
                         x.take(d0, sz, 'shaders (BNSH)')
                     elif mg == b'G3PR':
-                        if blob[:8] != b'FRES    ' or struct.unpack_from('<I', blob, 0x1C)[0] != sz:
-                            raise Bad('G3PR BFRES header')
+                        y = Bytes(blob)
+                        check_bfres(y)
+                        if y.leftovers():
+                            raise Bad('G3PR BFRES unexplained')
                         x.take(d0, sz, 'models (BFRES)')
                         x.stat('BFRES version', blob[8:12].hex())
                     elif mg in (b'GTNT', b'G3NT'):
@@ -1669,7 +1671,120 @@ def check_bushvt(x):
         raise Bad('bushvt size')
 
 
-CHECKERS = {'dat': check_dat_any, 'tbl': check_tbl, 'trtx': check_trtx, 'imap': check_imap, 'havok': check_havok, 'trcol': check_havok, 'hkx': check_havok, 'trnm': check_havok, 'bntx': check_bntx, 'blua': check_blua, 'sarc': check_sarc, 'arc': check_sarc, 'bfcpx': check_bfcpx, 'bffnt': check_bffnt, 'bfotf': check_bfotf, 'bnsh': check_bnsh, 'ptcl': check_ptcl, 'bflan': check_bflan, 'bflyt': check_bflyt, 'bushvt': check_bushvt}
+# ----------------------------------------------------------------------------------------------------------- bfres
+BFRES_RECORD = {'FRES': 208, 'FMDL': 120, 'FVTX': 88, 'FSHP': 96, 'FMAT': 168, 'FSKL': 64}
+# fixed record sizes of the objects reached through a field (type + field offset), found over every sample
+BFRES_FIELD = {'FRES+90': 32, 'FVTX+20': 72, 'FVTX+28': 8, 'FVTX+30': 16, 'FVTX+38': 16, 'FSHP+18': 56,
+               'FSHP+18+0': 8, 'FSHP+18+10': 72, 'FSHP+18+18': 16, 'FSHP+38': 48, 'FSHP+40': 8, 'FSKL+10': 96,
+               'FMAT+38': 120, 'FMAT+40': 32, 'FMAT+28': 8, 'FMAT+30': 8, 'FMAT+88': 8, 'FMAT+90': 8}
+
+
+def bfres_objects(b, P, lo, hi):
+    """Every relocated pointer target in [lo, hi) starts an object; an object's type is the magic it starts with or
+    "<type of the object holding the pointer>+<field offset within its record>"."""
+    import bisect
+    starts = sorted({v for v in P.values() if v and lo <= v < hi} | {0x20})
+    obj = {0x20: 'FRES'}
+    for s0 in starts:
+        m = b[s0:s0 + 4]
+        if m in (b'FMDL', b'FVTX', b'FSHP', b'FMAT', b'FSKL', b'_DIC'):
+            obj[s0] = m.decode()
+    changed = True
+    while changed:
+        changed = False
+        for slot, v in sorted(P.items()):
+            if v in obj or not v or not lo <= v < hi:
+                continue
+            i = bisect.bisect_right(starts, slot) - 1
+            if i < 0:
+                continue
+            o = starts[i]
+            if o in obj:
+                t = obj[o]
+                rec = BFRES_RECORD.get(t) or BFRES_FIELD.get(t)
+                off = slot - o
+                if rec:
+                    off %= rec
+                obj[v] = '%s+%x' % (t, off)
+                changed = True
+    return starts, obj
+
+
+def check_bfres(x):
+    """BFRES (nn::g3d model resource; the models inside .ptcl G3PR sections). Header like BNTX / BNSH; _RLT replayed both
+    ways; _STR strings and _DIC dictionaries parsed; every other relocated pointer target starts an object, typed by the
+    field that points to it, and must span whole records of its type's size; the memory pool (vertex / index data) is
+    taken as one block; everything else must be zero."""
+    b = x.b
+    (magic, ver, bom, align, asz, name, flags, first, rlt, size) = x.u('8sIHBBIHHII', 0, 'header')
+    if magic != b'FRES    ' or bom != 0xFEFF or size != len(b):
+        raise Bad('FRES header')
+    x.stat('version', '%#x' % ver)
+    P, secs = nx_relocations(x, rlt)
+    sp = b.find(b'_STR', 0x20)
+    if sp < 0:
+        raise Bad('no _STR')
+    tag, z3, ssz, z4, ns_ = x.u('4sIIII', sp, '_STR header')
+    q = sp + 20
+    for i in range(ns_ + 1):
+        n = x.u('H', q, 'string length')[0]
+        x.take(q + 2, n + 1, 'string')
+        q = (q + 2 + n + 1 + 1) // 2 * 2
+    # memory pool: FRES+0x90 -> pool info (u32 property, u32 size, ptr data ...); the data block is vertex / index buffers
+    starts, obj = bfres_objects(b, P, 0x20, sp)
+    pool_lo = pool_hi = None
+    for s0, t in obj.items():
+        if t == 'FRES+90':
+            psz = struct.unpack_from('<I', b, s0 + 4)[0]
+            pdata = P.get(s0 + 8)
+            if pdata is not None:
+                pool_lo, pool_hi = pdata, pdata + psz
+    ends = starts[1:] + [sp]
+    for s0, e in zip(starts, ends):
+        t = obj.get(s0)
+        if pool_lo is not None and pool_lo <= s0 < pool_hi:
+            continue
+        if t is None:
+            raise Bad('untyped object at %#x' % s0)
+        if t == '_DIC':
+            n = x.u('4si', s0, '_DIC header')[1]
+            for j in range(n + 1):
+                x.u('iHH', s0 + 8 + 16 * j, '_DIC node')
+                x.take(s0 + 16 + 16 * j, 8, '_DIC name pointer')
+            continue
+        if s0 == 0x20:
+            x.take(0x20, 208, 'FRES block')
+            span = 208
+        else:
+            rec = BFRES_RECORD.get(t) or BFRES_FIELD.get(t)
+            span = e - s0
+            last = max([k for k in range(s0, e) if b[k]] or [s0]) + 1
+            if rec:
+                n = -(-(last - s0) // rec)
+                if n * rec > span:
+                    raise Bad('%s at %#x: %d bytes is not whole %d-byte records' % (t, s0, span, rec))
+                span = n * rec
+            else:
+                span = (last - s0 + 7) // 8 * 8
+            x.take(s0, span, 'object ' + t)
+        x.stat('object type', t)
+    if pool_lo is not None:
+        x.take(pool_lo, pool_hi - pool_lo, 'memory pool (vertex / index buffers)')
+    m = x.mark
+    k2 = 0
+    while True:
+        k2 = m.find(0, k2)
+        if k2 < 0:
+            break
+        e = m.find(1, k2)
+        e = len(b) if e < 0 else e
+        if any(b[k2:e]):
+            raise Bad('unexplained non-zero bytes at %#x (%d)' % (k2, e - k2))
+        x.take(k2, e - k2, 'zero')
+        k2 = e
+
+
+CHECKERS = {'dat': check_dat_any, 'tbl': check_tbl, 'trtx': check_trtx, 'imap': check_imap, 'havok': check_havok, 'trcol': check_havok, 'hkx': check_havok, 'trnm': check_havok, 'bntx': check_bntx, 'blua': check_blua, 'sarc': check_sarc, 'arc': check_sarc, 'bfcpx': check_bfcpx, 'bffnt': check_bffnt, 'bfotf': check_bfotf, 'bnsh': check_bnsh, 'ptcl': check_ptcl, 'bflan': check_bflan, 'bflyt': check_bflyt, 'bushvt': check_bushvt, 'bfres': check_bfres}
 
 
 def run(kind, d, show=10):
