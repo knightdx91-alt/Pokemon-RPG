@@ -554,6 +554,7 @@ def check_bntx(x):
     for k in range(dcount + 1):
         x.u('iHHQ', dic + 8 + 16 * k, 'dictionary node')
     datas = []
+    mipslots = []
     for p in infos:
         tag, nxt, bsz, z4 = x.u('4sIII', p, 'BRTI header')
         if tag != b'BRTI':
@@ -575,6 +576,7 @@ def check_bntx(x):
             if any(b[q:q + n]):
                 raise Bad('run-time slot not zero')
         moffs = x.u('%dQ' % mips, mipp, 'mip offsets')
+        mipslots.extend(mipp + 8 * i for i in range(mips))
         datas.append((moffs[0], isz))
         if any(moffs[i] < moffs[i - 1] for i in range(1, mips)):
             raise Bad('mip offsets out of order')
@@ -602,8 +604,28 @@ def check_bntx(x):
     for k in range(nsec):
         ptr, off, sz, idx, cnt = x.u('QIIII', rlt + 0x10 + 0x18 * k, 'RLT section')
         nent += cnt
+    slots = set()
     for k in range(nent):
-        x.u('IHBB', rlt + 0x10 + 0x18 * nsec + 8 * k, 'RLT entry')
+        eo, sc, oc, pc = x.u('IHBB', rlt + 0x10 + 0x18 * nsec + 8 * k, 'RLT entry')
+        for j in range(sc):
+            base = eo + j * (oc + pc) * 8
+            for i in range(oc):
+                slots.add(base + 8 * i)
+    # replay: the relocated slots must be exactly the pointer fields read above
+    known = {0x28, 0x30, 0x38, 0x40} | {info + 8 * i for i in range(count)}
+    known |= {dic + 8 + 16 * k + 8 for k in range(dcount + 1)}
+    for p in infos:
+        known |= {p + 0x60 + 8 * i for i in range(8)}
+    known |= set(mipslots)
+    for sl in slots:
+        v = struct.unpack_from('<Q', b, sl)[0]
+        if v >= len(b):
+            raise Bad('relocated pointer outside the file')
+    extra, missing = slots - known, {k for k in known - slots if struct.unpack_from('<Q', b, k)[0]}
+    if extra or missing:
+        raise Bad('relocation replay: %d slots not read as pointers, %d non-zero pointers not relocated (%s %s)'
+                  % (len(extra), len(missing), sorted(hex(e) for e in extra)[:4], sorted(hex(e) for e in missing)[:4]))
+    x.stat('relocations replayed', 1)
     x.stat('bytes', 'ok')
 
 
