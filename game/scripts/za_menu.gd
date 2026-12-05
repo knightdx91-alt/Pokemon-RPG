@@ -252,8 +252,8 @@ func _fill() -> void:
 		b.play("ptn_icon", false, float(kind - 1), true)
 		b.play("active", false, -1.0, true)
 		b.play("unselect", false, -1.0, true)
-	# the menu list has the focus: its MENU title lit (white with the blue glow), the party title dimmed
-	L.play("ptn_menu", false, 0.0, true)
+	# which panel has the focus: the menu list (MENU title lit, party title dimmed) or the party row (ptn_pokelist)
+	L.play("ptn_pokelist" if _pl_mode else "ptn_menu", false, 0.0, true)
 	# money
 	var money := L.pane("T_money_00")
 	if money:
@@ -268,6 +268,12 @@ func _fill() -> void:
 	_set_text("T_quest_00", "Play time   %s\nPokédex   %d caught\nBadges   %d" % [Save.play_time(),
 		(Save.data.get("caught", []) as Array).size(), (Save.data.get("badges", []) as Array).size()])
 	_fill_party()
+	if _pl_mode and _screens.size() == 1:
+		var party: Array = Save.data.get("party", [])
+		if party.is_empty():
+			_main_to_menu()
+		else:
+			_main_to_party(mini(int(_top().get("sel", 0)), party.size() - 1), true)
 
 func _set_text(pane_name: String, t: String) -> void:
 	var p := L.pane(pane_name)
@@ -405,6 +411,10 @@ func _push(sc: Dictionary) -> void:
 	_apply_bar(sc)
 
 func _pop() -> void:
+	if _screens.size() == 1 and _pl_mode:
+		sfx("PLAY_UI_COMMON_CANCEL")
+		_main_to_menu()
+		return
 	if _screens.size() <= 1:
 		close()
 		return
@@ -590,6 +600,8 @@ func _nav(d: Vector2i, repeat: bool) -> void:
 	if cols == 1 and d.x != 0:
 		if sc.has("lr"):
 			(sc.lr as Callable).call(sel, d.x)
+		elif sc.has("edge"):
+			(sc.edge as Callable).call(sel, d)
 		return
 	if n <= 0:
 		return
@@ -771,7 +783,7 @@ func _main_screen() -> Dictionary:
 	for i in BUTTONS.size():
 		rows.append(row_of(L, "L_menu_button_%02d" % i))
 	# Z-A's bar here: − Outfit & Looks, L Help & Settings, R Save Progress, B Close (main_menu_02_10 / 02_04 / 02_05 / 02_01)
-	var sc := {"L": L, "rows": rows, "sel": 0, "tap": _main_tap, "touch": _main_touch}
+	var sc := {"L": L, "rows": rows, "sel": 0, "tap": _main_tap, "touch": _main_touch, "edge": _main_edge}
 	sc["bar"] = {"items": [["button_minus", "Outfit & Looks", _card_open], ["button_l", "Help & Settings", func(): _push(_help_screen())],
 		["button_r", "Save Progress", _quick_save], ["button_b", "Close", close]]}
 	return sc
@@ -789,7 +801,146 @@ func _refresh_main() -> void:
 	if _screens.size() == 1:
 		_fill()
 
+# --- the main menu's two panels (Z-A's MainMenu::SwitchMenuPokelistPattern) ------------------------------------------------
+# The cursor moves between the menu list and the party row: Right off the list goes to the party (the layout's "ptn_pokelist":
+# party title lit, menu list dimmed, the Pokémon panel N_poke_info_00 in place of the place / play-time panel), Left off the
+# first Pokémon or B comes back ("ptn_menu"). A on a Pokémon opens the party pop-up.
+var _pl_mode := false
+var _menu_sel := 0
+
+func _main_edge(sel: int, d: Vector2i) -> bool:
+	if not _pl_mode and d.x > 0 and not (Save.data.get("party", []) as Array).is_empty():
+		_menu_sel = sel
+		_main_to_party(0)
+		sfx("PLAY_UI_COMMON_SELECT")
+		return true
+	if _pl_mode and d.x < 0 and sel == 0:
+		_main_to_menu()
+		sfx("PLAY_UI_COMMON_SELECT")
+		return true
+	return false
+
+func _main_to_party(i: int, quiet := false) -> void:
+	var sc := _top()
+	var list := L.part("L_temochi_00")
+	var party: Array = Save.data.get("party", [])
+	if list == null or party.is_empty():
+		return
+	if not _pl_mode:
+		(sc.rows[int(sc.get("sel", 0))].ui as Ui2d).play("unselect")
+	_pl_mode = true
+	var rows: Array = []
+	for k in party.size():
+		rows.append(row_of(list, "L_temochi_btn_%02d" % k))
+	sc["rows"] = rows
+	sc["cols"] = rows.size()
+	sc["loop"] = [ZaUiGrid.STOP, ZaUiGrid.STOP]
+	sc["sel"] = clampi(i, 0, rows.size() - 1)
+	sc["tap"] = func(k: int):
+		if _swap_from >= 0:
+			_swap_end(k)
+		else:
+			_party_menu(k, list.pane("L_temochi_btn_%02d" % k))
+	sc["on_focus"] = _poke_info
+	L.play("ptn_pokelist", false, 0.0, true)
+	for k in rows.size():
+		if k != int(sc.sel):
+			(rows[k].ui as Ui2d).play("unselect", false, -1.0, true)
+	_focus(int(sc.sel), true, quiet)
+
+func _main_to_menu() -> void:
+	var sc := _top()
+	if _pl_mode and int(sc.get("sel", 0)) < (sc.rows as Array).size():
+		(sc.rows[int(sc.sel)].ui as Ui2d).play("unselect")
+	_pl_mode = false
+	if _swap_from >= 0:
+		_swap_end(-1)
+	var rows: Array = []
+	for k in BUTTONS.size():
+		rows.append(row_of(L, "L_menu_button_%02d" % k))
+	sc["rows"] = rows
+	sc.erase("cols")
+	sc.erase("loop")
+	sc.erase("on_focus")
+	sc["tap"] = _main_tap
+	sc["sel"] = clampi(_menu_sel, 0, rows.size() - 1)
+	L.play("ptn_menu", false, 0.0, true)
+	_focus(int(sc.sel), true)
+
+## The party panel's Pokémon details (N_poke_info_00): name, types, level, gender, HP, held item, moves.
+func _poke_info(i: int) -> void:
+	var party: Array = Save.data.get("party", [])
+	if i < 0 or i >= party.size():
+		return
+	var p: Dictionary = party[i]
+	var s := Save.sp(int(p.dex))
+	var st := Save.stats(p)
+	var win := L.part("L_window_00")
+	if win:
+		win.play("ptn_tail", false, float(i), true)      # the panel's pointer under the chosen slot (frame = slot)
+	_set_text("T_poke_name_00", Save.display_name(p))
+	_set_text("T_poke_lv_00", "Lv. %d" % int(p.level))
+	_set_text("T_hp_num_00", "%d/%d" % [int(p.hp), int(st.hp)])
+	# the type labels (cmn_type_text_00) take a runtime picture ("grptxt_icon_type_text_NN_00") that isn't in the exported
+	# packs; rather than draw something of our own they stay hidden here
+	for k in 2:
+		var tpp := L.pane("L_type_txt_%02d" % k)
+		if tpp:
+			tpp.force_hidden = true
+			tpp.apply()
+	var g := L.part("L_seibetsu_00")
+	var gp := L.pane("L_seibetsu_00")
+	if g and gp:
+		var gender := String(p.get("gender", "none"))
+		gp.force_hidden = gender == "none"
+		gp.apply()
+		g.play("ptn_seibetsu", false, 0.0 if gender == "male" else 1.0, true)
+	for n in ["P_rare_00", "P_bspoke_00", "L_sick_text_00", "N_skill_00", "A_opguide_00"]:
+		var hp := L.pane(n)
+		if hp:
+			hp.force_hidden = n != "P_rare_00" or not bool(p.get("shiny", false))
+			hp.apply()
+	var gauge := L.part("L_gauge_hp_00")
+	if gauge:
+		_set_gauge(gauge, float(p.hp) / maxf(1.0, float(st.hp)), true)
+		var bubble := gauge.pane("A_hp_num_00")
+		if bubble:
+			bubble.hide_pane()
+	var item := int(p.get("item", 0))
+	_set_text("T_item_name_00", String(Save.item(item).get("name", "")) if item > 0 else "None")
+	var ii := L.pane("P_icon_item_00")
+	if ii:
+		ii.force_hidden = item <= 0
+		if item > 0:
+			ii.tex = item_icon(int(Save.item(item).get("icon", -1)))
+			ii.tex_lock = true
+		ii.apply()
+	var mv: Array = p.get("moves", [])
+	for k in 4:
+		var sk := L.part("L_skill_%02d" % k)
+		if sk == null:
+			continue
+		var t := sk.pane("T_00")
+		if k < mv.size():
+			var m: Dictionary = Save.moves.get(str(int(mv[k].id)), {})
+			sk.play("empty_not", false, -1.0, true)
+			sk.play("switch_type", false, float(TYPE_INDEX.get(String(m.get("type", "Normal")), 0)), true)
+			sk.play("plus_off", false, -1.0, true)
+			if t:
+				t.text = String(m.get("name", ""))
+		else:
+			sk.play("empty", false, -1.0, true)
+
 func _main_touch(pos: Vector2) -> bool:
+	if _pl_mode:
+		# a tap on a menu button while the party has the focus: back to the list and press it
+		for k in BUTTONS.size():
+			var bp := L.pane("L_menu_button_%02d" % k)
+			if bp and bp.global_rect().has_point(pos):
+				_menu_sel = k
+				_main_to_menu()
+				_activate(k)
+				return true
 	var list := L.part("L_temochi_00")
 	if list == null:
 		return false

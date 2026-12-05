@@ -1557,3 +1557,14 @@ git works).
   BattleRules (`held`, `berry`): Oran / Sitrus at half HP, cure berries + Lum + Persim, Leftovers (1/16 a tick), Life Orb (x1.3,
   1/10 recoil), Choice Band / Specs x1.5, Muscle Band / Wise Glasses x1.1, type-boosting items x1.2, Shell Bell, Everstone (no
   level evolution), Lucky Egg (EXP x1.5). Checked in xvfb. Still ours: key-repeat timing (0.4 s / 0.1 s; not found in Z-A's data).
+- v0.4.111 ("Keep going"): the main menu's two panels, as Z-A's MainMenu::SwitchMenuPokelistPattern does it: Right off the
+  button list moves the cursor onto the party row and plays the layout's "ptn_pokelist" (party title lit, menu list dimmed to
+  102, N_poke_info_00 replaces the place / play-time panel); Left off the first Pokémon or B goes back ("ptn_menu"); A / tap on a
+  Pokémon opens the party pop-up; a tap on a menu button while on the party goes back and presses it. The panel shows name,
+  level, gender, shiny mark, HP gauge + numbers, held item and the four moves (cmn_skill_button_00's text pane is T_00), and
+  its pointer follows the slot (cmn_window_00 "ptn_tail", frame = slot). `_nav` now calls a screen's "edge" for left / right
+  on one-column lists too. Found: our main_menu export lacked six main_menu_top_00 animations (ptn_pokelist, ptn_power,
+  ptn_progress, ptn_quest_icon / _parts / _text); re-exported from arc/uidatamain_menumain_menu_report_00_eng.arc.trpak (other
+  archives may have the same gap). The type labels in this panel (cmn_type_text_00) take a run-time picture
+  "grptxt_icon_type_text_NN_00" that isn't in any exported pack, the eng UI packs or the uitex packs (only the dummy is), so
+  they stay hidden; the status page's type icons are the 60 px grptxt_icon_type_* symbols, not these labels.
