@@ -34,6 +34,7 @@ var L: Ui2d
 var _dim: ColorRect
 var _closing := false
 var _sub: SvMenu
+var _ctx: ZaContextMenu           # an open pop-up choice menu takes the input
 
 static var _icons := {}
 
@@ -488,7 +489,7 @@ func _input(e: InputEvent) -> void:
 		return                         # the update pop-up keeps its own taps
 	if e is InputEventMouseButton and e.device == InputEvent.DEVICE_ID_EMULATION:
 		return                         # Android's mouse copy of a touch: the touch already counted
-	if not visible or _closing or _sub != null or _screens.is_empty():
+	if not visible or _closing or _sub != null or _ctx != null or _screens.is_empty():
 		return
 	var pos := Vector2(-1, -1)
 	if e is InputEventScreenTouch and (e as InputEventScreenTouch).pressed:
@@ -544,7 +545,7 @@ func _process(dt: float) -> void:
 		return
 	var still := Vector2i(int(Input.is_action_pressed("ui_right")) - int(Input.is_action_pressed("ui_left")),
 		int(Input.is_action_pressed("ui_down")) - int(Input.is_action_pressed("ui_up")))
-	if still != _held_dir or _closing or _screens.is_empty() or _sub != null:
+	if still != _held_dir or _closing or _screens.is_empty() or _sub != null or _ctx != null:
 		_held_dir = Vector2i.ZERO
 		_paused = false
 		return
@@ -1337,10 +1338,43 @@ func _bag_tap(i: int) -> void:
 		_bag_using = false
 		_bag_detail()
 		return
+	_bag_context(i, id)
+
+## Z-A's item pop-up (BagUi: msg_ui_bag_03_01 "Use this item", 03_02 "Give to Pokémon", 03_08 "Favorite", 03_09 "Cancel"),
+## opened beside the item's row. Give isn't offered: Pokémon don't hold items in this game yet.
+func _bag_context(i: int, id: int) -> void:
 	var it := Save.item(id)
-	if int(it.get("heal", 0)) > 0 or int(it.get("revive", 0)) > 0 or BattleRules.STONE_TARGET.has(id) or id == BattleRules.LINKING_CORD:
-		_bag_using = not _bag_using
-		_bag_detail()
+	var usable := int(it.get("heal", 0)) > 0 or int(it.get("revive", 0)) > 0 or BattleRules.STONE_TARGET.has(id) or id == BattleRules.LINKING_CORD
+	var acts: Array = []
+	var names: Array = []
+	if usable:
+		acts.append("use"); names.append(Ui2d.msg("bag.mstxt:msg_ui_bag_03_01"))
+	acts.append("fav"); names.append(Ui2d.msg("bag.mstxt:msg_ui_bag_03_08"))
+	acts.append("cancel"); names.append(Ui2d.msg("bag.mstxt:msg_ui_bag_03_09"))
+	var sc := _top()
+	var hit: Ui2dPane = sc.rows[i].hit if i < (sc.rows as Array).size() else null
+	var pt := Vector2(W * 0.5, H * 0.5)
+	var pattern := 0
+	if hit:
+		var r := hit.global_rect()
+		var inv := stage.get_global_transform().affine_inverse()
+		pt = inv * Vector2(r.end.x - r.size.x * 0.12, r.get_center().y)
+	# opened down-right (pattern 0) and moved up to stay on screen: in the upward patterns the layout flips only the
+	# window, the game's code moves the rows itself
+	var win_h := mini(names.size(), ZaContextMenu.ROWS_MAX) * ZaContextMenu.ROW + 74.0
+	pt.y = minf(pt.y, H - 40.0 - win_h)
+	_held_dir = Vector2i.ZERO
+	_ctx = ZaContextMenu.open(stage, pt, names, pattern)
+	var k: int = await _ctx.chosen
+	_ctx = null
+	if k < 0 or _screens.is_empty():
+		return
+	match String(acts[k]):
+		"use":
+			_bag_using = true
+			_bag_detail()
+		"fav":
+			_bag_favorite()
 
 ## Z-A's + Favorite: a star on the item, kept with the save.
 func _bag_favorite() -> void:
@@ -1810,8 +1844,12 @@ func _dex_open() -> void:
 		if c:
 			c.pane("T_v_find_00").text = str((seen if k == 0 else caught).size())
 			c.play("switch_icon", false, float(k), true)
+	# the card list is a UI kit grid (7 across): arrows move in it, stopping at its sides; past the top / bottom row the
+	# page turns (the cursor keeps its column)
 	var sc := {"L": u, "rows": cards, "sel": 0, "tap": _dex_tap, "bg": true, "dex": true,
-		"lr": func(_i, d): _dex_set_page(_dex_page + d), "bar": {"title": -1, "items": [["button_b", "Back", _pop]]}}
+		"cols": DEX_COLS, "loop": [ZaUiGrid.STOP, ZaUiGrid.STOP], "scroll": _dex_scroll,
+		"usable": func(i: int) -> bool: return i < cards.size() and (cards[i].ui as Ui2d).visible,
+		"bar": {"title": -1, "items": [["button_b", "Back", _pop]]}}
 	sc["on_focus"] = func(k: int): _dex_info(_dex_page * DEX_PAGE + k + 1)
 	# the sort label is Z-A's own; the picked Pokémon's number and name go in Z-A's race plate (pokedex_race_00)
 	var st := u.pane("T_sort_00")
@@ -1827,6 +1865,22 @@ func _dex_open() -> void:
 	u.add_child(race)
 	_push(sc)
 	_dex_set_page(0)
+
+func _dex_scroll(sel: int, d: int) -> bool:
+	var pages := int(ceil(DEX_MAX / float(DEX_PAGE)))
+	if d > 0 and sel + DEX_COLS >= DEX_PAGE and _dex_page + 1 < pages:
+		_dex_set_page(_dex_page + 1)
+		var col := sel % DEX_COLS
+		var sc := _top()
+		while col > 0 and not (sc.rows[col].ui as Ui2d).visible:
+			col -= 1
+		_focus(col, false, true)
+		return true
+	if d < 0 and sel < DEX_COLS and _dex_page > 0:
+		_dex_set_page(_dex_page - 1)
+		_focus(sel + DEX_PAGE - DEX_COLS, false, true)
+		return true
+	return false
 
 func _dex_set_page(pg: int) -> void:
 	var pages := int(ceil(DEX_MAX / float(DEX_PAGE)))

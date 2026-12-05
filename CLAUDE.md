@@ -1525,3 +1525,13 @@ git works).
   (5) `tools/za_romfs_get.py <out> <path>...` reads single files from the private Z-A romfs tar with ranged requests (index cached in
   ~/.cache); Oodle needs ~/tools/ooz/libooz.so (build: CLAUDE.md Scarlet section). Checked in xvfb: presses step and wrap, a held
   key walks to the end and pauses, the bag still pages.
+- v0.4.108 ("Keep going" on the UI kit): (1) `scripts/za_context_menu.gd` (ZaContextMenu.open(parent, point, labels, pattern),
+  `await chosen` -> index or -1) = Z-A's pop-up choice menu on context/cmn_context_00: rows cloned from cmn_context_item_00 (78 px,
+  window + scissor resized to the row count, at most 8), "pattern" frames 0-3 = the opening direction (only pattern 0 is used: in the
+  upward patterns the layout flips just the window and the game's code moves the rows, so we open down-right and shift up to fit),
+  "in" / "out", rows select / unselect / key_select, cursor on N_cursor_00, UI kit grid movement with wrap + return sound, A / tap
+  picks (DECIDE), B / tap outside backs out (CANCEL). ZaMenu `_ctx` holds input while it's open. (2) Bag: A / a second tap on an item
+  opens Z-A's item pop-up beside its row: "Use this item" (msg_ui_bag_03_01, usable items only), "Favorite" (03_08), "Cancel" (03_09);
+  Z-A's "Give to Pokémon" (03_02) is left out until Pokémon hold items. (The decomp catalogue's "OpenItemMenu" / "OpenTossMenu" are the
+  party guide setup and the Rotom appliance list.) (3) Pokédex list = a 7-wide grid ("cols" 7, loop STOP / STOP, "usable" = visible
+  cards); past the bottom / top row the page turns keeping the column (`_dex_scroll`). Checked in xvfb + a Vulkan picture of the pop-up.
