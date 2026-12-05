@@ -99,8 +99,7 @@ func _ready() -> void:
 	hurt.material = sm
 	add_child(hurt)
 	move_child(hurt, 0)
-	for n in ["L_status_00", "L_sick_00"]:
-		_hide(plate, n)
+	_hide(plate, "L_status_00")
 	_hide(waza, "N_ng_00")
 	for n in ["N_gauge_00", "L_gauge_00"]:
 		_hide(plist, n)
@@ -212,7 +211,35 @@ func show_mine(me: Dictionary) -> void:
 		ic.apply()
 		_portrait(ic, bg, int(mon.dex))
 	_hp(plate.part("L_gauge_00"), float(BattleRules.hp(me)) / maxf(1.0, BattleRules.max_hp(me)))
+	_sick_mine(String(mon.get("status", "")))
 	show_party(int(me.get("index", 0)))
+
+## Our card's status mark: btl_app_pokeplate_sick_00's "switch" pattern picks the picture (frame 0 paralysis, 1 poison,
+## 2 bad poison, 3 freeze, 4 burn, 5 sleep, 6 fainted: the order its texture keys list).
+const SICK_FRAME := {"par": 0, "psn": 1, "tox": 2, "frz": 3, "brn": 4, "slp": 5, "faint": 6}
+func _sick_mine(st: String) -> void:
+	var sp := plate.pane("L_sick_00")
+	var sk := plate.part("L_sick_00")
+	if sp == null or sk == null:
+		return
+	sp.force_hidden = not SICK_FRAME.has(st)
+	sp.force_shown = SICK_FRAME.has(st)
+	sp.apply()
+	if SICK_FRAME.has(st):
+		sk.play("switch", false, float(SICK_FRAME[st]), true)
+
+## The foe plate's status mark (cmn_sick_00): its picture is filled at run time from the dummy_icon pack.
+func _sick_foe(st: String) -> void:
+	var sp := foe_plate.pane("L_sick_00")
+	var sk := foe_plate.part("L_sick_00")
+	if sp == null or sk == null:
+		return
+	var t := ZaMenu.sick_icon_tex(st)
+	sp.force_hidden = t == null
+	sp.force_shown = t != null
+	sp.apply()
+	if t and sk.pane("P_sick_00"):
+		ZaMenu.set_icon(sk.pane("P_sick_00"), t)
 
 func show_party(active: int) -> void:
 	var party: Array = Save.data.get("party", [])
@@ -243,6 +270,7 @@ func show_foe(foe: Dictionary) -> void:
 		g.hide_pane()
 	_hp(foe_plate.part("L_gauge_00"), float(BattleRules.hp(foe)) / maxf(1.0, BattleRules.max_hp(foe)))
 	_after_text(foe_plate.pane("T_lvl_00"), foe_plate.pane("N_seibetsu_00"))
+	_sick_foe(String(mon.get("status", "")))
 
 ## Put an icon just after a text pane's glyphs: the gender mark leaves the alignment row (which drew it over the
 ## level's digits) and is placed by hand right of the centred "Lv. N".

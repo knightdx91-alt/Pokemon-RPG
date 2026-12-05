@@ -2330,6 +2330,12 @@ static func sick_text_tex(st: String) -> Texture2D:
 		return null
 	return Ui2d.texture("dummy_icon", "grptxt_icon_sick_text_%s_00^q" % SICK_FILE[st])
 
+## Z-A's small status icon (52 x 36, cmn_sick_00's picture), or null.
+static func sick_icon_tex(st: String) -> Texture2D:
+	if not SICK_FILE.has(st):
+		return null
+	return Ui2d.texture("dummy_icon", "grptxt_icon_sick_%s_00^q" % SICK_FILE[st])
+
 static func type_tex(t: String) -> Texture2D:
 	var i := int(TYPE_INDEX.get(t, 0))
 	return Ui2d.texture("status", "grptxt_icon_type_%02d_%s_00^s" % [i, TYPE_FILE[i]])

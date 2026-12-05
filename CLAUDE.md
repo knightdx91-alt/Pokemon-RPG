@@ -1590,3 +1590,7 @@ git works).
   panel shows both type labels and the status label (fainted / PAR / SLP / PSN / BRN / FRZ), the summary page's type labels now use
   them too (it had the 60 px type symbols). Key-repeat timing: the UI kit's repeat check is a virtual on the pad (vtable 0x3beb700
   slot 17) that asks two device objects reached through a handle table; not traced to numbers, REPEAT_DELAY / REPEAT_EVERY stay ours.
+- v0.4.114: battle status marks. Our card's L_sick_00 (btl_app_pokeplate_sick_00) picks its picture with the "switch" pattern
+  (frame 0 PAR, 1 PSN, 2 bad PSN, 3 FRZ, 4 BRN, 5 SLP, 6 fainted: the order of its texture keys, btl_app_sick_*), shown only while
+  the Pokémon has a status (ZaBattleHud._sick_mine); the foe plate's L_sick_00 (cmn_sick_00) gets the dummy_icon picture
+  grptxt_icon_sick_<s>_00 (ZaMenu.sick_icon_tex, ZaBattleHud._sick_foe). Checked in a Vulkan render (PAR Pikachu vs PSN Rattata).
