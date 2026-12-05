@@ -512,6 +512,15 @@ func _input(e: InputEvent) -> void:
 	var sel := int(sc.get("sel", 0))
 	if e is InputEventKey and (e as InputEventKey).echo:
 		return                             # held keys repeat through _process (the UI kit's own repeat), not the OS
+	if sc.has("minus") and ((e is InputEventKey and e.pressed and (e as InputEventKey).keycode == KEY_MINUS) or
+			(e is InputEventJoypadButton and e.pressed and (e as InputEventJoypadButton).button_index == JOY_BUTTON_BACK)):
+		get_viewport().set_input_as_handled()
+		(sc.minus as Callable).call()
+		return
+	if _swap_from >= 0 and e.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		_swap_end(-1)
+		return
 	if e.is_action_pressed("ui_cancel") or (e is InputEventKey and e.pressed and not e.echo and (e as InputEventKey).keycode == KEY_X):
 		get_viewport().set_input_as_handled()
 		_pop()
@@ -772,10 +781,111 @@ func _main_touch(pos: Vector2) -> bool:
 	for i in party.size():
 		var pane := list.pane("L_temochi_btn_%02d" % i)
 		if pane and pane.global_rect().has_point(pos):
-			_focus(0)
-			_status_open(i)
+			if _swap_from >= 0:
+				_swap_end(i)
+			else:
+				_party_menu(i, pane)
 			return true
 	return false
+
+# --- the party Pokémon pop-up (Z-A's static table: main_menu_03_01 Check summary, 03_02 Swap Pokémon, 03_03 Change moves,
+# 03_04 Restore health, 03_06 Cancel, 03_07 Give an item to hold; a short Restore health / Cancel table too). Shown here:
+# Check summary, Swap Pokémon (two or more), Restore health (hurt + a healing item in the bag), Cancel. Change moves and held
+# items wait for move relearning / held items.
+var _swap_from := -1
+
+func _party_menu(i: int, pane: Ui2dPane) -> void:
+	var party: Array = Save.data.get("party", [])
+	var p: Dictionary = party[i]
+	var acts: Array = ["summary"]
+	if party.size() > 1:
+		acts.append("swap")
+	if int(p.hp) > 0 and int(p.hp) < int(Save.stats(p).hp) and _best_potion(p) > 0:
+		acts.append("heal")
+	acts.append("cancel")
+	var text := {"summary": "main_menu_03_01", "swap": "main_menu_03_02", "heal": "main_menu_03_04", "cancel": "main_menu_03_06"}
+	var names: Array = []
+	for a in acts:
+		names.append(Ui2d.msg("main_menu.mstxt:" + String(text[a])))
+	var r := pane.global_rect()
+	var inv := stage.get_global_transform().affine_inverse()
+	var pt := inv * Vector2(r.position.x + r.size.x * 0.5, r.end.y)
+	pt.x = minf(pt.x, W - 700.0)
+	pt.y = minf(pt.y, H - 40.0 - (names.size() * ZaContextMenu.ROW + 74.0))
+	sfx("PLAY_UI_COMMON_SELECT_POKE")
+	_held_dir = Vector2i.ZERO
+	_ctx = ZaContextMenu.open(stage, pt, names, 0)
+	var k: int = await _ctx.chosen
+	_ctx = null
+	if k < 0 or _screens.is_empty():
+		return
+	match String(acts[k]):
+		"summary":
+			_status_open(i)
+		"swap":
+			_swap_begin(i)
+		"heal":
+			var id := _best_potion(p)
+			var before := int(p.hp)
+			p.hp = mini(int(Save.stats(p).hp), int(p.hp) + int(Save.item(id).get("heal", 0)))
+			Save.add_item(id, -1)
+			sfx("PLAY_UI_COMMON_RECOVERY")
+			_fill()
+			_set_text("T_quest_00", "%s's HP was restored by %d points." % [Save.display_name(p), int(p.hp) - before])
+
+## The bag's healing item that covers the missing HP with the least to spare (else the strongest one), 0 when none.
+func _best_potion(p: Dictionary) -> int:
+	var need := int(Save.stats(p).hp) - int(p.hp)
+	var best := 0
+	var best_heal := 0
+	for k in (Save.data.get("bag", {}) as Dictionary):
+		if int(Save.data.bag[k]) <= 0:
+			continue
+		var h := int(Save.item(int(k)).get("heal", 0))
+		if h <= 0:
+			continue
+		var better := best == 0 or (h >= need and (best_heal < need or h < best_heal)) or (best_heal < need and h > best_heal)
+		if better:
+			best = int(k)
+			best_heal = h
+	return best
+
+## Swap: the picked slot lifts (Z-A's base "lift" + button "lift", PLAY_UI_COMMON_CATCH); tapping another slot swaps the
+## two and both release (PLAY_UI_COMMON_RELEASE); tapping the same slot or B puts it back.
+func _swap_begin(i: int) -> void:
+	_swap_from = i
+	var list := L.part("L_temochi_00")
+	if list:
+		var base := list.part("L_base_%02d" % i)
+		if base:
+			base.play("lift")
+		var b := list.part("L_temochi_btn_%02d" % i)
+		if b:
+			b.play("lift")
+	sfx("PLAY_UI_COMMON_CATCH")
+	_set_text("T_quest_00", "Choose where to move it.")
+
+func _swap_end(j: int) -> void:
+	var i := _swap_from
+	_swap_from = -1
+	var list := L.part("L_temochi_00")
+	var party: Array = Save.data.get("party", [])
+	if j >= 0 and j != i and j < party.size():
+		var t = party[i]
+		party[i] = party[j]
+		party[j] = t
+	if list:
+		for k in [i, j]:
+			if k < 0:
+				continue
+			var base := list.part("L_base_%02d" % k)
+			if base:
+				base.play("release")
+			var b := list.part("L_temochi_btn_%02d" % k)
+			if b:
+				b.play("release")
+	sfx("PLAY_UI_COMMON_RELEASE")
+	_fill()
 
 func _main_tap(i: int) -> void:
 	match String(BUTTONS[i][1]):
@@ -1030,6 +1140,7 @@ func _bag_screen() -> Dictionary:
 	var sc := {"L": u, "rows": rows, "sel": 0, "tap": _bag_tap, "lr": _bag_lr, "touch": _bag_touch, "bg": true,
 		"scroll": _bag_key_scroll}
 	sc["bar"] = {"title": 4, "money": true, "items": [["button_plus", "Favorite", _bag_favorite], ["button_b", "Back", _pop]]}
+	sc["minus"] = _bag_sort_menu
 	sc["on_focus"] = func(k: int):
 		var idx := _bag_scroll + k
 		if idx < _bag_ids.size():
@@ -1179,6 +1290,7 @@ func _bag_open() -> void:
 	var sc := _bag_screen()
 	_push(sc)
 	_bag_set_tab(_bag_tab)
+	_bag_sort_label()
 
 ## The pockets on show: Z-A always shows Medicines and Key Items, the others once you carry something in them.
 func _bag_visible() -> Array:
@@ -1245,7 +1357,7 @@ func _bag_set_tab(t: int) -> void:
 	for id in bag:
 		if int(bag[id]) > 0 and (BAG_TABS[_bag_tab] as Array).has(String(Save.item(id).get("pocket", ""))):
 			_bag_ids.append(int(id))
-	_bag_ids.sort()
+	_bag_sort_ids()
 	_bag_scroll = 0
 	_bag_item = int(_bag_ids[0]) if not _bag_ids.is_empty() else -1
 	_bag_using = false
@@ -1340,6 +1452,57 @@ func _bag_tap(i: int) -> void:
 		return
 	_bag_context(i, id)
 
+# --- the bag's sort menu (BagUi::OpenSortMenu / ApplySort) -----------------------------------------------------------
+# Z-A's five orders (bag.mstxt msg_ui_bag_sort_01..05: Type, Name, Numerical, Newest first, Favorites first), chosen from a
+# pop-up opened by − or a tap on the bottom-left sort label (T_option_00, which shows the current order); applying one plays
+# PLAY_UI_COMMON_SORT_COMPLETION and says msg_ui_bag_sort_msg_0N. Our items carry no category, so "Type" = pocket, then number.
+func _bag_sort_ids() -> void:
+	var order := int(Save.data.get("bag_sort", 0))
+	var keys: Array = (Save.data.get("bag", {}) as Dictionary).keys()
+	var favs: Array = Save.data.get("favorites", [])
+	match order:
+		1:
+			_bag_ids.sort_custom(func(a, b): return String(Save.item(a).get("name", "")) < String(Save.item(b).get("name", "")))
+		3:
+			# newest first: the bag keeps items in the order they arrived
+			_bag_ids.sort_custom(func(a, b): return keys.find(str(a)) > keys.find(str(b)))
+		4:
+			_bag_ids.sort_custom(func(a, b):
+				var fa := favs.has(a); var fb := favs.has(b)
+				return fa and not fb if fa != fb else a < b)
+		_:
+			_bag_ids.sort()
+
+func _bag_sort_label() -> void:
+	var t := (_top().L as Ui2d).pane("T_option_00") if not _screens.is_empty() else null
+	if t:
+		t.text = Ui2d.msg("bag.mstxt:msg_ui_bag_sort_%02d" % (int(Save.data.get("bag_sort", 0)) + 1))
+
+func _bag_sort_menu() -> void:
+	if _ctx != null:
+		return
+	var names: Array = []
+	for k in 5:
+		names.append(Ui2d.msg("bag.mstxt:msg_ui_bag_sort_%02d" % (k + 1)))
+	var t := (_top().L as Ui2d).pane("T_option_00")
+	var pt := Vector2(140, H - 40.0 - (5 * ZaContextMenu.ROW + 74.0))
+	if t:
+		var r := t.global_rect()
+		pt.x = (stage.get_global_transform().affine_inverse() * r.position).x
+	sfx("PLAY_UI_COMMON_DECIDE")
+	_held_dir = Vector2i.ZERO
+	_ctx = ZaContextMenu.open(stage, pt, names, 0)
+	_ctx._focus(int(Save.data.get("bag_sort", 0)), true)
+	var k: int = await _ctx.chosen
+	_ctx = null
+	if k < 0 or _screens.is_empty():
+		return
+	Save.data["bag_sort"] = k
+	_bag_set_tab(_bag_tab)
+	_bag_sort_label()
+	sfx("PLAY_UI_COMMON_SORT_COMPLETION")
+	_bag_detail(Ui2d.msg("bag.mstxt:msg_ui_bag_sort_msg_%02d" % (k + 1)).strip_edges())
+
 ## Z-A's item pop-up (BagUi: msg_ui_bag_03_01 "Use this item", 03_02 "Give to Pokémon", 03_08 "Favorite", 03_09 "Cancel"),
 ## opened beside the item's row. Give isn't offered: Pokémon don't hold items in this game yet.
 func _bag_context(i: int, id: int) -> void:
@@ -1404,6 +1567,10 @@ func _bag_lr(_i: int, dir: int) -> void:
 
 func _bag_touch(pos: Vector2) -> bool:
 	var u: Ui2d = _top().L
+	var so := u.pane("T_option_00")
+	if so and so.visible and so.global_rect().grow(30).has_point(pos):
+		_bag_sort_menu()
+		return true
 	var tabs := u.part("L_tab_00")
 	for k in BAG_TABS.size():
 		var p := tabs.pane("L_icon_%02d" % k) if tabs else null

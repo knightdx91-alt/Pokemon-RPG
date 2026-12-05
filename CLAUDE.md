@@ -1535,3 +1535,12 @@ git works).
   Z-A's "Give to Pokémon" (03_02) is left out until Pokémon hold items. (The decomp catalogue's "OpenItemMenu" / "OpenTossMenu" are the
   party guide setup and the Rotom appliance list.) (3) Pokédex list = a 7-wide grid ("cols" 7, loop STOP / STOP, "usable" = visible
   cards); past the bottom / top row the page turns keeping the column (`_dex_scroll`). Checked in xvfb + a Vulkan picture of the pop-up.
+- v0.4.109 ("Keep going"): (1) Bag sorting as Z-A (BagUi::OpenSortMenu / ApplySort): − (key minus / pad Back) or a tap on the
+  bottom-left sort label (T_option_00, which now shows the current order) opens a ZaContextMenu of msg_ui_bag_sort_01..05 (Type /
+  Name / Numerical / Newest first / Favorites first); applying plays PLAY_UI_COMMON_SORT_COMPLETION and shows msg_ui_bag_sort_msg_0N
+  in the detail panel; Save.data.bag_sort. Our items have no category, so Type order = number; Newest = the bag dict's insertion order.
+  (2) Main menu party strip: tapping a Pokémon opens Z-A's party pop-up (static table _GLOBAL__sub_I_0171: main_menu_03_01 Check
+  summary, 03_02 Swap Pokémon, 03_03 Change moves, 03_04 Restore health, 03_06 Cancel, 03_07 Give an item to hold; shown: summary,
+  swap (2+ Pokémon), restore health (hurt + a healing item), cancel). Swap = Z-A's lift / release: the slot's L_base_NN and button
+  play "lift" + PLAY_UI_COMMON_CATCH, the next tapped slot swaps, both "release" + PLAY_UI_COMMON_RELEASE; B / the same slot puts it
+  back (`_swap_from`). Restore health uses the bag's potion that covers the missing HP with least to spare (`_best_potion`).
