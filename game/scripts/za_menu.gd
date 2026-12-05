@@ -51,6 +51,10 @@ static func sfx(ev: String) -> void:
 	a.finished.connect(a.queue_free)
 	a.play()
 
+## `ev` when it has been rendered, else `fallback`.
+static func sfx_or(ev: String, fallback: String) -> void:
+	sfx(ev if ResourceLoader.exists("res://assets/sound/za_ui/%s.ogg" % ev) else fallback)
+
 ## Z-A's Poké Mart (shop/shop_top_00) on its own: the clerk's item list, tap to look, tap again to buy one.
 static func open_shop(f: Node, ids: Array) -> ZaMenu:
 	var m := ZaMenu.new()
@@ -1178,12 +1182,14 @@ func _bag_set_tab(t: int) -> void:
 	_bag_scroll = 0
 	_bag_item = int(_bag_ids[0]) if not _bag_ids.is_empty() else -1
 	_bag_using = false
-	var none := u.pane("N_sec_noitem_00")
-	if none:
-		none.p_visible = _bag_ids.is_empty()
-		none.apply()
-	# an empty pocket: no cursor and an empty description panel (Z-A shows just the panel's glass)
+	# Z-A (BagPage::ShowNoItem): an empty pocket shows T_noitem_00 and plays the page state "noitem_bag" (list, party
+	# and info sections away, the empty-list plates and the deco in); a pocket with items plays "ptn_item" back
 	var empty := _bag_ids.is_empty()
+	var nt := u.pane("T_noitem_00")
+	if nt:
+		nt.p_visible = empty
+		nt.apply()
+	u.play("noitem_bag" if empty else "ptn_item", false, 0.0, true)
 	for n in ["L_cursor_00", "P_bg_item_00"]:
 		var hp := u.pane(n)
 		if hp:
@@ -1275,13 +1281,22 @@ func _bag_favorite() -> void:
 	if _bag_item < 0:
 		return
 	var favs: Array = Save.data.get("favorites", [])
-	if favs.has(_bag_item):
-		favs.erase(_bag_item)
-	else:
+	var adding := not favs.has(_bag_item)
+	if adding:
 		favs.append(_bag_item)
+	else:
+		favs.erase(_bag_item)
 	Save.data["favorites"] = favs
-	sfx("PLAY_UI_COMMON_DECIDE")
+	# Z-A's BagUi::ToggleFavorite sounds (DECIDE until those two events are rendered into assets/sound/za_ui)
+	sfx_or("PLAY_UI_BAG_FAVORITE" if adding else "PLAY_UI_BAG_FAVORITE_REMOVE", "PLAY_UI_COMMON_DECIDE")
 	_bag_rows()
+	# the list refresh puts every entry back to "unselect": the focused one gets its select + active again
+	var sc := _top()
+	var sel := int(sc.get("sel", 0))
+	if sel < (sc.rows as Array).size():
+		var b: Ui2d = sc.rows[sel].ui
+		b.play("select")
+		b.play("active", false, -1.0, true)
 
 func _bag_lr(_i: int, dir: int) -> void:
 	var shown := _bag_visible()

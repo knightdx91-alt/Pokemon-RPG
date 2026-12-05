@@ -5,6 +5,7 @@ extends Node2D
 
 const ORIGIN_X := {0: 0.5, 1: 0.0, 2: 1.0}      # centre, left, right -> fraction of the width left of the point
 const ORIGIN_Y := {0: 0.5, 1: 0.0, 2: 1.0}      # centre, top, bottom (y down)
+const PARENT_REL := {1: -0.5, 2: 0.5}           # parent-relative left / top, right / bottom (y down), else 0
 
 var owner_layout: Ui2d
 var part_layout: Ui2d
@@ -51,6 +52,7 @@ var tex_lock := false            # set by menu code that gave the pane its own p
 var align_h := 0
 var spacing := 0.0
 var vertical := false        # set by menu code: stays hidden whatever the animations say
+var ps_stroke := -1.0        # >= 0: drawn as a procedural ring / pill outline this wide (FLPS)
 var _shader_mat: ShaderMaterial
 
 static var _shaders := {}
@@ -165,12 +167,18 @@ var frames: Array = []          # Ui2dPane (kind "frame"), one per frame materia
 var pieces: Array = []          # for a frame: [[Rect2 local, Rect2 uv (before flip), flip]]
 var frame_flip := 0
 var frames_vcol := false
+var no_content := false         # window flag bit 4: the frames only
+var inflation := [0.0, 0.0, 0.0, 0.0]   # content inflation l r t b (the file's s16 / 16)
 
 func _make_frames(p: Dictionary, L: Dictionary) -> void:
 	wnd_mode = (int(p.get("window_flags", 0)) >> 2) & 3
 	# window flag bit 1: the frames take the window's vertex colours too (Z-A's green tab bubble)
 	frames_vcol = (int(p.get("window_flags", 0)) & 2) != 0
 	frame_size = p.get("frame_size", [0, 0, 0, 0])
+	no_content = (int(p.get("window_flags", 0)) & 16) != 0
+	var inf: Array = p.get("inflation", [0, 0, 0, 0])
+	for k in mini(4, inf.size()):
+		inflation[k] = float(inf[k]) / 16.0
 	for fr in p.get("frames", []):
 		var f := Ui2dPane.new()
 		f.owner_layout = owner_layout
@@ -179,6 +187,7 @@ func _make_frames(p: Dictionary, L: Dictionary) -> void:
 		f.frame_flip = int(fr.flip)
 		f._load_material(L, int(fr.material))
 		f.apply_material()
+		f.show_behind_parent = true     # nn::ui2d draws a window's frames first, then its content over them
 		add_child(f)
 		frames.append(f)
 
@@ -241,10 +250,13 @@ func _content_rect() -> Rect2:
 	if wnd_mode == 0:
 		var t := float(frame_size[2])
 		var bb := float(frame_size[3])
-		return Rect2(r.position + Vector2(l, t), r.size - Vector2(l + rr, t + bb))
-	if wnd_mode == 1:
-		return Rect2(r.position + Vector2(l, 0), r.size - Vector2(l + rr, 0))
-	return Rect2()
+		r = Rect2(r.position + Vector2(l, t), r.size - Vector2(l + rr, t + bb))
+	elif wnd_mode == 1:
+		r = Rect2(r.position + Vector2(l, 0), r.size - Vector2(l + rr, 0))
+	else:
+		return Rect2()
+	# grown by the content inflation (the game applies it only when one of the four is non-zero)
+	return Rect2(r.position - Vector2(inflation[0], inflation[2]), r.size + Vector2(inflation[0] + inflation[1], inflation[2] + inflation[3]))
 
 static func _flip_uv(u: Vector2, fl: int) -> Vector2:
 	match fl:
@@ -324,21 +336,11 @@ func apply() -> void:
 	# translate from the parent's anchor (the parent's box corner / centre picked by this pane's parent-origin bits)
 	var anchor := Vector2.ZERO
 	if parent_pane:
+		# nn::ui2d (Z-A's Pane matrix code): the translate is from the parent's own point, moved by half the parent's
+		# CURRENT size when the parent-relative bits ask for it (4-5: 1 left -w/2, 2 right +w/2; 6-7: 1 top, 2 bottom),
+		# whatever the parent's own origin is. No bits = the parent's point itself.
 		var ps := parent_pane.p_size
-		var pax: float = ORIGIN_X.get((origin >> 4) & 3, 0.5)
-		var pay: float = ORIGIN_Y.get((origin >> 6) & 3, 0.5)
-		var pox: float = ORIGIN_X.get(parent_pane.origin & 3, 0.5)
-		var poy: float = ORIGIN_Y.get((parent_pane.origin >> 2) & 3, 0.5)
-		anchor = Vector2((pax - pox) * ps.x, (pay - poy) * ps.y)
-		# no parent-origin bits = from the parent's own origin point (a right-anchored icon's drop shadow, a box's
-		# shadow, a scissor's filling: all line up only this way)
-		if ((origin >> 4) & 3) == 0:
-			anchor.x = 0.0
-		if ((origin >> 6) & 3) == 0:
-			anchor.y = 0.0
-		if parent_pane.kind == "wnd":
-			# a window's children are laid out from its left edge (Z-A's label chips: icon, label, number)
-			anchor.x = (0.0 - pox) * ps.x
+		anchor = Vector2(PARENT_REL.get((origin >> 4) & 3, 0.0) * ps.x, PARENT_REL.get((origin >> 6) & 3, 0.0) * ps.y)
 	position = anchor + Vector2(p_pos.x, -p_pos.y) if pos_override == null else pos_override
 	rotation = deg_to_rad(-p_rot.z)
 	scale = p_scale
@@ -355,6 +357,9 @@ func apply() -> void:
 		part_layout.position = _box_origin() + p_size * 0.5 - part_layout.size() * 0.5
 		part_layout.root_pane.position = part_layout.size() * 0.5
 	if kind == "wnd":
+		# horizontal windows (modes 1 / 2) are as tall as their top frame size, whatever the pane says (Window draw)
+		if wnd_mode != 0 and not frames.is_empty():
+			p_size.y = float(frame_size[2])
 		_layout_frames()
 		# the pane's own alpha (self_modulate) covers its frames too
 		for f in frames:
@@ -445,8 +450,11 @@ func _draw() -> void:
 		return
 	if kind == "wnd" and not frames.is_empty():
 		r = _content_rect()
-		if r.size.x <= 0.0 or r.size.y <= 0.0 or (tex_wanted and tex == null) or wnd_mode == 2:
+		if r.size.x <= 0.0 or r.size.y <= 0.0 or (tex_wanted and tex == null) or wnd_mode == 2 or no_content:
 			return
+	if kind == "pic" and ps_stroke >= 0.0:
+		_draw_ring(r)
+		return
 	if kind == "pic" or kind == "wnd":
 		if p_size.x == 0.0 or p_size.y == 0.0 or (tex_wanted and tex == null):
 			return
@@ -463,10 +471,40 @@ func _draw() -> void:
 		var vy: float = [0.5, 0.0, 1.0][(text_pos >> 2) & 3] if ((text_pos >> 2) & 3) < 3 else 0.5
 		var hx: float = [0.5, 0.0, 1.0][text_pos & 3] if (text_pos & 3) < 3 else 0.5
 		var y := r.position.y + (r.size.y - total) * vy
+		# nn::ui2d TextBox: the block of lines (as wide as its widest line) is placed in the box by the text position;
+		# each line sits in the block by the line alignment (0 = follow the text position, 1 left, 2 centre, 3 right)
+		var bw := 0.0
+		for line in lines:
+			bw = maxf(bw, f.width(line, h))
+		var bx := r.position.x + (r.size.x - bw) * hx
+		var la: float = hx if text_align <= 0 or text_align > 3 else [0.0, 0.5, 1.0][text_align - 1]
 		for line in lines:
 			var w := f.width(line, h)
-			f.draw(self, Vector2(r.position.x + (r.size.x - w) * hx, y), line, h, colors[0])
+			f.draw(self, Vector2(bx + (bw - w) * la, y), line, h, colors[0])
 			y += lh
+
+## A procedural shape's outline: a circle / pill inside the box, `ps_stroke` wide, in the pane's colour.
+func _draw_ring(r: Rect2) -> void:
+	var w := minf(ps_stroke, minf(r.size.x, r.size.y) * 0.5)
+	if w <= 0.01 or r.size.x <= 0.0 or r.size.y <= 0.0:
+		return
+	var c: Color = colors[0] * white
+	var rad := minf(r.size.x, r.size.y) * 0.5
+	var c0 := r.get_center()
+	var hx := r.size.x * 0.5 - rad
+	if hx <= 0.5:
+		draw_arc(c0, rad - w * 0.5, 0.0, TAU, 64, c, w, true)
+		return
+	# a pill: two half circles joined by straight sides
+	var pts := PackedVector2Array()
+	for k in 33:
+		var a := -PI * 0.5 + PI * float(k) / 32.0
+		pts.append(c0 + Vector2(hx, 0) + Vector2(cos(a), sin(a)) * (rad - w * 0.5))
+	for k in 33:
+		var a := PI * 0.5 + PI * float(k) / 32.0
+		pts.append(c0 - Vector2(hx, 0) + Vector2(cos(a), sin(a)) * (rad - w * 0.5))
+	pts.append(pts[0])
+	draw_polyline(pts, c, w, true)
 
 ## The box this pane draws.
 func draw_rect_local() -> Rect2:
@@ -606,9 +644,17 @@ func anim_value(tag: String, index: int, target: int, v: float, anim: Dictionary
 			if target == 16:
 				p_alpha = int(clampf(v, 0, 255))
 			elif target < 16:
-				var c: Color = colors[target / 4]
+				# a text pane has two colours: LT / RT set the top one, LB / RB the bottom one
+				var ci: int = target / 4 if kind != "txt" else target / 8
+				var c: Color = colors[ci]
 				c[target % 4] = clampf(v / 255.0, 0, 1)
-				colors[target / 4] = c
+				colors[ci] = c
+		"FLPS":
+			# procedural shape (nn::ui2d rounded shapes): target 8 = the outline's width (Z-A's *_eff_* rings and
+			# pulses, the Plus gauge's "ready" burst). The shape itself sits in the pane's system user data, which isn't
+			# exported: drawn as a circle (square panes) or a pill.
+			if target == 8:
+				ps_stroke = maxf(0.0, v)
 		"FLMC":
 			if target < 4:
 				black[target] = clampf(v / 255.0, 0, 1)

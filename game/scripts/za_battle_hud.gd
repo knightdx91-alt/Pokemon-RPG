@@ -52,8 +52,13 @@ func show_plus(v: float) -> void:
 	v = clampf(v, 0.0, 100.0)
 	if gauge == null or absf(v - _plus_shown) < 0.5:
 		return
+	var was := _plus_shown
 	_plus_shown = v
 	gauge.play("gauge", false, v, true)
+	# filling up plays the gauge's "ready" burst (P_eff_00: a procedural ring growing 104 -> 400 px while its outline
+	# thins 50 -> 0, drawn by Ui2dPane's FLPS support)
+	if v >= 100.0 and was >= 0.0 and was < 100.0:
+		gauge.play("ready")
 
 func _init(battle: RtBattle) -> void:
 	b = battle

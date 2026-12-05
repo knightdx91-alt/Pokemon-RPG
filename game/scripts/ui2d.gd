@@ -174,7 +174,8 @@ func play(name: String, loop := false, at := -1.0, hold := false) -> bool:
 		if e.name == name:
 			_anims.erase(e)
 			break
-	var e := {"name": name, "a": a, "frame": maxf(0.0, at) if at >= 0.0 else 0.0, "loop": loop, "hold": hold, "end": anim_end(a)}
+	var st := anim_start(a)
+	var e := {"name": name, "a": a, "frame": maxf(0.0, at) if at >= 0.0 else st, "loop": loop, "hold": hold, "end": anim_end(a), "start": st}
 	_apply_anim(a, e.frame)
 	if not hold:
 		_anims.append(e)
@@ -192,6 +193,12 @@ func settle(name: String) -> void:
 	if not a.is_empty():
 		_apply_anim(a, anim_end(a))
 
+## The first frame: the tag's start (pat1 start frame) when the tag has a range, else 0.
+static func anim_start(a: Dictionary) -> float:
+	var tg: Dictionary = a.get("tag", {}) if a.get("tag") is Dictionary else {}
+	var s := float(tg.get("start", 0)); var e := float(tg.get("end", 0))
+	return s if e > s else 0.0
+
 ## The last frame: the tag's end when it has one, else the animation's own length.
 static func anim_end(a: Dictionary) -> float:
 	var tg: Dictionary = a.get("tag", {}) if a.get("tag") is Dictionary else {}
@@ -203,7 +210,9 @@ func _process(dt: float) -> void:
 		e.frame += dt * 60.0
 		if e.frame >= e.end:
 			if e.loop:
-				e.frame = fmod(e.frame, maxf(1.0, e.end))
+				# a looping animation wraps inside its tag's range
+				var st: float = e.get("start", 0.0)
+				e.frame = st + fmod(e.frame - st, maxf(1.0, e.end - st))
 			else:
 				e.frame = e.end
 				_anims.erase(e)

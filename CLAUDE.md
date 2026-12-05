@@ -1480,3 +1480,29 @@ git works).
 - v0.4.105: saved locations from the x9 world are moved onto the x3 land (sv_world `_x3_save`: pos x / z divided by 3 once,
   marked `kanto_x3`; za_menu / sv_menu write the mark); the Seafoam guard and the Power Plant grunt in `people_models` were still at
   x9 coordinates.
+- v0.4.106 (owner: menus to draw and behave exactly like Legends Z-A, from the Z-A decompilation; notes with addresses are in the
+  PRIVATE Pokemon-Game repo, `Reverse Engineering/Pokemon Legends Z-A/catalogue/code/systems/ui_ui2d_port.md`). nn::ui2d as Z-A runs it:
+  (1) Placement: a pane's translate is from its parent's own point, plus +-half the parent's CURRENT size when its parent-relative
+  bits (origin byte bits 4-5 / 6-7: 1 left / top, 2 right / bottom) ask for it, whatever the parent's own origin is
+  (`Ui2dPane.PARENT_REL`). The old "(child fraction - parent origin fraction)" maths and the window-children hack are gone.
+  (2) Alpha / visibility: matched what we had (own alpha x the alpha handed down; only panes with the influence flag hand theirs
+  down; a hidden pane skips its children; an influencing pane at alpha 0 skips its subtree too).
+  (3) Windows: frames are drawn FIRST and the content over them (`show_behind_parent`); window flag bit 4 = no content (27 Z-A
+  windows: flags 18 / 19 / 27); modes 1 / 2 force the pane's height to the top frame size; mode 2's left cap spans W - right;
+  content = the inner rect grown by the content inflation (s16 in 1/16 px; all 0 in Z-A's files). File flag bit 1 = frames take
+  the vertex colours (as before), bit 0 = one material for all.
+  (4) Text: the block of lines is placed by the text position, each line in the block by its line alignment (0 follows the
+  text position, 1 left, 2 centre, 3 right); FLVC on a text pane sets top (LT / RT) or bottom (LB / RB) colour.
+  (5) Animations: hermite / step evaluation already matched Nintendo's (duplicate-frame keys jump); playback now starts at the tag's
+  start frame and loops inside the tag range (no Z-A file uses a non-zero start).
+  (6) FLPS = procedural-shape animation; target 8 = outline width. The shape lives in the pane's ui2dsys user data (not exported),
+  so panes with FLPS draw as a circle (square) / pill outline (`_draw_ring`). The Plus gauge's "ready" (btl_app_gauge_00 P_eff_00:
+  104 -> 400 px, outline 50 -> 0) now plays as an expanding ring when the gauge fills (za_battle_hud.show_plus).
+  Bag (BagPage / BagUi in the decomp): an empty pocket shows T_noitem_00 and plays the page state "noitem_bag" (list, party and info
+  sections away, empty-list plates in); a pocket with items plays "ptn_item" back; Favorite re-selects the focused entry after the
+  list refresh (it lost its highlight) and asks for PLAY_UI_BAG_FAVORITE / _REMOVE (not rendered yet: DECIDE stands in, `sfx_or`).
+  Checked unchanged (pixel diff, Vulkan mobile, 2176x1812 and 2520x1080): main menu, bag list, summary. Not found in the decomp
+  this pass: key-repeat timing and cursor wrap rules (UikitGridPanel / UikitCursor create callbacks aren't read yet).
+  Godot for previews here: the 4.5.1 release zip into ~/tools/godot, `apt-get install -y mesa-vulkan-drivers`, then
+  `godot --headless --path game --import` once. APK not released this session (no Android SDK / export templates installed):
+  run `tools/build_android.sh` WITHOUT --bump to ship 0.4.106 (version.cfg already raised).
