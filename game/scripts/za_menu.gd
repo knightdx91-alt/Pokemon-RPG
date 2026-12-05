@@ -1001,13 +1001,29 @@ func _poke_info(i: int) -> void:
 	_set_text("T_poke_name_00", Save.display_name(p))
 	_set_text("T_poke_lv_00", "Lv. %d" % int(p.level))
 	_set_text("T_hp_num_00", "%d/%d" % [int(p.hp), int(st.hp)])
-	# the type labels (cmn_type_text_00) take a runtime picture ("grptxt_icon_type_text_NN_00") that isn't in the exported
-	# packs; rather than draw something of our own they stay hidden here
+	# the type labels: Z-A's own pictures (grptxt_icon_type_text_NN, dummy_icon pack) in cmn_type_text_00
+	var types: Array = s.get("types", [])
 	for k in 2:
+		var tp := L.part("L_type_txt_%02d" % k)
 		var tpp := L.pane("L_type_txt_%02d" % k)
-		if tpp:
-			tpp.force_hidden = true
+		if tp and tpp:
+			tpp.force_hidden = k >= types.size()
+			tpp.force_shown = k < types.size()
 			tpp.apply()
+			var pic := tp.pane("P_type_text_00")
+			if pic and k < types.size():
+				set_icon(pic, type_text_tex(String(types[k])))
+	# the status label (cmn_sick_text_00): fainted, or the condition the Pokémon carries
+	var sick := L.part("L_sick_text_00")
+	var sickp := L.pane("L_sick_text_00")
+	var stc := "faint" if int(p.hp) <= 0 else String(p.get("status", ""))
+	var stt := sick_text_tex(stc)
+	if sick and sickp:
+		sickp.force_hidden = stt == null
+		sickp.force_shown = stt != null
+		sickp.apply()
+		if stt and sick.pane("P_sick_text_00"):
+			set_icon(sick.pane("P_sick_text_00"), stt)
 	var g := L.part("L_seibetsu_00")
 	var gp := L.pane("L_seibetsu_00")
 	if g and gp:
@@ -1015,7 +1031,7 @@ func _poke_info(i: int) -> void:
 		gp.force_hidden = gender == "none"
 		gp.apply()
 		g.play("ptn_seibetsu", false, 0.0 if gender == "male" else 1.0, true)
-	for n in ["P_rare_00", "P_bspoke_00", "L_sick_text_00", "N_skill_00"]:
+	for n in ["P_rare_00", "P_bspoke_00", "N_skill_00"]:
 		var hp := L.pane(n)
 		if hp:
 			hp.force_hidden = n != "P_rare_00" or not bool(p.get("shiny", false))
@@ -2302,6 +2318,18 @@ var _st_mon := 0
 var _st_page := 0
 var _radar: Node2D
 
+## Z-A's type label (icon + name, 150 x 36: the size of cmn_type_text_00's picture), from the dummy_icon pack.
+static func type_text_tex(t: String) -> Texture2D:
+	var i := int(TYPE_INDEX.get(t, 0))
+	return Ui2d.texture("dummy_icon", "grptxt_icon_type_text_%02d_%s_00^q" % [i, TYPE_FILE[i]])
+
+## Z-A's status label (172 x 36, cmn_sick_text_00) for a status code, or null for none.
+const SICK_FILE := {"psn": "doku", "tox": "dokudoku", "par": "mahi", "slp": "nemuri", "brn": "yakedo", "frz": "koori", "faint": "hinshi"}
+static func sick_text_tex(st: String) -> Texture2D:
+	if not SICK_FILE.has(st):
+		return null
+	return Ui2d.texture("dummy_icon", "grptxt_icon_sick_text_%s_00^q" % SICK_FILE[st])
+
 static func type_tex(t: String) -> Texture2D:
 	var i := int(TYPE_INDEX.get(t, 0))
 	return Ui2d.texture("status", "grptxt_icon_type_%02d_%s_00^s" % [i, TYPE_FILE[i]])
@@ -2405,7 +2433,7 @@ func _status_mon(i: int) -> void:
 		if tp:
 			tp.visible = k < types.size()
 			if k < types.size():
-				tp.pane("P_type_text_00").tex = type_tex(String(types[k]))
+				set_icon(tp.pane("P_type_text_00"), type_text_tex(String(types[k])))
 	var g := u.part("L_seibetsu_00")
 	if g:
 		var gender := String(p.get("gender", "none"))

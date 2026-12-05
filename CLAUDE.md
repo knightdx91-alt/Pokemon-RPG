@@ -1581,3 +1581,12 @@ git works).
   Python + lz4 (segment headers at 0x10, compressed sizes at 0x60, flags 0x0C), no hactool needed; its string records are
   {u64 hash, char* ptr, u64 length} (private bucket legends_za/update_v2.0.2/exefs_v2.0.2/main; decompiles in the PRIVATE
   repo decomp/cpp_v202, index cpp_v202_index.tsv.gz maps address -> file).
+- v0.4.113 ("Keep going"): Z-A's type and status labels found: they're in the "dummy_icon" UI pack
+  (arc/uidatadummydummy_icon_sick_eng.arc.trpak, two SARCs: dummy_icon_type + dummy_icon_sick; the program builds the names from
+  "grptxt_icon_type_text_" / "grptxt_icon_sick_text_" + number / name). Exported to game/assets/ui2d/dummy_icon (68 textures, ^q =
+  full colour): grptxt_icon_type_NN_<name>_00 (+ _color_00), grptxt_icon_type_text_NN_<name>_00 (150 x 36 = cmn_type_text_00's
+  picture: icon + English name), grptxt_icon_sick_<s>_00 and grptxt_icon_sick_text_<s>_00 (172 x 36 = cmn_sick_text_00; s = doku,
+  dokudoku, mahi, nemuri, yakedo, koori, hinshi). ZaMenu.type_text_tex(type) / sick_text_tex(status code or "faint"): the party
+  panel shows both type labels and the status label (fainted / PAR / SLP / PSN / BRN / FRZ), the summary page's type labels now use
+  them too (it had the 60 px type symbols). Key-repeat timing: the UI kit's repeat check is a virtual on the pad (vtable 0x3beb700
+  slot 17) that asks two device objects reached through a handle table; not traced to numbers, REPEAT_DELAY / REPEAT_EVERY stay ours.
