@@ -540,6 +540,24 @@ func _input(e: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		_box_back()
 		return
+	if _hswap_from >= 0 and e.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		_hswap_end(-1)
+		return
+	if _pl_mode and _screens.size() == 1 and e.pressed and not (e is InputEventKey and (e as InputEventKey).echo):
+		var k := -1
+		if (e is InputEventKey and (e as InputEventKey).keycode == KEY_Y) or (e is InputEventJoypadButton and (e as InputEventJoypadButton).button_index == JOY_BUTTON_Y):
+			k = 2
+		elif (e is InputEventKey and (e as InputEventKey).keycode == KEY_X) or (e is InputEventJoypadButton and (e as InputEventJoypadButton).button_index == JOY_BUTTON_X):
+			k = 1
+		elif e is InputEventJoypadButton and (e as InputEventJoypadButton).button_index == JOY_BUTTON_RIGHT_STICK:
+			k = 0
+		if k >= 0:
+			get_viewport().set_input_as_handled()
+			for g in sc.get("guides", []):
+				if g.get("pl", false) and g.hit == L.pane("L_opguide_%02d" % k):
+					(g.cb as Callable).call()
+			return
 	if _swap_from >= 0 and e.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		_swap_end(-1)
@@ -837,7 +855,9 @@ func _main_to_party(i: int, quiet := false) -> void:
 	sc["loop"] = [ZaUiGrid.STOP, ZaUiGrid.STOP]
 	sc["sel"] = clampi(i, 0, rows.size() - 1)
 	sc["tap"] = func(k: int):
-		if _swap_from >= 0:
+		if _hswap_from >= 0:
+			_hswap_end(k)
+		elif _swap_from >= 0:
 			_swap_end(k)
 		else:
 			_party_menu(k, list.pane("L_temochi_btn_%02d" % k))
@@ -853,8 +873,10 @@ func _main_to_menu() -> void:
 	if _pl_mode and int(sc.get("sel", 0)) < (sc.rows as Array).size():
 		(sc.rows[int(sc.sel)].ui as Ui2d).play("unselect")
 	_pl_mode = false
+	_hswap_from = -1
 	if _swap_from >= 0:
 		_swap_end(-1)
+	sc["guides"] = (sc.get("guides", []) as Array).filter(func(g): return not g.get("pl", false))
 	var rows: Array = []
 	for k in BUTTONS.size():
 		rows.append(row_of(L, "L_menu_button_%02d" % k))
@@ -867,6 +889,103 @@ func _main_to_menu() -> void:
 	L.play("ptn_menu", false, 0.0, true)
 	_focus(int(sc.sel), true)
 
+## The party panel's guide (A_opguide_00, Z-A's MainMenu::SetupOptionGuides / MenuWindow::SetOpGuide): entry 0 "Auto Heal"
+## (main_menu_02_08, input CAMERA_ANGLE), entry 1 "Swap" (02_03, UI_SP_2), entry 2 "Swap Held Items" (02_09, UI_SP_1). Swap shows
+## while the party has the focus, Swap Held Items when the chosen Pokémon holds something; Auto Heal's own condition sits deep in
+## the save code, ours = someone is hurt and the bag has a healing item. Button marks (only with a controller): SP_1 = Y,
+## SP_2 = X, CAMERA_ANGLE = right stick press: our reading of the inputs' names, not traced to the binding table.
+const PL_GUIDES := [["main_menu_02_08", "stick_r_push"], ["main_menu_02_03", "button_x"], ["main_menu_02_09", "button_y"]]
+var _hswap_from := -1
+
+func _pl_guides(i: int) -> void:
+	var sc := _top()
+	var party: Array = Save.data.get("party", [])
+	var show := [_can_auto_heal(), _swap_from < 0 and _hswap_from < 0 and party.size() > 1,
+		_hswap_from < 0 and i < party.size() and int((party[i] as Dictionary).get("item", 0)) > 0]
+	var ag := L.pane("A_opguide_00")
+	if ag:
+		ag.force_hidden = not show.has(true)
+		ag.force_shown = show.has(true)
+		ag.apply()
+	var gs: Array = (sc.get("guides", []) as Array).filter(func(g): return not g.get("pl", false))
+	var cbs := [_auto_heal, func(): _swap_begin(int(_top().sel)), func(): _hswap_begin(int(_top().sel))]
+	for k in 3:
+		var gp := L.pane("L_opguide_%02d" % k)
+		var g := L.part("L_opguide_%02d" % k)
+		if gp == null or g == null:
+			continue
+		gp.force_hidden = not bool(show[k])
+		gp.force_shown = bool(show[k])
+		gp.apply()
+		g.play(String(PL_GUIDES[k][1]), false, -1.0, true)
+		g.play("active", false, -1.0, true)
+		var t := g.pane("T_option_00")
+		if t:
+			t.text = Ui2d.msg("main_menu.mstxt:" + String(PL_GUIDES[k][0]))
+		var mark := g.pane("P_option_ds_00")
+		if mark:
+			mark.force_hidden = not pad_marks()
+			mark.apply()
+		if bool(show[k]):
+			gs.append({"hit": gp, "cb": cbs[k], "pl": true})
+	sc["guides"] = gs
+
+func _can_auto_heal() -> bool:
+	for p in Save.data.get("party", []):
+		if int(p.hp) > 0 and int(p.hp) < int(Save.stats(p).hp) and _best_potion(p) > 0:
+			return true
+	return false
+
+## Auto Heal: each hurt Pokémon (fainted ones need a Revive, which this doesn't use) takes the bag's best-fitting healing items
+## until it is full or they run out.
+func _auto_heal() -> void:
+	var any := false
+	for p in Save.data.get("party", []):
+		var guard := 0
+		while int(p.hp) > 0 and int(p.hp) < int(Save.stats(p).hp) and guard < 50:
+			var id := _best_potion(p)
+			if id <= 0:
+				break
+			p.hp = mini(int(Save.stats(p).hp), int(p.hp) + int(Save.item(id).get("heal", 0)))
+			Save.add_item(id, -1)
+			any = true
+			guard += 1
+	if any:
+		sfx("PLAY_UI_COMMON_RECOVERY")
+		_fill()
+	else:
+		sfx("PLAY_UI_COMMON_BEEP")
+
+## Swap Held Items: the chosen Pokémon's item lifts (button "item_lift"), the next slot picked trades items with it
+## ("item_release"); the same slot or B puts it back.
+func _hswap_begin(i: int) -> void:
+	_hswap_from = i
+	var list := L.part("L_temochi_00")
+	if list and list.part("L_temochi_btn_%02d" % i):
+		list.part("L_temochi_btn_%02d" % i).play("item_lift")
+	sfx("PLAY_UI_COMMON_CATCH")
+	_pl_guides(i)
+
+func _hswap_end(j: int) -> void:
+	var i := _hswap_from
+	_hswap_from = -1
+	var party: Array = Save.data.get("party", [])
+	var list := L.part("L_temochi_00")
+	if j >= 0 and j != i and j < party.size():
+		var a = (party[i] as Dictionary).get("item", 0)
+		var b = (party[j] as Dictionary).get("item", 0)
+		for pr in [[i, b], [j, a]]:
+			if int(pr[1]) > 0:
+				party[pr[0]]["item"] = int(pr[1])
+			else:
+				(party[pr[0]] as Dictionary).erase("item")
+	if list:
+		for k in [i, j]:
+			if k >= 0 and list.part("L_temochi_btn_%02d" % k):
+				list.part("L_temochi_btn_%02d" % k).play("item_release")
+	sfx("PLAY_UI_COMMON_RELEASE")
+	_fill()
+
 ## The party panel's Pokémon details (N_poke_info_00): name, types, level, gender, HP, held item, moves.
 func _poke_info(i: int) -> void:
 	var party: Array = Save.data.get("party", [])
@@ -878,6 +997,7 @@ func _poke_info(i: int) -> void:
 	var win := L.part("L_window_00")
 	if win:
 		win.play("ptn_tail", false, float(i), true)      # the panel's pointer under the chosen slot (frame = slot)
+	_pl_guides(i)
 	_set_text("T_poke_name_00", Save.display_name(p))
 	_set_text("T_poke_lv_00", "Lv. %d" % int(p.level))
 	_set_text("T_hp_num_00", "%d/%d" % [int(p.hp), int(st.hp)])
@@ -895,7 +1015,7 @@ func _poke_info(i: int) -> void:
 		gp.force_hidden = gender == "none"
 		gp.apply()
 		g.play("ptn_seibetsu", false, 0.0 if gender == "male" else 1.0, true)
-	for n in ["P_rare_00", "P_bspoke_00", "L_sick_text_00", "N_skill_00", "A_opguide_00"]:
+	for n in ["P_rare_00", "P_bspoke_00", "L_sick_text_00", "N_skill_00"]:
 		var hp := L.pane(n)
 		if hp:
 			hp.force_hidden = n != "P_rare_00" or not bool(p.get("shiny", false))
@@ -948,7 +1068,9 @@ func _main_touch(pos: Vector2) -> bool:
 	for i in party.size():
 		var pane := list.pane("L_temochi_btn_%02d" % i)
 		if pane and pane.global_rect().has_point(pos):
-			if _swap_from >= 0:
+			if _hswap_from >= 0:
+				_hswap_end(i)
+			elif _swap_from >= 0:
 				_swap_end(i)
 			else:
 				_party_menu(i, pane)
@@ -1328,6 +1450,8 @@ func _swap_begin(i: int) -> void:
 			b.play("lift")
 	sfx("PLAY_UI_COMMON_CATCH")
 	_set_text("T_quest_00", "Choose where to move it.")
+	if _pl_mode:
+		_pl_guides(i)
 
 func _swap_end(j: int) -> void:
 	var i := _swap_from

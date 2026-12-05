@@ -1568,3 +1568,16 @@ git works).
   archives may have the same gap). The type labels in this panel (cmn_type_text_00) take a run-time picture
   "grptxt_icon_type_text_NN_00" that isn't in any exported pack, the eng UI packs or the uitex packs (only the dummy is), so
   they stay hidden; the status page's type icons are the 60 px grptxt_icon_type_* symbols, not these labels.
+- v0.4.112 ("Keep going"): (1) Audit: every exported ui2d archive compared against all 173 Z-A UI packs (non-language copies;
+  scratchpad audit.py pattern: per SARC, its bflans vs our anims for layouts we have, missing ones exported and copied). Only the
+  main menu had missing animations (fixed in 0.4.111); the check was proved by hiding one bag animation and seeing it restored.
+  (2) The party panel's guide (A_opguide_00), read from Z-A's code + program strings: MainMenu::SetupOptionGuides builds entry 0
+  "Auto Heal" (main_menu_02_08, input CAMERA_ANGLE), 1 "Swap" (02_03, UI_SP_2), 2 "Swap Held Items" (02_09, UI_SP_1);
+  MenuWindow::SetOpGuide shows 1 while the party has the focus (or during a swap), 2 when the Pokémon holds an item (or during
+  a held swap), 0 on a condition deep in the save code (ours: someone hurt + a healing item in the bag). Tap a guide, or Y / X /
+  right-stick press with a controller (marks only then; SP_1 = Y, SP_2 = X, CAMERA_ANGLE = R3 is our reading of the names).
+  Auto Heal uses the best-fitting potions until each hurt Pokémon is full; Swap Held Items lifts the item (button "item_lift")
+  and trades with the next slot picked ("item_release"); B puts it back. Z-A program strings: the exefs main NSO unpacks with
+  Python + lz4 (segment headers at 0x10, compressed sizes at 0x60, flags 0x0C), no hactool needed; its string records are
+  {u64 hash, char* ptr, u64 length} (private bucket legends_za/update_v2.0.2/exefs_v2.0.2/main; decompiles in the PRIVATE
+  repo decomp/cpp_v202, index cpp_v202_index.tsv.gz maps address -> file).
