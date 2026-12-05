@@ -84,6 +84,48 @@ static func make(mon: Dictionary, wild := false) -> Dictionary:
 		"stats": Save.stats(mon), "types": sp.get("types", ["Normal"]), "stages": _zero_stages(),
 		"sleep": 0.0, "tox": 0, "confuse": 0.0, "seeded": false, "trap": 0.0, "stun": 0.0, "tick": TICK}
 
+# --- held items (mon.item = item id, 0 / missing = none) ---------------------------------------------------------------
+const TYPE_BOOST := {"Charcoal": "Fire", "Mystic Water": "Water", "Miracle Seed": "Grass", "Magnet": "Electric",
+	"Silk Scarf": "Normal", "Black Belt": "Fighting", "Sharp Beak": "Flying", "Poison Barb": "Poison", "Soft Sand": "Ground",
+	"Hard Stone": "Rock", "Silver Powder": "Bug", "Spell Tag": "Ghost", "Metal Coat": "Steel", "Twisted Spoon": "Psychic",
+	"Never-Melt Ice": "Ice", "Dragon Fang": "Dragon", "Black Glasses": "Dark", "Fairy Feather": "Fairy"}
+const CURE_BERRY := {"Cheri Berry": ["par"], "Chesto Berry": ["slp"], "Pecha Berry": ["psn", "tox"], "Rawst Berry": ["brn"],
+	"Aspear Berry": ["frz"]}
+
+static func held(b: Dictionary) -> String:
+	var id := int(b.mon.get("item", 0))
+	return "" if id <= 0 else String(Save.item(id).get("name", ""))
+
+## A held berry used when it's needed (eaten once): HP berries at half HP or less, cure berries for their condition.
+static func berry(b: Dictionary, lines: Array) -> void:
+	if fainted(b):
+		return
+	var it := held(b)
+	if it == "":
+		return
+	var used := false
+	if (it == "Oran Berry" or it == "Sitrus Berry") and hp(b) * 2 <= max_hp(b):
+		_heal(b, 10 if it == "Oran Berry" else maxi(1, max_hp(b) / 4))
+		lines.append("%s restored its health using its %s!" % [cap(b.name), it])
+		used = true
+	elif CURE_BERRY.has(it) and (CURE_BERRY[it] as Array).has(String(b.mon.status)):
+		b.mon.status = ""
+		b.sleep = 0.0
+		lines.append("%s's %s cured its condition!" % [cap(b.name), it])
+		used = true
+	elif it == "Lum Berry" and (String(b.mon.status) != "" or b.confuse > 0.0):
+		b.mon.status = ""
+		b.sleep = 0.0
+		b.confuse = 0.0
+		lines.append("%s's Lum Berry cured its condition!" % cap(b.name))
+		used = true
+	elif it == "Persim Berry" and b.confuse > 0.0:
+		b.confuse = 0.0
+		lines.append("%s's Persim Berry snapped it out of confusion!" % cap(b.name))
+		used = true
+	if used:
+		b.mon.erase("item")
+
 static func _zero_stages() -> Dictionary:
 	var s := {}
 	for k in STATS:
@@ -211,6 +253,15 @@ static func use_move(a: Dictionary, d: Dictionary, id: int) -> Dictionary:
 			lines.append("It's not very effective...")
 		if hits > 1:
 			lines.append("The Pokémon was hit %d times!" % hits)
+		# held items after the hit: Life Orb's recoil, Shell Bell's heal, the target's berry
+		var ai := held(a)
+		if total > 0 and ai == "Life Orb" and not fainted(a):
+			_hurt(a, maxi(1, max_hp(a) / 10))
+			lines.append("%s lost some of its HP!" % cap(a.name))
+		elif total > 0 and ai == "Shell Bell" and not fainted(a):
+			if _heal(a, maxi(1, total / 8)) > 0:
+				lines.append("%s restored a little HP using its Shell Bell!" % cap(a.name))
+		berry(d, lines)
 		# drain (+) / recoil (-)
 		var dr := int(m.get("drain", 0))
 		if dr > 0 and total > 0:
@@ -285,6 +336,16 @@ static func _move_damage(a: Dictionary, d: Dictionary, m: Dictionary, crit: bool
 	dmg = floor(dmg * randi_range(85, 100) / 100.0)
 	if String(m.get("type", "")) in a.types:
 		dmg = floor(dmg * 1.5)
+	# held items that raise damage (Scarlet's multipliers)
+	var it := held(a)
+	if TYPE_BOOST.get(it, "") == String(m.get("type", "")):
+		dmg = floor(dmg * 1.2)
+	elif it == "Life Orb":
+		dmg = floor(dmg * 1.3)
+	elif (it == "Choice Band" and phys) or (it == "Choice Specs" and not phys):
+		dmg = floor(dmg * 1.5)
+	elif (it == "Muscle Band" and phys) or (it == "Wise Glasses" and not phys):
+		dmg = floor(dmg * 1.1)
 	dmg = floor(dmg * eff)
 	if phys and String(a.mon.status) == "brn":
 		dmg = floor(dmg * 0.5)
@@ -384,10 +445,14 @@ static func step(b: Dictionary, other: Dictionary, dt: float) -> Dictionary:
 		_hurt(b, n)
 		_heal(other, n)
 		out.lines.append("%s's health is sapped by Leech Seed!" % cap(b.name))
+	if held(b) == "Leftovers" and not fainted(b) and hp(b) < mh:
+		_heal(b, maxi(1, mh / 16))
+		out.lines.append("%s restored a little HP using its Leftovers!" % cap(b.name))
 	if b.trap > 0.0 and not fainted(b):
 		b.trap = maxf(0.0, b.trap - TICK)
 		_hurt(b, maxi(1, mh / 8))
 		out.lines.append("%s is hurt by the bind!" % cap(b.name) if b.trap > 0.0 else "%s was freed!" % cap(b.name))
+	berry(b, out.lines)
 	out.hurt = before - hp(b)
 	return out
 
@@ -495,6 +560,8 @@ static func item_evolution(mon: Dictionary, item: int) -> int:
 
 static func level_evolution(mon: Dictionary) -> int:
 	init()
+	if int(mon.get("item", 0)) > 0 and String(Save.item(int(mon.item)).get("name", "")) == "Everstone":
+		return 0                         # an Everstone keeps it from evolving
 	var lv := int(mon.level)
 	var fr := int(mon.get("friendship", 70))
 	var h: int = Time.get_time_dict_from_system().hour

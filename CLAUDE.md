@@ -1544,3 +1544,16 @@ git works).
   swap (2+ Pokémon), restore health (hurt + a healing item), cancel). Swap = Z-A's lift / release: the slot's L_base_NN and button
   play "lift" + PLAY_UI_COMMON_CATCH, the next tapped slot swaps, both "release" + PLAY_UI_COMMON_RELEASE; B / the same slot puts it
   back (`_swap_from`). Restore health uses the bag's potion that covers the missing HP with least to spare (`_best_potion`).
+- v0.4.110 ("Keep going with all those"): (1) **Boxes**: the main menu's first button opens Z-A's box screen (box/box_*; 8 boxes
+  x 30, Save.data.boxes; caught Pokémon go to the first free box slot when the party is full): tap / A lifts a Pokémon
+  (PLAY_UI_COMMON_CATCH_POKE), tap another slot or a party slot to swap / place (RELEASE_POKE); the party must keep one able
+  Pokémon (else BEEP); the status panel shows the focused one (name, level, nature, moves with type frames, shiny mark only when
+  shiny); moving past the box's left / right edge turns the box (ZaMenu's new screen key "edge": Callable(sel, dir) -> handled,
+  the grid panel's edge hand-off) with PLAY_UI_BOX_LIST_IN / OUT. (2) **Change moves** (party pop-up main_menu_03_03): Z-A's
+  waza_remember screen (ZaMoveScreen, now drawn one layer over the menu, menu stage hidden while it's open) lists moves the
+  Pokémon learnt by its level and doesn't know; picking one asks which to replace, PLAY_UI_COMMON_WAZA_ACQUIRE. (3) **Held items**:
+  bag pop-up "Give to Pokémon" (03_02) for Berries / Battle Items / Other Items / Medicine, then tap a party slot (an old held item
+  goes back to the bag); party pop-up "Put away held item" (03_11); party slots show Z-A's held-item mark (item_on). Effects in
+  BattleRules (`held`, `berry`): Oran / Sitrus at half HP, cure berries + Lum + Persim, Leftovers (1/16 a tick), Life Orb (x1.3,
+  1/10 recoil), Choice Band / Specs x1.5, Muscle Band / Wise Glasses x1.1, type-boosting items x1.2, Shell Bell, Everstone (no
+  level evolution), Lucky Egg (EXP x1.5). Checked in xvfb. Still ours: key-repeat timing (0.4 s / 0.1 s; not found in Z-A's data).

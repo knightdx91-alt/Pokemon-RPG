@@ -21,7 +21,7 @@ const H := 1080.0
 ## P_deco_00), and an empty slot hides L_menu_button_NN and shows its P_menu_bg_NN plate (sub_7357c0). Our game has the
 ## first three. [kind, what it opens]
 const BUTTONS := [
-	[1, "party"],	# Boxes: opens the party's Summary until the Box screen exists
+	[1, "box"],	# Boxes: Z-A's box_top_00 (_box_open)
 	[2, "bag"],
 	[3, "dex"],
 ]
@@ -316,7 +316,16 @@ func _fill_party() -> void:
 			var pp := b.pane(hide_part)
 			if pp:
 				pp.hide_pane()
-		b.play("item_off", false, -1.0, true)
+		# a held item: the button's own item_on with the item's icon (N_item_00 / P_icon_item_00)
+		if int(p.get("item", 0)) > 0:
+			b.play("item_on", false, -1.0, true)
+			var ii := b.pane("P_icon_item_00")
+			if ii:
+				ii.tex = item_icon(int(Save.item(int(p.item)).get("icon", -1)))
+				ii.tex_lock = true
+				ii.apply()
+		else:
+			b.play("item_off", false, -1.0, true)
 		b.play("hinshi_on" if int(p.hp) <= 0 else "hinshi_off", false, -1.0, true)
 		var hp := b.part("L_hp_00")
 		if hp:
@@ -442,7 +451,7 @@ func _place_cursor() -> void:
 	if sc.is_empty() or (sc.rows as Array).is_empty():
 		return
 	var L2: Ui2d = sc.L
-	var cp := L2.pane("L_cursor_00")
+	var cp := L2.pane(String(sc.get("cursor", "L_cursor_00")))
 	var b: Ui2d = sc.rows[int(sc.get("sel", 0))].ui
 	var anchor: Ui2dPane = b.pane("N_cursor") if b else null
 	if cp == null or anchor == null or not cp.visible:
@@ -489,7 +498,7 @@ func _input(e: InputEvent) -> void:
 		return                         # the update pop-up keeps its own taps
 	if e is InputEventMouseButton and e.device == InputEvent.DEVICE_ID_EMULATION:
 		return                         # Android's mouse copy of a touch: the touch already counted
-	if not visible or _closing or _sub != null or _ctx != null or _screens.is_empty():
+	if not visible or _closing or _sub != null or _ctx != null or _modal or _screens.is_empty():
 		return
 	var pos := Vector2(-1, -1)
 	if e is InputEventScreenTouch and (e as InputEventScreenTouch).pressed:
@@ -516,6 +525,10 @@ func _input(e: InputEvent) -> void:
 			(e is InputEventJoypadButton and e.pressed and (e as InputEventJoypadButton).button_index == JOY_BUTTON_BACK)):
 		get_viewport().set_input_as_handled()
 		(sc.minus as Callable).call()
+		return
+	if sc.has("box") and _box_held >= 0 and e.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		_box_back()
 		return
 	if _swap_from >= 0 and e.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
@@ -596,6 +609,9 @@ func _nav(d: Vector2i, repeat: bool) -> void:
 		return
 	_paused = false
 	if not bool(r.moved):
+		# the panel's edge hand-off (Z-A's grid callback at +0x260): another panel / page may take the cursor
+		if sc.has("edge") and bool((sc.edge as Callable).call(sel, d)):
+			return
 		if not repeat and bool(ZaUiGrid.move(sel, -d, cols, rows, int(loop[0]), int(loop[1]), usable).moved):
 			sfx("PLAY_UI_COMMON_SELECT_END")
 		return
@@ -788,6 +804,240 @@ func _main_touch(pos: Vector2) -> bool:
 			return true
 	return false
 
+# --- Boxes (Z-A's box/box_top_00) ---------------------------------------------------------------------------------------
+# The party row (L_i_tmc_00..05) over the box (L_icon_box_00..29, 6 x 5; the layout's other 60 icons are the neighbouring
+# boxes for the slide animation and the "catch" layer, hidden here), Z-A's status panel for the Pokémon under the cursor,
+# the common cursor on each button's N_cursor. A / tap picks a Pokémon up (base + button "lift", PLAY_UI_COMMON_CATCH_POKE),
+# A / tap on another slot puts it down, swapping with whatever is there (both "release", PLAY_UI_COMMON_RELEASE); the party
+# must keep one Pokémon that can battle (else PLAY_UI_COMMON_BEEP). The left / right edges of the box turn to the
+# neighbouring box (the grid's edge hand-off; switch_box_l / _r, PLAY_UI_PAGE_SCROLL). Save.data.box is one flat list,
+# box b slot s = index b * 30 + s, null = empty.
+const BOX_SLOTS := 30
+const BOX_COUNT := 8
+const NATURES := ["Hardy", "Lonely", "Brave", "Adamant", "Naughty", "Bold", "Docile", "Relaxed", "Impish", "Lax", "Timid",
+	"Hasty", "Serious", "Jolly", "Naive", "Modest", "Mild", "Quiet", "Bashful", "Rash", "Calm", "Gentle", "Sassy", "Careful", "Quirky"]
+var _box := 0
+var _box_held := -1            # cell index (0..5 party, 6..35 box) of the Pokémon being moved
+
+func _box_list() -> Array:
+	var box: Array = Save.data.get("box", [])
+	while box.size() < BOX_SLOTS * BOX_COUNT:
+		box.append(null)
+	Save.data["box"] = box
+	return box
+
+func _box_get(cell: int):
+	var party: Array = Save.data.get("party", [])
+	if cell < 6:
+		return party[cell] if cell < party.size() else null
+	var v = _box_list()[_box * BOX_SLOTS + cell - 6]
+	return v if v is Dictionary else null
+
+func _box_btn(u: Ui2d, cell: int) -> String:
+	return "L_i_tmc_%02d" % cell if cell < 6 else "L_icon_box_%02d" % (cell - 6)
+
+func _box_open() -> void:
+	var u := Ui2d.make("box", "box_top_00")
+	for n in ["L_c_marking_w_00", "L_cursor_box_00", "N_switch_ms_00", "N_mode_tab_00", "N_team_00", "N_box_catch_00",
+			"N_tmc_catch_00", "N_blist_out_04", "N_j_activate_01"]:
+		var hp := u.pane(n)
+		if hp:
+			hp.hide_pane()
+	for k in range(BOX_SLOTS, 90):
+		var hp := u.pane("L_icon_box_%02d" % k)
+		if hp:
+			hp.hide_pane()
+		var bp := u.pane("L_bg_poke_%02d" % k)
+		if bp:
+			bp.hide_pane()
+	var rows: Array = []
+	for cell in 6 + BOX_SLOTS:
+		rows.append({"ui": u.part(_box_btn(u, cell)), "hit": u.pane(_box_btn(u, cell))})
+	var sc := {"L": u, "rows": rows, "sel": 6, "tap": _box_tap, "bg": true, "box": true, "cols": 6, "cursor": "L_cursor_cmn_00",
+		"loop": [ZaUiGrid.STOP, ZaUiGrid.STOP], "edge": _box_edge, "touch": _box_touch,
+		"usable": func(i: int) -> bool: return i < 6 + BOX_SLOTS,
+		"on_focus": func(k: int): _box_status(k),
+		"bar": {"title": -1, "items": [["button_b", "Back", _box_back]]}}
+	_box_held = -1
+	_push(sc)
+	var cur := u.part("L_cursor_cmn_00")
+	if cur:
+		var cp := u.pane("L_cursor_cmn_00")
+		cp.force_shown = true
+		cp.apply()
+		cur.play("active", false, -1.0, true)
+		cur.play("normal", false, -1.0, true)
+		cur.play("keep", true)
+	_box_fill()
+	_box_status(6)
+
+func _box_fill() -> void:
+	var sc := _top()
+	var u: Ui2d = sc.L
+	var nm := u.pane("T_name_box_00")
+	if nm:
+		nm.text = "Box %d" % (_box + 1)
+	for cell in 6 + BOX_SLOTS:
+		var b: Ui2d = sc.rows[cell].ui
+		if b == null:
+			continue
+		var p = _box_get(cell)
+		b.play("active", false, -1.0, true)
+		b.play("empty_not" if p != null else "empty", false, -1.0, true)
+		b.play("lift" if cell == _box_held else "release", false, -1.0, true)
+		# the buttons' own cursor marks (N_cursor_00 / 01) belong to other box modes; the common cursor shows the focus
+		for cn in ["N_cursor_00", "N_cursor_01"]:
+			var cpn := b.pane(cn)
+			if cpn:
+				cpn.hide_pane()
+		if p != null:
+			set_icon(b.pane("P_icon_00"), poke_icon_big(int(p.dex)))
+			b.play("hinshi_on" if int(p.hp) <= 0 else "hinshi_off", false, -1.0, true)
+			var lv := b.pane("T_lv_00")
+			if lv:
+				lv.text = "Lv.%d" % int(p.level)
+		if p != null and int(p.get("item", 0)) > 0:
+			b.play("item_on", false, -1.0, true)
+			var ii := b.pane("P_icon_item_00")
+			if ii:
+				ii.tex = item_icon(int(Save.item(int(p.item)).get("icon", -1)))
+				ii.tex_lock = true
+				ii.apply()
+		else:
+			b.play("item_off", false, -1.0, true)
+		var sick := b.pane("L_sick_00")
+		if sick:
+			sick.hide_pane()
+		if cell != int(sc.get("sel", 0)):
+			b.play("unselect", false, -1.0, true)
+
+func _box_status(cell: int) -> void:
+	var u: Ui2d = _top().L
+	var p = _box_get(cell)
+	# the panel comes and goes with the layout's own status_on / status_off states
+	u.play("status_on" if p != null else "status_off", false, -1.0, true)
+	if p == null:
+		return
+	var put := func(n: String, t: String):
+		var tp := u.find(n) if "/" in n else u.pane(n)
+		if tp:
+			tp.text = t
+	put.call("T_nickname_00", Save.display_name(p))
+	put.call("T_Lv_00", "Lv. %d" % int(p.level))
+	put.call("T_dex_num_00", "%04d" % int(p.dex))
+	put.call("T_race_name_00", String(Save.sp(int(p.dex)).get("name", "")))
+	put.call("T_v_item_00", "None" if String(p.get("item", "")) == "" else String(Save.item(int(p.item)).get("name", "")))
+	put.call("T_v_perso_00", NATURES[int(p.get("nature", 0)) % 25])
+	var mv: Array = p.get("moves", [])
+	for k in 4:
+		var sk := u.part("L_skill_%02d" % k)
+		if sk == null:
+			continue
+		var t := sk.pane("T_name_skill_00")
+		if k < mv.size():
+			var m: Dictionary = Save.moves.get(str(int(mv[k].id)), {})
+			sk.play("empty_not", false, -1.0, true)
+			sk.play("switch_type", false, float(TYPE_INDEX.get(String(m.get("type", "Normal")), 0)), true)
+			sk.play("plus_off", false, -1.0, true)
+			if t:
+				t.text = String(m.get("name", ""))
+		else:
+			sk.play("empty", false, -1.0, true)
+	# the shiny mark only for shiny ones; the language tag isn't used in this game
+	var rare := u.pane("P_rare_00")
+	if rare:
+		rare.force_hidden = not bool(p.get("shiny", false))
+		rare.apply()
+	var lang := u.pane("L_c_lang_00")
+	if lang:
+		lang.hide_pane()
+	var g := u.part("L_c_seibestu_00")
+	if g:
+		g.play("ptn_seibetsu", false, 0.0 if String(p.get("gender", "")) == "male" else 1.0, true)
+
+func _box_edge(sel: int, d: Vector2i) -> bool:
+	if d.x == 0 or sel < 6:
+		return false
+	_box = posmod(_box + d.x, BOX_COUNT)
+	var u: Ui2d = _top().L
+	u.play("switch_box_r" if d.x > 0 else "switch_box_l")
+	sfx("PLAY_UI_PAGE_SCROLL")
+	var col := (sel - 6) % 6
+	var to := sel - col + (0 if d.x > 0 else 5)       # land on the far side of the new box
+	_box_fill()
+	_focus(to, false, true)
+	return true
+
+func _box_touch(pos: Vector2) -> bool:
+	var u: Ui2d = _top().L
+	var sw := u.part("L_switch_01")
+	if sw:
+		for k in 2:
+			var ic := sw.pane("P_icon_%02d" % k)
+			if ic and ic.visible and ic.global_rect().grow(30).has_point(pos):
+				_box_edge(int(_top().sel) if int(_top().sel) >= 6 else 6, Vector2i(-1 if k == 0 else 1, 0))
+				return true
+	return false
+
+func _box_tap(cell: int) -> void:
+	var p = _box_get(cell)
+	if _box_held < 0:
+		if p == null:
+			return
+		_box_held = cell
+		sfx_or("PLAY_UI_COMMON_CATCH_POKE", "PLAY_UI_COMMON_CATCH")
+		var u: Ui2d = _top().L
+		var base := u.part(("L_bg_tmc_%02d" % cell) if cell < 6 else ("L_bg_poke_%02d" % (cell - 6)))
+		if base:
+			base.play("lift")
+		(_top().rows[cell].ui as Ui2d).play("lift")
+		return
+	var from := _box_held
+	_box_held = -1
+	if from != cell:
+		var a = _box_get(from)
+		var b = p
+		# the party must keep a Pokémon that can battle
+		var party: Array = (Save.data.get("party", []) as Array).duplicate()
+		var after := party.duplicate()
+		if from < 6:
+			after[from] = b
+		if cell < 6:
+			if cell < after.size():
+				after[cell] = a
+			else:
+				after.append(a)
+		var able := false
+		for m in after:
+			if m is Dictionary and int(m.hp) > 0:
+				able = true
+		if not able:
+			sfx("PLAY_UI_COMMON_BEEP")
+			_box_fill()
+			return
+		var box := _box_list()
+		var put := func(c: int, v):
+			if c >= 6:
+				box[_box * BOX_SLOTS + c - 6] = v
+		put.call(from, b)
+		put.call(cell, a)
+		var np: Array = []
+		for m in after:
+			if m is Dictionary:
+				np.append(m)
+		Save.data["party"] = np
+	sfx_or("PLAY_UI_COMMON_RELEASE_POKE", "PLAY_UI_COMMON_RELEASE")
+	_box_fill()
+	_box_status(int(_top().sel))
+
+func _box_back() -> void:
+	if _box_held >= 0:
+		_box_held = -1
+		sfx("PLAY_UI_COMMON_RELEASE")
+		_box_fill()
+		return
+	_pop()
+
 # --- the party Pokémon pop-up (Z-A's static table: main_menu_03_01 Check summary, 03_02 Swap Pokémon, 03_03 Change moves,
 # 03_04 Restore health, 03_06 Cancel, 03_07 Give an item to hold; a short Restore health / Cancel table too). Shown here:
 # Check summary, Swap Pokémon (two or more), Restore health (hurt + a healing item in the bag), Cancel. Change moves and held
@@ -800,10 +1050,15 @@ func _party_menu(i: int, pane: Ui2dPane) -> void:
 	var acts: Array = ["summary"]
 	if party.size() > 1:
 		acts.append("swap")
+	if not _relearnable(p).is_empty():
+		acts.append("moves")
 	if int(p.hp) > 0 and int(p.hp) < int(Save.stats(p).hp) and _best_potion(p) > 0:
 		acts.append("heal")
+	if int(p.get("item", 0)) > 0:
+		acts.append("takeitem")
 	acts.append("cancel")
-	var text := {"summary": "main_menu_03_01", "swap": "main_menu_03_02", "heal": "main_menu_03_04", "cancel": "main_menu_03_06"}
+	var text := {"summary": "main_menu_03_01", "swap": "main_menu_03_02", "moves": "main_menu_03_03", "heal": "main_menu_03_04", "takeitem": "main_menu_03_11",
+		"cancel": "main_menu_03_06"}
 	var names: Array = []
 	for a in acts:
 		names.append(Ui2d.msg("main_menu.mstxt:" + String(text[a])))
@@ -824,6 +1079,15 @@ func _party_menu(i: int, pane: Ui2dPane) -> void:
 			_status_open(i)
 		"swap":
 			_swap_begin(i)
+		"moves":
+			_change_moves(p)
+		"takeitem":
+			var old := int(p.get("item", 0))
+			p.erase("item")
+			Save.add_item(old, 1)
+			sfx("PLAY_UI_COMMON_DECIDE")
+			_fill()
+			_set_text("T_quest_00", "You took the %s from %s." % [String(Save.item(old).get("name", "")), Save.display_name(p)])
 		"heal":
 			var id := _best_potion(p)
 			var before := int(p.hp)
@@ -832,6 +1096,55 @@ func _party_menu(i: int, pane: Ui2dPane) -> void:
 			sfx("PLAY_UI_COMMON_RECOVERY")
 			_fill()
 			_set_text("T_quest_00", "%s's HP was restored by %d points." % [Save.display_name(p), int(p.hp) - before])
+
+## Change moves (main_menu_03_03): Z-A lets a Pokémon take back any move its level allows. The moves it could know and
+## doesn't (newest first; the pop-up holds eight) -> one picked -> Z-A's move screen (waza_remember) picks the move it
+## replaces, or it simply learns it with fewer than four.
+var _modal := false
+
+func _relearnable(p: Dictionary) -> Array:
+	var known: Array = []
+	for m in p.get("moves", []):
+		known.append(int(m.id))
+	var out: Array = []
+	for e in Save.sp(int(p.dex)).get("moves", []):
+		var id := int(e[1])
+		if int(e[0]) <= int(p.level) and not known.has(id) and not out.has(id) and Save.moves.has(str(id)):
+			out.append(id)
+	out.reverse()
+	return out
+
+func _change_moves(p: Dictionary) -> void:
+	var ids := _relearnable(p).slice(0, ZaContextMenu.ROWS_MAX)
+	if ids.is_empty():
+		return
+	var names: Array = []
+	for id in ids:
+		names.append(String(Save.moves[str(id)].get("name", "?")))
+	var pt := Vector2(W * 0.5 - 334.0, H - 40.0 - (names.size() * ZaContextMenu.ROW + 74.0))
+	_ctx = ZaContextMenu.open(stage, pt, names, 0)
+	var k: int = await _ctx.chosen
+	_ctx = null
+	if k < 0 or _screens.is_empty():
+		return
+	var id := int(ids[k])
+	var mv: Array = p.get("moves", [])
+	var entry := {"id": id, "pp": int(Save.moves[str(id)].get("pp", 10))}
+	if mv.size() < 4:
+		mv.append(entry)
+	else:
+		_modal = true
+		stage.visible = false            # the move screen is see-through: nothing of the menu behind it
+		var slot: int = await ZaMoveScreen.ask(self, p, id)
+		stage.visible = true
+		_modal = false
+		if slot < 0:
+			return
+		mv[slot] = entry
+	p["moves"] = mv
+	sfx_or("PLAY_UI_COMMON_WAZA_ACQUIRE", "PLAY_UI_COMMON_DECIDE")
+	_fill()
+	_set_text("T_quest_00", "%s learned %s!" % [Save.display_name(p), String(Save.moves[str(id)].get("name", ""))])
 
 ## The bag's healing item that covers the missing HP with the least to spare (else the strongest one), 0 when none.
 func _best_potion(p: Dictionary) -> int:
@@ -889,6 +1202,8 @@ func _swap_end(j: int) -> void:
 
 func _main_tap(i: int) -> void:
 	match String(BUTTONS[i][1]):
+		"box":
+			_box_open()
 		"settings":
 			_push(_help_screen())
 		"bag":
@@ -1146,6 +1461,7 @@ func _bag_screen() -> Dictionary:
 		if idx < _bag_ids.size():
 			_bag_item = int(_bag_ids[idx])
 			_bag_using = false
+			_bag_giving = false
 			_bag_detail()
 	_bag_fill_party(u)
 	return sc
@@ -1361,6 +1677,7 @@ func _bag_set_tab(t: int) -> void:
 	_bag_scroll = 0
 	_bag_item = int(_bag_ids[0]) if not _bag_ids.is_empty() else -1
 	_bag_using = false
+	_bag_giving = false
 	# Z-A (BagPage::ShowNoItem): an empty pocket shows T_noitem_00 and plays the page state "noitem_bag" (list, party
 	# and info sections away, the empty-list plates and the deco in); a pocket with items plays "ptn_item" back
 	var empty := _bag_ids.is_empty()
@@ -1448,6 +1765,7 @@ func _bag_tap(i: int) -> void:
 	if id != _bag_item:
 		_bag_item = id
 		_bag_using = false
+		_bag_giving = false
 		_bag_detail()
 		return
 	_bag_context(i, id)
@@ -1503,6 +1821,34 @@ func _bag_sort_menu() -> void:
 	sfx("PLAY_UI_COMMON_SORT_COMPLETION")
 	_bag_detail(Ui2d.msg("bag.mstxt:msg_ui_bag_sort_msg_%02d" % (k + 1)).strip_edges())
 
+# --- held items: "Give to Pokémon" from the bag, "Put away held item" from the party pop-up; a Pokémon already holding
+# something gets the new item and the old one goes back to the bag. Effects in battle: BattleRules.held / berry.
+var _bag_giving := false
+
+static func holdable(id: int) -> bool:
+	var pk := String(Save.item(id).get("pocket", ""))
+	return pk in ["Berries", "Other Items", "Battle Items", "Medicine"] and not bool(Save.item(id).get("ball", false))
+
+func _bag_give_to(i: int) -> void:
+	var party: Array = Save.data.get("party", [])
+	var p: Dictionary = party[i]
+	var old := int(p.get("item", 0))
+	p["item"] = _bag_item
+	Save.add_item(_bag_item, -1)
+	var msg := "%s was given the %s to hold." % [Save.display_name(p), String(Save.item(_bag_item).get("name", ""))]
+	if old > 0:
+		Save.add_item(old, 1)
+		msg = "%s's %s was swapped for the %s." % [Save.display_name(p), String(Save.item(old).get("name", "")),
+			String(Save.item(_bag_item).get("name", ""))]
+	sfx("PLAY_UI_COMMON_DECIDE")
+	_bag_giving = false
+	_bag_fill_party(_top().L)
+	if int((Save.data.get("bag", {}) as Dictionary).get(str(_bag_item), 0)) <= 0:
+		_bag_set_tab(_bag_tab)
+	else:
+		_bag_rows()
+	_bag_detail(msg)
+
 ## Z-A's item pop-up (BagUi: msg_ui_bag_03_01 "Use this item", 03_02 "Give to Pokémon", 03_08 "Favorite", 03_09 "Cancel"),
 ## opened beside the item's row. Give isn't offered: Pokémon don't hold items in this game yet.
 func _bag_context(i: int, id: int) -> void:
@@ -1512,6 +1858,8 @@ func _bag_context(i: int, id: int) -> void:
 	var names: Array = []
 	if usable:
 		acts.append("use"); names.append(Ui2d.msg("bag.mstxt:msg_ui_bag_03_01"))
+	if holdable(id):
+		acts.append("give"); names.append(Ui2d.msg("bag.mstxt:msg_ui_bag_03_02"))
 	acts.append("fav"); names.append(Ui2d.msg("bag.mstxt:msg_ui_bag_03_08"))
 	acts.append("cancel"); names.append(Ui2d.msg("bag.mstxt:msg_ui_bag_03_09"))
 	var sc := _top()
@@ -1535,7 +1883,12 @@ func _bag_context(i: int, id: int) -> void:
 	match String(acts[k]):
 		"use":
 			_bag_using = true
+			_bag_giving = false
 			_bag_detail()
+		"give":
+			_bag_giving = true
+			_bag_using = false
+			_bag_detail("Tap the Pokémon to give the %s to." % String(it.get("name", "")))
 		"fav":
 			_bag_favorite()
 
@@ -1591,7 +1944,9 @@ func _bag_touch(pos: Vector2) -> bool:
 		for i in party.size():
 			var pane := list.pane("L_temochi_btn_%02d" % i)
 			if pane and pane.global_rect().has_point(pos):
-				if _bag_using:
+				if _bag_giving:
+					_bag_give_to(i)
+				elif _bag_using:
 					_bag_use_on(i)
 				return true
 	# swipe-free scrolling: taps above / below the list page it

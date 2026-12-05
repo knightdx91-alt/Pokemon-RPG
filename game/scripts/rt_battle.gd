@@ -825,6 +825,8 @@ func _give_exp() -> void:
 		if int(p.hp) <= 0:
 			continue
 		var n := BattleRules.exp_from(foe, int(p.level))
+		if int(p.get("item", 0)) > 0 and String(Save.item(int(p.item)).get("name", "")) == "Lucky Egg":
+			n = int(n * 1.5)                 # Lucky Egg
 		var ups := BattleRules.give_exp(p, n, int(foe.mon.dex))
 		_say("%s gained %d Exp. Points!" % [Save.display_name(p), n])
 		if not ups.is_empty():
@@ -1171,8 +1173,13 @@ static func add_caught(mon: Dictionary, ball_id: int) -> void:
 	if party.size() < 6:
 		party.append(mon)
 	else:
+		# into the first empty box slot (the box screen keeps empty slots as null)
 		var box: Array = Save.data.get("box", [])
-		box.append(mon)
+		var free := box.find(null)
+		if free >= 0:
+			box[free] = mon
+		else:
+			box.append(mon)
 		Save.data["box"] = box
 	Save.data["party"] = party
 	var dex := int(mon.dex)

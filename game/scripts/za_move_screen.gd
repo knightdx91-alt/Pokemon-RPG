@@ -34,6 +34,9 @@ func _exit_tree() -> void:
 
 func _ready() -> void:
 	layer = 8
+	# opened from a menu (ZaMenu is a CanvasLayer at 20): draw above it
+	if get_parent() is CanvasLayer:
+		layer = (get_parent() as CanvasLayer).layer + 1
 	TouchControls.cover(true)
 	dim = ColorRect.new()
 	dim.color = Color(0, 0, 0, 0.55)
@@ -80,6 +83,10 @@ func _text(at: Ui2d, n: String, t: String) -> void:
 func _fill() -> void:
 	var sp := Save.sp(int(mon.dex))
 	var head := L.part("L_sec_name_00")
+	var rare := head.pane("P_rare_00") if head else null
+	if rare:
+		rare.force_hidden = not bool(mon.get("shiny", false))     # the shiny mark only for shiny Pokémon
+		rare.apply()
 	if head == null:
 		head = L
 	_text(head, "T_nickname_00", Save.display_name(mon))
