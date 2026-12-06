@@ -1594,3 +1594,15 @@ git works).
   (frame 0 PAR, 1 PSN, 2 bad PSN, 3 FRZ, 4 BRN, 5 SLP, 6 fainted: the order of its texture keys, btl_app_sick_*), shown only while
   the Pokémon has a status (ZaBattleHud._sick_mine); the foe plate's L_sick_00 (cmn_sick_00) gets the dummy_icon picture
   grptxt_icon_sick_<s>_00 (ZaMenu.sick_icon_tex, ZaBattleHud._sick_foe). Checked in a Vulkan render (PAR Pikachu vs PSN Rattata).
+- v0.4.115 (screen audit against the decomp, parent session's list; notes in the private repo ui_uikit.md "Summary page"):
+  (1) Summary (StatusPage): Pokémon change plays PLAY_UI_COMMON_TAB_POKE (was SELECT_POKE); the size row (P_base_height_00,
+  "Size classification") is shown with L_size_height_00 "size_change" frame from the height roll mon.size (Z-A's buckets: < 16
+  -> 2, 16-47 -> 1, 48-207 -> 0, 208-239 -> 3, >= 240 -> 4); the markings row shows (no marks yet) without its edit window
+  L_mark_window_00; P_icon_ball_00 = the ball it was caught in (mon.ball item icon); held item as SetHeldItem: name + icon +
+  description (T_item_02), or "—" (status equip_02) with icon / description hidden. (2) Pokédex list: Z-A's sort menu (+ / pad
+  Start / tap on the sort corner; msg_ui_pokedex_list_sort_00..05: number, name, weight heavy / light, height tall / short;
+  Save.data.dex_sort; SORT_COMPLETION; A_sort_00 re-laid out after the text changes as RefreshSortAlignment does). Unseen
+  entries keep number order after the known ones (ours). (3) ui2d alignment rows: only wide PICTURES keep their place (a
+  backdrop such as the HP numbers' plate); holder panes and parts now pack with the text, as Nintendo's alignment pane does
+  (the sort icon group no longer sits under a long sort label; the party panel's status label now sits right after the name).
+  Not audited yet: map, trainer card, Help & Settings / Settings, shop, move relearner; Pokédex detail / map pages not built.
