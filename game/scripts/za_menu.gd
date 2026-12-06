@@ -531,6 +531,11 @@ func _input(e: InputEvent) -> void:
 	var sel := int(sc.get("sel", 0))
 	if e is InputEventKey and (e as InputEventKey).echo:
 		return                             # held keys repeat through _process (the UI kit's own repeat), not the OS
+	if sc.has("plus") and ((e is InputEventKey and e.pressed and ((e as InputEventKey).keycode == KEY_PLUS or (e as InputEventKey).keycode == KEY_EQUAL)) or
+			(e is InputEventJoypadButton and e.pressed and (e as InputEventJoypadButton).button_index == JOY_BUTTON_START)):
+		get_viewport().set_input_as_handled()
+		(sc.plus as Callable).call()
+		return
 	if sc.has("minus") and ((e is InputEventKey and e.pressed and (e as InputEventKey).keycode == KEY_MINUS) or
 			(e is InputEventJoypadButton and e.pressed and (e as InputEventJoypadButton).button_index == JOY_BUTTON_BACK)):
 		get_viewport().set_input_as_handled()
@@ -2716,11 +2721,23 @@ func _dex_open() -> void:
 		"cols": DEX_COLS, "loop": [ZaUiGrid.STOP, ZaUiGrid.STOP], "scroll": _dex_scroll,
 		"usable": func(i: int) -> bool: return i < cards.size() and (cards[i].ui as Ui2d).visible,
 		"bar": {"title": -1, "items": [["button_b", "Back", _pop]]}}
-	sc["on_focus"] = func(k: int): _dex_info(_dex_page * DEX_PAGE + k + 1)
+	sc["on_focus"] = func(k: int): _dex_info(_dex_at(_dex_page * DEX_PAGE + k))
+	# + (key plus / pad Start) or a tap on the sort corner: Z-A's six orders (msg_ui_pokedex_list_sort_00..05)
+	sc["plus"] = _dex_sort_menu
+	sc["touch"] = func(pos: Vector2) -> bool:
+		for n in ["T_sort_00", "A_sort_00"]:
+			var p := u.pane(n)
+			if p and p.visible and p.global_rect().grow(24).has_point(pos):
+				_dex_sort_menu()
+				return true
+		return false
 	# the sort label is Z-A's own; the picked Pokémon's number and name go in Z-A's race plate (pokedex_race_00)
 	var st := u.pane("T_sort_00")
+	_dex_order = []
 	if st:
-		st.text = Ui2d.msg("pokedex.mstxt:msg_ui_pokedex_list_sort_00")
+		st.text = Ui2d.msg("pokedex.mstxt:msg_ui_pokedex_list_sort_%02d" % int(Save.data.get("dex_sort", 0)))
+		if u.pane("A_sort_00"):
+			u.pane("A_sort_00").layout_align()
 	var race := Ui2d.make("pokedex_list", "pokedex_race_00")
 	race.name = "Race"
 	race.position = Vector2(-500.0, -330.0)     # over the left half, where the 3D Pokémon stands
@@ -2730,6 +2747,61 @@ func _dex_open() -> void:
 			hp.hide_pane()
 	u.add_child(race)
 	_push(sc)
+	_dex_set_page(0)
+
+## The list order (PokedexUi::SetSortText's seven orders; the six in the text table): number, name A-Z, weight heavy / light
+## first, height tall / short first. Entries never seen have no name, height or weight to sort by: they keep number order
+## after the known ones (our choice; Z-A's list only shows registered Pokémon in those orders).
+var _dex_order: Array = []
+
+func _dex_at(i: int) -> int:
+	if _dex_order.is_empty():
+		_dex_sort(int(Save.data.get("dex_sort", 0)))
+	return int(_dex_order[i]) if i >= 0 and i < _dex_order.size() else 0
+
+func _dex_sort(order: int) -> void:
+	var seen: Array = Save.data.get("seen", [])
+	var caught: Array = Save.data.get("caught", [])
+	var known: Array = []
+	var rest: Array = []
+	for d in range(1, DEX_MAX + 1):
+		(known if (seen.has(d) or caught.has(d)) else rest).append(d)
+	if order > 0:
+		var key := func(d: int):
+			var e := Save.sp(d)
+			match order:
+				1: return String(e.get("name", ""))
+				2, 3: return float(e.get("weight", 0))
+				_: return float(e.get("height", 0))
+		known.sort_custom(func(a, b):
+			var ka = key.call(a)
+			var kb = key.call(b)
+			if ka == kb:
+				return a < b
+			return (ka > kb) if order in [2, 4] else (ka < kb))
+	_dex_order = known + rest if order > 0 else range(1, DEX_MAX + 1)
+
+func _dex_sort_menu() -> void:
+	var u: Ui2d = _top().L
+	var labels: Array = []
+	for k in 6:
+		labels.append(Ui2d.msg("pokedex.mstxt:msg_ui_pokedex_list_sort_%02d" % k))
+	var st := u.pane("T_sort_00")
+	var at := st.global_position + Vector2(-260.0, 30.0) if st else Vector2(W * 0.5, H * 0.3)
+	_ctx = ZaContextMenu.open(stage, at, labels, 0)
+	var k: int = await _ctx.chosen
+	_ctx = null
+	if k < 0 or _screens.is_empty() or not _top().has("dex"):
+		return
+	Save.data["dex_sort"] = k
+	_dex_sort(k)
+	sfx("PLAY_UI_COMMON_SORT_COMPLETION")
+	if st:
+		st.text = labels[k]
+	var al := u.pane("A_sort_00")              # PokedexUi::RefreshSortAlignment
+	if al:
+		al.layout_align()
+	_dex_page = 0
 	_dex_set_page(0)
 
 func _dex_scroll(sel: int, d: int) -> bool:
@@ -2758,8 +2830,8 @@ func _dex_set_page(pg: int) -> void:
 	var caught: Array = Save.data.get("caught", [])
 	for i in DEX_PAGE:
 		var b: Ui2d = sc.rows[i].ui
-		var dex := _dex_page * DEX_PAGE + i + 1
-		b.visible = dex <= DEX_MAX
+		var dex := _dex_at(_dex_page * DEX_PAGE + i)
+		b.visible = dex > 0
 		if not b.visible:
 			continue
 		var known := seen.has(dex) or caught.has(dex)
@@ -2816,7 +2888,7 @@ func _dex_info(dex: int) -> void:
 				_mv_sprite.visible = false
 
 func _dex_tap(i: int) -> void:
-	var dex := _dex_page * DEX_PAGE + i + 1
+	var dex := _dex_at(_dex_page * DEX_PAGE + i)
 	var party: Array = Save.data.get("party", [])
 	for k in party.size():
 		if int(party[k].dex) == dex:

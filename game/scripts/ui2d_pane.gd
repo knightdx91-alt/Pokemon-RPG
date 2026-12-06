@@ -587,7 +587,7 @@ func layout_align() -> void:
 		if c is Ui2dPane and (c as Ui2dPane).visible:
 			var cp: Ui2dPane = c
 			# a backdrop wider than the text row (the HP numbers' plate) keeps its place; icons and text pack
-			if text_h > 0.0 and cp.kind != "txt" and cp.kind != "wnd" and cp.p_size.x > text_h * 1.6:
+			if text_h > 0.0 and cp.kind == "pic" and cp.p_size.x > text_h * 1.6:
 				continue
 			kids.append(c)
 	if kids.is_empty():
