@@ -190,6 +190,15 @@ func _make_frames(p: Dictionary, L: Dictionary) -> void:
 		f.show_behind_parent = true     # nn::ui2d draws a window's frames first, then its content over them
 		add_child(f)
 		frames.append(f)
+	# window flag bit 0 (one material for all): the other frames keep only their pictures (their materials are
+	# texture-only) and take the first frame's colours (Z-A's dark system message window)
+	if (int(p.get("window_flags", 0)) & 1) != 0 and frames.size() > 1:
+		var f0: Ui2dPane = frames[0]
+		for k in range(1, frames.size()):
+			var f: Ui2dPane = frames[k]
+			f.black = f0.black
+			f.white = f0.white
+			f.apply_material()
 
 func _layout_frames() -> void:
 	if frames.is_empty():

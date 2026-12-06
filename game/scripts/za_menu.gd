@@ -1413,37 +1413,20 @@ func _relearnable(p: Dictionary) -> Array:
 	out.reverse()
 	return out
 
+## Change moves (party pop-up main_menu_03_03): Z-A's move screen in its list mode (ZaMoveScreen.change).
 func _change_moves(p: Dictionary) -> void:
-	var ids := _relearnable(p).slice(0, ZaContextMenu.ROWS_MAX)
-	if ids.is_empty():
+	if _relearnable(p).is_empty():
 		return
-	var names: Array = []
-	for id in ids:
-		names.append(String(Save.moves[str(id)].get("name", "?")))
-	var pt := Vector2(W * 0.5 - 334.0, H - 40.0 - (names.size() * ZaContextMenu.ROW + 74.0))
-	_ctx = ZaContextMenu.open(stage, pt, names, 0)
-	var k: int = await _ctx.chosen
-	_ctx = null
-	if k < 0 or _screens.is_empty():
+	_modal = true
+	stage.visible = false            # the move screen is see-through: nothing of the menu behind it
+	var any: bool = await ZaMoveScreen.change(self, p)
+	stage.visible = true
+	_modal = false
+	if _screens.is_empty():
 		return
-	var id := int(ids[k])
-	var mv: Array = p.get("moves", [])
-	var entry := {"id": id, "pp": int(Save.moves[str(id)].get("pp", 10))}
-	if mv.size() < 4:
-		mv.append(entry)
-	else:
-		_modal = true
-		stage.visible = false            # the move screen is see-through: nothing of the menu behind it
-		var slot: int = await ZaMoveScreen.ask(self, p, id)
-		stage.visible = true
-		_modal = false
-		if slot < 0:
-			return
-		mv[slot] = entry
-	p["moves"] = mv
-	sfx_or("PLAY_UI_COMMON_WAZA_ACQUIRE", "PLAY_UI_COMMON_DECIDE")
 	_fill()
-	_set_text("T_quest_00", "%s learned %s!" % [Save.display_name(p), String(Save.moves[str(id)].get("name", ""))])
+	if any:
+		_set_text("T_quest_00", "")
 
 ## The bag's healing item that covers the missing HP with the least to spare (else the strongest one), 0 when none.
 func _best_potion(p: Dictionary) -> int:
