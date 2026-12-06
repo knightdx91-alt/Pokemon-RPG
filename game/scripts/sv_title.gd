@@ -40,8 +40,13 @@ func _ready() -> void:
 	_clip.add_child(_stage)
 	L = Ui2d.make("title_menu", "title_menu_00")
 	_stage.add_child(L)
-	# Z-A's own logo, its key-guide picture and the effects drawn around the logo stay out
-	for n in ["N_logo_00", "N_text_00", "P_black_00", "P_ofsc_00", "N_banner_00", "N_banner_01", "N_banner_02"]:
+	# Z-A's own logo and the effects drawn around it stay out; its "Press A" picture shows only with a controller
+	# (a phone gets the same words as "Tap to start", in Z-A's font)
+	if not ZaMenu.pad_marks():
+		var kt := L.pane("N_text_00")
+		if kt:
+			kt.hide_pane()
+	for n in ["N_logo_00", "P_black_00", "P_ofsc_00", "N_banner_00", "N_banner_01", "N_banner_02"]:
 		var p := L.pane(n)
 		if p:
 			p.hide_pane()
@@ -53,16 +58,17 @@ func _ready() -> void:
 	_press = Label.new()
 	_press.text = "Tap to start"
 	_press.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_press.add_theme_font_override("font", SvUi.font(true))
+	_press.add_theme_font_override("font", ZaFont.by_name("system32_bold_jpn.fcpx").vec)
 	_press.add_theme_font_size_override("font_size", 44)
 	_press.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.55))
 	_press.add_theme_constant_override("outline_size", 10)
 	_press.size = Vector2(W, 60)
+	_press.visible = not ZaMenu.pad_marks()
 	_press.position = Vector2(0, H * 0.78)
 	_stage.add_child(_press)
 	var ver := Label.new()
 	ver.text = "v" + Version.NAME
-	ver.add_theme_font_override("font", SvUi.font(false))
+	ver.add_theme_font_override("font", ZaFont.by_name("system32_jpn.fcpx").vec)
 	ver.add_theme_font_size_override("font_size", 24)
 	ver.modulate = Color(1, 1, 1, 0.7)
 	ver.position = Vector2(W - 220, H - 54)
@@ -199,7 +205,7 @@ func _new_game() -> void:
 ## "The Wayfarer's Road" in Z-A's title style: white heavy letters with a green glow and a thin rule.
 class TitleLogo extends Node2D:
 	func _draw() -> void:
-		var f := SvUi.font(true)
+		var f: Font = ZaFont.by_name("system32_bold_jpn.fcpx").vec
 		var small := "THE"
 		var big := "WAYFARER'S ROAD"
 		var bs := 150

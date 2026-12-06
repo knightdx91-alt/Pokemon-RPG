@@ -72,7 +72,40 @@ func show_page(page: String, speaker := "") -> void:
 	if _name:
 		_name.text = speaker
 	var tab := L.pane("P_deco_00")
-	L.play("ptn_name", false, 0.0 if speaker != "" else 1.0, true)
+	L.play("ptn_name", false, 1.0 if speaker != "" else 0.0, true)     # frame 1 shows the name tab
 	if tab and speaker == "":
 		pass
 	visible = true
+
+## The window's ▼ cursor (shown while a page waits for a tap).
+func cursor(on: bool) -> void:
+	var cp := L.pane("L_cursor_00")
+	if cp:
+		cp.force_hidden = not on
+		cp.force_shown = on
+		cp.apply()
+	var c := L.part("L_cursor_00")
+	# msg_00 replaces the cursor's picture with an untextured procedural shape (ui2dsys data we don't export): Z-A's ▼
+	var pc: Ui2dPane = c.pane("P_cursor_00") if c else null
+	if pc and pc.tex == null:
+		pc.shape = "tri_down"
+		var w := 30.0
+		pc.p_size = Vector2(w, w * 0.8)
+		pc.apply()
+	if c and on:
+		c.play("in")
+		c.play("keep", true)
+
+## A page typed out up to `n` letters (its line break kept).
+func show_partial(page: String, n: int, speaker := "") -> void:
+	show_page(page.substr(0, n) if n < page.length() else page, speaker)
+
+## Where the window is on screen (its base window's rectangle).
+func window_rect() -> Rect2:
+	var w := L.pane("W_base_00")
+	return w.global_rect() if w else Rect2()
+
+## Where Z-A opens a choice menu beside the window (N_context), in the layout's own coordinates.
+func context_point() -> Vector2:
+	var c := L.pane("N_context")
+	return (c.global_position - L.global_position) / L.scale.x if c else Vector2(1726, 430)

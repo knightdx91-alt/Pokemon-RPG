@@ -53,6 +53,7 @@ var tex_lock := false            # set by menu code that gave the pane its own p
 var align_h := 0
 var spacing := 0.0
 var vertical := false        # set by menu code: stays hidden whatever the animations say
+var shape := ""              # "tri_down": an untextured procedural shape drawn as a downward triangle (msg cursor)
 var ps_stroke := -1.0        # >= 0: drawn as a procedural ring / pill outline this wide (FLPS)
 var _shader_mat: ShaderMaterial
 
@@ -470,6 +471,11 @@ func _draw() -> void:
 		r = _content_rect()
 		if r.size.x <= 0.0 or r.size.y <= 0.0 or (tex_wanted and tex == null) or wnd_mode == 2 or no_content:
 			return
+	if kind == "pic" and shape == "tri_down":
+		var c: Color = colors[0]
+		draw_colored_polygon(PackedVector2Array([r.position, r.position + Vector2(r.size.x, 0), r.position + Vector2(r.size.x * 0.5, r.size.y)]),
+			Color(white.r, white.g, white.b, white.a * c.a))
+		return
 	if kind == "pic" and ps_stroke >= 0.0:
 		_draw_ring(r)
 		return

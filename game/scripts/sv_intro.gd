@@ -47,11 +47,10 @@ const LAB := "t1_i006_2"            # Legends Z-A's lab room (Let's Go's art is 
 const SPOT := Vector3(0.4, 0.0, 0.3)
 
 var R: SvRoot
-var _box: PanelContainer
-var _who: Label
-var _text: Label
-var _arrow: Label
-var _choices: VBoxContainer
+var _box: Control           # where Z-A's talk window sits on screen (the camera keeps clear of it)
+var _msg: ZaMsgBox          # Legends Z-A's talk window (msg/msg_00)
+var _choices: Control       # where the open choice menu sits on screen
+var _menu: ZaContextMenu    # Z-A's choice pop-up while one is open
 var _fade: ColorRect
 var _status: Label
 var cam: Camera3D
@@ -70,6 +69,7 @@ var _face_ask := 0
 var _shiny := false
 var _shown: Array = []      # 3D models put up for a choice
 var _done := false
+var _tap_at := Vector2(-1, -1)   # the last tap, for screens drawn with Z-A layouts
 
 func _ready() -> void:
 	TouchControls.enabled = false
@@ -153,7 +153,7 @@ func _free_rects() -> Array:
 	var left := 0.03
 	if _face.visible:
 		left = (_face.position.x + 190.0) / W
-	if _choices.get_child_count() > 0:
+	if _menu != null and is_instance_valid(_menu):
 		var cx := (_choices.position.x - 16.0) / W
 		var ctop := (_choices.position.y - 12.0) / H
 		rects.append(Rect2(left, top, cx - left, bottom - top))          # left of the buttons
@@ -231,21 +231,12 @@ func _ui() -> void:
 	_status.add_theme_stylebox_override("normal", pill)
 	_status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	R.add_child(_status)
-	_box = PanelContainer.new()
-	var s := SvUi.style(Color(0.07, 0.1, 0.17, 0.95), 22, 3, Color(0.95, 0.75, 0.2), 26)
-	_box.add_theme_stylebox_override("panel", s)
+	_msg = ZaMsgBox.new()
+	_msg.visible = false
+	cl.add_child(_msg)              # on the layer itself: it scales itself to the screen (R is a scaled virtual screen)
+	_box = Control.new()
 	_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var v := VBoxContainer.new()
-	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_who = SvUi.label("", 24, SvUi.ORANGE, true)
-	v.add_child(_who)
-	_text = SvUi.wrap_label("", 30, Color.WHITE)
-	_text.custom_minimum_size = Vector2(0, 96)
-	v.add_child(_text)
-	_arrow = SvUi.label("▼", 24, SvUi.CURSOR, true, HORIZONTAL_ALIGNMENT_RIGHT)
-	v.add_child(_arrow)
-	_box.add_child(v)
-	_box.visible = false
+	_show_box(false)
 	R.add_child(_box)
 	# a Pokémon's face beside the speech box (Mystery Dungeon DX's portraits, Portraits autoload)
 	_face = PanelContainer.new()
@@ -259,19 +250,28 @@ func _ui() -> void:
 	_face.add_child(_face_img)
 	_face.visible = false
 	R.add_child(_face)
-	_choices = VBoxContainer.new()
-	_choices.add_theme_constant_override("separation", 12)
+	_choices = Control.new()
+	_choices.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	R.add_child(_choices)
 	R.resized.connect(_layout)
 	_layout()
 
 func _layout() -> void:
-	var w := minf(R.size.x - 60.0, 1100.0)
-	_box.size = Vector2(w, 0)
-	_box.position = Vector2((R.size.x - w) * 0.5, R.size.y - 230.0)
-	_box.custom_minimum_size = Vector2(w, 200)
-	_choices.size = Vector2(minf(380.0, R.size.x * 0.45), 0)
-	_choices.position = Vector2(R.size.x - _choices.size.x - 30.0, maxf(30.0, R.size.y - 260.0 - _choices.get_combined_minimum_size().y))
+	# the talk window's place on screen, in R's units
+	var wr := _msg.window_rect() if _msg and _msg.L else Rect2()
+	var inv := R.get_global_transform().affine_inverse()
+	if wr.size.x > 0.0:
+		_box.position = inv * wr.position
+		_box.size = (inv * wr.end) - _box.position
+	else:
+		_box.position = Vector2(30, R.size.y - 230.0)
+		_box.size = Vector2(R.size.x - 60.0, 200)
+	if _menu and is_instance_valid(_menu):
+		var mw := _menu.L.pane("W_window_00")
+		if mw:
+			var g := mw.global_rect()
+			_choices.position = inv * g.position
+			_choices.size = (inv * g.end) - _choices.position
 	_face.position = Vector2(_box.position.x + 10.0, _box.position.y - 176.0)
 	# a dark pill just above the speech box, clear of whoever stands in the middle of the screen
 	_status.size = Vector2(minf(600.0, R.size.x - 60.0), 56)
@@ -285,15 +285,14 @@ func _input(e: InputEvent) -> void:
 	var tap := (e is InputEventScreenTouch and (e as InputEventScreenTouch).pressed) \
 		or (e is InputEventMouseButton and (e as InputEventMouseButton).pressed and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT) \
 		or e.is_action_pressed("ui_accept")
-	if tap and _box.visible and _choices.get_child_count() == 0:
+	if e is InputEventScreenTouch and (e as InputEventScreenTouch).pressed:
+		_tap_at = (e as InputEventScreenTouch).position
+	elif e is InputEventMouseButton and (e as InputEventMouseButton).pressed:
+		_tap_at = (e as InputEventMouseButton).position
+	if tap and _box.visible and _menu == null:
 		_tapped = true
 	if _car_n > 0:
 		_car_input(e)
-	# keys / a pad: the first press of up / down / accept lights the first choice; touch never lights one early
-	if _choices.get_child_count() > 0 and get_viewport().gui_get_focus_owner() == null \
-			and (e.is_action_pressed("ui_up") or e.is_action_pressed("ui_down") or e.is_action_pressed("ui_accept")):
-		(_choices.get_child(0) as Control).grab_focus()
-		get_viewport().set_input_as_handled()
 
 ## The Pokémon picker: a sideways swipe of 80 px or more, or left / right on keys and pads, goes to the next one.
 func _car_input(e: InputEvent) -> void:
@@ -333,14 +332,14 @@ func _sub(t: String) -> String:
 
 ## Oak speaks: pages split by \r, typed out at the text speed (Settings), a tap shows the rest / goes on.
 func _say(t: String, who := "Professor Oak", hold_last := false) -> void:
-	_box.visible = true
-	_who.text = who
-	var pages := _sub(t).split("\r")
+	_show_box(true)
+	var pages: Array = []
+	for part in _sub(t).split("\r"):
+		pages.append_array(_msg.paginate(String(part).replace("\n", " ")))
 	for i in pages.size():
 		var page: String = pages[i]
-		_text.text = page
-		_text.visible_characters = 0
-		_arrow.visible = false
+		_msg.show_partial(page, 0, who)
+		_msg.cursor(false)
 		_tapped = false
 		var per: float = [0.05, 0.025, 0.008][clampi(int(Save.settings.get("text_speed", 1)), 0, 2)]
 		var n := 0
@@ -360,7 +359,7 @@ func _say(t: String, who := "Professor Oak", hold_last := false) -> void:
 			while acc >= per and n < page.length():
 				acc -= per
 				n += 1
-			_text.visible_characters = n
+			_msg.show_partial(page, n, who)
 			if talking:
 				# lip sync: the mouth follows the letters being typed, at most ~12 shapes a second so it reads as speech
 				mt += dt
@@ -368,19 +367,28 @@ func _say(t: String, who := "Professor Oak", hold_last := false) -> void:
 					mt = 0.0
 					_mouth_target(page.substr(maxi(n - 1, 0), 1))
 				_mouth_step(dt)
-		_text.visible_characters = -1
+		_msg.show_partial(page, page.length(), who)
 		if talking:
 			_mouth_target(" ")
 			_close_mouth()
 		if hold_last and i == pages.size() - 1:
 			_oak_quiet()
 			return
-		_arrow.visible = true
+		_msg.cursor(true)
 		_tapped = false
 		while not _tapped:
 			await get_tree().process_frame
 		_tapped = false
+		ZaMenu.sfx("PLAY_UI_COMMON_MESSAGE_ON")
+		_msg.cursor(false)
 	_oak_quiet()
+
+func _show_box(on: bool) -> void:
+	_box.visible = on
+	if _msg:
+		_msg.visible = on
+	if on:
+		_layout.call_deferred()
 
 ## Oak keeps his talking motion for the whole conversation, as Let's Go does, and goes back to standing only when no
 ## new line follows within 1.5 s (owner, 2 Dec 2026: starting and stopping on every page made the same quick gesture
@@ -468,27 +476,27 @@ func _set_shape(nm: String, v: float) -> void:
 		if i >= 0:
 			mi.set_blend_shape_value(i, v)
 
-## Scarlet's choice buttons on the right; returns the index tapped.
+## Z-A's choice pop-up beside the talk window (ZaContextMenu at msg_00's N_context); returns the index picked. A choice
+## must be made: backing out (B / a tap outside) opens it again.
 func _choose(opts: Array) -> int:
-	for c in _choices.get_children():
-		c.queue_free()
-	await get_tree().process_frame
 	_chosen = -1
-	for i in opts.size():
-		var b := SvUi.button(String(opts[i]), func(): _chosen = i, 26, 62)
-		_choices.add_child(b)
-	_layout()
-	await get_tree().process_frame
-	_layout()
-	_reframe(0.3)                 # keep whoever is on stage clear of the buttons
-	# nothing is lit until you touch it (owner, 2 Dec 2026); a key or pad press lights the first one (see _input)
 	while _chosen < 0:
+		var m := _open_menu(opts)
+		_reframe(0.3)                 # keep whoever is on stage clear of the menu
+		_chosen = await m.chosen
+		_menu = null
 		await get_tree().process_frame
-	for c in _choices.get_children():
-		c.queue_free()
-	await get_tree().process_frame
 	_reframe(0.3)
 	return _chosen
+
+func _open_menu(opts: Array) -> ZaContextMenu:
+	var pt := _msg.context_point()
+	# the menu opens down-right from its point: lift it so it ends at the top of the talk window
+	pt.y -= opts.size() * ZaContextMenu.ROW + 74.0
+	pt.x = minf(pt.x, 1920.0 - 700.0)
+	_menu = ZaContextMenu.open(_msg.L, pt, opts, 0)
+	_layout.call_deferred()
+	return _menu
 
 # --- the story -----------------------------------------------------------------------------------------------
 
@@ -496,7 +504,7 @@ func _run() -> void:
 	_fade.color = Color.BLACK
 	await get_tree().create_timer(0.6).timeout
 	await _say(T.hello)
-	_box.visible = false
+	_show_box(false)
 	await _fade_to(0.0, 1.0)
 	await _say(T.oak, "Professor Oak", true)
 	while true:
@@ -514,33 +522,16 @@ func _run() -> void:
 	await _gender_choice()
 	await _names()
 	await _say(T.end)
-	_box.visible = false
+	_show_box(false)
 	await _fade_to(1.0, 1.2, Color.WHITE)
 	Save.new_game(_name, _gender, _rival, _partner, _shiny, _rival_gender)
 	var scr = load("res://scripts/sv_world.gd")
 	scr.start = {"inside": "player"}
 	get_tree().change_scene_to_file("res://scenes/sv_world.tscn")
 
+## Adventure info: Oak's notes in the same Z-A talk window, no speaker on the tab.
 func _info_card(text: String) -> void:
-	var card := SvUi.panel(SvUi.CARD, 22, 30)
-	var l := SvUi.wrap_label(text, 30, SvUi.INK)
-	card.add_child(l)
-	var w := minf(R.size.x - 120.0, 900.0)
-	card.custom_minimum_size = Vector2(w, 0)
-	card.position = Vector2((R.size.x - w) * 0.5, R.size.y * 0.22)
-	card.size = Vector2(w, 0)
-	R.add_child(card)
-	_box.visible = false
-	_tapped = false
-	var b := SvUi.button("Next  ▶", func(): _tapped = true, 24, 56)
-	b.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_choices.add_child(b)
-	_layout()
-	while not _tapped:
-		await get_tree().process_frame
-	b.queue_free()
-	card.queue_free()
-	await get_tree().process_frame
+	await _say(text, "")
 
 func _partner_quiz() -> void:
 	var quiz := PartnerQuiz.new()
@@ -619,35 +610,35 @@ func _partner_quiz() -> void:
 var _car_n := 0
 var _car_i := 0
 var _car_names: Array = []
-var _car_pick: Button
+var _car_pick := false
 var _swipe_from := Vector2(-1, -1)
 
 func _carousel(names: Array, line: String, others: bool) -> int:
 	_car_names = names
 	_car_n = names.size()
 	_car_i = 0
-	_car_pick = null
+	_car_pick = false
 	_car_show(0, 0)
 	await get_tree().process_frame
 	await get_tree().process_frame
 	_car_frame(0.3)
 	await _say(line, "Professor Oak", true)
-	for ch in _choices.get_children():
-		ch.queue_free()
-	await get_tree().process_frame
 	_chosen = -1
-	_car_pick = SvUi.button("Choose " + String(names[_car_i]), func(): _chosen = _car_i, 26, 62)
-	_choices.add_child(_car_pick)
-	if others:
-		_choices.add_child(SvUi.button("Show me others", func(): _chosen = 3, 26, 62))
-	_layout()
-	await get_tree().process_frame
-	_layout()
-	_car_frame(0.3)
+	_car_pick = true
 	while _chosen < 0:
-		await get_tree().process_frame
-	for ch in _choices.get_children():
-		ch.queue_free()
+		var opts := ["Choose " + String(names[_car_i])]
+		if others:
+			opts.append("Show me others")
+		var m := _open_menu(opts)
+		_car_frame(0.3)
+		var k: int = await m.chosen
+		_menu = null
+		if k == 0:
+			_chosen = _car_i
+		elif k == 1:
+			_chosen = 3
+		await get_tree().process_frame     # backed out (a swipe starts with a tap outside the menu): open it again
+	_car_pick = false
 	_car_n = 0
 	await get_tree().process_frame
 	_reframe(0.3)
@@ -672,8 +663,10 @@ func _car_show(i: int, d: int) -> void:
 		t.tween_property(pm, "position:x", SPOT.x, 0.3)
 		t.tween_property(pm, "scale", Vector3.ONE * s, 0.3)
 	_car_frame(0.3)
-	if _car_pick:
-		_car_pick.text = "Choose " + String(_car_names[i])
+	if _car_pick and _menu and is_instance_valid(_menu) and not _menu.rows.is_empty():
+		var t := (_menu.rows[0] as Ui2d).pane("T_00")
+		if t:
+			t.text = "Choose " + String(_car_names[i])
 
 ## Frames the Pokémon on show by its posed size (bones included), so tall ones such as Onix keep their heads in view.
 func _car_frame(secs: float) -> void:
@@ -753,36 +746,77 @@ func _gender_choice() -> void:
 	_oak.visible = true
 	_frame_oak()
 
-## Your name: typed with the phone's keyboard (owner's rule for the naming screen), 10 letters at most.
+## Your name: Z-A's settings card (player_select/player_select_confirm_00: Z-A types the name with the console's keyboard,
+## then shows it here). The phone's own keyboard types (owner's rule for the naming screen), 10 letters at most; the name
+## row shows what's typed, a tap on it brings the keyboard back, the button under it (or Enter) finishes.
 func _type_name(prompt: String, fallback: String) -> String:
-	_box.visible = false
-	var card := SvUi.panel(SvUi.CARD, 22, 26)
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 16)
-	v.add_child(SvUi.label(prompt, 28, SvUi.INK, true))
+	_show_box(false)
+	var holder := Node2D.new()
+	R.get_parent().add_child(holder)
+	var vp := get_viewport().get_visible_rect().size
+	var sc := minf(vp.x / 1920.0, vp.y / 1080.0)
+	holder.scale = Vector2(sc, sc)
+	holder.position = (vp - Vector2(1920, 1080) * sc) * 0.5
+	var u := Ui2d.make("player_select", "player_select_confirm_00")
+	holder.add_child(u)
+	if u.play("in"):
+		u.settle("in")
+	u.play_keep()
+	for n in ["P_off_screen_00", "W_h_base_00", "T_h_lang_00", "T_v_lang_00", "L_btn_00", "L_btn_02", "N_opguide_00",
+			"L_cmn_cursor_00", "P_title_text_01", "P_h_deco_00"]:
+		var hp := u.pane(n)
+		if hp:
+			hp.hide_pane()
+	u.pane("T_heading_00").text = prompt
+	u.pane("T_notice_00").text = "Tap the name to type it."
+	var name_pane := u.pane("T_v_name_00")
+	var ok := u.part("L_btn_01")
+	if ok:
+		ok.pane("T_heading_00").text = "OK"
+		ok.play("active", false, -1.0, true)
+		ok.play("select", false, -1.0, true)
+		ok.play_keep()
 	var le := LineEdit.new()
 	le.max_length = 10
-	le.placeholder_text = fallback
-	le.add_theme_font_override("font", SvUi.font(true))
-	le.add_theme_font_size_override("font_size", 34)
-	le.custom_minimum_size = Vector2(0, 70)
-	v.add_child(le)
+	le.modulate = Color(1, 1, 1, 0)          # off-screen: only the phone's keyboard is seen, the name shows on the card
+	le.position = Vector2(-4000, -4000)
+	le.size = Vector2(400, 60)
+	R.add_child(le)
 	_done = false
-	var ok := SvUi.button("OK", func(): _done = true, 28, 62)
-	ok.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(ok)
+	var show := func():
+		name_pane.text = le.text if le.text != "" else fallback
+	le.text_changed.connect(func(_t): show.call())
 	le.text_submitted.connect(func(_t): _done = true)
-	card.add_child(v)
-	var w := minf(R.size.x - 80.0, 700.0)
-	card.custom_minimum_size = Vector2(w, 0)
-	card.position = Vector2((R.size.x - w) * 0.5, R.size.y * 0.12)
-	R.add_child(card)
+	show.call()
+	ZaMenu.sfx("PLAY_UI_COMMON_OPEN")
 	await get_tree().process_frame
 	le.grab_focus()
+	if DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD):
+		DisplayServer.virtual_keyboard_show(le.text, Rect2(), DisplayServer.KEYBOARD_TYPE_DEFAULT, 10)
+	var okp := u.pane("L_btn_01")
+	var rowp := u.pane("T_v_name_00")
 	while not _done:
 		await get_tree().process_frame
+		var at: Vector2 = _tap_at
+		_tap_at = Vector2(-1, -1)
+		if at.x < 0.0:
+			continue
+		if okp and okp.global_rect().has_point(at):
+			if ok:
+				ok.play("key_select")
+			_done = true
+		elif rowp and rowp.global_rect().grow(60).has_point(at):
+			le.grab_focus()
+			if DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD):
+				DisplayServer.virtual_keyboard_show(le.text, Rect2(), DisplayServer.KEYBOARD_TYPE_DEFAULT, 10)
+	ZaMenu.sfx("PLAY_UI_COMMON_DECIDE")
+	if DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD):
+		DisplayServer.virtual_keyboard_hide()
 	var out := le.text.strip_edges()
-	card.queue_free()
+	if u.play("out"):
+		await get_tree().create_timer(0.15).timeout
+	le.queue_free()
+	holder.queue_free()
 	return out if out != "" else fallback
 
 func _names() -> void:
