@@ -1816,10 +1816,29 @@ func _npc_action(n: Dictionary) -> void:
 ## The Poké Mart: Legends Z-A's shop screen (ZaMenu.open_shop), then the clerk's goodbye.
 func _shop(ids: Array) -> void:
 	_busy = true
-	var m := ZaMenu.open_shop(self, ids)
-	await m.closed
+	var t := func(k: String) -> String: return Ui2d.msg("shop.mstxt:" + k).replace("\n", " ")
+	await _say([t.call("msg_friendly_00")])
+	while true:
+		# Z-A's clerk choice (shop_00 buy / shop_01 sell / shop_02 leave) as its pop-up choice menu
+		var layer := CanvasLayer.new()
+		layer.layer = 20
+		add_child(layer)
+		var vp := get_viewport().get_visible_rect().size
+		var s := minf(vp.x / 1920.0, vp.y / 1080.0)
+		var holder := Node2D.new()
+		holder.scale = Vector2(s, s)
+		layer.add_child(holder)
+		var c := ZaContextMenu.open(holder, Vector2(1920.0 * 0.66, 1080.0 * 0.42), [t.call("shop_00"), t.call("shop_01"), t.call("shop_02")])
+		var k: int = await c.chosen
+		layer.queue_free()
+		if k < 0 or k == 2:
+			break
+		var m := ZaMenu.open_shop(self, ids, "buy" if k == 0 else "sell")
+		await m.closed
+		_busy = true
+		await _say([t.call("msg_friendly_09")])
 	Save.save_game()
-	await _say(["Please come again!"])
+	await _say([t.call("msg_friendly_10")])
 	_busy = false
 
 # --- which route you're on: its own grass Pokémon (FireRed's tables, tools/lge_kanto_towns.py -> layout "routes") ------

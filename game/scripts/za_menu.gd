@@ -57,10 +57,11 @@ static func sfx_or(ev: String, fallback: String) -> void:
 	sfx(ev if ResourceLoader.exists("res://assets/sound/za_ui/%s.ogg" % ev) else fallback)
 
 ## Z-A's Poké Mart (shop/shop_top_00) on its own: the clerk's item list, tap to look, tap again to buy one.
-static func open_shop(f: Node, ids: Array) -> ZaMenu:
+static func open_shop(f: Node, ids: Array, mode := "buy") -> ZaMenu:
 	var m := ZaMenu.new()
 	m.field = f
-	m.shop_ids = ids
+	m.shop_ids = ids if mode == "buy" else [0]
+	m.shop_mode = mode
 	m.layer = 20
 	f.add_child(m)
 	return m
@@ -509,6 +510,10 @@ func _input(e: InputEvent) -> void:
 	if e is InputEventMouseButton and e.device == InputEvent.DEVICE_ID_EMULATION:
 		return                         # Android's mouse copy of a touch: the touch already counted
 	if not visible or _closing or _sub != null or _ctx != null or _modal or _screens.is_empty():
+		return
+	var g0 := _top()
+	if g0.has("grab") and bool((g0.grab as Callable).call(e)):
+		get_viewport().set_input_as_handled()
 		return
 	var pos := Vector2(-1, -1)
 	if e is InputEventScreenTouch and (e as InputEventScreenTouch).pressed:
@@ -1766,6 +1771,20 @@ func _bag_screen() -> Dictionary:
 const SHOP_ROWS := 7
 var _shop_scroll := 0
 var _shop_sel := -1
+## Z-A's shop (ShopBuyUi / ShopSellUi on shop_top_00 + the shop_parts_00 overlay), written from its code's names and texts:
+##  - Buy: A on an item opens the count selector (cmn_numselect_00: up / down 1, left / right 10, PLAY_UI_COMMON_ITEM_COUNT;
+##    the price for that many beside it), A buys, B backs out;
+##  - Bulk Buy / Bulk Sell (+, shop_guide_03 / 04, PLAY_UI_SHOP_BULKBUY_ON / OFF): A adds one to the list (the row's cart
+##    badge, ptn_cart 0 + switch_cart_00, PLAY_UI_COMMON_REGISTER), X takes one off (shop_guide_06, REGISTER_OUT), the total
+##    panel (cmn_shop_total_00) keeps the sum, Confirm (shop_guide_07 / Y) opens the summary (shop_pop_finalcheck_00 "Bulk Buy
+##    Summary") and A settles it;
+##  - Sell (shop_mode "sell"): the satchel's sellable items (half price, as in every Pokémon game), same controls.
+## Money changes play PLAY_UI_COMMON_MONEY_MINUS / _PLUS. The clerk's greeting and buy / sell / leave choice are sv_world._shop.
+var shop_mode := "buy"
+var _bulk := false
+var _cart := {}                  # item id -> count in the bulk list
+var _parts: Ui2d
+var _num := {}                   # the open count selector: {idx, n, max}
 
 func _shop_screen() -> Dictionary:
 	var u := Ui2d.make("shop", "shop_top_00")
@@ -1774,7 +1793,7 @@ func _shop_screen() -> Dictionary:
 	for i in SHOP_ROWS:
 		var b: Ui2d = list.part("L_button_item_00") if i == 0 else list.clone_part("L_button_item_00", Vector2(0, 96.0 * i))
 		rows.append({"ui": b, "hit": b.pane("P_bg_00")})
-	for n in ["L_list_item_01", "L_scrollbar_00"]:
+	for n in ["L_list_item_01", "L_list_item_02", "L_scrollbar_00"]:
 		var p := u.pane(n)
 		if p:
 			p.hide_pane()
@@ -1784,15 +1803,59 @@ func _shop_screen() -> Dictionary:
 	u.play("ptn_shop", false, 0.0, true)
 	var tt := u.pane("T_title_tab_00")
 	if tt:
-		tt.text = "Buy" if list_title == "" else list_title
+		tt.text = list_title if list_title != "" else (Ui2d.msg("shop.mstxt:shop_35") if shop_mode == "buy" else Ui2d.msg("shop.mstxt:shop_guide_02"))
 	var sc := {"L": u, "rows": rows, "sel": 0, "tap": _shop_tap, "bg": true, "scroll": _shop_key_scroll}
-	sc["bar"] = {"title": -1, "money": list_names.is_empty(), "items": [["button_a", "Buy" if list_names.is_empty() else "OK", func(): _shop_tap(int(_top().get("sel", 0)), true)],
-		["button_b", "Back", _pop]]}
+	if list_names.is_empty():
+		if shop_mode == "sell":
+			shop_ids = _sell_ids()
+		# the overlay with the count selector, the total panel and the summary (ShopUi's L_selectnum_00 / L_total / L_check_pop_00)
+		_parts = Ui2d.make("shop", "shop_parts_00")
+		u.add_child(_parts)
+		for n in ["L_selectnum_00", "N_total_00", "N_check_00", "L_cursor_00"]:
+			var p := _parts.pane(n)
+			if p:
+				p.hide_pane()
+		sc["plus"] = _shop_bulk_toggle
+		sc["grab"] = _shop_grab
+		sc["touch"] = _shop_touch
 	sc["on_focus"] = func(k: int):
 		_shop_sel = _shop_scroll + k
 		_shop_detail()
+	_shop_bar(sc)
 	_shop_rows.call_deferred()
 	return sc
+
+## The guide bar for the mode: Buy / Sell, Bulk Buy / Bulk Sell, and in bulk mode Deselect + Confirm.
+func _shop_bar(sc: Dictionary) -> void:
+	if not list_names.is_empty():
+		sc["bar"] = {"title": -1, "money": false, "items": [["button_a", "OK", func(): _shop_tap(int(_top().get("sel", 0)), true)],
+			["button_b", "Back", _pop]]}
+		return
+	var g := func(k: String) -> String: return Ui2d.msg("shop.mstxt:" + k)
+	var items: Array = []
+	if _bulk:
+		items.append(["button_y", g.call("shop_guide_07"), _shop_confirm])
+		items.append(["button_x", g.call("shop_guide_06"), func(): _shop_unlist(int(_top().get("sel", 0)))])
+		items.append(["button_a", g.call("shop_14"), func(): _shop_tap(int(_top().get("sel", 0)), true)])
+	else:
+		items.append(["button_plus", g.call("shop_guide_03" if shop_mode == "buy" else "shop_guide_04"), _shop_bulk_toggle])
+		items.append(["button_a", g.call("shop_guide_01" if shop_mode == "buy" else "shop_guide_02"), func(): _shop_tap(int(_top().get("sel", 0)), true)])
+	items.append(["button_b", g.call("shop_guide_10"), _pop])
+	sc["bar"] = {"title": -1, "money": true, "items": items}
+
+func _sell_ids() -> Array:
+	var out: Array = []
+	var bag: Dictionary = Save.data.get("bag", {})
+	for k in bag:
+		var it := Save.item(int(k))
+		if int(bag[k]) > 0 and int(it.get("price", 0)) > 0 and String(it.get("pocket", "")) != "Key Items":
+			out.append(int(k))
+	out.sort()
+	return out
+
+func _unit_price(id: int) -> int:
+	var p := int(Save.item(id).get("price", 0))
+	return p if shop_mode == "buy" else p / 2
 
 func _shop_rows() -> void:
 	var sc := _top()
@@ -1809,25 +1872,31 @@ func _shop_rows() -> void:
 		b.pane("T_name_00").text = String(it.get("name", "?"))
 		var pr := b.pane("T_price_00")
 		if pr:
-			pr.text = "\ue300" + commas(int(it.get("price", 0))) if list_names.is_empty() else ""
+			pr.text = "" + commas(_unit_price(int(shop_ids[idx]))) if list_names.is_empty() else ""
 		if not list_names.is_empty():
 			for hide in ["T_num_00", "P_icon_item_00", "N_cart_00", "N_cart_01", "L_icon_new_00", "P_deco_00"]:
 				var hp := b.pane(hide)
 				if hp:
 					hp.hide_pane()
 			continue
-		var nm := b.pane("T_num_00")
-		if nm:
-			nm.text = str(int(bag.get(str(int(shop_ids[idx])), 0)))
+		var id := int(shop_ids[idx])
 		var ic := b.pane("P_icon_item_00")
 		if ic:
 			ic.tex = item_icon(int(it.get("icon", -1)))
 			ic.tex_lock = true
 			ic.apply_material()
-		for hide in ["L_icon_new_00", "N_cart_00", "N_soldout_00", "N_selectnum_00"]:
+		for hide in ["L_icon_new_00", "N_soldout_00", "N_selectnum_00"]:
 			var p := b.pane(hide)
 			if p:
 				p.hide_pane()
+		# the cart badge (ptn_cart 0) with the listed count, or none (ptn_cart 1: the price slides into its place)
+		var listed := int(_cart.get(id, 0))
+		b.play("ptn_cart", false, 0.0 if listed > 0 else 1.0, true)
+		if listed > 0:
+			b.play("switch_cart_01", false, -1.0, true)       # the badge with the count
+		var cn := b.pane("T_num_00")
+		if cn:
+			cn.text = str(listed)
 	_shop_detail()
 
 func _shop_detail(msg := "") -> void:
@@ -1837,9 +1906,9 @@ func _shop_detail(msg := "") -> void:
 	var have := u.pane("T_num_00")
 	if _shop_sel < 0 or _shop_sel >= shop_ids.size():
 		_shop_sel = 0
-	if not list_names.is_empty():
+	if not list_names.is_empty() or shop_ids.is_empty():
 		if nm:
-			nm.text = String(list_names[_shop_sel])
+			nm.text = String(list_names[_shop_sel]) if not list_names.is_empty() else ""
 		if dt:
 			dt.text = msg
 		if have:
@@ -1875,19 +1944,367 @@ func _shop_tap(i: int, buy := false) -> void:
 		picked = idx
 		close()
 		return
+	if _bulk:
+		_shop_list_add(idx)
+	else:
+		_num_open(idx)
+
+## The most of one item: what the money covers (buy) or how many you have (sell), at most 999 (the count's three digits).
+func _shop_max(id: int) -> int:
+	if shop_mode == "sell":
+		return int(Save.data.get("bag", {}).get(str(id), 0)) - int(_cart.get(id, 0))
+	var spent := 0
+	for k in _cart:
+		if int(k) != id:
+			spent += _unit_price(int(k)) * int(_cart[k])
+	var price := maxi(1, _unit_price(id))
+	return mini(999, (int(Save.data.get("money", 0)) - spent) / price)
+
+# --- the count selector (cmn_numselect_00 in shop_parts_00, pinned beside the row) -------------------------------------
+func _num_open(idx: int) -> void:
 	var id := int(shop_ids[idx])
-	var price := int(Save.item(id).get("price", 0))
-	if int(Save.data.get("money", 0)) < price:
-		sfx("PLAY_UI_COMMON_BEEP")         # Z-A has no PLAY_UI_COMMON_ERROR; BEEP is its "can't" sound
-		_shop_detail("You don\u2019t have enough money.")
+	var mx := mini(999, _shop_max(id))
+	if mx <= 0:
+		sfx("PLAY_UI_COMMON_BEEP")
+		_shop_detail("You don’t have enough money." if shop_mode == "buy" else "")
 		return
-	Save.data["money"] = int(Save.data.get("money", 0)) - price
-	Save.add_item(id)
+	sfx("PLAY_UI_COMMON_DECIDE")
+	_num = {"idx": idx, "n": 1, "max": mx}
+	var ns := _parts.part("L_selectnum_00")
+	var np := _parts.pane("L_selectnum_00")
+	var row: Ui2d = _top().rows[idx - _shop_scroll].ui
+	var anchor := row.pane("N_selectnum_00")
+	np.force_hidden = false
+	np.force_shown = true
+	np.apply()
+	if anchor:
+		np.pin_to(anchor.global_position)
+	ns.play("in")
+	var ic := ns.pane("P_icon_00")
+	if ic:
+		ic.tex = item_icon(int(Save.item(id).get("icon", -1)))
+		ic.tex_lock = true
+		ic.apply()
+	var key := ns.part("L_key_00")
+	if key:
+		key.play("button_a", false, -1.0, true)
+		key.play("active", false, -1.0, true)
+		var kt := key.pane("T_option_00")
+		if kt:
+			kt.text = Ui2d.msg("shop.mstxt:shop_guide_01" if shop_mode == "buy" else "shop.mstxt:shop_guide_02")
+		var mk := key.pane("P_option_ds_00")
+		if mk:
+			mk.force_hidden = not pad_marks()
+			mk.apply()
+	_num_show()
+
+func _num_show() -> void:
+	var ns := _parts.part("L_selectnum_00")
+	var id := int(shop_ids[int(_num.idx)])
+	ns.pane("T_num_00").text = str(int(_num.n))
+	# ptn_shop 0 = Poké Dollars: the amount in T_money_00 (shop_04); the icon + digits row is for other currencies
+	ns.play("ptn_shop", false, 0.0, true)
+	var tm := ns.pane("T_money_00")
+	if tm:
+		tm.text = "\ue300" + commas(_unit_price(id) * int(_num.n))
+
+func _num_step(d: int) -> void:
+	var n := int(_num.n) + d
+	var mx := int(_num.max)
+	# past either end the count wraps (1 <-> the most), a step of 10 stops at the end first
+	if n > mx:
+		n = 1 if int(_num.n) == mx else mx
+	elif n < 1:
+		n = mx if int(_num.n) == 1 else 1
+	if n == int(_num.n):
+		return
+	_num.n = n
+	var arrow := _parts.part("L_selectnum_00").part("L_arrow_00")
+	if arrow:
+		arrow.play("key_up" if d > 0 else "key_down")
+	sfx("PLAY_UI_COMMON_ITEM_COUNT")
+	_num_show()
+
+func _num_close() -> void:
+	_num = {}
+	var ns := _parts.part("L_selectnum_00")
+	ns.play("out")
+	get_tree().create_timer(0.12).timeout.connect(func():
+		var np := _parts.pane("L_selectnum_00") if is_instance_valid(_parts) else null
+		if np and _num.is_empty():
+			np.force_hidden = true
+			np.force_shown = false
+			np.apply())
+
+## Input while the count selector or the summary is up (the screen's "grab").
+func _shop_grab(e: InputEvent) -> bool:
+	if not _num.is_empty():
+		if e is InputEventScreenTouch or e is InputEventMouseButton:
+			if not e.pressed:
+				return true
+			var ns := _parts.pane("L_selectnum_00")
+			var r := ns.global_rect() if ns else Rect2()
+			var ar := _parts.part("L_selectnum_00").pane("L_arrow_00")
+			if ar and ar.global_rect().grow(30).has_point(e.position):
+				_num_step(1 if e.position.y < ar.global_rect().get_center().y else -1)
+			elif r.has_point(e.position):
+				_num_done()
+			else:
+				sfx("PLAY_UI_COMMON_CANCEL")
+				_num_close()
+			return true
+		if e.is_action_pressed("ui_up"):
+			_num_step(1)
+		elif e.is_action_pressed("ui_down"):
+			_num_step(-1)
+		elif e.is_action_pressed("ui_right"):
+			_num_step(10)
+		elif e.is_action_pressed("ui_left"):
+			_num_step(-10)
+		elif e.is_action_pressed("ui_accept"):
+			_num_done()
+		elif e.is_action_pressed("ui_cancel"):
+			sfx("PLAY_UI_COMMON_CANCEL")
+			_num_close()
+		return e is InputEventKey or e is InputEventJoypadButton or e is InputEventAction
+	if _check_open:
+		if e is InputEventScreenTouch or e is InputEventMouseButton:
+			if e.pressed:
+				var cp := _parts.pane("L_check_pop_00")
+				if cp and cp.global_rect().has_point(e.position):
+					_shop_settle()
+				else:
+					_check_close()
+			return true
+		if e.is_action_pressed("ui_accept"):
+			_shop_settle()
+		elif e.is_action_pressed("ui_cancel"):
+			_check_close()
+		return e is InputEventKey or e is InputEventJoypadButton or e is InputEventAction
+	if _bulk and e is InputEventKey and e.pressed and not e.echo:
+		if (e as InputEventKey).keycode == KEY_X:
+			_shop_unlist(int(_top().get("sel", 0)))
+			return true
+		if (e as InputEventKey).keycode == KEY_Y:
+			_shop_confirm()
+			return true
+	if _bulk and e is InputEventJoypadButton and e.pressed:
+		if (e as InputEventJoypadButton).button_index == JOY_BUTTON_X:
+			_shop_unlist(int(_top().get("sel", 0)))
+			return true
+		if (e as InputEventJoypadButton).button_index == JOY_BUTTON_Y:
+			_shop_confirm()
+			return true
+	return false
+
+func _shop_touch(pos: Vector2) -> bool:
+	var tp := _parts.pane("N_total_00") if _parts else null
+	if _bulk and tp and tp.visible and tp.global_rect().grow(10).has_point(pos):
+		_shop_confirm()
+		return true
+	return false
+
+func _num_done() -> void:
+	var idx := int(_num.idx)
+	var n := int(_num.n)
+	_num_close()
+	_shop_trade({int(shop_ids[idx]): n})
+
+## Buy or sell the given {id: count}, with Z-A's money sound and the clerk's line.
+func _shop_trade(what: Dictionary) -> void:
+	var total := 0
+	for id in what:
+		total += _unit_price(int(id)) * int(what[id])
+	if shop_mode == "buy":
+		if total > int(Save.data.get("money", 0)):
+			sfx("PLAY_UI_COMMON_BEEP")
+			_shop_detail("You don’t have enough money.")
+			return
+		Save.data["money"] = int(Save.data.get("money", 0)) - total
+		for id in what:
+			Save.add_item(int(id), int(what[id]))
+		sfx("PLAY_UI_COMMON_MONEY_MINUS")
+	else:
+		Save.data["money"] = int(Save.data.get("money", 0)) + total
+		for id in what:
+			Save.add_item(int(id), -int(what[id]))
+		sfx("PLAY_UI_COMMON_MONEY_PLUS")
 	if field and field.has_method("se"):
 		field.se("seq_se_dp_regi")
+	var line := ""
+	if what.size() == 1:
+		var id := int(what.keys()[0])
+		var n := int(what[id])
+		var nm := String(Save.item(id).get("name", ""))
+		if shop_mode == "buy":
+			line = "You bought %s and put %s in your satchel." % [("a " + nm) if n == 1 else ("%d %ss" % [n, nm]), "it" if n == 1 else "them"]
+		else:
+			line = "You sold %s for %s." % [("a " + nm) if n == 1 else ("%d %ss" % [n, nm]), commas(total)]
+	else:
+		line = Ui2d.msg("shop.mstxt:shop_talk_11").strip_edges() if shop_mode == "buy" else "You sold everything on the list for %s." % commas(total)
+	if shop_mode == "sell":
+		shop_ids = _sell_ids()
+		_shop_sel = clampi(_shop_sel, 0, maxi(0, shop_ids.size() - 1))
 	_shop_rows()
-	_shop_detail("You bought a %s. Thank you!" % String(Save.item(id).get("name", "")))
+	_shop_detail(line)
 	_apply_bar(_top())
+
+# --- bulk mode (the list, the total panel, the summary) ----------------------------------------------------------------
+var _check_open := false
+
+func _shop_bulk_toggle() -> void:
+	_bulk = not _bulk
+	if not _bulk:
+		_cart.clear()
+	sfx("PLAY_UI_SHOP_BULKBUY_ON" if _bulk else "PLAY_UI_SHOP_BULKBUY_OFF")
+	_shop_bar(_top())
+	_apply_bar(_top())
+	_shop_rows()
+	_shop_total()
+
+func _shop_list_add(idx: int) -> void:
+	var id := int(shop_ids[idx])
+	if _shop_max(id) - (int(_cart.get(id, 0)) if shop_mode == "buy" else 0) <= 0 and shop_mode == "buy" or (shop_mode == "sell" and _shop_max(id) <= 0):
+		sfx("PLAY_UI_COMMON_BEEP")
+		return
+	_cart[id] = int(_cart.get(id, 0)) + 1
+	sfx("PLAY_UI_COMMON_REGISTER")
+	_shop_rows()
+	_shop_total()
+
+func _shop_unlist(i: int) -> void:
+	var idx := _shop_scroll + i
+	if idx >= shop_ids.size():
+		return
+	var id := int(shop_ids[idx])
+	if int(_cart.get(id, 0)) <= 0:
+		return
+	_cart[id] = int(_cart[id]) - 1
+	if int(_cart[id]) <= 0:
+		_cart.erase(id)
+	sfx("PLAY_UI_COMMON_REGISTER_OUT")
+	_shop_rows()
+	_shop_total()
+
+func _shop_total() -> void:
+	if _parts == null:
+		return
+	var tp := _parts.pane("N_total_00")
+	var show := _bulk and not _cart.is_empty()
+	if tp:
+		tp.force_hidden = not show
+		tp.force_shown = show
+		tp.apply()
+	if not show:
+		return
+	_parts.play("total", false, 0.0, true)
+	var tot := _parts.part("L_total")
+	var sum := 0
+	for id in _cart:
+		sum += _unit_price(int(id)) * int(_cart[id])
+	if tot:
+		tot.play("active", false, -1.0, true)
+		tot.play("ptn_shop", false, 0.0, true)
+		for n in ["N_key_select_01"]:
+			var hp := tot.pane(n)
+			if hp:
+				hp.hide_pane()
+		var mt := tot.pane("T_money_00")
+		if mt:
+			mt.text = "\ue300" + commas(sum)
+		# its guide (ShopUi::SetTotalPanel): shop_guide_03 / 04 on the button that opens the summary
+		_shop_guide(tot.part("L_opg_total_00"), "button_y", "shop_guide_03" if shop_mode == "buy" else "shop_guide_04")
+
+func _shop_confirm() -> void:
+	if _cart.is_empty():
+		sfx("PLAY_UI_COMMON_BEEP")
+		return
+	sfx("PLAY_UI_COMMON_DECIDE")
+	_check_open = true
+	var cn := _parts.pane("N_check_00")
+	cn.force_hidden = false
+	cn.force_shown = true
+	cn.apply()
+	_parts.play("checkpop")
+	var cp := _parts.part("L_check_pop_00")
+	cp.play("active", false, -1.0, true)
+	cp.play("ptn_shop", false, 0.0, true)
+	var t := cp.pane("T_title_00")
+	if t:
+		t.text = Ui2d.msg("shop.mstxt:shop_title_01" if shop_mode == "buy" else "shop.mstxt:shop_title_02")
+	var sum := 0
+	for id in _cart:
+		sum += _unit_price(int(id)) * int(_cart[id])
+	var tm := cp.pane("T_totalmoney_00")
+	if tm:
+		tm.text = "\ue300" + commas(sum)
+	# the summary's own guide is a bare button mark (cmn_opguide_parts_03): shown only with a controller
+	var og := cp.part("L_opguide_00")
+	var ogp := cp.pane("L_opguide_00")
+	if og and ogp:
+		og.play("button_a", false, -1.0, true)
+		ogp.force_hidden = not pad_marks()
+		ogp.apply()
+	# the summary's list: one row per item on the list (shop_button_item_list_02 / shop_button_item_02), at most 7
+	var fl := cp.part("L_finalllist_00")
+	if fl:
+		var ids := _cart.keys()
+		for k in mini(7, ids.size()):
+			var r: Ui2d = fl.part("L_button_item_00") if k == 0 else fl.clone_part("L_button_item_00", Vector2(0, 72.0 * k))
+			r.play("active", false, -1.0, true)
+			r.play("ptn_shop", false, 0.0, true)
+			var ic := r.pane("P_icon_item_00")
+			if ic:
+				ic.tex = item_icon(int(Save.item(int(ids[k])).get("icon", -1)))
+				ic.tex_lock = true
+				ic.apply()
+			for pn in r.panes:
+				var p: Ui2dPane = r.panes[pn]
+				if p.kind == "txt":
+					if pn.begins_with("T_name"):
+						p.text = String(Save.item(int(ids[k])).get("name", ""))
+					elif pn.begins_with("T_num"):
+						p.text = str(int(_cart[ids[k]]))          # the × is the row's own P_times_00
+					elif pn.begins_with("T_price"):
+						p.text = "" + commas(_unit_price(int(ids[k])) * int(_cart[ids[k]]))
+		var sbp := fl.pane("L_scrollbar_00")
+		if sbp:
+			sbp.hide_pane()
+
+## One of the shop's in-panel guides (cmn_opguide_parts_01 / 03): the button's look, its word; the mark only with a pad.
+func _shop_guide(g: Ui2d, button: String, label: String) -> void:
+	if g == null:
+		return
+	g.play(button, false, -1.0, true)
+	g.play("active", false, -1.0, true)
+	var t := g.pane("T_option_00")
+	if t:
+		t.text = Ui2d.msg("shop.mstxt:" + label)
+	var mk := g.pane("P_option_ds_00")
+	if mk:
+		mk.force_hidden = not pad_marks()
+		mk.apply()
+
+func _check_close() -> void:
+	_check_open = false
+	sfx("PLAY_UI_COMMON_CANCEL")
+	var cn := _parts.pane("N_check_00")
+	cn.force_hidden = true
+	cn.force_shown = false
+	cn.apply()
+
+func _shop_settle() -> void:
+	_check_open = false
+	var cn := _parts.pane("N_check_00")
+	cn.force_hidden = true
+	cn.force_shown = false
+	cn.apply()
+	var what := _cart.duplicate()
+	_cart.clear()
+	_bulk = false
+	_shop_bar(_top())
+	_shop_trade(what)
+	_shop_total()
 
 func _shop_key_scroll(sel: int, d: int) -> bool:
 	var n := mini(SHOP_ROWS, shop_ids.size())
