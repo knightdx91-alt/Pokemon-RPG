@@ -1606,3 +1606,29 @@ git works).
   backdrop such as the HP numbers' plate); holder panes and parts now pack with the text, as Nintendo's alignment pane does
   (the sort icon group no longer sits under a long sort label; the party panel's status label now sits right after the name).
   Not audited yet: map, trainer card, Help & Settings / Settings, shop, move relearner; Pokédex detail / map pages not built.
+- v0.4.116 (rest of the screen audit + the Pokédex pages; notes in the private repo ui_uikit.md "Move relearner"):
+  (1) Shop = Z-A's ShopBuyUi / ShopSellUi: the clerk's Buy / Sell / Leave choice (shop_00..02, ZaContextMenu), count selector
+  (cmn_numselect: ±1 / ±10, wraps, ITEM_COUNT), bulk list (X: BULKBUY_ON / OFF, REGISTER / REGISTER_OUT) + summary pop-up
+  (checkpop), sell view (half price, no Key Items), MONEY_MINUS / PLUS. ZaMenu screen key "grab" = an input interceptor run first.
+  (2) Move screen (ZaMoveScreen) = WazaRemember: `ask()` (level-up: list_switch_01 + skill_switch_01) and `change()` (party pop-up
+  Change moves: relearnable list on the left, list_switch_00; picking one = ShowForgetList: list_off 1 dims it, skill_switch_00).
+  Slots select / key_select / selecting / release / setting + WAZA_ACQUIRE; Z-A's system window (msg/msg_sys_00) asks
+  msg_ui_omoidashi_waza_msg_05 with Yes / No at its N_context, then msg_ui_oshie_waza_msg_10. Don't play list_off in the
+  single-move state (its FLVI keys force the list visible). Status boxes L_status_00..05 aren't in reading order (0 2 4 / 3 5 1).
+  (3) ui2d: window flag bit 0 (one material for all) = frames 1+ take frame 0's colours (their materials are texture-only; the
+  system window drew white). Materials whose map 0 is Z-A's plain white sheet (common_wt_*) draw map 1 as the picture
+  (`map1_is_main`, FLTP / FLTS index 1 then drive it): the map icons, pokedex_top, hud.
+  (4) Map (MapUi): fly points = clones of map_icon_center_00 (fly_onoff 1 shows the wing + T_name_00), the map_cursor_00 in the
+  middle, tap / pad picks a town (it slides to the middle, select + key_select), a second tap or A = Travel Here / Cancel
+  (map_03_04 / 03_08) + MAP_WARP; player marker rotate_icon = 360 - heading°, rotate_camera = 90 + camera bearing.
+  (5) Settings (OptionUi): Gameplay / Camera / Sound tabs (msg_option_setting_tab_01..03; L / R, Q / E or tap), Z-A's row labels
+  and explanations in T_explanation_00 (ptn_text 0), volume rows play CONFIG_BGM / SE / PM_VOL, Restore Defaults asks
+  msg_ui_option_select_03, leaving with changes asks msg_option_10_01 (No puts the old values back). New setting key "cries"
+  (stored, not used yet). ZaMenu screen key "back" = what _pop does for that page.
+  (6) Trainer Card: Z-A has none (its menu has no profile page); ours stays on player_select_confirm_00 as a port addition.
+  (7) Pokédex: A / tap on a registered card opens the entry page (pokedex_detail, PokedexDetailPage::RefreshEntry): number,
+  name, gender marks, type labels, height (species.json height is cm; species Scarlet lacks fall back to BattleRules h) / weight,
+  entry, the 3D model on the right, L / R or the arrows step through registered species; Y / the Habitat guide opens
+  pokedex_distribution: our region map in L_map_00's P_mbase_00 with pokedex_distribution_zone_00 marks ("active") at each route,
+  town water and cave the species lives in (world_layout routes / surf_towns, data/kanto/caves.json), day / night / only_day /
+  only_night from la_time.json, "Habitat unknown." when nowhere. Shield-only species show "— kg" and no entry.
