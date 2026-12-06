@@ -3409,14 +3409,258 @@ func _dex_info(dex: int) -> void:
 			if _mv_sprite and is_instance_valid(_mv_sprite):
 				_mv_sprite.visible = false
 
+## A on a registered entry opens its page (PokedexDetailPage); unseen ones can't be opened.
 func _dex_tap(i: int) -> void:
 	var dex := _dex_at(_dex_page * DEX_PAGE + i)
-	var party: Array = Save.data.get("party", [])
-	for k in party.size():
-		if int(party[k].dex) == dex:
-			_status_open(k)
-			return
-	_dex_info(dex)
+	var seen: Array = Save.data.get("seen", [])
+	var caught: Array = Save.data.get("caught", [])
+	if not (seen.has(dex) or caught.has(dex)):
+		sfx("PLAY_UI_COMMON_BEEP")
+		return
+	sfx("PLAY_UI_COMMON_DECIDE")
+	_dex_detail(dex)
+
+# --- Pokédex entry page (Z-A's pokedex_detail: PokedexDetailPage::RefreshEntry) ------------------------------------
+var _dexd := 0
+
+func _dex_known() -> Array:
+	var out: Array = []
+	var seen: Array = Save.data.get("seen", [])
+	var caught: Array = Save.data.get("caught", [])
+	for k in DEX_MAX:
+		if seen.has(k + 1) or caught.has(k + 1):
+			out.append(k + 1)
+	return out
+
+func _dex_detail(dex: int) -> void:
+	_dexd = dex
+	var u := Ui2d.make("pokedex_top", "pokedex_detail")
+	for n in ["N_form_name_00", "N_inout_01", "P_empty_00", "N_switch_mode_00"]:
+		var hp := u.pane(n)
+		if hp:
+			hp.hide_pane()
+	var sc := {"L": u, "rows": [], "sel": 0, "tap": func(_i): pass, "bg": true, "grab": _dex_detail_grab,
+		"touch": _dex_detail_touch, "back": _dex_detail_back,
+		"bar": {"title": -1, "items": [["button_y", Ui2d.msg("pokedex.mstxt:pokedex_05_19"), func(): _dex_habitat(_dexd)],
+			["button_b", Ui2d.msg("pokedex.mstxt:pokedex_05_16"), _dex_detail_back]]}}
+	_push(sc)
+	u.play("ptn_dex", false, 0.0, true)
+	u.play("ptn_icon", false, 0.0, true)
+	_dex_detail_fill(u, dex)
+
+func _dex_detail_fill(u: Ui2d, dex: int) -> void:
+	var s := Save.sp(dex)
+	var caught: Array = Save.data.get("caught", [])
+	var num := u.pane("T_dexnum_v_00")
+	if num:
+		num.text = ("%04d" if dex > 999 else "%03d") % dex
+	var al := u.pane("A_dexnum_00")
+	if al:
+		al.layout_align()
+	var t := u.pane("T_race_00")
+	if t:
+		t.text = String(s.get("name", ""))
+	# gender marks: the possible ones lit, the others empty (genderless: both empty)
+	var g := int(s.get("gender", -1))
+	if g == 127:                 # species Scarlet lacks carry the 0-254 ratio: 127 = half and half
+		g = 50
+	for k in 2:
+		var can := g >= 0 and (g < 100 if k == 0 else g > 0)
+		for n in ([["P_i_male_00", true], ["P_empty_m_00", false]] if k == 0 else [["P_i_female_00", true], ["P_empty_f_00", false]]):
+			var hp := u.pane(String(n[0]))
+			if hp:
+				hp.force_hidden = can != bool(n[1])
+				hp.apply()
+	var types: Array = s.get("types", [])
+	for k in 2:
+		var tp := u.part("L_type_%02d" % k)
+		var tpp := u.pane("L_type_%02d" % k)
+		if tpp:
+			tpp.force_hidden = k >= types.size()
+			tpp.apply()
+		if tp and k < types.size():
+			var pic := tp.pane("P_type_text_00")
+			var tex := type_text_tex(String(types[k]))
+			if pic and tex:
+				set_icon(pic, tex)
+	var known := caught.has(dex)
+	# height is stored in cm, weight in 100 g; species Scarlet lacks have neither (nor an entry): the height comes
+	# from the battle data, the rest shows a dash
+	var h := float(s.get("height", 0)) / 100.0
+	if h <= 0.0:
+		BattleRules.init()
+		h = float(BattleRules.species.get(str(dex), {}).get("h", 0))
+	var wkg := float(s.get("weight", 0)) / 10.0
+	var hh := u.pane("T_h_max_00")
+	if hh:
+		hh.text = ("%.1f m" % h if h > 0.0 else "— m") if known else "??? m"
+	var ww := u.pane("T_w_max_00")
+	if ww:
+		ww.text = ("%.1f kg" % wkg if wkg > 0.0 else "— kg") if known else "??? kg"
+	var d := u.pane("T_detail_00")
+	if d:
+		var en := String(s.get("entry", ""))
+		d.text = en.replace("\n", " ") if known and not en.begins_with("[VAR") else " "
+	# the 3D Pokémon on the right half
+	var anchor := u.pane("N_keep_00")
+	if anchor:
+		_mv_key = ""
+		_model_in(anchor, dex, false, 1.7, Vector2(400, 40))
+
+## L / R or the arrows: the previous / next registered Pokémon.
+func _dex_detail_step(d: int) -> void:
+	var known := _dex_known()
+	var i := known.find(_dexd)
+	if known.size() < 2 or i < 0:
+		return
+	_dexd = int(known[posmod(i + d, known.size())])
+	sfx("PLAY_UI_COMMON_TAB_POKE")
+	_dex_detail_fill(_top().L, _dexd)
+
+func _dex_detail_grab(e: InputEvent) -> bool:
+	if e.is_action_pressed("ui_left") or e.is_action_pressed("ui_right"):
+		_dex_detail_step(1 if e.is_action_pressed("ui_right") else -1)
+		return true
+	if e is InputEventJoypadButton and (e as InputEventJoypadButton).pressed and (e as InputEventJoypadButton).button_index == JOY_BUTTON_Y:
+		_dex_habitat(_dexd)
+		return true
+	if e is InputEventKey and (e as InputEventKey).pressed and not (e as InputEventKey).echo and (e as InputEventKey).keycode == KEY_Y:
+		_dex_habitat(_dexd)
+		return true
+	return false
+
+func _dex_detail_touch(pos: Vector2) -> bool:
+	var u: Ui2d = _top().L
+	for k in [[ "L_i_key_02", -1], ["L_i_key_03", 1]]:
+		var hp := u.pane(String(k[0]))
+		if hp and hp.is_visible_in_tree() and hp.global_rect().has_point(pos):
+			_dex_detail_step(int(k[1]))
+			return true
+	return true
+
+func _dex_detail_back() -> void:
+	var sc := _top()
+	sc.erase("back")
+	_pop()
+	# back on the list: its 3D Pokémon and plate show the one you left on
+	_mv_key = ""
+	var lsc := _top()
+	if lsc.has("dex"):
+		var k := int(lsc.get("sel", 0))
+		_dex_info(_dex_at(_dex_page * DEX_PAGE + k))
+
+# --- Habitat (Z-A's pokedex_distribution: PokedexMapPage::Refresh) --------------------------------------------------
+# Z-A's habitat map frame with our region's map in it and its zone marks (pokedex_distribution_zone_00, "active") where
+# the Pokémon lives: routes (land + water tables), towns' water and cave floors. Nowhere = "Habitat unknown."
+func _dex_habitat(dex: int) -> void:
+	var u := Ui2d.make("pokedex_top", "pokedex_distribution")
+	u.play("ptn_dex", false, 0.0, true)
+	for n in ["N_ptn_dex_01", "N_unique_00", "N_sa_dex_00", "N_weather_00", "N_ptn_sa_00", "N_ptn_nor_00"]:
+		var hp := u.pane(n)
+		if hp:
+			hp.hide_pane()
+	var sa := u.pane("N_ptn_sa_01")
+	if sa:
+		sa.force_hidden = false
+		sa.force_shown = true
+		sa.apply()
+		for c in sa.get_children():
+			if c is Ui2dPane:
+				(c as Ui2dPane).hide_pane()
+	var mp := u.part("L_map_00")
+	var info: Dictionary = field.map_info() if field and field.has_method("map_info") else {}
+	var reg: Array = info.get("region", [])
+	if mp:
+		var sw := mp.pane("N_onoff_switch_00")
+		if sw:
+			sw.hide_pane()
+		var base := mp.pane("P_mbase_00")
+		var img := String(info.get("image", ""))
+		if base and img != "" and ResourceLoader.exists(img):
+			set_icon(base, load(img))
+		# day / night as the species appears (Legends Arceus' time limits, la_time.json)
+		var lt: Array = Ui2d.load_json("res://data/la_time.json").get(str(dex), [])
+		var hr := int(Time.get_time_dict_from_system().hour)
+		var night: bool = hr >= 20 or hr < 4
+		var st := "night" if night else "day"
+		if lt.size() == 4:
+			if float(lt[3]) > 0.0 and float(lt[0]) + float(lt[1]) + float(lt[2]) == 0.0:
+				st = "only_night"
+			elif float(lt[3]) == 0.0:
+				st = "only_day"
+		mp.play(st, false, -1.0, true)
+	var spots := _dex_spots(dex)
+	var marks := 0
+	if not reg.is_empty() and sa:
+		var x0 := float(reg[0]); var x1 := float(reg[1]); var z0 := float(reg[2]); var z1 := float(reg[3])
+		for sp in spots:
+			var off := Vector2(((float(sp[0]) - x0) / (x1 - x0) - 0.5) * 940.0, ((float(sp[1]) - z0) / (z1 - z0) - 0.5) * 940.0)
+			var mk: Ui2d = u.clone_part("L_w_a0601_w01", off)
+			if mk == null:
+				break
+			(mk.get_parent() as Node2D).scale = Vector2(0.42, 0.42)
+			mk.play("active", false, -1.0, true)
+			mk.play_keep()
+			marks += 1
+	var nf := u.pane("N_no_find_00")
+	if nf:
+		nf.force_hidden = marks > 0
+		nf.apply()
+	var race := Ui2d.make("pokedex_list", "pokedex_race_00")
+	race.position = Vector2(-500.0, -330.0)
+	for n in ["N_pos_icon_00", "P_icon_dex_00", "N_mark_00"]:
+		var hp := race.pane(n)
+		if hp:
+			hp.hide_pane()
+	u.add_child(race)
+	var rn := race.pane("T_race_00")
+	if rn:
+		rn.text = String(Save.sp(dex).get("name", ""))
+	var rv := race.pane("T_dexnum_v_00")
+	if rv:
+		rv.text = "%04d" % dex
+	_push({"L": u, "rows": [], "sel": 0, "tap": func(_i): pass, "bg": true, "touch": func(_p): return true,
+		"bar": {"title": -1, "items": [["button_b", Ui2d.msg("pokedex.mstxt:pokedex_05_16"), _pop]]}})
+	sfx("PLAY_UI_COMMON_PAGE_SWTICH")
+
+## Where a species lives in the world, as [x, z] points: each route's middle, each town's water, each cave entrance.
+func _dex_spots(dex: int) -> Array:
+	var out: Array = []
+	var lay := Ui2d.load_json("res://assets/sv/world_layout.json")
+	var has := func(tbl) -> bool:
+		for w in (tbl if tbl is Array else []):
+			if int(w.get("dex", 0)) == dex:
+				return true
+		return false
+	var routes: Dictionary = lay.get("routes", {})
+	for k in routes:
+		var r: Dictionary = routes[k]
+		if has.call(r.get("wild", [])) or has.call(r.get("surf", [])):
+			var pts: Array = r.get("pts", [])
+			if pts.is_empty():
+				continue
+			var c := Vector2.ZERO
+			for p in pts:
+				c += Vector2(float(p[0]), float(p[1]))
+			out.append([c.x / pts.size(), c.y / pts.size()])
+	var towns: Dictionary = lay.get("surf_towns", {})
+	for k in towns:
+		var tw: Dictionary = towns[k]
+		if has.call(tw.get("wild", [])) and tw.has("at"):
+			var at: Array = tw.at
+			out.append([float(at[0]), float(at[at.size() - 1])])
+	var caves := Ui2d.load_json("res://data/kanto/caves.json")
+	for k in caves:
+		var cv: Dictionary = caves[k]
+		var found := false
+		for f in (cv.get("floors", {}) as Dictionary).values():
+			if has.call((f as Dictionary).get("wild", [])):
+				found = true
+		var ents: Array = cv.get("entrances", [])
+		if found and not ents.is_empty():
+			var wpos: Array = ents[0].world
+			out.append([float(wpos[0]), float(wpos[2])])
+	return out
 
 # --- Map (Z-A's map_top_00) ---------------------------------------------------------------------------------
 # Z-A's frame (header, zoom gauge, weather, player marker) over our town map (assets/sv/<town>/map.png); drag to pan.
