@@ -1632,3 +1632,28 @@ git works).
   pokedex_distribution: our region map in L_map_00's P_mbase_00 with pokedex_distribution_zone_00 marks ("active") at each route,
   town water and cave the species lives in (world_layout routes / surf_towns, data/kanto/caves.json), day / night / only_day /
   only_night from la_time.json, "Habitat unknown." when nowhere. Shield-only species show "— kg" and no entry.
+- v0.4.117 (owner: "finish the UI work"): (1) Intro (sv_intro.gd) on Z-A's layouts: the talk window is ZaMsgBox (msg/msg_00:
+  typed two-line pages from `paginate`, speaker on the name tab, ▼ cursor while waiting, MESSAGE_ON on each tap), choices are
+  ZaContextMenu opened from the window's N_context (a choice must be made: backing out reopens it), the partner carousel's
+  "Choose X" / "Show me others" go through the same menu (a swipe still changes the Pokémon; its label updates in place),
+  Adventure info = pages in the talk window, the name entry = Z-A's settings card player_select/player_select_confirm_00
+  (heading = the prompt, Name row = what's typed, an OK button; the phone keyboard types into an off-screen LineEdit; a tap
+  on the name row brings the keyboard back). `_box` / `_choices` are now invisible Controls holding the window's / menu's
+  screen rectangles for the camera framing. ZaMsgBox: ptn_name frame 1 SHOWS the name tab (it was reversed), `cursor(on)`,
+  `show_partial`, `window_rect()`, `context_point()`; msg_00 replaces the cursor picture with an untextured procedural
+  shape, drawn as a ▼ (`Ui2dPane.shape = "tri_down"`). Title: Z-A fonts for "Tap to start", the version line and our logo;
+  Z-A's "Press A" picture shows only with a controller. Z-A's title goes straight into the game; our list stays on
+  option_top_top_00. (2) Godot-drawn leftovers: the update pop-up = caution/caution_00 (white card, its text block) + a
+  ZaContextMenu "Download and install" / "Later" (B / tap outside = Later) + transition/cmn_timer_00 while downloading
+  (`open` still = the tap-blocking shade); ZaContextMenu ignores input while the update pop-up is up unless it belongs to it.
+  Loading / download lines (sv_field start, room loads, sv_intro's model downloads) = `ZaLoading` (scripts/za_loading.gd:
+  transition/loading_timer_00, title + text in its tips band, the spinning timer). The evolution caption (RtBattle.evolve_now)
+  = ZaMsgBox. rt_battle's unused choice sheet and button styling removed. Kept as Godot drawing, on purpose: the touch stick
+  (Z-A has no on-screen stick), the transparent hit buttons over Z-A prompts, the Mystery Dungeon portrait frame in the intro
+  (Z-A has no portraits), SvMenu (unreachable now: every main-menu button opens a Z-A page), and the Platinum-era DS scenes.
+  (3) Key repeat = Z-A's own: the pad device's repeater (constructor 0x12d6fc4: delay 0.3333 s, interval 0.1 s, real seconds;
+  notes in the private repo ui_uikit.md "Key repeat"): ZaMenu.REPEAT_DELAY 0.3333, REPEAT_EVERY 0.1. (4) Species Scarlet lacks:
+  `python3 tools/za_dex_fill.py <shield zukan_comment_A.json> <Pokemon-Game data/pokemon/pokedex.json>` fills species.json's
+  height (cm) / weight (100 g) from Z-A's zkn_height / zkn_weight (every species) and the entry from Z-A's zukan_comment_A,
+  then Shield's, then Platinum's (1..493). Still without an entry (no game on hand has it): 494, 641, 642, 645, 785-788,
+  793-799, 803-806, 1022-1025.
