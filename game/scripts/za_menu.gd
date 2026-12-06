@@ -419,6 +419,9 @@ func _pop() -> void:
 	if _screens.size() <= 1:
 		close()
 		return
+	if _top().has("back"):
+		(_top().back as Callable).call()
+		return
 	sfx("PLAY_UI_COMMON_CANCEL")
 	var sc: Dictionary = _screens.pop_back()
 	if sc.has("mons") or sc.has("dex"):
@@ -1521,7 +1524,7 @@ func _sub_closed() -> void:
 
 # --- Help & Settings (Z-A's option_top) ---------------------------------------------------------------------
 
-const HELP := [["Settings", 2], ["Save Progress", 1], ["Back to Title", 0]]
+const HELP := [["option_top.mstxt:msg_ui_option_top_setting_title_00", 2], ["main_menu.mstxt:main_menu_02_05", 1], ["Back to Title", 0]]
 
 func _help_screen() -> Dictionary:
 	var u := Ui2d.make("option_top", "option_top_top_00")
@@ -1529,7 +1532,8 @@ func _help_screen() -> Dictionary:
 	for i in HELP.size():
 		var r := row_of(u, "L_button_%02d" % i)
 		var b: Ui2d = r.ui
-		b.pane("T_option_top_00").text = String(HELP[i][0])
+		var lab := String(HELP[i][0])
+		b.pane("T_option_top_00").text = Ui2d.msg(lab) if lab.contains(".mstxt:") else lab
 		b.play("ptn_icon", false, float(HELP[i][1]), true)
 		rows.append(r)
 	var sc := {"L": u, "rows": rows, "sel": 0, "tap": _help_tap}
@@ -1548,7 +1552,7 @@ func _help_tap(i: int) -> void:
 			b.pane("T_option_top_00").text = "Progress saved!"
 			get_tree().create_timer(1.6).timeout.connect(func():
 				if is_instance_valid(b):
-					b.pane("T_option_top_00").text = "Save Progress")
+					b.pane("T_option_top_00").text = Ui2d.msg("main_menu.mstxt:main_menu_02_05"))
 		2:
 			get_tree().change_scene_to_file("res://scenes/sv_title.tscn")
 
@@ -1559,62 +1563,173 @@ func _store_location() -> void:
 		"pos": [field.pos.x, field.pos.y, field.pos.z], "heading": float(field.get("heading")), "kanto_x3": true,
 		"name": String((Save.data.get("location", {}) as Dictionary).get("name", "Pallet Town"))}
 
-# --- Settings (Z-A's option_gamesetting) --------------------------------------------------------------------
-# [label, key, choices (empty = a 0..10 gauge stored as 0..100), explanation]
-const SETTINGS := [
-	["Text Speed", "text_speed", ["Slow", "Normal", "Fast"], "Choose how quickly messages appear on-screen."],
-	["Background Music", "music", [], "Adjust the volume of the background music."],
-	["Sound Effects", "sfx", [], "Adjust the volume of the sound effects you hear."],
-	["Camera Speed", "camera", [], "Choose how fast the camera turns when you drag it."],
-	["Invert Camera", "invert_camera", ["Regular", "Inverted"], "Choose your preferred camera controls."],
-	["Always Run", "auto_run", ["Off", "On"], "Run without holding the run button."],
-	["Button Hints", "hints", ["Off", "On"], "Show the button hints at the edges of the screen."],
-	["Battle Style", "battle_pilot", ["Command", "Control"], "Command your Pokémon from where you stand, or move it yourself."],
+# --- Settings (Z-A's option_gamesetting, OptionUi) -----------------------------------------------------------
+# Z-A's three tabs (msg_option_setting_tab_01..03: Gameplay / Camera / Sound) on N_switch_00; L / R or a tap switches.
+# Rows: [label, key, choices (empty = a 0..10 gauge stored as 0..100), explanation]; "option:" = a label of Z-A's option bank.
+const SETTINGS_TABS := [
+	[["option:msg_ui_option_01", "text_speed", ["option:msg_ui_option_01_01", "option:msg_ui_option_01_02", "option:msg_ui_option_01_03"], "option:msg_ui_option_01_info"],
+	 ["Always Run", "auto_run", ["option:msg_ui_option_common_02", "option:msg_ui_option_common_01"], "Run without holding the run button."],
+	 ["Button Hints", "hints", ["option:msg_ui_option_common_02", "option:msg_ui_option_common_01"], "Show the button hints at the edges of the screen."],
+	 ["Battle Style", "battle_pilot", ["Command", "Control"], "Command your Pokémon from where you stand, or move it yourself."]],
+	[["option:msg_ui_option_15", "invert_camera", ["option:msg_ui_option_15_01", "option:msg_ui_option_15_02"], "option:msg_ui_option_15_info"],
+	 ["option:msg_ui_option_27", "camera", [], "option:msg_ui_option_27_info"]],
+	[["option:msg_ui_option_10", "music", [], "option:msg_ui_option_10_info"],
+	 ["option:msg_ui_option_11", "sfx", [], "option:msg_ui_option_11_info"],
+	 ["option:msg_ui_option_12", "cries", [], "option:msg_ui_option_12_info"]],
 ]
+const SETTINGS_DEFAULTS := {"text_speed": 1, "music": 80, "sfx": 80, "cries": 80, "camera": 50, "invert_camera": false,
+	"auto_run": false, "hints": true, "battle_pilot": true}
+var SETTINGS: Array = SETTINGS_TABS[0]
+var _set_tab := 0
+var _set_rows: Array = []          # every row button made (the longest tab's count)
+var _set_entry: Dictionary = {}    # the settings when the page opened (No at the leave prompt puts them back)
+
+static func _opt(t: String) -> String:
+	return Ui2d.msg("option.mstxt:" + t.substr(7)) if t.begins_with("option:") else t
 
 func _settings_screen() -> Dictionary:
 	var u := Ui2d.make("option", "option_gamesetting_00")
 	var list := u.part("L_list_00")
-	var rows: Array = []
-	for i in SETTINGS.size():
-		# Z-A's list shows 7 rows of 72; with more they're packed into the same space so every row shows
-		var gap := minf(72.0, 504.0 / SETTINGS.size())
-		var b: Ui2d = list.part("L_button_00") if i == 0 else list.clone_part("L_button_00", Vector2(0, gap * i))
-		rows.append({"ui": b, "hit": b.pane("P_bg_00")})
-		_fill_setting(b, i)
-	for n in ["N_switch_00"]:
-		var p := u.pane(n)
-		if p:
-			p.hide_pane()
+	_set_rows.clear()
+	var most := 0
+	for t in SETTINGS_TABS:
+		most = maxi(most, (t as Array).size())
+	for i in most:
+		var b: Ui2d = list.part("L_button_00") if i == 0 else list.clone_part("L_button_00", Vector2(0, 72.0 * i))
+		_set_rows.append({"ui": b, "hit": b.pane("P_bg_00")})
 	var sb := list.pane("L_scrollbar_00")
 	if sb:
 		sb.hide_pane()
-	var sc := {"L": u, "rows": rows, "sel": 0, "tap": _setting_tap, "lr": _setting_lr, "touch": _setting_touch, "bg": true}
-	_guides(sc, "A_alignment_00", [["L_opg_00", "button_x", Ui2d.msg("option.mstxt:msg_ui_option_common_07"), _settings_defaults],
-		["L_opg_01", "button_b", Ui2d.msg("option.mstxt:msg_ui_option_common_04"), _pop]])
-	u.play("ptn_text", false, 1.0, true)      # the "save these settings?" line belongs to Z-A's leave prompt
+	_set_entry = {}
+	for k in SETTINGS_DEFAULTS:
+		_set_entry[k] = Save.settings.get(k, SETTINGS_DEFAULTS[k])
+	var sc := {"L": u, "rows": [], "sel": 0, "tap": _setting_tap, "lr": _setting_lr, "touch": _setting_touch, "bg": true,
+		"on_focus": _setting_focus, "grab": _setting_grab, "back": _settings_leave}
+	_guides(sc, "A_alignment_00", [["L_opg_00", "button_x", _opt("option:msg_ui_option_common_07"), _settings_defaults],
+		["L_opg_01", "button_b", _opt("option:msg_ui_option_common_04"), _settings_leave]])
+	for i in 3:
+		var it := u.part("L_switchitem_%02d" % i)
+		if it:
+			it.pane("T_tab_00").text = Ui2d.msg("option.mstxt:msg_option_setting_tab_%02d" % (i + 1))
+	u.play("ptn_text", false, 0.0, true)
+	var sw := u.part("L_switch_00")
+	if sw:
+		sw.play("select_00", false, -1.0, true)
+		for n in ["N_arrow_00", "N_arrow_01"]:    # the L / R marks only with a controller (the tabs take taps)
+			var ar := sw.pane(n)
+			if ar and not pad_marks():
+				ar.hide_pane()
+	_set_tab_to(sc, 0, true)
 	return sc
 
+## OptionTopUi::SelectSwitch / OptionUi::SetSwitchItems: the chosen tab active, the others passive, its rows filled.
+func _set_tab_to(sc: Dictionary, t: int, first := false) -> void:
+	_set_tab = posmod(t, SETTINGS_TABS.size())
+	SETTINGS = SETTINGS_TABS[_set_tab]
+	var u: Ui2d = sc.L
+	for i in 3:
+		var it := u.part("L_switchitem_%02d" % i)
+		if it:
+			it.play("active" if i == _set_tab else "passive", false, -1.0, true)
+	var rows: Array = []
+	for i in _set_rows.size():
+		var b: Ui2d = _set_rows[i].ui
+		var on := i < SETTINGS.size()
+		(b.get_parent() as Node2D).visible = on if i > 0 else true
+		b.visible = on
+		if on:
+			_fill_setting(b, i)
+			b.play("unselect", false, -1.0, true)
+			rows.append(_set_rows[i])
+	sc["rows"] = rows
+	if not first:
+		sfx("PLAY_UI_COMMON_TAB")
+		_focus(0, true)
+
+func _setting_focus(i: int) -> void:
+	var sc := _top()
+	var t := (sc.L as Ui2d).pane("T_explanation_00")
+	if t and i < SETTINGS.size():
+		t.text = _opt(String(SETTINGS[i][3]))
+
+func _setting_grab(e: InputEvent) -> bool:
+	if _ctx:
+		return false
+	if e is InputEventKey and (e as InputEventKey).pressed and not (e as InputEventKey).echo:
+		var k := (e as InputEventKey).keycode
+		if k == KEY_Q or k == KEY_E:
+			_set_tab_to(_top(), _set_tab + (1 if k == KEY_E else -1))
+			return true
+	if e is InputEventJoypadButton and (e as InputEventJoypadButton).pressed:
+		var jb := (e as InputEventJoypadButton).button_index
+		if jb == JOY_BUTTON_LEFT_SHOULDER or jb == JOY_BUTTON_RIGHT_SHOULDER:
+			_set_tab_to(_top(), _set_tab + (1 if jb == JOY_BUTTON_RIGHT_SHOULDER else -1))
+			return true
+		if jb == JOY_BUTTON_X:
+			_settings_defaults()
+			return true
+	return false
+
+## Restore Defaults asks first (msg_ui_option_select_03).
 func _settings_defaults() -> void:
-	var d := {"text_speed": 1, "music": 80, "sfx": 80, "camera": 50, "invert_camera": false, "auto_run": false, "hints": true,
-		"battle_pilot": true}
-	for k in d:
-		Save.settings[k] = d[k]
-	Save.save_settings()
-	sfx("PLAY_UI_CONFIG_SELECT")
-	for i in SETTINGS.size():
-		_fill_setting(_top().rows[i].ui, i)
+	if _ctx:
+		return
+	sfx("PLAY_UI_COMMON_DECIDE")
+	if not await _settings_ask(_opt("option:msg_ui_option_select_03"), "option:msg_ui_option_common_05", "option:msg_ui_option_common_06"):
+		return
+	for k in SETTINGS_DEFAULTS:
+		Save.settings[k] = SETTINGS_DEFAULTS[k]
+	_apply_volumes()
+	sfx("PLAY_UI_COMMON_RESET")
+	_set_tab_to(_top(), _set_tab, true)
+	_focus(int(_top().get("sel", 0)), true)
+
+## Leaving with changes asks "Would you like to save these settings?" (msg_option_10_01); No puts back what was there.
+func _settings_leave() -> void:
+	if _ctx:
+		return
+	var changed := false
+	for k in _set_entry:
+		if Save.settings.get(k, SETTINGS_DEFAULTS[k]) != _set_entry[k]:
+			changed = true
+	if changed:
+		if await _settings_ask(_opt("option:msg_option_10_01"), "option:msg_option_10_02", "option:msg_option_10_03"):
+			Save.save_settings()
+			sfx("PLAY_UI_COMMON_DECIDE")
+		else:
+			for k in _set_entry:
+				Save.settings[k] = _set_entry[k]
+			_apply_volumes()
+	var sc := _top()
+	sc.erase("back")
+	_pop()
+
+## A question in the page's explanation line with Z-A's Yes / No pop-up; the row's explanation comes back after.
+func _settings_ask(q: String, yes: String, no: String) -> bool:
+	var sc := _top()
+	var t := (sc.L as Ui2d).pane("T_explanation_00")
+	if t:
+		t.text = q
+	_ctx = ZaContextMenu.open(stage, Vector2(1330, 700), [_opt(yes), _opt(no)], 0)
+	var k: int = await _ctx.chosen
+	_ctx = null
+	_setting_focus(int(sc.get("sel", 0)))
+	return k == 0
+
+func _apply_volumes() -> void:
+	var mus := AudioServer.get_bus_index("Master")
+	AudioServer.set_bus_volume_db(mus, linear_to_db(maxf(0.001, float(Save.settings.get("music", 80)) / 100.0)))
 
 func _setting_value(i: int) -> int:
 	var d: Array = SETTINGS[i]
-	var v = Save.settings.get(String(d[1]), 0)
+	var v = Save.settings.get(String(d[1]), SETTINGS_DEFAULTS.get(String(d[1]), 0))
 	if v is bool:
 		return 1 if v else 0
 	return int(v)
 
 func _fill_setting(b: Ui2d, i: int) -> void:
 	var d: Array = SETTINGS[i]
-	b.pane("T_option_00").text = String(d[0])
+	b.pane("T_option_00").text = _opt(String(d[0]))
 	var choices: Array = d[2]
 	var v := _setting_value(i)
 	if choices.is_empty():
@@ -1640,7 +1755,7 @@ func _fill_setting(b: Ui2d, i: int) -> void:
 		var it := b.part(items[k])
 		if it == null:
 			continue
-		it.pane("T_switchitem_00").text = String(choices[k])
+		it.pane("T_switchitem_00").text = _opt(String(choices[k]))
 		it.play("active" if k == v else "passive", false, -1.0, true)
 
 func _set_setting(i: int, v: int) -> void:
@@ -1653,10 +1768,12 @@ func _set_setting(i: int, v: int) -> void:
 		Save.settings[key] = v == 1
 	else:
 		Save.settings[key] = clampi(v, 0, choices.size() - 1)
-	Save.save_settings()
-	sfx("PLAY_UI_CONFIG_SLIDE" if choices.is_empty() else "PLAY_UI_CONFIG_SELECT")
-	var mus := AudioServer.get_bus_index("Master")
-	AudioServer.set_bus_volume_db(mus, linear_to_db(maxf(0.001, float(Save.settings.get("music", 80)) / 100.0)))
+	# OptionUi::OnValueChanged: a slider row plays the slide; the volume rows let you hear the level
+	if choices.is_empty():
+		sfx({"music": "PLAY_UI_CONFIG_BGM_VOL", "sfx": "PLAY_UI_CONFIG_SE_VOL", "cries": "PLAY_UI_CONFIG_PM_VOL"}.get(key, "PLAY_UI_CONFIG_SLIDE"))
+	else:
+		sfx("PLAY_UI_CONFIG_SELECT")
+	_apply_volumes()
 	_fill_setting(_top().rows[i].ui, i)
 
 func _setting_lr(i: int, dir: int) -> void:
@@ -1671,9 +1788,14 @@ func _setting_tap(i: int) -> void:
 	if not choices.is_empty():
 		_set_setting(i, (_setting_value(i) + 1) % choices.size())
 
-## Tapping a choice picks it; tapping along a gauge sets it.
+## Tapping a tab switches to it, a choice picks it; tapping along a gauge sets it.
 func _setting_touch(pos: Vector2) -> bool:
 	var sc := _top()
+	for t in 3:
+		var tp := (sc.L as Ui2d).pane("L_switchitem_%02d" % t)
+		if tp and t != _set_tab and tp.global_rect().has_point(pos):
+			_set_tab_to(sc, t)
+			return true
 	for i in SETTINGS.size():
 		var b: Ui2d = sc.rows[i].ui
 		var choices: Array = SETTINGS[i][2]
