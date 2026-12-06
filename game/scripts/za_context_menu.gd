@@ -91,6 +91,8 @@ func _place_cursor() -> void:
 func _input(e: InputEvent) -> void:
 	if _done:
 		return
+	if UpdateUI.open and not UpdateUI.is_ancestor_of(self):
+		return                      # the update pop-up keeps the taps while it's up
 	if e is InputEventMouseButton and e.device == InputEvent.DEVICE_ID_EMULATION:
 		return
 	if e is InputEventKey and (e as InputEventKey).echo:

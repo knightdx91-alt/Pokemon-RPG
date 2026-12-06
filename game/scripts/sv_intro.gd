@@ -52,7 +52,7 @@ var _msg: ZaMsgBox          # Legends Z-A's talk window (msg/msg_00)
 var _choices: Control       # where the open choice menu sits on screen
 var _menu: ZaContextMenu    # Z-A's choice pop-up while one is open
 var _fade: ColorRect
-var _status: Label
+var _status: ZaLoading      # Z-A's loading timer + band while models download
 var cam: Camera3D
 var _oak: Node3D
 var _tapped := false
@@ -74,14 +74,11 @@ var _tap_at := Vector2(-1, -1)   # the last tap, for screens drawn with Z-A layo
 func _ready() -> void:
 	TouchControls.enabled = false
 	_ui()
-	_status.text = "Loading..."
-	_status.visible = _status.text != ""
+	_status.show_text("Loading...")
 	var ok: bool = await SvAssets.fetch_all([OAK, LAB, "player2_boy", "player2_girl"])
-	_status.text = ""
-	_status.visible = _status.text != ""
+	_status.show_text("")
 	if not ok:
-		_status.text = "Couldn't download the models. Check the connection and try again."
-		_status.visible = _status.text != ""
+		_status.show_text("Couldn't download the models. Check the connection and try again.")
 		return
 	_stage()
 	_run()
@@ -223,14 +220,8 @@ func _ui() -> void:
 	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	R.add_child(_fade)
-	_status = SvUi.label("", 28, Color.WHITE, true, HORIZONTAL_ALIGNMENT_CENTER)
-	_status.set_anchors_preset(Control.PRESET_CENTER)
-	var pill := StyleBoxFlat.new()
-	pill.bg_color = Color(0.08, 0.1, 0.18, 0.8)
-	pill.set_corner_radius_all(28)
-	_status.add_theme_stylebox_override("normal", pill)
-	_status.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	R.add_child(_status)
+	_status = ZaLoading.new()
+	cl.add_child(_status)
 	_msg = ZaMsgBox.new()
 	_msg.visible = false
 	cl.add_child(_msg)              # on the layer itself: it scales itself to the screen (R is a scaled virtual screen)
@@ -273,9 +264,6 @@ func _layout() -> void:
 			_choices.position = inv * g.position
 			_choices.size = (inv * g.end) - _choices.position
 	_face.position = Vector2(_box.position.x + 10.0, _box.position.y - 176.0)
-	# a dark pill just above the speech box, clear of whoever stands in the middle of the screen
-	_status.size = Vector2(minf(600.0, R.size.x - 60.0), 56)
-	_status.position = Vector2((R.size.x - _status.size.x) * 0.5, _box.position.y - 76.0)
 
 func _input(e: InputEvent) -> void:
 	if UpdateUI.open:
@@ -547,12 +535,10 @@ func _partner_quiz() -> void:
 	while true:
 		var picks := quiz.suggest()
 		var paths := []
-		_status.text = "Getting them ready…"     # downloads can take a moment; Oak stays on screen meanwhile
-		_status.visible = _status.text != ""
+		_status.show_text("Getting them ready…")     # downloads can take a moment; Oak stays on screen meanwhile
 		for id in picks:
 			paths.append(await ModelCache.fetch(ModelCache.key_for(id)))
-		_status.text = ""
-		_status.visible = _status.text != ""
+		_status.show_text("")
 		if "" in paths:
 			await _say(T.offline)
 			continue

@@ -45,7 +45,7 @@ var hud: ZaBattleHud
 var sheet_layer: CanvasLayer
 var ui: Control
 var _u := 1.0
-var _sheet: PanelContainer
+var _sheet: Node            # a pop-up over the fight (none in use since the move sheet moved to ZaMoveScreen)
 var _pick := -2                     # waiting for a tap on the party row (after a faint)
 var _refresh_t := 0.0
 var _levelled: Array = []         # party members that gained a level this battle (evolution check)
@@ -942,7 +942,7 @@ func _evolutions() -> void:
 			await _evolve(p, to)
 	_levelled.clear()
 
-var _caption: Label
+var _caption: ZaMsgBox      # evolve_now: Z-A's talk window (msg_00) in place of the battle log
 
 ## An evolution outside a battle (an evolution stone or the Linking Cord used from the bag): the same field scene, with
 ## a caption strip in place of the battle log.
@@ -954,24 +954,9 @@ static func evolve_now(field, p: Dictionary, to: int) -> void:
 	var cl := CanvasLayer.new()
 	cl.layer = 8
 	b.add_child(cl)
-	var bar := PanelContainer.new()
-	bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	bar.offset_top = -150
-	bar.offset_bottom = -60
-	bar.offset_left = -420
-	bar.offset_right = 420
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.05, 0.07, 0.12, 0.85)
-	sb.set_corner_radius_all(18)
-	bar.add_theme_stylebox_override("panel", sb)
-	bar.visible = false
-	cl.add_child(bar)
-	b._caption = Label.new()
-	b._caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	b._caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	b._caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	b._caption.add_theme_font_size_override("font_size", 26)
-	bar.add_child(b._caption)
+	b._caption = ZaMsgBox.new()
+	b._caption.visible = false
+	cl.add_child(b._caption)
 	b.sheet_layer = CanvasLayer.new()
 	b.sheet_layer.layer = 7
 	b.add_child(b.sheet_layer)
@@ -1283,8 +1268,8 @@ func _update_hud(dt: float) -> void:
 ## A line in Z-A's battle log (side: 0 yours, 1 theirs, 2 neither; -1 = tell from the line).
 func _say(text: String, side := -1) -> void:
 	if hud == null and _caption != null and text != "":
-		_caption.text = text
-		_caption.get_parent().visible = true
+		var pages: Array = _caption.paginate(text)
+		_caption.show_page(String(pages[0]))
 		return
 	if hud == null or text == "":
 		return
@@ -1357,53 +1342,8 @@ func _party_tap(i: int) -> void:
 	await _recall()
 	await _send_out(i)
 
-func _btn_style(bt: Button, bg: Color, size: int) -> void:
-	for st in ["normal", "hover", "focus", "disabled"]:
-		bt.add_theme_stylebox_override(st, SvUi.style(bg, int(14 * _u), 0, Color.TRANSPARENT, int(8 * _u)))
-	bt.add_theme_stylebox_override("pressed", SvUi.style(bg.lightened(0.25), int(14 * _u), 0, Color.TRANSPARENT, int(8 * _u)))
-	bt.add_theme_font_override("font", SvUi.font(true))
-	bt.add_theme_font_size_override("font_size", size)
-	for c in ["font_color", "font_pressed_color", "font_hover_color"]:
-		bt.add_theme_color_override(c, Color.WHITE)
-	bt.add_theme_color_override("font_disabled_color", Color(1, 1, 1, 0.6))
-
 func _wait(s: float) -> void:
 	await get_tree().create_timer(s).timeout
-
-## A centred sheet with a question and one button per option; returns the option's number.
-func _choose(text: String, options: Array) -> int:
-	var sheet := PanelContainer.new()
-	_sheet = sheet
-	sheet.add_theme_stylebox_override("panel", SvUi.style(Color(0.08, 0.11, 0.2, 0.96), int(20 * _u), 0, Color.TRANSPARENT, int(20 * _u)))
-	var vs := ui.get_viewport_rect().size
-	sheet.custom_minimum_size = Vector2(minf(vs.x - 40 * _u, 640 * _u), 0)
-	ui.add_child(sheet)
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", int(10 * _u))
-	sheet.add_child(v)
-	var q := SvUi.label(text, int(26 * _u), Color.WHITE)
-	q.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	v.add_child(q)
-	var chosen := [-1]
-	for i in options.size():
-		var b := Button.new()
-		b.text = String(options[i])
-		b.focus_mode = Control.FOCUS_NONE
-		_btn_style(b, Color(0.2, 0.27, 0.42), int(24 * _u))
-		b.custom_minimum_size = Vector2(0, 64 * _u)
-		b.disabled = String(options[i]).begins_with("~")
-		if b.disabled:
-			b.text = b.text.substr(1)
-		b.pressed.connect(func(): chosen[0] = i)
-		v.add_child(b)
-	await get_tree().process_frame
-	sheet.position = (vs - sheet.size) * 0.5
-	while chosen[0] < 0 and is_instance_valid(sheet):
-		await get_tree().process_frame
-	f.se("seq_se_dp_select")
-	sheet.queue_free()
-	_sheet = null
-	return chosen[0]
 
 # --- looks --------------------------------------------------------------------------------------------------------
 

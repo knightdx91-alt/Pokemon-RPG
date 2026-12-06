@@ -47,7 +47,7 @@ var _speeds := {"walk": 1.9, "run": 6.0}
 var _blockers: Array = []           # [Rect2] house footprints, metres (x, z)
 var _current := ""
 var _built := false
-var _loading: Label
+var _loading: ZaLoading
 var heights: Array = []
 var layout_file := "twinleaf.json"      # sv_paldea.gd uses paldea/cabo.json
 var pad := 0
@@ -56,20 +56,18 @@ func _ready() -> void:
 	L = JSON.parse_string(FileAccess.get_file_as_string(DIR + layout_file))
 	heights = L.get("heights", [])
 	pad = int(L.get("pad", 0))
-	_loading = Label.new()
-	_loading.text = "Loading..."
-	_loading.add_theme_font_size_override("font_size", 28)
-	_loading.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
 	var cl := CanvasLayer.new()
-	cl.add_child(_loading)
 	add_child(cl)
-	var shown := func(d, t): _loading.text = "Downloading the Scarlet models: %d / %d" % [d, t]
+	_loading = ZaLoading.new()                 # Legends Z-A's loading timer + band (transition/loading_timer_00)
+	cl.add_child(_loading)
+	_loading.show_text("Now loading...")
+	var shown := func(d, t): _loading.show_text("Downloading the Scarlet models", "%d / %d" % [d, t])
 	SvAssets.progress.connect(shown)
 	var names: Array = L.models.keys() + [_player_model()] + extra_models()
 	var ok: bool = await SvAssets.fetch_all(names)
 	SvAssets.progress.disconnect(shown)        # later downloads (people arriving, sv_field._fetch_late) aren't this screen's
 	if not ok:
-		_loading.text = "Couldn't download the models. Check the internet connection, then open this again."
+		_loading.show_text("Couldn't download the models", "Check the internet connection, then open this again.")
 		TouchControls.enabled = true
 		TouchControls.menu_pressed.connect(_leave)
 		TouchControls.back_pressed.connect(_leave)
@@ -879,17 +877,12 @@ func _warp_word(label: String) -> String:
 		return "Leave"
 	return label
 
-var _load_label: Label
+var _load_label: ZaLoading
 func _show_loading(t: String) -> void:
 	if _load_label == null:
-		_load_label = Label.new()
-		_load_label.add_theme_font_size_override("font_size", 26)
-		_load_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-		_load_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
-		_load_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_load_label = ZaLoading.new()
 		_fade.get_parent().add_child(_load_label)
-	_load_label.text = t
-	_load_label.visible = t != ""
+	_load_label.show_text(t)
 
 func _fade_to(a: float) -> void:
 	var tw := create_tween()
