@@ -3304,9 +3304,9 @@ var _map_fp := Vector2.ZERO
 
 func _map_open() -> void:
 	var u := Ui2d.make("map", "map_top_00")
-	for n in ["N_map_name_00", "N_zone_00", "N_dungeon_all_00", "L_info_poke_00", "L_cursor_00", "L_info_guide_00",
+	for n in ["N_map_name_00", "N_zone_00", "N_dungeon_all_00", "L_info_poke_00", "L_info_guide_00", "L_center_00",
 			"N_comp_on_of_00", "N_holov_00", "N_shop_00", "N_passage_00", "N_dim_00", "N_zone_btl_00", "N_zone_wild_00",
-			"N_cafe_00", "N_building_00", "N_center_00", "N_quest_sub_00", "N_poke_mark_00", "N_quest_dim_00",
+			"N_cafe_00", "N_building_00", "N_quest_sub_00", "N_poke_mark_00", "N_quest_dim_00",
 			"N_quest_main_00", "N_guide_00", "N_pin_00"]:
 		var p := u.pane(n)
 		if p:
@@ -3352,71 +3352,176 @@ func _map_open() -> void:
 		_map_sprite.position = Vector2(960, 540) - _map_fp * s
 	_map_marker = u.pane("L_player_00")
 	_map_place_marker()
-	if tex and not reg.is_empty():
-		_fly_marks.clear()
-		for pt in fly_points:
-			var pp: Array = pt.pos
+	_map_player_turn(u)
+	# the cursor sits in the middle of the screen and the map moves under it, as in Z-A
+	var cur := u.part("L_cursor_00")
+	var cp := u.pane("L_cursor_00")
+	if cur and cp:
+		cp.force_hidden = false
+		cp.force_shown = true
+		cp.apply()
+		var g := cur.pane("N_guide_01")
+		if g:
+			g.hide_pane()
+		cur.play("switch_normal", false, -1.0, true)
+		cur.play("in")
+		cur.play("keep", true)
+	_fly_marks.clear()
+	_map_fly_sel = -1
+	if tex and not reg.is_empty() and not fly_points.is_empty():
+		# fly points = Z-A's Pokémon Center icons (map_icon_center_00) with their names, in their fly state
+		var cn := u.pane("N_center_00")
+		if cn:
+			cn.force_hidden = false
+			cn.force_shown = true
+			cn.apply()
+		for i in fly_points.size():
+			var pp: Array = fly_points[i].pos
 			var at := Vector2((float(pp[0]) - float(reg[0])) / (float(reg[1]) - float(reg[0])) * tex.get_width(),
 				(float(pp[2]) - float(reg[2])) / (float(reg[3]) - float(reg[2])) * tex.get_height())
-			var mk := _town_mark(String(pt.name))
-			mk.position = at
-			mk.scale = Vector2.ONE / _map_sprite.scale.x
-			_map_sprite.add_child(mk)
-			_fly_marks.append(mk)
+			var mk: Ui2d = u.clone_part("L_center_00", Vector2.ZERO)
+			if mk == null:
+				break
+			var t := mk.pane("T_name_00")
+			if t:
+				t.text = String(fly_points[i].name)
+			mk.play("active", false, -1.0, true)
+			mk.play("fly_onoff", false, 1.0, true)
+			mk.play("unselect", false, -1.0, true)
+			mk.play("in")
+			mk.play_keep()
+			_fly_marks.append({"u": mk, "at": at})
+		_map_place_marks()
+		sc["grab"] = _map_grab
 
-## A town on the fly map: a white-ringed dot in Z-A's map yellow and its name on a dark tag beside it.
-func _town_mark(name: String) -> Node2D:
-	var n := Node2D.new()
-	var dot := Panel.new()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.98, 0.78, 0.2)
-	sb.border_color = Color.WHITE
-	sb.set_border_width_all(5)
-	sb.set_corner_radius_all(22)
-	sb.shadow_color = Color(0, 0, 0, 0.35)
-	sb.shadow_size = 6
-	dot.add_theme_stylebox_override("panel", sb)
-	dot.size = Vector2(44, 44)
-	dot.position = Vector2(-22, -22)
-	dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	n.add_child(dot)
-	var tag := Label.new()
-	tag.text = name
-	tag.add_theme_font_size_override("font_size", 34)
-	tag.add_theme_color_override("font_color", Color.WHITE)
-	var bg := StyleBoxFlat.new()
-	bg.bg_color = Color(0.08, 0.1, 0.16, 0.82)
-	bg.set_corner_radius_all(10)
-	bg.content_margin_left = 14
-	bg.content_margin_right = 14
-	bg.content_margin_top = 4
-	bg.content_margin_bottom = 4
-	tag.add_theme_stylebox_override("normal", bg)
-	tag.position = Vector2(30, -26)
-	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	n.add_child(tag)
-	return n
+var _map_fly_sel := -1
 
-## Fly mode: a tap on (or near) a town flies there; elsewhere the map just stays (drag pans it).
+## The map position (texture pixels) on screen, in the layout's own coordinates.
+func _map_screen_at(at: Vector2) -> Vector2:
+	return _map_sprite.position + at * _map_sprite.scale
+
+func _map_place_marks() -> void:
+	for m in _fly_marks:
+		var mk: Ui2d = m.u
+		var holder := mk.get_parent() as Node2D
+		var par := holder.get_parent() as Node2D
+		holder.position = par.get_global_transform().affine_inverse() * (stage.get_global_transform() * _map_screen_at(m.at))
+
+## MapUi::SetPlayerRotation: the arrow at your heading ("rotate_icon"), the view cone at the camera's ("rotate_camera");
+## the map is north-up, so no map rotation is added.
+func _map_player_turn(u: Ui2d) -> void:
+	var pl := u.part("L_player_00")
+	if pl == null or field == null:
+		return
+	var hd := rad_to_deg(float(field.get("heading"))) if field.get("heading") != null else 180.0
+	pl.play("rotate_icon", false, fposmod(360.0 - hd, 360.0), true)
+	var c = field.get("cam")
+	if c is Camera3D:
+		var fwd := -(c as Camera3D).global_transform.basis.z
+		var b := rad_to_deg(atan2(fwd.x, -fwd.z))
+		pl.play("rotate_camera", false, fposmod(90.0 + b, 360.0), true)
+
+## Fly mode: a tap on a town's icon moves the cursor onto it (the map slides it to the middle) and selects it; a tap on
+## the selected one, or A, opens Z-A's "Travel Here / Cancel" menu.
 func _map_touch(pos: Vector2) -> bool:
-	if fly_points.is_empty():
+	if _fly_marks.is_empty():
 		return true
 	var best := -1
 	var bd := 70.0 * stage.scale.x
 	for i in _fly_marks.size():
-		var mk: Node2D = _fly_marks[i]
-		var d := mk.get_global_transform().origin.distance_to(pos)
-		var tag: Control = mk.get_child(1)
-		if tag.get_global_rect().has_point(pos):
+		var mk: Ui2d = _fly_marks[i].u
+		var d := (mk.get_parent() as Node2D).get_global_transform().origin.distance_to(pos)
+		var t := mk.pane("T_name_00")
+		if t and t.global_rect().grow(10).has_point(pos):
 			d = 0.0
 		if d < bd:
 			bd = d
 			best = i
-	if best >= 0:
-		picked = best
-		sfx("PLAY_UI_COMMON_DECIDE")
-		close()
+	if best < 0:
+		return true
+	if best == _map_fly_sel:
+		_map_fly_ask()
+	else:
+		_map_fly_focus(best)
 	return true
+
+func _map_fly_focus(i: int) -> void:
+	if _map_fly_sel >= 0:
+		(_fly_marks[_map_fly_sel].u as Ui2d).play("unselect", false, -1.0, true)
+	_map_fly_sel = i
+	var mk: Ui2d = _fly_marks[i].u
+	mk.play("select", false, -1.0, true)
+	mk.play("key_select")
+	sfx("PLAY_UI_COMMON_SELECT")
+	var tw := create_tween()
+	var to: Vector2 = _map_sprite.position + (Vector2(960, 540) - _map_screen_at(_fly_marks[i].at))
+	tw.tween_method(func(v: Vector2):
+		_map_sprite.position = v
+		_map_place_marker()
+		_map_place_marks(), _map_sprite.position, to, 0.18)
+	var cur := _top().L.part("L_cursor_00") as Ui2d
+	if cur:
+		cur.play("select")
+
+func _map_fly_ask() -> void:
+	if _map_fly_sel < 0 or _ctx:
+		return
+	sfx("PLAY_UI_COMMON_DECIDE")
+	var labels := [Ui2d.msg("map.mstxt:map_03_04"), Ui2d.msg("map.mstxt:map_03_08")]
+	_ctx = ZaContextMenu.open(stage, Vector2(1010, 560), labels, 0)
+	var k: int = await _ctx.chosen
+	_ctx = null
+	if k == 0:
+		picked = _map_fly_sel
+		sfx_or("PLAY_UI_MAP_WARP", "PLAY_UI_COMMON_DECIDE")
+		close()
+
+func _map_grab(e: InputEvent) -> bool:
+	if _ctx or _fly_marks.is_empty():
+		return false
+	if e.is_action_pressed("ui_accept"):
+		if _map_fly_sel < 0:
+			_map_fly_focus(_map_nearest())
+		else:
+			_map_fly_ask()
+		return true
+	for d in [["ui_left", Vector2.LEFT], ["ui_right", Vector2.RIGHT], ["ui_up", Vector2.UP], ["ui_down", Vector2.DOWN]]:
+		if e.is_action_pressed(d[0]):
+			var nx := _map_next(d[1])
+			if nx >= 0:
+				_map_fly_focus(nx)
+			return true
+	return false
+
+## The town nearest the cursor (the middle of the screen).
+func _map_nearest() -> int:
+	var best := 0
+	var bd := INF
+	for i in _fly_marks.size():
+		var d := _map_screen_at(_fly_marks[i].at).distance_to(Vector2(960, 540))
+		if d < bd:
+			bd = d
+			best = i
+	return best
+
+## The nearest town roughly in a direction from the selected one (pad / arrows).
+func _map_next(dir: Vector2) -> int:
+	var from := _map_screen_at(_fly_marks[_map_fly_sel].at) if _map_fly_sel >= 0 else Vector2(960, 540)
+	var best := -1
+	var bs := INF
+	for i in _fly_marks.size():
+		if i == _map_fly_sel:
+			continue
+		var v := _map_screen_at(_fly_marks[i].at) - from
+		var along := v.dot(dir)
+		var side := absf(v.dot(Vector2(-dir.y, dir.x)))
+		if along <= 1.0 or side > along * 1.5:
+			continue
+		var score := along + 2.0 * side
+		if score < bs:
+			bs = score
+			best = i
+	return best
 
 func _map_place_marker() -> void:
 	if _map_marker == null or _map_sprite == null or _map_sprite.texture == null:
@@ -3433,6 +3538,7 @@ func _map_drag(rel: Vector2) -> void:
 		return
 	_map_sprite.position += rel / stage.scale.x
 	_map_place_marker()
+	_map_place_marks()
 
 # --- Trainer Card (Z-A's player_select_confirm_00) ----------------------------------------------------------
 func _card_open() -> void:

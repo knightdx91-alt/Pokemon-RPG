@@ -29,6 +29,7 @@ var tex_wanted := false          # the material names a texture (a missing one i
 var tex_srt := [0.0, 0.0, 0.0, 1.0, 1.0]
 var tex2: Texture2D                 # texture map 1: a mask (HP / EXP gauges slide it; Pokémon icons are cut out by it)
 var tex2_srt := [0.0, 0.0, 0.0, 1.0, 1.0]
+var map1_is_main := false          # map 0 was a plain white sheet: map 1 is drawn as the picture
 var tex2_mode := 0                  # 1 = gauge (map 1 picks black / white colour), 2 = cut-out (map 1 alpha)
 var uv := [Vector2(0, 0), Vector2(1, 0), Vector2(0, 1), Vector2(1, 1)]
 var text := "":
@@ -154,6 +155,14 @@ func _load_material(L: Dictionary, mi: int) -> void:
 					tex2_mode = 3
 			if srt.size() > 1:
 				tex2_srt = (srt[1] as Array).duplicate()
+			# map 0 = Z-A's plain white sheet (common_wt_*, projected for a sheen): map 1 is the picture
+			var n0 := String(texs2[int(maps[0].tex)]) if int(maps[0].tex) < texs2.size() else ""
+			if n0.begins_with("common_wt") and tex2:
+				tex = tex2
+				tex2 = null
+				tex2_mode = 0
+				tex_srt = tex2_srt.duplicate() if srt.size() > 1 else [0.0, 0.0, 0.0, 1.0, 1.0]
+				map1_is_main = true
 		_setup_material()
 
 # --- windows ----------------------------------------------------------------------------------------------------
@@ -670,12 +679,15 @@ func anim_value(tag: String, index: int, target: int, v: float, anim: Dictionary
 			elif target < 8:
 				white[target - 4] = clampf(v / 255.0, 0, 1)
 		"FLTS":
-			if index == 0 and target < 5:
+			if map1_is_main:
+				if index == 1 and target < 5:
+					tex_srt[target] = v
+			elif index == 0 and target < 5:
 				tex_srt[target] = v
 			elif index == 1 and target < 5:
 				tex2_srt[target] = v
 		"FLTP":
-			if index == 0 and not tex_lock:
+			if index == (1 if map1_is_main else 0) and not tex_lock:
 				var names: Array = anim.get("textures", [])
 				var i := int(v)
 				if i >= 0 and i < names.size():
