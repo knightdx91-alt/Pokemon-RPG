@@ -595,9 +595,9 @@ func _input(e: InputEvent) -> void:
 # list) as before. Sounds: move = the screen's sel_sfx (PLAY_UI_COMMON_SELECT), a wrap adds PLAY_UI_COMMON_CURSOR_RETURN,
 # a blocked move with somewhere to go the other way plays PLAY_UI_COMMON_SELECT_END, and a held repeat that would wrap
 # stops at the edge and plays PLAY_UI_COMMON_CURSOR_PAUSE once.
-# Repeat timing: not found in Z-A's data (HidInputSetting.bin holds bindings only) or decoded from its input code yet;
-# REPEAT_DELAY / REPEAT_EVERY are our stand-ins.
-const REPEAT_DELAY := 0.40
+# Repeat timing = Z-A's own key repeater (built into each pad device): the first repeat 1/3 s after the press, then one
+# every 0.1 s, counted in real seconds (not frames).
+const REPEAT_DELAY := 0.3333
 const REPEAT_EVERY := 0.10
 var _held_dir := Vector2i.ZERO
 var _held_t := 0.0
