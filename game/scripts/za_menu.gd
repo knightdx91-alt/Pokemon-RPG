@@ -2422,7 +2422,7 @@ func _status_mon(i: int) -> void:
 	if party.is_empty():
 		return
 	if posmod(i, party.size()) != _st_mon and _top().has("mons"):
-		sfx("PLAY_UI_COMMON_SELECT_POKE")
+		sfx("PLAY_UI_COMMON_TAB_POKE")       # StatusPage::PlayTabPokeSound
 	_st_mon = posmod(i, party.size())
 	var sc := _top()
 	var u: Ui2d = sc.L
@@ -2470,10 +2470,23 @@ func _status_mon(i: int) -> void:
 		_set_gauge(eg, float(ex - lo) / maxf(1.0, float(hi - lo)))
 	u.pane("T_parent_name_00").text = String(Save.data.get("name", ""))
 	u.pane("T_id_num_00").text = "%06d" % (int(Save.data.get("trainer_id", 0)) % 1000000)
-	for n in ["P_base_height_00", "P_base_mark_00", "L_gen_00"]:
+	# the generation mark isn't used; the marking row shows (no marks set) without its edit window
+	for n in ["L_gen_00", "L_mark_window_00"]:
 		var hp := u.pane(n)
 		if hp:
 			hp.hide_pane()
+	# size classification (StatusPage::SetSizeHeight): the height roll's bucket picks size_change's frame
+	var sz := u.part("L_size_height_00")
+	if sz:
+		var roll := int(p.get("size", 128))
+		var f := 0 if (roll >= 48 and roll < 208) else (2 if roll < 16 else (1 if roll < 48 else (3 if roll < 240 else 4)))
+		sz.play("size_change", false, float(f), true)
+	# the ball it was caught in (StatusPage::SetBallIcon)
+	var bi := u.pane("P_icon_ball_00")
+	if bi:
+		bi.tex = item_icon(int(Save.item(int(p.get("ball", 4))).get("icon", -1)))
+		bi.tex_lock = true
+		bi.apply()
 	# page 1: moves
 	var mv: Array = p.get("moves", [])
 	for k in 4:
@@ -2496,11 +2509,33 @@ func _status_mon(i: int) -> void:
 	_status_move(0)
 	# page 2: stats + held item
 	_status_radar(u, st, s)
-	u.pane("T_item_01").text = "None"
-	u.pane("T_item_02").text = ""
+	# held item (StatusPage::SetHeldItem): name, icon and the item's description, or "—" alone
+	var it := int(p.get("item", 0))
 	var ic := u.pane("P_item_icon_00")
-	if ic:
-		ic.hide_pane()
+	var t2 := u.pane("T_item_02")
+	if it > 0:
+		u.pane("T_item_01").text = String(Save.item(it).get("name", ""))
+		if ic:
+			ic.force_hidden = false
+			ic.force_shown = true
+			ic.tex = item_icon(int(Save.item(it).get("icon", -1)))
+			ic.tex_lock = true
+			ic.apply()
+		if t2:
+			t2.force_hidden = false
+			t2.force_shown = true
+			t2.text = String(Save.item(it).get("desc", ""))
+			t2.apply()
+	else:
+		u.pane("T_item_01").text = Ui2d.msg("status.mstxt:msg_ui_status_pokemon_equip_02")
+		for h in [ic, t2]:
+			if h:
+				h.force_hidden = true
+				h.force_shown = false
+				h.apply()
+	var al := u.pane("A_item_00")
+	if al:
+		al.layout_align()
 	# page 3: trainer memo
 	var nat := Save.names.get("natures", []) as Array
 	var nature := String(nat[int(p.nature)]) if int(p.nature) < nat.size() else ""
