@@ -229,10 +229,10 @@ class Dresser:
             x0, z0, x1, z1 = rect
             for z in np.arange(z0, z1, 1.0):
                 for x in np.arange(x0, x1, 1.0):
-                    if not self.on_street(x + 0.5, z + 0.5, 1.6) and self.land.layer(x + 0.5, z + 0.5) in (L_PAVE, L_WORN) \
+                    if not self.on_street(x + 0.5, z + 0.5, float(self.R.get('lawn_margin', 1.6))) and self.land.layer(x + 0.5, z + 0.5) in (L_PAVE, L_WORN) + tuple(self.R.get('lawn_over', ())) \
                             and not self.land.wet(x + 0.5, z + 0.5, 0.0):
                         j, i = self.land.ij(x + 0.5, z + 0.5)
-                        self.land.splat[j, i] = (L_LAWN, L_LAWN, 255, 0)
+                        self.land.splat[j, i] = tuple(self.R.get('lawn_mix', (L_LAWN, L_LAWN, 255, 0)))
         # short grass off the streets
         for x1, z1, x2, z2, hw in self.street_segs:
             n = max(int(math.hypot(x2 - x1, z2 - z1) / 0.25), 1)

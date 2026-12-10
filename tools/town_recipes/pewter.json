@@ -1628,5 +1628,16 @@
   ],
   "smoke": []
  },
- "lamp_every": 26
+ "lamp_every": 26,
+ "lawn_over": [
+  1,
+  3
+ ],
+ "lawn_margin": 0.3,
+ "lawn_mix": [
+  11,
+  52,
+  222,
+  33
+ ]
 }

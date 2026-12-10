@@ -4,7 +4,8 @@
 |---|---|---|---|---|---|
 | Pallet Town (town001) | yes (`pallet.json`) | yes (254 props, 35 models, validation + walk-bot pass) | sent 10 Dec 2026, waiting | no | no |
 | Viridian City (town002) + Viridian Lowlands | yes (`viridian.json`, `tools/wild_recipes/viridian_lowlands.json`) | yes (validation passes; zone play test) | first sheets sent 10 Dec 2026 | no | no |
-| Pewter City … Indigo Plateau | no | | | | |
+| Pewter City (town003) | yes (`pewter.json`) | yes (validation; walk-bot 33 of 33, 0 stuck) | first sheet sent 10 Dec 2026 | no | no |
+| Cerulean City … Indigo Plateau | no | | | | |
 
 ## Pallet Town + Pallet Coast — where they stand
 - **0.4.118 is out** (published by the parent session, 10 Dec 2026): the dressed town, the relief, Pallet Coast.
@@ -48,3 +49,13 @@
 - Checks: `tools/town_recipes/town_walkbot.gd -- <report> town002` (any town): 42 of 42 stops, 0 stuck; zone play test 0 failed.
 - Not done: the Gym tower glows as one white slab at night and the Pokémon Center stays dark; new models staged for a
   release, the Lowlands' straight east wall (the Forest plateau's own edge).
+
+## Pewter City — where it stands (built locally, NOT in the committed dressing order; same hold-back as Viridian)
+- Tile 124_-2. Let's Go paints Pewter's street grid in a grass layer (splat layer 1, so the streets read as lawn
+  stripes): the recipe paves the grid (layer 52), repaints the leftovers as lawn (`lawn_over`, `lawn_mix`,
+  `lawn_margin`), softens the ledges, adds street lights every 26 m (`lamp_every`), a fountain square, benches, the two
+  hedged flower gardens where Let's Go has its planters, trees on the lawns, fenced lots for three houses.
+- People: 16 plain day plans written by `tools/town_recipes/default_routines.py town003` (stroll by their Let's Go spot,
+  home in the evening): to be hand-tuned like Pallet's and Viridian's.
+- No wild zone yet (the plan's Moon Foothills sits by Routes 3-4). Sheets: `wayfarer/dressing/pewter/`.
+- Tours for any town: `tools/town_recipes/town_tour.gd -- <out> <hour> <camera chars or ""> <cx> <cz> <radius>`.
