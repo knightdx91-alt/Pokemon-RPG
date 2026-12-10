@@ -1239,7 +1239,7 @@ func _strong_keep(zn: String) -> void:
 	var S: Dictionary = L.wild_zones[zn].strong
 	var path: Array = S.path
 	var p0 := Vector2(float(path[0][0]), float(path[0][1]))
-	var near := p0.distance_to(Vector2(pos.x, pos.z)) < 150.0 and inside == "" and not Save.data.get("flags", {}).has("strong_" + zn + "_" + _today())
+	var near: bool = p0.distance_to(Vector2(pos.x, pos.z)) < 150.0 and inside == "" and not Save.data.get("flags", {}).has("strong_" + zn + "_" + _today())
 	if _strong.has(zn):
 		var e: Dictionary = _strong[zn]
 		if not near or not _wild.has(e.w):
