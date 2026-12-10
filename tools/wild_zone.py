@@ -101,6 +101,9 @@ def main():
     score = np.stack([np.hypot(X - b['at'][0], Z - b['at'][1]) / float(b['r']) for b in biomes])
     score = score + (fbm(poly.shape, 18, sd + 5) * 0.5 + fbm(poly.shape, 6, sd + 6) * 0.14)[None]      # ragged biome edges
     bi = np.argmin(score, 0)
+    srt = np.sort(score, 0)
+    edge_t = np.clip((srt[1] - srt[0]) / 0.16, 0, 1)        # 0 on a biome border, 1 well inside
+    bi2 = np.argsort(score, 0)[1]
     if 'shore' in names:
         bi = np.where((d_in < float(R.get('beach', 14)) * 0.7), names.index('shore'), bi)
     for k, b in enumerate(biomes):
@@ -132,7 +135,7 @@ def main():
                     g = np.exp(-((X - px) ** 2 + (Z - pz) ** 2) / (2 * (pr / 1.5) ** 2))
                     base -= 1.5 * g
                     break
-    new = np.where(landm, np.maximum(base, np.where(base < 0.2, base, 0.3)), -1.0 - np.minimum(np.maximum(-signed, 0) * 0.16, 7.0))
+    new = np.where(landm, np.maximum(base, np.where(base < 0.2, base, 0.3)), np.where(-signed < 12, -0.12 - np.maximum(-signed, 0) * 0.075, -1.02 - np.minimum((np.maximum(-signed, 0) - 12) * 0.2, 6.5)))
     new = np.where(landm & (base < 0.2), np.minimum(base, -0.3), new)             # tide pools stay water
     # made-up hills already there (a ridge behind the zone) stay where they are higher: the cliff you glide from
     keep_hill = filler & (h_old > new) & (h_old > 0.5)
@@ -141,7 +144,30 @@ def main():
     if real_land.any():
         t = np.clip(dist / 5.0, 0, 1)
         new = np.where(filler, new * t + np.where(filler, h_old * 0 + seam_h, 0) * (1 - t), new)
-    land.h[sl] = np.where(filler, new, h_old)
+    for lv in R.get('level', []):               # a flat bed (a wreck lying in the sand)
+        dd = np.hypot(X - lv['at'][0], Z - lv['at'][1])
+        wv = np.clip(1 - (dd - float(lv['r'])) / float(lv.get('soft', 4)), 0, 1)
+        inside = dd <= float(lv['r'])
+        y = float(lv['y']) if 'y' in lv else float(new[inside & landm].mean())
+        new = np.where(landm, new * (1 - wv) + y * wv, new)
+    # round the waterline: 1 m heights give the sea facets, so the band just above and below it is smoothed
+    band = filler & (np.abs(new) < 0.9)
+    sm = ndimage.gaussian_filter(new, 1.3)
+    new = np.where(band, sm, new)
+    new = np.where(landm & (new > 0.0) & (new < 0.26) & (base >= 0.2), 0.27, new)      # no slivers you can't stand on
+    merged = np.where(filler, new, h_old)
+    # the join with the real land: a band either side of the seam is smoothed so no straight step shows
+    if real_land.any() and R.get('seam_band', 0) > 0:
+        d_f = ndimage.distance_transform_edt(~filler); d_o = ndimage.distance_transform_edt(filler)
+        near_seam = (np.minimum(d_f + d_o, 99) <= float(R['seam_band'])) & (merged > 0.3)
+        f2 = np.where(merged > 0.3, merged, 0.0); m2_ = (merged > 0.3).astype(np.float32)
+        sm2 = ndimage.gaussian_filter(f2, 3.0) / np.maximum(ndimage.gaussian_filter(m2_, 3.0), 1e-3)
+        wgt = np.clip(1 - (d_f + d_o) / float(R['seam_band']), 0, 1) * near_seam
+        merged = merged * (1 - wgt) + sm2 * wgt
+        seam_paint = near_seam & own
+    else:
+        seam_paint = np.zeros_like(filler)
+    land.h[sl] = merged
     # the sea: water wherever the made-up ground is under it
     wj0, wi0 = j0 // 2, i0 // 2
     sub = land.water[wj0:wj0 + H // 2, wi0:wi0 + W // 2]
@@ -161,6 +187,8 @@ def main():
             if not landm[j, i] and not keep_hill[j, i]:
                 continue
             b = biomes[bi[j, i]]
+            if edge_t[j, i] < 1 and (n2[j, i] * 0.5 + 0.5) > edge_t[j, i] * 1.15:      # the mixed band between two biomes
+                b = dict(b, ground=biomes[bi2[j, i]]['ground'], tall_grass=0.0)
             if keep_hill[j, i] and not landm[j, i]:          # the old made-up hill behind the zone: grass, rock where steep
                 b = dict(b, ground=[L_LAWN, L_MEADOW], name='hill', tall_grass=0.0)
             s = slope[j, i]
@@ -185,6 +213,12 @@ def main():
     mm = np.kron(m2, np.ones((2, 2), bool))
     land.tall[j0 * 2:(j0 + H) * 2, i0 * 2:(i0 + W) * 2][mm] = tall[mm]
     land.short[j0 * 2:(j0 + H) * 2, i0 * 2:(i0 + W) * 2][mm] = short[mm]
+    for j, i in zip(*np.nonzero(seam_paint[:-1, :-1])):          # the real land's edge takes the zone's meadow mix
+        a = int(np.clip(0.5 + n1[j, i] * 0.5, 0, 1) * 255)
+        if slope[j, i] < 0.7:
+            land.splat[j0 + j, i0 + i] = (L_MEADOW, L_LAWN, a, 255 - a)
+    shallow = filler[:-1, :-1] & ~m2 & (signed[:-1, :-1] > -14)     # pale sand under the shallows: the water reads lighter there
+    land.splat[j0:j0 + H, i0:i0 + W][shallow] = (L_SAND, L_SAND, 255, 0)
     # faint trails between landmarks
     for tr in R.get('trails', []):
         for (ax, az), (bx, bz) in zip(tr, tr[1:]):
@@ -390,7 +424,8 @@ def main():
     L.setdefault('wild_zones', {})[zone] = {
         "name": R['name'], "bounds": R['bounds'], "polygon": R['coast'], "entrance": R['entrance'], "overlook": R.get('overlook', R['entrance']),
         "spawners": spawners, "swimmers": swimmers, "strong": strong, "berries": berries, "camp": camp,
-        "landmarks": [{"name": lm.get('name', ''), "at": lm['at']} for lm in R.get('landmarks', [])], "max": int(R.get('max_wild', 26))}
+        "landmarks": [{"name": lm.get('name', ''), "at": lm['at']} for lm in R.get('landmarks', [])], "max": int(R.get('max_wild', 26)),
+        "lights": [dict(l, pos=[l['at'][0], round(land.ground(l['at'][0], l['at'][1]) + float(l.get('up', 1.0)), 2), l['at'][1]]) for l in R.get('lights', [])]}
     json.dump(L, open(LAYOUT, 'w'), indent=1)
     json.dump(items, open(ITEMS, 'w'), indent=1, ensure_ascii=False)
     print('tiles re-written:', land.save_tiles(zone))

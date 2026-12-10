@@ -4,40 +4,40 @@
  "seed": 11,
  "bounds": [
   -790,
-  318,
+  288,
   -500,
   624
  ],
  "filler": [
   [
    -1024,
-   318,
+   288,
    -546.5,
    700
   ],
   [
    -546.5,
-   411.5,
+   408.5,
    -500,
    700
   ]
  ],
  "coast": [
   [
-   -540,
-   336
+   -558,
+   300
   ],
   [
    -600,
-   330
+   292
   ],
   [
-   -662,
-   336
+   -668,
+   292
   ],
   [
-   -716,
-   350
+   -722,
+   318
   ],
   [
    -748,
@@ -122,6 +122,14 @@
   [
    -540,
    410
+  ],
+  [
+   -540,
+   342
+  ],
+  [
+   -554,
+   338
   ]
  ],
  "ragged": 5.0,
@@ -522,8 +530,8 @@
     522
    ],
    "rot": 35,
-   "block": 3.0,
-   "sink": 0.3,
+   "block": 4.0,
+   "sink": 1.6,
    "reach": 9
   },
   {
@@ -543,7 +551,7 @@
  "trails": [
   [
    [
-    -540,
+    -546,
     372
    ],
    [
@@ -731,7 +739,7 @@
    "models": [
     "plants_un_a_w13rock01"
    ],
-   "n": 40,
+   "n": 46,
    "biome": [
     "tide pools",
     "shore",
@@ -750,7 +758,7 @@
     "la_objects_area03_common_driftwood01",
     "la_objects_area03_common_driftwood02"
    ],
-   "n": 10,
+   "n": 14,
    "biome": [
     "shore",
     "dunes",
@@ -758,9 +766,9 @@
    ],
    "coast": [
     2,
-    16
+    22
    ],
-   "gap": 12,
+   "gap": 9,
    "scale": [
     0.7,
     1.0
@@ -773,7 +781,7 @@
     "la_plants_area03_grass02",
     "la_plants_area03_grass07"
    ],
-   "n": 150,
+   "n": 190,
    "biome": [
     "dunes",
     "shore"
@@ -834,7 +842,7 @@
     "plants_me_cosmos02_blue",
     "plants_me_rockpurslane01_purple"
    ],
-   "n": 150,
+   "n": 110,
    "biome": [
     "sea meadow"
    ],
@@ -861,6 +869,29 @@
    ],
    "cat": "stump",
    "block": 0.6
+  },
+  {
+   "models": [
+    "la_ground_area03_shells01",
+    "la_ground_area03_shells02"
+   ],
+   "n": 16,
+   "biome": [
+    "shore",
+    "dunes",
+    "tide pools"
+   ],
+   "coast": [
+    1,
+    10
+   ],
+   "gap": 8,
+   "scale": [
+    0.5,
+    0.9
+   ],
+   "cat": "shells",
+   "slope": 0.3
   }
  ],
  "swimmers": [
@@ -1033,5 +1064,48 @@
     "block": 0.5
    }
   ]
- }
+ },
+ "seam_band": 9,
+ "level": [
+  {
+   "at": [
+    -702,
+    522
+   ],
+   "r": 11,
+   "soft": 6
+  }
+ ],
+ "lights": [
+  {
+   "kind": "fire",
+   "at": [
+    -583.6,
+    357.4
+   ],
+   "up": 0.6,
+   "range": 11,
+   "energy": 2.2,
+   "color": [
+    1.0,
+    0.62,
+    0.3
+   ]
+  },
+  {
+   "kind": "beacon",
+   "at": [
+    -746,
+    566
+   ],
+   "up": 15.0,
+   "range": 70,
+   "energy": 3.0,
+   "color": [
+    1.0,
+    0.93,
+    0.75
+   ]
+  }
+ ]
 }

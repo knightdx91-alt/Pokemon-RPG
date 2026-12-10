@@ -3,13 +3,13 @@ extends SceneTree
 const CAMS := [
 	["1_north_approach", Vector3(-421, 9, 282), Vector3(-420, 1, 322)],
 	["2_south_shore", Vector3(-414, 9, 374), Vector3(-420, 1, 326)],
-	["3_east_side", Vector3(-381, 17, 314), Vector3(-422, 1, 329)],
-	["4_west_side", Vector3(-455, 11, 330), Vector3(-420, 1, 326)],
+	["3_east_side", Vector3(-380, 30, 312), Vector3(-422, 1, 329)],
+	["4_west_side", Vector3(-450.5, 10, 331), Vector3(-420, 1, 326)],
 	["5_street_houses", Vector3(-420.5, 2.3, 328), Vector3(-431, 2.0, 315)],
 	["6_street_lab", Vector3(-419, 2.3, 347), Vector3(-402, 3.0, 333)],
 	["7_overhead", Vector3(-420, 80, 334), Vector3(-420, 0, 333.5)],
 	["8_three_quarter", Vector3(-447, 22, 364), Vector3(-416, 1, 328)],
-	["a_low_side", Vector3(-466, 6.5, 330), Vector3(-400, 3.5, 326)],
+	["a_low_side", Vector3(-446.5, 2.6, 352), Vector3(-402, 4.0, 320)],
 	["b_wide_overhead", Vector3(-418, 190, 342), Vector3(-418, 0, 341.5)],
 	["c_horizon", Vector3(-420, 4.2, 306), Vector3(-421, 2.6, 360)],
 ]

@@ -1120,6 +1120,51 @@ func _zones_load() -> void:
 		for sp in Z.spawners:
 			_zone_sp[String(sp.key)] = sp
 
+## A zone's own lights after dark (layout zone "lights"): the camp's fire, the lighthouse's lamp with a slow beam.
+var _zone_lights: Array = []
+
+func _zone_lights_make() -> void:
+	for zn in L.get("wild_zones", {}):
+		for l in L.wild_zones[zn].get("lights", []):
+			var c: Array = l.get("color", [1.0, 0.8, 0.5])
+			var at := Vector3(float(l.pos[0]), float(l.pos[1]), float(l.pos[2]))
+			var o := OmniLight3D.new()
+			o.position = at
+			o.light_color = Color(c[0], c[1], c[2])
+			o.omni_range = float(l.get("range", 10.0)) if String(l.kind) == "fire" else 16.0
+			o.light_energy = float(l.get("energy", 2.0))
+			o.shadow_enabled = false
+			o.visible = false
+			add_child(o)
+			_outdoor.append(o)
+			var e := {"omni": o, "kind": String(l.kind), "at": at, "base": float(l.get("energy", 2.0))}
+			if String(l.kind) == "beacon":
+				var sp := SpotLight3D.new()
+				sp.position = at
+				sp.light_color = Color(c[0], c[1], c[2])
+				sp.spot_range = float(l.get("range", 70.0))
+				sp.spot_angle = 16.0
+				sp.light_energy = float(l.get("energy", 3.0)) * 2.0
+				sp.shadow_enabled = false
+				sp.visible = false
+				add_child(sp)
+				_outdoor.append(sp)
+				e["spot"] = sp
+			_zone_lights.append(e)
+
+func _zone_lights_step(dt: float) -> void:
+	var on: bool = DayClock.lamps_on() and inside == ""
+	for e in _zone_lights:
+		var near: bool = on and (e.at as Vector3).distance_to(pos) < (400.0 if e.kind == "beacon" else 90.0)
+		(e.omni as OmniLight3D).visible = near
+		if e.kind == "fire" and near:
+			(e.omni as OmniLight3D).light_energy = float(e.base) * (0.85 + 0.15 * sin(Time.get_ticks_msec() * 0.011) + 0.08 * sin(Time.get_ticks_msec() * 0.037))
+		if e.has("spot"):
+			var sp: SpotLight3D = e.spot
+			sp.visible = near
+			if near:
+				sp.rotation = Vector3(deg_to_rad(-9.0), Time.get_ticks_msec() * 0.00045, 0.0)     # a turn every ~14 s
+
 func _zone_at(x: float, z: float, margin := 0.0) -> String:
 	for zn in _zone_poly:
 		var b: Array = L.wild_zones[zn].bounds
@@ -1207,6 +1252,7 @@ func _zone_step(dt: float) -> void:
 		_finds()
 	for z2 in _strong:
 		_strong_walk(z2, dt)
+	_zone_lights_step(dt)
 
 func _show_banner(text: String) -> void:
 	if _banner == null:
@@ -1359,6 +1405,7 @@ func _after_build() -> void:
 	add_child(life)
 	life.setup(self)
 	_zones_load()
+	_zone_lights_make()
 	var loc: Dictionary = start
 	start = {}
 	if loc.is_empty():

@@ -14,7 +14,8 @@ all are deterministic (seeded noise), so a re-run from the same base land gives 
   shore   {"rect": [...], "reach": m, "ragged": 0..1, "beach": m, "keep": [[x0, z0, x1, z1]...]}
           a straight-edged water body gets an irregular shoreline: the water eats `reach` m into the land (more or
           less by noise), then a beach slopes up over `beach` m. `keep` boxes are left alone (streets, buildings).
-  rock    {"rects": [...], "slope": 0.7}                       steep ground is painted rock (two rock layers mixed)
+  rock    {"rects": [...], "slope": 0.7, "regrass": true}      steep ground is painted rock (two rock layers mixed);
+          regrass = rock paint on ground that is gentle now (softened terraces) goes back to grass
 """
 import math
 import numpy as np
@@ -159,6 +160,15 @@ def rock(land, o):
         n = _fbm(h.shape, 3, 900 + k)
         j0, i0 = sl[0].start, sl[1].start
         thr = float(o.get('slope', 0.7))
+        if o.get('regrass'):          # rock paint left over from terraces that are gentle slopes now goes back to grass
+            n2 = _fbm(h.shape, 5, 950 + k)
+            for j, i in zip(*np.nonzero((sp < thr * 0.75) & (h > 0.3))):
+                if j >= land.splat.shape[0] - j0 or i >= land.splat.shape[1] - i0:
+                    continue
+                a, b, wa, wb = (int(v) for v in land.splat[j + j0, i + i0])
+                if (a if wa >= wb else b) in (L_ROCK, L_ROCK2):
+                    t = int(np.clip(0.5 + n2[j, i] * 0.5, 0, 1) * 255)
+                    land.splat[j + j0, i + i0] = (11, 5, t, 255 - t)
         for j, i in zip(*np.nonzero((sp > thr) & (h > 0.3))):
             if j >= land.splat.shape[0] - j0 or i >= land.splat.shape[1] - i0:
                 continue

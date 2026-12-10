@@ -46,7 +46,7 @@ const LOOKS := {
 		"horizon": Color(0.96, 0.68, 0.48), "sea": Color(0.50, 0.46, 0.52), "clouds": 0.86, "fog": Color(0.80, 0.62, 0.55)},
 	"dawn": {"sun": 0.72, "sun_col": Color(1.0, 0.78, 0.62), "ambient": 0.60, "zenith": Color(0.16, 0.26, 0.56),
 		"horizon": Color(0.95, 0.70, 0.58), "sea": Color(0.50, 0.50, 0.58), "clouds": 0.88, "fog": Color(0.80, 0.70, 0.68)},
-	"night": {"sun": 0.22, "sun_col": Color(0.55, 0.66, 1.0), "ambient": 0.46, "zenith": Color(0.015, 0.03, 0.10),
+	"night": {"sun": 0.34, "sun_col": Color(0.58, 0.68, 1.0), "ambient": 0.60, "zenith": Color(0.015, 0.03, 0.10),
 		"horizon": Color(0.07, 0.11, 0.24), "sea": Color(0.04, 0.08, 0.17), "clouds": 0.22, "fog": Color(0.07, 0.10, 0.20)},
 }
 

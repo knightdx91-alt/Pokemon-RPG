@@ -1,12 +1,12 @@
 extends SceneTree
 ## Pallet tour: 8 fixed cameras -> PNGs. args: -- <out dir> [hour]
 const CAMS := [
-	["1_overlook_from_ridge", Vector3(-516, 13, 372), Vector3(-650, 0, 478)],
+	["1_overlook_from_ridge", Vector3(-528, 12, 376), Vector3(-650, 0, 478)],
 	["2_sea_meadow", Vector3(-575, 8, 425), Vector3(-640, 2, 395)],
 	["3_dunes_and_wreck", Vector3(-660, 9, 478), Vector3(-704, 2, 524)],
 	["4_tide_pools_stack", Vector3(-584, 7, 540), Vector3(-608, 2, 582)],
 	["5_lighthouse_rock", Vector3(-694, 9, 506), Vector3(-746, 11, 566)],
-	["6_copse_camp", Vector3(-572, 7, 372), Vector3(-586, 3, 354)],
+	["6_copse_camp", Vector3(-576, 5, 368), Vector3(-585, 3, 355)],
 	["7_low_side_on", Vector3(-640, 3.5, 620), Vector3(-640, 4, 480)],
 	["8_overhead", Vector3(-640, 330, 472), Vector3(-640, 0, 471.5)],
 ]
