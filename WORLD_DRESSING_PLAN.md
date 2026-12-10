@@ -166,12 +166,15 @@ Cinnabar volcanic rock edges. Then the same tool with a "route" recipe for fence
 | Shield / Ultra Moon models | Flatter shading than Scarlet's | Unify through one lit shader with per-source tuning |
 | Phone checks | Several 0.4.9x–0.4.11x builds never confirmed on the Fold | One owner pass with a checklist after dressing ships |
 
-## 5. Decisions the owner should make before work starts
-1. Fence style for Pallet: white picket (classic Pallet) if a matching model exists in the three games, else Scarlet's
-   wooden village fence.
-2. Whether Step 3 (recovering Let's Go's own fence lines) is wanted, or the rule-based lots are enough.
-3. Whether evening lighting (Step 5) should follow the phone clock like wild Pokémon do.
-4. Mock-up review: the plan includes an "after" screenshot sheet before any update is released.
+## 5. Decisions (owner, 10 Dec 2026: "do your best judgement")
+1. **Pallet's fence:** white picket if one of the three source games has a matching model; otherwise Scarlet's wooden
+   village fence. Other villages take the wooden fence; cities take walls and planters.
+2. **Let's Go's own fence and ledge lines (Step 3): yes.** Use them wherever they can be detected, so yards and routes
+   sit where the original has them; fall back to the rule-based lots where detection finds nothing.
+3. **Evening lighting follows the phone's clock,** the same buckets people and wild Pokémon use (lamps and windows on
+   from 18:00, people indoors from 20:00).
+4. **The owner reviews the "after" screenshot sheet before any town is released** in an update. Pallet's sheet sets the
+   look; later towns are released in batches after their sheets are reviewed.
 
 ## 6. Budgets (so the phone doesn't slow down)
 - Pallet dressing: ≤ 450 prop instances, ≤ 35 distinct models, ≤ 60 MB extra download (512-px textures), all instanced.
