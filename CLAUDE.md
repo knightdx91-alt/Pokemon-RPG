@@ -1770,3 +1770,23 @@ git works).
   phone's), sleeping / grazing motions (models have none).
 - ⚠️ Check every new script with autoloads loaded (scratch chk2.gd: load the scripts on the second physics frame): a
   type-inference parse error in sv_world.gd went out in one push before the scene was run.
+
+## 🔧 0.4.119: Pallet + Pallet Coast fix pass (10 Dec 2026, owner: "Fix what needs to be fixed"; STAGED, the parent publishes)
+- ⚠️ **This lane session can't upload to the public bucket** (the permission check refuses it). Releases are handed over
+  by staging in the private bucket: `wayfarer/release/<version>/{props,tiles,manifest.json,NOTES.md}`
+  (`python3 tools/r2_private.py up <dir> wayfarer/release/<version>`); the parent session publishes. STATUS.md has the list.
+- land_relief: `shore` takes `wave` / `wave_size` (a slow wander of the waterline, metres: bays and points; the rect must
+  cover the LAND to be eaten, not only the water); `rock` takes `grassy` rects + `grassy_slope` (banks that stay grass
+  unless steeper than that), `regrass` now also clears rock in the second layer, `regrass_to` [a, b, wa, wb] +
+  `regrass_to_rect` = the lawn mix to repaint with inside the town (Let's Go's town lawn is 11 / 52 at 222: the old
+  11 / 5 regrass drew grey-green rectangles along softened terrace edges).
+- town_dress: `yard_tree_scale` (Pallet 0.6-0.72: yard oaks at 1.0 walled off the north approach).
+- wild_zone: `lights` [{kind fire | beacon, at, up, range, energy, color}] -> layout wild_zones[zone].lights; sv_world
+  `_zone_lights_make` / `_zone_lights_step`: after 18:00, a flickering OmniLight at the camp within 90 m, the lighthouse
+  lamp + a SpotLight turning once every ~14 s within 400 m. `seam_band`, the shallow shelf, the mixed biome band and
+  the half-buried wreck (`sink` on a `level` disc) are recipe keys; shells = Legends Arceus la_ground_area03_shells01/02.
+- Checks before any push of script changes: `bash tools/check_scenes.sh` (loads every scene in game/scenes with the
+  autoloads, as tools/build_android.sh does). `tools/wild_recipes/pallet_playtest.gd` = the scripted play test
+  (`godot --path game -s ../tools/wild_recipes/pallet_playtest.gd -- <report file>` under xvfb; it clears the zone's
+  save flags first; in a SceneTree script reach autoloads as root.get_node("Save"); a battle's foe level is
+  `battle.foe.mon.level`). Tours that need lights / spawners near the camera must move `w.pos` there (the zone tour does).

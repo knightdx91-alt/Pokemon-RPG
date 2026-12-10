@@ -93,6 +93,7 @@ func _pre():
 			mycam = Camera3D.new()
 			root.add_child(mycam)
 		var up := Vector3.UP if absf((cam_to - cam_from).normalized().y) < 0.98 else Vector3(0, 0, -1)
+		w.pos = Vector3(cam_to.x, w.height_at(cam_to.x, cam_to.z), cam_to.z)     # lights and spawners follow the player
 		var cf := cam_from
 		cf.y = maxf(cf.y, w.height_at(cf.x, cf.z) + 2.2)
 		mycam.global_transform = Transform3D(Basis(), cf).looking_at(cam_to, up)

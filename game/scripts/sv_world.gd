@@ -1150,6 +1150,20 @@ func _zone_lights_make() -> void:
 				add_child(sp)
 				_outdoor.append(sp)
 				e["spot"] = sp
+				var lamp := MeshInstance3D.new()         # the lantern itself: a small bright ball you can see from the town
+				var ball := SphereMesh.new()
+				ball.radius = 0.55; ball.height = 1.1; ball.radial_segments = 10; ball.rings = 5
+				var bm := StandardMaterial3D.new()
+				bm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+				bm.albedo_color = Color(c[0], c[1], c[2]) * 1.6
+				ball.material = bm
+				lamp.mesh = ball
+				lamp.position = at - Vector3(0, 1.3, 0)
+				lamp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				lamp.visible = false
+				add_child(lamp)
+				_outdoor.append(lamp)
+				e["lamp"] = lamp
 			_zone_lights.append(e)
 
 func _zone_lights_step(dt: float) -> void:
@@ -1162,6 +1176,8 @@ func _zone_lights_step(dt: float) -> void:
 		if e.has("spot"):
 			var sp: SpotLight3D = e.spot
 			sp.visible = near
+			if e.has("lamp"):
+				(e.lamp as MeshInstance3D).visible = near
 			if near:
 				sp.rotation = Vector3(deg_to_rad(-9.0), Time.get_ticks_msec() * 0.00045, 0.0)     # a turn every ~14 s
 

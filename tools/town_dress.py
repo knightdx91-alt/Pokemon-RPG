@@ -421,7 +421,7 @@ class Dresser:
             self.put('objects_un_t03gunnysack01', *W(mx[0] - 3.0, mn[2] - 0.45), rot=face, cat='crate')
             tx, tz = W(x0 + 1.4, zb + 1.3)
             tree = ['plants_me_tree_orange01', 'plants_me_tree_oak03'][seed_of(key, 'tree') % 2]
-            self.put(tree, tx, tz, rot=rng.uniform(0, 6.28), scale=rng.uniform(0.9, 1.1), cat='tree', block=TRUNK[tree], r=0.8)
+            self.put(tree, tx, tz, rot=rng.uniform(0, 6.28), scale=rng.uniform(*self.R.get('yard_tree_scale', [0.9, 1.1])), cat='tree', block=TRUNK[tree], r=0.8)
 
     # ---- 7 commons ---------------------------------------------------------------------------------------------------
     def commons(self):

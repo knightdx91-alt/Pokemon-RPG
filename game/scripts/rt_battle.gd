@@ -228,7 +228,8 @@ func _send_out(i: int) -> void:
 	me_off = -me_node.posed_floor() * s       # feet in the standing pose (some bind poses are mid-flight)
 	me_node.position = spot + Vector3(0, me_off, 0)
 	me_node.scale = Vector3.ONE * s * 0.02
-	_face(me_node, foe_node.position)
+	if is_instance_valid(foe_node):          # the wild Pokémon can be gone by the time the model has loaded
+		_face(me_node, foe_node.position)
 	_anim(me_node, "battle_00")
 	var tw := create_tween()
 	tw.tween_property(me_node, "scale", Vector3.ONE * s, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)

@@ -135,6 +135,10 @@ def shore(land, o):
     d = ndimage.distance_transform_edt(~water)
     n = _fbm(h.shape, 5, 77) * 0.5 + _fbm(h.shape, 1.8, 78) * 0.25
     reach = float(o.get('reach', 2.5)) * np.clip(1 + float(o.get('ragged', 0.8)) * n * 2, 0.15, 2.4)
+    if o.get('wave'):                 # bays and points: a slow wander of the waterline, so a ruled coast stops reading as one
+        lo = _fbm(h.shape, float(o.get('wave_size', 16)), 79)
+        lo = (lo - lo.min()) / max(1e-6, float(lo.max() - lo.min()))
+        reach = reach + float(o['wave']) * _smooth(lo)
     w = _box_weight(X, Z, rect, 3.0)
     for k in o.get('keep', []):
         w = w * (1 - _box_weight(X, Z, k, 2.5))
@@ -160,20 +164,26 @@ def rock(land, o):
         n = _fbm(h.shape, 3, 900 + k)
         j0, i0 = sl[0].start, sl[1].start
         thr = float(o.get('slope', 0.7))
+        thr_map = np.full(h.shape, thr)
+        for ex in o.get('grassy', []):    # banks that stay grass unless they are a real face
+            thr_map = np.where(_box_weight(X, Z, ex, 1.5) > 0.5, float(o.get('grassy_slope', 1.8)), thr_map)
+        to = o.get('regrass_to')
+        to_w = _box_weight(X, Z, o['regrass_to_rect'], 1.0) > 0.5 if to and o.get('regrass_to_rect') else np.ones(h.shape, bool)
         if o.get('regrass'):          # rock paint left over from terraces that are gentle slopes now goes back to grass
             n2 = _fbm(h.shape, 5, 950 + k)
-            for j, i in zip(*np.nonzero((sp < thr * 0.75) & (h > 0.3))):
+            for j, i in zip(*np.nonzero((sp < thr_map * 0.75) & (h > 0.3))):
                 if j >= land.splat.shape[0] - j0 or i >= land.splat.shape[1] - i0:
                     continue
                 a, b, wa, wb = (int(v) for v in land.splat[j + j0, i + i0])
-                if (a if wa >= wb else b) in (L_ROCK, L_ROCK2):
+                lawn = bool(to) and bool(to_w[j, i])
+                if a in (L_ROCK, L_ROCK2) or b in (L_ROCK, L_ROCK2) or (lawn and b == 5 and a == 11):
                     t = int(np.clip(0.5 + n2[j, i] * 0.5, 0, 1) * 255)
-                    land.splat[j + j0, i + i0] = (11, 5, t, 255 - t)
-        for j, i in zip(*np.nonzero((sp > thr) & (h > 0.3))):
+                    land.splat[j + j0, i + i0] = tuple(to) if lawn else (11, 5, t, 255 - t)
+        for j, i in zip(*np.nonzero((sp > thr_map) & (h > 0.3))):
             if j >= land.splat.shape[0] - j0 or i >= land.splat.shape[1] - i0:
                 continue
             lay = L_ROCK if n[j, i] > 0 else L_ROCK2
-            a = int(np.clip((sp[j, i] - thr) / 0.5 + 0.55, 0, 1) * 255)
+            a = int(np.clip((sp[j, i] - thr_map[j, i]) / 0.5 + 0.55, 0, 1) * 255)
             under = land.layer(i + i0 + land.ox + 0.5, j + j0 + land.oz + 0.5)
             if under in (L_ROCK, L_ROCK2):
                 continue

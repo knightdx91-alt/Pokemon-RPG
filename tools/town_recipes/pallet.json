@@ -1422,7 +1422,7 @@
    ]
   },
   {
-   "who": "little girl, {R}’s biggest fan",
+   "who": "little girl, {R}\u2019s biggest fan",
    "home": "exit:north",
    "plan": [
     {
@@ -1588,7 +1588,7 @@
    "greet": {
     "morning": [
      "Morning!",
-     "Up early, aren’t you?"
+     "Up early, aren\u2019t you?"
     ],
     "day": [
      "Hello there!",
@@ -1599,7 +1599,7 @@
      "Lamps are coming on."
     ],
     "night": [
-     "Late, isn’t it?",
+     "Late, isn\u2019t it?",
      "Good night!"
     ]
    }
@@ -1801,7 +1801,7 @@
     320.91
    ],
    "lines": [
-    "{RIVAL}’s House"
+    "{RIVAL}\u2019s House"
    ],
    "_why": "Let's Go's msg_town001_post_02 is the rival's mailbox (its name token was decoded as {PLAYER}); this spot is by the rival's door"
   },
@@ -1811,7 +1811,7 @@
     348.81
    ],
    "lines": [
-    "Oak Pokémon Research Lab"
+    "Oak Pok\u00e9mon Research Lab"
    ],
    "_why": "Let's Go's lab sign stands here (its sign fence at z 349.75), south of the lab"
   }
@@ -2040,29 +2040,40 @@
   {
    "op": "shore",
    "rect": [
-    -324,
+    -346,
     232,
     -288,
     426
    ],
    "reach": 5,
    "ragged": 1.0,
-   "beach": 7,
+   "beach": 8,
    "keep": [],
-   "_why": "the straight east coast becomes an irregular shore"
+   "_why": "the straight east coast becomes an irregular shore",
+   "wave": 22,
+   "wave_size": 22
   },
   {
    "op": "shore",
    "rect": [
-    -404,
-    396,
+    -402,
+    372,
     -296,
     428
    ],
    "reach": 4,
    "ragged": 1.0,
    "beach": 6,
-   "keep": []
+   "keep": [
+    [
+     -426,
+     367,
+     -401,
+     403
+    ]
+   ],
+   "wave": 11,
+   "wave_size": 14
   },
   {
    "op": "shore",
@@ -2075,34 +2086,58 @@
    "reach": 4,
    "ragged": 1.0,
    "beach": 6,
-   "keep": []
+   "keep": [],
+   "wave": 7,
+   "wave_size": 14
   },
   {
    "op": "shore",
    "rect": [
     -560,
     232,
-    -500,
-    352
+    -496,
+    340
    ],
-   "reach": 4,
+   "reach": 5,
    "ragged": 1.0,
-   "beach": 6,
+   "beach": 8,
    "keep": [],
-   "_why": "the square bay north-west of town"
+   "_why": "the square bay north-west of town",
+   "wave": 13,
+   "wave_size": 18
   },
   {
    "op": "rock",
    "rects": [
     [
      -548,
-     236,
+     198,
      -296,
      426
     ]
    ],
    "slope": 0.95,
-   "regrass": true
+   "regrass": true,
+   "grassy": [
+    [
+     -452,
+     262,
+     -390,
+     306
+    ]
+   ],
+   "regrass_to": [
+    11,
+    52,
+    222,
+    33
+   ],
+   "regrass_to_rect": [
+    -452,
+    290,
+    -360,
+    376
+   ]
   }
  ],
  "flower_beds": [
@@ -2310,9 +2345,13 @@
     346.6
    ],
    "lines": [
-    "West: Pallet Coast\nMind the wild Pokémon on the shore."
+    "West: Pallet Coast\nMind the wild Pok\u00e9mon on the shore."
    ]
   }
  ],
- "no_shore_rocks": true
+ "no_shore_rocks": true,
+ "yard_tree_scale": [
+  0.6,
+  0.72
+ ]
 }

@@ -4,7 +4,7 @@ const CAMS := [
 	["1_north_approach", Vector3(-421, 9, 282), Vector3(-420, 1, 322)],
 	["2_south_shore", Vector3(-414, 9, 374), Vector3(-420, 1, 326)],
 	["3_east_side", Vector3(-380, 30, 312), Vector3(-422, 1, 329)],
-	["4_west_side", Vector3(-450.5, 10, 331), Vector3(-420, 1, 326)],
+	["4_west_side", Vector3(-456, 22, 320), Vector3(-420, 1, 330)],
 	["5_street_houses", Vector3(-420.5, 2.3, 328), Vector3(-431, 2.0, 315)],
 	["6_street_lab", Vector3(-419, 2.3, 347), Vector3(-402, 3.0, 333)],
 	["7_overhead", Vector3(-420, 80, 334), Vector3(-420, 0, 333.5)],
