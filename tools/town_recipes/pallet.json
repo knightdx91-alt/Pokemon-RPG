@@ -54,7 +54,8 @@
      343.0
     ]
    ],
-   "width": 2.8
+   "width": 2.8,
+   "edge": "objects_un_t07brickedge01"
   },
   {
    "name": "row",
@@ -68,7 +69,8 @@
      326.0
     ]
    ],
-   "width": 2.4
+   "width": 2.4,
+   "edge": "objects_un_t07brickedge01"
   },
   {
    "name": "rival lane",
@@ -116,7 +118,8 @@
      343.0
     ]
    ],
-   "width": 2.6
+   "width": 2.6,
+   "edge": "objects_un_t07brickedge01"
   },
   {
    "name": "shore path",
@@ -943,6 +946,21 @@
    ],
    "rot": 70,
    "cat": "tools"
+  },
+  {
+   "model": "objects_un_guideboard01",
+   "at": [
+    -449.5,
+    346.6
+   ],
+   "rot": 70,
+   "wall": 1.2,
+   "anchor": "board:coast",
+   "anchor_at": [
+    0.0,
+    1.3
+   ],
+   "anchor_turn": 180
   }
  ],
  "anchors": [
@@ -2229,5 +2247,17 @@
     "plants_me_amapola02_red"
    ]
   }
- ]
+ ],
+ "new_signs": [
+  {
+   "at": [
+    -449.5,
+    346.6
+   ],
+   "lines": [
+    "West: Pallet Coast\nMind the wild Pokémon on the shore."
+   ]
+  }
+ ],
+ "no_shore_rocks": true
 }

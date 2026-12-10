@@ -117,6 +117,8 @@ class Dresser:
         if street and self.on_street(x, z, r * 0.6):
             return False
         for d in self.decor:
+            if d.get('cat') == 'edge':
+                continue
             if d.get('_r') and math.hypot(x - d['pos'][0], z - d['pos'][2]) < d['_r'] + r:
                 return False
         return True
@@ -192,6 +194,26 @@ class Dresser:
                     if self.land.wet(x, z, 0.0):
                         continue
                     self.land.paint(x, z, st.get('layer', L_PAVE), max(w / 2 - 0.35, 0.6), soft=0.55)
+        # kerbs: an edging piece along both sides of the streets that ask for one (ground paint is 1 m a texel and blends,
+        # so a street's edge can't be crisp by paint alone)
+        for st in self.R.get('streets', []):
+            if not st.get('edge'):
+                continue
+            em = st['edge']; plen = self.P[em]['len']; w = float(st.get('width', 3.5))
+            for (x1, z1), (x2, z2) in zip(st['pts'], st['pts'][1:]):
+                ln = math.hypot(x2 - x1, z2 - z1)
+                ux, uz = (x2 - x1) / ln, (z2 - z1) / ln
+                n = max(int(ln / plen), 1)
+                for side in (-1, 1):
+                    for k in range(n):
+                        t = (k + 0.5) * ln / n
+                        x, z = x1 + ux * t - uz * side * w / 2, z1 + uz * t + ux * side * w / 2
+                        if self.land.wet(x, z) or self.in_building(x, z, 0.2) or self.cleared(x, z) or \
+                                any(seg_dist(x, z, *o[:4]) < o[4] - 0.15 for o in self.street_segs):
+                            continue
+                        d = self.put(em, x, z, math.atan2(-uz, ux), 1.0, 'edge', check=False, lift=0.03)
+                        d['_r'] = 0.0
+                        d['sx'] = round(ln / n / plen, 3)
         # lawn back over the old one-layer streets the recipe doesn't keep
         for rect in self.R.get('lawn', []):
             x0, z0, x1, z1 = rect
@@ -533,7 +555,7 @@ class Dresser:
                     if u < 0.10:
                         self.put('plants_un_cliffgrass01', x + rng.uniform(-0.4, 0.4), z + rng.uniform(-0.4, 0.4), rot=rng.uniform(0, 6.28),
                                  scale=rng.uniform(0.3, 0.45), cat='reeds', r=0.5)
-                    elif u < 0.15:
+                    elif u < 0.15 and not self.R.get('no_shore_rocks'):
                         self.put('plants_un_a_w13rock01', x, z, rot=rng.uniform(0, 6.28), scale=rng.uniform(0.25, 0.5), cat='rock',
                                  block=0.5, r=0.6)
 
@@ -676,6 +698,7 @@ def main():
         for name in list(land.trees):
             land.trees[name] = [m for m in land.trees[name]
                                 if not any(abs(m[12] - t[0]) < 0.02 and abs(m[14] - t[1]) < 0.02 for t in old_trees)]
+    L['signs'] = [s for s in L.get('signs', []) if s.get('dress') != town]
     for fix in recipe.get('signs', []):          # a sign's text put right: the sign nearest `near`
         own = [s for s in L.get('signs', []) if s.get('town') == town and 'room' not in s]
         if own:
@@ -724,6 +747,8 @@ def main():
     L['decor'] += D.decor
     L['walls'] = L.get('walls', []) + D.walls
     L.setdefault('anchors', {})[town] = D.anchors
+    for ns in recipe.get('new_signs', []):       # signposts the dressing adds (their board is a commons piece)
+        L['signs'].append({"pos": [ns['at'][0], round(land.ground(*ns['at']), 2), ns['at'][1]], "lines": ns['lines'], "town": town, "dress": town})
     L.setdefault('dress_trees', {})[town] = D.new_trees
     L.setdefault('decor_off', {})[town] = D.off
     L['decks'] = L.get('decks', []) + D.decks

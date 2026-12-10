@@ -2045,9 +2045,13 @@ func _decor() -> void:
 		var far := 70.0
 		if m.begins_with("plants_me_tree") or m.begins_with("za_") or cat[m] == "jetty" or cat[m] == "boat":
 			far = 160.0
+		elif cat[m] == "landmark":
+			far = 600.0                           # a wild zone's landmarks are what you steer by
+		elif cat[m] == "rock" or cat[m] == "driftwood" or cat[m] == "camp" or cat[m] == "berry":
+			far = 140.0
 		elif cat[m] == "fence" or cat[m] == "street_lamp" or cat[m] == "hay" or cat[m] == "bush" or cat[m] == "laundry":
 			far = 90.0
-		elif cat[m] == "scatter" or cat[m] == "crop" or cat[m] == "stones" or cat[m] == "tools":
+		elif cat[m] == "scatter" or cat[m] == "crop" or cat[m] == "stones" or cat[m] == "tools" or cat[m] == "edge":
 			far = 40.0
 		var use: Array = []
 		var name := String(m)
@@ -2057,7 +2061,7 @@ func _decor() -> void:
 			use = SvAssets.meshes_washed(name, Color(w[0], w[1], w[2], w[3]))
 		_instance(name, by[m], far,
 			not m.contains("cosmos") and not m.contains("amapola") and not m.contains("purslane") and not m.contains("flower")
-			and cat[m] != "scatter" and cat[m] != "crop" and cat[m] != "stones", use)
+			and cat[m] != "scatter" and cat[m] != "crop" and cat[m] != "stones" and cat[m] != "edge", use)
 
 var _wblock := {}                   # Vector2i 4 m cell -> [[Vector2 a, Vector2 b, half thickness]] (layout "walls")
 

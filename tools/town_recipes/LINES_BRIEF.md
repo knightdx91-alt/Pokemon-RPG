@@ -41,7 +41,13 @@ is missing the game falls back to `lines`, so nothing has to be written for ever
 - This repo: `tools/kanto_story.py` carries the fields into `game/data/kanto/people.json`; the game (`sv_field.gd` talk
   code) picks them as above. The game-side change is small and can land before the text exists.
 
-## Questions for the owner
+## Answers (owner, 10 Dec 2026)
+1. `again` = the second talk in a row.
+2. People in rooms DO get `night` lines in the first pass.
+3. Walkers' greetings may mention the town by name, the weather and the time of day.
+The lines are original writing for our story (private Books repo rules as before), towns first, after the Pallet + Pallet Coast sheet.
+
+## Questions that were asked
 1. Is "second talk in a row" the right trigger for `again`, or should it be "any later talk on the same day"?
 2. Should people in rooms get `night` lines in the first pass, or only outdoor people?
 3. May the walkers' greetings mention the town by name and the weather / time, or stay fully generic?

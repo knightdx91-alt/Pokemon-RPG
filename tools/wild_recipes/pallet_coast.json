@@ -444,8 +444,8 @@
     -746,
     566
    ],
-   "r": 13,
-   "h": 10.5,
+   "r": 15,
+   "h": 9.0,
    "_why": "the lighthouse rock on the headland"
   },
   {
@@ -500,8 +500,8 @@
     -746,
     566
    ],
-   "scale": 0.42,
-   "block": 3.2,
+   "scale": 0.3,
+   "block": 4.2,
    "reach": 14
   },
   {
@@ -527,16 +527,17 @@
    "reach": 9
   },
   {
-   "name": "the tide arch",
-   "model": "la_ground_rockbridge01",
+   "name": "the tide stack",
+   "model": "la_ground_rock05_gray",
    "at": [
     -606,
     578
    ],
-   "rot": 70,
-   "scale": 0.9,
-   "block": 1.5,
-   "reach": 9
+   "rot": 20,
+   "scale": 0.85,
+   "block": 6.0,
+   "reach": 14,
+   "sink": 1.5
   }
  ],
  "trails": [
@@ -688,8 +689,7 @@
   {
    "models": [
     "la_ground_area03_comrock01",
-    "la_ground_rock01_gray",
-    "la_ground_rock05_gray"
+    "la_ground_rock01_gray"
    ],
    "n": 34,
    "biome": [
@@ -698,18 +698,18 @@
    ],
    "gap": 7,
    "scale": [
-    0.25,
-    0.6
+    0.35,
+    0.8
    ],
-   "block": 1.3,
+   "block": 1.5,
    "cat": "rock",
    "slope": 0.9,
-   "sink": 0.3
+   "sink": 0.5
   },
   {
    "models": [
-    "la_ground_rock05_gray",
-    "la_ground_area03_comrock01"
+    "la_ground_area03_comrock01",
+    "la_ground_rock01_gray"
    ],
    "n": 12,
    "biome": [
@@ -719,13 +719,13 @@
    ],
    "gap": 22,
    "scale": [
-    0.3,
-    0.55
+    0.4,
+    0.9
    ],
    "block": 1.4,
    "cat": "rock",
    "slope": 0.9,
-   "sink": 0.3
+   "sink": 0.5
   },
   {
    "models": [
@@ -757,10 +757,10 @@
     "tide pools"
    ],
    "coast": [
-    3,
-    12
+    2,
+    16
    ],
-   "gap": 18,
+   "gap": 12,
    "scale": [
     0.7,
     1.0
@@ -773,7 +773,7 @@
     "la_plants_area03_grass02",
     "la_plants_area03_grass07"
    ],
-   "n": 90,
+   "n": 150,
    "biome": [
     "dunes",
     "shore"
@@ -782,10 +782,10 @@
     8,
     200
    ],
-   "gap": 2.4,
+   "gap": 2.0,
    "scale": [
-    0.8,
-    1.3
+    2.2,
+    3.4
    ],
    "cat": "dune grass"
   },
@@ -854,7 +854,7 @@
     "copse",
     "sea meadow"
    ],
-   "gap": 14,
+   "gap": 6,
    "scale": [
     0.8,
     1.1

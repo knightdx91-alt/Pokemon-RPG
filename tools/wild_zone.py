@@ -99,7 +99,7 @@ def main():
     biomes = R['biomes']
     names = [b['name'] for b in biomes]
     score = np.stack([np.hypot(X - b['at'][0], Z - b['at'][1]) / float(b['r']) for b in biomes])
-    score = score + (fbm(poly.shape, 14, sd + 5) * 0.22 + fbm(poly.shape, 5, sd + 6) * 0.08)[None]      # ragged biome edges
+    score = score + (fbm(poly.shape, 18, sd + 5) * 0.5 + fbm(poly.shape, 6, sd + 6) * 0.14)[None]      # ragged biome edges
     bi = np.argmin(score, 0)
     if 'shore' in names:
         bi = np.where((d_in < float(R.get('beach', 14)) * 0.7), names.index('shore'), bi)
@@ -161,6 +161,8 @@ def main():
             if not landm[j, i] and not keep_hill[j, i]:
                 continue
             b = biomes[bi[j, i]]
+            if keep_hill[j, i] and not landm[j, i]:          # the old made-up hill behind the zone: grass, rock where steep
+                b = dict(b, ground=[L_LAWN, L_MEADOW], name='hill', tall_grass=0.0)
             s = slope[j, i]
             if hz[j, i] < 0.2:
                 cells[j, i] = (L_SAND, L_SAND, 255, 0)
