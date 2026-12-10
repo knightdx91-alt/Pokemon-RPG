@@ -1,0 +1,1037 @@
+{
+ "_about": "Pallet Coast: the first wild zone (WORLD_DRESSING_PLAN.md section 10). Made-up land west and south-west of Pallet Town where the generator had open sea; reached by the trail over Pallet's west ridge, which is the overlook.",
+ "name": "Pallet Coast",
+ "seed": 11,
+ "bounds": [
+  -790,
+  318,
+  -500,
+  624
+ ],
+ "filler": [
+  [
+   -1024,
+   318,
+   -546.5,
+   700
+  ],
+  [
+   -546.5,
+   411.5,
+   -500,
+   700
+  ]
+ ],
+ "coast": [
+  [
+   -540,
+   336
+  ],
+  [
+   -600,
+   330
+  ],
+  [
+   -662,
+   336
+  ],
+  [
+   -716,
+   350
+  ],
+  [
+   -748,
+   378
+  ],
+  [
+   -736,
+   410
+  ],
+  [
+   -758,
+   438
+  ],
+  [
+   -772,
+   474
+  ],
+  [
+   -766,
+   512
+  ],
+  [
+   -752,
+   544
+  ],
+  [
+   -760,
+   572
+  ],
+  [
+   -742,
+   590
+  ],
+  [
+   -716,
+   584
+  ],
+  [
+   -700,
+   600
+  ],
+  [
+   -672,
+   578
+  ],
+  [
+   -642,
+   596
+  ],
+  [
+   -604,
+   612
+  ],
+  [
+   -566,
+   602
+  ],
+  [
+   -534,
+   588
+  ],
+  [
+   -514,
+   562
+  ],
+  [
+   -510,
+   522
+  ],
+  [
+   -522,
+   474
+  ],
+  [
+   -512,
+   436
+  ],
+  [
+   -506,
+   410
+  ],
+  [
+   -540,
+   410
+  ]
+ ],
+ "ragged": 5.0,
+ "beach": 13,
+ "inland": 0.014,
+ "seam": 24,
+ "entrance": [
+  -538.0,
+  372.0
+ ],
+ "overlook": [
+  -497.0,
+  367.0
+ ],
+ "levels": [
+  2,
+  12,
+  45
+ ],
+ "max_wild": 26,
+ "budget": {
+  "instances": 600
+ },
+ "biomes": [
+  {
+   "name": "sea meadow",
+   "at": [
+    -618,
+    398
+   ],
+   "r": 66,
+   "ground": [
+    5,
+    11
+   ],
+   "lift": 1.2,
+   "amp": 0.7,
+   "wave": 18,
+   "tall_grass": 0.34,
+   "short_grass": 0.5,
+   "spawners": 11,
+   "gap": 17,
+   "radius": 7,
+   "counts": [
+    1,
+    1,
+    2,
+    2,
+    4
+   ],
+   "behave": "graze",
+   "table": [
+    {
+     "dex": 16,
+     "name": "PIDGEY",
+     "w": 26,
+     "behave": "flock",
+     "speed": 1.2
+    },
+    {
+     "dex": 19,
+     "name": "RATTATA",
+     "w": 22,
+     "behave": "skittish",
+     "speed": 1.5
+    },
+    {
+     "dex": 29,
+     "name": "NIDORAN♀",
+     "w": 12,
+     "speed": 1.1
+    },
+    {
+     "dex": 32,
+     "name": "NIDORAN♂",
+     "w": 12,
+     "behave": "aggressive",
+     "speed": 1.3
+    },
+    {
+     "dex": 43,
+     "name": "ODDISH",
+     "w": 14,
+     "time": "night",
+     "speed": 0.8
+    },
+    {
+     "dex": 69,
+     "name": "BELLSPROUT",
+     "w": 14,
+     "speed": 0.8
+    }
+   ]
+  },
+  {
+   "name": "dunes",
+   "at": [
+    -668,
+    496
+   ],
+   "r": 60,
+   "ground": [
+    16,
+    16
+   ],
+   "relief": "dunes",
+   "lift": 1.6,
+   "amp": 3.0,
+   "wave": 8,
+   "short_grass": 0.0,
+   "spawners": 8,
+   "gap": 20,
+   "radius": 6,
+   "counts": [
+    1,
+    1,
+    2
+   ],
+   "behave": "skittish",
+   "table": [
+    {
+     "dex": 27,
+     "name": "SANDSHREW",
+     "w": 34,
+     "behave": "skittish",
+     "speed": 1.5
+    },
+    {
+     "dex": 50,
+     "name": "DIGLETT",
+     "w": 26,
+     "behave": "skittish",
+     "speed": 1.6
+    },
+    {
+     "dex": 21,
+     "name": "SPEAROW",
+     "w": 24,
+     "behave": "aggressive",
+     "speed": 1.6
+    },
+    {
+     "dex": 52,
+     "name": "MEOWTH",
+     "w": 16,
+     "time": "night",
+     "behave": "skittish",
+     "speed": 1.5
+    }
+   ]
+  },
+  {
+   "name": "shore",
+   "at": [
+    -720,
+    430
+   ],
+   "r": 30,
+   "ground": [
+    16,
+    16
+   ],
+   "spawners": 7,
+   "gap": 22,
+   "radius": 6,
+   "counts": [
+    1,
+    1,
+    2
+   ],
+   "behave": "sleep",
+   "table": [
+    {
+     "dex": 98,
+     "name": "KRABBY",
+     "w": 36,
+     "behave": "graze",
+     "speed": 1.0
+    },
+    {
+     "dex": 90,
+     "name": "SHELLDER",
+     "w": 20,
+     "behave": "sleep",
+     "speed": 0.5
+    },
+    {
+     "dex": 79,
+     "name": "SLOWPOKE",
+     "w": 22,
+     "behave": "sleep",
+     "speed": 0.5
+    },
+    {
+     "dex": 54,
+     "name": "PSYDUCK",
+     "w": 18,
+     "behave": "graze",
+     "speed": 0.9
+    },
+    {
+     "dex": 7,
+     "name": "SQUIRTLE",
+     "w": 4,
+     "behave": "skittish",
+     "speed": 1.2
+    }
+   ]
+  },
+  {
+   "name": "tide pools",
+   "at": [
+    -598,
+    572
+   ],
+   "r": 46,
+   "ground": [
+    43,
+    16
+   ],
+   "relief": "flats",
+   "y": 0.62,
+   "pools": 13,
+   "spawners": 6,
+   "gap": 18,
+   "radius": 5,
+   "counts": [
+    1,
+    1,
+    2
+   ],
+   "behave": "graze",
+   "table": [
+    {
+     "dex": 98,
+     "name": "KRABBY",
+     "w": 34,
+     "speed": 1.0
+    },
+    {
+     "dex": 120,
+     "name": "STARYU",
+     "w": 26,
+     "behave": "sleep",
+     "speed": 0.5
+    },
+    {
+     "dex": 60,
+     "name": "POLIWAG",
+     "w": 22,
+     "behave": "skittish",
+     "speed": 1.2
+    },
+    {
+     "dex": 54,
+     "name": "PSYDUCK",
+     "w": 18,
+     "speed": 0.9
+    }
+   ]
+  },
+  {
+   "name": "copse",
+   "at": [
+    -590,
+    350
+   ],
+   "r": 26,
+   "ground": [
+    11,
+    3
+   ],
+   "lift": 1.8,
+   "amp": 0.5,
+   "short_grass": 0.4,
+   "spawners": 3,
+   "gap": 16,
+   "radius": 5,
+   "counts": [
+    1,
+    2
+   ],
+   "behave": "sleep",
+   "table": [
+    {
+     "dex": 43,
+     "name": "ODDISH",
+     "w": 30,
+     "behave": "sleep",
+     "speed": 0.8
+    },
+    {
+     "dex": 69,
+     "name": "BELLSPROUT",
+     "w": 30,
+     "speed": 0.8
+    },
+    {
+     "dex": 16,
+     "name": "PIDGEY",
+     "w": 40,
+     "behave": "flock",
+     "speed": 1.2
+    }
+   ]
+  }
+ ],
+ "hills": [
+  {
+   "at": [
+    -586,
+    444
+   ],
+   "r": 20,
+   "h": 4.2,
+   "_why": "a knoll with the meadow's great tree"
+  },
+  {
+   "at": [
+    -746,
+    566
+   ],
+   "r": 13,
+   "h": 10.5,
+   "_why": "the lighthouse rock on the headland"
+  },
+  {
+   "at": [
+    -754,
+    548
+   ],
+   "r": 16,
+   "h": 3.5
+  },
+  {
+   "at": [
+    -700,
+    470
+   ],
+   "r": 22,
+   "h": 2.5,
+   "_why": "the dune field's high dune"
+  },
+  {
+   "at": [
+    -640,
+    540
+   ],
+   "r": 24,
+   "h": -1.2,
+   "_why": "a slack between the dunes and the tide flats"
+  },
+  {
+   "at": [
+    -560,
+    500
+   ],
+   "r": 26,
+   "h": 3.0,
+   "_why": "a bluff over the south-east cove"
+  },
+  {
+   "at": [
+    -548,
+    470
+   ],
+   "r": 14,
+   "h": 3.2
+  }
+ ],
+ "landmarks": [
+  {
+   "name": "the old lighthouse rock",
+   "model": "objects_un_lighthouse01",
+   "at": [
+    -746,
+    566
+   ],
+   "scale": 0.42,
+   "block": 3.2,
+   "reach": 14
+  },
+  {
+   "name": "the great tree",
+   "model": "plants_me_tree_oak06",
+   "at": [
+    -586,
+    444
+   ],
+   "scale": 1.5,
+   "block": 1.0
+  },
+  {
+   "name": "the wreck",
+   "model": "la_objects_area03_shipwreck01",
+   "at": [
+    -702,
+    522
+   ],
+   "rot": 35,
+   "block": 3.0,
+   "sink": 0.3,
+   "reach": 9
+  },
+  {
+   "name": "the tide arch",
+   "model": "la_ground_rockbridge01",
+   "at": [
+    -606,
+    578
+   ],
+   "rot": 70,
+   "scale": 0.9,
+   "block": 1.5,
+   "reach": 9
+  }
+ ],
+ "trails": [
+  [
+   [
+    -540,
+    372
+   ],
+   [
+    -562,
+    384
+   ],
+   [
+    -586,
+    440
+   ]
+  ],
+  [
+   [
+    -586,
+    440
+   ],
+   [
+    -618,
+    470
+   ],
+   [
+    -664,
+    500
+   ],
+   [
+    -700,
+    518
+   ]
+  ],
+  [
+   [
+    -618,
+    470
+   ],
+   [
+    -606,
+    530
+   ],
+   [
+    -604,
+    570
+   ]
+  ],
+  [
+   [
+    -700,
+    518
+   ],
+   [
+    -736,
+    548
+   ],
+   [
+    -744,
+    556
+   ]
+  ],
+  [
+   [
+    -562,
+    384
+   ],
+   [
+    -590,
+    360
+   ]
+  ],
+  [
+   [
+    -586,
+    440
+   ],
+   [
+    -640,
+    410
+   ],
+   [
+    -700,
+    420
+   ]
+  ]
+ ],
+ "scatter": [
+  {
+   "models": [
+    "plants_me_tree_palm01",
+    "plants_me_tree_palm02"
+   ],
+   "tree": true,
+   "n": 26,
+   "biome": [
+    "shore",
+    "dunes",
+    "tide pools"
+   ],
+   "coast": [
+    9,
+    26
+   ],
+   "gap": 11,
+   "scale": [
+    0.8,
+    1.1
+   ],
+   "slope": 0.4
+  },
+  {
+   "models": [
+    "plants_me_tree_oak03",
+    "plants_me_tree_oak02",
+    "plants_me_tree_beech04"
+   ],
+   "tree": true,
+   "n": 16,
+   "biome": [
+    "copse"
+   ],
+   "gap": 6,
+   "scale": [
+    0.7,
+    0.95
+   ]
+  },
+  {
+   "models": [
+    "plants_me_tree_oak03"
+   ],
+   "tree": true,
+   "n": 7,
+   "biome": [
+    "sea meadow"
+   ],
+   "gap": 26,
+   "scale": [
+    0.7,
+    0.9
+   ],
+   "coast": [
+    30,
+    400
+   ]
+  },
+  {
+   "models": [
+    "la_ground_area03_comrock01",
+    "la_ground_rock01_gray",
+    "la_ground_rock05_gray"
+   ],
+   "n": 34,
+   "biome": [
+    "tide pools",
+    "shore"
+   ],
+   "gap": 7,
+   "scale": [
+    0.25,
+    0.6
+   ],
+   "block": 1.3,
+   "cat": "rock",
+   "slope": 0.9,
+   "sink": 0.3
+  },
+  {
+   "models": [
+    "la_ground_rock05_gray",
+    "la_ground_area03_comrock01"
+   ],
+   "n": 12,
+   "biome": [
+    "dunes",
+    "sea meadow",
+    "copse"
+   ],
+   "gap": 22,
+   "scale": [
+    0.3,
+    0.55
+   ],
+   "block": 1.4,
+   "cat": "rock",
+   "slope": 0.9,
+   "sink": 0.3
+  },
+  {
+   "models": [
+    "plants_un_a_w13rock01"
+   ],
+   "n": 40,
+   "biome": [
+    "tide pools",
+    "shore",
+    "dunes"
+   ],
+   "gap": 4,
+   "scale": [
+    0.3,
+    0.8
+   ],
+   "cat": "rock",
+   "slope": 0.9
+  },
+  {
+   "models": [
+    "la_objects_area03_common_driftwood01",
+    "la_objects_area03_common_driftwood02"
+   ],
+   "n": 10,
+   "biome": [
+    "shore",
+    "dunes",
+    "tide pools"
+   ],
+   "coast": [
+    3,
+    12
+   ],
+   "gap": 18,
+   "scale": [
+    0.7,
+    1.0
+   ],
+   "cat": "driftwood",
+   "block": 0.8
+  },
+  {
+   "models": [
+    "la_plants_area03_grass02",
+    "la_plants_area03_grass07"
+   ],
+   "n": 90,
+   "biome": [
+    "dunes",
+    "shore"
+   ],
+   "coast": [
+    8,
+    200
+   ],
+   "gap": 2.4,
+   "scale": [
+    0.8,
+    1.3
+   ],
+   "cat": "dune grass"
+  },
+  {
+   "models": [
+    "plants_un_cliffgrass01"
+   ],
+   "n": 40,
+   "biome": [
+    "tide pools",
+    "shore"
+   ],
+   "coast": [
+    2,
+    14
+   ],
+   "gap": 3,
+   "scale": [
+    0.3,
+    0.45
+   ],
+   "cat": "reeds"
+  },
+  {
+   "models": [
+    "plants_me_bush01",
+    "plants_un_shrub01"
+   ],
+   "n": 34,
+   "biome": [
+    "sea meadow",
+    "copse"
+   ],
+   "gap": 7,
+   "scale": [
+    0.9,
+    1.3
+   ],
+   "cat": "bush",
+   "block": 0.6
+  },
+  {
+   "models": [
+    "plants_me_cosmos01_yellow",
+    "plants_me_amapola02_red",
+    "plants_me_cosmos02_blue",
+    "plants_me_rockpurslane01_purple"
+   ],
+   "n": 150,
+   "biome": [
+    "sea meadow"
+   ],
+   "gap": 1.6,
+   "scale": [
+    0.85,
+    1.2
+   ],
+   "cat": "flower"
+  },
+  {
+   "models": [
+    "la_ground_stump01"
+   ],
+   "n": 5,
+   "biome": [
+    "copse",
+    "sea meadow"
+   ],
+   "gap": 14,
+   "scale": [
+    0.8,
+    1.1
+   ],
+   "cat": "stump",
+   "block": 0.6
+  }
+ ],
+ "swimmers": [
+  {
+   "dex": 72,
+   "w": 40,
+   "min": 5,
+   "max": 9,
+   "speed": 0.9
+  },
+  {
+   "dex": 129,
+   "w": 30,
+   "min": 5,
+   "max": 8,
+   "speed": 0.8
+  },
+  {
+   "dex": 116,
+   "w": 18,
+   "min": 6,
+   "max": 10,
+   "speed": 0.9
+  },
+  {
+   "dex": 118,
+   "w": 12,
+   "min": 6,
+   "max": 10,
+   "speed": 1.0
+  }
+ ],
+ "strong": {
+  "dex": 99,
+  "lv": 28,
+  "speed": 1.6,
+  "scale": 1.25,
+  "path": [
+   [
+    -728,
+    470
+   ],
+   [
+    -742,
+    500
+   ],
+   [
+    -736,
+    530
+   ],
+   [
+    -716,
+    548
+   ],
+   [
+    -726,
+    510
+   ]
+  ],
+  "_why": "a big Kingler patrolling the beach below the lighthouse rock: seen from the overlook, easy to walk round"
+ },
+ "items": [
+  {
+   "item": 17,
+   "name": "Potion",
+   "at": [
+    -592,
+    446
+   ]
+  },
+  {
+   "item": 4,
+   "name": "Poké Ball",
+   "at": [
+    -706,
+    526
+   ]
+  },
+  {
+   "item": 88,
+   "name": "Pearl",
+   "at": [
+    -611,
+    582
+   ]
+  },
+  {
+   "item": 3,
+   "name": "Great Ball",
+   "at": [
+    -738,
+    558
+   ]
+  },
+  {
+   "item": 18,
+   "name": "Antidote",
+   "at": [
+    -600,
+    344
+   ]
+  },
+  {
+   "item": 90,
+   "name": "Stardust",
+   "at": [
+    -556,
+    502
+   ]
+  }
+ ],
+ "berries": [
+  {
+   "at": [
+    -640,
+    386
+   ],
+   "item": 155,
+   "name": "Oran Berry",
+   "n": 2
+  },
+  {
+   "at": [
+    -572,
+    412
+   ],
+   "item": 151,
+   "name": "Pecha Berry",
+   "n": 2
+  },
+  {
+   "at": [
+    -652,
+    452
+   ],
+   "item": 149,
+   "name": "Cheri Berry",
+   "n": 2
+  }
+ ],
+ "camp": {
+  "at": [
+   -584,
+   356
+  ],
+  "pieces": [
+   {
+    "model": "la_objects_camp01",
+    "at": [
+     0,
+     -2.6
+    ],
+    "rot": 180,
+    "block": 2.0
+   },
+   {
+    "model": "la_objects_camp02_bonfire",
+    "at": [
+     0.4,
+     1.4
+    ],
+    "block": 0.6
+   },
+   {
+    "model": "la_ground_stump01",
+    "at": [
+     -1.6,
+     1.8
+    ],
+    "block": 0.5
+   }
+  ]
+ }
+}

@@ -11065,7 +11065,7 @@
    "model": "plants_me_amapola02_red",
    "pos": [
     -449.11,
-    3.74,
+    3.15,
     329.79
    ],
    "rot": 1.19,
@@ -11076,7 +11076,7 @@
    "model": "plants_me_amapola02_red",
    "pos": [
     -449.36,
-    3.79,
+    3.26,
     329.81
    ],
    "rot": 2.9,
@@ -11087,7 +11087,7 @@
    "model": "plants_me_amapola02_red",
    "pos": [
     -449.01,
-    3.73,
+    3.13,
     329.6
    ],
    "rot": 4.47,
@@ -11098,7 +11098,7 @@
    "model": "plants_me_cosmos01_yellow",
    "pos": [
     -448.33,
-    3.62,
+    2.88,
     329.39
    ],
    "rot": 5.49,
@@ -11109,7 +11109,7 @@
    "model": "plants_me_cosmos01_yellow",
    "pos": [
     -448.61,
-    3.66,
+    2.97,
     329.64
    ],
    "rot": 5.65,
@@ -11120,7 +11120,7 @@
    "model": "plants_me_amapola02_red",
    "pos": [
     -451.09,
-    2.94,
+    3.46,
     336.73
    ],
    "rot": 1.38,
@@ -11131,7 +11131,7 @@
    "model": "plants_me_amapola02_red",
    "pos": [
     -451.58,
-    2.92,
+    3.61,
     337.42
    ],
    "rot": 5.61,
@@ -11142,7 +11142,7 @@
    "model": "plants_me_amapola02_red",
    "pos": [
     -451.64,
-    2.94,
+    3.64,
     337.4
    ],
    "rot": 4.88,
@@ -11153,7 +11153,7 @@
    "model": "plants_me_cosmos01_yellow",
    "pos": [
     -451.38,
-    2.97,
+    3.58,
     336.89
    ],
    "rot": 2.9,
@@ -11164,7 +11164,7 @@
    "model": "plants_me_cosmos01_yellow",
    "pos": [
     -451.02,
-    2.69,
+    3.29,
     337.95
    ],
    "rot": 5.57,
@@ -48932,7 +48932,7 @@
    "model": "objects_un_t01fence02",
    "pos": [
     -449.25,
-    5.2,
+    5.42,
     306.69
    ],
    "rot": 4.7124,
@@ -48952,7 +48952,7 @@
    "model": "objects_un_t01fence02",
    "pos": [
     -449.25,
-    5.06,
+    5.38,
     309.06
    ],
    "rot": 4.7124,
@@ -48972,7 +48972,7 @@
    "model": "objects_un_t01fence02",
    "pos": [
     -449.25,
-    5.08,
+    5.38,
     311.44
    ],
    "rot": 4.7124,
@@ -48992,7 +48992,7 @@
    "model": "objects_un_t01fence02",
    "pos": [
     -449.25,
-    5.08,
+    5.26,
     313.81
    ],
    "rot": 4.7124,
@@ -49012,7 +49012,7 @@
    "model": "objects_un_t01fence02",
    "pos": [
     -449.25,
-    4.76,
+    4.32,
     320.69
    ],
    "rot": 4.7124,
@@ -49032,7 +49032,7 @@
    "model": "objects_un_t01fence02",
    "pos": [
     -449.25,
-    4.38,
+    3.87,
     323.06
    ],
    "rot": 4.7124,
@@ -49052,7 +49052,7 @@
    "model": "objects_un_t01fence02",
    "pos": [
     -449.25,
-    4.13,
+    3.57,
     325.44
    ],
    "rot": 4.7124,
@@ -49072,88 +49072,8 @@
    "model": "objects_un_t01fence02",
    "pos": [
     -449.25,
-    3.93,
+    3.41,
     327.81
-   ],
-   "rot": 4.7124,
-   "scale": 1.0,
-   "town": "town001",
-   "dress": "town001",
-   "cat": "fence",
-   "sx": 0.998,
-   "wash": [
-    0.96,
-    0.95,
-    0.92,
-    0.88
-   ]
-  },
-  {
-   "model": "objects_un_t01fence02",
-   "pos": [
-    -449.25,
-    2.85,
-    335.19
-   ],
-   "rot": 4.7124,
-   "scale": 1.0,
-   "town": "town001",
-   "dress": "town001",
-   "cat": "fence",
-   "sx": 0.998,
-   "wash": [
-    0.96,
-    0.95,
-    0.92,
-    0.88
-   ]
-  },
-  {
-   "model": "objects_un_t01fence02",
-   "pos": [
-    -449.25,
-    2.36,
-    337.56
-   ],
-   "rot": 4.7124,
-   "scale": 1.0,
-   "town": "town001",
-   "dress": "town001",
-   "cat": "fence",
-   "sx": 0.998,
-   "wash": [
-    0.96,
-    0.95,
-    0.92,
-    0.88
-   ]
-  },
-  {
-   "model": "objects_un_t01fence02",
-   "pos": [
-    -449.25,
-    2.12,
-    339.94
-   ],
-   "rot": 4.7124,
-   "scale": 1.0,
-   "town": "town001",
-   "dress": "town001",
-   "cat": "fence",
-   "sx": 0.998,
-   "wash": [
-    0.96,
-    0.95,
-    0.92,
-    0.88
-   ]
-  },
-  {
-   "model": "objects_un_t01fence02",
-   "pos": [
-    -449.25,
-    2.11,
-    342.31
    ],
    "rot": 4.7124,
    "scale": 1.0,
@@ -51377,7 +51297,7 @@
    "model": "objects_un_bench01",
    "pos": [
     -444.2,
-    2.2,
+    2.19,
     351.0
    ],
    "rot": 1.5708,
@@ -51390,7 +51310,7 @@
    "model": "plants_me_tree_orange01",
    "pos": [
     -445.0,
-    2.2,
+    2.18,
     357.5
    ],
    "rot": 0.0,
@@ -51418,7 +51338,7 @@
    "model": "objects_un_barrel01",
    "pos": [
     -445.2,
-    2.16,
+    2.22,
     361.2
    ],
    "rot": 0.0,
@@ -52020,7 +51940,7 @@
    "model": "plants_me_cosmos02_blue",
    "pos": [
     -445.93,
-    1.17,
+    1.12,
     338.23
    ],
    "rot": 5.3332,
@@ -52033,24 +51953,11 @@
    "model": "plants_me_rockpurslane01_purple",
    "pos": [
     -445.08,
-    1.02,
+    0.99,
     338.35
    ],
    "rot": 5.1042,
    "scale": 0.981,
-   "town": "town001",
-   "dress": "town001",
-   "cat": "flower"
-  },
-  {
-   "model": "plants_me_cosmos02_blue",
-   "pos": [
-    -447.42,
-    1.92,
-    337.8
-   ],
-   "rot": 1.497,
-   "scale": 1.139,
    "town": "town001",
    "dress": "town001",
    "cat": "flower"
@@ -52759,14 +52666,84 @@
    "block": 0.3
   },
   {
+   "model": "objects_un_t01lamp01",
+   "pos": [
+    -459.37,
+    4.5,
+    345.7
+   ],
+   "rot": 4.9907,
+   "scale": 1.0,
+   "town": "town001",
+   "dress": "town001",
+   "cat": "street_lamp",
+   "block": 0.3
+  },
+  {
+   "model": "objects_un_t01lamp01",
+   "pos": [
+    -473.4,
+    6.59,
+    354.21
+   ],
+   "rot": 2.0344,
+   "scale": 1.0,
+   "town": "town001",
+   "dress": "town001",
+   "cat": "street_lamp",
+   "block": 0.3
+  },
+  {
+   "model": "objects_un_t01lamp01",
+   "pos": [
+    -490.25,
+    8.39,
+    360.88
+   ],
+   "rot": 5.3004,
+   "scale": 1.0,
+   "town": "town001",
+   "dress": "town001",
+   "cat": "street_lamp",
+   "block": 0.3
+  },
+  {
+   "model": "objects_un_t01lamp01",
+   "pos": [
+    -508.27,
+    4.8,
+    370.33
+   ],
+   "rot": 1.743,
+   "scale": 1.0,
+   "town": "town001",
+   "dress": "town001",
+   "cat": "street_lamp",
+   "block": 0.3
+  },
+  {
+   "model": "objects_un_t01lamp01",
+   "pos": [
+    -531.06,
+    4.65,
+    370.15
+   ],
+   "rot": 4.7578,
+   "scale": 1.0,
+   "town": "town001",
+   "dress": "town001",
+   "cat": "street_lamp",
+   "block": 0.3
+  },
+  {
    "model": "plants_un_shrub01",
    "pos": [
-    -457.81,
-    7.8,
-    302.91
+    -457.53,
+    7.86,
+    300.25
    ],
-   "rot": 4.7832,
-   "scale": 0.928,
+   "rot": 6.0077,
+   "scale": 1.078,
    "town": "town001",
    "dress": "town001",
    "cat": "bush",
@@ -52774,41 +52751,55 @@
   },
   {
    "model": "plants_me_bush01",
+   "pos": [
+    -457.91,
+    8.27,
+    305.96
+   ],
+   "rot": 5.6196,
+   "scale": 1.204,
+   "town": "town001",
+   "dress": "town001",
+   "cat": "bush",
+   "block": 0.6
+  },
+  {
+   "model": "plants_un_shrub01",
+   "pos": [
+    -458.04,
+    8.15,
+    312.11
+   ],
+   "rot": 4.8699,
+   "scale": 1.145,
+   "town": "town001",
+   "dress": "town001",
+   "cat": "bush",
+   "block": 0.6
+  },
+  {
+   "model": "plants_un_shrub01",
+   "pos": [
+    -458.46,
+    8.01,
+    316.99
+   ],
+   "rot": 0.025,
+   "scale": 1.192,
+   "town": "town001",
+   "dress": "town001",
+   "cat": "bush",
+   "block": 0.6
+  },
+  {
+   "model": "plants_un_shrub01",
    "pos": [
     -457.35,
-    7.38,
-    306.92
+    6.8,
+    321.18
    ],
-   "rot": 5.5706,
-   "scale": 1.052,
-   "town": "town001",
-   "dress": "town001",
-   "cat": "bush",
-   "block": 0.6
-  },
-  {
-   "model": "plants_un_shrub01",
-   "pos": [
-    -458.48,
-    8.02,
-    313.39
-   ],
-   "rot": 6.0212,
-   "scale": 1.09,
-   "town": "town001",
-   "dress": "town001",
-   "cat": "bush",
-   "block": 0.6
-  },
-  {
-   "model": "plants_un_shrub01",
-   "pos": [
-    -457.57,
-    7.66,
-    315.97
-   ],
-   "rot": 5.0927,
-   "scale": 1.158,
+   "rot": 4.463,
+   "scale": 1.047,
    "town": "town001",
    "dress": "town001",
    "cat": "bush",
@@ -52817,40 +52808,12 @@
   {
    "model": "plants_me_bush01",
    "pos": [
-    -458.48,
-    7.26,
-    322.93
+    -457.98,
+    6.24,
+    326.82
    ],
-   "rot": 1.2143,
-   "scale": 0.913,
-   "town": "town001",
-   "dress": "town001",
-   "cat": "bush",
-   "block": 0.6
-  },
-  {
-   "model": "plants_un_shrub01",
-   "pos": [
-    -457.86,
-    6.34,
-    327.72
-   ],
-   "rot": 4.9335,
-   "scale": 1.236,
-   "town": "town001",
-   "dress": "town001",
-   "cat": "bush",
-   "block": 0.6
-  },
-  {
-   "model": "plants_un_shrub01",
-   "pos": [
-    -457.77,
-    5.82,
-    331.25
-   ],
-   "rot": 4.8363,
-   "scale": 1.257,
+   "rot": 1.3614,
+   "scale": 1.18,
    "town": "town001",
    "dress": "town001",
    "cat": "bush",
@@ -52859,12 +52822,12 @@
   {
    "model": "plants_me_bush01",
    "pos": [
-    -457.37,
-    4.62,
-    337.24
+    -457.58,
+    5.55,
+    333.36
    ],
-   "rot": 6.1613,
-   "scale": 1.136,
+   "rot": 5.9946,
+   "scale": 0.972,
    "town": "town001",
    "dress": "town001",
    "cat": "bush",
@@ -52873,26 +52836,12 @@
   {
    "model": "plants_un_shrub01",
    "pos": [
-    -457.78,
-    4.5,
-    344.64
+    -458.13,
+    4.26,
+    357.96
    ],
-   "rot": 5.8447,
-   "scale": 1.056,
-   "town": "town001",
-   "dress": "town001",
-   "cat": "bush",
-   "block": 0.6
-  },
-  {
-   "model": "plants_me_bush01",
-   "pos": [
-    -458.27,
-    3.61,
-    355.68
-   ],
-   "rot": 4.8343,
-   "scale": 1.235,
+   "rot": 5.859,
+   "scale": 0.988,
    "town": "town001",
    "dress": "town001",
    "cat": "bush",
@@ -52901,54 +52850,12 @@
   {
    "model": "plants_un_shrub01",
    "pos": [
-    -458.18,
-    3.86,
-    359.28
+    -458.13,
+    4.91,
+    361.49
    ],
-   "rot": 0.2767,
-   "scale": 1.279,
-   "town": "town001",
-   "dress": "town001",
-   "cat": "bush",
-   "block": 0.6
-  },
-  {
-   "model": "plants_un_shrub01",
-   "pos": [
-    -384.12,
-    2.13,
-    362.1
-   ],
-   "rot": 5.6345,
-   "scale": 1.146,
-   "town": "town001",
-   "dress": "town001",
-   "cat": "bush",
-   "block": 0.6
-  },
-  {
-   "model": "plants_me_bush01",
-   "pos": [
-    -384.71,
-    1.7,
-    357.88
-   ],
-   "rot": 5.6984,
-   "scale": 0.901,
-   "town": "town001",
-   "dress": "town001",
-   "cat": "bush",
-   "block": 0.6
-  },
-  {
-   "model": "plants_un_shrub01",
-   "pos": [
-    -384.69,
-    1.87,
-    353.33
-   ],
-   "rot": 0.4794,
-   "scale": 1.154,
+   "rot": 5.4671,
+   "scale": 1.068,
    "town": "town001",
    "dress": "town001",
    "cat": "bush",
@@ -52958,11 +52865,95 @@
    "model": "plants_me_bush01",
    "pos": [
     -384.67,
-    2.52,
-    347.3
+    1.94,
+    361.05
    ],
-   "rot": 1.7555,
-   "scale": 0.933,
+   "rot": 0.1842,
+   "scale": 1.093,
+   "town": "town001",
+   "dress": "town001",
+   "cat": "bush",
+   "block": 0.6
+  },
+  {
+   "model": "plants_me_bush01",
+   "pos": [
+    -384.69,
+    1.69,
+    356.92
+   ],
+   "rot": 3.5381,
+   "scale": 1.188,
+   "town": "town001",
+   "dress": "town001",
+   "cat": "bush",
+   "block": 0.6
+  },
+  {
+   "model": "plants_un_shrub01",
+   "pos": [
+    -384.99,
+    2.06,
+    351.07
+   ],
+   "rot": 3.1503,
+   "scale": 1.217,
+   "town": "town001",
+   "dress": "town001",
+   "cat": "bush",
+   "block": 0.6
+  },
+  {
+   "model": "plants_me_bush01",
+   "pos": [
+    -384.13,
+    2.77,
+    346.3
+   ],
+   "rot": 3.3662,
+   "scale": 1.175,
+   "town": "town001",
+   "dress": "town001",
+   "cat": "bush",
+   "block": 0.6
+  },
+  {
+   "model": "plants_un_shrub01",
+   "pos": [
+    -384.85,
+    2.7,
+    342.81
+   ],
+   "rot": 1.9715,
+   "scale": 1.001,
+   "town": "town001",
+   "dress": "town001",
+   "cat": "bush",
+   "block": 0.6
+  },
+  {
+   "model": "plants_me_bush01",
+   "pos": [
+    -384.38,
+    3.48,
+    336.91
+   ],
+   "rot": 0.7481,
+   "scale": 1.262,
+   "town": "town001",
+   "dress": "town001",
+   "cat": "bush",
+   "block": 0.6
+  },
+  {
+   "model": "plants_un_shrub01",
+   "pos": [
+    -384.15,
+    4.38,
+    332.14
+   ],
+   "rot": 3.8596,
+   "scale": 1.063,
    "town": "town001",
    "dress": "town001",
    "cat": "bush",
@@ -52972,8 +52963,8 @@
    "model": "plants_me_bush01",
    "pos": [
     -384.11,
-    3.1,
-    340.14
+    6.41,
+    309.81
    ],
    "rot": 1.6527,
    "scale": 0.923,
@@ -52983,42 +52974,14 @@
    "block": 0.6
   },
   {
-   "model": "plants_me_bush01",
-   "pos": [
-    -384.09,
-    4.83,
-    330.33
-   ],
-   "rot": 3.3825,
-   "scale": 1.155,
-   "town": "town001",
-   "dress": "town001",
-   "cat": "bush",
-   "block": 0.6
-  },
-  {
-   "model": "plants_me_bush01",
-   "pos": [
-    -384.43,
-    6.24,
-    308.32
-   ],
-   "rot": 0.4983,
-   "scale": 0.917,
-   "town": "town001",
-   "dress": "town001",
-   "cat": "bush",
-   "block": 0.6
-  },
-  {
    "model": "plants_un_shrub01",
    "pos": [
-    -384.79,
-    5.79,
-    304.06
+    -384.84,
+    5.81,
+    304.44
    ],
-   "rot": 3.3801,
-   "scale": 0.952,
+   "rot": 3.7581,
+   "scale": 1.1,
    "town": "town001",
    "dress": "town001",
    "cat": "bush",
@@ -53027,39 +52990,11 @@
   {
    "model": "plants_me_bush01",
    "pos": [
-    -392.72,
-    5.13,
-    298.64
+    -390.06,
+    4.88,
+    299.2
    ],
-   "rot": 3.6682,
-   "scale": 1.019,
-   "town": "town001",
-   "dress": "town001",
-   "cat": "bush",
-   "block": 0.6
-  },
-  {
-   "model": "plants_un_shrub01",
-   "pos": [
-    -398.34,
-    4.89,
-    299.52
-   ],
-   "rot": 0.0535,
-   "scale": 1.105,
-   "town": "town001",
-   "dress": "town001",
-   "cat": "bush",
-   "block": 0.6
-  },
-  {
-   "model": "plants_un_shrub01",
-   "pos": [
-    -403.97,
-    4.61,
-    298.99
-   ],
-   "rot": 1.2514,
+   "rot": 1.6912,
    "scale": 1.12,
    "town": "town001",
    "dress": "town001",
@@ -53069,11 +53004,67 @@
   {
    "model": "plants_me_bush01",
    "pos": [
-    -435.3,
-    5.82,
-    299.58
+    -395.78,
+    5.05,
+    299.41
    ],
-   "rot": 4.1165,
+   "rot": 4.9413,
+   "scale": 0.944,
+   "town": "town001",
+   "dress": "town001",
+   "cat": "bush",
+   "block": 0.6
+  },
+  {
+   "model": "plants_un_shrub01",
+   "pos": [
+    -401.64,
+    4.72,
+    299.42
+   ],
+   "rot": 1.7334,
+   "scale": 1.066,
+   "town": "town001",
+   "dress": "town001",
+   "cat": "bush",
+   "block": 0.6
+  },
+  {
+   "model": "plants_un_shrub01",
+   "pos": [
+    -405.76,
+    4.69,
+    299.59
+   ],
+   "rot": 5.2774,
+   "scale": 1.161,
+   "town": "town001",
+   "dress": "town001",
+   "cat": "bush",
+   "block": 0.6
+  },
+  {
+   "model": "plants_me_bush01",
+   "pos": [
+    -433.04,
+    5.96,
+    298.97
+   ],
+   "rot": 2.5696,
+   "scale": 1.167,
+   "town": "town001",
+   "dress": "town001",
+   "cat": "bush",
+   "block": 0.6
+  },
+  {
+   "model": "plants_me_bush01",
+   "pos": [
+    -438.49,
+    5.7,
+    299.56
+   ],
+   "rot": 1.1133,
    "scale": 1.065,
    "town": "town001",
    "dress": "town001",
@@ -53083,40 +53074,26 @@
   {
    "model": "plants_un_shrub01",
    "pos": [
-    -439.66,
-    5.55,
-    299.59
+    -442.17,
+    5.41,
+    299.15
    ],
-   "rot": 2.7927,
-   "scale": 0.994,
+   "rot": 2.7247,
+   "scale": 1.259,
    "town": "town001",
    "dress": "town001",
    "cat": "bush",
    "block": 0.6
   },
   {
-   "model": "plants_un_shrub01",
+   "model": "plants_me_bush01",
    "pos": [
-    -445.52,
-    5.79,
-    298.6
+    -446.54,
+    5.82,
+    299.66
    ],
-   "rot": 1.6505,
-   "scale": 1.045,
-   "town": "town001",
-   "dress": "town001",
-   "cat": "bush",
-   "block": 0.6
-  },
-  {
-   "model": "plants_un_shrub01",
-   "pos": [
-    -451.89,
-    6.96,
-    298.97
-   ],
-   "rot": 3.8971,
-   "scale": 0.995,
+   "rot": 4.0161,
+   "scale": 0.938,
    "town": "town001",
    "dress": "town001",
    "cat": "bush",
@@ -53125,28 +53102,43 @@
   {
    "model": "plants_un_cliffgrass01",
    "pos": [
-    -439.12,
-    1.15,
-    344.62
+    -424.83,
+    0.6,
+    344.71
    ],
-   "rot": 0.1935,
-   "scale": 0.36,
+   "rot": 0.457,
+   "scale": 0.405,
    "town": "town001",
    "dress": "town001",
    "cat": "reeds"
   },
   {
-   "model": "plants_un_cliffgrass01",
+   "model": "plants_un_a_w13rock01",
    "pos": [
-    -442.08,
+    -441.0,
+    1.96,
+    346.0
+   ],
+   "rot": 6.0364,
+   "scale": 0.334,
+   "town": "town001",
+   "dress": "town001",
+   "cat": "rock",
+   "block": 0.5
+  },
+  {
+   "model": "plants_un_a_w13rock01",
+   "pos": [
+    -442.0,
     2.15,
-    362.72
+    361.0
    ],
-   "rot": 5.9949,
-   "scale": 0.344,
+   "rot": 2.8339,
+   "scale": 0.354,
    "town": "town001",
    "dress": "town001",
-   "cat": "reeds"
+   "cat": "rock",
+   "block": 0.5
   },
   {
    "model": "plants_un_plant04_green",
@@ -53282,7 +53274,7 @@
    "model": "plants_un_plant04_green",
    "pos": [
     -444.61,
-    3.17,
+    3.18,
     314.38
    ],
    "rot": 2.3523,
@@ -53326,6 +53318,19 @@
    ],
    "rot": 5.216,
    "scale": 1.291,
+   "town": "town001",
+   "dress": "town001",
+   "cat": "scatter"
+  },
+  {
+   "model": "plants_un_plant04_green",
+   "pos": [
+    -444.97,
+    2.3,
+    323.82
+   ],
+   "rot": 3.1503,
+   "scale": 1.475,
    "town": "town001",
    "dress": "town001",
    "cat": "scatter"
@@ -53489,12 +53494,25 @@
   {
    "model": "plants_un_plant04_green",
    "pos": [
-    -413.35,
-    0.66,
-    348.4
+    -445.15,
+    2.19,
+    324.89
    ],
-   "rot": 1.3276,
-   "scale": 0.952,
+   "rot": 4.8075,
+   "scale": 1.032,
+   "town": "town001",
+   "dress": "town001",
+   "cat": "scatter"
+  },
+  {
+   "model": "plants_un_plant04_green",
+   "pos": [
+    -414.83,
+    1.6,
+    328.24
+   ],
+   "rot": 2.0884,
+   "scale": 1.464,
    "town": "town001",
    "dress": "town001",
    "cat": "scatter"
@@ -53671,19 +53689,6 @@
   {
    "model": "plants_un_plant04_green",
    "pos": [
-    -415.11,
-    1.58,
-    328.04
-   ],
-   "rot": 3.6823,
-   "scale": 1.495,
-   "town": "town001",
-   "dress": "town001",
-   "cat": "scatter"
-  },
-  {
-   "model": "plants_un_plant04_green",
-   "pos": [
     -441.95,
     2.99,
     314.05
@@ -53724,7 +53729,7 @@
    "model": "plants_un_plant04_green",
    "pos": [
     -445.06,
-    1.12,
+    1.08,
     336.8
    ],
    "rot": 4.9621,
@@ -53734,17 +53739,5053 @@
    "cat": "scatter"
   },
   {
-   "model": "plants_un_plant04_green",
+   "model": "objects_un_lighthouse01",
    "pos": [
-    -440.7,
-    2.56,
-    319.44
+    -746,
+    14.67,
+    566
    ],
-   "rot": 0.3526,
-   "scale": 1.128,
-   "town": "town001",
-   "dress": "town001",
-   "cat": "scatter"
+   "rot": 0.0,
+   "scale": 0.42,
+   "zone": "pallet_coast",
+   "cat": "landmark",
+   "block": 3.2
+  },
+  {
+   "model": "plants_me_tree_oak06",
+   "pos": [
+    -586,
+    8.47,
+    444
+   ],
+   "rot": 0.0,
+   "scale": 1.5,
+   "zone": "pallet_coast",
+   "cat": "landmark",
+   "block": 1.0
+  },
+  {
+   "model": "la_objects_area03_shipwreck01",
+   "pos": [
+    -702,
+    5.26,
+    522
+   ],
+   "rot": 0.6109,
+   "scale": 1.0,
+   "zone": "pallet_coast",
+   "cat": "landmark",
+   "block": 3.0
+  },
+  {
+   "model": "la_ground_rockbridge01",
+   "pos": [
+    -606,
+    0.64,
+    578
+   ],
+   "rot": 1.2217,
+   "scale": 0.9,
+   "zone": "pallet_coast",
+   "cat": "landmark",
+   "block": 1.5
+  },
+  {
+   "model": "la_ground_rock01_gray",
+   "pos": [
+    -700.79,
+    0.56,
+    588.91
+   ],
+   "rot": 5.622,
+   "scale": 0.487,
+   "zone": "pallet_coast",
+   "cat": "rock",
+   "block": 1.3
+  },
+  {
+   "model": "la_ground_area03_comrock01",
+   "pos": [
+    -565.56,
+    4.52,
+    502.5
+   ],
+   "rot": 5.8932,
+   "scale": 0.425,
+   "zone": "pallet_coast",
+   "cat": "rock",
+   "block": 1.3
+  },
+  {
+   "model": "la_ground_rock05_gray",
+   "pos": [
+    -704.5,
+    5.09,
+    452.8
+   ],
+   "rot": 0.2701,
+   "scale": 0.255,
+   "zone": "pallet_coast",
+   "cat": "rock",
+   "block": 1.3
+  },
+  {
+   "model": "la_ground_area03_comrock01",
+   "pos": [
+    -529.04,
+    0.54,
+    555.25
+   ],
+   "rot": 2.2895,
+   "scale": 0.315,
+   "zone": "pallet_coast",
+   "cat": "rock",
+   "block": 1.3
+  },
+  {
+   "model": "la_ground_rock05_gray",
+   "pos": [
+    -679.96,
+    3.87,
+    334.41
+   ],
+   "rot": 2.4718,
+   "scale": 0.379,
+   "zone": "pallet_coast",
+   "cat": "rock",
+   "block": 1.3
+  },
+  {
+   "model": "la_ground_rock05_gray",
+   "pos": [
+    -536.02,
+    0.24,
+    589.81
+   ],
+   "rot": 0.567,
+   "scale": 0.408,
+   "zone": "pallet_coast",
+   "cat": "rock",
+   "block": 1.3
+  },
+  {
+   "model": "la_ground_rock01_gray",
+   "pos": [
+    -527.43,
+    2.78,
+    494.97
+   ],
+   "rot": 2.6642,
+   "scale": 0.279,
+   "zone": "pallet_coast",
+   "cat": "rock",
+   "block": 1.3
+  },
+  {
+   "model": "la_ground_rock01_gray",
+   "pos": [
+    -743.9,
+    5.15,
+    577.58
+   ],
+   "rot": 6.2096,
+   "scale": 0.496,
+   "zone": "pallet_coast",
+   "cat": "rock",
+   "block": 1.3
+  },
+  {
+   "model": "la_ground_rock05_gray",
+   "pos": [
+    -632.29,
+    0.54,
+    597.61
+   ],
+   "rot": 0.513,
+   "scale": 0.485,
+   "zone": "pallet_coast",
+   "cat": "rock",
+   "block": 1.3
+  },
+  {
+   "model": "la_ground_rock01_gray",
+   "pos": [
+    -590.18,
+    0.36,
+    534.8
+   ],
+   "rot": 0.0015,
+   "scale": 0.535,
+   "zone": "pallet_coast",
+   "cat": "rock",
+   "block": 1.3
+  },
+  {
+   "model": "la_ground_rock01_gray",
+   "pos": [
+    -634.11,
+    0.71,
+    333.55
+   ],
+   "rot": 2.4636,
+   "scale": 0.468,
+   "zone": "pallet_coast",
+   "cat": "rock",
+   "block": 1.3
+  },
+  {
+   "model": "la_ground_rock01_gray",
+   "pos": [
+    -535.41,
+    0.99,
+    575.18
+   ],
+   "rot": 1.5741,
+   "scale": 0.299,
+   "zone": "pallet_coast",
+   "cat": "rock",
+   "block": 1.3
+  },
+  {
+   "model": "la_ground_area03_comrock01",
+   "pos": [
+    -556.26,
+    1.41,
+    525.15
+   ],
+   "rot": 1.8176,
+   "scale": 0.372,
+   "zone": "pallet_coast",
+   "cat": "rock",
+   "block": 1.3
+  },
+  {
+   "model": "la_ground_rock05_gray",
+   "pos": [
+    -751.55,
+    0.7,
+    457.6
+   ],
+   "rot": 5.1431,
+   "scale": 0.472,
+   "zone": "pallet_coast",
+   "cat": "rock",
+   "block": 1.3
+  },
+  {
+   "model": "la_ground_area03_comrock01",
+   "pos": [
+    -756.71,
+    4.0,
+    572.43
+   ],
+   "rot": 4.595,
+   "scale": 0.343,
+   "zone": "pallet_coast",
+   "cat": "rock",
+   "block": 1.3
+  },
+  {
+   "model": "la_ground_rock01_gray",
+   "pos": [
+    -640.93,
+    0.39,
+    560.8
+   ],
+   "rot": 3.0673,
+   "scale": 0.308,
+   "zone": "pallet_coast",
+   "cat": "rock",
+   "block": 1.3
+  },
+  {
+   "model": "la_ground_rock05_gray",
+   "pos": [
+    -563.92,
+    0.49,
+    574.67
+   ],
+   "rot": 6.1889,
+   "scale": 0.442,
+   "zone": "pallet_coast",
+   "cat": "rock",
+   "block": 1.3
+  },
+  {
+   "model": "la_ground_rock01_gray",
+   "pos": [
+    -564.32,
+    0.53,
+    541.44
+   ],
+   "rot": 1.5583,
+   "scale": 0.493,
+   "zone": "pallet_coast",
+   "cat": "rock",
+   "block": 1.3
+  },
+  {
+   "model": "la_ground_rock01_gray",
+   "pos": [
+    -706.67,
+    8.73,
+    325.15
+   ],
+   "rot": 0.5541,
+   "scale": 0.533,
+   "zone": "pallet_coast",
+   "cat": "rock",
+   "block": 1.3
+  },
+  {
+   "model": "la_ground_area03_comrock01",
+   "pos": [
+    -723.47,
+    1.66,
+    435.24
+   ],
+   "rot": 3.9678,
+   "scale": 0.362,
+   "zone": "pallet_coast",
+   "cat": "rock",
+   "block": 1.3
+  },
+  {
+   "model": "la_ground_area03_comrock01",
+   "pos": [
+    -741.62,
+    0.29,
+    436.35
+   ],
+   "rot": 4.9373,
+   "scale": 0.455,
+   "zone": "pallet_coast",
+   "cat": "rock",
+   "block": 1.3
+  },
+  {
+   "model": "la_ground_rock05_gray",
+   "pos": [
+    -715.01,
+    2.77,
+    334.6
+   ],
+   "rot": 1.2769,
+   "scale": 0.502,
+   "zone": "pallet_coast",
+   "cat": "rock",
+   "block": 1.3
+  },
+  {
+   "model": "la_ground_rock05_gray",
+   "pos": [
+    -599.79,
+    0.68,
+    605.38
+   ],
+   "rot": 4.1914,
+   "scale": 0.288,
+   "zone": "pallet_coast",
+   "cat": "rock",
+   "block": 1.3
+  },
+  {
+   "model": "la_ground_rock01_gray",
+   "pos": [
+    -572.71,
+    1.31,
+    526.8
+   ],
+   "rot": 4.8219,
+   "scale": 0.398,
+   "zone": "pallet_coast",
+   "cat": "rock",
+   "block": 1.3
+  },
+  {
+   "model": "la_ground_area03_comrock01",
+   "pos": [
+    -515.87,
+    0.97,
+    450.8
+   ],
+   "rot": 5.7963,
+   "scale": 0.293,
+   "zone": "pallet_coast",
+   "cat": "rock",
+   "block": 1.3
+  },
+  {
+   "model": "la_ground_rock05_gray",
+   "pos": [
+    -550.96,
+    1.34,
+    339.66
+   ],
+   "rot": 3.0641,
+   "scale": 0.458,
+   "zone": "pallet_coast",
+   "cat": "rock",
+   "block": 1.3
+  },
+  {
+   "model": "la_ground_area03_comrock01",
+   "pos": [
+    -666.21,
+    0.94,
+    571.98
+   ],
+   "rot": 4.1302,
+   "scale": 0.272,
+   "zone": "pallet_coast",
+   "cat": "rock",
+   "block": 1.3
+  },
+  {
+   "model": "la_ground_rock01_gray",
+   "pos": [
+    -602.02,
+    0.45,
+    550.95
+   ],
+   "rot": 2.0905,
+   "scale": 0.358,
+   "zone": "pallet_coast",
+   "cat": "rock",
+   "block": 1.3
+  },
+  {
+   "model": "la_ground_area03_comrock01",
+   "pos": [
+    -553.71,
+    0.79,
+    542.98
+   ],
+   "rot": 1.7284,
+   "scale": 0.317,
+   "zone": "pallet_coast",
+   "cat": "rock",
+   "block": 1.3
+  },
+  {
+   "model": "la_ground_area03_comrock01",
+   "pos": [
+    -731.56,
+    0.92,
+    396.04
+   ],
+   "rot": 3.8435,
+   "scale": 0.559,
+   "zone": "pallet_coast",
+   "cat": "rock",
+   "block": 1.3
+  },
+  {
+   "model": "la_ground_area03_comrock01",
+   "pos": [
+    -639.93,
+    0.91,
+    572.24
+   ],
+   "rot": 1.3305,
+   "scale": 0.28,
+   "zone": "pallet_coast",
+   "cat": "rock",
+   "block": 1.3
+  },
+  {
+   "model": "la_ground_rock01_gray",
+   "pos": [
+    -741.29,
+    0.54,
+    391.82
+   ],
+   "rot": 5.0962,
+   "scale": 0.472,
+   "zone": "pallet_coast",
+   "cat": "rock",
+   "block": 1.3
+  },
+  {
+   "model": "la_ground_area03_comrock01",
+   "pos": [
+    -519.65,
+    0.54,
+    492.75
+   ],
+   "rot": 5.5888,
+   "scale": 0.341,
+   "zone": "pallet_coast",
+   "cat": "rock",
+   "block": 1.3
+  },
+  {
+   "model": "la_ground_rock05_gray",
+   "pos": [
+    -556.64,
+    0.7,
+    580.01
+   ],
+   "rot": 5.9417,
+   "scale": 0.592,
+   "zone": "pallet_coast",
+   "cat": "rock",
+   "block": 1.3
+  },
+  {
+   "model": "la_ground_rock05_gray",
+   "pos": [
+    -594.21,
+    5.2,
+    474.83
+   ],
+   "rot": 0.3105,
+   "scale": 0.54,
+   "zone": "pallet_coast",
+   "cat": "rock",
+   "block": 1.4
+  },
+  {
+   "model": "la_ground_rock05_gray",
+   "pos": [
+    -694.91,
+    4.1,
+    495.04
+   ],
+   "rot": 5.7916,
+   "scale": 0.472,
+   "zone": "pallet_coast",
+   "cat": "rock",
+   "block": 1.4
+  },
+  {
+   "model": "la_ground_rock05_gray",
+   "pos": [
+    -712.57,
+    4.34,
+    361.95
+   ],
+   "rot": 2.4779,
+   "scale": 0.468,
+   "zone": "pallet_coast",
+   "cat": "rock",
+   "block": 1.4
+  },
+  {
+   "model": "la_ground_rock05_gray",
+   "pos": [
+    -556.05,
+    2.7,
+    402.49
+   ],
+   "rot": 3.1635,
+   "scale": 0.504,
+   "zone": "pallet_coast",
+   "cat": "rock",
+   "block": 1.4
+  },
+  {
+   "model": "la_ground_area03_comrock01",
+   "pos": [
+    -651.79,
+    0.77,
+    466.53
+   ],
+   "rot": 2.9165,
+   "scale": 0.541,
+   "zone": "pallet_coast",
+   "cat": "rock",
+   "block": 1.4
+  },
+  {
+   "model": "la_ground_area03_comrock01",
+   "pos": [
+    -538.11,
+    4.26,
+    458.37
+   ],
+   "rot": 2.2317,
+   "scale": 0.368,
+   "zone": "pallet_coast",
+   "cat": "rock",
+   "block": 1.4
+  },
+  {
+   "model": "la_ground_rock05_gray",
+   "pos": [
+    -659.53,
+    4.76,
+    527.9
+   ],
+   "rot": 0.2052,
+   "scale": 0.42,
+   "zone": "pallet_coast",
+   "cat": "rock",
+   "block": 1.4
+  },
+  {
+   "model": "la_ground_rock05_gray",
+   "pos": [
+    -660.24,
+    2.71,
+    351.45
+   ],
+   "rot": 5.7467,
+   "scale": 0.549,
+   "zone": "pallet_coast",
+   "cat": "rock",
+   "block": 1.4
+  },
+  {
+   "model": "la_ground_area03_comrock01",
+   "pos": [
+    -686.7,
+    2.74,
+    388.56
+   ],
+   "rot": 4.9882,
+   "scale": 0.357,
+   "zone": "pallet_coast",
+   "cat": "rock",
+   "block": 1.4
+  },
+  {
+   "model": "la_ground_area03_comrock01",
+   "pos": [
+    -608.63,
+    4.23,
+    385.98
+   ],
+   "rot": 0.7829,
+   "scale": 0.457,
+   "zone": "pallet_coast",
+   "cat": "rock",
+   "block": 1.4
+  },
+  {
+   "model": "la_ground_area03_comrock01",
+   "pos": [
+    -630.12,
+    3.9,
+    491.94
+   ],
+   "rot": 4.3436,
+   "scale": 0.349,
+   "zone": "pallet_coast",
+   "cat": "rock",
+   "block": 1.4
+  },
+  {
+   "model": "la_ground_area03_comrock01",
+   "pos": [
+    -609.01,
+    5.08,
+    499.74
+   ],
+   "rot": 5.3941,
+   "scale": 0.382,
+   "zone": "pallet_coast",
+   "cat": "rock",
+   "block": 1.4
+  },
+  {
+   "model": "plants_un_a_w13rock01",
+   "pos": [
+    -623.68,
+    1.04,
+    591.45
+   ],
+   "rot": 2.3134,
+   "scale": 0.361,
+   "zone": "pallet_coast",
+   "cat": "rock"
+  },
+  {
+   "model": "plants_un_a_w13rock01",
+   "pos": [
+    -620.96,
+    0.91,
+    594.77
+   ],
+   "rot": 3.2477,
+   "scale": 0.519,
+   "zone": "pallet_coast",
+   "cat": "rock"
+  },
+  {
+   "model": "plants_un_a_w13rock01",
+   "pos": [
+    -724.9,
+    1.06,
+    402.78
+   ],
+   "rot": 3.2505,
+   "scale": 0.64,
+   "zone": "pallet_coast",
+   "cat": "rock"
+  },
+  {
+   "model": "plants_un_a_w13rock01",
+   "pos": [
+    -691.62,
+    5.05,
+    451.21
+   ],
+   "rot": 0.8212,
+   "scale": 0.564,
+   "zone": "pallet_coast",
+   "cat": "rock"
+  },
+  {
+   "model": "plants_un_a_w13rock01",
+   "pos": [
+    -689.66,
+    2.94,
+    426.71
+   ],
+   "rot": 0.5128,
+   "scale": 0.741,
+   "zone": "pallet_coast",
+   "cat": "rock"
+  },
+  {
+   "model": "plants_un_a_w13rock01",
+   "pos": [
+    -679.19,
+    1.86,
+    485.13
+   ],
+   "rot": 4.3948,
+   "scale": 0.727,
+   "zone": "pallet_coast",
+   "cat": "rock"
+  },
+  {
+   "model": "plants_un_a_w13rock01",
+   "pos": [
+    -735.24,
+    2.54,
+    519.45
+   ],
+   "rot": 0.6593,
+   "scale": 0.457,
+   "zone": "pallet_coast",
+   "cat": "rock"
+  },
+  {
+   "model": "plants_un_a_w13rock01",
+   "pos": [
+    -748.51,
+    0.56,
+    375.89
+   ],
+   "rot": 4.5912,
+   "scale": 0.771,
+   "zone": "pallet_coast",
+   "cat": "rock"
+  },
+  {
+   "model": "plants_un_a_w13rock01",
+   "pos": [
+    -758.62,
+    0.87,
+    508.99
+   ],
+   "rot": 6.1905,
+   "scale": 0.377,
+   "zone": "pallet_coast",
+   "cat": "rock"
+  },
+  {
+   "model": "plants_un_a_w13rock01",
+   "pos": [
+    -587.59,
+    3.41,
+    487.08
+   ],
+   "rot": 2.4815,
+   "scale": 0.484,
+   "zone": "pallet_coast",
+   "cat": "rock"
+  },
+  {
+   "model": "plants_un_a_w13rock01",
+   "pos": [
+    -691.84,
+    2.64,
+    434.91
+   ],
+   "rot": 2.7786,
+   "scale": 0.709,
+   "zone": "pallet_coast",
+   "cat": "rock"
+  },
+  {
+   "model": "plants_un_a_w13rock01",
+   "pos": [
+    -592.9,
+    5.23,
+    502.49
+   ],
+   "rot": 4.2775,
+   "scale": 0.503,
+   "zone": "pallet_coast",
+   "cat": "rock"
+  },
+  {
+   "model": "plants_un_a_w13rock01",
+   "pos": [
+    -589.67,
+    0.59,
+    558.09
+   ],
+   "rot": 1.8696,
+   "scale": 0.327,
+   "zone": "pallet_coast",
+   "cat": "rock"
+  },
+  {
+   "model": "plants_un_a_w13rock01",
+   "pos": [
+    -591.0,
+    4.36,
+    506.84
+   ],
+   "rot": 1.6424,
+   "scale": 0.615,
+   "zone": "pallet_coast",
+   "cat": "rock"
+  },
+  {
+   "model": "plants_un_a_w13rock01",
+   "pos": [
+    -642.74,
+    4.69,
+    495.65
+   ],
+   "rot": 1.8244,
+   "scale": 0.438,
+   "zone": "pallet_coast",
+   "cat": "rock"
+  },
+  {
+   "model": "plants_un_a_w13rock01",
+   "pos": [
+    -632.25,
+    5.56,
+    510.83
+   ],
+   "rot": 2.0691,
+   "scale": 0.332,
+   "zone": "pallet_coast",
+   "cat": "rock"
+  },
+  {
+   "model": "plants_un_a_w13rock01",
+   "pos": [
+    -574.91,
+    2.02,
+    515.65
+   ],
+   "rot": 3.8315,
+   "scale": 0.733,
+   "zone": "pallet_coast",
+   "cat": "rock"
+  },
+  {
+   "model": "plants_un_a_w13rock01",
+   "pos": [
+    -668.21,
+    1.59,
+    343.12
+   ],
+   "rot": 5.2125,
+   "scale": 0.488,
+   "zone": "pallet_coast",
+   "cat": "rock"
+  },
+  {
+   "model": "plants_un_a_w13rock01",
+   "pos": [
+    -709.36,
+    5.1,
+    455.38
+   ],
+   "rot": 3.8917,
+   "scale": 0.783,
+   "zone": "pallet_coast",
+   "cat": "rock"
+  },
+  {
+   "model": "plants_un_a_w13rock01",
+   "pos": [
+    -527.94,
+    1.09,
+    521.54
+   ],
+   "rot": 3.5079,
+   "scale": 0.735,
+   "zone": "pallet_coast",
+   "cat": "rock"
+  },
+  {
+   "model": "plants_un_a_w13rock01",
+   "pos": [
+    -513.6,
+    0.48,
+    510.66
+   ],
+   "rot": 3.5965,
+   "scale": 0.633,
+   "zone": "pallet_coast",
+   "cat": "rock"
+  },
+  {
+   "model": "plants_un_a_w13rock01",
+   "pos": [
+    -542.53,
+    1.66,
+    512.46
+   ],
+   "rot": 0.0927,
+   "scale": 0.789,
+   "zone": "pallet_coast",
+   "cat": "rock"
+  },
+  {
+   "model": "plants_un_a_w13rock01",
+   "pos": [
+    -743.14,
+    4.03,
+    494.33
+   ],
+   "rot": 6.0392,
+   "scale": 0.373,
+   "zone": "pallet_coast",
+   "cat": "rock"
+  },
+  {
+   "model": "plants_un_a_w13rock01",
+   "pos": [
+    -691.84,
+    2.77,
+    422.79
+   ],
+   "rot": 2.3858,
+   "scale": 0.794,
+   "zone": "pallet_coast",
+   "cat": "rock"
+  },
+  {
+   "model": "plants_un_a_w13rock01",
+   "pos": [
+    -756.51,
+    5.92,
+    561.98
+   ],
+   "rot": 5.729,
+   "scale": 0.655,
+   "zone": "pallet_coast",
+   "cat": "rock"
+  },
+  {
+   "model": "plants_un_a_w13rock01",
+   "pos": [
+    -654.55,
+    2.07,
+    537.77
+   ],
+   "rot": 4.0686,
+   "scale": 0.457,
+   "zone": "pallet_coast",
+   "cat": "rock"
+  },
+  {
+   "model": "plants_un_a_w13rock01",
+   "pos": [
+    -621.85,
+    5.6,
+    500.02
+   ],
+   "rot": 6.233,
+   "scale": 0.356,
+   "zone": "pallet_coast",
+   "cat": "rock"
+  },
+  {
+   "model": "plants_un_a_w13rock01",
+   "pos": [
+    -732.44,
+    2.71,
+    577.04
+   ],
+   "rot": 0.4292,
+   "scale": 0.774,
+   "zone": "pallet_coast",
+   "cat": "rock"
+  },
+  {
+   "model": "plants_un_a_w13rock01",
+   "pos": [
+    -662.16,
+    5.72,
+    504.06
+   ],
+   "rot": 4.5293,
+   "scale": 0.328,
+   "zone": "pallet_coast",
+   "cat": "rock"
+  },
+  {
+   "model": "plants_un_a_w13rock01",
+   "pos": [
+    -751.73,
+    0.37,
+    379.11
+   ],
+   "rot": 6.0309,
+   "scale": 0.601,
+   "zone": "pallet_coast",
+   "cat": "rock"
+  },
+  {
+   "model": "plants_un_a_w13rock01",
+   "pos": [
+    -682.23,
+    4.09,
+    503.84
+   ],
+   "rot": 5.987,
+   "scale": 0.726,
+   "zone": "pallet_coast",
+   "cat": "rock"
+  },
+  {
+   "model": "plants_un_a_w13rock01",
+   "pos": [
+    -658.92,
+    7.65,
+    318.86
+   ],
+   "rot": 1.6789,
+   "scale": 0.323,
+   "zone": "pallet_coast",
+   "cat": "rock"
+  },
+  {
+   "model": "plants_un_a_w13rock01",
+   "pos": [
+    -737.65,
+    1.84,
+    448.11
+   ],
+   "rot": 4.8138,
+   "scale": 0.681,
+   "zone": "pallet_coast",
+   "cat": "rock"
+  },
+  {
+   "model": "plants_un_a_w13rock01",
+   "pos": [
+    -772.94,
+    0.76,
+    487.36
+   ],
+   "rot": 0.0563,
+   "scale": 0.352,
+   "zone": "pallet_coast",
+   "cat": "rock"
+  },
+  {
+   "model": "plants_un_a_w13rock01",
+   "pos": [
+    -649.6,
+    0.57,
+    558.78
+   ],
+   "rot": 1.7996,
+   "scale": 0.444,
+   "zone": "pallet_coast",
+   "cat": "rock"
+  },
+  {
+   "model": "plants_un_a_w13rock01",
+   "pos": [
+    -629.12,
+    5.91,
+    513.82
+   ],
+   "rot": 2.6047,
+   "scale": 0.729,
+   "zone": "pallet_coast",
+   "cat": "rock"
+  },
+  {
+   "model": "plants_un_a_w13rock01",
+   "pos": [
+    -767.03,
+    1.67,
+    482.25
+   ],
+   "rot": 3.9465,
+   "scale": 0.63,
+   "zone": "pallet_coast",
+   "cat": "rock"
+  },
+  {
+   "model": "plants_un_a_w13rock01",
+   "pos": [
+    -745.64,
+    3.94,
+    468.13
+   ],
+   "rot": 0.4794,
+   "scale": 0.603,
+   "zone": "pallet_coast",
+   "cat": "rock"
+  },
+  {
+   "model": "plants_un_a_w13rock01",
+   "pos": [
+    -530.76,
+    2.9,
+    481.49
+   ],
+   "rot": 5.0423,
+   "scale": 0.417,
+   "zone": "pallet_coast",
+   "cat": "rock"
+  },
+  {
+   "model": "plants_un_a_w13rock01",
+   "pos": [
+    -670.94,
+    6.1,
+    486.79
+   ],
+   "rot": 6.0876,
+   "scale": 0.494,
+   "zone": "pallet_coast",
+   "cat": "rock"
+  },
+  {
+   "model": "la_objects_area03_common_driftwood02",
+   "pos": [
+    -551.68,
+    4.98,
+    374.28
+   ],
+   "rot": 1.3549,
+   "scale": 0.739,
+   "zone": "pallet_coast",
+   "cat": "driftwood",
+   "block": 0.8
+  },
+  {
+   "model": "la_objects_area03_common_driftwood01",
+   "pos": [
+    -509.46,
+    1.53,
+    416.53
+   ],
+   "rot": 6.159,
+   "scale": 0.923,
+   "zone": "pallet_coast",
+   "cat": "driftwood",
+   "block": 0.8
+  },
+  {
+   "model": "la_objects_area03_common_driftwood02",
+   "pos": [
+    -691.12,
+    2.22,
+    570.73
+   ],
+   "rot": 1.5976,
+   "scale": 0.741,
+   "zone": "pallet_coast",
+   "cat": "driftwood",
+   "block": 0.8
+  },
+  {
+   "model": "la_plants_area03_grass02",
+   "pos": [
+    -708.44,
+    3.08,
+    540.84
+   ],
+   "rot": 1.382,
+   "scale": 0.937,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass02",
+   "pos": [
+    -711.97,
+    5.88,
+    476.29
+   ],
+   "rot": 4.993,
+   "scale": 0.852,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass07",
+   "pos": [
+    -703.21,
+    1.83,
+    535.98
+   ],
+   "rot": 0.8833,
+   "scale": 0.837,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass02",
+   "pos": [
+    -701.01,
+    7.51,
+    478.99
+   ],
+   "rot": 2.49,
+   "scale": 1.188,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass07",
+   "pos": [
+    -701.5,
+    2.93,
+    426.44
+   ],
+   "rot": 4.0111,
+   "scale": 0.981,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass02",
+   "pos": [
+    -725.97,
+    1.84,
+    529.77
+   ],
+   "rot": 0.1503,
+   "scale": 1.228,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass02",
+   "pos": [
+    -715.8,
+    2.25,
+    428.35
+   ],
+   "rot": 1.5007,
+   "scale": 1.173,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass07",
+   "pos": [
+    -651.66,
+    0.97,
+    561.13
+   ],
+   "rot": 4.8231,
+   "scale": 1.265,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass02",
+   "pos": [
+    -712.72,
+    4.62,
+    456.63
+   ],
+   "rot": 2.8405,
+   "scale": 0.976,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass07",
+   "pos": [
+    -718.15,
+    2.0,
+    425.78
+   ],
+   "rot": 2.5121,
+   "scale": 0.805,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass02",
+   "pos": [
+    -652.65,
+    5.4,
+    500.7
+   ],
+   "rot": 1.9663,
+   "scale": 0.9,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass02",
+   "pos": [
+    -604.15,
+    2.31,
+    520.43
+   ],
+   "rot": 5.8086,
+   "scale": 1.012,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass02",
+   "pos": [
+    -712.59,
+    2.94,
+    500.73
+   ],
+   "rot": 5.7779,
+   "scale": 1.012,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass07",
+   "pos": [
+    -682.62,
+    6.75,
+    458.58
+   ],
+   "rot": 5.9924,
+   "scale": 0.857,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass07",
+   "pos": [
+    -638.94,
+    4.47,
+    470.35
+   ],
+   "rot": 4.176,
+   "scale": 1.138,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass02",
+   "pos": [
+    -570.61,
+    6.06,
+    499.17
+   ],
+   "rot": 2.7357,
+   "scale": 0.826,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass02",
+   "pos": [
+    -732.2,
+    3.01,
+    547.56
+   ],
+   "rot": 5.4365,
+   "scale": 1.251,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass02",
+   "pos": [
+    -615.85,
+    2.11,
+    480.67
+   ],
+   "rot": 4.3277,
+   "scale": 1.213,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass02",
+   "pos": [
+    -724.95,
+    3.43,
+    539.98
+   ],
+   "rot": 2.0405,
+   "scale": 1.21,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass02",
+   "pos": [
+    -633.23,
+    4.39,
+    469.13
+   ],
+   "rot": 2.198,
+   "scale": 0.802,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass02",
+   "pos": [
+    -673.04,
+    6.03,
+    466.22
+   ],
+   "rot": 4.8454,
+   "scale": 0.859,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass07",
+   "pos": [
+    -585.98,
+    6.37,
+    499.28
+   ],
+   "rot": 5.3484,
+   "scale": 1.161,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass02",
+   "pos": [
+    -725.28,
+    5.7,
+    557.57
+   ],
+   "rot": 1.6491,
+   "scale": 1.074,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass02",
+   "pos": [
+    -737.26,
+    2.57,
+    460.9
+   ],
+   "rot": 2.6461,
+   "scale": 0.812,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass02",
+   "pos": [
+    -651.37,
+    5.32,
+    446.55
+   ],
+   "rot": 4.0268,
+   "scale": 1.179,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass07",
+   "pos": [
+    -677.05,
+    5.02,
+    539.41
+   ],
+   "rot": 0.934,
+   "scale": 1.151,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass02",
+   "pos": [
+    -674.05,
+    5.85,
+    518.9
+   ],
+   "rot": 4.686,
+   "scale": 1.271,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass02",
+   "pos": [
+    -680.72,
+    6.05,
+    456.05
+   ],
+   "rot": 5.7665,
+   "scale": 1.122,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass07",
+   "pos": [
+    -679.72,
+    5.55,
+    453.0
+   ],
+   "rot": 0.1521,
+   "scale": 0.973,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass07",
+   "pos": [
+    -735.92,
+    5.11,
+    469.42
+   ],
+   "rot": 0.9773,
+   "scale": 0.912,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass07",
+   "pos": [
+    -617.06,
+    4.63,
+    514.42
+   ],
+   "rot": 0.4781,
+   "scale": 1.08,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass07",
+   "pos": [
+    -703.18,
+    3.21,
+    556.59
+   ],
+   "rot": 0.8363,
+   "scale": 1.014,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass02",
+   "pos": [
+    -745.45,
+    2.22,
+    485.39
+   ],
+   "rot": 5.7245,
+   "scale": 0.894,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass02",
+   "pos": [
+    -723.09,
+    0.59,
+    477.67
+   ],
+   "rot": 4.4355,
+   "scale": 1.189,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass02",
+   "pos": [
+    -553.08,
+    1.97,
+    345.24
+   ],
+   "rot": 4.4426,
+   "scale": 1.282,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass07",
+   "pos": [
+    -691.97,
+    2.72,
+    443.8
+   ],
+   "rot": 3.4736,
+   "scale": 1.138,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass07",
+   "pos": [
+    -719.54,
+    5.39,
+    555.62
+   ],
+   "rot": 1.8949,
+   "scale": 1.258,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass07",
+   "pos": [
+    -610.64,
+    2.8,
+    523.6
+   ],
+   "rot": 0.4875,
+   "scale": 0.872,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass07",
+   "pos": [
+    -672.88,
+    4.41,
+    446.41
+   ],
+   "rot": 4.3863,
+   "scale": 1.004,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass07",
+   "pos": [
+    -697.9,
+    2.75,
+    433.86
+   ],
+   "rot": 0.8807,
+   "scale": 0.931,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass07",
+   "pos": [
+    -676.25,
+    5.83,
+    526.84
+   ],
+   "rot": 4.4547,
+   "scale": 0.829,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass02",
+   "pos": [
+    -734.45,
+    1.44,
+    441.0
+   ],
+   "rot": 4.6032,
+   "scale": 1.29,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass02",
+   "pos": [
+    -658.72,
+    2.07,
+    479.51
+   ],
+   "rot": 5.9308,
+   "scale": 0.831,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass07",
+   "pos": [
+    -713.25,
+    3.11,
+    387.51
+   ],
+   "rot": 5.7338,
+   "scale": 0.84,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass07",
+   "pos": [
+    -699.3,
+    1.27,
+    534.51
+   ],
+   "rot": 0.1473,
+   "scale": 1.074,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass02",
+   "pos": [
+    -526.42,
+    2.11,
+    500.68
+   ],
+   "rot": 1.2078,
+   "scale": 1.016,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass07",
+   "pos": [
+    -734.39,
+    2.16,
+    453.93
+   ],
+   "rot": 4.3591,
+   "scale": 0.974,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass02",
+   "pos": [
+    -728.29,
+    5.3,
+    554.58
+   ],
+   "rot": 0.9693,
+   "scale": 0.91,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass02",
+   "pos": [
+    -687.12,
+    4.39,
+    548.63
+   ],
+   "rot": 4.5098,
+   "scale": 1.221,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass02",
+   "pos": [
+    -607.61,
+    4.71,
+    474.97
+   ],
+   "rot": 2.8079,
+   "scale": 0.802,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass07",
+   "pos": [
+    -737.71,
+    4.56,
+    498.04
+   ],
+   "rot": 1.7325,
+   "scale": 0.982,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass07",
+   "pos": [
+    -699.28,
+    6.58,
+    461.74
+   ],
+   "rot": 2.3402,
+   "scale": 0.98,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass02",
+   "pos": [
+    -736.47,
+    3.32,
+    523.26
+   ],
+   "rot": 0.061,
+   "scale": 1.008,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass07",
+   "pos": [
+    -740.58,
+    2.35,
+    478.08
+   ],
+   "rot": 5.3774,
+   "scale": 0.808,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass07",
+   "pos": [
+    -706.46,
+    5.5,
+    547.0
+   ],
+   "rot": 3.8921,
+   "scale": 0.901,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass07",
+   "pos": [
+    -680.98,
+    5.55,
+    513.08
+   ],
+   "rot": 5.8627,
+   "scale": 0.835,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass07",
+   "pos": [
+    -701.94,
+    5.6,
+    546.77
+   ],
+   "rot": 6.1039,
+   "scale": 0.893,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass07",
+   "pos": [
+    -713.13,
+    2.88,
+    446.95
+   ],
+   "rot": 5.3454,
+   "scale": 0.946,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass07",
+   "pos": [
+    -701.35,
+    7.18,
+    483.0
+   ],
+   "rot": 5.0389,
+   "scale": 0.823,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass02",
+   "pos": [
+    -726.27,
+    5.18,
+    552.16
+   ],
+   "rot": 1.5062,
+   "scale": 0.833,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass07",
+   "pos": [
+    -731.12,
+    4.8,
+    553.71
+   ],
+   "rot": 0.8852,
+   "scale": 0.84,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass02",
+   "pos": [
+    -720.95,
+    1.87,
+    430.22
+   ],
+   "rot": 1.5686,
+   "scale": 1.232,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass07",
+   "pos": [
+    -719.45,
+    2.06,
+    440.17
+   ],
+   "rot": 4.8299,
+   "scale": 1.126,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass02",
+   "pos": [
+    -717.07,
+    2.72,
+    450.55
+   ],
+   "rot": 4.2818,
+   "scale": 1.036,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass07",
+   "pos": [
+    -610.88,
+    2.13,
+    341.63
+   ],
+   "rot": 2.7699,
+   "scale": 0.902,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass07",
+   "pos": [
+    -715.0,
+    4.15,
+    537.08
+   ],
+   "rot": 6.2396,
+   "scale": 1.24,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass07",
+   "pos": [
+    -621.27,
+    4.9,
+    505.02
+   ],
+   "rot": 5.8977,
+   "scale": 1.024,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass07",
+   "pos": [
+    -722.51,
+    5.79,
+    497.99
+   ],
+   "rot": 4.3125,
+   "scale": 1.131,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass02",
+   "pos": [
+    -657.79,
+    5.13,
+    500.71
+   ],
+   "rot": 4.6311,
+   "scale": 0.858,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass07",
+   "pos": [
+    -720.01,
+    1.61,
+    424.11
+   ],
+   "rot": 4.7611,
+   "scale": 0.838,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass07",
+   "pos": [
+    -605.84,
+    5.2,
+    512.0
+   ],
+   "rot": 4.8439,
+   "scale": 1.171,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass07",
+   "pos": [
+    -693.53,
+    4.56,
+    545.44
+   ],
+   "rot": 5.2335,
+   "scale": 0.921,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass07",
+   "pos": [
+    -707.44,
+    2.69,
+    427.52
+   ],
+   "rot": 5.4514,
+   "scale": 0.89,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass07",
+   "pos": [
+    -734.95,
+    0.94,
+    478.34
+   ],
+   "rot": 1.2993,
+   "scale": 1.216,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass07",
+   "pos": [
+    -726.66,
+    5.02,
+    496.63
+   ],
+   "rot": 1.8725,
+   "scale": 1.058,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass07",
+   "pos": [
+    -736.94,
+    8.21,
+    559.19
+   ],
+   "rot": 1.6493,
+   "scale": 1.03,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass02",
+   "pos": [
+    -664.35,
+    4.23,
+    538.63
+   ],
+   "rot": 5.9623,
+   "scale": 0.815,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass02",
+   "pos": [
+    -723.12,
+    1.73,
+    440.32
+   ],
+   "rot": 4.2312,
+   "scale": 0.975,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass07",
+   "pos": [
+    -664.52,
+    2.11,
+    471.19
+   ],
+   "rot": 6.073,
+   "scale": 0.986,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass07",
+   "pos": [
+    -597.54,
+    1.12,
+    596.64
+   ],
+   "rot": 1.9228,
+   "scale": 1.032,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass07",
+   "pos": [
+    -740.33,
+    3.31,
+    512.37
+   ],
+   "rot": 0.0056,
+   "scale": 0.832,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass02",
+   "pos": [
+    -630.74,
+    4.55,
+    479.66
+   ],
+   "rot": 1.6251,
+   "scale": 1.121,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass02",
+   "pos": [
+    -634.3,
+    5.16,
+    506.63
+   ],
+   "rot": 3.6505,
+   "scale": 1.286,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass07",
+   "pos": [
+    -653.28,
+    1.58,
+    557.88
+   ],
+   "rot": 0.9538,
+   "scale": 1.144,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass02",
+   "pos": [
+    -648.43,
+    6.13,
+    500.87
+   ],
+   "rot": 0.6921,
+   "scale": 1.122,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass02",
+   "pos": [
+    -641.28,
+    4.46,
+    507.45
+   ],
+   "rot": 3.8431,
+   "scale": 0.99,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass07",
+   "pos": [
+    -650.95,
+    5.67,
+    510.66
+   ],
+   "rot": 4.2561,
+   "scale": 0.944,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass02",
+   "pos": [
+    -599.6,
+    5.56,
+    506.48
+   ],
+   "rot": 4.7452,
+   "scale": 1.181,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass02",
+   "pos": [
+    -679.66,
+    5.28,
+    442.96
+   ],
+   "rot": 0.0008,
+   "scale": 1.001,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "la_plants_area03_grass07",
+   "pos": [
+    -715.95,
+    2.59,
+    447.69
+   ],
+   "rot": 1.9333,
+   "scale": 1.132,
+   "zone": "pallet_coast",
+   "cat": "dune grass"
+  },
+  {
+   "model": "plants_un_cliffgrass01",
+   "pos": [
+    -581.33,
+    1.02,
+    598.66
+   ],
+   "rot": 0.4062,
+   "scale": 0.32,
+   "zone": "pallet_coast",
+   "cat": "reeds"
+  },
+  {
+   "model": "plants_un_cliffgrass01",
+   "pos": [
+    -607.46,
+    1.24,
+    604.59
+   ],
+   "rot": 3.6363,
+   "scale": 0.402,
+   "zone": "pallet_coast",
+   "cat": "reeds"
+  },
+  {
+   "model": "plants_un_cliffgrass01",
+   "pos": [
+    -717.74,
+    0.41,
+    583.31
+   ],
+   "rot": 4.5679,
+   "scale": 0.328,
+   "zone": "pallet_coast",
+   "cat": "reeds"
+  },
+  {
+   "model": "plants_un_cliffgrass01",
+   "pos": [
+    -510.26,
+    0.4,
+    564.23
+   ],
+   "rot": 2.1795,
+   "scale": 0.399,
+   "zone": "pallet_coast",
+   "cat": "reeds"
+  },
+  {
+   "model": "plants_un_cliffgrass01",
+   "pos": [
+    -747.22,
+    1.02,
+    529.42
+   ],
+   "rot": 3.049,
+   "scale": 0.395,
+   "zone": "pallet_coast",
+   "cat": "reeds"
+  },
+  {
+   "model": "plants_un_cliffgrass01",
+   "pos": [
+    -651.91,
+    0.46,
+    580.49
+   ],
+   "rot": 2.5048,
+   "scale": 0.406,
+   "zone": "pallet_coast",
+   "cat": "reeds"
+  },
+  {
+   "model": "plants_un_cliffgrass01",
+   "pos": [
+    -698.52,
+    0.95,
+    349.3
+   ],
+   "rot": 2.0695,
+   "scale": 0.312,
+   "zone": "pallet_coast",
+   "cat": "reeds"
+  },
+  {
+   "model": "plants_un_cliffgrass01",
+   "pos": [
+    -685.83,
+    1.59,
+    340.31
+   ],
+   "rot": 1.2721,
+   "scale": 0.352,
+   "zone": "pallet_coast",
+   "cat": "reeds"
+  },
+  {
+   "model": "plants_un_cliffgrass01",
+   "pos": [
+    -545.52,
+    1.03,
+    594.46
+   ],
+   "rot": 1.1365,
+   "scale": 0.392,
+   "zone": "pallet_coast",
+   "cat": "reeds"
+  },
+  {
+   "model": "plants_un_cliffgrass01",
+   "pos": [
+    -521.86,
+    1.59,
+    513.23
+   ],
+   "rot": 0.5649,
+   "scale": 0.356,
+   "zone": "pallet_coast",
+   "cat": "reeds"
+  },
+  {
+   "model": "plants_un_cliffgrass01",
+   "pos": [
+    -527.27,
+    2.62,
+    483.79
+   ],
+   "rot": 4.9897,
+   "scale": 0.365,
+   "zone": "pallet_coast",
+   "cat": "reeds"
+  },
+  {
+   "model": "plants_un_cliffgrass01",
+   "pos": [
+    -544.03,
+    1.34,
+    587.05
+   ],
+   "rot": 2.2807,
+   "scale": 0.389,
+   "zone": "pallet_coast",
+   "cat": "reeds"
+  },
+  {
+   "model": "plants_un_cliffgrass01",
+   "pos": [
+    -723.22,
+    0.78,
+    581.16
+   ],
+   "rot": 2.4406,
+   "scale": 0.368,
+   "zone": "pallet_coast",
+   "cat": "reeds"
+  },
+  {
+   "model": "plants_un_cliffgrass01",
+   "pos": [
+    -569.28,
+    1.41,
+    333.04
+   ],
+   "rot": 1.9427,
+   "scale": 0.412,
+   "zone": "pallet_coast",
+   "cat": "reeds"
+  },
+  {
+   "model": "plants_un_cliffgrass01",
+   "pos": [
+    -721.04,
+    1.46,
+    351.96
+   ],
+   "rot": 0.7322,
+   "scale": 0.422,
+   "zone": "pallet_coast",
+   "cat": "reeds"
+  },
+  {
+   "model": "plants_un_cliffgrass01",
+   "pos": [
+    -606.41,
+    1.61,
+    339.55
+   ],
+   "rot": 0.945,
+   "scale": 0.411,
+   "zone": "pallet_coast",
+   "cat": "reeds"
+  },
+  {
+   "model": "plants_un_cliffgrass01",
+   "pos": [
+    -722.06,
+    1.06,
+    421.28
+   ],
+   "rot": 1.9129,
+   "scale": 0.307,
+   "zone": "pallet_coast",
+   "cat": "reeds"
+  },
+  {
+   "model": "plants_un_cliffgrass01",
+   "pos": [
+    -670.61,
+    0.56,
+    572.47
+   ],
+   "rot": 1.8358,
+   "scale": 0.432,
+   "zone": "pallet_coast",
+   "cat": "reeds"
+  },
+  {
+   "model": "plants_un_cliffgrass01",
+   "pos": [
+    -591.56,
+    1.07,
+    592.18
+   ],
+   "rot": 5.3041,
+   "scale": 0.341,
+   "zone": "pallet_coast",
+   "cat": "reeds"
+  },
+  {
+   "model": "plants_un_cliffgrass01",
+   "pos": [
+    -637.11,
+    0.53,
+    331.29
+   ],
+   "rot": 0.0904,
+   "scale": 0.325,
+   "zone": "pallet_coast",
+   "cat": "reeds"
+  },
+  {
+   "model": "plants_un_cliffgrass01",
+   "pos": [
+    -737.7,
+    2.31,
+    380.58
+   ],
+   "rot": 4.0676,
+   "scale": 0.306,
+   "zone": "pallet_coast",
+   "cat": "reeds"
+  },
+  {
+   "model": "plants_un_cliffgrass01",
+   "pos": [
+    -630.7,
+    0.54,
+    332.08
+   ],
+   "rot": 1.8486,
+   "scale": 0.447,
+   "zone": "pallet_coast",
+   "cat": "reeds"
+  },
+  {
+   "model": "plants_un_cliffgrass01",
+   "pos": [
+    -739.53,
+    1.12,
+    441.2
+   ],
+   "rot": 0.9756,
+   "scale": 0.341,
+   "zone": "pallet_coast",
+   "cat": "reeds"
+  },
+  {
+   "model": "plants_un_cliffgrass01",
+   "pos": [
+    -536.21,
+    1.24,
+    569.08
+   ],
+   "rot": 3.6155,
+   "scale": 0.341,
+   "zone": "pallet_coast",
+   "cat": "reeds"
+  },
+  {
+   "model": "plants_un_cliffgrass01",
+   "pos": [
+    -602.05,
+    1.32,
+    337.82
+   ],
+   "rot": 2.0355,
+   "scale": 0.408,
+   "zone": "pallet_coast",
+   "cat": "reeds"
+  },
+  {
+   "model": "plants_un_cliffgrass01",
+   "pos": [
+    -649.16,
+    1.27,
+    568.57
+   ],
+   "rot": 5.5707,
+   "scale": 0.423,
+   "zone": "pallet_coast",
+   "cat": "reeds"
+  },
+  {
+   "model": "plants_un_cliffgrass01",
+   "pos": [
+    -644.16,
+    1.12,
+    570.61
+   ],
+   "rot": 0.4787,
+   "scale": 0.347,
+   "zone": "pallet_coast",
+   "cat": "reeds"
+  },
+  {
+   "model": "plants_un_cliffgrass01",
+   "pos": [
+    -632.99,
+    1.19,
+    581.25
+   ],
+   "rot": 3.7773,
+   "scale": 0.324,
+   "zone": "pallet_coast",
+   "cat": "reeds"
+  },
+  {
+   "model": "plants_un_cliffgrass01",
+   "pos": [
+    -717.35,
+    1.95,
+    414.99
+   ],
+   "rot": 1.4921,
+   "scale": 0.355,
+   "zone": "pallet_coast",
+   "cat": "reeds"
+  },
+  {
+   "model": "plants_un_cliffgrass01",
+   "pos": [
+    -678.76,
+    0.87,
+    573.25
+   ],
+   "rot": 5.1104,
+   "scale": 0.413,
+   "zone": "pallet_coast",
+   "cat": "reeds"
+  },
+  {
+   "model": "plants_un_cliffgrass01",
+   "pos": [
+    -541.3,
+    1.32,
+    584.17
+   ],
+   "rot": 5.7965,
+   "scale": 0.42,
+   "zone": "pallet_coast",
+   "cat": "reeds"
+  },
+  {
+   "model": "plants_un_cliffgrass01",
+   "pos": [
+    -511.95,
+    0.73,
+    442.6
+   ],
+   "rot": 4.8023,
+   "scale": 0.34,
+   "zone": "pallet_coast",
+   "cat": "reeds"
+  },
+  {
+   "model": "plants_un_cliffgrass01",
+   "pos": [
+    -759.6,
+    1.57,
+    502.71
+   ],
+   "rot": 4.2228,
+   "scale": 0.344,
+   "zone": "pallet_coast",
+   "cat": "reeds"
+  },
+  {
+   "model": "plants_un_cliffgrass01",
+   "pos": [
+    -743.36,
+    1.82,
+    448.87
+   ],
+   "rot": 1.6774,
+   "scale": 0.311,
+   "zone": "pallet_coast",
+   "cat": "reeds"
+  },
+  {
+   "model": "plants_un_cliffgrass01",
+   "pos": [
+    -736.05,
+    1.61,
+    443.93
+   ],
+   "rot": 0.8703,
+   "scale": 0.331,
+   "zone": "pallet_coast",
+   "cat": "reeds"
+  },
+  {
+   "model": "plants_un_cliffgrass01",
+   "pos": [
+    -640.14,
+    0.55,
+    579.54
+   ],
+   "rot": 1.9898,
+   "scale": 0.429,
+   "zone": "pallet_coast",
+   "cat": "reeds"
+  },
+  {
+   "model": "plants_un_cliffgrass01",
+   "pos": [
+    -599.43,
+    0.94,
+    335.17
+   ],
+   "rot": 3.9196,
+   "scale": 0.304,
+   "zone": "pallet_coast",
+   "cat": "reeds"
+  },
+  {
+   "model": "plants_un_cliffgrass01",
+   "pos": [
+    -542.57,
+    1.53,
+    416.31
+   ],
+   "rot": 2.1385,
+   "scale": 0.398,
+   "zone": "pallet_coast",
+   "cat": "reeds"
+  },
+  {
+   "model": "plants_un_cliffgrass01",
+   "pos": [
+    -748.56,
+    5.57,
+    551.7
+   ],
+   "rot": 5.5779,
+   "scale": 0.405,
+   "zone": "pallet_coast",
+   "cat": "reeds"
+  },
+  {
+   "model": "plants_un_cliffgrass01",
+   "pos": [
+    -524.14,
+    1.41,
+    520.27
+   ],
+   "rot": 3.4633,
+   "scale": 0.385,
+   "zone": "pallet_coast",
+   "cat": "reeds"
+  },
+  {
+   "model": "plants_un_shrub01",
+   "pos": [
+    -558.34,
+    3.49,
+    424.8
+   ],
+   "rot": 0.5012,
+   "scale": 1.146,
+   "zone": "pallet_coast",
+   "cat": "bush",
+   "block": 0.6
+  },
+  {
+   "model": "plants_un_shrub01",
+   "pos": [
+    -621.77,
+    5.09,
+    441.37
+   ],
+   "rot": 2.8347,
+   "scale": 0.943,
+   "zone": "pallet_coast",
+   "cat": "bush",
+   "block": 0.6
+  },
+  {
+   "model": "plants_un_shrub01",
+   "pos": [
+    -610.22,
+    4.34,
+    406.79
+   ],
+   "rot": 4.9579,
+   "scale": 1.024,
+   "zone": "pallet_coast",
+   "cat": "bush",
+   "block": 0.6
+  },
+  {
+   "model": "plants_un_shrub01",
+   "pos": [
+    -626.74,
+    3.24,
+    349.38
+   ],
+   "rot": 5.7316,
+   "scale": 1.213,
+   "zone": "pallet_coast",
+   "cat": "bush",
+   "block": 0.6
+  },
+  {
+   "model": "plants_un_shrub01",
+   "pos": [
+    -567.56,
+    4.57,
+    395.9
+   ],
+   "rot": 2.7972,
+   "scale": 1.073,
+   "zone": "pallet_coast",
+   "cat": "bush",
+   "block": 0.6
+  },
+  {
+   "model": "plants_un_shrub01",
+   "pos": [
+    -594.5,
+    4.24,
+    391.87
+   ],
+   "rot": 6.0848,
+   "scale": 1.278,
+   "zone": "pallet_coast",
+   "cat": "bush",
+   "block": 0.6
+  },
+  {
+   "model": "plants_un_shrub01",
+   "pos": [
+    -566.09,
+    5.6,
+    384.24
+   ],
+   "rot": 3.4761,
+   "scale": 1.2,
+   "zone": "pallet_coast",
+   "cat": "bush",
+   "block": 0.6
+  },
+  {
+   "model": "plants_un_shrub01",
+   "pos": [
+    -563.81,
+    4.86,
+    438.6
+   ],
+   "rot": 5.9321,
+   "scale": 0.927,
+   "zone": "pallet_coast",
+   "cat": "bush",
+   "block": 0.6
+  },
+  {
+   "model": "plants_un_shrub01",
+   "pos": [
+    -577.41,
+    5.54,
+    428.51
+   ],
+   "rot": 5.7333,
+   "scale": 1.17,
+   "zone": "pallet_coast",
+   "cat": "bush",
+   "block": 0.6
+  },
+  {
+   "model": "plants_un_shrub01",
+   "pos": [
+    -621.9,
+    3.97,
+    378.03
+   ],
+   "rot": 5.0015,
+   "scale": 1.127,
+   "zone": "pallet_coast",
+   "cat": "bush",
+   "block": 0.6
+  },
+  {
+   "model": "plants_me_bush01",
+   "pos": [
+    -634.9,
+    4.82,
+    448.66
+   ],
+   "rot": 0.1663,
+   "scale": 1.056,
+   "zone": "pallet_coast",
+   "cat": "bush",
+   "block": 0.6
+  },
+  {
+   "model": "plants_me_bush01",
+   "pos": [
+    -547.53,
+    3.82,
+    438.35
+   ],
+   "rot": 2.9139,
+   "scale": 1.164,
+   "zone": "pallet_coast",
+   "cat": "bush",
+   "block": 0.6
+  },
+  {
+   "model": "plants_me_bush01",
+   "pos": [
+    -642.2,
+    4.62,
+    421.32
+   ],
+   "rot": 0.8403,
+   "scale": 0.909,
+   "zone": "pallet_coast",
+   "cat": "bush",
+   "block": 0.6
+  },
+  {
+   "model": "plants_un_shrub01",
+   "pos": [
+    -621.09,
+    3.81,
+    367.18
+   ],
+   "rot": 1.5705,
+   "scale": 1.087,
+   "zone": "pallet_coast",
+   "cat": "bush",
+   "block": 0.6
+  },
+  {
+   "model": "plants_un_shrub01",
+   "pos": [
+    -647.67,
+    4.28,
+    412.72
+   ],
+   "rot": 3.3504,
+   "scale": 1.141,
+   "zone": "pallet_coast",
+   "cat": "bush",
+   "block": 0.6
+  },
+  {
+   "model": "plants_me_bush01",
+   "pos": [
+    -543.83,
+    3.77,
+    444.93
+   ],
+   "rot": 1.1919,
+   "scale": 1.242,
+   "zone": "pallet_coast",
+   "cat": "bush",
+   "block": 0.6
+  },
+  {
+   "model": "plants_me_bush01",
+   "pos": [
+    -557.98,
+    4.08,
+    432.27
+   ],
+   "rot": 6.1419,
+   "scale": 1.02,
+   "zone": "pallet_coast",
+   "cat": "bush",
+   "block": 0.6
+  },
+  {
+   "model": "plants_me_bush01",
+   "pos": [
+    -646.43,
+    3.91,
+    401.5
+   ],
+   "rot": 3.2243,
+   "scale": 1.017,
+   "zone": "pallet_coast",
+   "cat": "bush",
+   "block": 0.6
+  },
+  {
+   "model": "plants_me_bush01",
+   "pos": [
+    -595.97,
+    7.09,
+    450.03
+   ],
+   "rot": 2.5902,
+   "scale": 1.003,
+   "zone": "pallet_coast",
+   "cat": "bush",
+   "block": 0.6
+  },
+  {
+   "model": "plants_un_shrub01",
+   "pos": [
+    -698.06,
+    3.68,
+    363.64
+   ],
+   "rot": 1.7608,
+   "scale": 0.994,
+   "zone": "pallet_coast",
+   "cat": "bush",
+   "block": 0.6
+  },
+  {
+   "model": "plants_me_bush01",
+   "pos": [
+    -546.7,
+    6.2,
+    491.51
+   ],
+   "rot": 0.5189,
+   "scale": 1.188,
+   "zone": "pallet_coast",
+   "cat": "bush",
+   "block": 0.6
+  },
+  {
+   "model": "plants_me_bush01",
+   "pos": [
+    -547.39,
+    2.58,
+    424.64
+   ],
+   "rot": 5.3629,
+   "scale": 1.024,
+   "zone": "pallet_coast",
+   "cat": "bush",
+   "block": 0.6
+  },
+  {
+   "model": "plants_un_shrub01",
+   "pos": [
+    -690.65,
+    3.21,
+    404.53
+   ],
+   "rot": 1.1032,
+   "scale": 1.211,
+   "zone": "pallet_coast",
+   "cat": "bush",
+   "block": 0.6
+  },
+  {
+   "model": "plants_me_bush01",
+   "pos": [
+    -601.99,
+    4.53,
+    417.27
+   ],
+   "rot": 5.2231,
+   "scale": 0.937,
+   "zone": "pallet_coast",
+   "cat": "bush",
+   "block": 0.6
+  },
+  {
+   "model": "plants_un_shrub01",
+   "pos": [
+    -623.06,
+    4.38,
+    401.87
+   ],
+   "rot": 5.0775,
+   "scale": 1.12,
+   "zone": "pallet_coast",
+   "cat": "bush",
+   "block": 0.6
+  },
+  {
+   "model": "plants_un_shrub01",
+   "pos": [
+    -673.22,
+    3.29,
+    405.63
+   ],
+   "rot": 3.4712,
+   "scale": 1.143,
+   "zone": "pallet_coast",
+   "cat": "bush",
+   "block": 0.6
+  },
+  {
+   "model": "plants_me_bush01",
+   "pos": [
+    -591.56,
+    4.73,
+    384.48
+   ],
+   "rot": 3.8418,
+   "scale": 1.233,
+   "zone": "pallet_coast",
+   "cat": "bush",
+   "block": 0.6
+  },
+  {
+   "model": "plants_un_shrub01",
+   "pos": [
+    -579.6,
+    4.09,
+    398.7
+   ],
+   "rot": 0.6912,
+   "scale": 1.16,
+   "zone": "pallet_coast",
+   "cat": "bush",
+   "block": 0.6
+  },
+  {
+   "model": "plants_un_shrub01",
+   "pos": [
+    -624.61,
+    4.82,
+    412.47
+   ],
+   "rot": 3.3622,
+   "scale": 1.054,
+   "zone": "pallet_coast",
+   "cat": "bush",
+   "block": 0.6
+  },
+  {
+   "model": "plants_un_shrub01",
+   "pos": [
+    -617.21,
+    5.21,
+    449.73
+   ],
+   "rot": 3.9613,
+   "scale": 1.143,
+   "zone": "pallet_coast",
+   "cat": "bush",
+   "block": 0.6
+  },
+  {
+   "model": "plants_me_bush01",
+   "pos": [
+    -528.79,
+    2.51,
+    427.84
+   ],
+   "rot": 0.5297,
+   "scale": 1.204,
+   "zone": "pallet_coast",
+   "cat": "bush",
+   "block": 0.6
+  },
+  {
+   "model": "plants_un_shrub01",
+   "pos": [
+    -635.72,
+    4.46,
+    402.4
+   ],
+   "rot": 0.7666,
+   "scale": 1.104,
+   "zone": "pallet_coast",
+   "cat": "bush",
+   "block": 0.6
+  },
+  {
+   "model": "plants_un_shrub01",
+   "pos": [
+    -717.14,
+    4.17,
+    379.69
+   ],
+   "rot": 0.1004,
+   "scale": 1.043,
+   "zone": "pallet_coast",
+   "cat": "bush",
+   "block": 0.6
+  },
+  {
+   "model": "plants_me_bush01",
+   "pos": [
+    -548.5,
+    7.5,
+    465.39
+   ],
+   "rot": 0.102,
+   "scale": 1.02,
+   "zone": "pallet_coast",
+   "cat": "bush",
+   "block": 0.6
+  },
+  {
+   "model": "plants_me_amapola02_red",
+   "pos": [
+    -645.29,
+    2.87,
+    352.8
+   ],
+   "rot": 3.8276,
+   "scale": 1.052,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_amapola02_red",
+   "pos": [
+    -683.75,
+    3.72,
+    429.14
+   ],
+   "rot": 2.7928,
+   "scale": 0.982,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_rockpurslane01_purple",
+   "pos": [
+    -613.72,
+    3.76,
+    375.39
+   ],
+   "rot": 2.9958,
+   "scale": 0.851,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_rockpurslane01_purple",
+   "pos": [
+    -553.69,
+    7.07,
+    464.7
+   ],
+   "rot": 3.7133,
+   "scale": 0.92,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos02_blue",
+   "pos": [
+    -588.19,
+    4.13,
+    408.82
+   ],
+   "rot": 2.1892,
+   "scale": 1.026,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos02_blue",
+   "pos": [
+    -628.69,
+    4.81,
+    417.82
+   ],
+   "rot": 4.2535,
+   "scale": 0.918,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos01_yellow",
+   "pos": [
+    -654.08,
+    3.34,
+    368.26
+   ],
+   "rot": 3.4921,
+   "scale": 0.947,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos01_yellow",
+   "pos": [
+    -587.36,
+    5.34,
+    424.62
+   ],
+   "rot": 1.6213,
+   "scale": 0.925,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos01_yellow",
+   "pos": [
+    -621.63,
+    2.41,
+    344.78
+   ],
+   "rot": 2.6988,
+   "scale": 0.99,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_rockpurslane01_purple",
+   "pos": [
+    -616.88,
+    3.81,
+    367.55
+   ],
+   "rot": 4.1138,
+   "scale": 0.967,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos01_yellow",
+   "pos": [
+    -695.22,
+    3.34,
+    356.19
+   ],
+   "rot": 2.4339,
+   "scale": 0.946,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos01_yellow",
+   "pos": [
+    -565.38,
+    5.76,
+    445.28
+   ],
+   "rot": 0.3183,
+   "scale": 1.181,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos01_yellow",
+   "pos": [
+    -532.84,
+    3.0,
+    442.15
+   ],
+   "rot": 2.5334,
+   "scale": 1.005,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_rockpurslane01_purple",
+   "pos": [
+    -613.7,
+    5.24,
+    449.16
+   ],
+   "rot": 5.4825,
+   "scale": 1.147,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_amapola02_red",
+   "pos": [
+    -622.06,
+    4.95,
+    452.6
+   ],
+   "rot": 1.0508,
+   "scale": 0.89,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_rockpurslane01_purple",
+   "pos": [
+    -627.28,
+    4.78,
+    423.27
+   ],
+   "rot": 0.7726,
+   "scale": 0.962,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos01_yellow",
+   "pos": [
+    -606.66,
+    5.54,
+    452.98
+   ],
+   "rot": 0.5878,
+   "scale": 1.146,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos02_blue",
+   "pos": [
+    -689.33,
+    2.92,
+    367.12
+   ],
+   "rot": 5.0524,
+   "scale": 0.908,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_amapola02_red",
+   "pos": [
+    -585.24,
+    5.22,
+    376.89
+   ],
+   "rot": 1.211,
+   "scale": 0.959,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos01_yellow",
+   "pos": [
+    -700.74,
+    3.13,
+    394.66
+   ],
+   "rot": 0.5778,
+   "scale": 0.988,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos02_blue",
+   "pos": [
+    -565.28,
+    6.4,
+    497.27
+   ],
+   "rot": 0.5725,
+   "scale": 1.1,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos01_yellow",
+   "pos": [
+    -568.6,
+    6.3,
+    455.61
+   ],
+   "rot": 0.4079,
+   "scale": 0.86,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos02_blue",
+   "pos": [
+    -662.94,
+    3.53,
+    439.82
+   ],
+   "rot": 0.2871,
+   "scale": 1.164,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_amapola02_red",
+   "pos": [
+    -687.19,
+    3.14,
+    354.03
+   ],
+   "rot": 3.5046,
+   "scale": 1.045,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos02_blue",
+   "pos": [
+    -527.67,
+    3.32,
+    443.92
+   ],
+   "rot": 4.3827,
+   "scale": 0.989,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_rockpurslane01_purple",
+   "pos": [
+    -599.53,
+    3.95,
+    394.65
+   ],
+   "rot": 5.8242,
+   "scale": 1.035,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos02_blue",
+   "pos": [
+    -639.91,
+    4.02,
+    390.81
+   ],
+   "rot": 5.6762,
+   "scale": 0.936,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos01_yellow",
+   "pos": [
+    -580.77,
+    5.31,
+    380.7
+   ],
+   "rot": 0.9173,
+   "scale": 0.994,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos01_yellow",
+   "pos": [
+    -593.8,
+    6.69,
+    432.93
+   ],
+   "rot": 5.4297,
+   "scale": 1.182,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_rockpurslane01_purple",
+   "pos": [
+    -706.87,
+    3.96,
+    380.46
+   ],
+   "rot": 5.1502,
+   "scale": 0.945,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos02_blue",
+   "pos": [
+    -589.6,
+    4.11,
+    400.2
+   ],
+   "rot": 2.2919,
+   "scale": 0.87,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_amapola02_red",
+   "pos": [
+    -559.04,
+    4.73,
+    356.79
+   ],
+   "rot": 1.8688,
+   "scale": 0.964,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_rockpurslane01_purple",
+   "pos": [
+    -707.11,
+    3.73,
+    383.78
+   ],
+   "rot": 1.7129,
+   "scale": 0.861,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos01_yellow",
+   "pos": [
+    -598.56,
+    5.91,
+    430.63
+   ],
+   "rot": 3.9695,
+   "scale": 0.92,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_rockpurslane01_purple",
+   "pos": [
+    -637.14,
+    3.18,
+    353.18
+   ],
+   "rot": 2.3075,
+   "scale": 1.103,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_rockpurslane01_purple",
+   "pos": [
+    -693.88,
+    3.09,
+    366.86
+   ],
+   "rot": 5.0896,
+   "scale": 1.197,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_amapola02_red",
+   "pos": [
+    -545.5,
+    7.77,
+    472.77
+   ],
+   "rot": 5.0585,
+   "scale": 0.877,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos02_blue",
+   "pos": [
+    -627.35,
+    4.35,
+    394.31
+   ],
+   "rot": 3.2783,
+   "scale": 0.972,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_amapola02_red",
+   "pos": [
+    -549.87,
+    6.68,
+    461.49
+   ],
+   "rot": 2.0048,
+   "scale": 0.998,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_amapola02_red",
+   "pos": [
+    -602.31,
+    5.35,
+    465.0
+   ],
+   "rot": 3.0631,
+   "scale": 1.189,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_amapola02_red",
+   "pos": [
+    -599.46,
+    6.85,
+    445.96
+   ],
+   "rot": 3.1721,
+   "scale": 1.006,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos02_blue",
+   "pos": [
+    -557.38,
+    3.35,
+    349.32
+   ],
+   "rot": 0.0032,
+   "scale": 0.874,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_rockpurslane01_purple",
+   "pos": [
+    -632.8,
+    3.86,
+    356.86
+   ],
+   "rot": 2.6744,
+   "scale": 0.919,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_rockpurslane01_purple",
+   "pos": [
+    -579.54,
+    7.64,
+    440.81
+   ],
+   "rot": 5.5192,
+   "scale": 0.924,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_amapola02_red",
+   "pos": [
+    -535.18,
+    4.34,
+    479.7
+   ],
+   "rot": 2.5766,
+   "scale": 0.887,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos01_yellow",
+   "pos": [
+    -613.61,
+    4.53,
+    401.24
+   ],
+   "rot": 4.6316,
+   "scale": 0.916,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos02_blue",
+   "pos": [
+    -568.69,
+    4.67,
+    428.04
+   ],
+   "rot": 4.8061,
+   "scale": 1.102,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_amapola02_red",
+   "pos": [
+    -639.48,
+    2.55,
+    347.41
+   ],
+   "rot": 5.6745,
+   "scale": 1.011,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_rockpurslane01_purple",
+   "pos": [
+    -600.77,
+    6.65,
+    448.01
+   ],
+   "rot": 0.796,
+   "scale": 0.904,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos01_yellow",
+   "pos": [
+    -674.08,
+    2.68,
+    382.12
+   ],
+   "rot": 3.3136,
+   "scale": 1.16,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_rockpurslane01_purple",
+   "pos": [
+    -551.45,
+    3.03,
+    424.72
+   ],
+   "rot": 4.5751,
+   "scale": 1.186,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_rockpurslane01_purple",
+   "pos": [
+    -587.05,
+    4.54,
+    387.38
+   ],
+   "rot": 2.6685,
+   "scale": 1.147,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos01_yellow",
+   "pos": [
+    -607.21,
+    4.64,
+    461.49
+   ],
+   "rot": 2.2096,
+   "scale": 1.002,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos02_blue",
+   "pos": [
+    -655.69,
+    4.26,
+    427.41
+   ],
+   "rot": 4.291,
+   "scale": 1.001,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos01_yellow",
+   "pos": [
+    -634.67,
+    4.54,
+    412.18
+   ],
+   "rot": 1.509,
+   "scale": 0.98,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_amapola02_red",
+   "pos": [
+    -581.04,
+    4.18,
+    403.5
+   ],
+   "rot": 5.1428,
+   "scale": 0.907,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos01_yellow",
+   "pos": [
+    -669.81,
+    3.83,
+    436.08
+   ],
+   "rot": 4.3715,
+   "scale": 1.176,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_amapola02_red",
+   "pos": [
+    -605.0,
+    4.13,
+    407.64
+   ],
+   "rot": 5.1539,
+   "scale": 0.934,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos02_blue",
+   "pos": [
+    -630.45,
+    3.09,
+    346.59
+   ],
+   "rot": 0.8415,
+   "scale": 1.039,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos01_yellow",
+   "pos": [
+    -667.04,
+    3.15,
+    368.9
+   ],
+   "rot": 5.214,
+   "scale": 0.897,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_rockpurslane01_purple",
+   "pos": [
+    -564.59,
+    5.86,
+    457.97
+   ],
+   "rot": 4.9659,
+   "scale": 1.09,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos01_yellow",
+   "pos": [
+    -650.8,
+    4.41,
+    419.67
+   ],
+   "rot": 0.8085,
+   "scale": 0.93,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_rockpurslane01_purple",
+   "pos": [
+    -551.72,
+    4.67,
+    445.96
+   ],
+   "rot": 0.091,
+   "scale": 1.093,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_rockpurslane01_purple",
+   "pos": [
+    -710.12,
+    3.86,
+    382.97
+   ],
+   "rot": 0.6112,
+   "scale": 0.998,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_amapola02_red",
+   "pos": [
+    -585.22,
+    5.11,
+    381.69
+   ],
+   "rot": 0.0517,
+   "scale": 1.098,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos02_blue",
+   "pos": [
+    -629.68,
+    3.75,
+    355.78
+   ],
+   "rot": 1.6395,
+   "scale": 1.143,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_amapola02_red",
+   "pos": [
+    -562.57,
+    6.51,
+    474.01
+   ],
+   "rot": 4.4423,
+   "scale": 0.926,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_rockpurslane01_purple",
+   "pos": [
+    -596.63,
+    4.91,
+    377.97
+   ],
+   "rot": 0.8446,
+   "scale": 1.043,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_rockpurslane01_purple",
+   "pos": [
+    -708.46,
+    4.21,
+    377.27
+   ],
+   "rot": 3.6078,
+   "scale": 0.929,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos02_blue",
+   "pos": [
+    -629.6,
+    4.31,
+    392.11
+   ],
+   "rot": 2.112,
+   "scale": 0.937,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos01_yellow",
+   "pos": [
+    -618.67,
+    5.09,
+    446.0
+   ],
+   "rot": 5.0205,
+   "scale": 1.108,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_amapola02_red",
+   "pos": [
+    -603.9,
+    4.67,
+    371.06
+   ],
+   "rot": 3.8199,
+   "scale": 1.083,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos02_blue",
+   "pos": [
+    -657.92,
+    3.88,
+    435.27
+   ],
+   "rot": 5.573,
+   "scale": 1.093,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos01_yellow",
+   "pos": [
+    -634.28,
+    4.16,
+    382.2
+   ],
+   "rot": 4.3005,
+   "scale": 1.111,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos01_yellow",
+   "pos": [
+    -625.36,
+    4.09,
+    375.27
+   ],
+   "rot": 4.9281,
+   "scale": 1.158,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_rockpurslane01_purple",
+   "pos": [
+    -660.36,
+    3.37,
+    378.04
+   ],
+   "rot": 0.9633,
+   "scale": 0.87,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_amapola02_red",
+   "pos": [
+    -574.76,
+    5.85,
+    371.97
+   ],
+   "rot": 4.4844,
+   "scale": 0.986,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_rockpurslane01_purple",
+   "pos": [
+    -571.25,
+    5.53,
+    380.31
+   ],
+   "rot": 4.1962,
+   "scale": 1.048,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_rockpurslane01_purple",
+   "pos": [
+    -667.67,
+    2.92,
+    375.95
+   ],
+   "rot": 2.7527,
+   "scale": 0.925,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_rockpurslane01_purple",
+   "pos": [
+    -553.8,
+    6.64,
+    462.09
+   ],
+   "rot": 5.262,
+   "scale": 1.043,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos02_blue",
+   "pos": [
+    -560.72,
+    6.08,
+    463.37
+   ],
+   "rot": 1.8739,
+   "scale": 0.988,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos02_blue",
+   "pos": [
+    -722.86,
+    4.05,
+    372.6
+   ],
+   "rot": 0.297,
+   "scale": 1.013,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos02_blue",
+   "pos": [
+    -678.1,
+    2.62,
+    399.76
+   ],
+   "rot": 0.3521,
+   "scale": 0.987,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_amapola02_red",
+   "pos": [
+    -581.71,
+    5.72,
+    475.81
+   ],
+   "rot": 4.2078,
+   "scale": 1.011,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos01_yellow",
+   "pos": [
+    -611.19,
+    3.9,
+    365.57
+   ],
+   "rot": 3.3839,
+   "scale": 1.161,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos01_yellow",
+   "pos": [
+    -609.73,
+    4.14,
+    368.28
+   ],
+   "rot": 4.2628,
+   "scale": 0.854,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_amapola02_red",
+   "pos": [
+    -568.58,
+    4.93,
+    430.93
+   ],
+   "rot": 3.4323,
+   "scale": 0.963,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_amapola02_red",
+   "pos": [
+    -591.39,
+    4.43,
+    388.93
+   ],
+   "rot": 2.2808,
+   "scale": 1.093,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_amapola02_red",
+   "pos": [
+    -578.14,
+    7.6,
+    451.66
+   ],
+   "rot": 3.0546,
+   "scale": 1.027,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_rockpurslane01_purple",
+   "pos": [
+    -521.29,
+    2.8,
+    415.29
+   ],
+   "rot": 0.2902,
+   "scale": 0.852,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_rockpurslane01_purple",
+   "pos": [
+    -677.53,
+    2.59,
+    369.12
+   ],
+   "rot": 1.8098,
+   "scale": 1.151,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_rockpurslane01_purple",
+   "pos": [
+    -575.75,
+    5.2,
+    386.75
+   ],
+   "rot": 5.4523,
+   "scale": 0.978,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_amapola02_red",
+   "pos": [
+    -631.5,
+    4.5,
+    450.87
+   ],
+   "rot": 3.1621,
+   "scale": 0.912,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos02_blue",
+   "pos": [
+    -554.34,
+    4.95,
+    448.44
+   ],
+   "rot": 1.7288,
+   "scale": 1.127,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos02_blue",
+   "pos": [
+    -533.14,
+    2.91,
+    434.21
+   ],
+   "rot": 1.8637,
+   "scale": 0.95,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_amapola02_red",
+   "pos": [
+    -606.6,
+    4.03,
+    411.07
+   ],
+   "rot": 6.0552,
+   "scale": 0.93,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_rockpurslane01_purple",
+   "pos": [
+    -568.98,
+    6.0,
+    367.67
+   ],
+   "rot": 3.5049,
+   "scale": 1.122,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_amapola02_red",
+   "pos": [
+    -696.66,
+    3.11,
+    372.84
+   ],
+   "rot": 5.3105,
+   "scale": 0.878,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos01_yellow",
+   "pos": [
+    -652.04,
+    3.39,
+    378.92
+   ],
+   "rot": 3.7795,
+   "scale": 1.143,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos01_yellow",
+   "pos": [
+    -586.7,
+    7.11,
+    434.18
+   ],
+   "rot": 5.208,
+   "scale": 1.117,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos02_blue",
+   "pos": [
+    -670.85,
+    2.86,
+    388.79
+   ],
+   "rot": 0.5602,
+   "scale": 0.973,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_amapola02_red",
+   "pos": [
+    -689.63,
+    2.94,
+    353.89
+   ],
+   "rot": 4.3379,
+   "scale": 1.176,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_amapola02_red",
+   "pos": [
+    -619.49,
+    4.02,
+    389.99
+   ],
+   "rot": 3.2843,
+   "scale": 0.924,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos01_yellow",
+   "pos": [
+    -615.38,
+    4.33,
+    410.16
+   ],
+   "rot": 5.8988,
+   "scale": 1.199,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos01_yellow",
+   "pos": [
+    -679.69,
+    2.6,
+    348.22
+   ],
+   "rot": 5.7043,
+   "scale": 1.036,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_amapola02_red",
+   "pos": [
+    -581.4,
+    5.66,
+    370.28
+   ],
+   "rot": 4.2564,
+   "scale": 0.851,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_rockpurslane01_purple",
+   "pos": [
+    -553.51,
+    6.41,
+    492.09
+   ],
+   "rot": 0.9664,
+   "scale": 0.904,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_rockpurslane01_purple",
+   "pos": [
+    -621.67,
+    5.0,
+    450.1
+   ],
+   "rot": 4.3607,
+   "scale": 1.003,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos01_yellow",
+   "pos": [
+    -586.32,
+    4.38,
+    392.44
+   ],
+   "rot": 6.0873,
+   "scale": 1.189,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos01_yellow",
+   "pos": [
+    -679.57,
+    3.06,
+    355.3
+   ],
+   "rot": 1.6484,
+   "scale": 1.14,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_rockpurslane01_purple",
+   "pos": [
+    -578.48,
+    4.86,
+    389.32
+   ],
+   "rot": 1.2902,
+   "scale": 1.137,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_rockpurslane01_purple",
+   "pos": [
+    -613.3,
+    3.11,
+    346.64
+   ],
+   "rot": 0.7618,
+   "scale": 1.001,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_amapola02_red",
+   "pos": [
+    -569.46,
+    5.62,
+    437.51
+   ],
+   "rot": 0.0928,
+   "scale": 1.139,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos02_blue",
+   "pos": [
+    -639.49,
+    4.04,
+    398.49
+   ],
+   "rot": 2.6396,
+   "scale": 1.095,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_amapola02_red",
+   "pos": [
+    -592.11,
+    4.17,
+    409.44
+   ],
+   "rot": 1.7989,
+   "scale": 1.174,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos02_blue",
+   "pos": [
+    -581.73,
+    5.53,
+    374.64
+   ],
+   "rot": 5.0481,
+   "scale": 1.042,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos02_blue",
+   "pos": [
+    -604.38,
+    4.66,
+    373.31
+   ],
+   "rot": 3.8869,
+   "scale": 0.858,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_rockpurslane01_purple",
+   "pos": [
+    -671.0,
+    2.61,
+    376.5
+   ],
+   "rot": 4.9571,
+   "scale": 0.9,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos01_yellow",
+   "pos": [
+    -627.35,
+    4.64,
+    404.39
+   ],
+   "rot": 2.9009,
+   "scale": 1.132,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos01_yellow",
+   "pos": [
+    -681.24,
+    4.22,
+    431.0
+   ],
+   "rot": 4.0132,
+   "scale": 1.198,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos02_blue",
+   "pos": [
+    -590.19,
+    6.08,
+    461.52
+   ],
+   "rot": 6.1366,
+   "scale": 1.022,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_rockpurslane01_purple",
+   "pos": [
+    -622.33,
+    5.01,
+    434.77
+   ],
+   "rot": 3.1065,
+   "scale": 1.075,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_rockpurslane01_purple",
+   "pos": [
+    -616.13,
+    5.14,
+    442.45
+   ],
+   "rot": 2.7049,
+   "scale": 0.937,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_rockpurslane01_purple",
+   "pos": [
+    -548.96,
+    5.68,
+    496.52
+   ],
+   "rot": 4.3823,
+   "scale": 1.051,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_amapola02_red",
+   "pos": [
+    -573.07,
+    5.38,
+    386.46
+   ],
+   "rot": 3.1838,
+   "scale": 0.911,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_amapola02_red",
+   "pos": [
+    -610.48,
+    5.22,
+    452.57
+   ],
+   "rot": 0.1785,
+   "scale": 1.008,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_rockpurslane01_purple",
+   "pos": [
+    -684.1,
+    2.61,
+    368.38
+   ],
+   "rot": 3.9114,
+   "scale": 0.947,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_amapola02_red",
+   "pos": [
+    -579.22,
+    6.03,
+    471.39
+   ],
+   "rot": 5.2327,
+   "scale": 0.929,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos01_yellow",
+   "pos": [
+    -574.91,
+    4.55,
+    394.92
+   ],
+   "rot": 1.8984,
+   "scale": 1.181,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_rockpurslane01_purple",
+   "pos": [
+    -554.02,
+    7.45,
+    477.49
+   ],
+   "rot": 4.1914,
+   "scale": 0.985,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_amapola02_red",
+   "pos": [
+    -662.35,
+    3.68,
+    436.47
+   ],
+   "rot": 2.6405,
+   "scale": 0.969,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos02_blue",
+   "pos": [
+    -691.71,
+    2.85,
+    371.43
+   ],
+   "rot": 3.3371,
+   "scale": 1.026,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos01_yellow",
+   "pos": [
+    -553.66,
+    3.31,
+    426.73
+   ],
+   "rot": 2.6261,
+   "scale": 1.132,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_amapola02_red",
+   "pos": [
+    -661.28,
+    3.4,
+    407.27
+   ],
+   "rot": 2.8313,
+   "scale": 0.94,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos02_blue",
+   "pos": [
+    -613.47,
+    4.1,
+    462.48
+   ],
+   "rot": 1.8743,
+   "scale": 0.909,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos01_yellow",
+   "pos": [
+    -572.21,
+    6.06,
+    461.23
+   ],
+   "rot": 0.5988,
+   "scale": 0.908,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_amapola02_red",
+   "pos": [
+    -625.2,
+    4.19,
+    387.8
+   ],
+   "rot": 1.242,
+   "scale": 0.977,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_amapola02_red",
+   "pos": [
+    -591.98,
+    8.16,
+    445.04
+   ],
+   "rot": 6.2259,
+   "scale": 1.012,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos02_blue",
+   "pos": [
+    -599.63,
+    6.2,
+    454.43
+   ],
+   "rot": 3.0553,
+   "scale": 1.071,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos02_blue",
+   "pos": [
+    -615.19,
+    3.71,
+    376.4
+   ],
+   "rot": 5.221,
+   "scale": 0.856,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_amapola02_red",
+   "pos": [
+    -562.94,
+    6.07,
+    497.91
+   ],
+   "rot": 5.1172,
+   "scale": 0.927,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_rockpurslane01_purple",
+   "pos": [
+    -702.89,
+    3.68,
+    380.06
+   ],
+   "rot": 5.7368,
+   "scale": 0.933,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos02_blue",
+   "pos": [
+    -532.4,
+    2.89,
+    436.86
+   ],
+   "rot": 5.3153,
+   "scale": 0.906,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos01_yellow",
+   "pos": [
+    -671.47,
+    2.95,
+    364.45
+   ],
+   "rot": 2.6344,
+   "scale": 1.173,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_rockpurslane01_purple",
+   "pos": [
+    -582.13,
+    6.73,
+    458.13
+   ],
+   "rot": 0.5701,
+   "scale": 1.052,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_amapola02_red",
+   "pos": [
+    -576.7,
+    5.47,
+    377.24
+   ],
+   "rot": 3.4511,
+   "scale": 0.884,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_amapola02_red",
+   "pos": [
+    -572.6,
+    4.95,
+    392.62
+   ],
+   "rot": 6.027,
+   "scale": 1.091,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_cosmos01_yellow",
+   "pos": [
+    -662.84,
+    3.4,
+    370.84
+   ],
+   "rot": 0.4305,
+   "scale": 1.003,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_amapola02_red",
+   "pos": [
+    -587.68,
+    5.89,
+    464.09
+   ],
+   "rot": 1.2625,
+   "scale": 1.095,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_rockpurslane01_purple",
+   "pos": [
+    -592.59,
+    6.33,
+    458.3
+   ],
+   "rot": 6.2797,
+   "scale": 0.864,
+   "zone": "pallet_coast",
+   "cat": "flower"
+  },
+  {
+   "model": "plants_me_tree_orange01",
+   "pos": [
+    -640,
+    4.07,
+    386
+   ],
+   "rot": 0.0,
+   "scale": 1.0,
+   "zone": "pallet_coast",
+   "cat": "berry",
+   "block": 0.5
+  },
+  {
+   "model": "plants_me_tree_orange01",
+   "pos": [
+    -572,
+    4.19,
+    412
+   ],
+   "rot": 0.0,
+   "scale": 1.0,
+   "zone": "pallet_coast",
+   "cat": "berry",
+   "block": 0.5
+  },
+  {
+   "model": "plants_me_tree_orange01",
+   "pos": [
+    -652,
+    5.95,
+    452
+   ],
+   "rot": 0.0,
+   "scale": 1.0,
+   "zone": "pallet_coast",
+   "cat": "berry",
+   "block": 0.5
+  },
+  {
+   "model": "la_objects_camp01",
+   "pos": [
+    -584,
+    4.37,
+    353.4
+   ],
+   "rot": 3.1416,
+   "scale": 1.0,
+   "zone": "pallet_coast",
+   "cat": "camp",
+   "block": 2.0
+  },
+  {
+   "model": "la_objects_camp02_bonfire",
+   "pos": [
+    -583.6,
+    4.6,
+    357.4
+   ],
+   "rot": 0.0,
+   "scale": 1.0,
+   "zone": "pallet_coast",
+   "cat": "camp",
+   "block": 0.6
+  },
+  {
+   "model": "la_ground_stump01",
+   "pos": [
+    -585.6,
+    4.47,
+    357.8
+   ],
+   "rot": 0.0,
+   "scale": 1.0,
+   "zone": "pallet_coast",
+   "cat": "camp",
+   "block": 0.5
   }
  ],
  "routes": {
@@ -67215,38 +72256,6 @@
    "town001"
   ],
   [
-   -449.25,
-   334.0,
-   -449.25,
-   336.38,
-   0.18,
-   "town001"
-  ],
-  [
-   -449.25,
-   336.38,
-   -449.25,
-   338.75,
-   0.18,
-   "town001"
-  ],
-  [
-   -449.25,
-   338.75,
-   -449.25,
-   341.12,
-   0.18,
-   "town001"
-  ],
-  [
-   -449.25,
-   341.12,
-   -449.25,
-   343.5,
-   0.18,
-   "town001"
-  ],
-  [
    -424.25,
    289.0,
    -424.25,
@@ -68045,6 +73054,12 @@
     382.0,
     0.0
    ],
+   "exit:west": [
+    -468.0,
+    5.9,
+    349.5,
+    1.571
+   ],
    "lamp:s1": [
     -417.9,
     2.31,
@@ -68067,6 +73082,36 @@
     -401.67,
     0.68,
     345.0,
+    0.0
+   ],
+   "lamp:s8": [
+    -459.37,
+    4.5,
+    345.7,
+    0.0
+   ],
+   "lamp:s9": [
+    -473.4,
+    6.59,
+    354.21,
+    0.0
+   ],
+   "lamp:s10": [
+    -490.25,
+    8.39,
+    360.88,
+    0.0
+   ],
+   "lamp:s11": [
+    -508.27,
+    4.8,
+    370.33,
+    0.0
+   ],
+   "lamp:s12": [
+    -531.06,
+    4.65,
+    370.15,
     0.0
    ]
   }
@@ -68102,176 +73147,334 @@
     335.14
    ],
    [
-    -460.03,
-    341.06
+    -459.52,
+    358.66
    ],
    [
-    -458.73,
-    346.49
+    -463.68,
+    301.29
    ],
    [
-    -459.03,
-    351.35
+    -464.24,
+    306.96
    ],
    [
-    -459.99,
-    357.26
+    -463.56,
+    312.7
+   ],
+   [
+    -464.44,
+    317.59
    ],
    [
     -464.37,
-    300.83
-   ],
-   [
-    -464.37,
-    306.76
+    323.69
    ],
    [
     -463.01,
-    311.61
+    328.54
    ],
    [
     -463.3,
-    317.48
+    334.41
    ],
    [
-    -463.97,
-    323.36
+    -463.2,
+    357.66
    ],
    [
-    -464.29,
-    329.54
+    -382.57,
+    360.47
    ],
    [
-    -462.95,
-    335.71
+    -382.23,
+    354.86
    ],
    [
-    -463.02,
-    341.63
+    -382.31,
+    349.72
    ],
    [
-    -463.25,
-    347.44
+    -383.35,
+    344.79
    ],
    [
-    -463.19,
-    352.99
+    -382.57,
+    340.22
    ],
    [
-    -463.9,
-    358.93
+    -383.73,
+    335.54
    ],
    [
-    -383.03,
-    360.75
+    -383.1,
+    330.36
    ],
    [
-    -383.63,
-    355.39
+    -382.39,
+    325.67
    ],
    [
-    -382.62,
-    350.09
+    -383.57,
+    320.47
    ],
    [
-    -383.24,
-    345.33
+    -383.66,
+    315.86
    ],
    [
-    -383.68,
-    340.4
+    -382.6,
+    310.49
    ],
    [
-    -383.08,
-    335.1
+    -382.23,
+    305.9
    ],
    [
     -383.51,
-    329.44
+    300.34
    ],
    [
-    -383.34,
-    324.68
+    -391.51,
+    297.89
    ],
    [
-    -383.75,
-    319.79
+    -396.54,
+    297.67
    ],
    [
-    -382.9,
-    314.9
+    -401.39,
+    297.31
    ],
    [
-    -383.0,
-    310.36
+    -407.47,
+    297.15
    ],
    [
-    -382.94,
-    304.81
-   ],
-   [
-    -383.3,
-    300.11
-   ],
-   [
-    -391.01,
+    -428.81,
     297.27
    ],
    [
-    -396.99,
+    -434.79,
     297.88
    ],
    [
-    -402.55,
+    -440.35,
     296.76
    ],
    [
-    -407.38,
+    -445.18,
     297.42
    ],
    [
-    -429.51,
-    296.79
+    -450.68,
+    297.88
    ],
    [
-    -435.47,
-    296.78
+    -391.83,
+    293.84
    ],
    [
-    -440.55,
-    297.69
+    -397.63,
+    292.74
    ],
    [
-    -446.68,
-    297.9
+    -403.15,
+    293.12
    ],
    [
-    -391.39,
-    292.81
+    -430.14,
+    294.03
    ],
    [
-    -396.46,
-    292.78
+    -435.01,
+    293.07
    ],
    [
-    -401.44,
+    -440.62,
     292.64
    ],
    [
-    -406.87,
+    -446.05,
     293.18
    ],
    [
-    -439.47,
-    294.08
+    -451.31,
+    294.09
+   ]
+  ],
+  "pallet_coast": [
+   [
+    -708.6,
+    421.78
    ],
    [
-    -445.43,
-    293.18
+    -655.53,
+    571.04
    ],
    [
-    -450.72,
-    293.44
+    -606.69,
+    593.67
+   ],
+   [
+    -700.1,
+    412.34
+   ],
+   [
+    -752.65,
+    493.3
+   ],
+   [
+    -745.35,
+    502.99
+   ],
+   [
+    -528.71,
+    513.5
+   ],
+   [
+    -729.72,
+    535.5
+   ],
+   [
+    -673.62,
+    562.4
+   ],
+   [
+    -581.63,
+    588.43
+   ],
+   [
+    -745.97,
+    516.59
+   ],
+   [
+    -622.21,
+    576.88
+   ],
+   [
+    -549.02,
+    577.16
+   ],
+   [
+    -528.86,
+    562.65
+   ],
+   [
+    -729.28,
+    562.32
+   ],
+   [
+    -716.17,
+    401.76
+   ],
+   [
+    -753.2,
+    481.76
+   ],
+   [
+    -571.6,
+    599.2
+   ],
+   [
+    -741.44,
+    454.9
+   ],
+   [
+    -538.27,
+    537.25
+   ],
+   [
+    -618.77,
+    606.28
+   ],
+   [
+    -545.95,
+    563.17
+   ],
+   [
+    -558.68,
+    592.85
+   ],
+   [
+    -662.03,
+    551.44
+   ],
+   [
+    -530.93,
+    547.08
+   ],
+   [
+    -726.8,
+    574.62
+   ],
+   [
+    -587.45,
+    347.39
+   ],
+   [
+    -577.59,
+    340.09
+   ],
+   [
+    -563.61,
+    345.76
+   ],
+   [
+    -583.08,
+    357.79
+   ],
+   [
+    -573.15,
+    353.47
+   ],
+   [
+    -586.3,
+    364.98
+   ],
+   [
+    -602.28,
+    354.33
+   ],
+   [
+    -593.61,
+    342.31
+   ],
+   [
+    -594.47,
+    361.67
+   ],
+   [
+    -605.74,
+    349.16
+   ],
+   [
+    -638.94,
+    433.96
+   ],
+   [
+    -613.12,
+    424.48
+   ],
+   [
+    -575.35,
+    415.27
+   ],
+   [
+    -667.87,
+    420.56
+   ],
+   [
+    -657.5,
+    394.39
+   ],
+   [
+    -638.51,
+    369.8
+   ],
+   [
+    -570.27,
+    484.98
    ]
   ]
  },
@@ -68464,5 +73667,2376 @@
     "town": "town001"
    }
   ]
+ },
+ "wild_zones": {
+  "pallet_coast": {
+   "name": "Pallet Coast",
+   "bounds": [
+    -790,
+    318,
+    -500,
+    624
+   ],
+   "polygon": [
+    [
+     -540,
+     336
+    ],
+    [
+     -600,
+     330
+    ],
+    [
+     -662,
+     336
+    ],
+    [
+     -716,
+     350
+    ],
+    [
+     -748,
+     378
+    ],
+    [
+     -736,
+     410
+    ],
+    [
+     -758,
+     438
+    ],
+    [
+     -772,
+     474
+    ],
+    [
+     -766,
+     512
+    ],
+    [
+     -752,
+     544
+    ],
+    [
+     -760,
+     572
+    ],
+    [
+     -742,
+     590
+    ],
+    [
+     -716,
+     584
+    ],
+    [
+     -700,
+     600
+    ],
+    [
+     -672,
+     578
+    ],
+    [
+     -642,
+     596
+    ],
+    [
+     -604,
+     612
+    ],
+    [
+     -566,
+     602
+    ],
+    [
+     -534,
+     588
+    ],
+    [
+     -514,
+     562
+    ],
+    [
+     -510,
+     522
+    ],
+    [
+     -522,
+     474
+    ],
+    [
+     -512,
+     436
+    ],
+    [
+     -506,
+     410
+    ],
+    [
+     -540,
+     410
+    ]
+   ],
+   "entrance": [
+    -538.0,
+    372.0
+   ],
+   "overlook": [
+    -497.0,
+    367.0
+   ],
+   "spawners": [
+    {
+     "key": "-31,16",
+     "x": -679.6,
+     "z": 361.1,
+     "r": 7.0,
+     "n": 2,
+     "biome": "sea meadow",
+     "table": [
+      {
+       "dex": 16,
+       "name": "PIDGEY",
+       "w": 26,
+       "h": 0.3,
+       "speed": 1.2,
+       "min": 5,
+       "max": 7,
+       "behave": "flock",
+       "time": ""
+      },
+      {
+       "dex": 19,
+       "name": "RATTATA",
+       "w": 22,
+       "h": 0.3,
+       "speed": 1.5,
+       "min": 5,
+       "max": 7,
+       "behave": "skittish",
+       "time": ""
+      },
+      {
+       "dex": 29,
+       "name": "NIDORAN\u2640",
+       "w": 12,
+       "h": 0.4,
+       "speed": 1.1,
+       "min": 5,
+       "max": 7,
+       "behave": "graze",
+       "time": ""
+      },
+      {
+       "dex": 32,
+       "name": "NIDORAN\u2642",
+       "w": 12,
+       "h": 0.5,
+       "speed": 1.3,
+       "min": 5,
+       "max": 7,
+       "behave": "aggressive",
+       "time": ""
+      },
+      {
+       "dex": 43,
+       "name": "ODDISH",
+       "w": 14,
+       "h": 0.5,
+       "speed": 0.8,
+       "min": 5,
+       "max": 7,
+       "behave": "graze",
+       "time": "night"
+      },
+      {
+       "dex": 69,
+       "name": "BELLSPROUT",
+       "w": 14,
+       "h": 0.7,
+       "speed": 0.8,
+       "min": 5,
+       "max": 7,
+       "behave": "graze",
+       "time": ""
+      }
+     ]
+    },
+    {
+     "key": "-29,17",
+     "x": -626.5,
+     "z": 391.3,
+     "r": 7.0,
+     "n": 1,
+     "biome": "sea meadow",
+     "table": [
+      {
+       "dex": 16,
+       "name": "PIDGEY",
+       "w": 26,
+       "h": 0.3,
+       "speed": 1.2,
+       "min": 4,
+       "max": 6,
+       "behave": "flock",
+       "time": ""
+      },
+      {
+       "dex": 19,
+       "name": "RATTATA",
+       "w": 22,
+       "h": 0.3,
+       "speed": 1.5,
+       "min": 4,
+       "max": 6,
+       "behave": "skittish",
+       "time": ""
+      },
+      {
+       "dex": 29,
+       "name": "NIDORAN\u2640",
+       "w": 12,
+       "h": 0.4,
+       "speed": 1.1,
+       "min": 4,
+       "max": 6,
+       "behave": "graze",
+       "time": ""
+      },
+      {
+       "dex": 32,
+       "name": "NIDORAN\u2642",
+       "w": 12,
+       "h": 0.5,
+       "speed": 1.3,
+       "min": 4,
+       "max": 6,
+       "behave": "aggressive",
+       "time": ""
+      },
+      {
+       "dex": 43,
+       "name": "ODDISH",
+       "w": 14,
+       "h": 0.5,
+       "speed": 0.8,
+       "min": 4,
+       "max": 6,
+       "behave": "graze",
+       "time": "night"
+      },
+      {
+       "dex": 69,
+       "name": "BELLSPROUT",
+       "w": 14,
+       "h": 0.7,
+       "speed": 0.8,
+       "min": 4,
+       "max": 6,
+       "behave": "graze",
+       "time": ""
+      }
+     ]
+    },
+    {
+     "key": "-30,19",
+     "x": -646.4,
+     "z": 418.5,
+     "r": 7.0,
+     "n": 2,
+     "biome": "sea meadow",
+     "table": [
+      {
+       "dex": 16,
+       "name": "PIDGEY",
+       "w": 26,
+       "h": 0.3,
+       "speed": 1.2,
+       "min": 5,
+       "max": 7,
+       "behave": "flock",
+       "time": ""
+      },
+      {
+       "dex": 19,
+       "name": "RATTATA",
+       "w": 22,
+       "h": 0.3,
+       "speed": 1.5,
+       "min": 5,
+       "max": 7,
+       "behave": "skittish",
+       "time": ""
+      },
+      {
+       "dex": 29,
+       "name": "NIDORAN\u2640",
+       "w": 12,
+       "h": 0.4,
+       "speed": 1.1,
+       "min": 5,
+       "max": 7,
+       "behave": "graze",
+       "time": ""
+      },
+      {
+       "dex": 32,
+       "name": "NIDORAN\u2642",
+       "w": 12,
+       "h": 0.5,
+       "speed": 1.3,
+       "min": 5,
+       "max": 7,
+       "behave": "aggressive",
+       "time": ""
+      },
+      {
+       "dex": 43,
+       "name": "ODDISH",
+       "w": 14,
+       "h": 0.5,
+       "speed": 0.8,
+       "min": 5,
+       "max": 7,
+       "behave": "graze",
+       "time": "night"
+      },
+      {
+       "dex": 69,
+       "name": "BELLSPROUT",
+       "w": 14,
+       "h": 0.7,
+       "speed": 0.8,
+       "min": 5,
+       "max": 7,
+       "behave": "graze",
+       "time": ""
+      }
+     ]
+    },
+    {
+     "key": "-28,16",
+     "x": -601.6,
+     "z": 367.0,
+     "r": 7.0,
+     "n": 4,
+     "biome": "sea meadow",
+     "table": [
+      {
+       "dex": 16,
+       "name": "PIDGEY",
+       "w": 26,
+       "h": 0.3,
+       "speed": 1.2,
+       "min": 3,
+       "max": 5,
+       "behave": "flock",
+       "time": ""
+      },
+      {
+       "dex": 19,
+       "name": "RATTATA",
+       "w": 22,
+       "h": 0.3,
+       "speed": 1.5,
+       "min": 3,
+       "max": 5,
+       "behave": "skittish",
+       "time": ""
+      },
+      {
+       "dex": 29,
+       "name": "NIDORAN\u2640",
+       "w": 12,
+       "h": 0.4,
+       "speed": 1.1,
+       "min": 3,
+       "max": 5,
+       "behave": "graze",
+       "time": ""
+      },
+      {
+       "dex": 32,
+       "name": "NIDORAN\u2642",
+       "w": 12,
+       "h": 0.5,
+       "speed": 1.3,
+       "min": 3,
+       "max": 5,
+       "behave": "aggressive",
+       "time": ""
+      },
+      {
+       "dex": 43,
+       "name": "ODDISH",
+       "w": 14,
+       "h": 0.5,
+       "speed": 0.8,
+       "min": 3,
+       "max": 5,
+       "behave": "graze",
+       "time": "night"
+      },
+      {
+       "dex": 69,
+       "name": "BELLSPROUT",
+       "w": 14,
+       "h": 0.7,
+       "speed": 0.8,
+       "min": 3,
+       "max": 5,
+       "behave": "graze",
+       "time": ""
+      }
+     ]
+    },
+    {
+     "key": "-27,17",
+     "x": -572.1,
+     "z": 378.7,
+     "r": 7.0,
+     "n": 4,
+     "biome": "sea meadow",
+     "table": [
+      {
+       "dex": 16,
+       "name": "PIDGEY",
+       "w": 26,
+       "h": 0.3,
+       "speed": 1.2,
+       "min": 3,
+       "max": 5,
+       "behave": "flock",
+       "time": ""
+      },
+      {
+       "dex": 19,
+       "name": "RATTATA",
+       "w": 22,
+       "h": 0.3,
+       "speed": 1.5,
+       "min": 3,
+       "max": 5,
+       "behave": "skittish",
+       "time": ""
+      },
+      {
+       "dex": 29,
+       "name": "NIDORAN\u2640",
+       "w": 12,
+       "h": 0.4,
+       "speed": 1.1,
+       "min": 3,
+       "max": 5,
+       "behave": "graze",
+       "time": ""
+      },
+      {
+       "dex": 32,
+       "name": "NIDORAN\u2642",
+       "w": 12,
+       "h": 0.5,
+       "speed": 1.3,
+       "min": 3,
+       "max": 5,
+       "behave": "aggressive",
+       "time": ""
+      },
+      {
+       "dex": 43,
+       "name": "ODDISH",
+       "w": 14,
+       "h": 0.5,
+       "speed": 0.8,
+       "min": 3,
+       "max": 5,
+       "behave": "graze",
+       "time": "night"
+      },
+      {
+       "dex": 69,
+       "name": "BELLSPROUT",
+       "w": 14,
+       "h": 0.7,
+       "speed": 0.8,
+       "min": 3,
+       "max": 5,
+       "behave": "graze",
+       "time": ""
+      }
+     ]
+    },
+    {
+     "key": "-27,18",
+     "x": -574.1,
+     "z": 405.3,
+     "r": 7.0,
+     "n": 1,
+     "biome": "sea meadow",
+     "table": [
+      {
+       "dex": 16,
+       "name": "PIDGEY",
+       "w": 26,
+       "h": 0.3,
+       "speed": 1.2,
+       "min": 3,
+       "max": 5,
+       "behave": "flock",
+       "time": ""
+      },
+      {
+       "dex": 19,
+       "name": "RATTATA",
+       "w": 22,
+       "h": 0.3,
+       "speed": 1.5,
+       "min": 3,
+       "max": 5,
+       "behave": "skittish",
+       "time": ""
+      },
+      {
+       "dex": 29,
+       "name": "NIDORAN\u2640",
+       "w": 12,
+       "h": 0.4,
+       "speed": 1.1,
+       "min": 3,
+       "max": 5,
+       "behave": "graze",
+       "time": ""
+      },
+      {
+       "dex": 32,
+       "name": "NIDORAN\u2642",
+       "w": 12,
+       "h": 0.5,
+       "speed": 1.3,
+       "min": 3,
+       "max": 5,
+       "behave": "aggressive",
+       "time": ""
+      },
+      {
+       "dex": 43,
+       "name": "ODDISH",
+       "w": 14,
+       "h": 0.5,
+       "speed": 0.8,
+       "min": 3,
+       "max": 5,
+       "behave": "graze",
+       "time": "night"
+      },
+      {
+       "dex": 69,
+       "name": "BELLSPROUT",
+       "w": 14,
+       "h": 0.7,
+       "speed": 0.8,
+       "min": 3,
+       "max": 5,
+       "behave": "graze",
+       "time": ""
+      }
+     ]
+    },
+    {
+     "key": "-31,18",
+     "x": -674.7,
+     "z": 404.0,
+     "r": 7.0,
+     "n": 1,
+     "biome": "sea meadow",
+     "table": [
+      {
+       "dex": 16,
+       "name": "PIDGEY",
+       "w": 26,
+       "h": 0.3,
+       "speed": 1.2,
+       "min": 5,
+       "max": 7,
+       "behave": "flock",
+       "time": ""
+      },
+      {
+       "dex": 19,
+       "name": "RATTATA",
+       "w": 22,
+       "h": 0.3,
+       "speed": 1.5,
+       "min": 5,
+       "max": 7,
+       "behave": "skittish",
+       "time": ""
+      },
+      {
+       "dex": 29,
+       "name": "NIDORAN\u2640",
+       "w": 12,
+       "h": 0.4,
+       "speed": 1.1,
+       "min": 5,
+       "max": 7,
+       "behave": "graze",
+       "time": ""
+      },
+      {
+       "dex": 32,
+       "name": "NIDORAN\u2642",
+       "w": 12,
+       "h": 0.5,
+       "speed": 1.3,
+       "min": 5,
+       "max": 7,
+       "behave": "aggressive",
+       "time": ""
+      },
+      {
+       "dex": 43,
+       "name": "ODDISH",
+       "w": 14,
+       "h": 0.5,
+       "speed": 0.8,
+       "min": 5,
+       "max": 7,
+       "behave": "graze",
+       "time": "night"
+      },
+      {
+       "dex": 69,
+       "name": "BELLSPROUT",
+       "w": 14,
+       "h": 0.7,
+       "speed": 0.8,
+       "min": 5,
+       "max": 7,
+       "behave": "graze",
+       "time": ""
+      }
+     ]
+    },
+    {
+     "key": "-29,18",
+     "x": -629.3,
+     "z": 417.4,
+     "r": 7.0,
+     "n": 1,
+     "biome": "sea meadow",
+     "table": [
+      {
+       "dex": 16,
+       "name": "PIDGEY",
+       "w": 26,
+       "h": 0.3,
+       "speed": 1.2,
+       "min": 4,
+       "max": 6,
+       "behave": "flock",
+       "time": ""
+      },
+      {
+       "dex": 19,
+       "name": "RATTATA",
+       "w": 22,
+       "h": 0.3,
+       "speed": 1.5,
+       "min": 4,
+       "max": 6,
+       "behave": "skittish",
+       "time": ""
+      },
+      {
+       "dex": 29,
+       "name": "NIDORAN\u2640",
+       "w": 12,
+       "h": 0.4,
+       "speed": 1.1,
+       "min": 4,
+       "max": 6,
+       "behave": "graze",
+       "time": ""
+      },
+      {
+       "dex": 32,
+       "name": "NIDORAN\u2642",
+       "w": 12,
+       "h": 0.5,
+       "speed": 1.3,
+       "min": 4,
+       "max": 6,
+       "behave": "aggressive",
+       "time": ""
+      },
+      {
+       "dex": 43,
+       "name": "ODDISH",
+       "w": 14,
+       "h": 0.5,
+       "speed": 0.8,
+       "min": 4,
+       "max": 6,
+       "behave": "graze",
+       "time": "night"
+      },
+      {
+       "dex": 69,
+       "name": "BELLSPROUT",
+       "w": 14,
+       "h": 0.7,
+       "speed": 0.8,
+       "min": 4,
+       "max": 6,
+       "behave": "graze",
+       "time": ""
+      }
+     ]
+    },
+    {
+     "key": "-31,17",
+     "x": -660.0,
+     "z": 380.6,
+     "r": 7.0,
+     "n": 2,
+     "biome": "sea meadow",
+     "table": [
+      {
+       "dex": 16,
+       "name": "PIDGEY",
+       "w": 26,
+       "h": 0.3,
+       "speed": 1.2,
+       "min": 5,
+       "max": 7,
+       "behave": "flock",
+       "time": ""
+      },
+      {
+       "dex": 19,
+       "name": "RATTATA",
+       "w": 22,
+       "h": 0.3,
+       "speed": 1.5,
+       "min": 5,
+       "max": 7,
+       "behave": "skittish",
+       "time": ""
+      },
+      {
+       "dex": 29,
+       "name": "NIDORAN\u2640",
+       "w": 12,
+       "h": 0.4,
+       "speed": 1.1,
+       "min": 5,
+       "max": 7,
+       "behave": "graze",
+       "time": ""
+      },
+      {
+       "dex": 32,
+       "name": "NIDORAN\u2642",
+       "w": 12,
+       "h": 0.5,
+       "speed": 1.3,
+       "min": 5,
+       "max": 7,
+       "behave": "aggressive",
+       "time": ""
+      },
+      {
+       "dex": 43,
+       "name": "ODDISH",
+       "w": 14,
+       "h": 0.5,
+       "speed": 0.8,
+       "min": 5,
+       "max": 7,
+       "behave": "graze",
+       "time": "night"
+      },
+      {
+       "dex": 69,
+       "name": "BELLSPROUT",
+       "w": 14,
+       "h": 0.7,
+       "speed": 0.8,
+       "min": 5,
+       "max": 7,
+       "behave": "graze",
+       "time": ""
+      }
+     ]
+    },
+    {
+     "key": "-25,19",
+     "x": -549.3,
+     "z": 427.7,
+     "r": 7.0,
+     "n": 2,
+     "biome": "sea meadow",
+     "table": [
+      {
+       "dex": 16,
+       "name": "PIDGEY",
+       "w": 26,
+       "h": 0.3,
+       "speed": 1.2,
+       "min": 3,
+       "max": 5,
+       "behave": "flock",
+       "time": ""
+      },
+      {
+       "dex": 19,
+       "name": "RATTATA",
+       "w": 22,
+       "h": 0.3,
+       "speed": 1.5,
+       "min": 3,
+       "max": 5,
+       "behave": "skittish",
+       "time": ""
+      },
+      {
+       "dex": 29,
+       "name": "NIDORAN\u2640",
+       "w": 12,
+       "h": 0.4,
+       "speed": 1.1,
+       "min": 3,
+       "max": 5,
+       "behave": "graze",
+       "time": ""
+      },
+      {
+       "dex": 32,
+       "name": "NIDORAN\u2642",
+       "w": 12,
+       "h": 0.5,
+       "speed": 1.3,
+       "min": 3,
+       "max": 5,
+       "behave": "aggressive",
+       "time": ""
+      },
+      {
+       "dex": 43,
+       "name": "ODDISH",
+       "w": 14,
+       "h": 0.5,
+       "speed": 0.8,
+       "min": 3,
+       "max": 5,
+       "behave": "graze",
+       "time": "night"
+      },
+      {
+       "dex": 69,
+       "name": "BELLSPROUT",
+       "w": 14,
+       "h": 0.7,
+       "speed": 0.8,
+       "min": 3,
+       "max": 5,
+       "behave": "graze",
+       "time": ""
+      }
+     ]
+    },
+    {
+     "key": "-27,20",
+     "x": -593.7,
+     "z": 458.7,
+     "r": 7.0,
+     "n": 1,
+     "biome": "sea meadow",
+     "table": [
+      {
+       "dex": 16,
+       "name": "PIDGEY",
+       "w": 26,
+       "h": 0.3,
+       "speed": 1.2,
+       "min": 4,
+       "max": 6,
+       "behave": "flock",
+       "time": ""
+      },
+      {
+       "dex": 19,
+       "name": "RATTATA",
+       "w": 22,
+       "h": 0.3,
+       "speed": 1.5,
+       "min": 4,
+       "max": 6,
+       "behave": "skittish",
+       "time": ""
+      },
+      {
+       "dex": 29,
+       "name": "NIDORAN\u2640",
+       "w": 12,
+       "h": 0.4,
+       "speed": 1.1,
+       "min": 4,
+       "max": 6,
+       "behave": "graze",
+       "time": ""
+      },
+      {
+       "dex": 32,
+       "name": "NIDORAN\u2642",
+       "w": 12,
+       "h": 0.5,
+       "speed": 1.3,
+       "min": 4,
+       "max": 6,
+       "behave": "aggressive",
+       "time": ""
+      },
+      {
+       "dex": 43,
+       "name": "ODDISH",
+       "w": 14,
+       "h": 0.5,
+       "speed": 0.8,
+       "min": 4,
+       "max": 6,
+       "behave": "graze",
+       "time": "night"
+      },
+      {
+       "dex": 69,
+       "name": "BELLSPROUT",
+       "w": 14,
+       "h": 0.7,
+       "speed": 0.8,
+       "min": 4,
+       "max": 6,
+       "behave": "graze",
+       "time": ""
+      }
+     ]
+    },
+    {
+     "key": "-28,22",
+     "x": -607.3,
+     "z": 490.2,
+     "r": 6.0,
+     "n": 1,
+     "biome": "dunes",
+     "table": [
+      {
+       "dex": 27,
+       "name": "SANDSHREW",
+       "w": 34,
+       "h": 0.6,
+       "speed": 1.5,
+       "min": 5,
+       "max": 7,
+       "behave": "skittish",
+       "time": ""
+      },
+      {
+       "dex": 50,
+       "name": "DIGLETT",
+       "w": 26,
+       "h": 0.2,
+       "speed": 1.6,
+       "min": 5,
+       "max": 7,
+       "behave": "skittish",
+       "time": ""
+      },
+      {
+       "dex": 21,
+       "name": "SPEAROW",
+       "w": 24,
+       "h": 0.3,
+       "speed": 1.6,
+       "min": 5,
+       "max": 7,
+       "behave": "aggressive",
+       "time": ""
+      },
+      {
+       "dex": 52,
+       "name": "MEOWTH",
+       "w": 16,
+       "h": 0.4,
+       "speed": 1.5,
+       "min": 5,
+       "max": 7,
+       "behave": "skittish",
+       "time": "night"
+      }
+     ]
+    },
+    {
+     "key": "-32,20",
+     "x": -697.0,
+     "z": 459.0,
+     "r": 6.0,
+     "n": 2,
+     "biome": "dunes",
+     "table": [
+      {
+       "dex": 27,
+       "name": "SANDSHREW",
+       "w": 34,
+       "h": 0.6,
+       "speed": 1.5,
+       "min": 6,
+       "max": 8,
+       "behave": "skittish",
+       "time": ""
+      },
+      {
+       "dex": 50,
+       "name": "DIGLETT",
+       "w": 26,
+       "h": 0.2,
+       "speed": 1.6,
+       "min": 6,
+       "max": 8,
+       "behave": "skittish",
+       "time": ""
+      },
+      {
+       "dex": 21,
+       "name": "SPEAROW",
+       "w": 24,
+       "h": 0.3,
+       "speed": 1.6,
+       "min": 6,
+       "max": 8,
+       "behave": "aggressive",
+       "time": ""
+      },
+      {
+       "dex": 52,
+       "name": "MEOWTH",
+       "w": 16,
+       "h": 0.4,
+       "speed": 1.5,
+       "min": 6,
+       "max": 8,
+       "behave": "skittish",
+       "time": "night"
+      }
+     ]
+    },
+    {
+     "key": "-29,23",
+     "x": -616.4,
+     "z": 517.1,
+     "r": 6.0,
+     "n": 2,
+     "biome": "dunes",
+     "table": [
+      {
+       "dex": 27,
+       "name": "SANDSHREW",
+       "w": 34,
+       "h": 0.6,
+       "speed": 1.5,
+       "min": 6,
+       "max": 8,
+       "behave": "skittish",
+       "time": ""
+      },
+      {
+       "dex": 50,
+       "name": "DIGLETT",
+       "w": 26,
+       "h": 0.2,
+       "speed": 1.6,
+       "min": 6,
+       "max": 8,
+       "behave": "skittish",
+       "time": ""
+      },
+      {
+       "dex": 21,
+       "name": "SPEAROW",
+       "w": 24,
+       "h": 0.3,
+       "speed": 1.6,
+       "min": 6,
+       "max": 8,
+       "behave": "aggressive",
+       "time": ""
+      },
+      {
+       "dex": 52,
+       "name": "MEOWTH",
+       "w": 16,
+       "h": 0.4,
+       "speed": 1.5,
+       "min": 6,
+       "max": 8,
+       "behave": "skittish",
+       "time": "night"
+      }
+     ]
+    },
+    {
+     "key": "-30,22",
+     "x": -644.6,
+     "z": 494.2,
+     "r": 6.0,
+     "n": 1,
+     "biome": "dunes",
+     "table": [
+      {
+       "dex": 27,
+       "name": "SANDSHREW",
+       "w": 34,
+       "h": 0.6,
+       "speed": 1.5,
+       "min": 6,
+       "max": 8,
+       "behave": "skittish",
+       "time": ""
+      },
+      {
+       "dex": 50,
+       "name": "DIGLETT",
+       "w": 26,
+       "h": 0.2,
+       "speed": 1.6,
+       "min": 6,
+       "max": 8,
+       "behave": "skittish",
+       "time": ""
+      },
+      {
+       "dex": 21,
+       "name": "SPEAROW",
+       "w": 24,
+       "h": 0.3,
+       "speed": 1.6,
+       "min": 6,
+       "max": 8,
+       "behave": "aggressive",
+       "time": ""
+      },
+      {
+       "dex": 52,
+       "name": "MEOWTH",
+       "w": 16,
+       "h": 0.4,
+       "speed": 1.5,
+       "min": 6,
+       "max": 8,
+       "behave": "skittish",
+       "time": "night"
+      }
+     ]
+    },
+    {
+     "key": "-30,20",
+     "x": -651.5,
+     "z": 458.9,
+     "r": 6.0,
+     "n": 1,
+     "biome": "dunes",
+     "table": [
+      {
+       "dex": 27,
+       "name": "SANDSHREW",
+       "w": 34,
+       "h": 0.6,
+       "speed": 1.5,
+       "min": 5,
+       "max": 7,
+       "behave": "skittish",
+       "time": ""
+      },
+      {
+       "dex": 50,
+       "name": "DIGLETT",
+       "w": 26,
+       "h": 0.2,
+       "speed": 1.6,
+       "min": 5,
+       "max": 7,
+       "behave": "skittish",
+       "time": ""
+      },
+      {
+       "dex": 21,
+       "name": "SPEAROW",
+       "w": 24,
+       "h": 0.3,
+       "speed": 1.6,
+       "min": 5,
+       "max": 7,
+       "behave": "aggressive",
+       "time": ""
+      },
+      {
+       "dex": 52,
+       "name": "MEOWTH",
+       "w": 16,
+       "h": 0.4,
+       "speed": 1.5,
+       "min": 5,
+       "max": 7,
+       "behave": "skittish",
+       "time": "night"
+      }
+     ]
+    },
+    {
+     "key": "-31,24",
+     "x": -668.9,
+     "z": 533.8,
+     "r": 6.0,
+     "n": 1,
+     "biome": "dunes",
+     "table": [
+      {
+       "dex": 27,
+       "name": "SANDSHREW",
+       "w": 34,
+       "h": 0.6,
+       "speed": 1.5,
+       "min": 7,
+       "max": 9,
+       "behave": "skittish",
+       "time": ""
+      },
+      {
+       "dex": 50,
+       "name": "DIGLETT",
+       "w": 26,
+       "h": 0.2,
+       "speed": 1.6,
+       "min": 7,
+       "max": 9,
+       "behave": "skittish",
+       "time": ""
+      },
+      {
+       "dex": 21,
+       "name": "SPEAROW",
+       "w": 24,
+       "h": 0.3,
+       "speed": 1.6,
+       "min": 7,
+       "max": 9,
+       "behave": "aggressive",
+       "time": ""
+      },
+      {
+       "dex": 52,
+       "name": "MEOWTH",
+       "w": 16,
+       "h": 0.4,
+       "speed": 1.5,
+       "min": 7,
+       "max": 9,
+       "behave": "skittish",
+       "time": "night"
+      }
+     ]
+    },
+    {
+     "key": "-31,21",
+     "x": -673.3,
+     "z": 476.9,
+     "r": 6.0,
+     "n": 2,
+     "biome": "dunes",
+     "table": [
+      {
+       "dex": 27,
+       "name": "SANDSHREW",
+       "w": 34,
+       "h": 0.6,
+       "speed": 1.5,
+       "min": 6,
+       "max": 8,
+       "behave": "skittish",
+       "time": ""
+      },
+      {
+       "dex": 50,
+       "name": "DIGLETT",
+       "w": 26,
+       "h": 0.2,
+       "speed": 1.6,
+       "min": 6,
+       "max": 8,
+       "behave": "skittish",
+       "time": ""
+      },
+      {
+       "dex": 21,
+       "name": "SPEAROW",
+       "w": 24,
+       "h": 0.3,
+       "speed": 1.6,
+       "min": 6,
+       "max": 8,
+       "behave": "aggressive",
+       "time": ""
+      },
+      {
+       "dex": 52,
+       "name": "MEOWTH",
+       "w": 16,
+       "h": 0.4,
+       "speed": 1.5,
+       "min": 6,
+       "max": 8,
+       "behave": "skittish",
+       "time": "night"
+      }
+     ]
+    },
+    {
+     "key": "-33,24",
+     "x": -705.2,
+     "z": 531.0,
+     "r": 6.0,
+     "n": 2,
+     "biome": "dunes",
+     "table": [
+      {
+       "dex": 27,
+       "name": "SANDSHREW",
+       "w": 34,
+       "h": 0.6,
+       "speed": 1.5,
+       "min": 7,
+       "max": 9,
+       "behave": "skittish",
+       "time": ""
+      },
+      {
+       "dex": 50,
+       "name": "DIGLETT",
+       "w": 26,
+       "h": 0.2,
+       "speed": 1.6,
+       "min": 7,
+       "max": 9,
+       "behave": "skittish",
+       "time": ""
+      },
+      {
+       "dex": 21,
+       "name": "SPEAROW",
+       "w": 24,
+       "h": 0.3,
+       "speed": 1.6,
+       "min": 7,
+       "max": 9,
+       "behave": "aggressive",
+       "time": ""
+      },
+      {
+       "dex": 52,
+       "name": "MEOWTH",
+       "w": 16,
+       "h": 0.4,
+       "speed": 1.5,
+       "min": 7,
+       "max": 9,
+       "behave": "skittish",
+       "time": "night"
+      }
+     ]
+    },
+    {
+     "key": "-33,18",
+     "x": -720.0,
+     "z": 413.6,
+     "r": 6.0,
+     "n": 1,
+     "biome": "shore",
+     "table": [
+      {
+       "dex": 98,
+       "name": "KRABBY",
+       "w": 36,
+       "h": 0.4,
+       "speed": 1.0,
+       "min": 6,
+       "max": 8,
+       "behave": "graze",
+       "time": ""
+      },
+      {
+       "dex": 90,
+       "name": "SHELLDER",
+       "w": 20,
+       "h": 0.3,
+       "speed": 0.5,
+       "min": 6,
+       "max": 8,
+       "behave": "sleep",
+       "time": ""
+      },
+      {
+       "dex": 79,
+       "name": "SLOWPOKE",
+       "w": 22,
+       "h": 1.2,
+       "speed": 0.5,
+       "min": 6,
+       "max": 8,
+       "behave": "sleep",
+       "time": ""
+      },
+      {
+       "dex": 54,
+       "name": "PSYDUCK",
+       "w": 18,
+       "h": 0.8,
+       "speed": 0.9,
+       "min": 6,
+       "max": 8,
+       "behave": "graze",
+       "time": ""
+      },
+      {
+       "dex": 7,
+       "name": "SQUIRTLE",
+       "w": 4,
+       "h": 0.5,
+       "speed": 1.2,
+       "min": 6,
+       "max": 8,
+       "behave": "skittish",
+       "time": ""
+      }
+     ]
+    },
+    {
+     "key": "-32,19",
+     "x": -690.4,
+     "z": 433.0,
+     "r": 6.0,
+     "n": 1,
+     "biome": "shore",
+     "table": [
+      {
+       "dex": 98,
+       "name": "KRABBY",
+       "w": 36,
+       "h": 0.4,
+       "speed": 1.0,
+       "min": 6,
+       "max": 8,
+       "behave": "graze",
+       "time": ""
+      },
+      {
+       "dex": 90,
+       "name": "SHELLDER",
+       "w": 20,
+       "h": 0.3,
+       "speed": 0.5,
+       "min": 6,
+       "max": 8,
+       "behave": "sleep",
+       "time": ""
+      },
+      {
+       "dex": 79,
+       "name": "SLOWPOKE",
+       "w": 22,
+       "h": 1.2,
+       "speed": 0.5,
+       "min": 6,
+       "max": 8,
+       "behave": "sleep",
+       "time": ""
+      },
+      {
+       "dex": 54,
+       "name": "PSYDUCK",
+       "w": 18,
+       "h": 0.8,
+       "speed": 0.9,
+       "min": 6,
+       "max": 8,
+       "behave": "graze",
+       "time": ""
+      },
+      {
+       "dex": 7,
+       "name": "SQUIRTLE",
+       "w": 4,
+       "h": 0.5,
+       "speed": 1.2,
+       "min": 6,
+       "max": 8,
+       "behave": "skittish",
+       "time": ""
+      }
+     ]
+    },
+    {
+     "key": "-33,20",
+     "x": -721.9,
+     "z": 461.9,
+     "r": 6.0,
+     "n": 2,
+     "biome": "shore",
+     "table": [
+      {
+       "dex": 98,
+       "name": "KRABBY",
+       "w": 36,
+       "h": 0.4,
+       "speed": 1.0,
+       "min": 7,
+       "max": 9,
+       "behave": "graze",
+       "time": ""
+      },
+      {
+       "dex": 90,
+       "name": "SHELLDER",
+       "w": 20,
+       "h": 0.3,
+       "speed": 0.5,
+       "min": 7,
+       "max": 9,
+       "behave": "sleep",
+       "time": ""
+      },
+      {
+       "dex": 79,
+       "name": "SLOWPOKE",
+       "w": 22,
+       "h": 1.2,
+       "speed": 0.5,
+       "min": 7,
+       "max": 9,
+       "behave": "sleep",
+       "time": ""
+      },
+      {
+       "dex": 54,
+       "name": "PSYDUCK",
+       "w": 18,
+       "h": 0.8,
+       "speed": 0.9,
+       "min": 7,
+       "max": 9,
+       "behave": "graze",
+       "time": ""
+      },
+      {
+       "dex": 7,
+       "name": "SQUIRTLE",
+       "w": 4,
+       "h": 0.5,
+       "speed": 1.2,
+       "min": 7,
+       "max": 9,
+       "behave": "skittish",
+       "time": ""
+      }
+     ]
+    },
+    {
+     "key": "-34,19",
+     "x": -738.9,
+     "z": 439.1,
+     "r": 6.0,
+     "n": 1,
+     "biome": "shore",
+     "table": [
+      {
+       "dex": 98,
+       "name": "KRABBY",
+       "w": 36,
+       "h": 0.4,
+       "speed": 1.0,
+       "min": 7,
+       "max": 9,
+       "behave": "graze",
+       "time": ""
+      },
+      {
+       "dex": 90,
+       "name": "SHELLDER",
+       "w": 20,
+       "h": 0.3,
+       "speed": 0.5,
+       "min": 7,
+       "max": 9,
+       "behave": "sleep",
+       "time": ""
+      },
+      {
+       "dex": 79,
+       "name": "SLOWPOKE",
+       "w": 22,
+       "h": 1.2,
+       "speed": 0.5,
+       "min": 7,
+       "max": 9,
+       "behave": "sleep",
+       "time": ""
+      },
+      {
+       "dex": 54,
+       "name": "PSYDUCK",
+       "w": 18,
+       "h": 0.8,
+       "speed": 0.9,
+       "min": 7,
+       "max": 9,
+       "behave": "graze",
+       "time": ""
+      },
+      {
+       "dex": 7,
+       "name": "SQUIRTLE",
+       "w": 4,
+       "h": 0.5,
+       "speed": 1.2,
+       "min": 7,
+       "max": 9,
+       "behave": "skittish",
+       "time": ""
+      }
+     ]
+    },
+    {
+     "key": "-32,18",
+     "x": -698.3,
+     "z": 404.4,
+     "r": 6.0,
+     "n": 2,
+     "biome": "shore",
+     "table": [
+      {
+       "dex": 98,
+       "name": "KRABBY",
+       "w": 36,
+       "h": 0.4,
+       "speed": 1.0,
+       "min": 6,
+       "max": 8,
+       "behave": "graze",
+       "time": ""
+      },
+      {
+       "dex": 90,
+       "name": "SHELLDER",
+       "w": 20,
+       "h": 0.3,
+       "speed": 0.5,
+       "min": 6,
+       "max": 8,
+       "behave": "sleep",
+       "time": ""
+      },
+      {
+       "dex": 79,
+       "name": "SLOWPOKE",
+       "w": 22,
+       "h": 1.2,
+       "speed": 0.5,
+       "min": 6,
+       "max": 8,
+       "behave": "sleep",
+       "time": ""
+      },
+      {
+       "dex": 54,
+       "name": "PSYDUCK",
+       "w": 18,
+       "h": 0.8,
+       "speed": 0.9,
+       "min": 6,
+       "max": 8,
+       "behave": "graze",
+       "time": ""
+      },
+      {
+       "dex": 7,
+       "name": "SQUIRTLE",
+       "w": 4,
+       "h": 0.5,
+       "speed": 1.2,
+       "min": 6,
+       "max": 8,
+       "behave": "skittish",
+       "time": ""
+      }
+     ]
+    },
+    {
+     "key": "-33,19",
+     "x": -713.4,
+     "z": 438.5,
+     "r": 6.0,
+     "n": 1,
+     "biome": "shore",
+     "table": [
+      {
+       "dex": 98,
+       "name": "KRABBY",
+       "w": 36,
+       "h": 0.4,
+       "speed": 1.0,
+       "min": 6,
+       "max": 8,
+       "behave": "graze",
+       "time": ""
+      },
+      {
+       "dex": 90,
+       "name": "SHELLDER",
+       "w": 20,
+       "h": 0.3,
+       "speed": 0.5,
+       "min": 6,
+       "max": 8,
+       "behave": "sleep",
+       "time": ""
+      },
+      {
+       "dex": 79,
+       "name": "SLOWPOKE",
+       "w": 22,
+       "h": 1.2,
+       "speed": 0.5,
+       "min": 6,
+       "max": 8,
+       "behave": "sleep",
+       "time": ""
+      },
+      {
+       "dex": 54,
+       "name": "PSYDUCK",
+       "w": 18,
+       "h": 0.8,
+       "speed": 0.9,
+       "min": 6,
+       "max": 8,
+       "behave": "graze",
+       "time": ""
+      },
+      {
+       "dex": 7,
+       "name": "SQUIRTLE",
+       "w": 4,
+       "h": 0.5,
+       "speed": 1.2,
+       "min": 6,
+       "max": 8,
+       "behave": "skittish",
+       "time": ""
+      }
+     ]
+    },
+    {
+     "key": "-27,25",
+     "x": -574.4,
+     "z": 559.4,
+     "r": 5.0,
+     "n": 2,
+     "biome": "tide pools",
+     "table": [
+      {
+       "dex": 98,
+       "name": "KRABBY",
+       "w": 34,
+       "h": 0.4,
+       "speed": 1.0,
+       "min": 6,
+       "max": 8,
+       "behave": "graze",
+       "time": ""
+      },
+      {
+       "dex": 120,
+       "name": "STARYU",
+       "w": 26,
+       "h": 0.8,
+       "speed": 0.5,
+       "min": 6,
+       "max": 8,
+       "behave": "sleep",
+       "time": ""
+      },
+      {
+       "dex": 60,
+       "name": "POLIWAG",
+       "w": 22,
+       "h": 0.6,
+       "speed": 1.2,
+       "min": 6,
+       "max": 8,
+       "behave": "skittish",
+       "time": ""
+      },
+      {
+       "dex": 54,
+       "name": "PSYDUCK",
+       "w": 18,
+       "h": 0.8,
+       "speed": 0.9,
+       "min": 6,
+       "max": 8,
+       "behave": "graze",
+       "time": ""
+      }
+     ]
+    },
+    {
+     "key": "-28,25",
+     "x": -595.4,
+     "z": 565.6,
+     "r": 5.0,
+     "n": 1,
+     "biome": "tide pools",
+     "table": [
+      {
+       "dex": 98,
+       "name": "KRABBY",
+       "w": 34,
+       "h": 0.4,
+       "speed": 1.0,
+       "min": 6,
+       "max": 8,
+       "behave": "graze",
+       "time": ""
+      },
+      {
+       "dex": 120,
+       "name": "STARYU",
+       "w": 26,
+       "h": 0.8,
+       "speed": 0.5,
+       "min": 6,
+       "max": 8,
+       "behave": "sleep",
+       "time": ""
+      },
+      {
+       "dex": 60,
+       "name": "POLIWAG",
+       "w": 22,
+       "h": 0.6,
+       "speed": 1.2,
+       "min": 6,
+       "max": 8,
+       "behave": "skittish",
+       "time": ""
+      },
+      {
+       "dex": 54,
+       "name": "PSYDUCK",
+       "w": 18,
+       "h": 0.8,
+       "speed": 0.9,
+       "min": 6,
+       "max": 8,
+       "behave": "graze",
+       "time": ""
+      }
+     ]
+    },
+    {
+     "key": "-27,24",
+     "x": -592.0,
+     "z": 537.7,
+     "r": 5.0,
+     "n": 1,
+     "biome": "tide pools",
+     "table": [
+      {
+       "dex": 98,
+       "name": "KRABBY",
+       "w": 34,
+       "h": 0.4,
+       "speed": 1.0,
+       "min": 6,
+       "max": 8,
+       "behave": "graze",
+       "time": ""
+      },
+      {
+       "dex": 120,
+       "name": "STARYU",
+       "w": 26,
+       "h": 0.8,
+       "speed": 0.5,
+       "min": 6,
+       "max": 8,
+       "behave": "sleep",
+       "time": ""
+      },
+      {
+       "dex": 60,
+       "name": "POLIWAG",
+       "w": 22,
+       "h": 0.6,
+       "speed": 1.2,
+       "min": 6,
+       "max": 8,
+       "behave": "skittish",
+       "time": ""
+      },
+      {
+       "dex": 54,
+       "name": "PSYDUCK",
+       "w": 18,
+       "h": 0.8,
+       "speed": 0.9,
+       "min": 6,
+       "max": 8,
+       "behave": "graze",
+       "time": ""
+      }
+     ]
+    },
+    {
+     "key": "-25,25",
+     "x": -549.2,
+     "z": 568.4,
+     "r": 5.0,
+     "n": 1,
+     "biome": "tide pools",
+     "table": [
+      {
+       "dex": 98,
+       "name": "KRABBY",
+       "w": 34,
+       "h": 0.4,
+       "speed": 1.0,
+       "min": 6,
+       "max": 8,
+       "behave": "graze",
+       "time": ""
+      },
+      {
+       "dex": 120,
+       "name": "STARYU",
+       "w": 26,
+       "h": 0.8,
+       "speed": 0.5,
+       "min": 6,
+       "max": 8,
+       "behave": "sleep",
+       "time": ""
+      },
+      {
+       "dex": 60,
+       "name": "POLIWAG",
+       "w": 22,
+       "h": 0.6,
+       "speed": 1.2,
+       "min": 6,
+       "max": 8,
+       "behave": "skittish",
+       "time": ""
+      },
+      {
+       "dex": 54,
+       "name": "PSYDUCK",
+       "w": 18,
+       "h": 0.8,
+       "speed": 0.9,
+       "min": 6,
+       "max": 8,
+       "behave": "graze",
+       "time": ""
+      }
+     ]
+    },
+    {
+     "key": "-29,27",
+     "x": -622.6,
+     "z": 606.6,
+     "r": 5.0,
+     "n": 2,
+     "biome": "tide pools",
+     "table": [
+      {
+       "dex": 98,
+       "name": "KRABBY",
+       "w": 34,
+       "h": 0.4,
+       "speed": 1.0,
+       "min": 8,
+       "max": 10,
+       "behave": "graze",
+       "time": ""
+      },
+      {
+       "dex": 120,
+       "name": "STARYU",
+       "w": 26,
+       "h": 0.8,
+       "speed": 0.5,
+       "min": 8,
+       "max": 10,
+       "behave": "sleep",
+       "time": ""
+      },
+      {
+       "dex": 60,
+       "name": "POLIWAG",
+       "w": 22,
+       "h": 0.6,
+       "speed": 1.2,
+       "min": 8,
+       "max": 10,
+       "behave": "skittish",
+       "time": ""
+      },
+      {
+       "dex": 54,
+       "name": "PSYDUCK",
+       "w": 18,
+       "h": 0.8,
+       "speed": 0.9,
+       "min": 8,
+       "max": 10,
+       "behave": "graze",
+       "time": ""
+      }
+     ]
+    },
+    {
+     "key": "-29,26",
+     "x": -617.0,
+     "z": 586.6,
+     "r": 5.0,
+     "n": 1,
+     "biome": "tide pools",
+     "table": [
+      {
+       "dex": 98,
+       "name": "KRABBY",
+       "w": 34,
+       "h": 0.4,
+       "speed": 1.0,
+       "min": 7,
+       "max": 9,
+       "behave": "graze",
+       "time": ""
+      },
+      {
+       "dex": 120,
+       "name": "STARYU",
+       "w": 26,
+       "h": 0.8,
+       "speed": 0.5,
+       "min": 7,
+       "max": 9,
+       "behave": "sleep",
+       "time": ""
+      },
+      {
+       "dex": 60,
+       "name": "POLIWAG",
+       "w": 22,
+       "h": 0.6,
+       "speed": 1.2,
+       "min": 7,
+       "max": 9,
+       "behave": "skittish",
+       "time": ""
+      },
+      {
+       "dex": 54,
+       "name": "PSYDUCK",
+       "w": 18,
+       "h": 0.8,
+       "speed": 0.9,
+       "min": 7,
+       "max": 9,
+       "behave": "graze",
+       "time": ""
+      }
+     ]
+    },
+    {
+     "key": "-27,15",
+     "x": -586.2,
+     "z": 341.1,
+     "r": 5.0,
+     "n": 1,
+     "biome": "copse",
+     "table": [
+      {
+       "dex": 43,
+       "name": "ODDISH",
+       "w": 30,
+       "h": 0.5,
+       "speed": 0.8,
+       "min": 3,
+       "max": 5,
+       "behave": "sleep",
+       "time": ""
+      },
+      {
+       "dex": 69,
+       "name": "BELLSPROUT",
+       "w": 30,
+       "h": 0.7,
+       "speed": 0.8,
+       "min": 3,
+       "max": 5,
+       "behave": "sleep",
+       "time": ""
+      },
+      {
+       "dex": 16,
+       "name": "PIDGEY",
+       "w": 40,
+       "h": 0.3,
+       "speed": 1.2,
+       "min": 3,
+       "max": 5,
+       "behave": "flock",
+       "time": ""
+      }
+     ]
+    },
+    {
+     "key": "-26,15",
+     "x": -560.8,
+     "z": 350.3,
+     "r": 5.0,
+     "n": 1,
+     "biome": "copse",
+     "table": [
+      {
+       "dex": 43,
+       "name": "ODDISH",
+       "w": 30,
+       "h": 0.5,
+       "speed": 0.8,
+       "min": 3,
+       "max": 5,
+       "behave": "sleep",
+       "time": ""
+      },
+      {
+       "dex": 69,
+       "name": "BELLSPROUT",
+       "w": 30,
+       "h": 0.7,
+       "speed": 0.8,
+       "min": 3,
+       "max": 5,
+       "behave": "sleep",
+       "time": ""
+      },
+      {
+       "dex": 16,
+       "name": "PIDGEY",
+       "w": 40,
+       "h": 0.3,
+       "speed": 1.2,
+       "min": 3,
+       "max": 5,
+       "behave": "flock",
+       "time": ""
+      }
+     ]
+    },
+    {
+     "key": "-27,16",
+     "x": -579.5,
+     "z": 361.9,
+     "r": 5.0,
+     "n": 1,
+     "biome": "copse",
+     "table": [
+      {
+       "dex": 43,
+       "name": "ODDISH",
+       "w": 30,
+       "h": 0.5,
+       "speed": 0.8,
+       "min": 3,
+       "max": 5,
+       "behave": "sleep",
+       "time": ""
+      },
+      {
+       "dex": 69,
+       "name": "BELLSPROUT",
+       "w": 30,
+       "h": 0.7,
+       "speed": 0.8,
+       "min": 3,
+       "max": 5,
+       "behave": "sleep",
+       "time": ""
+      },
+      {
+       "dex": 16,
+       "name": "PIDGEY",
+       "w": 40,
+       "h": 0.3,
+       "speed": 1.2,
+       "min": 3,
+       "max": 5,
+       "behave": "flock",
+       "time": ""
+      }
+     ]
+    }
+   ],
+   "swimmers": [
+    {
+     "dex": 72,
+     "w": 40,
+     "min": 5,
+     "max": 9,
+     "speed": 0.9,
+     "h": 0.9
+    },
+    {
+     "dex": 129,
+     "w": 30,
+     "min": 5,
+     "max": 8,
+     "speed": 0.8,
+     "h": 0.9
+    },
+    {
+     "dex": 116,
+     "w": 18,
+     "min": 6,
+     "max": 10,
+     "speed": 0.9,
+     "h": 0.4
+    },
+    {
+     "dex": 118,
+     "w": 12,
+     "min": 6,
+     "max": 10,
+     "speed": 1.0,
+     "h": 0.6
+    }
+   ],
+   "strong": {
+    "dex": 99,
+    "lv": 28,
+    "speed": 1.6,
+    "scale": 1.25,
+    "path": [
+     [
+      -728,
+      470
+     ],
+     [
+      -742,
+      500
+     ],
+     [
+      -736,
+      530
+     ],
+     [
+      -716,
+      548
+     ],
+     [
+      -726,
+      510
+     ]
+    ],
+    "_why": "a big Kingler patrolling the beach below the lighthouse rock: seen from the overlook, easy to walk round",
+    "h": 1.3
+   },
+   "berries": [
+    {
+     "id": "zone_pallet_coast_berry0",
+     "pos": [
+      -640,
+      4.07,
+      386
+     ],
+     "item": 155,
+     "name": "Oran Berry",
+     "n": 2
+    },
+    {
+     "id": "zone_pallet_coast_berry1",
+     "pos": [
+      -572,
+      4.19,
+      412
+     ],
+     "item": 151,
+     "name": "Pecha Berry",
+     "n": 2
+    },
+    {
+     "id": "zone_pallet_coast_berry2",
+     "pos": [
+      -652,
+      5.95,
+      452
+     ],
+     "item": 149,
+     "name": "Cheri Berry",
+     "n": 2
+    }
+   ],
+   "camp": {
+    "pos": [
+     -584,
+     4.45,
+     356
+    ]
+   },
+   "landmarks": [
+    {
+     "name": "the old lighthouse rock",
+     "at": [
+      -746,
+      566
+     ]
+    },
+    {
+     "name": "the great tree",
+     "at": [
+      -586,
+      444
+     ]
+    },
+    {
+     "name": "the wreck",
+     "at": [
+      -702,
+      522
+     ]
+    },
+    {
+     "name": "the tide arch",
+     "at": [
+      -606,
+      578
+     ]
+    }
+   ],
+   "max": 26
+  }
  }
 }

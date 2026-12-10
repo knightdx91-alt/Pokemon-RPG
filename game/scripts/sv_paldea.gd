@@ -440,6 +440,10 @@ func _pick_timed() -> Dictionary:
 			return sp
 	return sp
 
+## Which Pokémon a spawner puts out (the open world's wild zones give each spawner its own table).
+func _pick_for(_spawner: Dictionary) -> Dictionary:
+	return _pick_timed()
+
 func _spawner_tick() -> void:
 	var ci := floori(pos.x / SPAWN_CELL)
 	var cj := floori(pos.z / SPAWN_CELL)
@@ -488,7 +492,7 @@ func _spawner_tick() -> void:
 	best.left = int(best.left) - 1
 	if spot == Vector3.INF:
 		return
-	var sp: Dictionary = best.group if int(best.n) == 4 and not best.group.is_empty() else _pick_timed()
+	var sp: Dictionary = best.group if int(best.n) == 4 and not best.group.is_empty() else _pick_for(best)
 	best.group = sp
 	var w := await _wild_put(sp, spot)
 	if not w.is_empty():

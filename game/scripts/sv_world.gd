@@ -485,6 +485,7 @@ func _process(dt: float) -> void:
 		_day_t = 5.0
 		_daylight()
 	if _built:
+		_zone_step(dt)
 		_watch_trainers(dt)
 		_kanto_watch(dt)
 	if _built and inside == "":
@@ -1098,6 +1099,236 @@ static func _x3_save(loc: Dictionary) -> void:
 		loc["pos"] = [float(p[0]) / 3.0, float(p[1]), float(p[2]) / 3.0]
 	loc["kanto_x3"] = true
 
+# --- wild zones (tools/wild_zone.py -> layout "wild_zones"; WORLD_DRESSING_PLAN.md section 10) ----------------------------
+## Open country beside the routes, built as Legends Arceus / Sword-Shield build theirs: sub-biomes with their own Pokémon
+## (each spawner has its biome's table, a level band by distance from the entrance and a behaviour), one strong Pokémon
+## walking a patrol, berry trees (picked once a day), a camp (rest: the party is healed), a name banner on the way in.
+var _zone_sp := {}                # "i,j" spawner cell -> the zone's spawner there
+var _zone_poly := {}              # zone -> PackedVector2Array
+var _zone_now := ""
+var _zone_t := 0.0
+var _strong := {}                 # zone -> {w (a wild entry), i (path point)}
+var _banner: Label
+
+func _zones_load() -> void:
+	for zn in L.get("wild_zones", {}):
+		var Z: Dictionary = L.wild_zones[zn]
+		var poly := PackedVector2Array()
+		for p in Z.polygon:
+			poly.append(Vector2(float(p[0]), float(p[1])))
+		_zone_poly[zn] = poly
+		for sp in Z.spawners:
+			_zone_sp[String(sp.key)] = sp
+
+func _zone_at(x: float, z: float, margin := 0.0) -> String:
+	for zn in _zone_poly:
+		var b: Array = L.wild_zones[zn].bounds
+		if x < float(b[0]) - margin or x > float(b[2]) + margin or z < float(b[1]) - margin or z > float(b[3]) + margin:
+			continue
+		if margin > 0.0 or Geometry2D.is_point_in_polygon(Vector2(x, z), _zone_poly[zn]):
+			return zn
+	return ""
+
+func _spawner_at(i: int, j: int) -> Dictionary:
+	var key := "%d,%d" % [i, j]
+	if _spawners.has(key):
+		return _spawners[key]
+	if _zone_sp.has(key):
+		var t: Dictionary = _zone_sp[key]
+		var sp := {"key": key, "x": float(t.x), "z": float(t.z), "r": float(t.r), "n": int(t.n), "left": int(t.n), "group": {}, "ok": -1,
+			"appear": wild_far, "keep": wild_far + 4.0, "table": t.table}
+		_spawners[key] = sp
+		return sp
+	if _zone_at((i + 0.5) * SPAWN_CELL, (j + 0.5) * SPAWN_CELL) != "":
+		_spawners[key] = {}                 # inside a zone only its own spawners
+		return {}
+	return super._spawner_at(i, j)
+
+func _pick_for(spawner: Dictionary) -> Dictionary:
+	if not spawner.has("table"):
+		return super._pick_for(spawner)
+	var night := DayClock.bucket() == "night"
+	var table: Array = (spawner.table as Array).filter(func(e): return String(e.get("time", "")) == "" \
+		or (String(e.time) == "night") == night)
+	if table.is_empty():
+		table = spawner.table
+	var n := 0
+	for e in table:
+		n += int(e.w)
+	var roll := randi() % maxi(n, 1)
+	for e in table:
+		roll -= int(e.w)
+		if roll < 0:
+			return e
+	return table[0]
+
+## Behaviours: skittish ones bolt when you come near, aggressive ones come for you, sleepers don't stir until you are on
+## top of them; grazers and flocks wander as wild Pokémon always did.
+func _wild_step(w: Dictionary, dt: float) -> void:
+	var bh := String(w.sp.get("behave", ""))
+	if (bh == "skittish" or bh == "aggressive" or bh == "sleep") and battle == null and float(w.grow) >= 1.0:
+		var pm: PokemonModel = w.node
+		var here := pm.position - Vector3(0, w.offset, 0)
+		var to_me := Vector2(pos.x - here.x, pos.z - here.z)
+		var d := to_me.length()
+		if d < 0.6 + float(w.get("h", 0.5)) * 0.6:
+			_wild_meet(w)
+			return
+		if bh == "sleep":
+			if d > 2.5:
+				return
+		elif (bh == "skittish" and d < 7.0) or (bh == "aggressive" and d < 11.0 and not flying):
+			var dir := to_me / maxf(d, 0.01) * (-1.0 if bh == "skittish" else 1.0)
+			var sp := float(w.sp.speed) * (2.4 if bh == "skittish" else 1.9)
+			var nx := here.x + dir.x * sp * dt
+			var nz := here.z + dir.y * sp * dt
+			if w.has("home") and bh == "skittish" and Vector2(nx, nz).distance_to(w.home) > float(w.home_r) + 14.0:
+				return                           # cornered at the edge of its range: it stops and watches you
+			if not blocked_at(nx, nz) and _roam_ok(nx, nz):
+				pm.position = Vector3(nx, height_at(nx, nz) + w.offset, nz)
+				pm.rotation.y = lerp_angle(pm.rotation.y, atan2(dir.x, dir.y), 1.0 - exp(-10.0 * dt))
+				_wild_anim(w, "field_03")
+				w.walking = false
+				w.wait = 1.5
+			return
+	super._wild_step(w, dt)
+
+func _zone_step(dt: float) -> void:
+	_zone_t -= dt
+	if _zone_t <= 0.0:
+		_zone_t = 0.5
+		var zn := _zone_at(pos.x, pos.z) if inside == "" else ""
+		if zn != _zone_now:
+			_zone_now = zn
+			if zn != "":
+				_show_banner(String(L.wild_zones[zn].name))
+		for z2 in L.get("wild_zones", {}):
+			_strong_keep(z2)
+		_finds()
+	for z2 in _strong:
+		_strong_walk(z2, dt)
+
+func _show_banner(text: String) -> void:
+	if _banner == null:
+		var cl := CanvasLayer.new()
+		cl.layer = 6
+		add_child(cl)
+		_banner = Label.new()
+		_banner.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+		_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var bf := ZaFont._otf("za_univers_boldcond.otf")
+		if bf != null:
+			_banner.add_theme_font_override("font", bf)
+		_banner.add_theme_color_override("font_color", Color(1, 1, 1))
+		_banner.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.7))
+		_banner.add_theme_constant_override("outline_size", 10)
+		cl.add_child(_banner)
+	var short := minf(get_viewport().get_visible_rect().size.x, get_viewport().get_visible_rect().size.y)
+	_banner.add_theme_font_size_override("font_size", int(short * 0.07))
+	_banner.text = text
+	_banner.position.y = short * 0.12
+	_banner.modulate.a = 0.0
+	var tw := create_tween()
+	tw.tween_property(_banner, "modulate:a", 1.0, 0.5)
+	tw.tween_interval(2.6)
+	tw.tween_property(_banner, "modulate:a", 0.0, 0.8)
+
+## The zone's strong Pokémon: out whenever you are within 150 m of its patrol, walking it point to point.
+func _strong_keep(zn: String) -> void:
+	var S: Dictionary = L.wild_zones[zn].strong
+	var path: Array = S.path
+	var p0 := Vector2(float(path[0][0]), float(path[0][1]))
+	var near := p0.distance_to(Vector2(pos.x, pos.z)) < 150.0 and inside == "" and not Save.data.get("flags", {}).has("strong_" + zn + "_" + _today())
+	if _strong.has(zn):
+		var e: Dictionary = _strong[zn]
+		if not near or not _wild.has(e.w):
+			if _wild.has(e.w):
+				_wild_remove(e.w)
+			_strong.erase(zn)
+		return
+	if not near or _wild_loading or _tile_at(p0.x, p0.y).is_empty():
+		return
+	_strong[zn] = {"w": {}, "i": 1}
+	var sp := {"dex": int(S.dex), "name": String(S.get("name", "")), "w": 1, "h": float(S.h), "speed": float(S.speed),
+		"min": int(S.lv), "max": int(S.lv), "behave": "strong"}
+	var w := await _wild_put(sp, Vector3(p0.x, height_at(p0.x, p0.y), p0.y))
+	if w.is_empty() or not _strong.has(zn):
+		_strong.erase(zn)
+		return
+	w.scale = float(w.scale) * float(S.get("scale", 1.2))
+	w.h = float(w.h) * float(S.get("scale", 1.2))
+	w.offset = float(w.offset) * float(S.get("scale", 1.2))
+	w["strong"] = zn
+	_strong[zn].w = w
+
+func _strong_walk(zn: String, dt: float) -> void:
+	var e: Dictionary = _strong[zn]
+	if e.w.is_empty() or not _wild.has(e.w) or battle != null:
+		return
+	var w: Dictionary = e.w
+	var path: Array = L.wild_zones[zn].strong.path
+	var t := Vector2(float(path[int(e.i)][0]), float(path[int(e.i)][1]))
+	var pm: PokemonModel = w.node
+	var here := Vector2(pm.position.x, pm.position.z)
+	if here.distance_to(t) < 0.6:
+		e.i = (int(e.i) + 1) % path.size()
+		return
+	var dir := (t - here).normalized()
+	here += dir * float(w.sp.speed) * dt
+	pm.position = Vector3(here.x, height_at(here.x, here.y) + w.offset, here.y)
+	pm.rotation.y = lerp_angle(pm.rotation.y, atan2(dir.x, dir.y), 1.0 - exp(-5.0 * dt))
+	_wild_anim(w, "field_02")
+	w.walking = true                       # so the usual wandering leaves it alone
+	w.target = pm.position
+	w.wait = 1.0
+
+func _today() -> String:
+	var d := Time.get_date_dict_from_system()
+	return "%04d%02d%02d" % [d.year, d.month, d.day]
+
+## Berry trees (once a day each) and the camp: Z-A's floating prompt when you stand by one.
+func _finds() -> void:
+	if _busy or battle != null or inside != "" or (_box and _box.visible):
+		action_help_off("find")
+		return
+	var me := Vector2(pos.x, pos.z)
+	for zn in L.get("wild_zones", {}):
+		var Z: Dictionary = L.wild_zones[zn]
+		for b in Z.get("berries", []):
+			var at := Vector3(float(b.pos[0]), float(b.pos[1]), float(b.pos[2]))
+			if me.distance_to(Vector2(at.x, at.z)) < 2.4 and not Save.data.get("flags", {}).has(String(b.id) + "_" + _today()):
+				action_help("find", "A", "Pick", at + Vector3(0, 1.6, 0), _pick_berry.bind(b))
+				return
+		var c = Z.get("camp")
+		if c != null:
+			var at := Vector3(float(c.pos[0]), float(c.pos[1]), float(c.pos[2]))
+			if me.distance_to(Vector2(at.x, at.z)) < 3.0:
+				action_help("find", "A", "Rest", at + Vector3(0, 1.4, 0), _camp_rest)
+				return
+	action_help_off("find")
+
+func _pick_berry(b: Dictionary) -> void:
+	action_help_off("find")
+	if not Save.data.has("flags"):
+		Save.data["flags"] = {}
+	Save.data.flags[String(b.id) + "_" + _today()] = true
+	Save.add_item(int(b.item), int(b.n))
+	Save.save_game()
+	se("seq_se_dp_select")
+	await _say(["You picked %d %s!" % [int(b.n), String(b.name) if int(b.n) == 1 else String(b.name).replace("Berry", "Berries")]])
+
+func _camp_rest() -> void:
+	action_help_off("find")
+	for p in Save.data.get("party", []):
+		p["hp"] = Save.stats(p).hp
+		p["status"] = ""
+		for m in p.get("moves", []):
+			m["pp"] = int(Save.moves.get(str(m.id), {}).get("pp", m.pp))
+	se("seq_asa")
+	Save.save_game()
+	await _say(["You rested by the fire.\nYour Pokémon are full of energy again!"])
+
 ## The towns' daily life (scripts/town_life.gd: routines, ambient walkers, yard Pokémon, lamps) and the light of the hour.
 var life: TownLife
 var _day_t := 0.0
@@ -1127,6 +1358,7 @@ func _after_build() -> void:
 	life = TownLife.new()
 	add_child(life)
 	life.setup(self)
+	_zones_load()
 	var loc: Dictionary = start
 	start = {}
 	if loc.is_empty():
@@ -1580,6 +1812,9 @@ const SURF_WILD_MAX := 4
 var _surf_wild_t := 0.0
 
 func _surf_table() -> Array:
+	var zn := _zone_at(pos.x, pos.z, 40.0)
+	if zn != "" and not (L.wild_zones[zn].swimmers as Array).is_empty():
+		return L.wild_zones[zn].swimmers       # a wild zone's own swimmers
 	var best := 260.0
 	var table: Array = []
 	var st: Dictionary = L.get("surf_towns", {})

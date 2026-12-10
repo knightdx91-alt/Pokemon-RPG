@@ -655,7 +655,11 @@ def main():
         land = Land.from_npz(opt['--npz'], reg['origin'])
     else:
         tdir = opt.get('--tiles') or os.path.join(ROOT, 'build/world/v1')
-        land = Land.from_tiles(tdir, WORLD, x0, z0, x1, z1)
+        lx0, lz0, lx1, lz1 = x0, z0, x1, z1          # the land it loads also covers everything the relief reaches
+        for o in recipe.get('relief', []):
+            for r in o.get('rects', []) + ([o['rect']] if 'rect' in o else []):
+                lx0, lz0, lx1, lz1 = min(lx0, r[0] - 16), min(lz0, r[1] - 16), max(lx1, r[2] + 16), max(lz1, r[3] + 16)
+        land = Land.from_tiles(tdir, WORLD, lx0, lz0, lx1, lz1)
         # heights are reshaped, so a second run on tiles this town already dressed would shape them twice: tiles carry
         # the names of what dressed them, and the way to run is tools/dress_all.py (base tiles, then every recipe once)
         if any(town in head.get('dress', []) for (_k, head, _s) in land.tiles.values()):
@@ -686,6 +690,9 @@ def main():
     D.off += on
     L['decor'] = [d for d in L['decor'] if not any(d is o for o in on)]
     own_models = set(d['model'] for d in L['decor'] if d.get('town') == town)
+    # ... nor do the world's standard trees (every phone loads them at the start: sv_world.extra_models)
+    own_models |= {'plants_me_tree_oak02', 'plants_me_tree_beech04', 'plants_me_tree_oak03', 'plants_me_tree_beech10_cv00',
+                   'plants_me_tree_oak06', 'plants_me_tree_cypress01', 'plants_me_tree_palm01', 'plants_me_tree_palm02'}
     n_lg, n_runs = D.letsgo_fences()
     for b in D.boxes:
         D.lot(b)
