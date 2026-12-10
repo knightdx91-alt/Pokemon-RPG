@@ -145,6 +145,11 @@ def model_for(look, cls=None, key='', name=''):
 TOKENS = [('{P}', '{PLAYER}'), ('{R}', '{RIVAL}')]
 
 
+def extra(p):
+    """The optional `again` (second talk in a row) and `night` (20:00-3:59) pages, tools/town_recipes/LINES_BRIEF.md."""
+    return {k: tok(p[k]) for k in ('again', 'night') if p.get(k)}
+
+
 def tok(x):
     if isinstance(x, str):
         for a, b in TOKENS:
@@ -249,7 +254,7 @@ def main():
         r = out['zones'].setdefault(zone, [])
         for i, p in enumerate(W.get('people', [])):
             r.append({"model": model_for(p['model'], None, '%s:p%d' % (zone, i)), "who": p.get('who', ''),
-                      "lines": tok(p['lines']), "at": C['people'][i]['pos']})
+                      "lines": tok(p['lines']), **extra(p), "at": C['people'][i]['pos']})
         for i, t in enumerate(W.get('trainers', [])):
             c = C['trainers'][i]
             if not c['team']:
@@ -268,7 +273,7 @@ def main():
                 s = C['people'][i]
                 r.append({"zone": zone, "pos": in_cave(C['area'], s['pos']), "heading": round(math.radians(s['heading']), 4),
                           "model": model_for(p['model'], None, '%s:p%d' % (zone, i)), "who": p.get('who', ''),
-                          "lines": tok(p['lines'])})
+                          "lines": tok(p['lines']), **extra(p)})
             for i, t in enumerate(W.get('trainers', [])):
                 c = C['trainers'][i]
                 if not c['team'] and t.get('name') == '{R}' and leaders.get('t002gym01', {}).get('team'):
@@ -291,7 +296,7 @@ def main():
                 out['outdoor'].append({"zone": zone, "pos": spread(to_world(C['area'], s['pos'][0], s['pos'][2])),
                                        "heading": round(math.radians(s['heading']), 4),
                                        "model": model_for(p['model'], None, '%s:p%d' % (zone, i)),
-                                       "who": p.get('who', ''), "lines": tok(p['lines'])})
+                                       "who": p.get('who', ''), "lines": tok(p['lines']), **extra(p)})
             for i, t in enumerate(W.get('trainers', [])):
                 c = C['trainers'][i]
                 if not c['team']:
@@ -323,13 +328,13 @@ def main():
                         g['leader'] = leader_person(zone, p)
                         continue
                     g['people'].append({"model": model_for(p['model'], None, '%s:p%d' % (zone, pi)),
-                                        "who": p.get('who', ''), "lines": tok(p['lines'])})
+                                        "who": p.get('who', ''), "lines": tok(p['lines']), **extra(p)})
                 if g['leader'] is None and zone in leaders:
                     g['leader'] = leader_person(zone, {"lines": {"default": leaders[zone].get('start', ['...'])}})
             else:
                 r = out['rooms'].setdefault(key, [])
                 r += [{"model": model_for(p['model'], None, '%s:p%d' % (zone, pi)), "who": p.get('who', ''),
-                       "lines": tok(p['lines'])} for pi, p in enumerate(W.get('people', []))]
+                       "lines": tok(p['lines']), **extra(p)} for pi, p in enumerate(W.get('people', []))]
                 for i, t in enumerate(W.get('trainers', [])):
                     if not C['trainers'][i]['team']:
                         continue

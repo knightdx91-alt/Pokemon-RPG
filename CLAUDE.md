@@ -1790,3 +1790,7 @@ git works).
   (`godot --path game -s ../tools/wild_recipes/pallet_playtest.gd -- <report file>` under xvfb; it clears the zone's
   save flags first; in a SceneTree script reach autoloads as root.get_node("Save"); a battle's foe level is
   `battle.foe.mon.level`). Tours that need lights / spawners near the camera must move `w.pos` there (the zone tour does).
+- `again` / `night` lines (LINES_BRIEF.md, approved): the game side is in. tools/kanto_story.py carries a person's optional
+  `again` / `night` ({state: pages}) into people.json; sv_field `_talk`: a second talk in a row to the same person
+  (`_last_talk`, reset by a sign or anyone else) says `again`, a first talk in the night bucket says `night`, else their
+  lines; trainers keep their own before / after lines. No text exists yet (private Books repo, not reachable from the lane).

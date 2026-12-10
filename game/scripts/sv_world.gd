@@ -2301,7 +2301,7 @@ func _kanto_people(people: Array) -> Array:
 	var out: Array = people.filter(func(p): return p.has("room") or String(p.get("id", "")) == "PROF_OAK")
 	for p in K.get("outdoor", []):
 		var e := {"model": p.model, "pos": p.pos, "heading": p.heading, "lines": p.lines, "wander": not p.has("trainer"),
-			"zone": p.get("zone", ""), "who": p.get("who", "")}
+			"zone": p.get("zone", ""), "who": p.get("who", ""), "again": p.get("again", {}), "night": p.get("night", {})}
 		if p.has("trainer"):
 			e["action"] = "battle"
 			e["trainer"] = _trainer_of(p.trainer)
@@ -2321,7 +2321,7 @@ func _kanto_people(people: Array) -> Array:
 	for area in K.get("caves", {}):                # cave floors' people and trainers at their Let's Go spots (room coordinates)
 		for p in K.caves[area]:
 			var e := {"model": p.model, "pos": p.pos, "heading": p.heading, "lines": p.lines, "wander": false,
-				"room": String(area), "who": p.get("who", ""), "zone": p.get("zone", "")}
+				"room": String(area), "who": p.get("who", ""), "zone": p.get("zone", ""), "again": p.get("again", {}), "night": p.get("night", {})}
 			if p.has("trainer"):
 				e["action"] = "battle"
 				e["trainer"] = _trainer_of(p.trainer)
@@ -2348,6 +2348,8 @@ func _kanto_people(people: Array) -> Array:
 		used[key] = i + 1
 		p["model"] = r.model
 		p["lines"] = r.lines
+		p["again"] = r.get("again", {})
+		p["night"] = r.get("night", {})
 		if r.has("trainer"):
 			p["action"] = "battle"
 			p["trainer"] = _trainer_of(r.trainer)

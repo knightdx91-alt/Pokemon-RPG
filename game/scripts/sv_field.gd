@@ -1285,6 +1285,7 @@ var _npcs: Array = []           # [{node, anim, lines, heading}]
 var _box: ZaMsgBox
 var _pages: Array = []
 var _talking: Dictionary = {}
+var _last_talk := ""                       # who you spoke to last ("<room>:<node id>"): a second talk in a row says their `again` lines
 
 func people_models() -> Array:
 	return L.get("people_models", [])
@@ -1402,7 +1403,7 @@ func _add_person(p: Dictionary) -> bool:
 	_npcs.append({"node": n, "anim": ap, "lines": p.lines, "heading": float(p.heading), "blink": _blinker(n),
 		"show_if": String(p.get("show_if", "")), "hide_if": String(p.get("hide_if", "")), "snap": bool(p.get("snap", false)),
 		"action": String(p.get("action", "")), "shop": p.get("shop", []), "after": p.get("after", []),
-		"trainer": p.get("trainer", {}), "who": String(p.get("who", "")), "zone": String(p.get("zone", "")),
+		"trainer": p.get("trainer", {}), "who": String(p.get("who", "")), "zone": String(p.get("zone", "")), "again": p.get("again", {}), "night": p.get("night", {}),
 		"home": home, "target": home, "wait": randf_range(1.0, 6.0), "walking": false,
 		"radius": 0.0 if room != "" else (4.5 if bool(p.get("wander", false)) else 2.5), "room": room})
 	return true
@@ -1550,6 +1551,18 @@ func _talk(t: Dictionary) -> void:
 	if t.kind == "talk" and not (t.npc.get("trainer", {}) as Dictionary).is_empty():     # a trainer: before / after battling
 		var tr: Dictionary = t.npc.trainer
 		said = StoryState.trainer_lines(tr, "again" if (Save.data.get("beaten", []) as Array).has(String(tr.get("id", ""))) else "start")
+	elif t.kind == "talk":                   # tools/town_recipes/LINES_BRIEF.md: night first, then `again`, else their lines
+		var key := "%s:%d" % [inside, (t.npc.node as Node).get_instance_id()]
+		var extra = {}
+		if key == _last_talk:
+			extra = t.npc.get("again", {})
+		elif DayClock.bucket() == "night":
+			extra = t.npc.get("night", {})
+		if not StoryState.pick(extra).is_empty():
+			said = extra
+		_last_talk = key
+	if t.kind != "talk":
+		_last_talk = ""
 	for l in StoryState.pick(said):
 		_pages.append_array(_box.paginate(StoryState.fill(String(l), nm[0], nm[1])))
 	if t.kind == "talk":                     # turn to face the player
