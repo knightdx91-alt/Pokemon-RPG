@@ -217,6 +217,8 @@ func blocked_at(x: float, z: float) -> bool:
 		return true
 	if _in_building(x, z):
 		return true
+	if _in_wall(x, z):
+		return true
 	var cell := Vector2i(int(floor(x / 4.0)), int(floor(z / 4.0)))
 	for dz in range(-1, 2):
 		for dx in range(-1, 2):
@@ -466,6 +468,10 @@ func _trees() -> void:
 	pass                                 # per tile (_tile_ready)
 
 func _process(dt: float) -> void:
+	_day_t -= dt
+	if _day_t <= 0.0 and _built:
+		_day_t = 5.0
+		_daylight()
 	if _built:
 		_watch_trainers(dt)
 		_kanto_watch(dt)
@@ -1080,8 +1086,35 @@ static func _x3_save(loc: Dictionary) -> void:
 		loc["pos"] = [float(p[0]) / 3.0, float(p[1]), float(p[2]) / 3.0]
 	loc["kanto_x3"] = true
 
+## The towns' daily life (scripts/town_life.gd: routines, ambient walkers, yard Pokémon, lamps) and the light of the hour.
+var life: TownLife
+var _day_t := 0.0
+
+## Outdoor light by the phone's clock (DayClock.look): the day look is the one the game always had; dusk warms and dims,
+## night is blue and dim. Indoors and in caves keep their own light (sv_field._light_inside).
+func _daylight() -> void:
+	if inside != "" or _env == null:
+		return
+	var k := DayClock.look()
+	var e := _env.environment
+	_sun.light_energy = float(k.sun)
+	_sun.light_color = k.sun_col
+	e.ambient_light_energy = float(k.ambient)
+	_out_ambient = float(k.ambient)
+	e.fog_light_color = k.fog
+	var sky := e.sky.sky_material as ShaderMaterial
+	if sky:
+		sky.set_shader_parameter("zenith", k.zenith)
+		sky.set_shader_parameter("horizon", k.horizon)
+		sky.set_shader_parameter("sea", k.sea)
+		sky.set_shader_parameter("cloud_light", float(k.clouds))
+
 func _after_build() -> void:
 	set_meta("scene_id", "sv_world")
+	_daylight()
+	life = TownLife.new()
+	add_child(life)
+	life.setup(self)
 	var loc: Dictionary = start
 	start = {}
 	if loc.is_empty():
@@ -1726,13 +1759,17 @@ var _dblock := {}                   # Vector2i 4 m cell -> [Vector3(x, z, radius
 
 func _decor() -> void:
 	var by := {}
+	var cat := {}
 	for d in L.get("decor", []):
 		var m := String(d.model)
 		if not by.has(m):
 			by[m] = [] as Array[Transform3D]
+			cat[m] = String(d.get("cat", ""))
 		var s := float(d.get("scale", 1.0))
 		var p := Vector3(float(d.pos[0]), float(d.pos[1]), float(d.pos[2]))
-		(by[m] as Array[Transform3D]).append(Transform3D(Basis(Vector3.UP, float(d.get("rot", 0.0))).scaled(Vector3.ONE * s), p))
+		# "sx": a fence piece stretched along its own length to fill its run (tools/town_dress.py)
+		var b := Basis(Vector3.UP, float(d.get("rot", 0.0))) * Basis.from_scale(Vector3(s * float(d.get("sx", 1.0)), s, s))
+		(by[m] as Array[Transform3D]).append(Transform3D(b, p))
 		if d.has("block"):
 			var cell := Vector2i(int(floor(p.x / 4.0)), int(floor(p.z / 4.0)))
 			if not _dblock.has(cell):
@@ -1743,9 +1780,45 @@ func _decor() -> void:
 		if not _dblock.has(cell):
 			_dblock[cell] = []
 		_dblock[cell].append(Vector3(float(b[0]), float(b[1]), float(b[2])))
+	for w in L.get("walls", []):                    # fences, benches, laundry lines: bars [x1, z1, x2, z2, half thickness]
+		var a := Vector2(float(w[0]), float(w[1])); var e := Vector2(float(w[2]), float(w[3]))
+		var bar := [a, e, float(w[4])]
+		var c0 := Vector2i(int(floor(minf(a.x, e.x) / 4.0)), int(floor(minf(a.y, e.y) / 4.0)))
+		var c1 := Vector2i(int(floor(maxf(a.x, e.x) / 4.0)), int(floor(maxf(a.y, e.y) / 4.0)))
+		for cz in range(c0.y, c1.y + 1):
+			for cx in range(c0.x, c1.x + 1):
+				var k := Vector2i(cx, cz)
+				if not _wblock.has(k):
+					_wblock[k] = []
+				_wblock[k].append(bar)
 	for m in by:
-		_instance(m, by[m], 160.0 if m.begins_with("plants_me_tree") or m.begins_with("za_") else 70.0,
-			not m.contains("cosmos") and not m.contains("amapola") and not m.contains("purslane") and not m.contains("flower"))
+		# how far each kind is drawn (WORLD_DRESSING_PLAN.md step 6): small things 40-70 m, fences 80 m, trees 160 m
+		var far := 70.0
+		if m.begins_with("plants_me_tree") or m.begins_with("za_") or cat[m] == "jetty" or cat[m] == "boat":
+			far = 160.0
+		elif cat[m] == "fence" or cat[m] == "street_lamp" or cat[m] == "hay" or cat[m] == "bush" or cat[m] == "laundry":
+			far = 90.0
+		elif cat[m] == "scatter" or cat[m] == "crop" or cat[m] == "stones" or cat[m] == "tools":
+			far = 40.0
+		_instance(m, by[m], far,
+			not m.contains("cosmos") and not m.contains("amapola") and not m.contains("purslane") and not m.contains("flower")
+			and cat[m] != "scatter" and cat[m] != "crop" and cat[m] != "stones")
+
+var _wblock := {}                   # Vector2i 4 m cell -> [[Vector2 a, Vector2 b, half thickness]] (layout "walls")
+
+## Is (x, z) inside one of the layout's wall bars (fence runs)?
+func _in_wall(x: float, z: float, margin := 0.0) -> bool:
+	var p := Vector2(x, z)
+	var cell := Vector2i(int(floor(x / 4.0)), int(floor(z / 4.0)))
+	for dz in range(-1, 2):
+		for dx in range(-1, 2):
+			for w in _wblock.get(cell + Vector2i(dx, dz), []):
+				var a: Vector2 = w[0]; var b: Vector2 = w[1]
+				var ab := b - a
+				var t := clampf((p - a).dot(ab) / maxf(ab.length_squared(), 0.0001), 0.0, 1.0)
+				if p.distance_to(a + ab * t) < float(w[2]) + margin:
+					return true
+	return false
 
 ## Outdoors the camera keeps out of buildings with room to spare (their boxes are drawn 0.3 m inside the walls) and out
 ## of tree trunks / lamps; open ground, sea and slopes don't stop it.
@@ -1906,7 +1979,7 @@ func _kanto_people(people: Array) -> Array:
 	var out: Array = people.filter(func(p): return p.has("room") or String(p.get("id", "")) == "PROF_OAK")
 	for p in K.get("outdoor", []):
 		var e := {"model": p.model, "pos": p.pos, "heading": p.heading, "lines": p.lines, "wander": not p.has("trainer"),
-			"zone": p.get("zone", "")}
+			"zone": p.get("zone", ""), "who": p.get("who", "")}
 		if p.has("trainer"):
 			e["action"] = "battle"
 			e["trainer"] = _trainer_of(p.trainer)

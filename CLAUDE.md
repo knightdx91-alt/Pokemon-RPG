@@ -1657,3 +1657,64 @@ git works).
   height (cm) / weight (100 g) from Z-A's zkn_height / zkn_weight (every species) and the entry from Z-A's zukan_comment_A,
   then Shield's, then Platinum's (1..493). Still without an entry (no game on hand has it): 494, 641, 642, 645, 785-788,
   793-799, 803-806, 1022-1025.
+
+## 🏡 Town dressing, Pallet Town first (v0.4.118, 10 Dec 2026; WORLD_DRESSING_PLAN.md steps 0-7 + section 9 for Pallet).
+## BUILT, NOT RELEASED: the owner reviews the "after" sheet first (tools/town_recipes/STATUS.md has the release order).
+- **Prop library** `tools/sv_village_props.py <Scarlet romfs>` -> `build/sv/<name>.glb` + `game/data/village_props.json`
+  (118 pieces: size, footprint, category, blocks). Every name is a real model under field_graphic/terrain_model/. Scarlet
+  instances 181 models across its ten towns (`--list` scans unity_output/town_tNN_field_streaming_s_; Cabo Poco 50 models,
+  422 instances), but many of its fences / walls / flower beds / boardwalks are ONE mesh per town (60-200 m): unusable as
+  pieces. Used: picket fence objects_un_t01fence02 (2.4 m, brown), lamp post t01lamp01, mailbox01, bench01, tableset,
+  raised bed t01house01_farm02 + carrot01 / cabbage01 / cherrytomatoes01, barrel, crates, sacks, wheelbarrow (t03farmtools03),
+  laundry01, scenicboard01, stone fountain pobjdrinkingfountain01, steppingstone01, bollard. Legends Arceus fills gaps
+  (already in R2 sv/v4 as la_*): hand cart objects_area00_obj19, firewood rack obj21, hay obj15, rowing boat
+  objects_area03_ship01, pier objects_area00_seaside01, a white birch RAIL fence obj11. Legends Z-A has nothing for a
+  village. No game has a white PICKET fence or a well (fountain stands in). LA props: `tools/la_terrain.Models` +
+  sv_model.convert; its catalogue (resident_release member 81) names them.
+- **Let's Go's fence lines** `tools/lge_kanto_lines.py <Let's Go romfs> [piece]` -> build/world/kanto_lines.json: a town's
+  fences are their own material in its map model (fence01_01_area02 in Pallet), read back as straight runs on a 0.5 m
+  grid (23 runs, 216 m in Pallet). A recipe keeps a copy (`lines`) so the dresser runs without Let's Go's files.
+- **The dresser** `tools/town_dress.py <town>` + `tools/town_recipes/<name>.json` (townNNN.json links to it) +
+  `tools/world_land.py` (Land: the ground as arrays, from kanto.npz or from cut tiles). Default = PATCH mode: it edits the
+  town's entries in world_layout.json and re-cuts only the world tiles the town touches (new hash in world.json), so no
+  other town changes; `--npz` is the full-rebuild mode (lge_kanto -> world_tiles -> lge_kanto_towns -> town_dress --npz ->
+  world_tiles -> kanto_surf ...). It replaces kanto_yards.py for that town. Checked: a fresh lge_kanto.py run gives the
+  live tile's heights and splat again (only lge_kanto_towns' door paint differs), so the pipeline is repeatable.
+  Order inside: streets from the recipe (paved middle layer 52, worn shoulders 21, lawn 11 elsewhere) -> Let's Go fence
+  runs -> a lot per house (front yard to the street, fence with a 2.1 m gate gap, stepping-stone path, mailbox + lamp at
+  the gate, pots, bench or table, raised beds with crops, back yard: laundry or woodpile, barrel, crates, a tree) ->
+  commons (recipe: fountain, benches, board, cart, carrot patch, jetty + boat) + lamps every 14 m -> tree line on the
+  recipe's sides (written into the TILE's own trees; remembered in layout `dress_trees` so a re-run removes them) ->
+  shore sand / reeds -> scatter -> validation (0.5 m flood fill reaches every door, sign, anchor, exit; budget).
+  Layout additions: decor entries `dress` + `cat` + `sx` (a fence piece stretched along its length), `walls`
+  [x1, z1, x2, z2, half thickness, town] (sv_world `_wblock` / `_in_wall`, in blocked_at), `anchors` {town: {name: [x, y,
+  z, heading]}}, and game/data/kanto/walk/<town>.json (the walk grid people path-find on).
+  Pallet: 254 props in 35 models (budget 450 / 35), 3.1 MB of new models, 47 edge trees, 6 lamps. The garden south of the
+  1.5 m bank isn't dressed (not part of the walk grid).
+- **Runtime**: sv_world `_decor` draw distances by kind (scatter / crops 40 m, props 70, fences / lamps 90, trees /
+  jetty 160). `scripts/day_clock.gd` (DayClock: hour(), bucket(), lamps_on() from 18:00, home_time() from 20:00, look();
+  `force_hour` for tests). sv_world `_daylight()`: outdoor light by the clock for ALL of Kanto (day 7-17 = the old look;
+  dusk, night, dawn change sun, ambient, sky colours, fog; sv_sky `cloud_light`). SvAssets.night_glow: surfaces whose
+  part name (last word of the material name) has glass / lamp / interior, plus GLOW_FULL exact names (the t02 houses'
+  panes are "..._02"), get warm emission (`emission`, `emission_alpha` in the standard shader).
+- **People** `scripts/town_life.gd` (TownLife, made by sv_world after the build) + `tools/kanto_routines.py` ->
+  data/kanto/routines.json (from the recipe's `routines` + `life`; checks anchors, 24 h cover, two people on one fixed
+  spot) and data/people_motions.json. Each of Pallet's 11 people has a day plan of blocks {from, to, do, at}: do = stand /
+  stroll / walk (to and fro) / sit / tend / fish / watch / home (walk to `home` = a door or the north exit, then off the
+  street). Matched to the field's people by `who` + zone. Walking = AStarGrid2D on the walk grid; they wait, then path
+  round you; stop while talked to; heads turn to you within 4 m (head bone, at most 60 degrees, set after the
+  AnimationPlayers: process_priority 1000). Two ambient walkers (looks nobody in town wears; greeting only) come and go
+  between doors / the north exit / the jetty. Yard Pokémon (2 Rattata, 1 Pidgey: tame, look at you), 3 Pidgey that fly
+  off within 6 m and come back, chimney smoke, up to 4 lamp lights near you after 18:00. Animation budget: 14 nearest
+  within 40 m every frame, to 80 m at 5 Hz, beyond frozen (all outdoor people). ⚠️ The converted people only have idle /
+  walk / run (children: idle / run), so sit / tend / fish are played standing at the right place.
+  ⚠️ Baseline finding: five of Pallet's people stood in a ring on the west hill (Let's Go event spots); routines put them
+  in town.
+- **Checks**: tools/town_recipes/pallet_tour.gd = 8 fixed cameras (its own Camera3D: the field's camera code overrides
+  transforms set from outside; count rendered frames in `_process`, not physics ticks) -> sheets in the private bucket
+  `wayfarer/dressing/pallet/` (00_before, 01_props_*, 02_after). pallet_walkbot.gd = flood fill with the player's own
+  collision + 2 minutes of random runs: 29 of 29 stops reachable, 0 stuck. Software renderer (not the phone): draw calls
+  171-414 -> 295-620 a camera, triangles 0.5-1.2 M -> 1.0-1.9 M, 2-4 fps -> 1-3 fps.
+- Environment for this work: Godot can't download through the session proxy, so models / tiles are fetched with curl into
+  `~/.local/share/godot/app_userdata/The Wayfarer's Road/{sv/v4, world/v1 (+ .v hash stamps), models/v3}`. libooz.so:
+  powzix/ooz with a small Linux stdafx.h shim, kraken.cpp cut before the DLL test harness, `extern "C" ooz_decompress`.

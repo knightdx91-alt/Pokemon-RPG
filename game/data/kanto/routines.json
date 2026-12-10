@@ -1,0 +1,477 @@
+{
+ "town001": {
+  "people": [
+   {
+    "who": "girl whose Pidgey roosts on the fence",
+    "home": "exit:north",
+    "plan": [
+     {
+      "from": 6.5,
+      "to": 10,
+      "do": "stroll",
+      "at": "spot:commons",
+      "r": 3
+     },
+     {
+      "from": 10,
+      "to": 17,
+      "do": "watch",
+      "at": "spot:pidgey"
+     },
+     {
+      "from": 17,
+      "to": 19.75,
+      "do": "stroll",
+      "at": "well",
+      "r": 2.5
+     },
+     {
+      "from": 19.75,
+      "to": 6.5,
+      "do": "home"
+     }
+    ]
+   },
+   {
+    "who": "radio repairman; half the town brings him their sets",
+    "home": "exit:north",
+    "plan": [
+     {
+      "from": 7,
+      "to": 12,
+      "do": "stand",
+      "at": "cart"
+     },
+     {
+      "from": 12,
+      "to": 14,
+      "do": "stand",
+      "at": "spot:sign"
+     },
+     {
+      "from": 14,
+      "to": 19,
+      "do": "walk",
+      "at": "cart",
+      "to_at": "board"
+     },
+     {
+      "from": 19,
+      "to": 20.25,
+      "do": "stroll",
+      "at": "spot:lawn",
+      "r": 3
+     },
+     {
+      "from": 20.25,
+      "to": 7,
+      "do": "home"
+     }
+    ]
+   },
+   {
+    "who": "fisherman at the south shore (the sea road to Cinnabar)",
+    "home": "exit:north",
+    "plan": [
+     {
+      "from": 5,
+      "to": 11,
+      "do": "fish",
+      "at": "jetty_end"
+     },
+     {
+      "from": 11,
+      "to": 13,
+      "do": "stand",
+      "at": "spot:shore"
+     },
+     {
+      "from": 13,
+      "to": 19,
+      "do": "fish",
+      "at": "jetty_end"
+     },
+     {
+      "from": 19,
+      "to": 22.5,
+      "do": "stand",
+      "at": "jetty_foot"
+     },
+     {
+      "from": 22.5,
+      "to": 5,
+      "do": "home"
+     }
+    ]
+   },
+   {
+    "who": "old woman, knew Red as a boy",
+    "home": "exit:north",
+    "plan": [
+     {
+      "from": 7,
+      "to": 10,
+      "do": "sit",
+      "at": "bench:c1"
+     },
+     {
+      "from": 10,
+      "to": 12,
+      "do": "stroll",
+      "at": "well",
+      "r": 2.5
+     },
+     {
+      "from": 12,
+      "to": 15,
+      "do": "home"
+     },
+     {
+      "from": 15,
+      "to": 19.5,
+      "do": "sit",
+      "at": "bench:c1"
+     },
+     {
+      "from": 19.5,
+      "to": 7,
+      "do": "home"
+     }
+    ]
+   },
+   {
+    "who": "small boy, waiting to turn ten",
+    "home": "exit:north",
+    "plan": [
+     {
+      "from": 8,
+      "to": 12,
+      "do": "stroll",
+      "at": "spot:route_gate",
+      "r": 3
+     },
+     {
+      "from": 12,
+      "to": 13,
+      "do": "home"
+     },
+     {
+      "from": 13,
+      "to": 18,
+      "do": "stroll",
+      "at": "spot:shore",
+      "r": 3
+     },
+     {
+      "from": 18,
+      "to": 19.5,
+      "do": "stroll",
+      "at": "spot:commons",
+      "r": 3
+     },
+     {
+      "from": 19.5,
+      "to": 8,
+      "do": "home"
+     }
+    ]
+   },
+   {
+    "who": "young man who runs Route 1 every morning",
+    "home": "exit:north",
+    "plan": [
+     {
+      "from": 5,
+      "to": 9,
+      "do": "walk",
+      "at": "exit:north",
+      "to_at": "spot:route_gate"
+     },
+     {
+      "from": 9,
+      "to": 12,
+      "do": "stand",
+      "at": "spot:yard"
+     },
+     {
+      "from": 12,
+      "to": 17,
+      "do": "walk",
+      "at": "spot:shore",
+      "to_at": "spot:commons"
+     },
+     {
+      "from": 17,
+      "to": 21.5,
+      "do": "stroll",
+      "at": "spot:lawn",
+      "r": 4
+     },
+     {
+      "from": 21.5,
+      "to": 5,
+      "do": "home"
+     }
+    ]
+   },
+   {
+    "who": "woman with a carrot patch by the lab",
+    "home": "door:town001_t001r03",
+    "plan": [
+     {
+      "from": 6,
+      "to": 11,
+      "do": "tend",
+      "at": "bed:lab1"
+     },
+     {
+      "from": 11,
+      "to": 13,
+      "do": "stand",
+      "at": "spot:carrots"
+     },
+     {
+      "from": 13,
+      "to": 18,
+      "do": "tend",
+      "at": "bed:lab2"
+     },
+     {
+      "from": 18,
+      "to": 20,
+      "do": "stroll",
+      "at": "spot:carrots",
+      "r": 2
+     },
+     {
+      "from": 20,
+      "to": 6,
+      "do": "home"
+     }
+    ]
+   },
+   {
+    "who": "little girl, {R}’s biggest fan",
+    "home": "exit:north",
+    "plan": [
+     {
+      "from": 8,
+      "to": 12,
+      "do": "stand",
+      "at": "spot:rival_gate"
+     },
+     {
+      "from": 12,
+      "to": 13,
+      "do": "home"
+     },
+     {
+      "from": 13,
+      "to": 18,
+      "do": "walk",
+      "at": "spot:rival_gate",
+      "to_at": "spot:sign"
+     },
+     {
+      "from": 18,
+      "to": 19.75,
+      "do": "watch",
+      "at": "spot:pidgey"
+     },
+     {
+      "from": 19.75,
+      "to": 8,
+      "do": "home"
+     }
+    ]
+   },
+   {
+    "who": "retired postman on the bench",
+    "home": "exit:north",
+    "plan": [
+     {
+      "from": 7,
+      "to": 12,
+      "do": "sit",
+      "at": "bench:c2"
+     },
+     {
+      "from": 12,
+      "to": 14,
+      "do": "stroll",
+      "at": "board",
+      "r": 2
+     },
+     {
+      "from": 14,
+      "to": 19.5,
+      "do": "sit",
+      "at": "bench:c2"
+     },
+     {
+      "from": 19.5,
+      "to": 22,
+      "do": "sit",
+      "at": "bench:c1"
+     },
+     {
+      "from": 22,
+      "to": 7,
+      "do": "home"
+     }
+    ]
+   },
+   {
+    "who": "mother whose son left on his journey this spring",
+    "home": "exit:north",
+    "plan": [
+     {
+      "from": 7,
+      "to": 10,
+      "do": "stand",
+      "at": "spot:route_gate"
+     },
+     {
+      "from": 10,
+      "to": 13,
+      "do": "stroll",
+      "at": "spot:commons",
+      "r": 2
+     },
+     {
+      "from": 13,
+      "to": 17,
+      "do": "stand",
+      "at": "board"
+     },
+     {
+      "from": 17,
+      "to": 20.25,
+      "do": "stand",
+      "at": "spot:route_gate"
+     },
+     {
+      "from": 20.25,
+      "to": 7,
+      "do": "home"
+     }
+    ]
+   },
+   {
+    "who": "teenage girl who grew up next to the lab",
+    "home": "door:town001_t001r03",
+    "plan": [
+     {
+      "from": 8,
+      "to": 12,
+      "do": "stand",
+      "at": "spot:lab_door"
+     },
+     {
+      "from": 12,
+      "to": 15,
+      "do": "stroll",
+      "at": "spot:commons",
+      "r": 3
+     },
+     {
+      "from": 15,
+      "to": 19,
+      "do": "walk",
+      "at": "spot:lawn",
+      "to_at": "spot:shore"
+     },
+     {
+      "from": 19,
+      "to": 20.5,
+      "do": "stand",
+      "at": "cart"
+     },
+     {
+      "from": 20.5,
+      "to": 8,
+      "do": "home"
+     }
+    ]
+   }
+  ],
+  "walkers": {
+   "count": 2,
+   "night_count": 1,
+   "gap": [
+    18,
+    50
+   ],
+   "nodes": [
+    "exit:north",
+    "door:town001_t001r03",
+    "jetty_foot",
+    "door:town001_t001r02"
+   ],
+   "via": [
+    "well",
+    "board",
+    "spot:commons"
+   ],
+   "greet": {
+    "morning": [
+     "Morning!",
+     "Up early, aren’t you?"
+    ],
+    "day": [
+     "Hello there!",
+     "Nice day for a walk."
+    ],
+    "evening": [
+     "Evening!",
+     "Lamps are coming on."
+    ],
+    "night": [
+     "Late, isn’t it?",
+     "Good night!"
+    ]
+   },
+   "models": [
+    "npc_zx_dm_adult_b_m_01_2",
+    "npc_zx_df_adult_b_f_0"
+   ]
+  },
+  "yard_pokemon": [
+   {
+    "dex": 19,
+    "at": "spot:carrots",
+    "r": 3.0
+   },
+   {
+    "dex": 19,
+    "at": "spot:yard",
+    "r": 2.0
+   },
+   {
+    "dex": 16,
+    "at": "spot:lawn",
+    "r": 4.0
+   }
+  ],
+  "birds": [
+   {
+    "dex": 16,
+    "at": "spot:pidgeys",
+    "r": 2.5,
+    "n": 3
+   }
+  ],
+  "smoke": [
+   [
+    -428.1,
+    8.25,
+    312.66
+   ],
+   [
+    -404.17,
+    8.25,
+    312.82
+   ]
+  ]
+ }
+}

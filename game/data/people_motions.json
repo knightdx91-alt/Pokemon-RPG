@@ -1,0 +1,79 @@
+{
+ "_about": "motions each converted look has (tools/kanto_routines.py); null = model not on this machine when it ran",
+ "models": {
+  "npc_zx_gf_tall_f_3": [
+   "idle",
+   "run",
+   "walk"
+  ],
+  "npc_zx_fm_hunk_m_01_1": [
+   "idle",
+   "run",
+   "walk"
+  ],
+  "npc_sh2_angler": [
+   "idle",
+   "run",
+   "walk"
+  ],
+  "npc_zx_df_old_a_f_0": [
+   "idle",
+   "run",
+   "walk"
+  ],
+  "npc_zx_bu_child_a_m_3": [
+   "idle",
+   "run"
+  ],
+  "npc_zx_dm_adult_a_m_3": [
+   "idle",
+   "run",
+   "walk"
+  ],
+  "npc_zx_df_middle_a_f_1": [
+   "idle",
+   "run",
+   "walk"
+  ],
+  "npc_zx_bu_schoolkids_f_1": [
+   "idle",
+   "run"
+  ],
+  "npc_zx_dm_old_a_m_0": [
+   "idle",
+   "run",
+   "walk"
+  ],
+  "npc_zx_df_artist_f_3": [
+   "idle",
+   "run",
+   "walk"
+  ],
+  "npc_zx_df_adult_b_f_01_0": [
+   "idle",
+   "run",
+   "walk"
+  ],
+  "npc_zx_dm_adult_b_m_01_2": [
+   "idle",
+   "run",
+   "walk"
+  ],
+  "npc_zx_df_adult_b_f_0": [
+   "idle",
+   "run",
+   "walk"
+  ]
+ },
+ "needs": {
+  "sit": "sit",
+  "tend": "tend",
+  "fish": "fish",
+  "watch": "idle",
+  "chat": "speak",
+  "stand": "idle",
+  "stroll": "walk",
+  "walk": "walk",
+  "home": "walk"
+ }
+}

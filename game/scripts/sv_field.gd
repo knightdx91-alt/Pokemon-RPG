@@ -1402,7 +1402,7 @@ func _add_person(p: Dictionary) -> bool:
 	_npcs.append({"node": n, "anim": ap, "lines": p.lines, "heading": float(p.heading), "blink": _blinker(n),
 		"show_if": String(p.get("show_if", "")), "hide_if": String(p.get("hide_if", "")), "snap": bool(p.get("snap", false)),
 		"action": String(p.get("action", "")), "shop": p.get("shop", []), "after": p.get("after", []),
-		"trainer": p.get("trainer", {}),
+		"trainer": p.get("trainer", {}), "who": String(p.get("who", "")), "zone": String(p.get("zone", "")),
 		"home": home, "target": home, "wait": randf_range(1.0, 6.0), "walking": false,
 		"radius": 0.0 if room != "" else (4.5 if bool(p.get("wander", false)) else 2.5), "room": room})
 	return true

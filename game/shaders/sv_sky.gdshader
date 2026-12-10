@@ -6,6 +6,7 @@ uniform vec3 zenith : source_color = vec3(0.12, 0.33, 0.76);
 uniform vec3 horizon : source_color = vec3(0.52, 0.71, 0.93);
 uniform vec3 sea : source_color = vec3(0.36, 0.60, 0.80);
 uniform float cloud_cover = 0.42;
+uniform float cloud_light = 1.0;      // 1 by day; lower at dusk and night (scripts/day_clock.gd)
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p) {
@@ -34,7 +35,7 @@ void sky() {
 		float n = fbm(uv);
 		float cl = smoothstep(1.0 - cloud_cover, 1.18 - cloud_cover, n) * smoothstep(0.02, 0.2, d.y);
 		vec3 cc = mix(vec3(0.80, 0.84, 0.90), vec3(1.0), smoothstep(0.55, 0.85, n));
-		c = mix(c, cc, cl * 0.92);
+		c = mix(c, cc * cloud_light, cl * 0.92);
 		if (LIGHT0_ENABLED) {
 			float sd = max(dot(d, LIGHT0_DIRECTION), 0.0);
 			c += LIGHT0_COLOR * (pow(sd, 900.0) * 6.0 + pow(sd, 10.0) * 0.12) * (1.0 - cl);

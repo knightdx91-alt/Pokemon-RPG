@@ -40,10 +40,13 @@ uniform float alpha_cut = 0.5;
 uniform vec4 uv = vec4(1.0, 1.0, 0.0, 0.0);
 uniform sampler2D ao_tex : hint_default_white, filter_linear_mipmap, repeat_enable;
 uniform bool has_ao = false;
+uniform vec3 emission = vec3(0.0);     // lit windows and lamps after 18:00 (night_glow)
+uniform float emission_alpha = 0.0;   // see-through panes turn solid enough to show their light
 void fragment() {
 	vec2 u = UV * uv.xy + uv.zw;
 	vec4 c = has_tex ? texture(albedo_tex, u) * albedo : albedo;
 	ALBEDO = c.rgb;
+	EMISSION = emission * mix(vec3(1.0), c.rgb, 0.35);
 	%s
 	ROUGHNESS = has_rough ? clamp(dot(texture(rough_tex, u), rough_channel) * roughness, 0.0, 1.0) : roughness;
 	if (has_normal) {
@@ -102,6 +105,40 @@ func _download(name: String) -> bool:
 	DirAccess.rename_absolute(DIR + name + ".glb.part", DIR + name + ".glb")
 	return true
 
+## Windows and lamps glow after dark: every standard-shader surface whose material is named like a window pane, a lamp or
+## a lit room (Scarlet's own names: ..._glass01, ..._stainedglass01, ..._lamp01 / _lamp1, ..._interior) gets `amount` of
+## warm emission. Instances share their model's materials, so this is one switch for the whole world.
+var _glow := 0.0
+const GLOW_NAMES := ["glass", "lamp", "interior"]
+const GLOW_FULL := ["objects_un_t02house01_02", "objects_un_t02house02_02"]      # window panes whose material isn't named for what it is
+const GLOW_COLOR := Vector3(1.0, 0.78, 0.42)
+
+func night_glow(amount: float) -> void:
+	if is_equal_approx(amount, _glow):
+		return
+	_glow = amount
+	for k in _templates:
+		_glow_node(_templates[k])
+
+func _glow_node(root: Node) -> void:
+	for mi in root.find_children("*", "MeshInstance3D", true, false):
+		var mesh: Mesh = (mi as MeshInstance3D).mesh
+		if mesh == null:
+			continue
+		for i in mesh.get_surface_count():
+			var sm := mesh.surface_get_material(i) as ShaderMaterial
+			if sm == null or sm.shader == null or not _std_shaders.values().has(sm.shader):
+				continue
+			# the part's own name: the last word of "<model>_<part>" (objects_un_t01lamp01_lamp1 -> lamp1; its post is _main1)
+			var nm := sm.resource_name.to_lower().get_slice("_", sm.resource_name.count("_"))
+			if GLOW_FULL.has(sm.resource_name):
+				nm = "glass"
+			for g in GLOW_NAMES:
+				if nm.contains(g):
+					sm.set_shader_parameter("emission", GLOW_COLOR * _glow * (1.6 if nm.contains("lamp") else 0.9))
+					sm.set_shader_parameter("emission_alpha", 0.0 if nm.contains("lamp") else 0.8 * _glow)
+					break
+
 ## A fresh copy of a model's scene (already downloaded). Null if it isn't there.
 func scene(name: String) -> Node3D:
 	if not _templates.has(name):
@@ -116,6 +153,8 @@ func scene(name: String) -> Node3D:
 			_fix_mesh((mi as MeshInstance3D).mesh, images)
 		_toon = false
 		_templates[name] = root
+		if _glow > 0.0:
+			_glow_node(root)
 	return (_templates[name] as Node3D).duplicate()
 
 ## The meshes of a model (for MultiMesh instancing; materials live on the mesh surfaces).
@@ -211,13 +250,14 @@ func standard(m: BaseMaterial3D) -> ShaderMaterial:
 		elif alpha == 2:
 			modes.append("blend_mix")
 			modes.append("depth_draw_opaque")
-			a = "ALPHA = c.a;"
+			a = "ALPHA = max(c.a, emission_alpha);"
 		var sh := Shader.new()
 		sh.code = STD_CODE % [", ".join(modes), a]
 		_std_shaders[key] = sh
 	var sm := ShaderMaterial.new()
 	sm.shader = _std_shaders[key]
 	sm.render_priority = m.render_priority
+	sm.resource_name = m.resource_name
 	sm.set_shader_parameter("albedo", m.albedo_color)
 	sm.set_shader_parameter("has_tex", m.albedo_texture != null)
 	if m.albedo_texture:
