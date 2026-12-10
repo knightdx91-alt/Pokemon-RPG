@@ -479,13 +479,14 @@ class Dresser:
             self.anchor(a['name'], a['at'][0], a['at'][1], heading=math.radians(a.get('heading', 0.0)), y=a.get('y'))
         # street lamps
         k = 0
+        LE = float(self.R.get('lamp_every', LAMP_EVERY))
         dark = [tuple(q) for st in self.R.get('streets', []) if st.get('lamps') is False for q in zip(st['pts'], st['pts'][1:])]
         for x1, z1, x2, z2, hw in self.street_segs:
             ln = math.hypot(x2 - x1, z2 - z1)
-            if ln < LAMP_EVERY * 0.8 or any(a_[0] == x1 and a_[1] == z1 and b_[0] == x2 and b_[1] == z2 for a_, b_ in dark):
+            if ln < LE * 0.8 or any(a_[0] == x1 and a_[1] == z1 and b_[0] == x2 and b_[1] == z2 for a_, b_ in dark):
                 continue
             ux, uz = (x2 - x1) / ln, (z2 - z1) / ln
-            n = int(ln / LAMP_EVERY)
+            n = max(int(ln / LE), 1)
             for i in range(n):
                 t = (i + 0.5) * ln / n
                 sgn = 1 if k % 2 else -1

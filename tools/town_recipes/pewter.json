@@ -1,0 +1,1632 @@
+{
+ "_about": "Pewter City (town003): a stone-paved grid city under the western rock ridge. Hand-written; positions are world metres. Let's Go's own spots (lamps, benches, planters) are in `lge`.",
+ "kind": "city",
+ "fence": "objects_un_t01fence02",
+ "lamp": "objects_un_streetlight01",
+ "bounds": [
+  -506,
+  -652,
+  -378,
+  -516
+ ],
+ "start": [
+  -449,
+  -560
+ ],
+ "budget": {
+  "instances": 750,
+  "models": 40,
+  "download_mb": 60
+ },
+ "exits": [
+  {
+   "name": "Route 2 (south)",
+   "at": [
+    -449,
+    -520
+   ]
+  },
+  {
+   "name": "Route 3 (east)",
+   "at": [
+    -382,
+    -569
+   ]
+  }
+ ],
+ "streets": [
+  {
+   "name": "north avenue",
+   "pts": [
+    [
+     -504,
+     -626
+    ],
+    [
+     -410,
+     -626
+    ]
+   ],
+   "width": 5.0,
+   "layer": 52,
+   "edge": "objects_un_t07brickedge01"
+  },
+  {
+   "name": "west street",
+   "pts": [
+    [
+     -497,
+     -622
+    ],
+    [
+     -497,
+     -578
+    ]
+   ],
+   "width": 4.2,
+   "layer": 52
+  },
+  {
+   "name": "main street",
+   "pts": [
+    [
+     -449,
+     -622
+    ],
+    [
+     -449,
+     -536
+    ]
+   ],
+   "width": 5.6,
+   "layer": 52,
+   "edge": "objects_un_t07brickedge01"
+  },
+  {
+   "name": "east street",
+   "pts": [
+    [
+     -400,
+     -622
+    ],
+    [
+     -400,
+     -538
+    ]
+   ],
+   "width": 4.2,
+   "layer": 52
+  },
+  {
+   "name": "museum row",
+   "pts": [
+    [
+     -497,
+     -613
+    ],
+    [
+     -449,
+     -613
+    ]
+   ],
+   "width": 3.4,
+   "layer": 52
+  },
+  {
+   "name": "middle row",
+   "pts": [
+    [
+     -449,
+     -598
+    ],
+    [
+     -400,
+     -598
+    ]
+   ],
+   "width": 4.2,
+   "layer": 52
+  },
+  {
+   "name": "gym row",
+   "pts": [
+    [
+     -497,
+     -580
+    ],
+    [
+     -400,
+     -579.5
+    ]
+   ],
+   "width": 4.6,
+   "layer": 52,
+   "edge": "objects_un_t07brickedge01"
+  },
+  {
+   "name": "south row",
+   "pts": [
+    [
+     -497,
+     -540
+    ],
+    [
+     -400,
+     -540
+    ]
+   ],
+   "width": 3.0,
+   "layer": 52
+  },
+  {
+   "name": "south avenue",
+   "pts": [
+    [
+     -499,
+     -532
+    ],
+    [
+     -402,
+     -532
+    ]
+   ],
+   "width": 3.4,
+   "layer": 52
+  },
+  {
+   "name": "route 2 road",
+   "pts": [
+    [
+     -449,
+     -534
+    ],
+    [
+     -449,
+     -518
+    ]
+   ],
+   "width": 4.6,
+   "layer": 52,
+   "edge": "objects_un_t07brickedge01"
+  },
+  {
+   "name": "route 3 road",
+   "pts": [
+    [
+     -400,
+     -569
+    ],
+    [
+     -380,
+     -569
+    ]
+   ],
+   "width": 5.0,
+   "layer": 52,
+   "edge": "objects_un_t07brickedge01"
+  },
+  {
+   "name": "museum walk",
+   "pts": [
+    [
+     -463,
+     -646
+    ],
+    [
+     -463,
+     -628
+    ]
+   ],
+   "width": 2.6,
+   "layer": 52
+  },
+  {
+   "name": "center plaza",
+   "pts": [
+    [
+     -492,
+     -558
+    ],
+    [
+     -456,
+     -558
+    ]
+   ],
+   "width": 14.0,
+   "layer": 52,
+   "lamps": false
+  }
+ ],
+ "lawn": [
+  [
+   -504,
+   -650,
+   -380,
+   -518
+  ]
+ ],
+ "lots": {
+  "default": {
+   "boundary": "none",
+   "bare": true,
+   "back_set": false,
+   "back": 0,
+   "beds": 0,
+   "front": 0
+  },
+  "town003_t003r02": {
+   "boundary": "fence",
+   "beds": 2,
+   "front": 4,
+   "back": 4
+  },
+  "town003_t003r03": {
+   "boundary": "fence",
+   "beds": 2,
+   "front": 4,
+   "back": 4
+  },
+  "town003_extra00": {
+   "boundary": "fence",
+   "beds": 1,
+   "front": 4,
+   "back": 3
+  }
+ },
+ "commons": [
+  {
+   "model": "objects_un_bench01",
+   "at": [
+    -496.5,
+    -632.6
+   ],
+   "rot": 0,
+   "wall": 0.8
+  },
+  {
+   "model": "objects_un_bench01",
+   "at": [
+    -492.2,
+    -632.6
+   ],
+   "rot": 0,
+   "wall": 0.8
+  },
+  {
+   "model": "objects_un_bench01",
+   "at": [
+    -488,
+    -632.6
+   ],
+   "rot": 0,
+   "wall": 0.8
+  },
+  {
+   "model": "objects_un_bench01",
+   "at": [
+    -423.4,
+    -593.4
+   ],
+   "rot": 0,
+   "wall": 0.8
+  },
+  {
+   "model": "objects_un_bench01",
+   "at": [
+    -420,
+    -593.4
+   ],
+   "rot": 0,
+   "wall": 0.8
+  },
+  {
+   "model": "objects_un_bench01",
+   "at": [
+    -430.5,
+    -585.5
+   ],
+   "rot": 90,
+   "wall": 0.8
+  },
+  {
+   "model": "objects_un_bench01",
+   "at": [
+    -419.5,
+    -585.5
+   ],
+   "rot": 270,
+   "wall": 0.8
+  },
+  {
+   "model": "objects_un_pobjdrinkingfountain01",
+   "at": [
+    -425,
+    -588.5
+   ],
+   "block": 1.2,
+   "anchor": "fountain",
+   "anchor_at": [
+    0.0,
+    2.0
+   ],
+   "anchor_turn": 180,
+   "paint": 52,
+   "paint_r": 3.6,
+   "force": true
+  },
+  {
+   "model": "objects_un_guideboard01",
+   "at": [
+    -444.2,
+    -545.5
+   ],
+   "rot": 90,
+   "wall": 1.3,
+   "anchor": "board",
+   "anchor_at": [
+    0.0,
+    1.3
+   ],
+   "anchor_turn": 180
+  },
+  {
+   "model": "objects_un_postbox01",
+   "at": [
+    -444.6,
+    -572.4
+   ],
+   "block": 0.4
+  },
+  {
+   "model": "plants_un_hedge02_straight",
+   "at": [
+    -439.45,
+    -544.6
+   ],
+   "wall": 1.6,
+   "cat": "hedge"
+  },
+  {
+   "model": "plants_un_hedge02_straight",
+   "at": [
+    -439.45,
+    -558.4
+   ],
+   "wall": 1.6,
+   "cat": "hedge"
+  },
+  {
+   "model": "plants_un_hedge02_straight",
+   "at": [
+    -436.25,
+    -544.6
+   ],
+   "wall": 1.6,
+   "cat": "hedge"
+  },
+  {
+   "model": "plants_un_hedge02_straight",
+   "at": [
+    -436.25,
+    -558.4
+   ],
+   "wall": 1.6,
+   "cat": "hedge"
+  },
+  {
+   "model": "plants_un_hedge02_straight",
+   "at": [
+    -433.05,
+    -544.6
+   ],
+   "wall": 1.6,
+   "cat": "hedge"
+  },
+  {
+   "model": "plants_un_hedge02_straight",
+   "at": [
+    -433.05,
+    -558.4
+   ],
+   "wall": 1.6,
+   "cat": "hedge"
+  },
+  {
+   "model": "plants_un_hedge02_straight",
+   "at": [
+    -418.95,
+    -544.6
+   ],
+   "wall": 1.6,
+   "cat": "hedge"
+  },
+  {
+   "model": "plants_un_hedge02_straight",
+   "at": [
+    -418.95,
+    -558.4
+   ],
+   "wall": 1.6,
+   "cat": "hedge"
+  },
+  {
+   "model": "plants_un_hedge02_straight",
+   "at": [
+    -415.75,
+    -544.6
+   ],
+   "wall": 1.6,
+   "cat": "hedge"
+  },
+  {
+   "model": "plants_un_hedge02_straight",
+   "at": [
+    -415.75,
+    -558.4
+   ],
+   "wall": 1.6,
+   "cat": "hedge"
+  },
+  {
+   "model": "plants_un_hedge02_straight",
+   "at": [
+    -412.55,
+    -544.6
+   ],
+   "wall": 1.6,
+   "cat": "hedge"
+  },
+  {
+   "model": "plants_un_hedge02_straight",
+   "at": [
+    -412.55,
+    -558.4
+   ],
+   "wall": 1.6,
+   "cat": "hedge"
+  },
+  {
+   "model": "plants_me_tree_oak03",
+   "at": [
+    -482.52407074581623,
+    -605.9115415494081
+   ],
+   "rot": 0,
+   "scale": 0.6117937233167312,
+   "cat": "tree",
+   "block": 0.5
+  },
+  {
+   "model": "plants_me_tree_beech04",
+   "at": [
+    -469.7921599228076,
+    -589.7485593917839
+   ],
+   "rot": 61,
+   "scale": 0.5691740402935739,
+   "cat": "tree",
+   "block": 0.5
+  },
+  {
+   "model": "plants_me_tree_oak06",
+   "at": [
+    -460.97366401689027,
+    -605.3250618358071
+   ],
+   "rot": 122,
+   "scale": 0.5963095620059211,
+   "cat": "tree",
+   "block": 0.5
+  },
+  {
+   "model": "plants_me_tree_oak02",
+   "at": [
+    -436.5313380779066,
+    -605.0087103289791
+   ],
+   "rot": 183,
+   "scale": 0.6258368910531428,
+   "cat": "tree",
+   "block": 0.5
+  },
+  {
+   "model": "plants_me_tree_oak03",
+   "at": [
+    -423.3270770974512,
+    -606.0472935826014
+   ],
+   "rot": 244,
+   "scale": 0.6494695396761827,
+   "cat": "tree",
+   "block": 0.5
+  },
+  {
+   "model": "plants_me_tree_beech04",
+   "at": [
+    -412.69876715195295,
+    -589.7302786834297
+   ],
+   "rot": 305,
+   "scale": 0.6815263430000617,
+   "cat": "tree",
+   "block": 0.5
+  },
+  {
+   "model": "plants_me_tree_oak06",
+   "at": [
+    -435.9536375792334,
+    -589.517496287597
+   ],
+   "rot": 366,
+   "scale": 0.653997606551743,
+   "cat": "tree",
+   "block": 0.5
+  },
+  {
+   "model": "plants_me_tree_oak02",
+   "at": [
+    -482.871937123546,
+    -591.4835395074264
+   ],
+   "rot": 427,
+   "scale": 0.6427539416103846,
+   "cat": "tree",
+   "block": 0.5
+  },
+  {
+   "model": "plants_me_tree_oak03",
+   "at": [
+    -486.3974646809686,
+    -566.9379764970605
+   ],
+   "rot": 488,
+   "scale": 0.6811738131770525,
+   "cat": "tree",
+   "block": 0.5
+  },
+  {
+   "model": "plants_me_tree_beech04",
+   "at": [
+    -460.05450182266907,
+    -547.5623521518684
+   ],
+   "rot": 549,
+   "scale": 0.6830337920357675,
+   "cat": "tree",
+   "block": 0.5
+  },
+  {
+   "model": "plants_me_tree_oak06",
+   "at": [
+    -475.5717410327776,
+    -547.1578026648323
+   ],
+   "rot": 610,
+   "scale": 0.6152948765601042,
+   "cat": "tree",
+   "block": 0.5
+  },
+  {
+   "model": "plants_me_tree_oak02",
+   "at": [
+    -435.39818245802957,
+    -566.1107578878984
+   ],
+   "rot": 671,
+   "scale": 0.690982141038633,
+   "cat": "tree",
+   "block": 0.5
+  },
+  {
+   "model": "plants_me_tree_oak03",
+   "at": [
+    -411.2422666793239,
+    -566.8050913805382
+   ],
+   "rot": 732,
+   "scale": 0.5790356404280937,
+   "cat": "tree",
+   "block": 0.5
+  },
+  {
+   "model": "plants_me_tree_beech04",
+   "at": [
+    -424.56602611753374,
+    -547.0690397222036
+   ],
+   "rot": 793,
+   "scale": 0.6210626613278402,
+   "cat": "tree",
+   "block": 0.5
+  },
+  {
+   "model": "plants_me_tree_oak06",
+   "at": [
+    -409.7467034182664,
+    -610.397947603149
+   ],
+   "rot": 854,
+   "scale": 0.6310140177360684,
+   "cat": "tree",
+   "block": 0.5
+  },
+  {
+   "model": "plants_me_tree_oak02",
+   "at": [
+    -480.2282674823102,
+    -640.2981790224596
+   ],
+   "rot": 915,
+   "scale": 0.641910375036751,
+   "cat": "tree",
+   "block": 0.5
+  },
+  {
+   "model": "plants_me_tree_oak03",
+   "at": [
+    -439.8314964140596,
+    -639.1915964583045
+   ],
+   "rot": 976,
+   "scale": 0.6554774991288954,
+   "cat": "tree",
+   "block": 0.5
+  },
+  {
+   "model": "plants_me_tree_beech04",
+   "at": [
+    -419.1421087976,
+    -639.2871988672065
+   ],
+   "rot": 1037,
+   "scale": 0.6987385502816341,
+   "cat": "tree",
+   "block": 0.5
+  },
+  {
+   "model": "plants_me_tree_oak06",
+   "at": [
+    -493.657452915675,
+    -548.6738007560579
+   ],
+   "rot": 1098,
+   "scale": 0.6804892546362776,
+   "cat": "tree",
+   "block": 0.5
+  },
+  {
+   "model": "plants_me_tree_oak02",
+   "at": [
+    -387.07073410538186,
+    -589.1906080309756
+   ],
+   "rot": 1159,
+   "scale": 0.6396750504864054,
+   "cat": "tree",
+   "block": 0.5
+  },
+  {
+   "model": "plants_me_tree_oak03",
+   "at": [
+    -387.5723659596516,
+    -610.5777500326489
+   ],
+   "rot": 1220,
+   "scale": 0.6764251102382697,
+   "cat": "tree",
+   "block": 0.5
+  },
+  {
+   "model": "plants_me_tree_beech04",
+   "at": [
+    -387.8529352952974,
+    -550.4300850760276
+   ],
+   "rot": 1281,
+   "scale": 0.5688844808003322,
+   "cat": "tree",
+   "block": 0.5
+  },
+  {
+   "model": "plants_un_shrub01",
+   "at": [
+    -453.6,
+    -575
+   ],
+   "block": 0.7,
+   "cat": "bush"
+  },
+  {
+   "model": "plants_un_shrub02_pink",
+   "at": [
+    -444.4,
+    -575
+   ],
+   "block": 0.7,
+   "cat": "bush"
+  },
+  {
+   "model": "plants_un_shrub01_yellow",
+   "at": [
+    -453.6,
+    -603
+   ],
+   "block": 0.7,
+   "cat": "bush"
+  },
+  {
+   "model": "plants_un_bougainvillea01_pink",
+   "at": [
+    -444.4,
+    -603
+   ],
+   "block": 0.7,
+   "cat": "bush"
+  },
+  {
+   "model": "plants_un_shrub01",
+   "at": [
+    -404,
+    -575
+   ],
+   "block": 0.7,
+   "cat": "bush"
+  },
+  {
+   "model": "plants_un_shrub02_pink",
+   "at": [
+    -404,
+    -603
+   ],
+   "block": 0.7,
+   "cat": "bush"
+  },
+  {
+   "model": "plants_un_shrub01_yellow",
+   "at": [
+    -492.5,
+    -575.5
+   ],
+   "block": 0.7,
+   "cat": "bush"
+  },
+  {
+   "model": "plants_un_bougainvillea01_pink",
+   "at": [
+    -453.6,
+    -544.5
+   ],
+   "block": 0.7,
+   "cat": "bush"
+  },
+  {
+   "model": "plants_un_shrub01",
+   "at": [
+    -444.4,
+    -535.5
+   ],
+   "block": 0.7,
+   "cat": "bush"
+  }
+ ],
+ "anchors": [
+  {
+   "name": "exit:south",
+   "at": [
+    -449,
+    -521
+   ],
+   "heading": 180
+  },
+  {
+   "name": "exit:east",
+   "at": [
+    -383,
+    -569
+   ],
+   "heading": 270
+  },
+  {
+   "name": "spot:square",
+   "at": [
+    -428,
+    -590
+   ],
+   "heading": 0
+  },
+  {
+   "name": "spot:museum",
+   "at": [
+    -463,
+    -629.5
+   ],
+   "heading": 0
+  },
+  {
+   "name": "spot:gym",
+   "at": [
+    -474,
+    -581.5
+   ],
+   "heading": 0
+  },
+  {
+   "name": "spot:p0",
+   "at": [
+    -450.1,
+    -572.1
+   ],
+   "heading": 0
+  },
+  {
+   "name": "spot:p1",
+   "at": [
+    -500,
+    -632.1
+   ],
+   "heading": 0
+  },
+  {
+   "name": "spot:p2",
+   "at": [
+    -415.8,
+    -573.6
+   ],
+   "heading": 0
+  },
+  {
+   "name": "spot:p3",
+   "at": [
+    -500,
+    -594.6
+   ],
+   "heading": 0
+  },
+  {
+   "name": "spot:p4",
+   "at": [
+    -477.1,
+    -552.6
+   ],
+   "heading": 0
+  },
+  {
+   "name": "spot:p5",
+   "at": [
+    -392.8,
+    -574.2
+   ],
+   "heading": 0
+  },
+  {
+   "name": "spot:p6",
+   "at": [
+    -421.6,
+    -551.4
+   ],
+   "heading": 90
+  },
+  {
+   "name": "spot:p7",
+   "at": [
+    -430.6,
+    -551.4
+   ],
+   "heading": 270
+  },
+  {
+   "name": "spot:p8",
+   "at": [
+    -442.6,
+    -608.1
+   ],
+   "heading": 0
+  },
+  {
+   "name": "spot:p9",
+   "at": [
+    -430.6,
+    -548.4
+   ],
+   "heading": 180
+  },
+  {
+   "name": "spot:p10",
+   "at": [
+    -439.6,
+    -608.1
+   ],
+   "heading": 0
+  },
+  {
+   "name": "spot:p11",
+   "at": [
+    -492.1,
+    -623.1
+   ],
+   "heading": 270
+  },
+  {
+   "name": "spot:p12",
+   "at": [
+    -496.6,
+    -624.6
+   ],
+   "heading": -45
+  },
+  {
+   "name": "spot:p13",
+   "at": [
+    -422.2,
+    -590.4
+   ],
+   "heading": 0
+  },
+  {
+   "name": "spot:p14",
+   "at": [
+    -418.6,
+    -584.1
+   ],
+   "heading": 0
+  },
+  {
+   "name": "spot:p15",
+   "at": [
+    -498.1,
+    -537.6
+   ],
+   "heading": -26
+  }
+ ],
+ "edges": [
+  {
+   "name": "north",
+   "from": [
+    -390,
+    -648
+   ],
+   "to": [
+    -500,
+    -648
+   ],
+   "out": 1,
+   "rows": 1,
+   "every": 9
+  },
+  {
+   "name": "east",
+   "from": [
+    -383,
+    -530
+   ],
+   "to": [
+    -383,
+    -560
+   ],
+   "out": 1,
+   "rows": 1,
+   "every": 9
+  },
+  {
+   "name": "east n",
+   "from": [
+    -383,
+    -580
+   ],
+   "to": [
+    -383,
+    -640
+   ],
+   "out": 1,
+   "rows": 1,
+   "every": 9
+  }
+ ],
+ "gaps": [],
+ "scatter_box": [
+  -502,
+  -648,
+  -382,
+  -520
+ ],
+ "scatter": [
+  "plants_un_plant04_green",
+  "plants_un_plant04_purple"
+ ],
+ "scatter_count": 70,
+ "tree_scale": [
+  0.5,
+  0.7
+ ],
+ "yard_tree_scale": [
+  0.6,
+  0.75
+ ],
+ "no_shore_rocks": true,
+ "lge": {
+  "fences": [],
+  "planters": [
+   [
+    -436.25,
+    -551.5,
+    8.5,
+    13.0
+   ],
+   [
+    -415.75,
+    -551.5,
+    8.5,
+    13.0
+   ]
+  ],
+  "lamps": [
+   [
+    -507.25,
+    -630.5,
+    2.5,
+    2.0
+   ],
+   [
+    -408.25,
+    -630.5,
+    2.5,
+    2.0
+   ],
+   [
+    -444.25,
+    -582.5,
+    2.5,
+    2.0
+   ],
+   [
+    -459.75,
+    -579.25,
+    2.5,
+    2.5
+   ],
+   [
+    -500.5,
+    -577.25,
+    2.0,
+    2.5
+   ],
+   [
+    -501.0,
+    -537.75,
+    2.0,
+    2.5
+   ],
+   [
+    -402.25,
+    -534.75,
+    2.5,
+    2.5
+   ]
+  ],
+  "benches": [
+   [
+    -492.25,
+    -630.75,
+    12.5,
+    2.5
+   ],
+   [
+    -421.75,
+    -591.25,
+    6.5,
+    2.5
+   ]
+  ],
+  "boards": [
+   [
+    -462.25,
+    -613.0,
+    2.5,
+    1.0
+   ],
+   [
+    -486.5,
+    -584.5,
+    4.0,
+    1.0
+   ],
+   [
+    -399.25,
+    -574.0,
+    3.5,
+    1.0
+   ],
+   [
+    -425.75,
+    -558.0,
+    5.5,
+    1.0
+   ],
+   [
+    -459.25,
+    -542.5,
+    3.5,
+    1.0
+   ]
+  ],
+  "stones": [
+   [
+    -447.75,
+    -533.25,
+    3.5,
+    3.5
+   ],
+   [
+    -452.25,
+    -517.75,
+    3.5,
+    3.5
+   ]
+  ]
+ },
+ "lines": {
+  "fences": []
+ },
+ "relief": [
+  {
+   "op": "soften",
+   "rects": [
+    [
+     -490,
+     -650,
+     -396,
+     -534
+    ]
+   ],
+   "except": [],
+   "sigma": 2.2,
+   "noise": 0.3,
+   "edge": 5,
+   "_why": "Let's Go's ledges inside the city become slopes"
+  },
+  {
+   "op": "rock",
+   "rects": [
+    [
+     -490,
+     -650,
+     -396,
+     -534
+    ]
+   ],
+   "slope": 0.95,
+   "regrass": true,
+   "regrass_to": [
+    11,
+    52,
+    222,
+    33
+   ],
+   "regrass_to_rect": [
+    -490,
+    -650,
+    -396,
+    -534
+   ]
+  }
+ ],
+ "flower_beds": [
+  {
+   "at": [
+    -436.25,
+    -551.5
+   ],
+   "r": 4.0,
+   "n": 12,
+   "models": [
+    "plants_un_garden_tulip01_yellow",
+    "plants_un_garden_tulip01_pink",
+    "plants_un_garden_cosmos02_orange",
+    "plants_un_garden_amapola03_pink"
+   ]
+  },
+  {
+   "at": [
+    -415.75,
+    -551.5
+   ],
+   "r": 4.0,
+   "n": 12,
+   "models": [
+    "plants_un_garden_tulip01_pink",
+    "plants_un_garden_cosmos02_orange",
+    "plants_un_garden_amapola03_pink",
+    "plants_un_garden_tulip01_yellow"
+   ]
+  },
+  {
+   "at": [
+    -470,
+    -606
+   ],
+   "r": 2.0,
+   "n": 7,
+   "models": [
+    "plants_un_garden_tulip01_yellow",
+    "plants_un_garden_tulip01_pink",
+    "plants_un_garden_cosmos02_orange",
+    "plants_un_garden_amapola03_pink"
+   ]
+  },
+  {
+   "at": [
+    -430,
+    -566
+   ],
+   "r": 2.2,
+   "n": 8,
+   "models": [
+    "plants_un_garden_cosmos02_orange",
+    "plants_un_garden_amapola03_pink",
+    "plants_un_garden_tulip01_yellow",
+    "plants_un_garden_tulip01_pink"
+   ]
+  },
+  {
+   "at": [
+    -480,
+    -548
+   ],
+   "r": 1.8,
+   "n": 6,
+   "models": [
+    "plants_un_garden_tulip01_pink",
+    "plants_un_garden_cosmos02_orange",
+    "plants_un_garden_amapola03_pink",
+    "plants_un_garden_tulip01_yellow"
+   ]
+  }
+ ],
+ "people_spots": [],
+ "routines": [
+  {
+   "who": "woman who walks up Mt. Moon on clear nights",
+   "home": "door:town003_t003r03",
+   "plan": [
+    {
+     "from": 6.5,
+     "to": 18.5,
+     "do": "stroll",
+     "at": "spot:p0",
+     "r": 3
+    },
+    {
+     "from": 18.5,
+     "to": 6.5,
+     "do": "home"
+    }
+   ]
+  },
+  {
+   "who": "young man, hiking-town local",
+   "home": "door:town003_t003r01",
+   "plan": [
+    {
+     "from": 7.5,
+     "to": 20.0,
+     "do": "stroll",
+     "at": "spot:p1",
+     "r": 3
+    },
+    {
+     "from": 20.0,
+     "to": 7.5,
+     "do": "home"
+    }
+   ]
+  },
+  {
+   "who": "teen who sweeps the museum steps",
+   "home": "door:town003_t003r03",
+   "plan": [
+    {
+     "from": 8.5,
+     "to": 19.0,
+     "do": "stroll",
+     "at": "spot:p2",
+     "r": 3
+    },
+    {
+     "from": 19.0,
+     "to": 8.5,
+     "do": "home"
+    }
+   ]
+  },
+  {
+   "who": "old gardener, Geodude in his flower beds",
+   "home": "door:town003_t003r01",
+   "plan": [
+    {
+     "from": 7.0,
+     "to": 20.5,
+     "do": "stroll",
+     "at": "spot:p3",
+     "r": 3
+    },
+    {
+     "from": 20.5,
+     "to": 7.0,
+     "do": "home"
+    }
+   ]
+  },
+  {
+   "who": "baker who opens early for hikers",
+   "home": "door:town003_t003r02",
+   "plan": [
+    {
+     "from": 8.0,
+     "to": 19.5,
+     "do": "stroll",
+     "at": "spot:p4",
+     "r": 3
+    },
+    {
+     "from": 19.5,
+     "to": 8.0,
+     "do": "home"
+    }
+   ]
+  },
+  {
+   "who": "girl with her Caterpie",
+   "home": "door:town003_t003r03",
+   "plan": [
+    {
+     "from": 6.5,
+     "to": 18.5,
+     "do": "stroll",
+     "at": "spot:p5",
+     "r": 3
+    },
+    {
+     "from": 18.5,
+     "to": 6.5,
+     "do": "home"
+    }
+   ]
+  },
+  {
+   "who": "old man on the bench, weather watcher",
+   "home": "door:town003_t003r03",
+   "plan": [
+    {
+     "from": 7.5,
+     "to": 20.0,
+     "do": "stroll",
+     "at": "spot:p6",
+     "r": 3
+    },
+    {
+     "from": 20.0,
+     "to": 7.5,
+     "do": "home"
+    }
+   ]
+  },
+  {
+   "who": "old woman on the bench, his opponent",
+   "home": "door:town003_t003r03",
+   "plan": [
+    {
+     "from": 8.5,
+     "to": 19.0,
+     "do": "stroll",
+     "at": "spot:p7",
+     "r": 3
+    },
+    {
+     "from": 19.0,
+     "to": 8.5,
+     "do": "home"
+    }
+   ]
+  },
+  {
+   "who": "hiker cooling off at the foot of the mountain",
+   "home": "door:town003_t003r01",
+   "plan": [
+    {
+     "from": 7.0,
+     "to": 20.5,
+     "do": "stroll",
+     "at": "spot:p8",
+     "r": 3
+    },
+    {
+     "from": 20.5,
+     "to": 7.0,
+     "do": "home"
+    }
+   ]
+  },
+  {
+   "who": "boy who brings the bench players tea",
+   "home": "door:town003_t003r03",
+   "plan": [
+    {
+     "from": 8.0,
+     "to": 19.5,
+     "do": "stroll",
+     "at": "spot:p9",
+     "r": 3
+    },
+    {
+     "from": 19.5,
+     "to": 8.0,
+     "do": "home"
+    }
+   ]
+  },
+  {
+   "who": "stonemason",
+   "home": "door:town003_t003r01",
+   "plan": [
+    {
+     "from": 6.5,
+     "to": 18.5,
+     "do": "stroll",
+     "at": "spot:p10",
+     "r": 3
+    },
+    {
+     "from": 18.5,
+     "to": 6.5,
+     "do": "home"
+    }
+   ]
+  },
+  {
+   "who": "mother of the boy who wants to ride a Pokémon",
+   "home": "door:town003_t003r01",
+   "plan": [
+    {
+     "from": 7.5,
+     "to": 20.0,
+     "do": "stroll",
+     "at": "spot:p11",
+     "r": 3
+    },
+    {
+     "from": 20.0,
+     "to": 7.5,
+     "do": "home"
+    }
+   ]
+  },
+  {
+   "who": "boy who wants to ride a Pokémon",
+   "home": "door:town003_t003r01",
+   "plan": [
+    {
+     "from": 8.5,
+     "to": 19.0,
+     "do": "stroll",
+     "at": "spot:p12",
+     "r": 3
+    },
+    {
+     "from": 19.0,
+     "to": 8.5,
+     "do": "home"
+    }
+   ]
+  },
+  {
+   "who": "young woman whose cousin lives in Johto",
+   "home": "door:town003_t003r03",
+   "plan": [
+    {
+     "from": 7.0,
+     "to": 20.5,
+     "do": "stroll",
+     "at": "spot:p13",
+     "r": 3
+    },
+    {
+     "from": 20.5,
+     "to": 7.0,
+     "do": "home"
+    }
+   ]
+  },
+  {
+   "who": "town police officer",
+   "home": "door:town003_t003r03",
+   "plan": [
+    {
+     "from": 8.0,
+     "to": 19.5,
+     "do": "stroll",
+     "at": "spot:p14",
+     "r": 3
+    },
+    {
+     "from": 19.5,
+     "to": 8.0,
+     "do": "home"
+    }
+   ]
+  },
+  {
+   "who": "woman who remembers Red's first Gym win",
+   "home": "door:town003_t003r02",
+   "plan": [
+    {
+     "from": 6.5,
+     "to": 18.5,
+     "do": "stroll",
+     "at": "spot:p15",
+     "r": 3
+    },
+    {
+     "from": 18.5,
+     "to": 6.5,
+     "do": "home"
+    }
+   ]
+  }
+ ],
+ "life": {
+  "walkers": {
+   "count": 3,
+   "night_count": 1,
+   "gap": [
+    14,
+    40
+   ],
+   "nodes": [
+    "exit:south",
+    "exit:east",
+    "door:town003_t003pc01",
+    "door:town003_t003fs01"
+   ],
+   "via": [
+    "fountain",
+    "spot:square"
+   ],
+   "greet": {
+    "morning": [
+     "Morning! The Museum opens soon.",
+     "The ridge is pink at dawn, look."
+    ],
+    "day": [
+     "Welcome to Pewter!",
+     "Mind the stone steps."
+    ],
+    "evening": [
+     "Evening! Lamps are lit.",
+     "Come down off Route 3?"
+    ],
+    "night": [
+     "Stone keeps the day’s heat.",
+     "Late for the Museum, I’m afraid."
+    ]
+   }
+  },
+  "yard_pokemon": [
+   {
+    "dex": 74,
+    "at": "spot:square",
+    "r": 4.0
+   }
+  ],
+  "birds": [
+   {
+    "dex": 21,
+    "at": "spot:square",
+    "r": 3.0,
+    "n": 3
+   }
+  ],
+  "smoke": []
+ },
+ "lamp_every": 26
+}
