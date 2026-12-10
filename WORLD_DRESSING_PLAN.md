@@ -199,3 +199,73 @@ library lacks. Rules for all regions:
   the same pass as its towns are placed (never ship a new region undressed).
 - **One checklist per place** (kept in `tools/town_recipes/STATUS.md`): recipe written, tool run clean, 8-camera sheet
   reviewed, phone fps checked, owner sign-off.
+
+## 9. People (NPCs) — the full plan
+
+Step 5 only gave people walking routes. This section is the complete people plan; it runs alongside the dressing of
+each town (a town is not "done" until both are).
+
+### 9.1 Where we are (from `game/data/kanto/people.json`, v0.4.117)
+- 442 people outdoors (231 of them trainers) and 263 in 58 rooms, 136 different looks. Towns have 15–29 people each.
+- Every one of them stands at Let's Go's spot. Outdoors a non-trainer strolls within 2.5 m; nobody has a routine,
+  a job to do, a place to sit, or a different place at night. Lines change with story progress (StoryState) but a
+  person says the same pages every time within one story state.
+- Looks repeat (one model is used 25 times), and nobody reacts to you, your Pokémon, the weather or the time.
+
+### 9.2 What "alive" means here (acceptance, per town)
+- At any moment at least a third of the town's people are doing something visible: walking somewhere with a purpose,
+  sitting, tending a garden bed, sweeping, carrying, fishing off the jetty, chatting in pairs, watching a Pokémon.
+- Day and night differ: shopkeepers behind counters by day, lamps and people at home by night, a few night walkers.
+- Talking to the same person twice in a row gives a second line; coming back later in the story gives new ones.
+- People notice you: turn their head within 4 m, step aside instead of blocking, greet a following Pokémon.
+- No look appears more than twice in one town.
+
+### 9.3 Work
+1. **Anchors from the dressing** (needs Step 2): `town_dress.py` writes named anchors into the layout: `bench:<id>`,
+   `bed:<id>` (garden bed), `gate:<id>`, `well`, `board`, `jetty_end`, `door:<house>`, `stall:<id>`, `lamp:<id>`.
+   People routines refer to anchors, not coordinates, so re-dressing a town never breaks them.
+2. **Routines** (`game/data/kanto/routines.json`, new; `tools/kanto_routines.py` generates defaults, hand-edits win):
+   per person a day plan of blocks `{from, to, do, at}` with `do` ∈ stand, stroll, walk_to, sit, tend, sweep, carry,
+   fish, chat(with), watch(pokemon), counter, home. Defaults by role (child: play near the commons, runs; elder:
+   bench + garden; shopkeeper: counter by day; trainer: unchanged, keeps line of sight rules) and by the house they
+   belong to (nearest door = home; at night `home` = inside, removed from the street).
+   Clock = phone time, same buckets as wild Pokémon (morning 4–9, day 10–16, evening 17–19, night 20–3).
+3. **Movement** (`sv_field.gd` people step): walk along the town's walk grid (A* on the 1 m grid the dressing
+   validation already builds; cache paths), yield to the player (side-step, never push), stop for talk, resume.
+   Speeds from the motion clips; no sliding (root-motion speed already stored per model).
+4. **Motions:** list every motion each people model family has (Scarlet `motion_uq`, Z-A `motion_cc_base`, Shield
+   field packs, Legends Arceus): sit, sit-talk, sweep, carry, wave, look-around, listen, laugh. `tools/` converters
+   export the ones found; a `do` without a matching motion falls back to stand (never a broken pose). Record the table
+   in `game/data/people_motions.json` so routines only assign what exists.
+5. **Awareness:** head-turn toward the player within 4 m (bone look-at on the head/neck, clamped ±60°), a one-line
+   bark near a notable following Pokémon or a new Badge (from `barks` in the Books repo text plan; short, never
+   blocking), umbrellas / shelter-seeking only if weather is added later.
+6. **Lines:** each person gets `again` (second talk in a row) and optional `night` lines; the private Books repo's
+   `research/kanto/lines/*.json` gains those fields (REWRITE_BRIEF rules: ≤ 2 lines x 40 chars a page, tokens
+   {P} {R} {S}), `check_lines.py` extended, `tools/kanto_story.py` carries them through. Owner approves the brief for
+   the extra lines before they are written.
+7. **Look variety:** `tools/kanto_story.py` picker gets a per-town "at most 2 of a look" rule and widens pools from the
+   Z-A person presets already converted (64 outfits x up to 4 colour presets); report any town that still repeats.
+8. **Population:** add ambient walkers with no dialogue tree (a greeting only) in the cities so streets aren't empty
+   between Let's Go's fixed spots: target 1 person per ~120 m² of street in cities, 1 per ~200 m² in villages,
+   capped by the budget below. They enter and leave through doors and route exits.
+9. **Shops and services:** clerks behind counters use `counter`; the nurse idles between heals; Gym guides greet at
+   the door.
+10. **Trainers on routes:** keep fixed spots and sight rules, but give idle variety (look around, turn 90° on a timer
+    as in the originals) and a defeated state (relaxed pose, different line; already keyed by `beaten`).
+
+### 9.4 Budgets and loading
+- At most 14 people animated at full rate within 40 m; others update at 5 Hz or freeze beyond 80 m (already how late
+  models stream: `LATE_RANGE` 350 m; add an animation LOD).
+- Ambient walkers share at most 8 looks per town so the download doesn't grow per walker.
+- Phone check with the Step 0 / Step 7 comparison; if fps drops, cut ambient walkers first.
+
+### 9.5 Order
+Pallet (11 people: routines for all, 2 ambient walkers, evening at-home) with the Pallet dressing → owner review →
+then per town with its dressing pass → routes' trainers → rooms (people sit at tables, cook, read: needs interior
+anchors from the furniture pass).
+
+### 9.6 Decisions for the owner
+1. Night: do most people go indoors (streets quieter, more atmosphere) or stay out (easier to find someone)?
+2. Ambient walkers: yes / no, and how busy the cities should feel.
+3. Extra `again` / `night` lines mean another writing pass for ~700 people: all of them, or towns only first?
