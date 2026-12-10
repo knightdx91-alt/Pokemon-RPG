@@ -1520,10 +1520,10 @@
   {
    "name": "spot:officer",
    "at": [
-    -413.6,
-    111.4
+    -408.6,
+    117.4
    ],
-   "heading": 180
+   "heading": 200
   },
   {
    "name": "spot:gymwatch1",

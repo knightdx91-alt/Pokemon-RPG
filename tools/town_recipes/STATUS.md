@@ -45,5 +45,6 @@
   plateau: high shelf at the south end (the overlook), a winding river at sea level with two fords, meadow, water
   meadow, copse with a camp, the giant oak on a knoll, a standing rock, a Lv. 30 Nidoking on the west bank.
 - Sheets: private bucket `wayfarer/dressing/viridian/`.
-- Not done: night sheets, a stuck test for Viridian (the Pallet walk-bot is Pallet-only), new models staged for a
+- Checks: `tools/town_recipes/town_walkbot.gd -- <report> town002` (any town): 42 of 42 stops, 0 stuck; zone play test 0 failed.
+- Not done: the Gym tower glows as one white slab at night and the Pokémon Center stays dark; new models staged for a
   release, the Lowlands' straight east wall (the Forest plateau's own edge).
