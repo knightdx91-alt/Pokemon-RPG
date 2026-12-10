@@ -273,3 +273,55 @@ anchors from the furniture pass).
 2. **Ambient walkers:** yes. Cities should feel busy: aim for the top of the range in 9.3 item 8 (about 1 person per
    ~80–120 m² of street in cities), cut only if the phone check in 9.4 says so.
 3. **Extra `again` / `night` lines:** towns first (outdoor town people + town rooms); route trainers and caves later.
+
+## 10. Wild areas (owner, 10 Dec 2026): open zones modelled on how Legends Arceus and Sword / Shield build theirs
+
+Not copies of their maps: the same *design rules*, applied to our own Kanto land. The routes stay Let's Go's roads
+(owner's x3 decision, v0.4.104); wild areas are the open country BESIDE and BETWEEN them, where today the generator
+fills seams with plain hills (`tools/lge_kanto.py` made-up land).
+
+### 10.1 What makes those games' wild areas work (the rules we take)
+1. **A bowl, not a corridor:** you enter on high ground and see the whole zone and its landmarks before walking in.
+2. **Sub-biomes with clear edges** inside one zone (meadow, wood, wetland, rock field, shore, lake), each 80–200 m
+   across, each with its own ground, plants, light and its own Pokémon.
+3. **One landmark per sub-biome** visible from far (giant tree, waterfall, ruin, rock arch, island in a lake) that you
+   navigate by; paths are faint trails between landmarks, not fenced roads.
+4. **Pokémon are placed by habitat and behaviour:** herds grazing in meadows, fliers circling a cliff, swimmers in the
+   lake, sleepers under trees, a few that only come out at night or in rain; some flee, some charge, some ignore you.
+5. **A strong one** (far above the zone's level) roams or guards a spot, visible from a distance, avoidable.
+6. **Verticality and shortcuts:** ledges to glide from, a cliff path, a cave through a ridge, water to surf across.
+7. **Things to find:** item sparkles in corners, berry trees, ore / dig spots, a hidden grotto, a camp to rest at.
+8. **Levels rise with distance from the entrance,** so the far side is a reason to come back later.
+9. **Time and weather change who is out** (our spawners already take time of day; weather is new).
+
+### 10.2 Where they go in Kanto (first list; each sits on land that is filler today, checked against kanto.npz first)
+| Zone | Between / beside | Sub-biomes | Landmark idea |
+|---|---|---|---|
+| Pallet Coast | south and west of Pallet, Route 21 shore | shore, dunes, tide pools, sea meadow | old lighthouse rock |
+| Viridian Lowlands | west of Route 1–2, toward Route 22 | meadow, river bend, copse | giant oak |
+| Moon Foothills | around Route 3–4 below Mt. Moon | rock field, scree, alpine meadow, tarn | fallen meteor stones |
+| Cerulean Cape Wilds | north of Cerulean, Routes 24–25 | river, cliffs, flower plain | sea arch |
+| Eastern Marsh | Routes 12–15 inland | wetland, reed lake, boardwalk ruins | drowned tower |
+| Cycling Plains | beside Routes 16–18 | open grassland, wind ridge | standing stones |
+| Safari Zone | Fuchsia (already a zone in canon) | savanna, jungle, watering hole | the big tree |
+| Seafoam Shores | Routes 19–20 coast | beach, sea caves, ice-cold inlet | twin islands view |
+
+### 10.3 Build (reuses the pipeline; new tool `tools/wild_zone.py`, recipe per zone in `tools/wild_recipes/`)
+1. **Land:** carve the bowl in `lge_kanto.py`'s made-up land from the recipe (rim height, floor shape, lake / river
+   masks, ledges ≥ 4 m for gliding), keep 3 m-wide gaps where it meets a route; splat per sub-biome (existing 60
+   Scarlet layers); never touch Let's Go's own ground.
+2. **Plants and rocks** per sub-biome from the Scarlet / Legends Arceus sets already converted (tree mixes, grass
+   density grids, reeds, boulders), landmark model from the prop library or built from rocks + trees.
+3. **Spawns:** per sub-biome tables (species from the neighbouring routes' FireRed tables + habitat-fitting Kanto
+   species the routes lack), level band by distance from the entrance, behaviours `graze / flock / swim / sleep /
+   skittish / aggressive`, time-of-day (existing `la_time.json`), one roaming strong Pokémon. Uses the existing
+   spawner system (`use_spawners`), with spawner positions written by the tool instead of the 22 m cell hash.
+4. **Finds:** item balls, berry trees (new: pick once a day), a camp (heal + save + rest until morning / night).
+5. **Readability:** entrance viewpoint, a zone name banner on entry, landmarks on the map screen.
+6. **Checks:** walkable-reachability flood fill, glide test from each ledge, spawn counts ≤ the phone budget
+   (same cap as today: 26 at once), before/after sheets (overlook, each sub-biome, night).
+
+### 10.4 Order and review
+First zone = **Viridian Lowlands** (next to the first two towns the player sees), as the proof: recipe, build, sheet
+for the owner. Then the rest in the table's order, each after the towns beside it are dressed. New weather system is
+a separate decision (not required for the first zone).
