@@ -1,0 +1,924 @@
+{
+ "_about": "Viridian Lowlands: the second wild zone. A made-up valley north-west of Viridian City, between Route 23's low ground and the Viridian Forest plateau. You come in on the high shelf at its south end (level with the city) and look down the valley: a winding river, a water meadow, the giant oak on its knoll, a copse at the far end.",
+ "name": "Viridian Lowlands",
+ "seed": 23,
+ "land": "valley",
+ "bounds": [
+  -612,
+  -336,
+  -514,
+  26
+ ],
+ "filler": [
+  [
+   -607,
+   -334,
+   -531,
+   -195
+  ],
+  [
+   -607,
+   -195,
+   -521,
+   21
+  ]
+ ],
+ "coast": [
+  [
+   -606,
+   -333
+  ],
+  [
+   -532,
+   -333
+  ],
+  [
+   -532,
+   -196
+  ],
+  [
+   -522,
+   -194
+  ],
+  [
+   -522,
+   20
+  ],
+  [
+   -606,
+   20
+  ]
+ ],
+ "ragged": 0.0,
+ "edge": 10,
+ "floor": 2.6,
+ "beach": 9,
+ "seam": 13,
+ "seam_band": 7,
+ "shelves": [
+  {
+   "rect": [
+    -572,
+    -8,
+    -521,
+    21
+   ],
+   "y": 14.0,
+   "fade": 36,
+   "warp": 8
+  }
+ ],
+ "river": {
+  "pts": [
+   [
+    -548,
+    -322
+   ],
+   [
+    -572,
+    -292
+   ],
+   [
+    -588,
+    -252
+   ],
+   [
+    -562,
+    -214
+   ],
+   [
+    -545,
+    -180
+   ],
+   [
+    -570,
+    -146
+   ],
+   [
+    -590,
+    -112
+   ],
+   [
+    -566,
+    -80
+   ]
+  ],
+  "width": 7,
+  "bank": 5,
+  "ragged": 1.0,
+  "pools": [
+   [
+    -566,
+    -78,
+    9
+   ],
+   [
+    -548,
+    -322,
+    7
+   ]
+  ],
+  "fords": [
+   [
+    -575,
+    -233,
+    4.5
+   ],
+   [
+    -581.5,
+    -128,
+    4.5
+   ]
+  ]
+ },
+ "entrance": [
+  -528.0,
+  6.0
+ ],
+ "overlook": [
+  -515.0,
+  8.0
+ ],
+ "levels": [
+  3,
+  12,
+  45
+ ],
+ "max_wild": 26,
+ "budget": {
+  "instances": 600
+ },
+ "biomes": [
+  {
+   "name": "meadow",
+   "at": [
+    -566,
+    -36
+   ],
+   "r": 52,
+   "ground": [
+    5,
+    11
+   ],
+   "amp": 0.5,
+   "wave": 16,
+   "tall_grass": 0.36,
+   "short_grass": 0.5,
+   "spawners": 8,
+   "gap": 17,
+   "radius": 7,
+   "counts": [
+    1,
+    1,
+    2,
+    2,
+    4
+   ],
+   "behave": "graze",
+   "table": [
+    {
+     "dex": 16,
+     "name": "PIDGEY",
+     "w": 26,
+     "behave": "flock",
+     "speed": 1.2
+    },
+    {
+     "dex": 19,
+     "name": "RATTATA",
+     "w": 20,
+     "behave": "skittish",
+     "speed": 1.5
+    },
+    {
+     "dex": 21,
+     "name": "SPEAROW",
+     "w": 14,
+     "behave": "aggressive",
+     "speed": 1.4
+    },
+    {
+     "dex": 56,
+     "name": "MANKEY",
+     "w": 12,
+     "behave": "aggressive",
+     "speed": 1.5
+    },
+    {
+     "dex": 29,
+     "name": "NIDORAN♀",
+     "w": 14,
+     "speed": 1.1
+    },
+    {
+     "dex": 32,
+     "name": "NIDORAN♂",
+     "w": 14,
+     "speed": 1.2
+    }
+   ]
+  },
+  {
+   "name": "shore",
+   "at": [
+    -568,
+    -200
+   ],
+   "r": 20,
+   "ground": [
+    16,
+    3
+   ],
+   "spawners": 6,
+   "gap": 24,
+   "radius": 5,
+   "counts": [
+    1,
+    1,
+    2
+   ],
+   "behave": "sleep",
+   "table": [
+    {
+     "dex": 60,
+     "name": "POLIWAG",
+     "w": 40,
+     "behave": "graze",
+     "speed": 1.0
+    },
+    {
+     "dex": 54,
+     "name": "PSYDUCK",
+     "w": 24,
+     "behave": "sleep",
+     "speed": 0.8
+    },
+    {
+     "dex": 79,
+     "name": "SLOWPOKE",
+     "w": 16,
+     "behave": "sleep",
+     "speed": 0.5
+    },
+    {
+     "dex": 43,
+     "name": "ODDISH",
+     "w": 20,
+     "time": "night",
+     "speed": 0.8
+    }
+   ]
+  },
+  {
+   "name": "water meadow",
+   "at": [
+    -566,
+    -165
+   ],
+   "r": 58,
+   "ground": [
+    11,
+    5
+   ],
+   "amp": 0.4,
+   "wave": 14,
+   "tall_grass": 0.46,
+   "short_grass": 0.5,
+   "spawners": 9,
+   "gap": 17,
+   "radius": 7,
+   "counts": [
+    1,
+    1,
+    2,
+    2
+   ],
+   "behave": "graze",
+   "table": [
+    {
+     "dex": 69,
+     "name": "BELLSPROUT",
+     "w": 24,
+     "speed": 0.8
+    },
+    {
+     "dex": 43,
+     "name": "ODDISH",
+     "w": 22,
+     "behave": "sleep",
+     "speed": 0.8
+    },
+    {
+     "dex": 10,
+     "name": "CATERPIE",
+     "w": 16,
+     "speed": 0.7
+    },
+    {
+     "dex": 13,
+     "name": "WEEDLE",
+     "w": 16,
+     "speed": 0.7
+    },
+    {
+     "dex": 29,
+     "name": "NIDORAN♀",
+     "w": 10,
+     "speed": 1.1
+    },
+    {
+     "dex": 32,
+     "name": "NIDORAN♂",
+     "w": 10,
+     "behave": "aggressive",
+     "speed": 1.2
+    },
+    {
+     "dex": 25,
+     "name": "PIKACHU",
+     "w": 2,
+     "behave": "skittish",
+     "speed": 1.6
+    }
+   ]
+  },
+  {
+   "name": "copse",
+   "at": [
+    -566,
+    -292
+   ],
+   "r": 46,
+   "ground": [
+    3,
+    11
+   ],
+   "lift": 0.8,
+   "amp": 0.5,
+   "short_grass": 0.4,
+   "spawners": 6,
+   "gap": 16,
+   "radius": 5,
+   "counts": [
+    1,
+    2
+   ],
+   "behave": "sleep",
+   "table": [
+    {
+     "dex": 11,
+     "name": "METAPOD",
+     "w": 22,
+     "behave": "sleep",
+     "speed": 0.3
+    },
+    {
+     "dex": 14,
+     "name": "KAKUNA",
+     "w": 22,
+     "behave": "sleep",
+     "speed": 0.3
+    },
+    {
+     "dex": 10,
+     "name": "CATERPIE",
+     "w": 16,
+     "speed": 0.7
+    },
+    {
+     "dex": 13,
+     "name": "WEEDLE",
+     "w": 16,
+     "speed": 0.7
+    },
+    {
+     "dex": 16,
+     "name": "PIDGEY",
+     "w": 20,
+     "behave": "flock",
+     "speed": 1.2
+    },
+    {
+     "dex": 25,
+     "name": "PIKACHU",
+     "w": 4,
+     "behave": "skittish",
+     "speed": 1.6
+    }
+   ]
+  }
+ ],
+ "hills": [
+  {
+   "at": [
+    -553,
+    -128
+   ],
+   "r": 15,
+   "h": 4.6,
+   "_why": "the giant oak's knoll, in the river's bend"
+  },
+  {
+   "at": [
+    -594,
+    -196
+   ],
+   "r": 10,
+   "h": 2.4
+  },
+  {
+   "at": [
+    -540,
+    -250
+   ],
+   "r": 14,
+   "h": 2.2
+  },
+  {
+   "at": [
+    -592,
+    -60
+   ],
+   "r": 16,
+   "h": 1.8
+  },
+  {
+   "at": [
+    -566,
+    -300
+   ],
+   "r": 20,
+   "h": 1.6
+  }
+ ],
+ "landmarks": [
+  {
+   "name": "the giant oak",
+   "model": "plants_me_tree_oak06",
+   "at": [
+    -553,
+    -128
+   ],
+   "scale": 2.3,
+   "block": 1.6
+  },
+  {
+   "name": "the standing rock",
+   "model": "la_ground_rock05_gray",
+   "at": [
+    -594,
+    -196
+   ],
+   "rot": 70,
+   "scale": 0.7,
+   "block": 5.0,
+   "reach": 12,
+   "sink": 1.2
+  },
+  {
+   "name": "the old boat",
+   "model": "la_objects_area03_ship01",
+   "at": [
+    -553,
+    -70
+   ],
+   "rot": 50,
+   "block": 2.4,
+   "reach": 8
+  }
+ ],
+ "trails": [
+  [
+   [
+    -528,
+    6
+   ],
+   [
+    -545,
+    -18
+   ],
+   [
+    -560,
+    -50
+   ]
+  ],
+  [
+   [
+    -560,
+    -50
+   ],
+   [
+    -592,
+    -88
+   ],
+   [
+    -598,
+    -150
+   ],
+   [
+    -594,
+    -188
+   ]
+  ],
+  [
+   [
+    -560,
+    -50
+   ],
+   [
+    -541,
+    -96
+   ],
+   [
+    -551,
+    -122
+   ]
+  ],
+  [
+   [
+    -551,
+    -122
+   ],
+   [
+    -534,
+    -170
+   ],
+   [
+    -541,
+    -232
+   ],
+   [
+    -560,
+    -284
+   ]
+  ],
+  [
+   [
+    -594,
+    -188
+   ],
+   [
+    -580,
+    -228
+   ],
+   [
+    -573.5,
+    -232.5
+   ],
+   [
+    -562,
+    -236
+   ]
+  ],
+  [
+   [
+    -598,
+    -150
+   ],
+   [
+    -584,
+    -130
+   ],
+   [
+    -579,
+    -127.5
+   ],
+   [
+    -566,
+    -126
+   ]
+  ]
+ ],
+ "scatter": [
+  {
+   "models": [
+    "plants_me_tree_oak03",
+    "plants_me_tree_oak02",
+    "plants_me_tree_beech04",
+    "plants_me_tree_oak06"
+   ],
+   "tree": true,
+   "n": 34,
+   "biome": [
+    "copse"
+   ],
+   "gap": 6,
+   "scale": [
+    0.7,
+    1.0
+   ]
+  },
+  {
+   "models": [
+    "plants_me_tree_oak03",
+    "plants_me_tree_beech04"
+   ],
+   "tree": true,
+   "n": 9,
+   "biome": [
+    "meadow",
+    "water meadow"
+   ],
+   "gap": 24,
+   "scale": [
+    0.7,
+    0.9
+   ],
+   "coast": [
+    8,
+    400
+   ]
+  },
+  {
+   "models": [
+    "la_ground_area03_comrock01",
+    "la_ground_rock01_gray"
+   ],
+   "n": 16,
+   "biome": [
+    "meadow",
+    "water meadow",
+    "copse",
+    "shore"
+   ],
+   "gap": 18,
+   "scale": [
+    0.4,
+    0.9
+   ],
+   "block": 1.4,
+   "cat": "rock",
+   "slope": 0.9,
+   "sink": 0.5
+  },
+  {
+   "models": [
+    "plants_un_a_w13rock01"
+   ],
+   "n": 26,
+   "biome": [
+    "shore"
+   ],
+   "gap": 4,
+   "scale": [
+    0.3,
+    0.7
+   ],
+   "cat": "rock",
+   "slope": 0.9
+  },
+  {
+   "models": [
+    "plants_un_cliffgrass01"
+   ],
+   "n": 60,
+   "biome": [
+    "shore",
+    "water meadow"
+   ],
+   "coast": [
+    0.5,
+    7
+   ],
+   "gap": 2.6,
+   "scale": [
+    0.3,
+    0.45
+   ],
+   "cat": "reeds"
+  },
+  {
+   "models": [
+    "plants_me_bush01",
+    "plants_un_shrub01"
+   ],
+   "n": 40,
+   "biome": [
+    "meadow",
+    "water meadow",
+    "copse"
+   ],
+   "gap": 7,
+   "scale": [
+    0.9,
+    1.3
+   ],
+   "cat": "bush",
+   "block": 0.6
+  },
+  {
+   "models": [
+    "plants_me_cosmos01_yellow",
+    "plants_me_amapola02_red",
+    "plants_me_cosmos02_blue",
+    "plants_me_rockpurslane01_purple"
+   ],
+   "n": 150,
+   "biome": [
+    "meadow",
+    "water meadow"
+   ],
+   "gap": 1.6,
+   "scale": [
+    0.85,
+    1.2
+   ],
+   "cat": "flower"
+  },
+  {
+   "models": [
+    "la_ground_stump01"
+   ],
+   "n": 7,
+   "biome": [
+    "copse",
+    "water meadow"
+   ],
+   "gap": 6,
+   "scale": [
+    0.8,
+    1.1
+   ],
+   "cat": "stump",
+   "block": 0.6
+  }
+ ],
+ "swimmers": [
+  {
+   "dex": 60,
+   "w": 55,
+   "min": 5,
+   "max": 9,
+   "speed": 0.9
+  },
+  {
+   "dex": 129,
+   "w": 30,
+   "min": 5,
+   "max": 8,
+   "speed": 0.8
+  },
+  {
+   "dex": 54,
+   "w": 15,
+   "min": 6,
+   "max": 10,
+   "speed": 0.9
+  }
+ ],
+ "strong": {
+  "dex": 34,
+  "name": "NIDOKING",
+  "lv": 30,
+  "speed": 1.5,
+  "scale": 1.15,
+  "path": [
+   [
+    -596,
+    -168
+   ],
+   [
+    -588,
+    -150
+   ],
+   [
+    -598,
+    -128
+   ],
+   [
+    -602,
+    -150
+   ]
+  ],
+  "_why": "a Nidoking that keeps the west bank of the water meadow: seen from the oak's knoll, easy to pass on the east bank"
+ },
+ "items": [
+  {
+   "item": 17,
+   "name": "Potion",
+   "at": [
+    -549,
+    -124
+   ]
+  },
+  {
+   "item": 4,
+   "name": "Poké Ball",
+   "at": [
+    -596,
+    -192
+   ]
+  },
+  {
+   "item": 18,
+   "name": "Antidote",
+   "at": [
+    -540,
+    -252
+   ]
+  },
+  {
+   "item": 3,
+   "name": "Great Ball",
+   "at": [
+    -580,
+    -312
+   ]
+  },
+  {
+   "item": 90,
+   "name": "Stardust",
+   "at": [
+    -600,
+    -70
+   ]
+  },
+  {
+   "item": 22,
+   "name": "Paralyze Heal",
+   "at": [
+    -538,
+    -60
+   ]
+  }
+ ],
+ "berries": [
+  {
+   "at": [
+    -580,
+    -30
+   ],
+   "item": 155,
+   "name": "Oran Berry",
+   "n": 2
+  },
+  {
+   "at": [
+    -538,
+    -150
+   ],
+   "item": 151,
+   "name": "Pecha Berry",
+   "n": 2
+  },
+  {
+   "at": [
+    -590,
+    -262
+   ],
+   "item": 149,
+   "name": "Cheri Berry",
+   "n": 2
+  }
+ ],
+ "camp": {
+  "at": [
+   -556,
+   -296
+  ],
+  "pieces": [
+   {
+    "model": "la_objects_camp01",
+    "at": [
+     0,
+     -2.6
+    ],
+    "rot": 180,
+    "block": 2.0
+   },
+   {
+    "model": "la_objects_camp02_bonfire",
+    "at": [
+     0.4,
+     1.4
+    ],
+    "block": 0.6
+   },
+   {
+    "model": "la_ground_stump01",
+    "at": [
+     -1.6,
+     1.8
+    ],
+    "block": 0.5
+   }
+  ]
+ },
+ "lights": [
+  {
+   "kind": "fire",
+   "at": [
+    -555.6,
+    -294.6
+   ],
+   "up": 0.6,
+   "range": 11,
+   "energy": 2.2,
+   "color": [
+    1.0,
+    0.62,
+    0.3
+   ]
+  }
+ ]
+}

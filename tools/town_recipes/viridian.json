@@ -4,8 +4,8 @@
  "fence": "objects_un_t01fence02",
  "lamp": "objects_un_streetlight01",
  "bounds": [
-  -472,
-  38,
+  -532,
+  18,
   -338,
   184
  ],
@@ -38,6 +38,13 @@
    "at": [
     -470,
     112
+   ]
+  },
+  {
+   "name": "Viridian Lowlands (north-west trail)",
+   "at": [
+    -512,
+    24
    ]
   }
  ],
@@ -216,7 +223,8 @@
     ]
    ],
    "width": 1.5,
-   "layer": 21
+   "layer": 21,
+   "lamps": false
   },
   {
    "name": "pond walk",
@@ -239,7 +247,8 @@
     ]
    ],
    "width": 1.5,
-   "layer": 21
+   "layer": 21,
+   "lamps": false
   },
   {
    "name": "south row",
@@ -313,6 +322,46 @@
     ]
    ],
    "width": 9.0
+  },
+  {
+   "name": "lowlands trail",
+   "pts": [
+    [
+     -463,
+     70
+    ],
+    [
+     -461,
+     54
+    ],
+    [
+     -464,
+     40
+    ],
+    [
+     -478,
+     31
+    ],
+    [
+     -496,
+     27
+    ],
+    [
+     -512,
+     24
+    ],
+    [
+     -524,
+     14
+    ],
+    [
+     -528,
+     6
+    ]
+   ],
+   "width": 1.5,
+   "layer": 21,
+   "lamps": false
   }
  ],
  "lawn": [
@@ -1571,6 +1620,14 @@
     158.2
    ],
    "heading": 90
+  },
+  {
+   "name": "exit:lowlands",
+   "at": [
+    -511,
+    24.5
+   ],
+   "heading": 90
   }
  ],
  "edges": [
@@ -2169,6 +2226,26 @@
  },
  "relief": [
   {
+   "op": "cut",
+   "pts": [
+    [
+     -500,
+     27
+    ],
+    [
+     -526,
+     10
+    ]
+   ],
+   "width": 4,
+   "soft": 4,
+   "y": [
+    13.9,
+    14.1
+   ],
+   "_why": "the trail to the Lowlands climbs onto the shelf without a step"
+  },
+  {
    "op": "soften",
    "rects": [
     [
@@ -2579,7 +2656,7 @@
    ]
   },
   {
-   "who": "father, up from Fuchsia for his daughter\u2019s Gym try",
+   "who": "father, up from Fuchsia for his daughter’s Gym try",
    "home": "door:town002_t002pc01",
    "plan": [
     {
@@ -2690,7 +2767,7 @@
    ]
   },
   {
-   "who": "boy whose Pok\u00e9mon naps in its ball",
+   "who": "boy whose Pokémon naps in its ball",
    "home": "door:town002_t002r01",
    "plan": [
     {
@@ -2789,12 +2866,12 @@
    ],
    "greet": {
     "morning": [
-     "Morning! The pond\u2019s like glass today.",
+     "Morning! The pond’s like glass today.",
      "Off to the Gym already?"
     ],
     "day": [
      "Welcome to Viridian!",
-     "Lovely and green, isn\u2019t it?"
+     "Lovely and green, isn’t it?"
     ],
     "evening": [
      "Evening! The lamps are on.",
@@ -2827,5 +2904,16 @@
    }
   ],
   "smoke": []
- }
+ },
+ "new_signs": [
+  {
+   "at": [
+    -465.2,
+    66.5
+   ],
+   "lines": [
+    "North-west: Viridian Lowlands\nWild Pokémon roam the valley."
+   ]
+  }
+ ]
 }

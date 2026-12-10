@@ -81,12 +81,20 @@ def main():
     rag = float(R.get('ragged', 6.0))
     signed = signed + fbm(poly.shape, 9, sd) * rag + fbm(poly.shape, 3, sd + 1) * rag * 0.3
     landm = (signed > 0) & filler
+    valley = R.get('land') == 'valley'      # inland: a floor between the real land's heights, a river cut to sea level; no coast
     own = ~filler
     real_land = own & (h_old > 0.3)
     d_in = ndimage.distance_transform_edt(landm | real_land)        # metres from the sea
     d_in = np.where(landm, d_in, 0)
+    if valley:
+        d_in = np.where(landm, 200.0, 0.0)
     # --- heights ---
     base = 0.3 + 1.9 * land_relief._smooth(d_in / float(R.get('beach', 14))) + np.minimum(d_in, 120) * float(R.get('inland', 0.012))
+    if valley:
+        base = np.full(poly.shape, float(R.get('floor', 2.5)), np.float32)
+        for sh in R.get('shelves', []):          # a higher part of the floor: {rect, y, fade}
+            wx, wz = fbm(poly.shape, 12, sd + 60) * float(sh.get('warp', 9)), fbm(poly.shape, 12, sd + 61) * float(sh.get('warp', 9))
+            base = base + (float(sh['y']) - base) * land_relief._smooth(land_relief._box_weight(X + wx, Z + wz, sh['rect'], float(sh.get('fade', 30))))
     # pulled up toward the real land it joins (the high rim you arrive on)
     if real_land.any():
         dist, (jz, jx) = ndimage.distance_transform_edt(~real_land, return_indices=True)
@@ -120,6 +128,24 @@ def main():
     for hl in R.get('hills', []):
         g = np.exp(-((X - hl['at'][0]) ** 2 + (Z - hl['at'][1]) ** 2) / (2 * (float(hl['r']) / 1.6) ** 2))
         base += float(hl['h']) * g
+    if valley and R.get('river'):                # a winding channel down to sea level (the game's sea plane is its water)
+        rv = R['river']
+        rim = Image.new('L', (W + 1, H + 1), 0)
+        rp = [list(q) for q in rv['pts']]
+        for _ in range(3):                        # round the corners (Chaikin), the ends stay
+            rp = [rp[0]] + [c for a_, b_ in zip(rp, rp[1:]) for c in ([a_[0] * 0.75 + b_[0] * 0.25, a_[1] * 0.75 + b_[1] * 0.25], [a_[0] * 0.25 + b_[0] * 0.75, a_[1] * 0.25 + b_[1] * 0.75])] + [rp[-1]]
+        ImageDraw.Draw(rim).line([(q[0] - x0, q[1] - z0) for q in rp], fill=255, width=1)
+        for q in rv.get('pools', []):
+            ImageDraw.Draw(rim).ellipse([q[0] - q[2] - x0, q[1] - q[2] - z0, q[0] + q[2] - x0, q[1] + q[2] - z0], fill=255)
+        dr = ndimage.distance_transform_edt(np.asarray(rim) == 0) + fbm(poly.shape, 5, sd + 70) * float(rv.get('ragged', 1.2))
+        hw = float(rv.get('width', 7)) / 2 * (1 + 0.3 * fbm(poly.shape, 14, sd + 71))
+        bank = float(rv.get('bank', 5))
+        t = land_relief._smooth(np.clip((dr - hw) / bank, 0, 1))
+        base = np.where(dr <= hw, -0.45 - 0.5 * np.clip((hw - dr) / 2, 0, 1), 0.3 * (1 - t) + base * t)
+        for fd in rv.get('fords', []):            # stepping-stone shallows you can walk across
+            dd = np.hypot(X - fd[0], Z - fd[1])
+            base = np.where(dd <= fd[2], np.maximum(base, 0.34), base)
+        d_in = np.where(landm, np.maximum(dr - hw, 0), 0.0)
     rng = random.Random(sd)
     pools = []
     for k, b in enumerate(biomes):
@@ -139,6 +165,10 @@ def main():
     new = np.where(landm & (base < 0.2), np.minimum(base, -0.3), new)             # tide pools stay water
     # made-up hills already there (a ridge behind the zone) stay where they are higher: the cliff you glide from
     keep_hill = filler & (h_old > new) & (h_old > 0.5)
+    if valley:                                   # outside the zone the made-up land stays; its edge eases into the zone
+        keep_hill = np.zeros_like(filler)
+        e = land_relief._smooth(np.clip(signed / float(R.get('edge', 12)), 0, 1))
+        new = np.where(landm, h_old * (1 - e) + new * e, h_old)
     new = np.where(keep_hill, h_old, new)
     # a soft join along the seam with the real land
     if real_land.any():
@@ -199,7 +229,7 @@ def main():
             else:
                 g0, g1 = b['ground'][0], b['ground'][-1]
                 a = int(np.clip(0.5 + n1[j, i] * 0.55 + n2[j, i] * 0.2, 0, 1) * 255)
-                if d_in[j, i] < 6 and b['name'] != 'tide pools':           # wet sand at the water's edge
+                if d_in[j, i] < (2.5 if valley else 6) and b['name'] != 'tide pools':           # wet sand at the water's edge
                     g0, g1, a = L_SAND, L_SAND, 255
                 cells[j, i] = (g0, g1, a, 255 - a)
                 if s < 0.5 and hz[j, i] > 1.0:
@@ -217,7 +247,7 @@ def main():
         a = int(np.clip(0.5 + n1[j, i] * 0.5, 0, 1) * 255)
         if slope[j, i] < 0.7:
             land.splat[j0 + j, i0 + i] = (L_MEADOW, L_LAWN, a, 255 - a)
-    shallow = filler[:-1, :-1] & ~m2 & (signed[:-1, :-1] > -14)     # pale sand under the shallows: the water reads lighter there
+    shallow = filler[:-1, :-1] & ~m2 & (signed[:-1, :-1] > -14) & (not valley)     # pale sand under the shallows: the water reads lighter there
     land.splat[j0:j0 + H, i0:i0 + W][shallow] = (L_SAND, L_SAND, 255, 0)
     # faint trails between landmarks
     for tr in R.get('trails', []):
@@ -231,6 +261,15 @@ def main():
                     jj, ii = int((pz - land.oz) * 2), int((px - land.ox) * 2)
                     land.tall[jj - 2:jj + 3, ii - 2:ii + 3] = 0
     # --- things standing on it ---
+    if valley:                                   # the made-up land's old trees go: the zone plants its own
+        for name in list(land.trees):
+            keep = []
+            for m in land.trees[name]:
+                jj, ii = int(round(float(m[14]) - z0)), int(round(float(m[12]) - x0))
+                if 0 <= jj <= H and 0 <= ii <= W and landm[jj, ii]:
+                    continue
+                keep.append(m)
+            land.trees[name] = keep
     L['decor'] = [d for d in L.get('decor', []) if d.get('zone') != zone]
     L['blocks'] = [b for b in L.get('blocks', []) if not (len(b) > 4 and b[4] == zone)]
     decor, blocks = [], []

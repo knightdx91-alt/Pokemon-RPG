@@ -194,6 +194,16 @@ class Dresser:
                     if self.land.wet(x, z, 0.0):
                         continue
                     self.land.paint(x, z, st.get('layer', L_PAVE), max(w / 2 - 0.35, 0.6), soft=0.55)
+        # the tiles' own trees don't stand in a street (a trail through a grove gets a clear way)
+        def near_street(x, z):
+            for (x1, z1, x2, z2, hw) in self.street_segs:
+                dx, dz = x2 - x1, z2 - z1
+                t = max(0.0, min(1.0, ((x - x1) * dx + (z - z1) * dz) / max(dx * dx + dz * dz, 1e-6)))
+                if math.hypot(x - x1 - dx * t, z - z1 - dz * t) < hw + 1.8:
+                    return True
+            return False
+        for name in list(self.land.trees):
+            self.land.trees[name] = [m for m in self.land.trees[name] if not near_street(float(m[12]), float(m[14]))]
         # kerbs: an edging piece along both sides of the streets that ask for one (ground paint is 1 m a texel and blends,
         # so a street's edge can't be crisp by paint alone)
         for st in self.R.get('streets', []):
@@ -469,9 +479,10 @@ class Dresser:
             self.anchor(a['name'], a['at'][0], a['at'][1], heading=math.radians(a.get('heading', 0.0)), y=a.get('y'))
         # street lamps
         k = 0
+        dark = [tuple(q) for st in self.R.get('streets', []) if st.get('lamps') is False for q in zip(st['pts'], st['pts'][1:])]
         for x1, z1, x2, z2, hw in self.street_segs:
             ln = math.hypot(x2 - x1, z2 - z1)
-            if ln < LAMP_EVERY * 0.8:
+            if ln < LAMP_EVERY * 0.8 or any(a_[0] == x1 and a_[1] == z1 and b_[0] == x2 and b_[1] == z2 for a_, b_ in dark):
                 continue
             ux, uz = (x2 - x1) / ln, (z2 - z1) / ln
             n = int(ln / LAMP_EVERY)
