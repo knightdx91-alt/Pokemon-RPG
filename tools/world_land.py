@@ -146,7 +146,7 @@ class Land:
                 self.splat[j, i] = (layer, under, int(round(255 * t)), 255 - int(round(255 * t)))
 
     # --- saving ---
-    def save_tiles(self):
+    def save_tiles(self, tag=None):
         idx = self.W['tiles']
         changed = []
         for (i, j), (key, head, sec) in self.tiles.items():
@@ -170,14 +170,36 @@ class Land:
                 if inside.any():
                     m = ms[inside].copy(); m[:, 12] -= self.ox + X; m[:, 14] -= self.oz + Z
                     sec['obj_' + name] = m.astype(np.float32).tobytes()
+            hh = self.h[Z:Z + TILE + 1, X:X + TILE + 1].astype(np.float32)
+            if hh.astype(np.float16).tobytes() != self.tiles[(i, j)][2]['h']:
+                sec['h'] = hh.astype(np.float16).tobytes()
+                sec['lod1'] = hh[::4, ::4].astype(np.float16).tobytes()
+                sec['lod2'] = hh[::16, ::16].astype(np.float16).tobytes()
+            ww = self.water[Z // 2:Z // 2 + 256, X // 2:X // 2 + 256].astype(np.float16).tobytes()
+            if ww != self.tiles[(i, j)][2]['water']:
+                sec['water'] = ww
             orig = self.tiles[(i, j)][2]
             if all(orig.get(k) == v for k, v in sec.items()) and set(orig) == set(sec):
                 continue
+            if tag:
+                head = dict(head, dress=sorted(set(head.get('dress', []) + [tag])))
             idx[key] = write_tile(os.path.join(self.tdir, key + '.wt'), sec, head)
             changed.append(key)
         if changed:
             json.dump(self.W, open(self.world_json, 'w'), indent=1)
         return changed
+
+    def resnap_trees(self, x0, z0, x1, z1):
+        """Put the tiles' trees inside a box back on the ground (after the land under them was reshaped); drop drowned ones."""
+        for name in list(self.trees):
+            keep = []
+            for m in self.trees[name]:
+                if x0 <= m[12] <= x1 and z0 <= m[14] <= z1:
+                    if self.wet(float(m[12]), float(m[14]), 0.0):
+                        continue
+                    m = np.array(m, np.float32); m[13] = self.ground(float(m[12]), float(m[14]))
+                keep.append(m)
+            self.trees[name] = keep
 
     def save_npz(self):
         d = {k: self.g[k] for k in self.g.files}

@@ -571,6 +571,13 @@ func _process(dt: float) -> void:
 		_lamps()
 		for town in towns:                      # people whose model arrived after the world opened
 			_adopt(town)
+		# people no routine moves stand on the land as it is now (a town's ground may have been reshaped since their
+		# spot was written)
+		for n in F._npcs:
+			if String(n.get("room", "")) == "" and not n.has("life") and not n.has("walker") and not bool(n.get("walking", false)):
+				var q: Vector3 = n.node.position
+				if Vector2(q.x - F.pos.x, q.z - F.pos.z).length() < 200.0 and not F._tile_at(q.x, q.z).is_empty():
+					n.node.position.y = F.height_at(q.x, q.z)
 	if F.inside != "":
 		return
 	var me := Vector2(F.pos.x, F.pos.z)

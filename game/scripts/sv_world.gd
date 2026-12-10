@@ -169,7 +169,17 @@ func _tile_at(x: float, z: float) -> Dictionary:
 ## A battle while surfing (a water Pokémon or a Swimmer): both Pokémon stand on the water, land is out of bounds.
 var water_battle := false
 
+## Platforms you can walk on over water (layout "decks": [x0, z0, x1, z1, y, town], tools/town_dress.py: a jetty's planks).
+func _deck_at(x: float, z: float) -> float:
+	for d in L.get("decks", []):
+		if x >= float(d[0]) and x <= float(d[2]) and z >= float(d[1]) and z <= float(d[3]):
+			return float(d[4])
+	return NAN
+
 func height_at(x: float, z: float) -> float:
+	var dk := _deck_at(x, z)
+	if not is_nan(dk) and not water_battle:
+		return maxf(dk, _land_height(x, z))
 	if water_battle:
 		var ws := water_surface(x, z)
 		if not is_nan(ws):
@@ -209,6 +219,8 @@ func blocked_at(x: float, z: float) -> bool:
 		return is_nan(f) or absf(f - pos.y) > 2.5
 	if _tile_at(x, z).is_empty():
 		return true                      # open sea (and tiles still downloading)
+	if not is_nan(_deck_at(x, z)):
+		return false                     # on a jetty
 	var h := height_at(x, z)
 	if h < 0.25:
 		return true

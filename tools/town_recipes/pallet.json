@@ -3,10 +3,10 @@
  "kind": "village",
  "fence": "objects_un_t01fence02",
  "bounds": [
-  -462,
-  286,
-  -376,
-  372
+  -470,
+  282,
+  -370,
+  406
  ],
  "start": [
   -432.3,
@@ -47,13 +47,13 @@
      343.0
     ]
    ],
-   "width": 4.0
+   "width": 2.8
   },
   {
    "name": "row",
    "pts": [
     [
-     -445.0,
+     -440.0,
      326.0
     ],
     [
@@ -61,7 +61,7 @@
      326.0
     ]
    ],
-   "width": 3.5
+   "width": 2.4
   },
   {
    "name": "rival lane",
@@ -75,22 +75,27 @@
      320.0
     ]
    ],
-   "width": 1.6,
+   "width": 1.4,
    "layer": 21
   },
   {
    "name": "west",
    "pts": [
     [
-     -445.0,
-     307.0
+     -440.0,
+     326.0
     ],
     [
-     -445.0,
+     -443.5,
+     334.0
+    ],
+    [
+     -443.5,
      343.0
     ]
    ],
-   "width": 3.0
+   "width": 1.4,
+   "layer": 21
   },
   {
    "name": "south",
@@ -104,7 +109,7 @@
      343.0
     ]
    ],
-   "width": 3.5
+   "width": 2.6
   },
   {
    "name": "shore path",
@@ -114,15 +119,23 @@
      343.0
     ],
     [
-     -414.0,
+     -413.0,
      352.0
     ],
     [
-     -414.0,
+     -411.0,
      361.5
+    ],
+    [
+     -411.0,
+     372.0
+    ],
+    [
+     -417.0,
+     380.0
     ]
    ],
-   "width": 2.2,
+   "width": 1.8,
    "layer": 21
   }
  ],
@@ -156,12 +169,6 @@
    348,
    -403,
    352
-  ],
-  [
-   -430,
-   364,
-   -392,
-   400
   ]
  ],
  "commons": [
@@ -508,7 +515,14 @@
    "scale": 0.55,
    "y": 0.2,
    "force": true,
-   "cat": "jetty"
+   "cat": "jetty",
+   "deck": [
+    -434.05,
+    344.9,
+    -431.95,
+    356.1,
+    0.62
+   ]
   },
   {
    "model": "la_objects_area03_ship01",
@@ -552,8 +566,8 @@
   {
    "model": "objects_un_bench01",
    "at": [
-    -440.6,
-    350.5
+    -444.2,
+    351.0
    ],
    "rot": 90,
    "wall": 0.8,
@@ -566,8 +580,8 @@
   {
    "model": "plants_me_tree_orange01",
    "at": [
-    -441.8,
-    356.0
+    -445.0,
+    357.5
    ],
    "block": 0.5,
    "cat": "tree"
@@ -585,8 +599,8 @@
   {
    "model": "objects_un_barrel01",
    "at": [
-    -439.6,
-    359.8
+    -445.2,
+    361.2
    ],
    "block": 0.7
   },
@@ -618,8 +632,8 @@
   {
    "model": "plants_me_tree_orange01",
    "at": [
-    -423.5,
-    357.0
+    -420.5,
+    358.5
    ],
    "block": 0.5,
    "cat": "tree"
@@ -698,6 +712,189 @@
    ],
    "block": 0.6,
    "cat": "bush"
+  },
+  {
+   "model": "plants_me_tree_oak06",
+   "at": [
+    -440.2,
+    333.4
+   ],
+   "block": 0.9,
+   "cat": "tree",
+   "scale": 0.95,
+   "_why": "the commons' big tree: the town's landmark beside the lab roof"
+  },
+  {
+   "model": "objects_un_t01house01_farm02",
+   "at": [
+    -419.0,
+    374.5
+   ],
+   "rot": 0,
+   "block": 1.25,
+   "paint": 14,
+   "paint_r": 1.8,
+   "anchor": "bed:g1",
+   "anchor_at": [
+    1.7,
+    0.0
+   ],
+   "anchor_turn": -90,
+   "with": [
+    {
+     "model": "plants_un_cabbage01",
+     "at": [
+      [
+       -0.45,
+       -0.6
+      ],
+      [
+       0.45,
+       -0.6
+      ],
+      [
+       0,
+       0.05
+      ],
+      [
+       -0.45,
+       0.7
+      ],
+      [
+       0.45,
+       0.7
+      ]
+     ],
+     "up": 0.56
+    }
+   ]
+  },
+  {
+   "model": "objects_un_t01house01_farm02",
+   "at": [
+    -419.0,
+    378.2
+   ],
+   "rot": 0,
+   "block": 1.25,
+   "paint": 14,
+   "paint_r": 1.8,
+   "with": [
+    {
+     "model": "objects_un_carrot01",
+     "at": [
+      [
+       -0.5,
+       -0.7
+      ],
+      [
+       0,
+       -0.7
+      ],
+      [
+       0.5,
+       -0.7
+      ],
+      [
+       -0.5,
+       0
+      ],
+      [
+       0,
+       0
+      ],
+      [
+       0.5,
+       0
+      ],
+      [
+       -0.5,
+       0.7
+      ],
+      [
+       0,
+       0.7
+      ],
+      [
+       0.5,
+       0.7
+      ]
+     ],
+     "up": 0.56
+    }
+   ]
+  },
+  {
+   "model": "objects_un_cherrytomatoes01",
+   "at": [
+    -419.4,
+    383.0
+   ],
+   "rot": 90,
+   "block": 0.7,
+   "paint": 14,
+   "paint_r": 1.2
+  },
+  {
+   "model": "objects_un_cherrytomatoes01",
+   "at": [
+    -419.4,
+    385.0
+   ],
+   "rot": 90,
+   "block": 0.7,
+   "paint": 14,
+   "paint_r": 1.2
+  },
+  {
+   "model": "plants_me_tree_orange01",
+   "at": [
+    -413.0,
+    386.0
+   ],
+   "block": 0.5,
+   "cat": "tree"
+  },
+  {
+   "model": "plants_me_tree_orange01",
+   "at": [
+    -420.5,
+    391.5
+   ],
+   "block": 0.5,
+   "cat": "tree"
+  },
+  {
+   "model": "objects_un_bench01",
+   "at": [
+    -414.5,
+    394.6
+   ],
+   "rot": 0,
+   "wall": 0.8,
+   "anchor": "bench:garden",
+   "anchor_at": [
+    0.0,
+    0.75
+   ]
+  },
+  {
+   "model": "la_objects_area00_obj15",
+   "at": [
+    -412.5,
+    377.5
+   ],
+   "block": 1.3,
+   "scale": 0.7
+  },
+  {
+   "model": "objects_un_t01shovel01",
+   "at": [
+    -417.4,
+    376.4
+   ],
+   "rot": 70,
+   "cat": "tools"
   }
  ],
  "anchors": [
@@ -737,8 +934,8 @@
   {
    "name": "spot:shore",
    "at": [
-    -424.5,
-    347.5
+    -421.0,
+    348.5
    ],
    "heading": 300
   },
@@ -811,6 +1008,14 @@
    "at": [
     -406.0,
     347.0
+   ],
+   "heading": 0
+  },
+  {
+   "name": "spot:garden",
+   "at": [
+    -416.5,
+    382.0
    ],
    "heading": 0
   }
@@ -1358,8 +1563,8 @@
   ]
  },
  "tree_scale": [
-  0.6,
-  0.85
+  0.55,
+  0.8
  ],
  "lines": {
   "fences": [
@@ -1562,6 +1767,404 @@
      3.2,
      6.2
     ]
+   ]
+  },
+  {
+   "model": "la_objects_area00_obj11",
+   "pts": [
+    [
+     -425.5,
+     371.5
+    ],
+    [
+     -413.8,
+     371.5
+    ]
+   ],
+   "gaps": []
+  }
+ ],
+ "relief": [
+  {
+   "op": "tilt",
+   "rect": [
+    -545,
+    240,
+    -305,
+    346
+   ],
+   "fade": 1,
+   "z_low": 344,
+   "z_high": 300,
+   "rise": 2.6,
+   "north_end": 262,
+   "north_fade": 70,
+   "_why": "the town slopes down to its shore; coming down Route 1 you look over it to the sea"
+  },
+  {
+   "op": "soften",
+   "rects": [
+    [
+     -548,
+     250,
+     -470,
+     424
+    ],
+    [
+     -372,
+     250,
+     -302,
+     424
+    ],
+    [
+     -470,
+     250,
+     -436,
+     292
+    ],
+    [
+     -402,
+     250,
+     -372,
+     292
+    ]
+   ],
+   "except": [
+    [
+     -436,
+     240,
+     -402,
+     303
+    ]
+   ],
+   "sigma": 9,
+   "noise": 1.3,
+   "edge": 14,
+   "_why": "the far terraces become rolling hills"
+  },
+  {
+   "op": "soften",
+   "rects": [
+    [
+     -545,
+     286,
+     -449,
+     420
+    ],
+    [
+     -388,
+     286,
+     -305,
+     420
+    ],
+    [
+     -449,
+     286,
+     -388,
+     301
+    ]
+   ],
+   "except": [
+    [
+     -430,
+     270,
+     -407,
+     303
+    ]
+   ],
+   "sigma": 3.2,
+   "noise": 0.5,
+   "edge": 5,
+   "_why": "Let's Go's stepped banks round the town become rounded slopes"
+  },
+  {
+   "op": "bump",
+   "at": [
+    -372,
+    318
+   ],
+   "r": 20,
+   "h": 4.0,
+   "_why": "a rise behind the lab"
+  },
+  {
+   "op": "bump",
+   "at": [
+    -470,
+    318
+   ],
+   "r": 22,
+   "h": 3.0
+  },
+  {
+   "op": "bump",
+   "at": [
+    -476,
+    372
+   ],
+   "r": 18,
+   "h": 2.2
+  },
+  {
+   "op": "cut",
+   "pts": [
+    [
+     -411,
+     361.5
+    ],
+    [
+     -411,
+     371.5
+    ]
+   ],
+   "width": 5,
+   "soft": 3,
+   "y": [
+    0.66,
+    0.7
+   ],
+   "_why": "a way through the bank into the south garden (Let's Go's garden gate is here)"
+  },
+  {
+   "op": "shore",
+   "rect": [
+    -448,
+    343,
+    -420,
+    404
+   ],
+   "reach": 2.4,
+   "ragged": 0.9,
+   "beach": 5,
+   "keep": [
+    [
+     -447,
+     341.5,
+     -392,
+     344.5
+    ],
+    [
+     -434.4,
+     344,
+     -431.6,
+     357
+    ],
+    [
+     -424.0,
+     369.0,
+     -404.0,
+     401.0
+    ]
+   ]
+  },
+  {
+   "op": "rock",
+   "rects": [
+    [
+     -548,
+     236,
+     -302,
+     424
+    ]
+   ],
+   "slope": 0.62
+  }
+ ],
+ "flower_beds": [
+  {
+   "at": [
+    -443.0,
+    308.0
+   ],
+   "r": 2.2,
+   "n": 9,
+   "models": [
+    "plants_me_cosmos01_yellow",
+    "plants_me_amapola02_red",
+    "plants_me_cosmos02_blue",
+    "plants_me_rockpurslane01_purple"
+   ]
+  },
+  {
+   "at": [
+    -441.5,
+    321.5
+   ],
+   "r": 1.8,
+   "n": 7,
+   "models": [
+    "plants_me_amapola02_red",
+    "plants_me_cosmos02_blue",
+    "plants_me_rockpurslane01_purple",
+    "plants_me_cosmos01_yellow"
+   ]
+  },
+  {
+   "at": [
+    -446.0,
+    338.0
+   ],
+   "r": 1.6,
+   "n": 6,
+   "models": [
+    "plants_me_cosmos02_blue",
+    "plants_me_rockpurslane01_purple",
+    "plants_me_cosmos01_yellow",
+    "plants_me_amapola02_red"
+   ]
+  },
+  {
+   "at": [
+    -438.0,
+    347.5
+   ],
+   "r": 1.6,
+   "n": 6,
+   "models": [
+    "plants_me_rockpurslane01_purple",
+    "plants_me_cosmos01_yellow",
+    "plants_me_amapola02_red",
+    "plants_me_cosmos02_blue"
+   ]
+  },
+  {
+   "at": [
+    -426.0,
+    350.5
+   ],
+   "r": 1.8,
+   "n": 7,
+   "models": [
+    "plants_me_cosmos01_yellow",
+    "plants_me_amapola02_red",
+    "plants_me_cosmos02_blue",
+    "plants_me_rockpurslane01_purple"
+   ]
+  },
+  {
+   "at": [
+    -418.0,
+    356.5
+   ],
+   "r": 1.8,
+   "n": 7,
+   "models": [
+    "plants_me_amapola02_red",
+    "plants_me_cosmos02_blue",
+    "plants_me_rockpurslane01_purple",
+    "plants_me_cosmos01_yellow"
+   ]
+  },
+  {
+   "at": [
+    -405.0,
+    361.0
+   ],
+   "r": 2.0,
+   "n": 8,
+   "models": [
+    "plants_me_cosmos02_blue",
+    "plants_me_rockpurslane01_purple",
+    "plants_me_cosmos01_yellow",
+    "plants_me_amapola02_red"
+   ]
+  },
+  {
+   "at": [
+    -392.5,
+    346.0
+   ],
+   "r": 1.5,
+   "n": 6,
+   "models": [
+    "plants_me_rockpurslane01_purple",
+    "plants_me_cosmos01_yellow",
+    "plants_me_amapola02_red",
+    "plants_me_cosmos02_blue"
+   ]
+  },
+  {
+   "at": [
+    -416.5,
+    330.5
+   ],
+   "r": 1.4,
+   "n": 5,
+   "models": [
+    "plants_me_cosmos01_yellow",
+    "plants_me_amapola02_red",
+    "plants_me_cosmos02_blue",
+    "plants_me_rockpurslane01_purple"
+   ]
+  },
+  {
+   "at": [
+    -398.0,
+    307.5
+   ],
+   "r": 2.0,
+   "n": 8,
+   "models": [
+    "plants_me_amapola02_red",
+    "plants_me_cosmos02_blue",
+    "plants_me_rockpurslane01_purple",
+    "plants_me_cosmos01_yellow"
+   ]
+  },
+  {
+   "at": [
+    -416.5,
+    312.0
+   ],
+   "r": 1.5,
+   "n": 6,
+   "models": [
+    "plants_me_cosmos02_blue",
+    "plants_me_rockpurslane01_purple",
+    "plants_me_cosmos01_yellow",
+    "plants_me_amapola02_red"
+   ]
+  },
+  {
+   "at": [
+    -428.5,
+    342.0
+   ],
+   "r": 1.3,
+   "n": 5,
+   "models": [
+    "plants_me_rockpurslane01_purple",
+    "plants_me_cosmos01_yellow",
+    "plants_me_amapola02_red",
+    "plants_me_cosmos02_blue"
+   ]
+  },
+  {
+   "at": [
+    -416.0,
+    389.5
+   ],
+   "r": 1.8,
+   "n": 7,
+   "models": [
+    "plants_me_cosmos01_yellow",
+    "plants_me_amapola02_red",
+    "plants_me_cosmos02_blue",
+    "plants_me_rockpurslane01_purple"
+   ]
+  },
+  {
+   "at": [
+    -423.0,
+    394.0
+   ],
+   "r": 1.6,
+   "n": 6,
+   "models": [
+    "plants_me_cosmos02_blue",
+    "plants_me_rockpurslane01_purple",
+    "plants_me_cosmos01_yellow",
+    "plants_me_amapola02_red"
    ]
   }
  ]

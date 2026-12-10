@@ -13,6 +13,7 @@ tools/lge_kanto_lines.py). Writes, for that town only:
                     door:<house>, well, board, jetty_end, lamp:3 ...)
   the land          ground layers (paved street middles, worn shoulders, soil under beds and paths, sand at the shore),
                     short grass cleared off streets, the tree line (as the tiles' own trees).
+Run it through tools/dress_all.py (patch mode: it copies the undressed base tiles first, then runs every recipe once).
 Two ways to reach the land: --npz edits the region grid before tools/world_tiles.py cuts it (the full rebuild: lge_kanto
 -> world_tiles -> lge_kanto_towns -> town_dress --npz -> world_tiles ...); --tiles (default) patches the already cut
 tiles the town touches and their hashes in game/data/world.json, so nothing outside the town changes.
@@ -39,6 +40,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(__file__))
 from world_land import Land
+import land_relief
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 LAYOUT = os.path.join(ROOT, 'game/assets/sv/world_layout.json')
@@ -71,6 +73,8 @@ class Dresser:
         self.lots = []                     # world polygons (as local-rect descriptions) already taken
         self.count = {}
         self.fence_model = recipe.get('fence', 'objects_un_t01fence02')
+        self.off = []                      # the town's own decor this run takes out (kept in layout decor_off to restore)
+        self.decks = []
 
     # ---- geometry helpers ------------------------------------------------------------------------------------
     def house_box(self, h):
@@ -140,6 +144,33 @@ class Dresser:
     def anchor(self, name, x, z, heading=0.0, y=None):
         self.anchors[name] = [round(x, 2), round(self.land.ground(x, z) if y is None else y, 2), round(z, 2), round(heading, 3)]
 
+    # ---- 0 relief ---------------------------------------------------------------------------------------------
+    def relief(self):
+        """Shape the land (tools/land_relief.py ops from the recipe), give every building a level pad at its own height
+        (raised lots on a sloping town), then put everything that stands on the land back on it."""
+        ops = self.R.get('relief', [])
+        land_relief.apply(self.land, [o for o in ops if o['op'] != 'rock'])
+        for b in self.boxes:
+            cs = [self.to_world(b, lx, lz) for lx in (b['mn'][0], b['mx'][0]) for lz in (b['mn'][2], b['mx'][2])]
+            rect = [min(c[0] for c in cs) - 0.8, min(c[1] for c in cs) - 0.8, max(c[0] for c in cs) + 0.8, max(c[1] for c in cs) + 0.8]
+            y = land_relief.level(self.land, {"rect": rect, "y": None, "soft": 2.5})
+            b['h']['pos'][1] = round(float(y), 2)
+        land_relief.apply(self.land, [o for o in ops if o['op'] == 'rock'])
+        x0, z0, x1, z1 = self.R['bounds']
+        for s in self.L.get('signs', []):
+            if 'room' not in s and x0 <= s['pos'][0] <= x1 and z0 <= s['pos'][2] <= z1:
+                s['pos'][1] = round(self.land.ground(s['pos'][0], s['pos'][2]), 2)
+        keep = []
+        for d in self.L.get('decor', []):
+            if x0 <= d['pos'][0] <= x1 and z0 <= d['pos'][2] <= z1:
+                if self.land.wet(d['pos'][0], d['pos'][2], 0.0):
+                    self.off.append(d)               # the new shoreline took its ground
+                    continue
+                d['pos'][1] = round(self.land.ground(d['pos'][0], d['pos'][2]), 2)
+            keep.append(d)
+        self.L['decor'] = keep
+        self.land.resnap_trees(x0, z0, x1, z1)
+
     # ---- 1 ground -----------------------------------------------------------------------------------------------
     def ground(self):
         for st in self.R.get('streets', []):
@@ -152,7 +183,7 @@ class Dresser:
                     x, z = x1 + (x2 - x1) * t, z1 + (z2 - z1) * t
                     if self.land.wet(x, z, 0.0):
                         continue
-                    self.land.paint(x, z, L_WORN, w / 2 + 0.9, soft=1.3)
+                    self.land.paint(x, z, L_WORN, w / 2 + 0.3, soft=0.9)
             for (x1, z1), (x2, z2) in zip(pts, pts[1:]):
                 n = max(int(math.hypot(x2 - x1, z2 - z1) / 0.5), 1)
                 for k in range(n + 1):
@@ -160,7 +191,7 @@ class Dresser:
                     x, z = x1 + (x2 - x1) * t, z1 + (z2 - z1) * t
                     if self.land.wet(x, z, 0.0):
                         continue
-                    self.land.paint(x, z, st.get('layer', L_PAVE), max(w / 2 - 0.5, 0.8), soft=0.9)
+                    self.land.paint(x, z, st.get('layer', L_PAVE), max(w / 2 - 0.35, 0.6), soft=0.55)
         # lawn back over the old one-layer streets the recipe doesn't keep
         for rect in self.R.get('lawn', []):
             x0, z0, x1, z1 = rect
@@ -383,7 +414,12 @@ class Dresser:
             d = self.put(model, x, z, rot, float(c.get('scale', 1.0)), c.get('cat'), block=c.get('block'), y=y,
                          wall=c.get('wall'), check=not c.get('force', False), lift=float(c.get('lift', 0.0)))
             if d is None:
-                raise SystemExit('commons piece %s at %s cannot stand there' % (model, c['at']))
+                if c.get('anchor'):            # people are sent to it: it has to exist
+                    raise SystemExit('commons piece %s at %s cannot stand there' % (model, c['at']))
+                print('  left out (no room there): %s at %s' % (model, c['at']))
+                continue
+            if c.get('deck'):                      # a platform you can walk on: [x0, z0, x1, z1, y] (sv_world decks)
+                self.decks.append([round(v, 2) for v in c['deck']] + [self.town])
             if c.get('anchor'):
                 off = c.get('anchor_at', [0.0, 0.0])
                 ca, sa = math.cos(rot), math.sin(rot)
@@ -395,6 +431,14 @@ class Dresser:
                     ex, ez = x + ox * ca + oz * sa, z - ox * sa + oz * ca
                     self.put(extra['model'], ex, ez, rot + extra.get('rot', 0.0), float(extra.get('scale', 1.0)),
                              extra.get('cat', 'crop'), check=False, y=d['pos'][1] + float(extra.get('up', 0.0)))
+        for fb in self.R.get('flower_beds', []):          # a patch of the town's own flowers on turned soil
+            rng = random.Random(seed_of(self.town, 'bed', fb['at'][0], fb['at'][1]))
+            r = float(fb.get('r', 2.0))
+            self.land.paint(fb['at'][0], fb['at'][1], L_SOIL, r * 0.8, soft=0.8, strength=0.7)
+            for k in range(int(fb.get('n', 8))):
+                a, rr = rng.uniform(0, 6.28), r * math.sqrt(rng.random())
+                self.put(fb['models'][k % len(fb['models'])], fb['at'][0] + math.cos(a) * rr, fb['at'][1] + math.sin(a) * rr,
+                         rot=rng.uniform(0, 6.28), scale=rng.uniform(0.85, 1.15), cat='flower', r=0.3)
         for fr in self.R.get('fence_runs', []):          # extra runs (a plot's rail fence): [[x, z], ...] corners, gaps by run
             pts = fr['pts']
             for k, ((ax, az), (bx, bz)) in enumerate(zip(pts, pts[1:])):
@@ -529,6 +573,11 @@ class Dresser:
                     if 0 <= j < h and 0 <= i < w and math.hypot(x0 + (i + 0.5) * c - x, z0 + (j + 0.5) * c - z) < r:
                         blocked[j, i] = True
         R = 0.35                                              # the player's foot radius
+        for dk in self.decks:
+            for j in range(int((dk[1] - z0) / c), int((dk[3] - z0) / c) + 1):
+                for i in range(int((dk[0] - x0) / c), int((dk[2] - x0) / c) + 1):
+                    if 0 <= j < h and 0 <= i < w:
+                        blocked[j, i] = False
         for d in self.decor:
             if d.get('block'):
                 stamp(d['pos'][0], d['pos'][2], d['block'] + R * 0.5)
@@ -605,11 +654,18 @@ def main():
         reg = next(r for r in W['regions'] if r['id'] == 'kanto')
         land = Land.from_npz(opt['--npz'], reg['origin'])
     else:
-        land = Land.from_tiles(opt.get('--tiles') or os.path.join(ROOT, 'build/world/v1'), WORLD, x0, z0, x1, z1)
+        tdir = opt.get('--tiles') or os.path.join(ROOT, 'build/world/v1')
+        land = Land.from_tiles(tdir, WORLD, x0, z0, x1, z1)
+        # heights are reshaped, so a second run on tiles this town already dressed would shape them twice: tiles carry
+        # the names of what dressed them, and the way to run is tools/dress_all.py (base tiles, then every recipe once)
+        if any(town in head.get('dress', []) for (_k, head, _s) in land.tiles.values()):
+            raise SystemExit('%s already dressed these tiles: run tools/dress_all.py (it starts from the base tiles)' % town)
     # start from the town as tools/lge_kanto_towns.py left it: drop earlier dressing and kanto_yards.py's pieces
     L['decor'] = [d for d in L.get('decor', []) if not (d.get('town') == town and (d.get('yard') or d.get('dress')))]
     L['blocks'] = [b for b in L.get('blocks', []) if not (x0 <= b[0] <= x1 and z0 <= b[1] <= z1)]
     L['walls'] = [w for w in L.get('walls', []) if w[5] != town]
+    L['decks'] = [d for d in L.get('decks', []) if d[5] != town]
+    L['decor'] += L.get('decor_off', {}).pop(town, [])       # what an earlier run took out comes back first
     # the tree line an earlier run planted (kept in the layout so a re-run can take it out of the tiles again)
     old_trees = L.get('dress_trees', {}).get(town, [])
     if old_trees:
@@ -624,8 +680,12 @@ def main():
     D = Dresser(town, land, L, props, recipe, lines)
     for d in L['decor']:                         # Let's Go's own flowers that the new streets would run over
         pass
+    D.relief()
     D.ground()
-    L['decor'] = [d for d in L['decor'] if not (d.get('town') == town and D.on_street(d['pos'][0], d['pos'][2], 0.2))]
+    on = [d for d in L['decor'] if d.get('town') == town and D.on_street(d['pos'][0], d['pos'][2], 0.2)]
+    D.off += on
+    L['decor'] = [d for d in L['decor'] if not any(d is o for o in on)]
+    own_models = set(d['model'] for d in L['decor'] if d.get('town') == town)
     n_lg, n_runs = D.letsgo_fences()
     for b in D.boxes:
         D.lot(b)
@@ -635,7 +695,7 @@ def main():
     spots = [(p['name'], p['at'][0], p['at'][1]) for p in recipe.get('people_spots', [])]
     bad = D.validate(spots)
     inst = len(D.decor)
-    models = sorted(set(d['model'] for d in D.decor))
+    models = sorted(set(d['model'] for d in D.decor) - own_models)      # the town's own flowers cost no new model
     print('%s: %d props in %d models; Let\'s Go fence runs %d -> %d pieces; edge trees %d' % (
         town, inst, len(models), n_runs, n_lg, D.count.get('edge_tree', 0)))
     print('by kind:', dict(sorted(D.count.items())))
@@ -658,6 +718,8 @@ def main():
     L['walls'] = L.get('walls', []) + D.walls
     L.setdefault('anchors', {})[town] = D.anchors
     L.setdefault('dress_trees', {})[town] = D.new_trees
+    L.setdefault('decor_off', {})[town] = D.off
+    L['decks'] = L.get('decks', []) + D.decks
     json.dump(L, open(LAYOUT, 'w'), indent=1)
     # the walk grid people path-find on (0.5 m, 1 = can't walk), packed bits
     wk = D.walk
@@ -669,7 +731,7 @@ def main():
         land.save_npz()
         print('land grid saved; now run tools/world_tiles.py')
     else:
-        print('tiles re-written:', land.save_tiles())
+        print('tiles re-written:', land.save_tiles(town))
 
 
 if __name__ == '__main__':

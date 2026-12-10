@@ -9,6 +9,9 @@ const CAMS := [
 	["6_street_lab", Vector3(-419, 2.3, 347), Vector3(-402, 3.0, 333)],
 	["7_overhead", Vector3(-420, 80, 334), Vector3(-420, 0, 333.5)],
 	["8_three_quarter", Vector3(-447, 22, 364), Vector3(-416, 1, 328)],
+	["a_low_side", Vector3(-466, 6.5, 330), Vector3(-400, 3.5, 326)],
+	["b_wide_overhead", Vector3(-418, 190, 342), Vector3(-418, 0, 341.5)],
+	["c_horizon", Vector3(-420, 4.2, 306), Vector3(-421, 2.6, 360)],
 ]
 var w: Node
 var t := 0
@@ -93,7 +96,9 @@ func _pre():
 			mycam = Camera3D.new()
 			root.add_child(mycam)
 		var up := Vector3.UP if absf((cam_to - cam_from).normalized().y) < 0.98 else Vector3(0, 0, -1)
-		mycam.global_transform = Transform3D(Basis(), cam_from).looking_at(cam_to, up)
+		var cf := cam_from
+		cf.y = maxf(cf.y, w.height_at(cf.x, cf.z) + 2.2)
+		mycam.global_transform = Transform3D(Basis(), cf).looking_at(cam_to, up)
 		mycam.set_perspective(50.0, 0.1, 600.0)
 		if not mycam.current:
 			mycam.make_current()
