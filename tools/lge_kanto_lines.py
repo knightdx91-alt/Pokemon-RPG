@@ -66,6 +66,31 @@ def runs(tris, origin):
     return [[round(s[0] + ox, 2), round(s[1] + oz, 2), round(s[2] + ox, 2), round(s[3] + oz, 2)] for s in out]
 
 
+POINTS = {'lamp': 'lamps', 'roadbench': 'benches', 'flower': 'flowers', 'plant': 'planters', 'roadstone': 'stones',
+          'tree07': 'street_trees', 'bm_signboard': 'boards'}
+
+
+def spots(tris, origin):
+    """Separate things of one material (lamps, benches, flower patches...): [[x, z, width, depth]] in world metres,
+    one per connected patch on a 0.5 m grid. Only WHERE they stand is kept."""
+    from scipy import ndimage
+    q = tris.reshape(-1, 3)
+    x0, z0 = np.floor(q[:, 0].min()) - 2, np.floor(q[:, 2].min()) - 2
+    w = int((q[:, 0].max() - x0) / CELL) + 6; h = int((q[:, 2].max() - z0) / CELL) + 6
+    occ = np.zeros((h, w), bool)
+    for a, b in ((0, 1), (1, 2), (2, 0)):
+        for t in np.linspace(0, 1, 7):
+            pnt = tris[:, a] * (1 - t) + tris[:, b] * t
+            occ[((pnt[:, 2] - z0) / CELL).astype(int), ((pnt[:, 0] - x0) / CELL).astype(int)] = True
+    lab, n = ndimage.label(ndimage.binary_dilation(occ, iterations=1))
+    out = []
+    for sl in ndimage.find_objects(lab):
+        zc = (sl[0].start + sl[0].stop) / 2 * CELL + z0 + origin[1]
+        xc = (sl[1].start + sl[1].stop) / 2 * CELL + x0 + origin[0]
+        out.append([round(xc, 2), round(zc, 2), round((sl[1].stop - sl[1].start - 2) * CELL, 1), round((sl[0].stop - sl[0].start - 2) * CELL, 1)])
+    return out
+
+
 def main():
     romfs = sys.argv[1]
     want = sys.argv[2:]
@@ -78,15 +103,24 @@ def main():
         if want and not any(piece.startswith(w) for w in want):
             continue
         fence, edge = [], []
+        pts = {}
         for shader, mname, tris, cols in K.walk_piece(pk, ox, oz):
-            if mname.startswith('fence'):
+            if mname.startswith('fence') or mname.startswith('roadfence'):
                 fence.append(tris)
+            elif 'Water' in shader and mname.startswith('sea'):
+                pts.setdefault('water', []).append(tris)
+            elif any(mname.startswith(k) for k in POINTS) and 'Shadow' not in shader and 'Window' not in shader:
+                pts.setdefault(next(v for k, v in POINTS.items() if mname.startswith(k)), []).append(tris)
             elif mname.startswith('block') and 'Cliff' in shader:
                 y = tris[:, :, 1]
                 if 0.2 < float(y.max() - y.min()) < 2.5:
                     edge.append(tris)
         f = runs(np.concatenate(fence), reg['origin']) if fence else []
-        res[piece.rsplit('_', 1)[0] if piece[-3] == '_' else piece] = {"fences": f}
+        rec = {"fences": f}
+        for k, v in pts.items():
+            rec[k] = spots(np.concatenate(v), reg['origin'])
+        res[piece.rsplit('_', 1)[0] if piece[-3] == '_' else piece] = rec
+        print('  ', {k: len(v) for k, v in rec.items()})
         print(piece, len(f), 'fence runs,', round(sum(abs(s[2] - s[0]) + abs(s[3] - s[1]) for s in f), 1), 'm', flush=True)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     json.dump(res, open(OUT, 'w'), indent=0)

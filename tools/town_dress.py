@@ -484,7 +484,7 @@ class Dresser:
                     rot = math.atan2(-uz, ux) + (math.pi / 2 if s > 0 else -math.pi / 2)
                     if any(d['model'] == 'objects_un_t01lamp01' and math.hypot(d['pos'][0] - x, d['pos'][2] - z) < 7 for d in self.decor):
                         break
-                    d = self.put('objects_un_t01lamp01', x, z, rot=rot, cat='street_lamp', block=0.3)
+                    d = self.put(self.R.get('lamp', 'objects_un_t01lamp01'), x, z, rot=rot, cat='street_lamp', block=0.3)
                     if d:
                         self.anchor('lamp:s%d' % k, x, z)
                         break
@@ -691,6 +691,7 @@ def main():
     L['blocks'] = [b for b in L.get('blocks', []) if not (x0 <= b[0] <= x1 and z0 <= b[1] <= z1)]
     L['walls'] = [w for w in L.get('walls', []) if w[5] != town]
     L['decks'] = [d for d in L.get('decks', []) if d[5] != town]
+    L['ponds'] = [d for d in L.get('ponds', []) if d[4] != town]
     L['decor'] += L.get('decor_off', {}).pop(town, [])       # what an earlier run took out comes back first
     # the tree line an earlier run planted (kept in the layout so a re-run can take it out of the tiles again)
     old_trees = L.get('dress_trees', {}).get(town, [])
@@ -752,6 +753,7 @@ def main():
     L.setdefault('dress_trees', {})[town] = D.new_trees
     L.setdefault('decor_off', {})[town] = D.off
     L['decks'] = L.get('decks', []) + D.decks
+    L['ponds'] = L.get('ponds', []) + [q + [town] for q in getattr(D.land, 'ponds', [])]     # inland water the game draws (sv_world _ponds)
     json.dump(L, open(LAYOUT, 'w'), indent=1)
     # the walk grid people path-find on (0.5 m, 1 = can't walk), packed bits
     wk = D.walk

@@ -125,6 +125,53 @@ def level(land, o):
     return y
 
 
+def pond(land, o):
+    """A natural pond in place of a square pit: {at, rx, rz, surface, depth, ragged, beach}. The old pit inside `clear`
+    (a rect) is filled to the ground around it first; water cells (2 m) take the new surface."""
+    x, z = o['at']; rx, rz = float(o['rx']), float(o['rz'])
+    pad = float(o.get('beach', 3)) + 4
+    rect = [x - rx - pad, z - rz - pad, x + rx + pad, z + rz + pad]
+    if o.get('clear'):
+        c = o['clear']
+        rect = [min(rect[0], c[0] - 3), min(rect[1], c[1] - 3), max(rect[2], c[2] + 3), max(rect[3], c[3] + 3)]
+    sl, X, Z = _win(land, *rect)
+    h = land.h[sl].copy()
+    surf = float(o['surface'])
+    j0, i0 = sl[0].start, sl[1].start
+    oz, ox = land.oz, land.ox
+    wj0, wi0 = j0 // 2, i0 // 2
+    wsub = land.water[wj0:wj0 + h.shape[0] // 2 + 1, wi0:wi0 + h.shape[1] // 2 + 1]
+    none = float(o.get('none', -0.84))
+    if o.get('clear'):
+        c = o['clear']
+        inside = _box_weight(X, Z, c, 2.0)
+        h = h * (1 - inside) + float(o.get('ground', surf + 0.45)) * inside
+        wsub[...] = np.where(wsub > 0.5, none, wsub)
+    n = _fbm(h.shape, 4, 311) * float(o.get('ragged', 0.22))
+    d = np.hypot((X - x) / rx, (Z - z) / rz) + n                 # < 1 inside the pond
+    beach = float(o.get('beach', 3)) / max(rx, rz)
+    depth = float(o.get('depth', 1.2))
+    bowl = surf - depth * _smooth(np.clip((1 - d) / 0.6, 0, 1)) - 0.12
+    t = _smooth(np.clip((d - 1) / beach, 0, 1))                   # 0 at the water's edge, 1 where the ground is untouched
+    h = np.where(d < 1, bowl, (surf + 0.05) * (1 - t) + h * t)
+    land.h[sl] = h
+    wet = d < 1.02
+    for j in range(wsub.shape[0]):
+        for i in range(wsub.shape[1]):
+            jj, ii = min(j * 2, h.shape[0] - 1), min(i * 2, h.shape[1] - 1)
+            if wet[jj:jj + 3, ii:ii + 3].any():
+                wsub[j, i] = surf
+    for j, i in zip(*np.nonzero((d >= 1) & (d < 1 + beach * 0.7))):
+        if j < h.shape[0] - 1 and i < h.shape[1] - 1:
+            land.paint(i + i0 + ox + 0.5, j + j0 + oz + 0.5, int(o.get('layer', L_SAND)), 0.6, soft=0.7, strength=0.7)
+    if not hasattr(land, 'ponds'):
+        land.ponds = []
+    land.ponds.append([round(x, 2), round(z, 2), round(max(rx, rz) * 1.25 + 1.0, 2), round(surf, 2)])     # the game draws a water disc: [x, z, r, y]
+    for j, i in zip(*np.nonzero(d < 1.1)):
+        land.tall[(j + j0) * 2:(j + j0) * 2 + 2, (i + i0) * 2:(i + i0) * 2 + 2] = 0
+        land.short[(j + j0) * 2:(j + j0) * 2 + 2, (i + i0) * 2:(i + i0) * 2 + 2] = 0
+
+
 def shore(land, o):
     rect = o['rect']
     sl, X, Z = _win(land, *rect, pad=2)
@@ -192,7 +239,7 @@ def rock(land, o):
             land.tall[(j + j0) * 2:(j + j0) * 2 + 2, (i + i0) * 2:(i + i0) * 2 + 2] = 0
 
 
-OPS = {'tilt': tilt, 'soften': soften, 'bump': bump, 'cut': cut, 'level': level, 'shore': shore, 'rock': rock}
+OPS = {'tilt': tilt, 'soften': soften, 'bump': bump, 'cut': cut, 'level': level, 'shore': shore, 'rock': rock, 'pond': pond}
 
 
 def apply(land, ops):

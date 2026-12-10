@@ -1123,6 +1123,20 @@ func _zones_load() -> void:
 ## A zone's own lights after dark (layout zone "lights"): the camp's fire, the lighthouse's lamp with a slow beam.
 var _zone_lights: Array = []
 
+## Inland ponds (layout "ponds": [x, z, r, y, town], tools/land_relief.py `pond`): the sea is one plane at y 0, so
+## water above sea level needs its own surface. A flat disc a little wider than the pond; the banks hide its rim.
+func _ponds_make() -> void:
+	for q in L.get("ponds", []):
+		var pm := PlaneMesh.new()
+		pm.size = Vector2(float(q[2]), float(q[2])) * 2.0
+		var mi := MeshInstance3D.new()
+		mi.mesh = pm
+		mi.material_override = SvAssets.water_material(Color(0.14, 0.44, 0.58, 0.8))
+		mi.position = Vector3(float(q[0]), float(q[3]), float(q[1]))
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mi)
+		_outdoor.append(mi)
+
 func _zone_lights_make() -> void:
 	for zn in L.get("wild_zones", {}):
 		for l in L.wild_zones[zn].get("lights", []):
@@ -1422,6 +1436,7 @@ func _after_build() -> void:
 	life.setup(self)
 	_zones_load()
 	_zone_lights_make()
+	_ponds_make()
 	var loc: Dictionary = start
 	start = {}
 	if loc.is_empty():
