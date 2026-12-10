@@ -265,7 +265,8 @@ Pallet (11 people: routines for all, 2 ambient walkers, evening at-home) with th
 then per town with its dressing pass → routes' trainers → rooms (people sit at tables, cook, read: needs interior
 anchors from the furniture pass).
 
-### 9.6 Decisions for the owner
-1. Night: do most people go indoors (streets quieter, more atmosphere) or stay out (easier to find someone)?
-2. Ambient walkers: yes / no, and how busy the cities should feel.
-3. Extra `again` / `night` lines mean another writing pass for ~700 people: all of them, or towns only first?
+### 9.6 Owner's decisions (10 Dec 2026)
+1. **Night:** most people go indoors (`home` block from 20:00; a few night walkers stay out; lamps and windows lit).
+2. **Ambient walkers:** yes. Cities should feel busy: aim for the top of the range in 9.3 item 8 (about 1 person per
+   ~80–120 m² of street in cities), cut only if the phone check in 9.4 says so.
+3. **Extra `again` / `night` lines:** towns first (outdoor town people + town rooms); route trainers and caves later.
