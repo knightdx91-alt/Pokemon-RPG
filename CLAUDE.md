@@ -1718,3 +1718,55 @@ git works).
 - Environment for this work: Godot can't download through the session proxy, so models / tiles are fetched with curl into
   `~/.local/share/godot/app_userdata/The Wayfarer's Road/{sv/v4, world/v1 (+ .v hash stamps), models/v3}`. libooz.so:
   powzix/ooz with a small Linux stdafx.h shim, kraken.cpp cut before the DLL test harness, `extern "C" ooz_decompress`.
+
+## ⛰️ Relief, Pallet's second pass and the first wild zone, Pallet Coast (10 Dec 2026, still v0.4.118, BUILT, NOT RELEASED)
+- Owner (10 Dec 2026): terrain is in scope ("not just flat stuff"), towns open into wild areas (WORLD_DRESSING_PLAN.md
+  section 10), Pallet's picket is Scarlet's painted white, the day / night light for all of Kanto stays.
+- **Who owns the land**: `tools/lge_kanto.py` now saves `own` in the npz (1 = Let's Go's own ground, 0 = made up). Round
+  Pallet, Let's Go's piece is x -545..-305, z 160..400: the stepped hills W / E / N of town are ITS terraces, not filler;
+  south is its Route 21 sea. Filler is only west of x -546 (it was a made-up sea) and a made-up hill to the north-west.
+- **`tools/land_relief.py`** (ops on a world_land.Land, from a recipe's `relief`): tilt (a town sloping to its shore),
+  soften (terraces -> rounded slopes; land-only blur), bump, cut, level, shore (a straight-edged inlet gets a ragged
+  shoreline + beach + sand), rock (steep ground painted rock layers 42 / 43). town_dress `relief()` runs them, gives every
+  building a level pad at its own height (house `pos` y follows), re-snaps signs / the town's decor / the tiles' trees.
+  Pallet: +2.6 m from the shore up to the north end, banks softened (sigma 3 near town, 9 further out), a rise behind
+  the lab, the inlet's west shore natural, a notch through the south bank into the garden (now dressed).
+- ⚠️ **Heights change, so recipes can't be re-run on dressed tiles, and towns share tiles** (Pallet and Viridian are both
+  in 124_0). `tools/dress_all.py` = copy the undressed BASE tiles (private bucket `wayfarer/world_base/v1`, 16 tiles ->
+  build/world/v1_base), then run `tools/town_recipes/ORDER.json` ([["town_dress", "town001"], ["wild_zone",
+  "pallet_coast"]]) once each. Tiles carry `dress: [names]` in their header; a tool refuses tiles it already dressed.
+  A town's land window covers everything its relief reaches (Pallet also re-writes 123_0). Decor a run removes is kept
+  in layout `decor_off` and restored at the next run. `tools/land_preview.py <x0 z0 x1 z1> out.png [--plain]` = a quick
+  top-down picture (ground layers, height shading, props, walls, anchors) for tuning recipes without the game.
+- **More in town_dress**: `fence_wash` [r, g, b, cover] -> decor `wash` (SvAssets.meshes_washed: the standard shader's
+  `wash` uniform paints over the texture, keeping its shading; sv_world groups washed pieces as "<model>|r,g,b,a");
+  `fence_runs` (extra runs, e.g. Legends Arceus' birch rail round a plot); `flower_beds` (the town's own flower models
+  on soil); street `edge` (kerb pieces along both sides: ground paint is 1 m a texel, so paint alone can't be crisp);
+  `signs` (put a sign's text right by nearest spot) and `new_signs`; commons `deck` [x0, z0, x1, z1, y] -> layout
+  `decks` (sv_world `_deck_at`: height_at / blocked_at treat it as ground, so you walk the jetty). The model budget
+  doesn't count the town's own flowers or the eight standard trees every phone loads at the start.
+  Pallet's signs: lge_kanto_towns pairs sign texts with spots by order, and Let's Go's second mailbox text (the
+  rival's) had its name token decoded as {PLAYER}; the recipe sets "{RIVAL}'s House" by the rival's door and the lab's
+  name on the sign south of the lab.
+- **Wild zones** `tools/wild_zone.py <zone>` + `tools/wild_recipes/<zone>.json` -> layout `wild_zones` {zone: {name,
+  bounds, polygon, entrance, spawners, swimmers, strong, berries, camp, landmarks}}, decor (`zone`), items
+  (data/kanto/items.json ids zone_<zone>_N). Land only where the recipe's `filler` boxes say so: a coast polygon made
+  ragged by noise, a beach profile rising inland and pulled up toward the real land it joins, `hills`, per-biome relief
+  (dunes = ridged noise, flats = a level shelf with tide pools), the old made-up hill kept where higher (cliffs to glide
+  from), splat by biome and slope, faint trails. Biomes = nearest centre / radius with noise. Spawners: per biome, at
+  most one per 22 m cell (the game's spawner cell), each with its biome's table + levels by distance from the entrance.
+  **Pallet Coast**: x -775..-506, z 330..612 (5.9 ha) west / south-west of Pallet, sea kept west of it; sea meadow,
+  dunes, shore, tide pools, a copse with a camp; landmarks: the lighthouse rock (Scarlet's lighthouse on a 9 m rock),
+  the great tree, the wreck (Legends Arceus), the tide stack; 34 spawners, levels 2-4 at the entrance to about 9 on
+  the far side, a Lv. 28 Kingler patrolling the beach, 6 items, 3 berry trees. Reached by a trail from Pallet's
+  south-west corner over the west ridge (gap in the fence, signpost): the ridge top is the overlook.
+- **Zones in the game** (sv_world): `_spawner_at` gives a zone cell its own spawner (and none of the default ones
+  inside a zone's polygon); sv_paldea `_pick_for(spawner)` hook, sv_world picks from the spawner's table by time of
+  day; `_wild_step` behaviours: skittish (bolts within 7 m), aggressive (comes for you within 11 m), sleep (doesn't
+  stir beyond 2.5 m), graze / flock (the usual wander); `_strong_keep` / `_strong_walk` (the patrol; a table entry with
+  behave "strong"); `_show_banner` (zone name on the way in); `_finds` (berry trees once a day, camp "Rest" = party
+  healed) through sv_field's action_help prompt; swimmers = the zone's table while you surf there (`_surf_table`).
+  Not done: weather, a glide test per ledge, the zone on the map screen, "rest until morning / night" (the clock is the
+  phone's), sleeping / grazing motions (models have none).
+- ⚠️ Check every new script with autoloads loaded (scratch chk2.gd: load the scripts on the second physics frame): a
+  type-inference parse error in sv_world.gd went out in one push before the scene was run.

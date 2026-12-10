@@ -23,7 +23,7 @@ func _physics_process(_d):
 	for k in A:
 		var n := String(k)
 		if n.begins_with("door:") or n.begins_with("gate:") or n.begins_with("bench:") or n.begins_with("bed:") or n.begins_with("spot:") \
-				or n == "well" or n == "board" or n == "jetty_foot" or n == "cart" or n.begins_with("table:") or n == "exit:north":
+				or n == "well" or n == "board" or n == "jetty_foot" or n == "cart" or n.begins_with("table:") or n == "exit:north" or n == "exit:west" or n == "jetty_end":
 			stops.append(n)
 	stops.sort()
 	var rng := RandomNumberGenerator.new()
@@ -34,7 +34,7 @@ func _physics_process(_d):
 				return false
 		return true
 	# 1) everywhere a player (0.35 m feet, the game's own test) can get to from the player's gate, on a 0.25 m grid
-	var X0 := -462.0; var Z0 := 286.0; var C := 0.25; var NW := 344; var NH := 480
+	var X0 := -474.0; var Z0 := 282.0; var C := 0.25; var NW := 416; var NH := 496
 	var seen := PackedByteArray(); seen.resize(NW * NH)
 	var start: Vector3 = L.anchor("town001", "gate:town001_t001r01")[0]
 	var q: Array = [Vector2i(int((start.x - X0) / C), int((start.z - Z0) / C))]
