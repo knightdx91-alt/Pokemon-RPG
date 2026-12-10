@@ -1794,3 +1794,22 @@ git works).
   `again` / `night` ({state: pages}) into people.json; sv_field `_talk`: a second talk in a row to the same person
   (`_last_talk`, reset by a sign or anyone else) says `again`, a first talk in the night bucket says `night`, else their
   lines; trainers keep their own before / after lines. No text exists yet (private Books repo, not reachable from the lane).
+
+## 🌳 Viridian City + Viridian Lowlands (10 Dec 2026; recipes committed, NOT yet in the dressing order — see STATUS.md)
+- `tools/lge_kanto_lines.py` also reads fences named roadfence* and WHERE Let's Go stands lamps, benches, flower
+  patches, planters, street trees, boards and ponds (`spots()`: one [x, z, w, d] per connected patch) -> kanto_lines.json;
+  a recipe keeps them in `lge` and its commons / flower beds are written from them.
+- land_relief `pond` {at, rx, rz, surface, depth, ragged, beach, clear, ground}: a bowl in place of a square pit; the
+  tile's water cells take the surface and the pond is listed in layout `ponds` [x, z, r, y, town]. ⚠️ The game only
+  drew the sea plane (y 0): inland water above sea level was invisible everywhere. sv_world `_ponds_make()` now draws a
+  water disc per layout pond. Rivers cut down to sea level (the Lowlands') need nothing: the sea plane is their water.
+- town_dress: `lamp` (street-light model), street `lamps: false`, tile trees within a street's width + 1.8 m are removed
+  (a trail through a grove), `yard_tree_scale`. A recipe's relief rects pull the land window 16 m past them: keep them
+  off z < 16 or the window re-writes the _-1 tiles for nothing (a re-written tile gets a new hash from its header).
+- wild_zone `"land": "valley"` (inland): `floor`, `shelves` [{rect, y, fade, warp}], `river` {pts (rounded by Chaikin),
+  width, bank, pools [[x, z, r]], fords [[x, z, r]]}, `edge` (metres over which the zone eases into the made-up land
+  outside its polygon); the old trees inside the zone are removed; "shore" = within beach x 0.7 of the river.
+- The made-up / own mask: `python3 tools/lge_kanto.py <Let's Go romfs> <scratch.npz>` (2.5 min) saves `own`; the
+  committed pipeline's kanto.npz may predate it. Filler west of Viridian: x -608..-520, z -335..20.
+- `tools/wild_recipes/zone_playtest.gd -- <report> <zone>` = the zone part of the Pallet play test for any zone.
+- ⚠️ Don't `git stash` while a Godot render is starting: the game reads world.json / the layout at start.

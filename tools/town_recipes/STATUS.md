@@ -3,7 +3,8 @@
 | Place | Recipe written | Tool run clean | 8-camera sheet reviewed | Phone fps checked | Owner sign-off |
 |---|---|---|---|---|---|
 | Pallet Town (town001) | yes (`pallet.json`) | yes (254 props, 35 models, validation + walk-bot pass) | sent 10 Dec 2026, waiting | no | no |
-| Viridian City … Indigo Plateau | no | | | | |
+| Viridian City (town002) + Viridian Lowlands | yes (`viridian.json`, `tools/wild_recipes/viridian_lowlands.json`) | yes (validation passes; zone play test) | first sheets sent 10 Dec 2026 | no | no |
+| Pewter City … Indigo Plateau | no | | | | |
 
 ## Pallet Town + Pallet Coast — where they stand
 - **0.4.118 is out** (published by the parent session, 10 Dec 2026): the dressed town, the relief, Pallet Coast.
@@ -27,3 +28,22 @@
 - Not done: sit / tend / fish motions (the people models only have idle / walk / run); the `again` / `night` lines
   (brief approved, see LINES_BRIEF.md); a phone fps check; Route 1's own square ledges north of z 236 (routes come
   after the towns).
+
+## Viridian City + Viridian Lowlands — where they stand (built locally, NOT in the committed dressing order)
+- Recipes, tours and the tools are committed. **Held back until 0.4.119 is published** (Viridian shares tile 124_0 with
+  Pallet): `tools/town_recipes/ORDER.json` with the two new entries, `game/data/world.json`, the layout, the walk grid
+  `game/data/kanto/walk/town002.json`, routines. A copy is in the private bucket `wayfarer/wip/viridian/` (put the files
+  back, or just add `["town_dress", "town002"], ["wild_zone", "viridian_lowlands"]` to ORDER.json and run
+  `tools/dress_all.py` + `tools/kanto_routines.py`: the run is deterministic).
+- Tiles it re-cuts: 123_-1, 123_0, 124_0 (+ Pallet's 123_1, 124_1 unchanged from 0.4.119).
+- Viridian: Let's Go's 1.5 m ledges inside the city softened into slopes, streets with kerbs and tall street lights, a
+  natural pond where the square pit was (drawn by the game as its own water disc: layout `ponds`), hedged / fenced
+  house lots, a park grove, benches, flower beds at Let's Go's flower spots, 15 day plans, a trail north-west through
+  the grove to the Lowlands. Let's Go's own spots (lamps, benches, flowers, street trees, pond) are kept in the
+  recipe's `lge` block (`tools/lge_kanto_lines.py` reads them).
+- Viridian Lowlands: a made-up valley (x -607..-521, z -334..21) between Route 23's low ground and the Viridian Forest
+  plateau: high shelf at the south end (the overlook), a winding river at sea level with two fords, meadow, water
+  meadow, copse with a camp, the giant oak on a knoll, a standing rock, a Lv. 30 Nidoking on the west bank.
+- Sheets: private bucket `wayfarer/dressing/viridian/`.
+- Not done: night sheets, a stuck test for Viridian (the Pallet walk-bot is Pallet-only), new models staged for a
+  release, the Lowlands' straight east wall (the Forest plateau's own edge).
