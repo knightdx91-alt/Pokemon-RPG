@@ -5666,7 +5666,7 @@
     320.91
    ],
    "lines": [
-    "Oak Pok\u00e9mon Research Lab"
+    "{RIVAL}\u2019s House"
    ],
    "town": "town001"
   },
@@ -5688,7 +5688,7 @@
     348.81
    ],
    "lines": [
-    "{PLAYER}\u2019s House"
+    "Oak Pok\u00e9mon Research Lab"
    ],
    "town": "town001"
   },
@@ -48616,7 +48616,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 1.051
+   "sx": 1.051,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -48630,7 +48636,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 1.051
+   "sx": 1.051,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -48644,7 +48656,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 1.051
+   "sx": 1.051,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -48658,7 +48676,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 1.051
+   "sx": 1.051,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -48672,7 +48696,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 1.051
+   "sx": 1.051,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -48686,7 +48716,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 1.051
+   "sx": 1.051,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -48700,7 +48736,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 1.051
+   "sx": 1.051,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -48714,7 +48756,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 1.051
+   "sx": 1.051,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -48728,7 +48776,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 1.051
+   "sx": 1.051,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -48742,7 +48796,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 1.051
+   "sx": 1.051,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -48756,7 +48816,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 1.051
+   "sx": 1.051,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -48770,7 +48836,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 1.471
+   "sx": 1.471,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -48784,7 +48856,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 1.051
+   "sx": 1.051,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -48798,7 +48876,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 1.051
+   "sx": 1.051,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -48812,7 +48896,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 1.051
+   "sx": 1.051,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -48826,7 +48916,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 1.051
+   "sx": 1.051,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -48840,7 +48936,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 0.998
+   "sx": 0.998,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -48854,7 +48956,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 0.998
+   "sx": 0.998,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -48868,7 +48976,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 0.998
+   "sx": 0.998,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -48882,7 +48996,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 0.998
+   "sx": 0.998,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -48896,7 +49016,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 0.998
+   "sx": 0.998,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -48910,7 +49036,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 0.998
+   "sx": 0.998,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -48924,7 +49056,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 0.998
+   "sx": 0.998,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -48938,7 +49076,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 0.998
+   "sx": 0.998,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -48952,7 +49096,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 0.998
+   "sx": 0.998,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -48966,7 +49116,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 0.998
+   "sx": 0.998,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -48980,7 +49136,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 0.998
+   "sx": 0.998,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -48994,7 +49156,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 0.998
+   "sx": 0.998,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -49008,7 +49176,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 1.051
+   "sx": 1.051,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -49022,7 +49196,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 1.051
+   "sx": 1.051,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -49036,7 +49216,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 1.051
+   "sx": 1.051,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -49050,7 +49236,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 1.051
+   "sx": 1.051,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -49064,7 +49256,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 1.051
+   "sx": 1.051,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -49078,7 +49276,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 1.051
+   "sx": 1.051,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -49092,7 +49296,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 1.051
+   "sx": 1.051,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -49106,7 +49316,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 1.051
+   "sx": 1.051,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -49120,7 +49336,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 1.051
+   "sx": 1.051,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -49134,7 +49356,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 1.051
+   "sx": 1.051,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -49148,7 +49376,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 1.051
+   "sx": 1.051,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -49162,7 +49396,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 1.051
+   "sx": 1.051,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -49176,7 +49416,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 1.051
+   "sx": 1.051,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -49190,7 +49436,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 1.051
+   "sx": 1.051,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -49204,7 +49456,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 1.051
+   "sx": 1.051,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -49218,7 +49476,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 1.051
+   "sx": 1.051,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -49232,7 +49496,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 1.01
+   "sx": 1.01,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -49246,7 +49516,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 1.01
+   "sx": 1.01,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -49260,7 +49536,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 1.01
+   "sx": 1.01,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -49274,7 +49556,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 1.01
+   "sx": 1.01,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -49288,7 +49576,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 1.01
+   "sx": 1.01,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -49302,7 +49596,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 1.01
+   "sx": 1.01,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -49316,7 +49616,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 0.911
+   "sx": 0.911,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -49330,7 +49636,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 0.911
+   "sx": 0.911,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -49344,7 +49656,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 0.911
+   "sx": 0.911,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -49358,7 +49676,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 0.911
+   "sx": 0.911,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -49372,7 +49696,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 0.911
+   "sx": 0.911,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -49386,7 +49716,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 0.911
+   "sx": 0.911,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -49400,7 +49736,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 0.946
+   "sx": 0.946,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -49414,7 +49756,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 0.946
+   "sx": 0.946,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -49428,7 +49776,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 0.946
+   "sx": 0.946,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -49442,7 +49796,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 0.946
+   "sx": 0.946,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -49456,7 +49816,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 0.992
+   "sx": 0.992,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -49470,7 +49836,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 0.992
+   "sx": 0.992,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -49484,7 +49856,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 0.992
+   "sx": 0.992,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -49498,7 +49876,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 0.992
+   "sx": 0.992,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -49512,7 +49896,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 0.992
+   "sx": 0.992,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -49526,7 +49916,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 0.992
+   "sx": 0.992,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -49540,7 +49936,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 0.992
+   "sx": 0.992,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_steppingstone01",
@@ -49886,7 +50288,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 0.946
+   "sx": 0.946,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -49900,7 +50308,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 0.946
+   "sx": 0.946,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -49914,7 +50328,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 0.946
+   "sx": 0.946,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -49928,7 +50348,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 0.946
+   "sx": 0.946,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -49942,7 +50368,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 0.998
+   "sx": 0.998,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -49956,7 +50388,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 0.998
+   "sx": 0.998,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -49970,7 +50408,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 0.998
+   "sx": 0.998,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -49984,7 +50428,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 0.998
+   "sx": 0.998,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -49998,7 +50448,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 0.998
+   "sx": 0.998,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -50012,7 +50468,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 0.998
+   "sx": 0.998,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_t01fence02",
@@ -50026,7 +50488,13 @@
    "town": "town001",
    "dress": "town001",
    "cat": "fence",
-   "sx": 0.998
+   "sx": 0.998,
+   "wash": [
+    0.96,
+    0.95,
+    0.92,
+    0.88
+   ]
   },
   {
    "model": "objects_un_steppingstone01",
@@ -50957,6 +51425,118 @@
    "block": 0.6
   },
   {
+   "model": "la_objects_area00_obj11",
+   "pos": [
+    -399.0,
+    0.66,
+    350.4
+   ],
+   "rot": 0.0,
+   "scale": 1.0,
+   "town": "town001",
+   "dress": "town001",
+   "cat": "fence",
+   "sx": 1.156
+  },
+  {
+   "model": "la_objects_area00_obj11",
+   "pos": [
+    -394.6,
+    0.66,
+    350.4
+   ],
+   "rot": 0.0,
+   "scale": 1.0,
+   "town": "town001",
+   "dress": "town001",
+   "cat": "fence",
+   "sx": 1.156
+  },
+  {
+   "model": "la_objects_area00_obj11",
+   "pos": [
+    -392.4,
+    0.66,
+    352.7
+   ],
+   "rot": 4.7124,
+   "scale": 1.0,
+   "town": "town001",
+   "dress": "town001",
+   "cat": "fence",
+   "sx": 1.209
+  },
+  {
+   "model": "la_objects_area00_obj11",
+   "pos": [
+    -392.4,
+    0.66,
+    357.3
+   ],
+   "rot": 4.7124,
+   "scale": 1.0,
+   "town": "town001",
+   "dress": "town001",
+   "cat": "fence",
+   "sx": 1.209
+  },
+  {
+   "model": "la_objects_area00_obj11",
+   "pos": [
+    -394.6,
+    0.66,
+    359.6
+   ],
+   "rot": 3.1416,
+   "scale": 1.0,
+   "town": "town001",
+   "dress": "town001",
+   "cat": "fence",
+   "sx": 1.156
+  },
+  {
+   "model": "la_objects_area00_obj11",
+   "pos": [
+    -399.0,
+    0.66,
+    359.6
+   ],
+   "rot": 3.1416,
+   "scale": 1.0,
+   "town": "town001",
+   "dress": "town001",
+   "cat": "fence",
+   "sx": 1.156
+  },
+  {
+   "model": "la_objects_area00_obj11",
+   "pos": [
+    -401.2,
+    0.66,
+    358.0
+   ],
+   "rot": 1.5708,
+   "scale": 1.0,
+   "town": "town001",
+   "dress": "town001",
+   "cat": "fence",
+   "sx": 0.841
+  },
+  {
+   "model": "la_objects_area00_obj11",
+   "pos": [
+    -401.2,
+    0.66,
+    351.9
+   ],
+   "rot": 1.5708,
+   "scale": 1.0,
+   "town": "town001",
+   "dress": "town001",
+   "cat": "fence",
+   "sx": 0.788
+  },
+  {
    "model": "objects_un_t01lamp01",
    "pos": [
     -422.7,
@@ -51458,7 +52038,7 @@
    "cat": "reeds"
   },
   {
-   "model": "plants_un_plant04_purple",
+   "model": "plants_un_plant04_green",
    "pos": [
     -405.42,
     0.66,
@@ -51497,7 +52077,7 @@
    "cat": "scatter"
   },
   {
-   "model": "plants_un_plant04_purple",
+   "model": "plants_un_plant04_green",
    "pos": [
     -426.96,
     0.66,
@@ -51523,7 +52103,7 @@
    "cat": "scatter"
   },
   {
-   "model": "plants_un_plant04_purple",
+   "model": "plants_un_plant04_green",
    "pos": [
     -435.94,
     0.66,
@@ -51562,7 +52142,7 @@
    "cat": "scatter"
   },
   {
-   "model": "plants_un_plant04_purple",
+   "model": "plants_un_plant04_green",
    "pos": [
     -391.26,
     0.66,
@@ -51588,7 +52168,7 @@
    "cat": "scatter"
   },
   {
-   "model": "plants_un_plant04_purple",
+   "model": "plants_un_plant04_green",
    "pos": [
     -440.36,
     0.66,
@@ -51601,7 +52181,7 @@
    "cat": "scatter"
   },
   {
-   "model": "plants_un_plant04_purple",
+   "model": "plants_un_plant04_green",
    "pos": [
     -400.15,
     0.66,
@@ -51627,7 +52207,7 @@
    "cat": "scatter"
   },
   {
-   "model": "plants_un_plant04_purple",
+   "model": "plants_un_plant04_green",
    "pos": [
     -400.4,
     0.66,
@@ -51679,7 +52259,7 @@
    "cat": "scatter"
   },
   {
-   "model": "plants_un_plant04_purple",
+   "model": "plants_un_plant04_green",
    "pos": [
     -391.65,
     0.66,
@@ -51692,7 +52272,7 @@
    "cat": "scatter"
   },
   {
-   "model": "plants_un_plant04_purple",
+   "model": "plants_un_plant04_green",
    "pos": [
     -426.24,
     0.66,
@@ -51718,7 +52298,7 @@
    "cat": "scatter"
   },
   {
-   "model": "plants_un_plant04_purple",
+   "model": "plants_un_plant04_green",
    "pos": [
     -441.77,
     0.66,
@@ -51744,7 +52324,7 @@
    "cat": "scatter"
   },
   {
-   "model": "plants_un_plant04_purple",
+   "model": "plants_un_plant04_green",
    "pos": [
     -391.62,
     0.66,
@@ -51861,7 +52441,7 @@
    "cat": "scatter"
   },
   {
-   "model": "plants_un_plant04_purple",
+   "model": "plants_un_plant04_green",
    "pos": [
     -403.05,
     0.66,
@@ -51874,7 +52454,7 @@
    "cat": "scatter"
   },
   {
-   "model": "plants_un_plant04_purple",
+   "model": "plants_un_plant04_green",
    "pos": [
     -433.23,
     0.66,
@@ -51900,7 +52480,7 @@
    "cat": "scatter"
   },
   {
-   "model": "plants_un_plant04_purple",
+   "model": "plants_un_plant04_green",
    "pos": [
     -424.64,
     0.66,
@@ -51913,7 +52493,7 @@
    "cat": "scatter"
   },
   {
-   "model": "plants_un_plant04_purple",
+   "model": "plants_un_plant04_green",
    "pos": [
     -392.48,
     0.66,
@@ -51939,7 +52519,7 @@
    "cat": "scatter"
   },
   {
-   "model": "plants_un_plant04_purple",
+   "model": "plants_un_plant04_green",
    "pos": [
     -436.73,
     0.66,
@@ -51965,7 +52545,7 @@
    "cat": "scatter"
   },
   {
-   "model": "plants_un_plant04_purple",
+   "model": "plants_un_plant04_green",
    "pos": [
     -441.95,
     0.66,
@@ -51978,7 +52558,7 @@
    "cat": "scatter"
   },
   {
-   "model": "plants_un_plant04_purple",
+   "model": "plants_un_plant04_green",
    "pos": [
     -402.45,
     0.66,
@@ -51991,7 +52571,7 @@
    "cat": "scatter"
   },
   {
-   "model": "plants_un_plant04_purple",
+   "model": "plants_un_plant04_green",
    "pos": [
     -440.7,
     0.66,
@@ -52004,7 +52584,7 @@
    "cat": "scatter"
   },
   {
-   "model": "plants_un_plant04_purple",
+   "model": "plants_un_plant04_green",
    "pos": [
     -408.64,
     0.66,
@@ -52017,7 +52597,7 @@
    "cat": "scatter"
   },
   {
-   "model": "plants_un_plant04_purple",
+   "model": "plants_un_plant04_green",
    "pos": [
     -419.46,
     0.66,
@@ -52030,7 +52610,7 @@
    "cat": "scatter"
   },
   {
-   "model": "plants_un_plant04_purple",
+   "model": "plants_un_plant04_green",
    "pos": [
     -422.28,
     0.66,
@@ -52043,7 +52623,7 @@
    "cat": "scatter"
   },
   {
-   "model": "plants_un_plant04_purple",
+   "model": "plants_un_plant04_green",
    "pos": [
     -414.24,
     0.66,
@@ -65929,6 +66509,70 @@
    -442.5,
    309.9,
    0.3,
+   "town001"
+  ],
+  [
+   -401.2,
+   350.4,
+   -396.8,
+   350.4,
+   0.18,
+   "town001"
+  ],
+  [
+   -396.8,
+   350.4,
+   -392.4,
+   350.4,
+   0.18,
+   "town001"
+  ],
+  [
+   -392.4,
+   350.4,
+   -392.4,
+   355.0,
+   0.18,
+   "town001"
+  ],
+  [
+   -392.4,
+   355.0,
+   -392.4,
+   359.6,
+   0.18,
+   "town001"
+  ],
+  [
+   -392.4,
+   359.6,
+   -396.8,
+   359.6,
+   0.18,
+   "town001"
+  ],
+  [
+   -396.8,
+   359.6,
+   -401.2,
+   359.6,
+   0.18,
+   "town001"
+  ],
+  [
+   -401.2,
+   359.6,
+   -401.2,
+   356.4,
+   0.18,
+   "town001"
+  ],
+  [
+   -401.2,
+   353.4,
+   -401.2,
+   350.4,
+   0.18,
    "town001"
   ]
  ],

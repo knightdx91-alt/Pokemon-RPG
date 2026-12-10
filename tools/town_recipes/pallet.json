@@ -882,8 +882,7 @@
   362
  ],
  "scatter": [
-  "plants_un_plant04_green",
-  "plants_un_plant04_purple"
+  "plants_un_plant04_green"
  ],
  "scatter_count": 46,
  "people_spots": [],
@@ -1503,5 +1502,67 @@
     343.0
    ]
   ]
- }
+ },
+ "fence_wash": [
+  0.96,
+  0.95,
+  0.92,
+  0.88
+ ],
+ "signs": [
+  {
+   "near": [
+    -413.16,
+    320.91
+   ],
+   "lines": [
+    "{RIVAL}’s House"
+   ],
+   "_why": "Let's Go's msg_town001_post_02 is the rival's mailbox (its name token was decoded as {PLAYER}); this spot is by the rival's door"
+  },
+  {
+   "near": [
+    -401.91,
+    348.81
+   ],
+   "lines": [
+    "Oak Pokémon Research Lab"
+   ],
+   "_why": "Let's Go's lab sign stands here (its sign fence at z 349.75), south of the lab"
+  }
+ ],
+ "fence_runs": [
+  {
+   "model": "la_objects_area00_obj11",
+   "pts": [
+    [
+     -401.2,
+     350.4
+    ],
+    [
+     -392.4,
+     350.4
+    ],
+    [
+     -392.4,
+     359.6
+    ],
+    [
+     -401.2,
+     359.6
+    ],
+    [
+     -401.2,
+     350.4
+    ]
+   ],
+   "gaps": [
+    [
+     3,
+     3.2,
+     6.2
+    ]
+   ]
+  }
+ ]
 }

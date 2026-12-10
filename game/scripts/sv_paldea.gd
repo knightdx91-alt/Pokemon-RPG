@@ -267,8 +267,8 @@ func _settles(name: String) -> bool:
 		or name.contains("_plant")
 
 ## One MultiMesh per model and 64 m chunk, hidden beyond `range_m`.
-func _instance(name: String, xf: Array[Transform3D], range_m: float, shadows := true) -> void:
-	var meshes := _meshes(name)
+func _instance(name: String, xf: Array[Transform3D], range_m: float, shadows := true, use: Array = []) -> void:
+	var meshes := _meshes(name) if use.is_empty() else use
 	if meshes.is_empty() or xf.is_empty():
 		return
 	var chunks := {}

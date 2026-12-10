@@ -41,10 +41,12 @@ uniform vec4 uv = vec4(1.0, 1.0, 0.0, 0.0);
 uniform sampler2D ao_tex : hint_default_white, filter_linear_mipmap, repeat_enable;
 uniform bool has_ao = false;
 uniform vec3 emission = vec3(0.0);     // lit windows and lamps after 18:00 (night_glow)
-uniform float emission_alpha = 0.0;   // see-through panes turn solid enough to show their light
+uniform float emission_alpha = 0.0;
+uniform vec4 wash = vec4(1.0, 1.0, 1.0, 0.0);   // a coat of paint: colour and how much of it covers (meshes_washed)   // see-through panes turn solid enough to show their light
 void fragment() {
 	vec2 u = UV * uv.xy + uv.zw;
 	vec4 c = has_tex ? texture(albedo_tex, u) * albedo : albedo;
+	c.rgb = mix(c.rgb, wash.rgb * clamp(0.45 + dot(c.rgb, vec3(0.6)), 0.0, 1.0), wash.a);
 	ALBEDO = c.rgb;
 	EMISSION = emission * mix(vec3(1.0), c.rgb, 0.35);
 	%s
@@ -167,6 +169,26 @@ func meshes(name: String) -> Array:
 		out.append((mi as MeshInstance3D).mesh)
 	s.free()
 	return out
+
+## A model's meshes with a coat of paint over their own textures (the shading of the wood grain stays): Pallet's white
+## picket fence is Scarlet's brown one washed white (owner's pick; no game has a white picket). Copies, so the plain
+## model is untouched.
+var _washed := {}
+func meshes_washed(name: String, col: Color) -> Array:
+	var key := "%s|%s" % [name, col.to_html()]
+	if not _washed.has(key):
+		var out := []
+		for mesh in meshes(name):
+			var m2: Mesh = (mesh as Mesh).duplicate()
+			for i in m2.get_surface_count():
+				var sm := m2.surface_get_material(i) as ShaderMaterial
+				if sm != null and _std_shaders.values().has(sm.shader):
+					var s2: ShaderMaterial = sm.duplicate()
+					s2.set_shader_parameter("wash", col)
+					m2.surface_set_material(i, s2)
+			out.append(m2)
+		_washed[key] = out
+	return _washed[key]
 
 func _fix_mesh(mesh: Mesh, images: Array) -> void:
 	if mesh == null:

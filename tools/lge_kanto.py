@@ -438,6 +438,7 @@ def main():
     np.savez_compressed(out, h=h.astype(np.float32), splat=sp, water=W.astype(np.float32),
                         trees=np.asarray(tree_rows, np.float32), tree_models=np.array(names_t),
                         tall=tall, short=short, flowers=np.asarray(flowers, np.float32).reshape(-1, 3),
+                        own=known.astype(np.uint8),      # 1 = Let's Go's own ground (and the seabed under its water); 0 = made up
                         meta=np.array(json.dumps(meta)))
     print('trees %d, tall grass %d m2, water cells %d, spawn %s' % (len(pts), int((tall > 0).sum() / 4),
                                                                     int((~np.isnan(W)).sum()), spawn), '->', out)

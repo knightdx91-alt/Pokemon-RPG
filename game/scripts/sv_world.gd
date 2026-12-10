@@ -1762,6 +1762,8 @@ func _decor() -> void:
 	var cat := {}
 	for d in L.get("decor", []):
 		var m := String(d.model)
+		if d.has("wash"):                          # painted pieces are their own group: "<model>|r,g,b,a"
+			m += "|%s,%s,%s,%s" % [d.wash[0], d.wash[1], d.wash[2], d.wash[3]]
 		if not by.has(m):
 			by[m] = [] as Array[Transform3D]
 			cat[m] = String(d.get("cat", ""))
@@ -1800,9 +1802,15 @@ func _decor() -> void:
 			far = 90.0
 		elif cat[m] == "scatter" or cat[m] == "crop" or cat[m] == "stones" or cat[m] == "tools":
 			far = 40.0
-		_instance(m, by[m], far,
+		var use: Array = []
+		var name := String(m)
+		if name.contains("|"):
+			var w := name.get_slice("|", 1).split_floats(",")
+			name = name.get_slice("|", 0)
+			use = SvAssets.meshes_washed(name, Color(w[0], w[1], w[2], w[3]))
+		_instance(name, by[m], far,
 			not m.contains("cosmos") and not m.contains("amapola") and not m.contains("purslane") and not m.contains("flower")
-			and cat[m] != "scatter" and cat[m] != "crop" and cat[m] != "stones")
+			and cat[m] != "scatter" and cat[m] != "crop" and cat[m] != "stones", use)
 
 var _wblock := {}                   # Vector2i 4 m cell -> [[Vector2 a, Vector2 b, half thickness]] (layout "walls")
 

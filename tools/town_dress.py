@@ -222,6 +222,8 @@ class Dresser:
                 d = self.put(model, x, z, rot, s, 'fence', check=False, r=0.2)
                 d['_r'] = 0.0
                 d['sx'] = round(s, 3)                     # stretched along its length only
+                if model == self.fence_model and self.R.get('fence_wash'):
+                    d['wash'] = self.R['fence_wash']      # painted (Pallet: white)
                 d['scale'] = 1.0
                 h = plen * s / 2
                 self.walls.append([round(x - ux * h, 2), round(z - uz * h, 2), round(x + ux * h, 2), round(z + uz * h, 2), 0.18, self.town])
@@ -393,6 +395,10 @@ class Dresser:
                     ex, ez = x + ox * ca + oz * sa, z - ox * sa + oz * ca
                     self.put(extra['model'], ex, ez, rot + extra.get('rot', 0.0), float(extra.get('scale', 1.0)),
                              extra.get('cat', 'crop'), check=False, y=d['pos'][1] + float(extra.get('up', 0.0)))
+        for fr in self.R.get('fence_runs', []):          # extra runs (a plot's rail fence): [[x, z], ...] corners, gaps by run
+            pts = fr['pts']
+            for k, ((ax, az), (bx, bz)) in enumerate(zip(pts, pts[1:])):
+                self.fence_run(ax, az, bx, bz, gaps=[tuple(g[1:]) for g in fr.get('gaps', []) if g[0] == k], model=fr.get('model'))
         for a in self.R.get('anchors', []):
             self.anchor(a['name'], a['at'][0], a['at'][1], heading=math.radians(a.get('heading', 0.0)), y=a.get('y'))
         # street lamps
@@ -610,6 +616,11 @@ def main():
         for name in list(land.trees):
             land.trees[name] = [m for m in land.trees[name]
                                 if not any(abs(m[12] - t[0]) < 0.02 and abs(m[14] - t[1]) < 0.02 for t in old_trees)]
+    for fix in recipe.get('signs', []):          # a sign's text put right: the sign nearest `near`
+        own = [s for s in L.get('signs', []) if s.get('town') == town and 'room' not in s]
+        if own:
+            s = min(own, key=lambda s: (s['pos'][0] - fix['near'][0]) ** 2 + (s['pos'][2] - fix['near'][1]) ** 2)
+            s['lines'] = fix['lines']
     D = Dresser(town, land, L, props, recipe, lines)
     for d in L['decor']:                         # Let's Go's own flowers that the new streets would run over
         pass
