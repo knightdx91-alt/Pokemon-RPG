@@ -321,7 +321,11 @@ fills seams with plain hills (`tools/lge_kanto.py` made-up land).
 6. **Checks:** walkable-reachability flood fill, glide test from each ledge, spawn counts ≤ the phone budget
    (same cap as today: 26 at once), before/after sheets (overlook, each sub-biome, night).
 
-### 10.4 Order and review
-First zone = **Viridian Lowlands** (next to the first two towns the player sees), as the proof: recipe, build, sheet
-for the owner. Then the rest in the table's order, each after the towns beside it are dressed. New weather system is
-a separate decision (not required for the first zone).
+### 10.4 Order and review (owner, 10 Dec 2026: "do it now as you build Pallet", and Pallet itself built to the same rules)
+- First zone = **Pallet Coast**, built together with Pallet's dressing, as the proof; sheet for the owner with Pallet's.
+- **Pallet Town follows the same rules:** an approach viewpoint from Route 1 (the whole town, the lab and the sea in one
+  view), one landmark visible from far, corners with their own character (garden corner, shore corner with the jetty,
+  lab forecourt), small finds (an item or two, a berry tree), and no hard edge between the town and Pallet Coast.
+  Every later town gets the same treatment in its recipe (viewpoint, landmark, distinct quarters, finds).
+- Then each town in order with the wild zone beside it (Viridian + Viridian Lowlands next).
+- A weather system is a separate decision (not required for the first zone).
