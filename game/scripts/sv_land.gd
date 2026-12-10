@@ -97,9 +97,9 @@ void fragment() {
 	return _wmat
 
 ## Placed river / pond surfaces (ground_<area>_waterNN, waterfalls) get the water shader instead of their game material.
-func _instance(name: String, xf: Array[Transform3D], range_m: float, shadows := true) -> void:
+func _instance(name: String, xf: Array[Transform3D], range_m: float, shadows := true, use: Array = []) -> void:
 	if not (name.contains("_water0") or name.contains("waterfall")):
-		super._instance(name, xf, range_m, shadows)
+		super._instance(name, xf, range_m, shadows, use)
 		return
 	for mesh in _meshes(name):
 		var mm := MultiMesh.new()
