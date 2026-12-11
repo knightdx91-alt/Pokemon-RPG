@@ -111,6 +111,31 @@ def read_col(data):
     return names, np.concatenate(verts), np.concatenate(tris) if tris else np.zeros((0, 3), int), attrs
 
 
+def bleed(img):
+    """Cut-out textures (grass blades, leaves, flowers) keep black in their see-through texels; their mipmaps then
+    darken toward black in the distance. Fill those texels with the nearby opaque colour (alpha unchanged)."""
+    if img.mode != 'RGBA':
+        return img
+    a = np.asarray(img).astype(np.float32)
+    al = a[..., 3:4] / 255.0
+    if al.min() > 0.5:
+        return img
+    from scipy import ndimage
+    rgb = a[..., :3]
+    out = rgb.copy()
+    pm = rgb * al
+    for sigma in (2, 6, 18, 48):
+        num = np.stack([ndimage.gaussian_filter(pm[..., k], sigma, mode='wrap') for k in range(3)], -1)
+        den = ndimage.gaussian_filter(al[..., 0], sigma, mode='wrap')[..., None]
+        fill = num / np.maximum(den, 1e-4)
+        mask = (al[..., 0] < 0.5) & (den[..., 0] > 0.01)       # wider blurs reach the texels far from any colour
+        out[mask] = fill[mask]
+        if den.min() > 0.01:
+            break
+    a[..., :3] = np.where((al[..., 0] < 0.5)[..., None], out, rgb)
+    return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGBA')
+
+
 class Writer:
     def __init__(self, out):
         self.out = out
@@ -121,6 +146,7 @@ class Writer:
     def tex(self, name, img):
         if name in self.tex_written or img is None:
             return
+        img = bleed(img)
         img.save(os.path.join(self.out, 'tex', name + '.png'), optimize=True)
         self.tex_written.add(name)
 
@@ -159,9 +185,18 @@ class Writer:
                 if name not in self.mats:
                     mm = mats[mat]
                     tex, wrap = samplers_of(mm, tex_names)
+                    nm0 = mm.string(0) or ''
+                    if nm0.startswith('bm_signboard03') and 'area02' in nm0 and 'bm_signboard03_area02' in texs:
+                        # town signs: the model points at the generic bm_signboard03_01 (grey); the area's own
+                        # coloured panels sit beside it in the area pack. Pallet's is the green one in Let's Go
+                        # (checked on a real screenshot); which index the game picks isn't decoded.
+                        tex['Texture01'] = 'bm_signboard03_area02'
                     for s, t in tex.items():
                         self.tex(t, texs.get(t))
-                    self.mats[name] = {'shader': mm.string(1) or '', 'tex': {s: t for s, t in tex.items() if t in self.tex_written},
+                    b0 = texs.get(tex.get('Texture01', tex.get('TextureMap01', '')))
+                    cutout = b0 is not None and b0.mode == 'RGBA' and b0.getextrema()[3][0] < 128
+                    self.mats[name] = {'shader': mm.string(1) or '', 'cutout': cutout,
+                                       'tex': {s: t for s, t in tex.items() if t in self.tex_written},
                                        'wrap': wrap, 'floats': floats_of(mm), 'colors': colors_of(mm)}
                 buckets.setdefault(name, []).append((pos, nrm, uv, col, f.reshape(-1, 3)))
         g = Glb()
@@ -248,6 +283,7 @@ def convert_piece(romfs, out, area, piece, offset, W, area_tex, bm, bm_tex):
     texs = dict(area_tex)
     texs.update(textures_from(pk))
     ch = {'id': cid, 'area': area, 'pieces': [], 'doors': [], 'decor': [], 'people': [], 'spots': []}
+    done_grass = set()
     ids = W.model(pk.data(0), texs, os.path.join(md, 'ground.glb'), place=((ox, 0, oz), (0, 0, 0), (1, 1, 1)))
     if ids:
         ch['pieces'].append({'file': 'world/%s/ground.glb' % cid})
@@ -308,8 +344,9 @@ def convert_piece(romfs, out, area, piece, offset, W, area_tex, bm, bm_tex):
                     # tall grass: Let's Go grows one clump of the model in every 1 m square of the encounter area
                     stem = os.path.basename(mdl)[:-7]
                     fn = 'world/%s/%s.glb' % (cid, stem)
-                    if not os.path.isfile(os.path.join(out, fn)):
+                    if fn not in done_grass:      # once per chunk (it also registers the clump's materials)
                         W.model(bm.file(mdl), bm_tex, os.path.join(out, fn))
+                        done_grass.add(fn)
                     cells = enc_cells(os.path.join(romfs, enc), pos, rot)
                     ch.setdefault('grass', {}).setdefault(fn, []).extend(
                         [[round(x * CM + off[0], 3), round(y * CM, 3), round(zz * CM + off[2], 3)] for x, y, zz in cells])

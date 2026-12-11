@@ -12,10 +12,10 @@ const RUN_SPEED := 5.2
 ## The camera: Let's Go's own field camera numbers aren't in the data we have (they're in its program, which isn't in the
 ## private backup), so these are FITTED to a real Let's Go Pallet Town screenshot (Serebii's): a fixed angle looking down
 ## on the player, no turning.
-const CAM_PITCH := 48.0        # degrees below the horizon
-const CAM_DIST := 8.5          # metres from the look-at point
+const CAM_PITCH := 40.0        # degrees below the horizon
+const CAM_DIST := 8.0          # metres from the look-at point
 const CAM_FOV := 34.0
-const CAM_LOOK_UP := 0.6       # the camera looks at this height over the feet
+const CAM_LOOK_UP := 0.9       # the camera looks at this height over the feet
 const CAM_PITCH_IN := 54.0     # rooms: steeper and closer
 const CAM_DIST_IN := 7.5
 const LOAD_R := 70.0           # chunks whose model bounds come this close get loaded

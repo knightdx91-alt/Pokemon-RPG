@@ -29,7 +29,8 @@ uniform bool has_t2 = false;
 uniform bool has_light_toon = false;
 uniform bool use_vcol = true;
 uniform bool up_normal = false;
-uniform float glow_gain = 0.0;     // > 0: an added light cone (bm_comlight), its picture x this   // grass cards: lit as the ground under them
+uniform float glow_gain = 0.0;
+uniform vec3 alpha_light = vec3(1.0);   // FieldGroundShader01's Alpha_light (green): tints its grass (amount fitted by eye)     // > 0: an added light cone (bm_comlight), its picture x this   // grass cards: lit as the ground under them
 uniform int m0_uv = 1;            // which UV set the mask reads (0, 1, 2)
 uniform float alpha_cut = 0.0;    // > 0: cut-out
 uniform vec3 shadow_color = vec3(0.235, 0.361, 0.391);   // linear, as the material stores it
@@ -79,7 +80,7 @@ void fragment() {
 		}
 	} else if (mode == 1) {
 		float g = texture(m1, u1).r;                       // GrassBlendTex on UV set 2: large soft patches
-		vec3 grass = mix(texture(t0, u0).rgb, texture(t1, u0).rgb, g);
+		vec3 grass = mix(texture(t0, u0).rgb, texture(t1, u0).rgb, g) * mix(vec3(1.0), alpha_light, 0.3);
 		vec3 soil = mix(texture(t2, u0).rgb, texture(t3, u0).rgb, g);
 		float m = texture(m0, u2).a;                       // BlendTex (edge-strip atlas) on UV set 3
 		col = mix(soil, grass, m);

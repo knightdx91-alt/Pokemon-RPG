@@ -74,6 +74,7 @@ static func build(m: Dictionary, A: PkAssets) -> ShaderMaterial:
 			set_t.call("t3", _first(tex, ["GroundTex02", "GroundTex01"]))
 			set_t.call("m0", _first(tex, ["BlendTex"]))
 			set_t.call("m1", _first(tex, ["GrassBlendTex"]))
+			sm.set_shader_parameter("alpha_light", _col(co, ["Alpha_light"], Vector3.ONE))
 		2:
 			set_t.call("t0", _first(tex, ["CliffTex01", "Rock_tex"]))
 			set_t.call("t1", _first(tex, ["GroundTex01"]))
@@ -124,8 +125,9 @@ static func build(m: Dictionary, A: PkAssets) -> ShaderMaterial:
 		sm.shader = two_sided()
 	if mode in [4, 5, 6, 11]:
 		sm.set_shader_parameter("up_normal", true)
-	elif mode == 0 and float(fl.get("Transparent", 1.0)) < 1.0:
-		cut = 0.5
+	elif mode == 0 and (float(fl.get("Transparent", 1.0)) < 1.0 or m.get("cutout", false)):
+		cut = 0.5                       # flower cards, fences with see-through parts: the texture's own alpha
+		sm.shader = two_sided()
 	sm.set_shader_parameter("alpha_cut", cut)
 	if "comlight" in String(tex.get("Texture01", "")):
 		sm.shader = glow()
