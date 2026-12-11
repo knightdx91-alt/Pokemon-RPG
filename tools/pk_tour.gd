@@ -1,6 +1,6 @@
 extends SceneTree
 ## Renders the "Pokémon" app's Pallet Town from fixed views (day and evening) for checking the look:
-##   xvfb-run -a ~/tools/godot --rendering-driver vulkan --rendering-method mobile --path game -s ../tools/pk_tour.gd -- <out dir> [w h]
+##   xvfb-run -a ~/tools/godot --rendering-driver vulkan --rendering-method mobile --path game -s ../tools/pk_tour.gd -- <out dir> [w h [room]]
 ## Needs the converted assets in user://pk/v1 (tools/lge_field.py + tools/lge_chara.py output, copied there). Each view is
 ## [name, camera position, look-at point] (Pallet's coordinates: metres, +x east, -z north) or "play" = the game camera.
 
@@ -9,6 +9,9 @@ var F: Node
 var frames := 0
 var views := [
 	["play_spawn", "play", Vector3.ZERO],
+	["play_lab", "play", Vector3(25.5, 0, 15.5)],
+	["play_route1", "play", Vector3(20.5, 0, -8.0)],
+	["play_route1_grass", "play", Vector3(20.5, 0, -16.0)],
 	["overview_s", Vector3(20, 26, 52), Vector3(20, 0, 14)],
 	["houses", Vector3(19, 6, 16), Vector3(19, 1.5, 5)],
 	["lab", Vector3(22, 5, 22), Vector3(27, 2, 11)],
@@ -20,22 +23,29 @@ var vi := 0
 var phase := 0
 var evening := false
 var cam: Camera3D
+var room := ""
 
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.size() > 0:
 		out = args[0]
 	if args.size() > 2:
+		DisplayServer.window_set_size(Vector2i(int(args[1]), int(args[2])))
 		root.size = Vector2i(int(args[1]), int(args[2]))
 	else:
 		root.size = Vector2i(1280, 720)
+	if args.size() > 3:
+		room = args[3]
 	DirAccess.make_dir_recursive_absolute(out)
 
 func _process(_dt: float) -> bool:
 	frames += 1
 	if F == null and frames == 2:
 		var scr = load("res://scripts/pk_field.gd")
-		scr.start = {"gender": "boy"}
+		scr.start = {"gender": "girl" if room != "" else "boy"}
+		if room != "":
+			scr.start["map"] = room
+			views = [["room_" + room, "play", Vector3.ZERO]]
 		F = load("res://scenes/pk_field.tscn").instantiate()
 		root.add_child(F)
 		return false
@@ -53,6 +63,11 @@ func _process(_dt: float) -> bool:
 	if phase == 1:
 		var v: Array = views[vi]
 		if typeof(v[1]) == TYPE_STRING:
+			if v[2] != Vector3.ZERO:
+				F.pos = v[2]
+				F.pos.y = F.height_at(v[2].x, v[2].z)
+				F._stream()
+			F._place_camera(true)
 			F.cam.make_current()
 		else:
 			cam.position = v[1]

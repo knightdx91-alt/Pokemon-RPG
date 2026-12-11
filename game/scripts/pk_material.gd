@@ -5,12 +5,20 @@ extends RefCounted
 ## family (the material's shader name), as listed below.
 
 const SHADER := preload("res://shaders/lge_field.gdshader")
+static var _two_sided: Shader
+
+## The same shader, drawn from both sides (grass and leaf cards are single planes).
+static func two_sided() -> Shader:
+	if _two_sided == null:
+		_two_sided = Shader.new()
+		_two_sided.code = SHADER.code.replace("cull_back", "cull_disabled")
+	return _two_sided
 const MODES := {
 	"FieldDefaultShader": 0, "FieldObjectShader": 0, "FieldObjectShader_Emission": 0, "FieldTreeShader01": 0,
 	"FieldGroundShader01": 1, "FieldCliffShader01": 2, "FieldRockShader": 2,
 	"FieldTreeShader02": 3, "FieldTreeShader04": 3, "FieldTreeShader05": 3,
 	"FieldGrassShader01": 4, "FieldGrassShader02": 4, "FieldGrassShader04": 5, "FieldGrassShader05": 6,
-	"FieldWindowShader": 7, "FieldWaterShader01": 8, "FieldWaterShader02": 9,
+	"FieldWindowShader": 7, "FieldWaterShader01": 8, "FieldWaterShader02": 9, "FieldEncGrassShader01": 11,
 }
 
 static func _first(tex: Dictionary, names: Array) -> String:
@@ -86,6 +94,9 @@ static func build(m: Dictionary, A: PkAssets) -> ShaderMaterial:
 			sm.set_shader_parameter("color_a", _col(co, ["Base_Color1"], Vector3(0, 0.19, 0.9)))
 			sm.set_shader_parameter("color_b", _col(co, ["Base_Color2"], Vector3(0, 0.29, 1.0)))
 			sm.set_shader_parameter("scroll", Vector4(fl.get("tex01_U", 0.0), fl.get("tex01_V", 0.0), fl.get("tex02_U", 0.0), fl.get("tex02_V", 0.0)))
+		11:
+			set_t.call("t0", _first(tex, ["Texture01"]))
+			set_t.call("t1", _first(tex, ["Texture02"]))
 		9:
 			set_t.call("t0", _first(tex, ["Texture01"]))
 			sm.set_shader_parameter("scroll", Vector4(fl.get("Tex01_Translate_U", 0.0) * 0.1, fl.get("Tex01_Translate_V", 0.0), 0, 0))
@@ -99,8 +110,11 @@ static func build(m: Dictionary, A: PkAssets) -> ShaderMaterial:
 	if fl.has("Tex01_Scale_U") and float(fl.get("Tex01_Scale_U", 0.0)) != 0.0:
 		sm.set_shader_parameter("uv_a", Vector4(fl.get("Tex01_Scale_U", 1.0), fl.get("Tex01_Scale_V", 1.0), fl.get("Tex01_Translate_U", 0.0), fl.get("Tex01_Translate_V", 0.0)))
 	var cut := 0.0
-	if mode in [3, 4, 5, 6] or sh == "FieldTreeShader01":
+	if mode in [3, 4, 5, 6, 11] or sh == "FieldTreeShader01":
 		cut = 0.5
+		sm.shader = two_sided()
+	if mode in [4, 5, 6, 11]:
+		sm.set_shader_parameter("up_normal", true)
 	elif mode == 0 and float(fl.get("Transparent", 1.0)) < 1.0:
 		cut = 0.5
 	sm.set_shader_parameter("alpha_cut", cut)

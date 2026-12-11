@@ -2,15 +2,20 @@
 """Let's Go Pikachu / Eevee field maps -> the "Pokémon" app's assets (its own look: Let's Go's models, textures, materials,
 collision and placements, nothing restyled).
 
-    python3 tools/lge_field.py <Let's Go romfs> <out dir> [town001]
+    python3 tools/lge_field.py <Let's Go romfs> <out dir> [area02 ...]
 
+One open world (owner, 11 Dec 2026): every Let's Go piece of the given areas is a chunk of one Kanto, placed by
+game/data/kanto_layout.json (each area's offset, Let's Go cm; tools/lge_kanto_layout.py fitted them from the gates).
 Writes into <out dir>:
   tex/<name>.png              every texture a written material samples (the area's BNTX, the room's, buildmodel's)
-  <map>/<piece>.glb           geometry only: one mesh per (piece, material), vertices in world metres (Let's Go cm / 100,
-                              same axes: +x east, -z north, +y up). TEXCOORD_0..2 = Let's Go's UV sets 1..3 (glTF
-                              TEXCOORD_2 arrives in Godot as CUSTOM0), COLOR_0 = vertex colour 1.
-  <map>/map.json              {pieces, materials {name: {shader, tex {sampler: file}, wrap {sampler: [u, v]}, floats,
-                              colors}}, collision, doors, decor, spawn, light}
+  world/<chunk>/ground.glb    the piece's model: one mesh per material, vertices in world metres (Let's Go cm / 100 +
+                              the area offset; same axes: +x east, -z north, +y up). TEXCOORD_0..2 = Let's Go's UV sets
+                              1..3 (glTF TEXCOORD_2 arrives in Godot as CUSTOM0), COLOR_0 = vertex colour 1.
+  world/<chunk>/door_N.glb, decor_N.glb   the zone's doors and placed models (buildmodel.gfpak), placed in the world
+  world/<chunk>/chunk.json    {materials {name: {shader, tex {sampler: file}, wrap, floats, colors}}, walk (grid from
+                              the piece's floor / wall collision), attrs, doors, decor, people, spots, bounds}
+  world/index.json            {chunks {id: {area, bounds (model x0 z0 x1 z1), walk bounds, doors}}, spawn, light}
+  <room>/map.json + .glb      a building's floors (rooms are their own little maps, entered through doors)
   manifest.json               every file with its size and sha1 (the app downloads by it)
 
 Let's Go's data used (all checked on Pallet Town):
@@ -36,11 +41,7 @@ from sv_model import Glb                              # noqa: E402
 
 CM = 0.01
 BLOCKING = ('col_wall', 'col_sky', 'col_water', 'col_jump')
-# Let's Go pieces seen from Pallet (same area coordinates): the town, the sea round it, Route 1 north, Route 21 south.
-MAPS = {
-    'town001': {'area': 'area02', 'pieces': ['town001_00', 'sea_00', 'road001_00', 'road021_00'],
-                'rooms': ['t001r01', 't001r02', 't001r03'], 'name': 'Pallet Town'},
-}
+ROOMS = ['t001r01', 't001r02', 't001r03']     # Pallet's buildings (more as the towns come)
 
 
 def textures_from(pack):
@@ -92,8 +93,11 @@ def read_col(data):
     base = 0
     for mesh in r.vec_table(2):
         p, n = mesh.vec_raw(2)
-        v = np.frombuffer(mesh.b, '<f4', n // 4, p).reshape(-1, 3) * CM     # a byte vector of x y z floats
-        for part in mesh.vec_table(0):
+        parts = mesh.vec_table(0)
+        top = max([int(np.frombuffer(pt.b, '<u2', pt.vec_raw(1)[1], pt.vec_raw(1)[0]).max(initial=0)) for pt in parts] + [0])
+        stride = 16 if n // 16 == top + 1 and n % 16 == 0 else 12        # encounter areas store x y z w
+        v = np.frombuffer(mesh.b, '<f4', n // 4, p).reshape(-1, stride // 4)[:, :3] * CM   # a byte vector of floats
+        for part in parts:
             a = part.scalar(0, 'I')
             q, k = part.vec_raw(1)
             idx = np.frombuffer(part.b, '<u2', k, q).astype(np.int64)
@@ -203,71 +207,93 @@ def lights(romfs, kind='default'):
     return out
 
 
-def convert_map(romfs, out, key):
-    import lge_kanto_towns as T
-    spec = MAPS[key]
-    area = spec['area']
-    F = os.path.join(romfs, 'bin/archive/field')
-    W = Writer(out)
-    area_tex = textures_from(la_gfpak.Pack(os.path.join(F, area + '.gfpak')))
-    bm = la_gfpak.Pack(os.path.join(F, 'buildmodel.gfpak'))
-    bm_tex = textures_from(bm)
-    md = os.path.join(out, key)
-    os.makedirs(md, exist_ok=True)
-    info = {'name': spec['name'], 'pieces': [], 'collision': {}, 'doors': [], 'decor': [], 'people': [], 'spots': []}
-    floor_v, floor_t, floor_a, wall_v, wall_t = [], [], [], [], []
-    attr_names = []
-    for piece in spec['pieces']:
-        pk = la_gfpak.Pack(os.path.join(F, area, piece + '.gfpak'))
-        texs = dict(area_tex)
-        texs.update(textures_from(pk))
-        ids = W.model(pk.data(0), texs, os.path.join(md, piece + '.glb'))
-        if ids:
-            info['pieces'].append({'file': key + '/' + piece + '.glb', 'meshes': ids})
-        for i in range(1, len(pk.entries)):
-            d = pk.data(i)
+_ZONES = None
+
+
+def zone_table(romfs):
+    """{zone collision path: zone table} for every zone in placement.gfpak (one FlatBuffer per area, root 0 = zones)."""
+    global _ZONES
+    if _ZONES is None:
+        import lge_kanto_towns as T
+        _ZONES = {}
+        p = la_gfpak.Pack(os.path.join(romfs, 'bin/archive/field/placement.gfpak'))
+        for i in range(len(p.entries)):
             try:
-                names, v, t, a = read_col(d)
+                zs = sv_fb.root(p.data(i)).vec_table(0)
             except Exception:
                 continue
-            if not len(t) or not names:
-                continue
-            if any(n in ('col_ground', 'col_grass', 'col_sea') for n in names) and not any(n == 'col_wall' for n in names):
-                for n in names:
-                    if n not in attr_names:
-                        attr_names.append(n)
-                base = sum(len(x) for x in floor_v)
-                floor_v.append(v); floor_t.append(t + base)
-                floor_a += [attr_names.index(names[k]) if k < len(names) else 0 for k in a]
-            elif any(n in BLOCKING for n in names):
-                # walls, invisible walls (col_sky: round houses and fences), the water's edge (col_water, until
-                # surfing) and ledges (col_jump: one-way in the game, solid here for now) block; col_safety doesn't
-                keep = [k for k, n in enumerate(names) if n in BLOCKING]
-                sel = [j for j, k in enumerate(a) if k in keep]
-                base = sum(len(x) for x in wall_v)
-                wall_v.append(v); wall_t.append(t[sel] + base)
-    fv = np.concatenate(floor_v) if floor_v else np.zeros((0, 3))
-    wv = np.concatenate(wall_v) if wall_v else np.zeros((0, 3))
-    info['collision'] = {'attrs': attr_names,
-                         'floor': {'v': np.round(fv, 3).ravel().tolist(), 't': np.concatenate(floor_t).ravel().tolist() if floor_t else [],
-                                   'a': floor_a},
-                         'wall': {'v': np.round(wv, 3).ravel().tolist(), 't': np.concatenate(wall_t).ravel().tolist() if wall_t else []}}
-    # placements
-    for ar, town, z in T.zones(romfs):
-        if town != key:
+            for z in zs:
+                zp = next((x for x in T.find_strings(z) if x.endswith('_zone.gfbcol')), None)
+                if zp:
+                    _ZONES[zp] = z
+    return _ZONES
+
+
+def layout():
+    return json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'game/data/kanto_layout.json')))['areas']
+
+
+def convert_piece(romfs, out, area, piece, offset, W, area_tex, bm, bm_tex):
+    """One Let's Go piece (bin/archive/field/<area>/<piece>.gfpak) as one world chunk, in world metres: the area's
+    offset from kanto_layout.json (cm) + the piece's own coordinates."""
+    import lge_kanto_towns as T
+    F = os.path.join(romfs, 'bin/archive/field')
+    ox, oz = offset
+    off = np.array([ox, 0.0, oz]) * CM
+    cid = piece[:-3] if piece.endswith('_00') else piece
+    md = os.path.join(out, 'world', cid)
+    os.makedirs(md, exist_ok=True)
+    W.mats = {}
+    pk = la_gfpak.Pack(os.path.join(F, area, piece + '.gfpak'))
+    texs = dict(area_tex)
+    texs.update(textures_from(pk))
+    ch = {'id': cid, 'area': area, 'pieces': [], 'doors': [], 'decor': [], 'people': [], 'spots': []}
+    ids = W.model(pk.data(0), texs, os.path.join(md, 'ground.glb'), place=((ox, 0, oz), (0, 0, 0), (1, 1, 1)))
+    if ids:
+        ch['pieces'].append({'file': 'world/%s/ground.glb' % cid})
+    fv, ft, fa, wv, wt, attr_names = [], [], [], [], [], []
+    for i in range(1, len(pk.entries)):
+        try:
+            names, v, t, a = read_col(pk.data(i))
+        except Exception:
             continue
+        if not len(t) or not names:
+            continue
+        v = v + off
+        if any(n in ('col_ground', 'col_grass', 'col_sea', 'col_sand', 'col_tile', 'col_water') for n in names) \
+                and not any(n in ('col_wall', 'col_sky') for n in names):
+            for n in names:
+                if n not in attr_names:
+                    attr_names.append(n)
+            base = sum(len(x) for x in fv)
+            fv.append(v); ft.append(t + base)
+            fa += [attr_names.index(names[k]) if k < len(names) else 0 for k in a]
+        elif any(n in BLOCKING for n in names):
+            # walls, invisible walls (col_sky: round houses, fences, the map's edge), the water's edge (col_water,
+            # until surfing) and ledges (col_jump: one-way in the game, solid here for now) block; col_safety doesn't
+            keep = [k for k, n in enumerate(names) if n in BLOCKING]
+            sel = [j for j, k in enumerate(a) if k in keep]
+            base = sum(len(x) for x in wv)
+            wv.append(v); wt.append(t[sel] + base)
+    FV = np.concatenate(fv) if fv else np.zeros((0, 3))
+    WV = np.concatenate(wv) if wv else np.zeros((0, 3))
+    FT = np.concatenate(ft) if ft else np.zeros((0, 3), int)
+    WT = np.concatenate(wt) if wt else np.zeros((0, 3), int)
+    ch['walk'] = walk_grid(FV, FT, fa, attr_names, WV, WT)
+    ch['attrs'] = attr_names
+    z = zone_table(romfs).get('bin/field/model/%s/%s_zone.gfbcol' % (area, piece))
+    to_w = lambda p: [round(p[0] * CM + off[0], 3), round(p[1] * CM, 3), round(p[2] * CM + off[2], 3)]
+    if z is not None:
         for e in T.vec(z, 4):
             pos, rot = T.transform(e)
             ss = T.find_strings(e)
-            dest = next((s for s in ss if not s.startswith('bin/')), None)
             mdl = next((s for s in ss if s.endswith('.gfbmdl')), None)
-            door = {'pos': [round(x * CM, 3) for x in pos], 'rot': rot, 'dest': dest}
+            door = {'pos': to_w(pos), 'rot': rot, 'dest': next((s for s in ss if not s.startswith('bin/')), None)}
             if mdl:
-                stem = os.path.basename(mdl)[:-7]
-                fn = '%s/%s_%d.glb' % (key, stem, len(info['doors']))
-                if W.model(bm.file(mdl), bm_tex, os.path.join(out, fn), place=(pos, rot, (1, 1, 1)), prefix=''):
+                fn = 'world/%s/door_%d.glb' % (cid, len(ch['doors']))
+                if W.model(bm.file(mdl), bm_tex, os.path.join(out, fn), place=((pos[0] + ox, pos[1], pos[2] + oz), rot, (1, 1, 1))):
                     door['model'] = fn
-            info['doors'].append(door)
+            ch['doors'].append(door)
         for sec in (2, 5):
             for e in T.vec(z, sec):
                 pos, rot = T.transform(e)
@@ -277,31 +303,107 @@ def convert_map(romfs, out, key):
                 mdl = next((s for s in ss if s.endswith('.gfbmdl')), None)
                 if not mdl:
                     continue
-                stem = os.path.basename(mdl)[:-7]
-                fn = '%s/%s_%d.glb' % (key, stem, len(info['decor']))
+                enc = next((s for s in ss if '_enc' in s and s.endswith('.gfbcol')), None)
+                if enc:
+                    # tall grass: Let's Go grows one clump of the model in every 1 m square of the encounter area
+                    stem = os.path.basename(mdl)[:-7]
+                    fn = 'world/%s/%s.glb' % (cid, stem)
+                    if not os.path.isfile(os.path.join(out, fn)):
+                        W.model(bm.file(mdl), bm_tex, os.path.join(out, fn))
+                    cells = enc_cells(os.path.join(romfs, enc), pos, rot)
+                    ch.setdefault('grass', {}).setdefault(fn, []).extend(
+                        [[round(x * CM + off[0], 3), round(y * CM, 3), round(zz * CM + off[2], 3)] for x, y, zz in cells])
+                    continue
+                fn = 'world/%s/decor_%d.glb' % (cid, len(ch['decor']))
                 try:
-                    if W.model(bm.file(mdl), bm_tex, os.path.join(out, fn), place=(pos, rot, sc)):
-                        info['decor'].append({'file': fn, 'pos': [round(x * CM, 3) for x in pos], 'model': stem})
+                    if W.model(bm.file(mdl), bm_tex, os.path.join(out, fn), place=((pos[0] + ox, pos[1], pos[2] + oz), rot, sc)):
+                        ch['decor'].append({'file': fn, 'pos': to_w(pos), 'model': os.path.basename(mdl)[:-7]})
                 except KeyError:
                     print('no model', mdl)
         for e in T.vec(z, 1):
             pos, rot = T.transform(e)
             if any(pos):
-                info['people'].append({'pos': [round(x * CM, 3) for x in pos], 'rot': rot})
+                ch['people'].append({'pos': to_w(pos), 'rot': rot})
         for e in T.vec(z, 17):
             pos, rot = T.transform(e)
-            info['spots'].append({'pos': [round(x * CM, 3) for x in pos]})
-    info['walk'] = walk_grid(fv, np.concatenate(floor_t) if floor_t else np.zeros((0, 3), int), floor_a, attr_names,
-                             wv, np.concatenate(wall_t) if wall_t else np.zeros((0, 3), int))
-    info['light'] = lights(romfs)
-    # spawn: in front of the player's house door (the first door, t001r01), one metre south
-    d0 = next((d for d in info['doors'] if d['dest'] == spec['rooms'][0]), info['doors'][0] if info['doors'] else None)
-    info['spawn'] = [d0['pos'][0], 0.0, d0['pos'][2] + 1.2] if d0 else [20.0, 0.0, 15.0]
-    info['materials'] = {k: v for k, v in W.mats.items()}
-    json.dump(info, open(os.path.join(md, 'map.json'), 'w'), separators=(',', ':'))
-    print('%s: %d pieces, %d materials, %d textures, %d floor / %d wall triangles, %d doors, %d decor' % (
-        key, len(info['pieces']), len(W.mats), len(W.tex_written), len(floor_a), sum(len(t) for t in wall_t),
-        len(info['doors']), len(info['decor'])))
+            ch['spots'].append({'pos': to_w(pos)})
+    ch['materials'] = W.mats
+    allv = [x for x in (FV, ) if len(x)]
+    if ch['walk']:
+        w = ch['walk']
+        ch['bounds'] = [w['origin'][0], w['origin'][1], w['origin'][0] + w['w'] * w['cell'], w['origin'][1] + w['h'] * w['cell']]
+    json.dump(ch, open(os.path.join(md, 'chunk.json'), 'w'), separators=(',', ':'))
+    print('%s: %d materials, %d floor / %d wall triangles, %d doors, %d decor' % (
+        cid, len(W.mats), len(fa), len(WT), len(ch['doors']), len(ch['decor'])))
+    return ch
+
+
+def enc_cells(path, pos, rot):
+    """The 1 m squares (centres, cm, placed by the entry's transform) an encounter area's triangles cover."""
+    if not os.path.isfile(path):
+        return []
+    names, v, t, a = read_col(open(path, 'rb').read())
+    v = v / CM
+    R = euler_q(*[math.radians(x) for x in rot])
+    out = set()
+    for tri in t:
+        p = v[tri]
+        for gx in range(int(math.floor(p[:, 0].min() / 100)), int(math.ceil(p[:, 0].max() / 100))):
+            for gz in range(int(math.floor(p[:, 2].min() / 100)), int(math.ceil(p[:, 2].max() / 100))):
+                cx, cz = gx * 100 + 50, gz * 100 + 50
+                (ax, _, az), (bx, _, bz), (qx, _, qz) = p
+                d = (bz - qz) * (ax - qx) + (qx - bx) * (az - qz)
+                if abs(d) < 1e-6:
+                    continue
+                l1 = ((bz - qz) * (cx - qx) + (qx - bx) * (cz - qz)) / d
+                l2 = ((qz - az) * (cx - qx) + (ax - qx) * (cz - qz)) / d
+                if l1 >= -1e-3 and l2 >= -1e-3 and 1 - l1 - l2 >= -1e-3:
+                    out.add((cx, cz))
+    res = []
+    for cx, cz in sorted(out):
+        w = R @ np.array([cx, 0.0, cz]) + np.array(pos)
+        res.append((float(w[0]), float(w[1]), float(w[2])))
+    return res
+
+
+def model_bounds(glb):
+    b = open(glb, 'rb').read()
+    n = struct.unpack_from('<I', b, 12)[0]
+    j = json.loads(b[20:20 + n])
+    lo, hi = np.full(3, 1e9), np.full(3, -1e9)
+    for m in j['meshes']:
+        a = j['accessors'][m['primitives'][0]['attributes']['POSITION']]
+        lo = np.minimum(lo, a['min']); hi = np.maximum(hi, a['max'])
+    return lo, hi
+
+
+def convert_world(romfs, out, areas):
+    """Every piece of the given Let's Go areas as world chunks + world/index.json (bounds per chunk: the scene streams
+    the chunks near the player)."""
+    F = os.path.join(romfs, 'bin/archive/field')
+    lay = layout()
+    bm = la_gfpak.Pack(os.path.join(F, 'buildmodel.gfpak'))
+    bm_tex = textures_from(bm)
+    W = Writer(out)
+    idx_path = os.path.join(out, 'world', 'index.json')
+    index = json.load(open(idx_path)) if os.path.isfile(idx_path) else {'chunks': {}}
+    for area in areas:
+        area_tex = textures_from(la_gfpak.Pack(os.path.join(F, area + '.gfpak')))
+        import glob
+        for pk in sorted(glob.glob(os.path.join(F, area, '*_00.gfpak'))):
+            piece = os.path.basename(pk)[:-6]
+            ch = convert_piece(romfs, out, area, piece, lay[area], W, area_tex, bm, bm_tex)
+            lo, hi = model_bounds(os.path.join(out, 'world', ch['id'], 'ground.glb'))
+            index['chunks'][ch['id']] = {'area': area, 'bounds': [round(float(lo[0]), 2), round(float(lo[2]), 2),
+                                                                  round(float(hi[0]), 2), round(float(hi[2]), 2)],
+                                         'walk': ch.get('bounds'), 'doors': [d['dest'] for d in ch['doors']]}
+            if ch['id'] == 'town001':
+                d0 = next((d for d in ch['doors'] if d['dest'] == 't001r01'), None)
+                if d0:
+                    index['spawn'] = [d0['pos'][0], 0.0, round(d0['pos'][2] + 1.2, 3)]
+    index['light'] = lights(romfs)
+    index['offsets'] = lay
+    json.dump(index, open(idx_path, 'w'), indent=1)
 
 
 def walk_grid(fv, ft, fa, attrs, wv, wt, cell=0.25, radius=0.3):
@@ -441,8 +543,9 @@ def manifest(out):
 
 if __name__ == '__main__':
     romfs, out = sys.argv[1], sys.argv[2]
-    for k in sys.argv[3:] or list(MAPS):
-        convert_map(romfs, out, k)
-        for room in MAPS[k].get('rooms', []):
+    areas = sys.argv[3:] or ['area02']
+    convert_world(romfs, out, areas)
+    for room in ROOMS:
+        if os.path.isdir(os.path.join(romfs, 'bin/field/model', room)):
             convert_room(romfs, out, room)
     manifest(out)

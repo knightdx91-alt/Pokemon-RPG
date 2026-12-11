@@ -9,7 +9,7 @@
 #
 # Usage: tools/build_android.sh [--app wayfarer|pokemon] [--bump] [--no-upload]
 #   --app        which app (default wayfarer). "pokemon" = the separate "Pokémon" app: export preset "Android Pokemon"
-#                (feature tag pokemon, com.knightdx91.pokemon), version in game/pokemon_version.cfg, published under
+#                (feature tag pokemon, com.pokemon.world), version in game/pokemon_version.cfg, published under
 #                pokemon/ in the bucket (pokemon/pokemon.apk + pokemon/version.json). Same signing key.
 #   --bump       raise version code by 1 and the patch number of the name, in game/version.cfg
 #   --no-upload  build only

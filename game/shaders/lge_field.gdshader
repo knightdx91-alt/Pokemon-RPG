@@ -8,7 +8,9 @@
 //    RimLight_Min / Max / Strength over 1 - N.V. LightProjMap (cloud01) = slow cloud shadows over the lit side.
 //  - Vertex colour 1 multiplies the albedo (baked shade: its darkest values lean to the shadow colour).
 //  - mode: 0 object / default, 1 ground (grass + soil, border mask), 2 cliff / rock, 3 tree canopy, 4 lawn edge,
-//    5 grass blades, 6 grass strip, 7 window, 8 sea, 9 wave, 10 character.
+//    5 grass blades, 6 grass strip, 7 window, 8 sea, 9 wave, 10 character, 11 encounter grass (FieldEncGrassShader01:
+//    its toon table is all white, so tall grass is never shaded; LightColor x Texture02 lights the blade tips).
+//  Grass / leaf cards are drawn two-sided with an upward normal (pk_material.gd makes that copy of this shader).
 shader_type spatial;
 render_mode depth_draw_opaque, cull_back, diffuse_lambert, specular_disabled;
 
@@ -26,6 +28,7 @@ uniform bool has_t1 = false;
 uniform bool has_t2 = false;
 uniform bool has_light_toon = false;
 uniform bool use_vcol = true;
+uniform bool up_normal = false;   // grass cards: lit as the ground under them
 uniform int m0_uv = 1;            // which UV set the mask reads (0, 1, 2)
 uniform float alpha_cut = 0.0;    // > 0: cut-out
 uniform vec3 shadow_color = vec3(0.235, 0.361, 0.391);   // linear, as the material stores it
@@ -41,14 +44,16 @@ uniform vec4 scroll = vec4(0.0);               // water: tex01 / tex02 speeds
 uniform float cloud_scale = 0.5;
 uniform float cloud_amount = 0.35;
 uniform float time_of_day = 1.0;               // 1 day, lerps the light toward the evening tint below
-uniform vec3 evening = vec3(1.0, 0.72, 0.5);
+uniform vec3 evening = vec3(1.0, 0.62, 0.4);   // ours: Let's Go has no evening (no clock); asked for as a check
 
 varying vec3 v_world;
+varying vec2 v_uv3;    // Let's Go's third UV set (glTF TEXCOORD_2 -> CUSTOM0)
 varying vec3 v_hi;       // highlight albedo (lit-top colour) - base albedo
 varying float v_lit_mul;
 
 void vertex() {
 	v_world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	v_uv3 = CUSTOM0.xy;
 }
 
 vec2 uvset(int k, vec2 a, vec2 b, vec2 c) {
@@ -58,7 +63,7 @@ vec2 uvset(int k, vec2 a, vec2 b, vec2 c) {
 void fragment() {
 	vec2 u0 = UV;
 	vec2 u1 = UV2;
-	vec2 u2 = CUSTOM0.xy;
+	vec2 u2 = v_uv3;
 	vec3 col = vec3(1.0);
 	float alpha = 1.0;
 	v_hi = vec3(0.0);
@@ -72,10 +77,10 @@ void fragment() {
 			v_hi = texture(t1, u0 * uv_b.xy + uv_b.zw).rgb - col;
 		}
 	} else if (mode == 1) {
-		float g = texture(m1, v_world.xz * 0.05).r;
+		float g = texture(m1, u1).r;                       // GrassBlendTex on UV set 2: large soft patches
 		vec3 grass = mix(texture(t0, u0).rgb, texture(t1, u0).rgb, g);
 		vec3 soil = mix(texture(t2, u0).rgb, texture(t3, u0).rgb, g);
-		float m = texture(m0, uvset(m0_uv, u0, u1, u2)).a;
+		float m = texture(m0, u2).a;                       // BlendTex (edge-strip atlas) on UV set 3
 		col = mix(soil, grass, m);
 	} else if (mode == 2) {
 		vec3 rock = texture(t0, uvset(m0_uv == 2 ? 1 : 0, u0, u1, u2)).rgb;
@@ -113,6 +118,10 @@ void fragment() {
 		col = mix(color_a, color_b, clamp(fres + 0.25, 0.0, 1.0));
 		col += vec3(max(n1, n2)) * 0.35;
 		vc = vec4(1.0);
+	} else if (mode == 11) {
+		vec4 a = texture(t0, u0);
+		alpha = a.a;
+		col = a.rgb + light_color * texture(t1, u0).r;
 	} else if (mode == 9) {
 		vec4 a = texture(t0, u0 + scroll.xy * TIME * 0.02);
 		col = vec3(1.0);
@@ -120,6 +129,9 @@ void fragment() {
 	}
 	col *= vc.rgb;
 	ALBEDO = col;
+	if (up_normal) {
+		NORMAL = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
+	}
 	if (alpha_cut > 0.0) {
 		ALPHA = alpha;
 		ALPHA_SCISSOR_THRESHOLD = alpha_cut;
@@ -137,7 +149,8 @@ void light() {
 	float t = texture(toon, vec2(clamp(ndl * 0.5 + 0.5, 0.01, 0.99), 0.5)).r;
 	float lit = t * ATTENUATION * v_lit_mul;
 	vec3 tint = mix(evening, vec3(1.0), time_of_day);
-	vec3 c = mix(shadow_color, tint, lit);
+	vec3 sh = mix(shadow_color * vec3(0.72, 0.62, 0.95), shadow_color, time_of_day);
+	vec3 c = mix(sh, tint, lit);
 	DIFFUSE_LIGHT += c * LIGHT_COLOR / PI;
 	if (has_light_toon) {
 		float h = texture(light_toon, vec2(clamp(ndl * 0.5 + 0.5, 0.01, 0.99), 0.5)).r * ATTENUATION;

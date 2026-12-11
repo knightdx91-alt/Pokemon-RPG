@@ -1813,3 +1813,40 @@ git works).
   committed pipeline's kanto.npz may predate it. Filler west of Viridian: x -608..-520, z -335..20.
 - `tools/wild_recipes/zone_playtest.gd -- <report> <zone>` = the zone part of the Pallet play test for any zone.
 - ⚠️ Don't `git stash` while a Godot render is starting: the game reads world.json / the layout at start.
+
+## 🟡 The "Pokémon" app (11 Dec 2026, a second app in the same Godot project; step 1 = Pallet Town + Route 1)
+- Owner: a separate Android app "Pokémon" (package com.pokemon.world) installed beside The Wayfarer's Road. Kanto in Let's Go
+  Eevee's OWN look (its maps, buildings, colours), ONE open world (no screens between towns / routes; buildings are rooms through
+  doors), reusing Wayfarer's systems later (Z-A menus, real-time battles, Pokémon models, intro). Johto etc. later from their own
+  games' layouts in Let's Go's kit. Pieces Let's Go lacks may come from other Switch games: list them in tools/pokemon/borrowed.md.
+  Field abilities (Secret Techniques, surf, ride, fly) = Let's Go's own HOW + animations, our WHEN (any Pokémon able to do it):
+  design note tools/pokemon/field_abilities.md BEFORE building them (not written yet).
+- App shell: export preset "Android Pokemon" (custom feature `pokemon`); project.godot `.pokemon` overrides (main scene
+  scenes/pk_title.tscn, name, own desktop user dir); game/pokemon_version.cfg; scripts/version.gd has CODE_WR / CODE_PK and picks by
+  OS.has_feature("pokemon"); updater.gd's channel = public bucket pokemon/ (pokemon/version.json, pokemon/pokemon.apk).
+  `tools/build_android.sh --app pokemon [--bump]` builds it with the same signing key. Wayfarer's build is unchanged (default).
+- Assets (NEVER in this repo): `python3 tools/lge_field.py <Let's Go romfs> <out> area02` + `python3 tools/lge_chara.py <romfs> <out>`
+  -> <out>/{tex/*.png, world/<chunk>/{ground.glb, door_N.glb, decor_N.glb, enc_grass0N.glb, chunk.json}, world/index.json,
+  t001r0N/ (rooms), chara/lge_hero|lge_heroine.glb, manifest.json}. Published under the public bucket's pokemon/assets/v1/ (a lane
+  session can't upload there: stage in the private bucket pokemon/release/<version>/ and the parent publishes). The app downloads
+  them into user://pk/v1 (scripts/pk_assets.gd, by manifest size). Let's Go files needed (private bucket lets_go_eevee/romfs/):
+  bin/archive/field/{area02.gfpak, area02/*, placement.gfpak, buildmodel.gfpak, t001r0N.gfpak}, bin/field/model/{area02,t001r0N},
+  bin/field/draw_env, bin/archive/chara/data/tr/tr000{1,2}_*.gfpak (`r2_private.py down` for folders, `get` for single files).
+  Oodle: ~/tools/ooz/libooz.so (built from powzix/ooz with a stdafx.h shim, kraken.cpp cut before `#define SAFE_SPACE`).
+- Formats found: a field piece pack = 0 GFBMDL, 1 material colour anim, 2 anim cfg, 3 floor .gfbcol (col_ground / grass / sea /
+  sand / tile), 4 wall .gfbcol (col_wall, col_sky = invisible walls round houses / edges, col_water, col_jump = ledges, col_safety).
+  GFBCOL = FlatBuffer {0 attribute names, 2 meshes {0 parts {0 attribute, 1 u16 indices}, 2 BYTE vector of floats (xyz, or xyzw in
+  encounter areas)}, 3 bbox}. Tall grass: placement zone section 5 entries carrying an `_encNN.gfbcol` + enc_grassNN.gfbmdl = one
+  clump per 1 m square of that area (the converter writes chunk "grass" cell lists; MultiMesh at run time). Lights:
+  bin/field/draw_env/<kind>/EnvDirLight1.gfblt (sun direction 0.537 -0.769 -0.348). Let's Go has no exefs in the private backup, so
+  its camera is FITTED to a real screenshot (pk_field.gd CAM_*), not read.
+- Look: shaders/lge_field.gdshader + scripts/pk_material.gd per Let's Go shader family (FieldGround/Cliff/Rock/Default/Object/Tree/
+  Grass/EncGrass/Window/Water): ShadowToonTable ramp over N.L lerps Shadow_Color (teal) -> lit, lightToonTable highlight, rim,
+  cloud shadows (LightProjMap). Ground: GrassBlendTex on UV set 2, BlendTex alpha (edge-strip atlas) on UV set 3 (uv set 3 reaches
+  Godot as CUSTOM0, read in vertex()). The BNSH shader code isn't decoded: the combine is read from the data and fitted by eye.
+  Characters: Let's Go's L0ColTex (+ eye iris L1ColTex over it, AmbientTex G channel softened as AO), converted through
+  tools/swsh_models.convert (Sword/Shield's format).
+- Runtime: scenes/pk_title.tscn (Wayfarer's Z-A title, "POKéMON"), scenes/pk_field.tscn (scripts/pk_field.gd: chunks streamed
+  within LOAD_R of the player, walk grids from Let's Go's collision, doors north into rooms / south out, stairs). Save
+  user://pk_save.json. Pictures: `xvfb-run -a -s "-screen 0 1280x720x24" ~/tools/godot --rendering-driver vulkan --rendering-method
+  mobile --path game -s ../tools/pk_tour.gd -- <out> 1280 720 [room]` (needs the assets copied into user://pk/v1 first).

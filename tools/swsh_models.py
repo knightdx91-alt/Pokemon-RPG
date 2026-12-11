@@ -251,6 +251,23 @@ def color_change(img, msk, colors):
     return Image.fromarray(np.clip(a * 255 + 0.5, 0, 255).astype(np.uint8), 'RGBA')
 
 
+def lge_chara_albedo(m, maps, texs, src):
+    """Let's Go characters (CharaDefaultShader / CharaEyeShader): the eye's iris layer (L1ColTex) over the eye white by
+    its alpha, and the baked ambient occlusion (AmbientTex: G = occlusion; R ~0 and B = 128 hold other data) multiplied in."""
+    from PIL import Image, ImageChops
+    src = src.convert('RGBA')
+    l1 = texs.get(maps.get('L1ColTex'))
+    if (m.string(1) or '') == 'CharaEyeShader' and l1 is not None:
+        l1 = l1.convert('RGBA').resize(src.size)
+        src = Image.alpha_composite(src, l1)
+    amb = texs.get(maps.get('AmbientTex'))
+    if amb is not None and maps.get('AmbientTex') != 'chara_d_ambient':
+        a = amb.convert('RGB').split()[1].resize(src.size).point(lambda v: 96 + v * 159 // 255)   # softened: it shades the ambient part only
+        rgb = ImageChops.multiply(src.convert('RGB'), Image.merge('RGB', (a, a, a)))
+        src = Image.merge('RGBA', (*rgb.split(), src.split()[3]))
+    return src
+
+
 def convert(pack_path, out_glb, shiny=False, pack=None, stem=None, motions=None, bake_uv=False, tint=None):
     """pack / stem / motions: another pack layout (swsh_trainers.py: model + animation packs merged, motions named
     fi0001_wait01_loop...). bake_uv: put each material's static UV cell on the material (KHR_texture_transform), for
@@ -323,12 +340,14 @@ def convert(pack_path, out_glb, shiny=False, pack=None, stem=None, motions=None,
             mat_index[mi] = len(g.mats) - 1
             return mat_index[mi]
         maps = {t.string(0): tex_names[t.scalar(1, 'I')] for t in m.vec_table(11) if t.scalar(1, 'I') < len(tex_names)}
-        col = maps.get('Col0Tex')
+        col = maps.get('Col0Tex') or maps.get('L0ColTex')         # Let's Go characters: L0ColTex
         switches = {sw.string(0): sw.scalar(1, 'B') for sw in m.vec_table(12)}
         lay = maps.get('LyCol0Tex') if switches.get('Layer1Enable') else None
         if col in texs:
-            mu, mv = (x == 2 for x in col_wrap(m))
+            mu, mv = (x == 2 for x in col_wrap(m, 'Col0Tex' if 'Col0Tex' in maps else 'L0ColTex'))
             src = texs[col]
+            if 'L0ColTex' in maps:
+                src = lge_chara_albedo(m, maps, texs, src)
             key = '%s_%d%d' % (col, mu, mv)
             msk = maps.get('Col0ColChangeTex')
             if switches.get('UseCol0ColorChange') and msk in texs:     # trainers / townsfolk: tints baked in
