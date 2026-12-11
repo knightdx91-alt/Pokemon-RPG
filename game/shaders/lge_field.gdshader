@@ -28,7 +28,8 @@ uniform bool has_t1 = false;
 uniform bool has_t2 = false;
 uniform bool has_light_toon = false;
 uniform bool use_vcol = true;
-uniform bool up_normal = false;   // grass cards: lit as the ground under them
+uniform bool up_normal = false;
+uniform float glow_gain = 0.0;     // > 0: an added light cone (bm_comlight), its picture x this   // grass cards: lit as the ground under them
 uniform int m0_uv = 1;            // which UV set the mask reads (0, 1, 2)
 uniform float alpha_cut = 0.0;    // > 0: cut-out
 uniform vec3 shadow_color = vec3(0.235, 0.361, 0.391);   // linear, as the material stores it
@@ -128,6 +129,9 @@ void fragment() {
 		alpha = a.r * a.a;
 	}
 	col *= vc.rgb;
+	if (glow_gain > 0.0) {
+		col *= glow_gain * alpha;
+	}
 	ALBEDO = col;
 	if (up_normal) {
 		NORMAL = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);

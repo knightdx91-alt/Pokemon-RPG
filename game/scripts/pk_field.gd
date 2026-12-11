@@ -30,7 +30,7 @@ var map := {}                  # in a room: its map.json
 var key := "world"             # "world" or the room's id
 var chunks := {}               # id -> {node, data, walk, height, wo, cell, w, h}
 var _loading := {}
-var _arrived := Vector3.INF     # where a door put us: doors wait until we step 1.2 m away
+var _arrived := Vector3.INF     # where a door put us: doors wait until we step 0.6 m away
 var _fading := false
 var _fade: ColorRect
 var player: Node3D
@@ -86,6 +86,9 @@ func _ready() -> void:
 		map = m if typeof(m) == TYPE_DICTIONARY else {}
 	var p: Array = s.get("pos", [])
 	pos = Vector3(p[0], p[1], p[2]) if p.size() == 3 else _spawn()
+	if key != "world" and p.size() != 3:
+		pos = _room_arrival(key)
+		heading = PI
 	if s.has("arrive"):
 		var a: Array = s.arrive
 		pos = Vector3(a[0], 0, a[2])
@@ -355,7 +358,7 @@ func _check_doors(moving: Vector3) -> void:
 	if _fading:
 		return
 	if _arrived != Vector3.INF:
-		if Vector2(pos.x - _arrived.x, pos.z - _arrived.z).length() > 1.2:
+		if Vector2(pos.x - _arrived.x, pos.z - _arrived.z).length() > 0.6:
 			_arrived = Vector3.INF
 		return
 	for d in _doors():
@@ -384,7 +387,7 @@ func _room_arrival(room: String) -> Vector3:
 	if typeof(j) == TYPE_DICTIONARY:
 		for d in j.get("doors", []):
 			if String(d.get("dest", "")).begins_with("area"):
-				return Vector3(d.pos[0], 0, d.pos[2] - 0.8)
+				return Vector3(d.pos[0], 0, d.pos[2] - 1.3)
 	return Vector3.ZERO
 
 func _town_arrival(room: String) -> Vector3:

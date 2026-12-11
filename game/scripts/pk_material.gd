@@ -6,7 +6,15 @@ extends RefCounted
 
 const SHADER := preload("res://shaders/lge_field.gdshader")
 static var _two_sided: Shader
+static var _glow: Shader
 
+## The light cones Let's Go lays over rooms and doorways (bm_comlight*): added on top, faint, unlit.
+static func glow() -> Shader:
+	if _glow == null:
+		_glow = Shader.new()
+		_glow.code = SHADER.code.replace("render_mode depth_draw_opaque, cull_back, diffuse_lambert, specular_disabled;",
+			"render_mode blend_add, depth_draw_never, cull_disabled, unshaded;")
+	return _glow
 ## The same shader, drawn from both sides (grass and leaf cards are single planes).
 static func two_sided() -> Shader:
 	if _two_sided == null:
@@ -14,7 +22,8 @@ static func two_sided() -> Shader:
 		_two_sided.code = SHADER.code.replace("cull_back", "cull_disabled")
 	return _two_sided
 const MODES := {
-	"FieldDefaultShader": 0, "FieldObjectShader": 0, "FieldObjectShader_Emission": 0, "FieldTreeShader01": 0,
+	"FieldDefaultShader": 0, "FieldObjectShader": 0, "FieldObjectShader_Emission": 0, "FieldObjectShader_room": 0,
+	"FieldTreeShader01": 0,
 	"FieldGroundShader01": 1, "FieldCliffShader01": 2, "FieldRockShader": 2,
 	"FieldTreeShader02": 3, "FieldTreeShader04": 3, "FieldTreeShader05": 3,
 	"FieldGrassShader01": 4, "FieldGrassShader02": 4, "FieldGrassShader04": 5, "FieldGrassShader05": 6,
@@ -118,6 +127,11 @@ static func build(m: Dictionary, A: PkAssets) -> ShaderMaterial:
 	elif mode == 0 and float(fl.get("Transparent", 1.0)) < 1.0:
 		cut = 0.5
 	sm.set_shader_parameter("alpha_cut", cut)
+	if "comlight" in String(tex.get("Texture01", "")):
+		sm.shader = glow()
+		sm.set_shader_parameter("alpha_cut", 0.0)
+		sm.set_shader_parameter("glow_gain", 0.22)
+		sm.render_priority = 2
 	if mode == 9:
 		sm.set_shader_parameter("alpha_cut", 0.0)
 		sm.render_priority = 1
