@@ -1,0 +1,74 @@
+extends SceneTree
+## Renders the "Pokémon" app's Pallet Town from fixed views (day and evening) for checking the look:
+##   xvfb-run -a ~/tools/godot --rendering-driver vulkan --rendering-method mobile --path game -s ../tools/pk_tour.gd -- <out dir> [w h]
+## Needs the converted assets in user://pk/v1 (tools/lge_field.py + tools/lge_chara.py output, copied there). Each view is
+## [name, camera position, look-at point] (Pallet's coordinates: metres, +x east, -z north) or "play" = the game camera.
+
+var out := "/tmp/pk_tour"
+var F: Node
+var frames := 0
+var views := [
+	["play_spawn", "play", Vector3.ZERO],
+	["overview_s", Vector3(20, 26, 52), Vector3(20, 0, 14)],
+	["houses", Vector3(19, 6, 16), Vector3(19, 1.5, 5)],
+	["lab", Vector3(22, 5, 22), Vector3(27, 2, 11)],
+	["north_route1", Vector3(20, 9, 8), Vector3(20, 1, -12)],
+	["south_shore", Vector3(20, 10, 20), Vector3(18, 0, 40)],
+	["low_street", Vector3(15, 1.6, 12), Vector3(24, 1.5, 3)],
+]
+var vi := 0
+var phase := 0
+var evening := false
+var cam: Camera3D
+
+func _initialize() -> void:
+	var args := OS.get_cmdline_user_args()
+	if args.size() > 0:
+		out = args[0]
+	if args.size() > 2:
+		root.size = Vector2i(int(args[1]), int(args[2]))
+	else:
+		root.size = Vector2i(1280, 720)
+	DirAccess.make_dir_recursive_absolute(out)
+
+func _process(_dt: float) -> bool:
+	frames += 1
+	if F == null and frames == 2:
+		var scr = load("res://scripts/pk_field.gd")
+		scr.start = {"gender": "boy"}
+		F = load("res://scenes/pk_field.tscn").instantiate()
+		root.add_child(F)
+		return false
+	if F == null or not F._ready_done:
+		if frames > 3000:
+			print("TIMEOUT: field never ready: ", F._label.text if F else "")
+			return true
+		return false
+	if cam == null:
+		cam = Camera3D.new()
+		cam.fov = 40
+		cam.far = 500
+		F.add_child(cam)
+	phase += 1
+	if phase == 1:
+		var v: Array = views[vi]
+		if typeof(v[1]) == TYPE_STRING:
+			F.cam.make_current()
+		else:
+			cam.position = v[1]
+			cam.look_at(v[2], Vector3.UP)
+			cam.make_current()
+		F.set_evening(evening)
+	if phase == 25:
+		var img := root.get_viewport().get_texture().get_image()
+		var nm := "%s/%s%s.png" % [out, views[vi][0], "_evening" if evening else ""]
+		img.save_png(nm)
+		print("saved ", nm)
+		phase = 0
+		vi += 1
+		if vi >= views.size():
+			if evening:
+				return true
+			evening = true
+			vi = 0
+	return false

@@ -1,0 +1,148 @@
+// Let's Go Pikachu / Eevee's field look for the "Pokémon" app (scripts/pk_material.gd fills it from each material's own
+// samplers, floats and colours, tools/lge_field.py). Let's Go's shaders themselves (BNSH, Maxwell code) aren't decoded:
+// how the inputs combine is read from the data and fitted to the game's look.
+//  - Lighting: one sun (bin/field/draw_env/default/EnvDirLight1); the lit fraction comes from the material's
+//    ShadowToonTable (a 1D ramp over N.L), times the shadow map, then lerps from Shadow_Color (Let's Go's teal shade,
+//    0.235 0.361 0.391 on almost every material) to full light. lightToonTable (lights only the top of N.L) adds
+//    lightColor or blends toward the material's highlight texture (Texture02 / HighlightMap). Rim light: RimColor,
+//    RimLight_Min / Max / Strength over 1 - N.V. LightProjMap (cloud01) = slow cloud shadows over the lit side.
+//  - Vertex colour 1 multiplies the albedo (baked shade: its darkest values lean to the shadow colour).
+//  - mode: 0 object / default, 1 ground (grass + soil, border mask), 2 cliff / rock, 3 tree canopy, 4 lawn edge,
+//    5 grass blades, 6 grass strip, 7 window, 8 sea, 9 wave, 10 character.
+shader_type spatial;
+render_mode depth_draw_opaque, cull_back, diffuse_lambert, specular_disabled;
+
+uniform int mode = 0;
+uniform sampler2D t0 : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D t1 : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D t2 : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D t3 : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D m0 : hint_default_white, filter_linear_mipmap, repeat_enable;   // border / alpha masks (alpha)
+uniform sampler2D m1 : hint_default_white, filter_linear_mipmap, repeat_enable;   // green_blend (red)
+uniform sampler2D toon : hint_default_white, filter_linear, repeat_disable;
+uniform sampler2D light_toon : hint_default_black, filter_linear, repeat_disable;
+uniform sampler2D cloud : hint_default_white, filter_linear_mipmap, repeat_enable;
+uniform bool has_t1 = false;
+uniform bool has_t2 = false;
+uniform bool has_light_toon = false;
+uniform bool use_vcol = true;
+uniform int m0_uv = 1;            // which UV set the mask reads (0, 1, 2)
+uniform float alpha_cut = 0.0;    // > 0: cut-out
+uniform vec3 shadow_color = vec3(0.235, 0.361, 0.391);   // linear, as the material stores it
+uniform vec3 light_color = vec3(0.0);
+uniform vec3 rim_color = vec3(0.0);
+uniform vec3 rim_color2 = vec3(0.0);
+uniform vec3 color_a = vec3(1.0);
+uniform vec3 color_b = vec3(1.0);
+uniform vec4 rim = vec4(1.0, 1.0, 0.0, 0.0);   // min, max, strength
+uniform vec4 uv_a = vec4(1.0, 1.0, 0.0, 0.0);  // Tex01 scale / translate
+uniform vec4 uv_b = vec4(1.0, 1.0, 0.0, 0.0);  // Tex02 scale / translate
+uniform vec4 scroll = vec4(0.0);               // water: tex01 / tex02 speeds
+uniform float cloud_scale = 0.5;
+uniform float cloud_amount = 0.35;
+uniform float time_of_day = 1.0;               // 1 day, lerps the light toward the evening tint below
+uniform vec3 evening = vec3(1.0, 0.72, 0.5);
+
+varying vec3 v_world;
+varying vec3 v_hi;       // highlight albedo (lit-top colour) - base albedo
+varying float v_lit_mul;
+
+void vertex() {
+	v_world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+
+vec2 uvset(int k, vec2 a, vec2 b, vec2 c) {
+	return k == 0 ? a : (k == 1 ? b : c);
+}
+
+void fragment() {
+	vec2 u0 = UV;
+	vec2 u1 = UV2;
+	vec2 u2 = CUSTOM0.xy;
+	vec3 col = vec3(1.0);
+	float alpha = 1.0;
+	v_hi = vec3(0.0);
+	v_lit_mul = 1.0;
+	vec4 vc = use_vcol ? COLOR : vec4(1.0);
+	if (mode == 0 || mode == 10) {
+		vec4 a = texture(t0, u0 * uv_a.xy + uv_a.zw);
+		col = a.rgb;
+		alpha = a.a;
+		if (has_t1) {
+			v_hi = texture(t1, u0 * uv_b.xy + uv_b.zw).rgb - col;
+		}
+	} else if (mode == 1) {
+		float g = texture(m1, v_world.xz * 0.05).r;
+		vec3 grass = mix(texture(t0, u0).rgb, texture(t1, u0).rgb, g);
+		vec3 soil = mix(texture(t2, u0).rgb, texture(t3, u0).rgb, g);
+		float m = texture(m0, uvset(m0_uv, u0, u1, u2)).a;
+		col = mix(soil, grass, m);
+	} else if (mode == 2) {
+		vec3 rock = texture(t0, uvset(m0_uv == 2 ? 1 : 0, u0, u1, u2)).rgb;
+		float g = texture(m1, v_world.xz * 0.05).r;
+		vec3 top = mix(texture(t1, u0).rgb, has_t2 ? texture(t2, u0).rgb : texture(t1, u0).rgb, g);
+		float m = texture(m0, u2).a;
+		col = mix(rock, top, m);
+	} else if (mode == 3) {
+		vec4 a = texture(t0, u0);
+		alpha = a.a;
+		float lift = has_t2 ? texture(t2, u0).r : 1.0;
+		col = texture(t1, vec2(0.5, clamp(1.0 - lift * vc.r, 0.02, 0.98))).rgb;
+		col = mix(col, a.rgb * 2.0, 0.15);
+		vc = vec4(1.0);
+	} else if (mode == 4) {
+		float g = texture(m1, v_world.xz * 0.05).r;
+		col = mix(texture(t0, u0).rgb, has_t1 ? texture(t1, u0).rgb : texture(t0, u0).rgb, g);
+		alpha = texture(m0, u1).a;
+	} else if (mode == 5) {
+		vec4 a = texture(t0, u0);
+		alpha = a.a;
+		col = has_t1 ? texture(t1, u0).rgb : a.rgb;
+	} else if (mode == 6) {
+		float g = texture(m1, v_world.xz * 0.05).r;
+		col = mix(texture(t0, u0).rgb, has_t1 ? texture(t1, u0).rgb : texture(t0, u0).rgb, g);
+		alpha = texture(m0, u1).a;
+	} else if (mode == 7) {
+		float w = texture(t0, u0).r;
+		col = mix(color_b, color_a, w);
+	} else if (mode == 8) {
+		vec2 p = v_world.xz * 0.12;
+		float n1 = texture(t0, p + scroll.xy * TIME * 0.02).r;
+		float n2 = texture(t1, p * 0.8 + scroll.zw * TIME * 0.02).r;
+		float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
+		col = mix(color_a, color_b, clamp(fres + 0.25, 0.0, 1.0));
+		col += vec3(max(n1, n2)) * 0.35;
+		vc = vec4(1.0);
+	} else if (mode == 9) {
+		vec4 a = texture(t0, u0 + scroll.xy * TIME * 0.02);
+		col = vec3(1.0);
+		alpha = a.r * a.a;
+	}
+	col *= vc.rgb;
+	ALBEDO = col;
+	if (alpha_cut > 0.0) {
+		ALPHA = alpha;
+		ALPHA_SCISSOR_THRESHOLD = alpha_cut;
+	}
+	if (mode == 8 || mode == 9) {
+		v_lit_mul = 1.0;
+	}
+	// cloud shadows passing over (LightProjMap, world xz)
+	float cl = texture(cloud, v_world.xz * cloud_scale * 0.02 + vec2(TIME * 0.004, TIME * 0.002)).r;
+	v_lit_mul = mix(1.0, cl, cloud_amount);
+}
+
+void light() {
+	float ndl = dot(NORMAL, LIGHT);
+	float t = texture(toon, vec2(clamp(ndl * 0.5 + 0.5, 0.01, 0.99), 0.5)).r;
+	float lit = t * ATTENUATION * v_lit_mul;
+	vec3 tint = mix(evening, vec3(1.0), time_of_day);
+	vec3 c = mix(shadow_color, tint, lit);
+	DIFFUSE_LIGHT += c * LIGHT_COLOR / PI;
+	if (has_light_toon) {
+		float h = texture(light_toon, vec2(clamp(ndl * 0.5 + 0.5, 0.01, 0.99), 0.5)).r * ATTENUATION;
+		SPECULAR_LIGHT += (light_color + v_hi) * h * LIGHT_COLOR / PI;
+	}
+	float r = smoothstep(rim.x, max(rim.y, rim.x + 0.001), 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0)) * rim.z;
+	SPECULAR_LIGHT += rim_color * r * lit * 0.5 * LIGHT_COLOR / PI;
+}

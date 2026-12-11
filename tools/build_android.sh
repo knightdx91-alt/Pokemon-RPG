@@ -7,7 +7,10 @@
 #     next to a version.json the game's updater reads (scripts/updater.gd).
 # The game's files go in the public bucket `wayfarers-road` (no login in the game; no business data in it).
 #
-# Usage: tools/build_android.sh [--bump] [--no-upload]
+# Usage: tools/build_android.sh [--app wayfarer|pokemon] [--bump] [--no-upload]
+#   --app        which app (default wayfarer). "pokemon" = the separate "Pokémon" app: export preset "Android Pokemon"
+#                (feature tag pokemon, com.knightdx91.pokemon), version in game/pokemon_version.cfg, published under
+#                pokemon/ in the bucket (pokemon/pokemon.apk + pokemon/version.json). Same signing key.
 #   --bump       raise version code by 1 and the patch number of the name, in game/version.cfg
 #   --no-upload  build only
 #   --notes "…"  "What's in it" lines shown in the update pop-up (one item per line)
@@ -22,8 +25,13 @@ KEYDIR="${KEYDIR:-$HOME/.website-business-keys}"
 BUCKET="wayfarers-road"
 PUBLIC_URL="https://pub-dfcaaedee0214c4c9d3110a38de815f8.r2.dev"
 BIZ="${WEBSITE_BUSINESS_DIR:-$ROOT/../website-business}"
-UPLOAD=1; BUMP=0; NOTES=""
-while [ $# -gt 0 ]; do case "$1" in --bump) BUMP=1 ;; --no-upload) UPLOAD=0 ;; --notes) NOTES="$2"; shift ;; esac; shift; done
+UPLOAD=1; BUMP=0; NOTES=""; APP=wayfarer
+while [ $# -gt 0 ]; do case "$1" in --bump) BUMP=1 ;; --no-upload) UPLOAD=0 ;; --notes) NOTES="$2"; shift ;; --app) APP="$2"; shift ;; esac; shift; done
+case "$APP" in
+  wayfarer) VCFG="$GAME/version.cfg"; PRESET="Android"; APKNAME="wayfarers-road.apk"; PREFIX=""; TAG="WR" ;;
+  pokemon)  VCFG="$GAME/pokemon_version.cfg"; PRESET="Android Pokemon"; APKNAME="pokemon.apk"; PREFIX="pokemon/"; TAG="PK" ;;
+  *) echo "--app wayfarer|pokemon" >&2; exit 1 ;;
+esac
 
 # 1. The signing key (restore from R2 if this container doesn't have it; never make a new one here).
 if [ ! -f "$KEYDIR/website-business.jks" ]; then
@@ -31,15 +39,24 @@ if [ ! -f "$KEYDIR/website-business.jks" ]; then
   (cd "$BIZ" && KEYDIR="$KEYDIR" bash android/signing-key.sh)
 fi
 
-# 2. Version: one source (game/version.cfg) → version.gd + export preset.
-VC=$(grep -oE '^code=[0-9]+' "$GAME/version.cfg" | cut -d= -f2)
-VN=$(grep -oE '^name="[^"]+"' "$GAME/version.cfg" | cut -d'"' -f2)
+# 2. Version: one source per app (game/version.cfg or game/pokemon_version.cfg) → version.gd + that app's export preset.
+VC=$(grep -oE '^code=[0-9]+' "$VCFG" | cut -d= -f2)
+VN=$(grep -oE '^name="[^"]+"' "$VCFG" | cut -d'"' -f2)
 if [ "$BUMP" = 1 ]; then
   VC=$((VC+1)); VN="$(echo "$VN" | awk -F. '{printf "%d.%d.%d", $1, $2, $3+1}')"
-  printf '[version]\ncode=%s\nname="%s"\n' "$VC" "$VN" > "$GAME/version.cfg"
+  printf '[version]\ncode=%s\nname="%s"\n' "$VC" "$VN" > "$VCFG"
 fi
-sed -i -E "s/^const CODE := .*/const CODE := $VC/; s/^const NAME := .*/const NAME := \"$VN\"/" "$GAME/scripts/version.gd"
-sed -i -E "s/^version\/code=.*/version\/code=$VC/; s/^version\/name=.*/version\/name=\"$VN\"/" "$GAME/export_presets.cfg"
+sed -i -E "s/^const CODE_$TAG := .*/const CODE_$TAG := $VC/; s/^const NAME_$TAG := .*/const NAME_$TAG := \"$VN\"/" "$GAME/scripts/version.gd"
+python3 - "$GAME/export_presets.cfg" "$PRESET" "$VC" "$VN" <<'PY'
+import re, sys
+f, preset, vc, vn = sys.argv[1:5]
+parts = re.split(r'(?m)^(?=\[preset\.\d+\]$)', open(f).read())
+for i, p in enumerate(parts):
+    if re.search(r'(?m)^name="%s"$' % re.escape(preset), p):
+        p = re.sub(r'(?m)^version/code=.*$', 'version/code=%s' % vc, p)
+        parts[i] = re.sub(r'(?m)^version/name=.*$', 'version/name="%s"' % vn, p)
+open(f, 'w').write(''.join(parts))
+PY
 
 # 3. Godot editor settings: where the Android SDK and Java are.
 JAVA_HOME="${JAVA_HOME:-$(dirname "$(dirname "$(readlink -f "$(command -v java)")")")}"
@@ -75,8 +92,8 @@ if echo "$CHECK" | grep -qE "SCRIPT ERROR|Parse Error|Failed to load script|Fail
   echo "$CHECK" | grep -E -A2 "SCRIPT ERROR|Parse Error|Failed to" >&2
   echo "Script errors: not building." >&2; exit 1
 fi
-"$GODOT" --headless --path "$GAME" --export-release "Android" "$ROOT/build/wayfarers-road.apk"
-APK="$ROOT/build/wayfarers-road.apk"
+"$GODOT" --headless --path "$GAME" --export-release "$PRESET" "$ROOT/build/$APKNAME"
+APK="$ROOT/build/$APKNAME"
 [ -s "$APK" ] || { echo "Export produced no APK" >&2; exit 1; }
 "$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs "$APK" | grep -E "SHA-256|SHA-1" | head -2
 echo "Built $VN ($VC): $(du -h "$APK" | cut -f1)"
@@ -84,21 +101,21 @@ echo "Built $VN ($VC): $(du -h "$APK" | cut -f1)"
 # 5. Publish: APK first, then version.json (so a phone never sees a version before its APK exists).
 if [ "$UPLOAD" = 1 ]; then
   cd "$BIZ"   # any dir with wrangler available via npx; nothing in it is changed
-  npx wrangler r2 object put "$BUCKET/wayfarers-road.apk" --remote --file "$APK" \
+  npx wrangler r2 object put "$BUCKET/${PREFIX}$APKNAME" --remote --file "$APK" \
     --content-type application/vnd.android.package-archive --cache-control "no-cache"
-  python3 - "$VC" "$VN" "$PUBLIC_URL" "$(stat -c%s "$APK")" "$NOTES" "$(git -C "$ROOT" rev-parse --short HEAD)" > "$ROOT/build/version.json" <<'PY'
+  python3 - "$VC" "$VN" "$PUBLIC_URL/${PREFIX%/}" "$(stat -c%s "$APK")" "$NOTES" "$(git -C "$ROOT" rev-parse --short HEAD)" "$APKNAME" > "$ROOT/build/version.json" <<'PY'
 import json, sys, datetime
 vc, vn, base, size, notes, commit = sys.argv[1:7]
-print(json.dumps({"versionCode": int(vc), "versionName": vn, "url": base + "/wayfarers-road.apk",
+print(json.dumps({"versionCode": int(vc), "versionName": vn, "url": base.rstrip("/") + "/" + sys.argv[7],
                   "size": int(size), "notes": notes.strip(), "commit": commit,
                   "uploadedAt": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}))
 PY
   # Cloudflare sometimes answers 429 right after the big APK upload: retry with a pause.
   for try in 1 2 3 4 5; do
-    npx wrangler r2 object put "$BUCKET/version.json" --remote --file "$ROOT/build/version.json" \
+    npx wrangler r2 object put "$BUCKET/${PREFIX}version.json" --remote --file "$ROOT/build/version.json" \
       --content-type application/json --cache-control "no-cache" && break
     [ "$try" = 5 ] && { echo "version.json upload failed" >&2; exit 1; }
     sleep $((try * 15))
   done
-  echo "Published $VN ($VC). Download: $PUBLIC_URL/wayfarers-road.apk"
+  echo "Published $APP $VN ($VC). Download: $PUBLIC_URL/${PREFIX}$APKNAME"
 fi

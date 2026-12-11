@@ -13,8 +13,11 @@ signal update_available(info: Dictionary)
 signal progress(read: int, total: int)
 signal failed(message: String)
 
-## Public bucket (wayfarers-road) in the same Cloudflare account as the business apps.
+## Public bucket (wayfarers-road) in the same Cloudflare account as the business apps. The "Pokémon" app (feature tag
+## "pokemon") has its own channel under pokemon/: its own version.json and APK, so the two apps never take each other's builds.
 const BASE_URL := "https://pub-dfcaaedee0214c4c9d3110a38de815f8.r2.dev"
+var base_url := BASE_URL + ("/pokemon" if OS.has_feature("pokemon") else "")
+var apk_name := "pokemon.apk" if OS.has_feature("pokemon") else "wayfarers-road.apk"
 const CHECK_EVERY_SEC := 15 * 60
 const RESUME_MIN_SEC := 5 * 60
 const PREFS := "user://prefs.cfg"
@@ -55,7 +58,7 @@ func check(ignore_snooze := false) -> void:
 	_last_check = _now()
 	set_meta("ignore_snooze", ignore_snooze)
 	# A query string defeats any cache between the phone and R2.
-	_check_req.request("%s/version.json?t=%d" % [BASE_URL, int(_now())])
+	_check_req.request("%s/version.json?t=%d" % [base_url, int(_now())])
 
 func _on_check_done(result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
 	if result != HTTPRequest.RESULT_SUCCESS or code != 200:
@@ -87,7 +90,7 @@ func snooze(info: Dictionary) -> void:
 
 func download_and_install(info: Dictionary) -> void:
 	_offered = info
-	var url := str(info.get("url", BASE_URL + "/wayfarers-road.apk"))
+	var url := str(info.get("url", base_url + "/" + apk_name))
 	var path := "user://update-%d.apk" % int(info.get("versionCode", 0))
 	for f in DirAccess.get_files_at("user://"):
 		if f.begins_with("update-") and f.ends_with(".apk"):

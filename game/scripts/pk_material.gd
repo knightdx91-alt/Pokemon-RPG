@@ -1,0 +1,130 @@
+class_name PkMaterial
+extends RefCounted
+## Builds the Let's Go field look (shaders/lge_field.gdshader) for one material of tools/lge_field.py's map.json:
+## {shader, tex {sampler: texture}, wrap, floats, colors}. Which sampler goes to which slot depends on Let's Go's shader
+## family (the material's shader name), as listed below.
+
+const SHADER := preload("res://shaders/lge_field.gdshader")
+const MODES := {
+	"FieldDefaultShader": 0, "FieldObjectShader": 0, "FieldObjectShader_Emission": 0, "FieldTreeShader01": 0,
+	"FieldGroundShader01": 1, "FieldCliffShader01": 2, "FieldRockShader": 2,
+	"FieldTreeShader02": 3, "FieldTreeShader04": 3, "FieldTreeShader05": 3,
+	"FieldGrassShader01": 4, "FieldGrassShader02": 4, "FieldGrassShader04": 5, "FieldGrassShader05": 6,
+	"FieldWindowShader": 7, "FieldWaterShader01": 8, "FieldWaterShader02": 9,
+}
+
+static func _first(tex: Dictionary, names: Array) -> String:
+	for n in names:
+		if tex.has(n):
+			return tex[n]
+	return ""
+
+static func _col(c: Dictionary, names: Array, d := Vector3.ZERO) -> Vector3:
+	for n in names:
+		if c.has(n):
+			var a: Array = c[n]
+			return Vector3(a[0], a[1], a[2])
+	return d
+
+## null = don't draw (shadow-only casters are made by the caller).
+static func build(m: Dictionary, A: PkAssets) -> ShaderMaterial:
+	var sh := String(m.get("shader", ""))
+	if not MODES.has(sh):
+		return null
+	var mode: int = MODES[sh]
+	var tex: Dictionary = m.get("tex", {})
+	var fl: Dictionary = m.get("floats", {})
+	var co: Dictionary = m.get("colors", {})
+	var sm := ShaderMaterial.new()
+	sm.shader = SHADER
+	sm.set_shader_parameter("mode", mode)
+	var set_t := func(slot: String, name: String) -> bool:
+		if name == "":
+			return false
+		var t := A.tex(name)
+		if t == null:
+			return false
+		sm.set_shader_parameter(slot, t)
+		return true
+	match mode:
+		0:
+			set_t.call("t0", _first(tex, ["Texture01", "TextureMap01", "Texture"]))
+			sm.set_shader_parameter("has_t1", set_t.call("t1", _first(tex, ["Texture02", "HighlightMap"])))
+		1:
+			set_t.call("t0", _first(tex, ["GrassTex01"]))
+			set_t.call("t1", _first(tex, ["GrassTex02", "GrassTex01"]))
+			set_t.call("t2", _first(tex, ["GroundTex01"]))
+			set_t.call("t3", _first(tex, ["GroundTex02", "GroundTex01"]))
+			set_t.call("m0", _first(tex, ["BlendTex"]))
+			set_t.call("m1", _first(tex, ["GrassBlendTex"]))
+		2:
+			set_t.call("t0", _first(tex, ["CliffTex01", "Rock_tex"]))
+			set_t.call("t1", _first(tex, ["GroundTex01"]))
+			sm.set_shader_parameter("has_t2", set_t.call("t2", _first(tex, ["GroundTex02"])))
+			set_t.call("m0", _first(tex, ["BorderTex"]))
+			set_t.call("m1", _first(tex, ["BlendTex"]))
+			sm.set_shader_parameter("m0_uv", 2 if tex.has("CliffTex01") else 0)
+		3:
+			set_t.call("t0", _first(tex, ["Texture01"]))
+			set_t.call("t1", _first(tex, ["Texture02"]))
+			sm.set_shader_parameter("has_t2", set_t.call("t2", _first(tex, ["Texture03"])))
+		4, 6:
+			set_t.call("t0", _first(tex, ["TextureMap01"]))
+			sm.set_shader_parameter("has_t1", set_t.call("t1", _first(tex, ["TextureMap02"])))
+			set_t.call("m0", _first(tex, ["green_hikari", "alpha01"]))
+			set_t.call("m1", _first(tex, ["green_blend"]))
+		5:
+			set_t.call("t0", _first(tex, ["Texture01"]))
+			sm.set_shader_parameter("has_t1", set_t.call("t1", _first(tex, ["Texture02"])))
+		7:
+			set_t.call("t0", _first(tex, ["TextureMap01", "Texture01"]))
+			sm.set_shader_parameter("color_a", _col(co, ["Color01"], Vector3.ONE))
+			sm.set_shader_parameter("color_b", _col(co, ["Color02"], Vector3.ONE))
+		8:
+			set_t.call("t0", _first(tex, ["WaterNetTex01"]))
+			set_t.call("t1", _first(tex, ["WaterNetTex02"]))
+			sm.set_shader_parameter("color_a", _col(co, ["Base_Color1"], Vector3(0, 0.19, 0.9)))
+			sm.set_shader_parameter("color_b", _col(co, ["Base_Color2"], Vector3(0, 0.29, 1.0)))
+			sm.set_shader_parameter("scroll", Vector4(fl.get("tex01_U", 0.0), fl.get("tex01_V", 0.0), fl.get("tex02_U", 0.0), fl.get("tex02_V", 0.0)))
+		9:
+			set_t.call("t0", _first(tex, ["Texture01"]))
+			sm.set_shader_parameter("scroll", Vector4(fl.get("Tex01_Translate_U", 0.0) * 0.1, fl.get("Tex01_Translate_V", 0.0), 0, 0))
+	set_t.call("toon", _first(tex, ["ShadowToonTable"]))
+	sm.set_shader_parameter("has_light_toon", set_t.call("light_toon", _first(tex, ["lightToonTable"])))
+	set_t.call("cloud", _first(tex, ["LightProjMap"]))
+	sm.set_shader_parameter("shadow_color", _col(co, ["Shadow_Color", "ShadowColor"], Vector3(0.235, 0.361, 0.391)))
+	sm.set_shader_parameter("light_color", _col(co, ["lightColor", "LightColor", "DirlightColor"]))
+	sm.set_shader_parameter("rim_color", _col(co, ["RimColor"]))
+	sm.set_shader_parameter("rim", Vector4(fl.get("RimLight_Min", 1.0), fl.get("RimLight_Max", 1.0), fl.get("RimLight_Strength", 0.0), 0))
+	if fl.has("Tex01_Scale_U") and float(fl.get("Tex01_Scale_U", 0.0)) != 0.0:
+		sm.set_shader_parameter("uv_a", Vector4(fl.get("Tex01_Scale_U", 1.0), fl.get("Tex01_Scale_V", 1.0), fl.get("Tex01_Translate_U", 0.0), fl.get("Tex01_Translate_V", 0.0)))
+	var cut := 0.0
+	if mode in [3, 4, 5, 6] or sh == "FieldTreeShader01":
+		cut = 0.5
+	elif mode == 0 and float(fl.get("Transparent", 1.0)) < 1.0:
+		cut = 0.5
+	sm.set_shader_parameter("alpha_cut", cut)
+	if mode == 9:
+		sm.set_shader_parameter("alpha_cut", 0.0)
+		sm.render_priority = 1
+	return sm
+
+## The characters' look: their own textures (StandardMaterial3D from the glb) through the same toon light.
+static func chara(std: BaseMaterial3D, A: PkAssets) -> ShaderMaterial:
+	var sm := ShaderMaterial.new()
+	sm.shader = SHADER
+	sm.set_shader_parameter("mode", 10)
+	sm.set_shader_parameter("use_vcol", false)
+	if std and std.albedo_texture:
+		sm.set_shader_parameter("t0", std.albedo_texture)
+	if std:
+		sm.set_shader_parameter("uv_a", Vector4(std.uv1_scale.x, std.uv1_scale.y, std.uv1_offset.x, std.uv1_offset.y))
+		if std.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+			sm.set_shader_parameter("alpha_cut", 0.4)
+	var t := A.tex("shadowtable01_t")
+	if t:
+		sm.set_shader_parameter("toon", t)
+	sm.set_shader_parameter("rim_color", Vector3(0.35, 0.35, 0.35))
+	sm.set_shader_parameter("rim", Vector4(0.6, 1.0, 0.6, 0))
+	sm.set_shader_parameter("cloud_amount", 0.0)
+	return sm
