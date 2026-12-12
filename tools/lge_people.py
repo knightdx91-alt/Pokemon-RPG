@@ -41,7 +41,7 @@ CLASS_MODEL = {'Youngster': 'tr0027_00_shortpants', 'Bug Catcher': 'tr0026_00_bu
 # Let's Go's areas -> the places converted so far: zone (text file, placement zone path), chunk / room
 # Mart stock by town (item ids of the game's item table, as The Wayfarer's Road's Kanto Marts; Let's Go's own lists
 # aren't decoded): Viridian, Pewter
-MART = {'t002': [4, 17, 18, 22, 21], 't003': [4, 17, 18, 22, 21, 19, 20], 't004': [4, 3, 17, 18, 22, 21, 19, 20]}
+MART = {'t002': [4, 17, 18, 22, 21], 't003': [4, 17, 18, 22, 21, 19, 20], 't004': [4, 3, 17, 18, 22, 21, 19, 20], 't006': [4, 3, 17, 26, 18, 22, 21, 19, 20]}
 
 
 def places(out):
@@ -182,6 +182,10 @@ def main():
                                    'role': 'clerk', 'action': 'shop', 'shop': MART.get(zone[:4], MART['t002']),
                                    'lines': []})
                     models.add('tr0071_00_clerkm')
+            if not any(p.get('action') == 'shop' for p in people):      # Vermilion's Mart has no counter spot listed
+                people.append({'pos': to_w([225, 0, 450]), 'heading': 270.0, 'model': 'chara/npc_tr0071_00_clerkm.glb',
+                               'role': 'clerk', 'action': 'shop', 'shop': MART.get(zone[:4], MART['t002']), 'lines': []})
+                models.add('tr0071_00_clerkm')
             spots = [(sp, r) for sp, r in spots if not (abs(sp[0] - 225) < 30 and abs(sp[2] - 450) < 30)]
         for (role, lines), (pos, hd) in zip(roles(textdir, zone), spots):
             mdl = role_model(romfs, role)

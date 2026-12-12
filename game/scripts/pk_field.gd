@@ -68,7 +68,8 @@ const ZONE_SONGS := {"town001": "lge_masara", "road001": "lge_road1", "t001r01":
 	"forest001": "lge_road2", "road003": "lge_road2", "road004_1": "lge_road2", "town003": "lge_nibi",
 	"r004d01": "lge_otsukimi", "town004": "lge_hanada", "road004_2": "lge_road4", "road024": "lge_road4",
 	"road025": "lge_road4", "road005": "lge_road4", "road009": "lge_road4", "road010_2": "lge_road4",
-	"river_area04": "lge_road4"}
+	"river_area04": "lge_road4", "town006": "lge_kuchiba", "t006r0301": "lge_kuchiba", "road006": "lge_road4",
+	"road011_1": "lge_road4", "r005u01": "lge_road4", "r006u01": "lge_road4", "com_chika": "lge_road4"}
 ## Buildings by kind (a room's name ends in it): Centers, Gyms, Marts; houses take their town's song (t00N -> town00N).
 const KIND_SONGS := {"pc01": "lge_pokecen", "gym": "lge_gym"}
 const BATTLE_SONGS := {"wild": "lge_vs_wild", "trainer": "lge_vs_trainer", "gym": "lge_vs_trainer",
@@ -505,6 +506,12 @@ func _check_doors(moving: Vector3) -> void:
 			if dz != 0.0 and (dp.z - _room_middle_z()) * dz > 0.0:
 				se("lge_door_close")
 				_go("world", to if to != Vector3.INF else _town_arrival(key, dest, dp, dz), 0.0 if dz > 0.0 else PI)
+				return
+		elif dest != key and rooms().has(dest):
+			# a room leading to another room (the Underground Path's stairs down to its tunnel): step onto it
+			if dist <= 0.8 and to != Vector3.INF:
+				se("lge_stairs")
+				_go(dest, to, heading)
 				return
 		elif dest == key:
 			# stairs / a cave's ladders: step onto them (Let's Go names the exact spot they lead to)

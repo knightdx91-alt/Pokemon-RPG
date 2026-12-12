@@ -277,6 +277,8 @@ def convert_piece(romfs, out, area, piece, offset, W, area_tex, bm, bm_tex):
     ox, oz = offset
     off = np.array([ox, 0.0, oz]) * CM
     cid = piece[:-3] if piece.endswith('_00') else piece
+    if cid == 'sea' and area != 'area02':      # several areas have a 'sea' piece: Pallet's keeps the plain name
+        cid = 'sea_' + area
     md = os.path.join(out, 'world', cid)
     os.makedirs(md, exist_ok=True)
     W.mats = {}
@@ -514,6 +516,11 @@ def walk_grid(fv, ft, fa, attrs, wv, wt, cell=0.25, radius=0.3, jt=None):
             'height': base64.b64encode(zlib.compress(hgt.astype(np.float16).tobytes(), 9)).decode()}
 
 
+# The Underground Path's tunnel (com_chika): underground02 = Route 5 <-> Route 6 (Route 7 <-> 8's underground01 later:
+# both tunnels share coordinates, so they'd need to be separate rooms).
+ROOM_FLOORS = {'com_chika': ['underground02_00']}
+
+
 def convert_room(romfs, out, key):
     """A building's floors (bin/field/model/<key>/<key>NN_00.gfbmdl + _floor / _wall .gfbcol; Let's Go keeps a building's
     floors side by side in one space), textures from bin/archive/field/<key>.gfpak, its doors from placement.gfpak (zone
@@ -530,6 +537,8 @@ def convert_room(romfs, out, key):
     floors = sorted(glob.glob(os.path.join(romfs, 'bin/field/model', key, key + '[0-9][0-9]_00.gfbmdl')))
     if not floors:                     # Centers / Marts: one floor named <key>_00
         floors = sorted(glob.glob(os.path.join(romfs, 'bin/field/model', key, key + '_00.gfbmdl')))
+    if key in ROOM_FLOORS:             # rooms whose files aren't named after them
+        floors = [os.path.join(romfs, 'bin/field/model', key, f + '.gfbmdl') for f in ROOM_FLOORS[key]]
     if not floors:                     # caves: one piece pack per floor (0 model, then floor / wall collision)
         floors = sorted(glob.glob(os.path.join(romfs, 'bin/archive/field', key, key + '[0-9][0-9]_00.gfpak')))
         info['cave'] = True
@@ -632,14 +641,23 @@ if __name__ == '__main__':
         for d in json.load(open(os.path.join(out, 'world', cid, 'chunk.json'))).get('doors', []):
             if d.get('dest') and not d['dest'].startswith('area') and d['dest'] != 'forest':
                 want.add(d['dest'])
-    rooms = []
-    for room in sorted(want):
+    rooms, todo, seen = [], sorted(want), set()
+    while todo:                        # rooms, and the rooms they lead to (the Underground Path's tunnel)
+        room = todo.pop(0)
+        if room in seen:
+            continue
+        seen.add(room)
         if os.path.isdir(os.path.join(romfs, 'bin/field/model', room)) and \
                 os.path.isfile(os.path.join(romfs, 'bin/archive/field', room + '.gfpak')):
             convert_room(romfs, out, room)
             rooms.append(room)
+            for d in json.load(open(os.path.join(out, room, 'map.json'))).get('doors', []):
+                t = d.get('dest') or ''
+                if t and t != room and not t.startswith('area') and t != 'forest' and t not in seen:
+                    todo.append(t)
         else:
             print('room not on disk (skipped):', room)
+    rooms.sort()
     idx['rooms'] = rooms
     json.dump(idx, open(ip, 'w'), separators=(',', ':'))
     manifest(out)

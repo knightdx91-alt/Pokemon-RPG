@@ -368,6 +368,64 @@ func _process(dt: float) -> bool:
 				_touch(0, a, true)
 				_touch(0, a, false)
 				say(F.cam_yaw == 0.0 and F.cam_tilt == 0.0 and F.cam_zoom == 1.0, "a double tap puts Let's Go's view back")
+				F._go("world", Vector3(265.51, 0, -220.9), PI)
+				next_to(85)
+		85:  # Route 5 -> the Underground Path -> Route 6 -> Vermilion
+			if F.key == "world" and F._ready_done and t > 2.0:
+				F._arrived = Vector3.INF
+				Input.action_press("ui_up")
+				next()
+		86:
+			if F.key == "r005u01" and t > 3.0:
+				Input.action_release("ui_up")
+				put(9.25, 5.8, PI)
+				Input.action_press("ui_up")
+				next()
+			elif F.key == "r005u01":
+				Input.action_release("ui_up")
+			elif t > 15.0:
+				Input.action_release("ui_up")
+				say(false, "into Route 5's Underground Path house (key %s)" % F.key)
+				next_to(11)
+		87:
+			if F.key == "com_chika" and t > 3.0:
+				Input.action_release("ui_up")
+				say(true, "its stairs lead down into the tunnel")
+				put(3.5, 69.0, 0.0)
+				Input.action_press("ui_down")
+				next()
+			elif F.key == "com_chika":
+				Input.action_release("ui_up")
+			elif t > 15.0:
+				Input.action_release("ui_up")
+				say(false, "down into the Underground Path (key %s, pos %s)" % [F.key, str(F.pos)])
+				next_to(11)
+		88:
+			if F.key == "r006u01" and t > 3.0:
+				Input.action_release("ui_down")
+				put(6.0, 7.6, 0.0)
+				Input.action_press("ui_down")
+				next()
+			elif F.key == "r006u01":
+				Input.action_release("ui_down")
+			elif t > 15.0:
+				Input.action_release("ui_down")
+				say(false, "the tunnel's far end leads up into Route 6's house (key %s, pos %s)" % [F.key, str(F.pos)])
+				next_to(11)
+		89:
+			if F._fading or F.key == "world":
+				Input.action_release("ui_down")
+			if F.key == "world" and F._ready_done and t > 2.0:
+				say(F._area_at(F.pos) == "area09", "out on Route 6 (%s, %s)" % [F._area_at(F.pos), str(F.pos)])
+				F._go("world", Vector3(243.0, 0, -42.0), PI)
+				next()
+			elif t > 15.0:
+				Input.action_release("ui_down")
+				say(false, "out of Route 6's house (key %s)" % F.key)
+				next_to(11)
+		90:
+			if F.key == "world" and F._ready_done and t > 3.0:
+				say(MU.current == "lge_kuchiba", "Vermilion City plays Let's Go's Vermilion theme (%s)" % MU.current)
 				next_to(11)
 			elif t > 15.0:
 				Input.action_release("ui_up")
