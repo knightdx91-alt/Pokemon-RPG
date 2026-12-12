@@ -426,6 +426,38 @@ func _process(dt: float) -> bool:
 		90:
 			if F.key == "world" and F._ready_done and t > 3.0:
 				say(MU.current == "lge_kuchiba", "Vermilion City plays Let's Go's Vermilion theme (%s)" % MU.current)
+				F._go("world", Vector3(360.06, 0, -269.9), 0.0)
+				next_to(91)
+		91:  # Rock Tunnel: dark until a Pokémon uses Light Up; then Lavender
+			if F.key == "world" and F._ready_done and t > 2.0:
+				F._arrived = Vector3.INF
+				Input.action_press("ui_down")
+				next()
+		92:
+			if F.key == "r010d01":
+				Input.action_release("ui_down")
+			if F.key == "r010d01" and t > 4.0:
+				say(F._dark != null, "Rock Tunnel is dark when you walk in")
+				say(MU.current == "lge_otsukimi", "Rock Tunnel plays the cave theme (%s)" % MU.current)
+				var b: Array = SV.data.get("beaten", [])
+				for n in F.people:
+					if n.data.has("trainer"):
+						b.append(String(n.data.trainer.id))
+				SV.data["beaten"] = b
+				F._light_up()
+				next()
+			elif t > 15.0:
+				Input.action_release("ui_down")
+				say(false, "into Rock Tunnel (key %s, pos %s)" % [F.key, str(F.pos)])
+				next_to(11)
+		93:
+			if t > 8.0:
+				say(F._dark == null and not F._busy, "the lead Pokémon's Light Up lights the tunnel")
+				F._go("world", Vector3(385.0, 0, -137.5), PI)
+				next()
+		94:
+			if F.key == "world" and F._ready_done and t > 3.0:
+				say(MU.current == "lge_shion", "Lavender Town plays Let's Go's Lavender theme (%s)" % MU.current)
 				next_to(11)
 			elif t > 15.0:
 				Input.action_release("ui_up")

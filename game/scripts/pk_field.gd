@@ -69,7 +69,10 @@ const ZONE_SONGS := {"town001": "lge_masara", "road001": "lge_road1", "t001r01":
 	"r004d01": "lge_otsukimi", "town004": "lge_hanada", "road004_2": "lge_road4", "road024": "lge_road4",
 	"road025": "lge_road4", "road005": "lge_road4", "road009": "lge_road4", "road010_2": "lge_road4",
 	"river_area04": "lge_road4", "town006": "lge_kuchiba", "t006r0301": "lge_kuchiba", "road006": "lge_road4",
-	"road011_1": "lge_road4", "r005u01": "lge_road4", "r006u01": "lge_road4", "com_chika": "lge_road4"}
+	"road011_1": "lge_road4", "r005u01": "lge_road4", "r006u01": "lge_road4", "com_chika": "lge_road4",
+	"town005": "lge_shion", "t005r03": "lge_shion", "r010d01": "lge_otsukimi", "road008": "lge_road4", "road010_1": "lge_road4",
+	"road011_2": "lge_road4", "road012": "lge_road4", "road012_2": "lge_road4", "road012_3": "lge_road4", "road013": "lge_road4",
+	"road014": "lge_road4", "road015_1": "lge_road4", "r012g01": "lge_road4", "r012r01": "lge_road4", "r011g01": "lge_road4"}
 ## Buildings by kind (a room's name ends in it): Centers, Gyms, Marts; houses take their town's song (t00N -> town00N).
 const KIND_SONGS := {"pc01": "lge_pokecen", "gym": "lge_gym"}
 const BATTLE_SONGS := {"wild": "lge_vs_wild", "trainer": "lge_vs_trainer", "gym": "lge_vs_trainer",
@@ -137,6 +140,8 @@ func _ready() -> void:
 	TouchControls.stick_left_only = true       # the right half (and a second finger) turns the camera
 	if not TouchControls.menu_pressed.is_connected(_open_menu):
 		TouchControls.menu_pressed.connect(_open_menu)
+	if DARK_ROOMS.has(key) and not _lit_rooms.has(key):
+		_make_dark()
 	_ready_done = true
 	var tw := create_tween()
 	tw.tween_property(_fade, "color:a", 0.0, 0.3)
@@ -710,6 +715,8 @@ func _place_camera(snap: bool, dt := 0.0) -> void:
 	var want := target + back * dist
 	cam.position = want if snap else cam.position.lerp(want, minf(1.0, dt * 8.0))
 	cam.look_at(cam.position - back, Vector3.UP)
+	if _dark != null:
+		_dark_follow()
 
 # --- the player's camera (owner's ask): Let's Go's view is the default; drag the right half / a second finger to turn and
 # tilt, pinch to zoom, double tap to reset; gamepad right stick turns / tilts, clicking it resets. Limits are OURS. -------
@@ -1306,6 +1313,10 @@ const TREE_R := 0.75
 var _trees: Array = []           # [{node, pos, cut}]
 
 func _technique_prompt() -> void:
+	if _dark != null and not PkAbilities.who("light").is_empty():
+		action_help("tech", "Light Up", pos + Vector3(0, 2.2, 0), _light_up)
+		_ah_place()
+		return
 	var fwd := Vector2(sin(heading), cos(heading))
 	for t in _trees:
 		if t.cut or not is_instance_valid(t.node):
@@ -1345,6 +1356,66 @@ func _chop(tree: Dictionary) -> void:
 	await tw.finished
 	n.visible = false
 	tree.cut = true
+	_busy = false
+
+# --- Light Up (Rock Tunnel): Let's Go's dark caves show only a small circle round you until a Pokémon lights them. The
+# circle's size and the darkness are OURS (Let's Go's dungeon darkness isn't decoded). Lit stays lit for this session. ---
+
+const DARK_ROOMS := ["r010d01"]
+static var _lit_rooms := {}
+var _dark: ColorRect = null
+
+func _make_dark() -> void:
+	var cl := CanvasLayer.new()
+	cl.layer = 1
+	add_child(cl)
+	_dark = ColorRect.new()
+	_dark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_dark.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var sh := Shader.new()
+	sh.code = """shader_type canvas_item;
+uniform vec2 center = vec2(0.5);
+uniform float radius = 0.16;
+uniform float aspect = 1.78;
+void fragment() {
+	vec2 d = (UV - center) * vec2(aspect, 1.0);
+	COLOR = vec4(0.0, 0.0, 0.02, smoothstep(radius, radius * 1.8, length(d)) * 0.94);
+}"""
+	var m := ShaderMaterial.new()
+	m.shader = sh
+	_dark.material = m
+	cl.add_child(_dark)
+	_dark_follow()
+
+func _dark_follow() -> void:
+	if _dark == null or cam == null:
+		return
+	var sz := get_viewport().get_visible_rect().size
+	var c := cam.unproject_position(pos + Vector3(0, 0.8, 0))
+	var m := _dark.material as ShaderMaterial
+	m.set_shader_parameter("center", c / sz)
+	m.set_shader_parameter("aspect", sz.x / maxf(1.0, sz.y))
+
+func _light_up() -> void:
+	if _busy or _dark == null:
+		return
+	var mon := PkAbilities.who("light")
+	if mon.is_empty():
+		return
+	_busy = true
+	action_help_off("tech")
+	_play("idle")
+	var spot := pos + Vector3(sin(heading), 0, cos(heading)) * 1.2
+	spot.y = height_at(spot.x, spot.z)
+	await _technique_actor(mon, spot, heading, "cut")
+	se("lge_flash")
+	var m := _dark.material as ShaderMaterial
+	var tw := create_tween()
+	tw.tween_method(func(r): m.set_shader_parameter("radius", r), 0.16, 2.0, 0.8)
+	await tw.finished
+	_dark.get_parent().queue_free()
+	_dark = null
+	_lit_rooms[key] = true
 	_busy = false
 
 ## The Pokémon doing a technique: the partner hops off your head and plays Let's Go's technique motion (cut / push), then

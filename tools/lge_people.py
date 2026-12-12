@@ -41,7 +41,7 @@ CLASS_MODEL = {'Youngster': 'tr0027_00_shortpants', 'Bug Catcher': 'tr0026_00_bu
 # Let's Go's areas -> the places converted so far: zone (text file, placement zone path), chunk / room
 # Mart stock by town (item ids of the game's item table, as The Wayfarer's Road's Kanto Marts; Let's Go's own lists
 # aren't decoded): Viridian, Pewter
-MART = {'t002': [4, 17, 18, 22, 21], 't003': [4, 17, 18, 22, 21, 19, 20], 't004': [4, 3, 17, 18, 22, 21, 19, 20], 't006': [4, 3, 17, 26, 18, 22, 21, 19, 20]}
+MART = {'t002': [4, 17, 18, 22, 21], 't003': [4, 17, 18, 22, 21, 19, 20], 't004': [4, 3, 17, 18, 22, 21, 19, 20], 't006': [4, 3, 17, 26, 18, 22, 21, 19, 20], 't005': [4, 3, 17, 26, 18, 22, 21, 19, 20, 27]}
 
 
 def places(out):
@@ -54,8 +54,8 @@ def places(out):
         if os.path.isfile(mp):
             m = json.load(open(mp))
             stems = [os.path.basename(pc['file'])[:-4] for pc in m.get('pieces', [])]      # <room>NN_00 / <room>_00
-            # people of the first floor (one map.json per building for now); a cave: every floor
-            for st in (stems if m.get('cave') else stems[:1]):
+            # people of every floor (a building's floors share one space)
+            for st in stems:
                 fl = st[:-3]
                 pl.append((fl, 'bin/field/model/%s/%s_00_zone.gfbcol' % (room, fl), '%s/map.json' % room))
     return pl
