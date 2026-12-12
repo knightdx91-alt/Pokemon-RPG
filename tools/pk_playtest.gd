@@ -212,7 +212,7 @@ func _process(dt: float) -> bool:
 			if F.key == "r002g01" and not note.has("gate"):
 				note.gate = true
 				say(true, "walking north into Route 2's gate puts you inside it")
-			if note.has("gate") and F.key == "world" and F.pos.z < -137.0:
+			if note.has("gate") and F.key == "world" and F.pos.z < -140.0:
 				Input.action_release("ui_up")
 				say(F._area_at(F.pos) == "forest", "walking on through the gate's far side comes out in Viridian Forest (z %.1f)" % F.pos.z)
 				next_to(71)
