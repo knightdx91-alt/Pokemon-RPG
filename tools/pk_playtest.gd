@@ -582,6 +582,38 @@ func _process(dt: float) -> bool:
 				Input.action_release("ui_up")
 				say(not F.surfing and F._cell_val(F.pos.x, F.pos.z) == 1, "walking back onto land gets you off (%s)" % str(F.pos))
 				SV.data.party = note.party
+				F._go("r023d01", Vector3(20.5, 0, 18.9), PI)
+				next_to(140)
+		140:  # Strong Push in Victory Road: the prompt's push, then walking into the boulder pushes it again
+			if F.key == "r023d01" and F._ready_done and t > 3.0:
+				var b: Array = SV.data.get("beaten", [])
+				for n in F.people:
+					if n.data.has("trainer"):
+						b.append(String(n.data.trainer.id))
+				SV.data["beaten"] = b
+				put(20.5, 18.9, PI)
+				note.rock = null
+				for r in F._rocks:
+					if Vector2(r.pos.x - 20.5, r.pos.z - 17.5).length() < 0.2:
+						note.rock = r
+				F._technique_prompt()
+				say(note.rock != null and F._ah_slot == "tech", "facing a Victory Road boulder shows the Strong Push prompt (%d boulders)" % F._rocks.size())
+				if F._ah_slot == "tech":
+					F._ah_cb.call()
+				next()
+			elif t > 20.0:
+				say(false, "into Victory Road (key %s)" % F.key)
+				next_to(11)
+		141:
+			if t > 7.0 and note.rock != null:
+				say(absf(note.rock.pos.z - 16.5) < 0.05, "Strong Push moves it one square north (z %.2f)" % note.rock.pos.z)
+				put(20.5, 17.9, PI)
+				Input.action_press("ui_up")
+				next()
+		142:
+			if t > 2.5:
+				Input.action_release("ui_up")
+				say(note.rock != null and absf(note.rock.pos.z - 15.5) < 0.05, "walking into it pushes it again (z %.2f)" % (note.rock.pos.z if note.rock != null else 0.0))
 				next_to(11)
 			elif F.key == "r008u01":
 				Input.action_release("ui_right")

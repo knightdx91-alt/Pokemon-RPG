@@ -594,6 +594,21 @@ def convert_room(romfs, out, key):
                 wv.append(v); wt.append(t[sel] + base); rst.append(t[shore] + base)
         zp = 'bin/field/model/%s/%s_zone.gfbcol' % (src, stem)
         for ar, z in all_zones_with(romfs, zp):
+            # Strong Push boulders (decor section 2, kairiki_rock): one model at the origin, placed by the app per rock.
+            # Let's Go's kairiki_wall barriers (opened by pushing a boulder onto a switch) are left out until the
+            # switches exist: as plain scenery they'd block the way for good.
+            for e in T.vec(z, 2):
+                ss = T.find_strings(e)
+                mdl = next((x for x in ss if x.endswith('kairiki_rock.gfbmdl')), None)
+                if not mdl:
+                    continue
+                pos, rot = T.transform(e)
+                fn = key + '/kairiki_rock.glb'
+                if not os.path.isfile(os.path.join(out, fn)):
+                    bm = la_gfpak.Pack(os.path.join(romfs, 'bin/archive/field/buildmodel.gfpak'))
+                    W.model(bm.file(mdl), textures_from(bm), os.path.join(out, fn), place=((0, 0, 0), (0, 0, 0), (1, 1, 1)))
+                info.setdefault('rocks', []).append({'pos': [round(x * CM, 3) for x in pos], 'rot': round(float(rot[1]), 2),
+                                                     'model': fn, 'floor': fi})
             for e in T.vec(z, 4):
                 pos, rot = T.transform(e)
                 ss = T.find_strings(e)

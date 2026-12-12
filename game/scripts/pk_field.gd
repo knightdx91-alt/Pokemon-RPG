@@ -151,6 +151,8 @@ func _ready() -> void:
 	TouchControls.stick_left_only = true       # the right half (and a second finger) turns the camera
 	if not TouchControls.menu_pressed.is_connected(_open_menu):
 		TouchControls.menu_pressed.connect(_open_menu)
+	if key == "world":
+		_push_on.clear()                     # out of the cave: the next visit starts with the prompt again
 	if DARK_ROOMS.has(key) and not _lit_rooms.has(key):
 		_make_dark()
 	_ready_done = true
@@ -318,6 +320,14 @@ func _add_chunk(id: String, data: Dictionary) -> void:
 		if dn != null and String(dc.get("model", "")).begins_with("iaigiri_tree"):
 			var tp: Array = dc.pos
 			_trees.append({"node": dn, "pos": Vector3(tp[0], tp[1], tp[2]), "cut": false})
+	for i in (data.get("rocks", []) as Array).size():
+		var rk: Dictionary = data.rocks[i]
+		var rn := _add_model(node, String(rk.model), mats, id)
+		if rn != null:
+			var rp := Vector3(rk.pos[0], rk.pos[1], rk.pos[2])
+			rn.position = rp
+			rn.rotation.y = deg_to_rad(float(rk.get("rot", 0.0)))
+			_rocks.append({"node": rn, "pos": rp, "busy": false})
 	var grass: Dictionary = data.get("grass", {})
 	for rel in grass:
 		_add_grass(node, String(rel), grass[rel], mats, id)
@@ -465,6 +475,9 @@ func _cell(c: Dictionary, x: float, z: float) -> int:
 func walkable(x: float, z: float) -> bool:
 	for t in _trees:
 		if not t.cut and Vector2(x - t.pos.x, z - t.pos.z).length() < TREE_R:
+			return false
+	for r in _rocks:
+		if absf(x - r.pos.x) < ROCK_HALF and absf(z - r.pos.z) < ROCK_HALF:
 			return false
 	for id in chunks:
 		var c: Dictionary = chunks[id]
@@ -667,6 +680,7 @@ func _play(n: String, speed := 1.0) -> void:
 func _physics_process(dt: float) -> void:
 	if not _ready_done:
 		return
+	_push_cd = maxf(0.0, _push_cd - dt)
 	var v := TouchControls.vector() if not _busy and not _hopping and not piloting() else Vector2.ZERO
 	if _hopping:
 		pass
@@ -684,6 +698,10 @@ func _physics_process(dt: float) -> void:
 		if walkable(pos.x, pos.z + step.z):
 			pos.z += step.z
 			moved = moved or absf(step.z) > 0.0
+		if _push_on.has(key) and not walkable(pos.x + dir.x * 0.25, pos.z + dir.z * 0.25):
+			var rk := _rock_ahead()
+			if not rk.is_empty():
+				_push_rock(rk)
 		if not moved or _ledge_ahead(dir):
 			_try_hop(dir)
 		heading = lerp_angle(heading, atan2(dir.x, dir.z), minf(1.0, dt * 14.0))
@@ -1433,6 +1451,11 @@ func _technique_prompt() -> void:
 			action_help("tech", "Sea Skim", pos + f * 1.0 + Vector3(0, 1.2, 0), _skim_on)
 			_ah_place()
 			return
+	var rk := _rock_ahead()
+	if not rk.is_empty() and not PkAbilities.who("push").is_empty() and not _push_on.has(key):
+		action_help("tech", "Strong Push", rk.pos + Vector3(0, 1.6, 0), func(): _strong_push(rk))
+		_ah_place()
+		return
 	if _dark != null and not PkAbilities.who("light").is_empty():
 		action_help("tech", "Light Up", pos + Vector3(0, 2.2, 0), _light_up)
 		_ah_place()
@@ -1613,6 +1636,71 @@ func _skim_off(dir: Vector3) -> void:
 func _partner_hide(on: bool) -> void:
 	if partner != null and is_instance_valid(partner):
 		partner.visible = not on
+
+# --- Strong Push (Let's Go's kairiki: boulders in Victory Road and Seafoam). Who: PkAbilities "push" (Fighting / Rock /
+# Ground of 0.5 m or more, or the partner). The first push in a cave uses the prompt (the Pokémon comes out, Let's Go's
+# push sounds); after that, walking into a boulder pushes it one square (1 m, Let's Go's grid) while you're in that cave.
+# Boulders go back to their places when you leave (as in the games). Let's Go's switches / barriers aren't built yet. -----
+
+const ROCK_HALF := 0.72            # the boulder (1 m) + the walker's radius
+var _rocks: Array = []             # [{node, pos, busy}]
+static var _push_on := {}          # caves where Strong Push is in use this visit
+var _push_cd := 0.0
+
+func _rock_ahead() -> Dictionary:
+	var f := Vector2(sin(heading), cos(heading))
+	for r in _rocks:
+		var to := Vector2(r.pos.x - pos.x, r.pos.z - pos.z)
+		if to.length() < 1.45 and to.length() > 0.01 and f.dot(to.normalized()) > 0.7:
+			return r
+	return {}
+
+func _strong_push(r: Dictionary) -> void:
+	if _busy or r.busy:
+		return
+	var mon := PkAbilities.who("push")
+	if mon.is_empty():
+		return
+	_busy = true
+	action_help_off("tech")
+	_play("idle")
+	var d := _cardinal(Vector3(r.pos.x - pos.x, 0, r.pos.z - pos.z))
+	heading = atan2(d.x, d.z)
+	player.rotation.y = heading
+	var spot := Vector3(r.pos.x - d.x * 1.0, 0, r.pos.z - d.z * 1.0)
+	spot.y = height_at(spot.x, spot.z)
+	await _technique_actor(mon, spot, heading, "push")
+	_push_on[key] = true
+	_busy = false
+	_push_rock(r)
+
+func _push_rock(r: Dictionary) -> void:
+	if r.busy or _push_cd > 0.0:
+		return
+	var d := _cardinal(Vector3(r.pos.x - pos.x, 0, r.pos.z - pos.z))
+	var to: Vector3 = r.pos + d
+	# the square ahead must be open floor, with no other boulder in it
+	for o in [Vector2.ZERO, Vector2(0.2, 0.2), Vector2(-0.2, 0.2), Vector2(0.2, -0.2), Vector2(-0.2, -0.2)]:
+		var q := Vector2(to.x + o.x, to.z + o.y)
+		if _cell_val(q.x, q.y) != 1:
+			return
+	for o in _rocks:
+		if o != r and absf(o.pos.x - to.x) < 0.9 and absf(o.pos.z - to.z) < 0.9:
+			return
+	r.busy = true
+	_push_cd = 0.8
+	se("lge_rock_push")
+	to.y = _ground_h(to.x, to.z)
+	var n: Node3D = r.node
+	var tw := create_tween()
+	tw.tween_property(n, "position", to, 0.45).set_trans(Tween.TRANS_SINE)
+	se("lge_rock_move")
+	await tw.finished
+	r.pos = to
+	r.busy = false
+
+static func _cardinal(v: Vector3) -> Vector3:
+	return Vector3(signf(v.x), 0, 0) if absf(v.x) > absf(v.z) else Vector3(0, 0, signf(v.z))
 
 ## The Pokémon doing a technique: the partner hops off your head and plays Let's Go's technique motion (cut / push), then
 ## hops back; anyone else comes out of its ball and plays its own attack motion (owner's rule).
