@@ -359,7 +359,10 @@ func _move_mine(dt: float) -> void:
 		if not f.blocked_at(n.x, n.z):
 			n.y = f.height_at(n.x, n.z)
 			me_node.position = n + Vector3(0, me_off, 0)
-		_face(me_node, here + step, dt, 10.0)
+		if f.get("face_foe_always") == true and _flat(foe_at - here).length() < 14.0:
+			_face(me_node, foe_at, dt, 10.0)       # the Pokémon app: it keeps its eyes on the foe while it moves
+		else:
+			_face(me_node, here + step, dt, 10.0)
 		_anim(me_node, "field_03" if v / dt > 3.0 else "field_02")
 	else:
 		_face(me_node, foe_at, dt, 6.0)
@@ -679,6 +682,10 @@ func dodge() -> void:
 		dir = Vector3(-to.z, 0, to.x) * (1.0 if randf() < 0.5 else -1.0)
 	dir = dir.normalized()
 	f.se("seq_se_dp_nigeru")
+	if f.has_method("roll_motion"):          # the Pokémon app: a real roll (Legends Z-A's, on Let's Go's hero)
+		_iframes = 0.65
+		await f.roll_motion(dir, 2.6)
+		return
 	var from: Vector3 = f.pos
 	var steps := 8
 	for i in steps:

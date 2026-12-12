@@ -447,13 +447,16 @@ def convert(pack_path, out_glb, shiny=False, pack=None, stem=None, motions=None,
                 t['extensions'] = {'KHR_texture_transform': {'offset': [ou, ov], 'scale': [su, sv]}}
                 g.ext_used = ['KHR_texture_transform']
     for ours, choices in (motions or MOTIONS).items():
-        d, used = next(((x, c) for x, c in ((motion_file(pack, stem, c), c) for c in choices)
-                        if x is not None), (None, None))
-        if d is None:
-            continue
+        if isinstance(choices, dict):          # a ready-made motion (another game's, retargeted: lge_ride.retarget_to_lge)
+            d, used, a = None, choices.get('source', 'retargeted'), choices
+        else:
+            d, used = next(((x, c) for x, c in ((motion_file(pack, stem, c), c) for c in choices)
+                            if x is not None), (None, None))
+            if d is None:
+                continue
+            a = sv_anim.read(d)
         side.setdefault('motion_src', {})[ours] = used
         calm = ours == 'field_00' and used == 'ba10_waitA01'     # no calm idle anywhere: ease the battle stance
-        a = sv_anim.read(d)
         fps = float(a['fps'])
         chans, samps = [], []
         for bone, tr in a['tracks'].items():
@@ -482,8 +485,9 @@ def convert(pack_path, out_glb, shiny=False, pack=None, stem=None, motions=None,
                               'interpolation': 'LINEAR'})
                 chans.append({'sampler': len(samps) - 1, 'target': {'node': nid, 'path': path}})
         g.animations.append({'name': ours, 'channels': chans, 'samplers': samps})
-        side['motions'][ours] = {'frames': a['frames'], 'fps': fps, 'loop': ours != 'happy',
-                                 'uv': godot(material_uv(d, a['frames'], base_uv, bases)), 'vis': {}}
+        side['motions'][ours] = {'frames': a['frames'], 'fps': fps, 'loop': ours not in ('happy', 'roll'),
+                                 'uv': godot(material_uv(d, a['frames'], base_uv, bases)) if d is not None else {},
+                                 'vis': {}}
     eye = find(pack, '%s_eye01.gfbanm' % stem)
     if eye is not None:
         # eye01 is a table, not a clip: 8 cells of 20 frames each. Cells 4..7 use one atlas column for both eyes (the

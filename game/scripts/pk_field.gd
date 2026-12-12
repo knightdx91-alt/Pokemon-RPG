@@ -52,7 +52,9 @@ var _busy := false                # a menu / talk is open: no walking
 var _menu: ZaMenu
 # what RtBattle (Wayfarer's real-time battle) reads from the field it runs in
 var battle: RtBattle
-var yaw := 180.0                 # our camera never turns; RtBattle eases this, nothing reads it back
+var face_foe_always := true      # RtBattle: your Pokémon faces its foe while it moves (owner, 12 Dec 2026)
+var yaw := 0.0                   # degrees: the camera's turn as RtBattle reads / eases it (= cam_yaw, kept in step)
+var _yaw_seen := 0.0
 var cam_dist := 4.6
 var _since_turn := 0.0
 var _cam_touch := -1
@@ -665,7 +667,7 @@ func _play(n: String, speed := 1.0) -> void:
 func _physics_process(dt: float) -> void:
 	if not _ready_done:
 		return
-	var v := TouchControls.vector() if not _busy and not _hopping else Vector2.ZERO
+	var v := TouchControls.vector() if not _busy and not _hopping and not piloting() else Vector2.ZERO
 	if _hopping:
 		pass
 	elif v.length() > 0.1 and not _fading:
@@ -688,7 +690,7 @@ func _physics_process(dt: float) -> void:
 		_play("run" if run else "walk", sp / (RUN_SPEED if run else WALK_SPEED))
 		_check_doors(dir)
 		_grass_steps(dt, "lge_run_grass" if run else "lge_walk_grass")
-	elif not _hopping:
+	elif not _hopping and not piloting():          # while you move your Pokémon, RtBattle walks the trainer
 		_play("idle")
 		_grass_steps(dt, "")
 	if not _hopping:
@@ -723,9 +725,14 @@ func _place_camera(snap: bool, dt := 0.0) -> void:
 	if _talk_with != null and is_instance_valid(_talk_with):
 		_talk_camera(dt)
 		return
+	if absf(yaw - _yaw_seen) > 0.001:       # RtBattle turned the camera (toward the foe, lock-on)
+		cam_yaw = deg_to_rad(yaw)
 	_cam_pad(dt)
 	_cam_clamp()
-	var target := pos + Vector3(0, CAM_LOOK_UP, 0)
+	yaw = rad_to_deg(cam_yaw)
+	_yaw_seen = yaw
+	_cam_touch = 0 if not _cam_fingers.is_empty() else -1     # RtBattle stops its turn when you touch the camera
+	var target := cam_point()
 	var inside := key != "world"
 	var p := deg_to_rad((CAM_PITCH_IN if inside else CAM_PITCH) + cam_tilt)
 	var back := Vector3(sin(cam_yaw) * cos(p), sin(p), cos(cam_yaw) * cos(p))
@@ -1154,7 +1161,18 @@ func blocked_at(x: float, z: float) -> bool:
 	return not walkable(x, z)
 
 func cam_point() -> Vector3:
+	if piloting():
+		var b = battle
+		var h := float(b.get("me_h"))
+		return (b.me_node as Node3D).position - Vector3(0, float(b.me_off), 0) + Vector3(0, clampf(h * 0.55, 0.4, 2.0), 0)
 	return pos + Vector3(0, CAM_LOOK_UP, 0)
+
+## Battle Style "Control" (Wayfarer's, shared Settings row): while it's on, the stick moves your Pokémon and the camera
+## follows it (RtBattle does the moving; the field just stops walking you).
+func piloting() -> bool:
+	var b = battle
+	return b != null and is_instance_valid(b) and bool(b.get("pilot")) and b.get("me_node") != null \
+		and is_instance_valid(b.me_node)
 
 func update_music() -> void:
 	_music_here()
@@ -1717,7 +1735,7 @@ func _wild_step(w: Dictionary, dt: float) -> void:
 			var a := randf() * TAU
 			var r := randf_range(1.0, 3.5)
 			var t := here + Vector3(cos(a) * r, 0, sin(a) * r)
-			if Vector2(t.x, t.z).distance_to(w.home) > float(w.home_r) or not walkable(t.x, t.z):
+			if Vector2(t.x, t.z).distance_to(w.home) > float(w.home_r) or not _wild_line_ok(here, t):
 				continue
 			w.target = t
 			w.walking = true
@@ -1734,8 +1752,79 @@ func _wild_step(w: Dictionary, dt: float) -> void:
 	var step := d.normalized() * minf(float(w.sp.speed) * dt, d.length())
 	var nx := here.x + step.x
 	var nz := here.z + step.y
-	pm.position = Vector3(nx, height_at(nx, nz) + w.offset, nz)
+	if not _ground_ok(nx, nz) or absf(_ground_h(nx, nz) - here.y) > 0.35:
+		w.walking = false                   # never over a wall, ledge or cliff (owner, 12 Dec 2026)
+		w.wait = randf_range(0.5, 2.0)
+		_wild_anim(w, "field_00")
+		return
+	pm.position = Vector3(nx, _ground_h(nx, nz) + w.offset, nz)
 	pm.rotation.y = lerp_angle(pm.rotation.y, atan2(d.x, d.y), 1.0 - exp(-8.0 * dt))
+
+## Wild Pokémon stay on plain ground (walk grid 1: never walls, ledges, water or trees) and never change height by
+## more than a step between two points 0.25 m apart (so no walking up or down terraces).
+func _ground_ok(x: float, z: float) -> bool:
+	for tr in _trees:
+		if not tr.cut and Vector2(x - tr.pos.x, z - tr.pos.z).length() < TREE_R:
+			return false
+	for id in chunks:
+		var c: Dictionary = chunks[id]
+		var k := _cell(c, x, z)
+		if k >= 0 and int((c.walk as PackedByteArray)[k]) == 1:
+			return true
+	return false
+
+func _ground_h(x: float, z: float) -> float:
+	for id in chunks:
+		var c: Dictionary = chunks[id]
+		var k := _cell(c, x, z)
+		if k >= 0 and int((c.walk as PackedByteArray)[k]) == 1:
+			return (c.hb as PackedByteArray).decode_half(k * 2)
+	return 0.0
+
+func _wild_line_ok(a: Vector3, b: Vector3) -> bool:
+	var n := maxi(1, int(Vector2(b.x - a.x, b.z - a.z).length() / 0.25))
+	var last := _ground_h(a.x, a.z)
+	for i in range(1, n + 1):
+		var q := a.lerp(b, float(i) / n)
+		if not _ground_ok(q.x, q.z):
+			return false
+		var hq := _ground_h(q.x, q.z)
+		if absf(hq - last) > 0.35:
+			return false
+		last = hq
+	return true
+
+## Dodge (RtBattle): the trainer rolls `dist` metres the way `dir` points with the "roll" motion (Legends Z-A's player
+## roll moved onto Let's Go's hero by tools/lge_chara.py; borrowed.md). Stops at walls / ledges.
+func roll_motion(dir: Vector3, dist: float) -> void:
+	if _hopping:
+		return
+	_hopping = true
+	heading = atan2(dir.x, dir.z)
+	player.rotation.y = heading
+	var has_roll := anim != null and anim.has_animation("roll")
+	if has_roll:
+		anim.speed_scale = 1.0
+		anim.play("roll", 0.05, 1.0 / ROLL_TIME)
+		_state = "roll"
+	var from := pos
+	var t := 0.0
+	var last := from
+	while t < ROLL_TIME:
+		await get_tree().process_frame
+		t += get_process_delta_time()
+		var k := minf(1.0, t / ROLL_TIME)
+		var q := from + dir * dist * (1.0 - pow(1.0 - k, 2.0))
+		if not walkable(q.x, q.z):
+			break
+		q.y = height_at(q.x, q.z)
+		pos = q
+		last = q
+	pos = last
+	_hopping = false
+	_play("idle")
+
+const ROLL_TIME := 0.7
 
 func _wild_meet(w: Dictionary) -> void:
 	if battle != null:

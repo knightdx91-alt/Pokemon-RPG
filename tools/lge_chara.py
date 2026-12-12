@@ -1,7 +1,12 @@
 #!/usr/bin/env python3
 """Let's Go Pikachu / Eevee characters -> the "Pokémon" app's assets (chara/<name>.glb + .json).
 
-    python3 tools/lge_chara.py <Let's Go romfs> <out dir>
+    python3 tools/lge_chara.py <Let's Go romfs> <out dir> [<dir with Legends Z-A's p0_base.trskl + p0_00_00190_rolling01_000.tranm>]
+
+The dodge roll (owner, 12 Dec 2026: "a real roll"): Let's Go's hero has none, so Legends Z-A's player roll
+(ik_chara/motion_pc/base/p0_00_00190_rolling01_000.tranm, frames 0-60; name found by hashing guesses) is moved onto each
+hero's skeleton by lge_ride.retarget_to_lge -> Godot animation "roll". Fetch the two files with
+`python3 tools/za_romfs_get.py <dir> ik_chara/model_pc_base/model/p0_base.trskl ik_chara/motion_pc/base/p0_00_00190_rolling01_000.tranm`.
 
 The hero and heroine (bin/archive/chara/data/tr/tr0001_00_hero.gfpak, tr0002_00_heroine.gfpak) with their own field
 motions: idle = fi0001_wait01_loop, walk = fi0010_walk01_loop, run = fi0012_run01_loop (names listed as strings in the
@@ -31,10 +36,17 @@ def main():
     d = os.path.join(out, 'chara')
     os.makedirs(d, exist_ok=True)
     swsh_models.MAX_TEX = 0
+    za = sys.argv[3] if len(sys.argv) > 3 else None
     for name, pack in CHARAS.items():
         p = la_gfpak.Pack(os.path.join(romfs, 'bin/archive/chara/data/tr', pack + '.gfpak'))
         stem = '_'.join(pack.split('_')[:2])
-        ok = swsh_models.convert(None, os.path.join(d, name + '.glb'), pack=p, stem=stem, motions=MOTIONS, bake_uv=True)
+        mo = dict(MOTIONS)
+        if za:
+            import sv_anim, sv_skel, lge_ride
+            src = sv_anim.read(open(os.path.join(za, 'p0_00_00190_rolling01_000.tranm'), 'rb').read())
+            nodes = sv_skel.read(open(os.path.join(za, 'p0_base.trskl'), 'rb').read())['nodes']
+            mo['roll'] = dict(lge_ride.retarget_to_lge(src, nodes, p, 0, 60), source='za:p0_00_00190_rolling01_000')
+        ok = swsh_models.convert(None, os.path.join(d, name + '.glb'), pack=p, stem=stem, motions=mo, bake_uv=True)
         print(name, 'ok' if ok else 'FAILED')
     for name, pack in PARTNERS.items():
         p = la_gfpak.Pack(os.path.join(romfs, 'bin/archive/chara/data/bd', pack + '.gfpak'))

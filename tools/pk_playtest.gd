@@ -127,9 +127,17 @@ func _process(dt: float) -> bool:
 		8:   # wild Pokémon in Route 1's grass
 			if t < 0.1:
 				put(20.5, -14.0, PI)
-			if F._wild.size() > 0 and t > 3.0:
+			if F._wild.size() > 0 and t > 3.0 and not note.has("roamed"):
 				var w: Dictionary = F._wild[0]
 				say(true, "wild Pokémon appear in Route 1's grass (%d out, first dex %d)" % [F._wild.size(), int(w.sp.dex)])
+				note.roamed = true
+				note.roam_bad = 0
+				note.roam_n = 0
+				note.roam_last = {}
+				put(20.5, -4.0, PI)           # stand back so they roam without meeting you
+				next_to(120)
+			elif note.has("roamed") and F._wild.size() > 0:
+				var w: Dictionary = F._wild[0]
 				var q: Vector3 = w.node.position
 				put(q.x, q.z + 0.2, PI)
 				next()
@@ -146,6 +154,13 @@ func _process(dt: float) -> bool:
 		10:
 			if t > 3.0:
 				say(MU.current == "lge_vs_wild", "the wild battle plays Let's Go's wild battle theme (%s)" % MU.current)
+				var b = F.battle
+				say(b.pilot and F.piloting(), "Battle Style Control is on: the stick moves your Pokémon (the Move trainer chip swaps)")
+				var bottom: float = b.hud.bottom_edge()
+				say(bottom <= root.size.y, "the battle card and party row fit on screen (lowest %.0f of %d)" % [bottom, root.size.y])
+				var dm: Vector3 = b.foe_node.position - b.me_node.position
+				var am: float = rad_to_deg(absf(wrapf(b.me_node.rotation.y - atan2(dm.x, dm.z), -PI, PI)))
+				say(am < 30.0, "your Pokémon faces the one it's fighting (%.0f deg off)" % am)
 				F.battle._end("ran")
 				step = 50
 				t = 0.0
@@ -526,6 +541,21 @@ func _process(dt: float) -> bool:
 				Input.action_release("ui_up")
 				say(false, "into Cerulean's Pokémon Center (key %s)" % F.key)
 				next_to(11)
+		120:  # wild Pokémon roam only on walkable ground, never jumping a ledge / terrace
+			for w in F._wild:
+				if not is_instance_valid(w.node):
+					continue
+				var q: Vector3 = w.node.position - Vector3(0, float(w.offset), 0)
+				var id: int = w.node.get_instance_id()
+				note.roam_n += 1
+				if not F._ground_ok(q.x, q.z):
+					note.roam_bad += 1
+				if note.roam_last.has(id) and absf(q.y - float(note.roam_last[id])) > 0.4:
+					note.roam_bad += 1
+				note.roam_last[id] = q.y
+			if t > 12.0:
+				say(note.roam_bad == 0 and note.roam_n > 50, "wild Pokémon roam only on walkable ground, no ledge / terrace crossings (%d samples, %d bad)" % [note.roam_n, note.roam_bad])
+				next_to(8)
 		11:  # into Oak's lab through its door (first: every door in the built world leads somewhere real)
 			if not note.has("doors_checked"):
 				note.doors_checked = true

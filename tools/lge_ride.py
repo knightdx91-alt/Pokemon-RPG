@@ -169,3 +169,69 @@ if __name__ == '__main__':
     r = ride_anim(sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else 'ri0006_wait01_loop')
     print(r['frames'], r['fps'], {k: v['rot']['values'][0] for k, v in list(r['tracks'].items())[:4]})
     print('waist', r['tracks']['waist']['pos']['values'][0])
+
+
+def retarget_to_lge(src_anim, src_nodes, lge_pack, f0=0, f1=None, fingers=True):
+    """The other way round: a Scarlet / Legends Z-A player motion (sv_anim.read shape on a Trinity skeleton, src_nodes =
+    sv_skel.read(...)['nodes']) onto Let's Go's hero skeleton (lge_pack = the hero's gfpak), by world rotation per mapped
+    bone (MAP, fingers too). The root's travel ('origin') is left out; the waist keeps its rise and fall, scaled by the
+    hip-height ratio. Frames f0..f1. Returns sv_anim's shape keyed by Let's Go bone names (for swsh_models.convert)."""
+    L = lge_skeleton(lge_pack)
+    li = {n['name']: k for k, n in enumerate(L)}
+    S = [dict(n) for n in src_nodes]
+    for n in S:
+        e = sv_skel.euler(*n['rot'])
+        n['R'] = e[:3, :3] if np.shape(e) == (4, 4) else e
+        n['t'] = np.array(n['pos'], float)
+    si = {n['name']: k for k, n in enumerate(S)}
+    pairs = {k: v for k, v in MAP.items() if k in li and v in si}
+    if fingers:
+        for s, t in (('L', 'left'), ('R', 'right')):
+            for f, w in FINGERS.items():
+                for j in (1, 2, 3):
+                    a_, b_ = s + 'Finger%s%d' % (f, j), '%s_%s_%02d' % (t, w, j)
+                    if a_ in li and b_ in si:
+                        pairs[a_] = b_
+    l_rest = world(L, [(n['rot'], n['pos']) for n in L])
+    s_rest = world(S, [(n['R'], n['t']) for n in S])
+    hip_l = l_rest[li['Hips']][1][1] - (l_rest[li['Origin']][1][1] if 'Origin' in li else 0.0)
+    hip_s = s_rest[si['hips']][1][1] - (s_rest[si['origin']][1][1] if 'origin' in si else 0.0)
+    ratio = hip_l / hip_s
+    f1 = int(src_anim['frames']) if f1 is None else f1
+    tracks = {k: {'pos': None, 'rot': {'times': [], 'values': []}, 'scale': None} for k in pairs}
+    tracks['Waist']['pos'] = {'times': [], 'values': []}
+    for f in range(f0, f1):
+        loc = []
+        for n in S:
+            tr = src_anim['tracks'].get(n['name'], {})
+            R = quat_mat(sample(tr.get('rot'), f, mat_quat(n['R']))) if tr.get('rot') else n['R']
+            t = n['t'] if n['name'] in ('origin', 'chara_root') else \
+                (np.array(sample(tr.get('pos'), f, n['t'])) if tr.get('pos') else n['t'])
+            loc.append((R, np.array(t, float)))
+        sw = world(S, loc)
+        D = {k: sw[si[v]][0] @ s_rest[si[v]][0].T for k, v in pairs.items()}
+        lw = [None] * len(L)
+
+        def g(i):
+            if lw[i] is None:
+                n = L[i]
+                p = n['parent']
+                pr = np.eye(3) if p < 0 or p >= len(L) or p == i else g(p)
+                lw[i] = D[n['name']] @ l_rest[i][0] if n['name'] in D else pr @ n['rot']
+            return lw[i]
+        for i in range(len(L)):
+            g(i)
+        for k in pairs:
+            i = li[k]
+            p = L[i]['parent']
+            pr = np.eye(3) if p < 0 or p >= len(L) or p == i else lw[p]
+            tracks[k]['rot']['times'].append(f - f0)
+            tracks[k]['rot']['values'].append([float(x) for x in mat_quat(pr.T @ lw[i])])
+        o = si.get('origin', si['waist'])
+        dw = ((sw[si['waist']][1] - sw[o][1]) - (s_rest[si['waist']][1] - s_rest[o][1])) * ratio
+        wi = li['Waist']
+        pp = L[wi]['parent']
+        PR, pt = (np.eye(3), np.zeros(3)) if pp < 0 or pp == wi else l_rest[pp]
+        tracks['Waist']['pos']['times'].append(f - f0)
+        tracks['Waist']['pos']['values'].append([float(x) for x in PR.T @ (l_rest[wi][1] + dw - pt)])
+    return {'frames': f1 - f0, 'fps': src_anim['fps'], 'tracks': tracks}

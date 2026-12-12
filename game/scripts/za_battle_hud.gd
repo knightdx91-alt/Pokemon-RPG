@@ -109,6 +109,7 @@ func _ready() -> void:
 	_hide(ballui, "A_alignment_00")
 	get_viewport().size_changed.connect(_layout)
 	_layout()
+	get_tree().create_timer(0.6).timeout.connect(_layout)     # again once the "in" animations have placed the labels
 
 func _add(arch: String, name: String, start: String) -> Ui2d:
 	var L := Ui2d.make(arch, name)
@@ -132,6 +133,7 @@ func _layout() -> void:
 	s = minf(vs.x, vs.y) / H
 	for L in [plate, plist]:
 		_pin(L, Vector2(0, 1))
+	_fit_bottom()
 	_pin(waza, Vector2(1, 1))
 	_pin(gauge, Vector2(1, 1))                       # its layout spot is the bottom right, by the moves
 	_pin(warning, Vector2(0.5, 0))
@@ -146,6 +148,41 @@ func _layout() -> void:
 	_pin(ballui, Vector2(0.5, 1))
 	if vs.x < vs.y:
 		ballui.position.y -= 330.0 * s
+
+## The party row's labels (the selected Pokémon's name tab under its button) reach below Z-A's 1080 frame on some screens
+## (owner's Fold shots: cut by the bottom edge): lift the card and the row together until their lowest visible picture /
+## text is on screen. Measured from the drawn panes, so any screen size works.
+func _fit_bottom() -> void:
+	var low := -INF
+	for L in [plate, plist]:
+		for n in L.find_children("*", "Ui2dPane", true, false):
+			var pn := n as Ui2dPane
+			if not pn.is_visible_in_tree() or pn.kind == "pan" or pn.kind == "scr" or pn.p_alpha <= 0:
+				continue
+			var r := pn.draw_rect_local()
+			if r.size.y <= 0.0:
+				continue
+			var gt := pn.get_global_transform()
+			for c in [r.position, r.end, Vector2(r.position.x, r.end.y), Vector2(r.end.x, r.position.y)]:
+				low = maxf(low, (gt * c).y)
+	var over := low - (vs.y - 6.0 * s)
+	if over > 0.0 and over < vs.y * 0.3:
+		plate.position.y -= over
+		plist.position.y -= over
+
+## The lowest point the card and party row reach on screen (for the play test).
+func bottom_edge() -> float:
+	var low := -INF
+	for L in [plate, plist]:
+		for n in L.find_children("*", "Ui2dPane", true, false):
+			var pn := n as Ui2dPane
+			if not pn.is_visible_in_tree() or pn.kind == "pan" or pn.kind == "scr" or pn.p_alpha <= 0:
+				continue
+			var r := pn.draw_rect_local()
+			var gt := pn.get_global_transform()
+			low = maxf(low, (gt * r.end).y)
+			low = maxf(low, (gt * r.position).y)
+	return low
 
 ## Pin a 1920 x 1080 layout to a corner of the screen (0 / 0.5 / 1 across and down).
 func _pin(L: Ui2d, corner: Vector2) -> void:
@@ -255,6 +292,8 @@ func show_party(active: int) -> void:
 		var hp := btn.part("L_hp_00")
 		if hp:
 			_hp(hp, float(p.hp) / maxf(1.0, mh))
+			_text(hp, "T_hp_num_00", str(maxi(0, int(p.hp))))     # the tab under the slot: "hp / max"
+			_text(hp, "T_hp_num_02", str(mh))
 		btn.play("hinshi_on" if int(p.hp) <= 0 else "hinshi_off", false, -1.0, true)
 		btn.play("select" if i == active else "unselect", false, -1.0, true)
 		btn.play("active", false, -1.0, true)
