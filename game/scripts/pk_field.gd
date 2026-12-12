@@ -65,7 +65,10 @@ var _sounds := {}
 const ZONE_SONGS := {"town001": "lge_masara", "road001": "lge_road1", "t001r01": "lge_masara", "t001r02": "lge_masara",
 	"t001r03": "lge_labo", "town002": "lge_tokiwa", "road002_1": "lge_road1", "road002_2": "lge_road1",
 	"r002g01": "lge_road1", "r002g02": "lge_road1", "r002g03": "lge_road1", "r002r01": "lge_road1",
-	"forest001": "lge_road2", "road003": "lge_road2", "road004_1": "lge_road2", "town003": "lge_nibi"}
+	"forest001": "lge_road2", "road003": "lge_road2", "road004_1": "lge_road2", "town003": "lge_nibi",
+	"r004d01": "lge_otsukimi", "town004": "lge_hanada", "road004_2": "lge_road4", "road024": "lge_road4",
+	"road025": "lge_road4", "road005": "lge_road4", "road009": "lge_road4", "road010_2": "lge_road4",
+	"river_area04": "lge_road4"}
 ## Buildings by kind (a room's name ends in it): Centers, Gyms, Marts; houses take their town's song (t00N -> town00N).
 const KIND_SONGS := {"pc01": "lge_pokecen", "gym": "lge_gym"}
 const BATTLE_SONGS := {"wild": "lge_vs_wild", "trainer": "lge_vs_trainer", "gym": "lge_vs_trainer",
@@ -478,33 +481,57 @@ func _check_doors(moving: Vector3) -> void:
 			_arrived = Vector3.INF
 		return
 	var dz := signf(moving.z) if absf(moving.z) > 0.3 else 0.0
-	if dz == 0.0:
+	if dz == 0.0 and absf(moving.x) <= 0.3:
 		return
 	for d in _doors():
 		var dp := Vector3(d.pos[0], 0, d.pos[2])
-		if Vector2(dp.x - pos.x, dp.z - pos.z).length() > 1.1:
+		var dist := Vector2(dp.x - pos.x, dp.z - pos.z).length()
+		if dist > 1.1:
 			continue
 		var dest := String(d.get("dest", ""))
 		if dest == "":
 			continue
+		var to := _door_to(d)
 		if key == "world":
-			# into a building: walking toward its door (north into town buildings; either way into a gate)
-			if rooms().has(dest) and (dp.z - pos.z) * dz > -0.2:
+			# into a building: walking toward its door (north into town buildings; either way into a gate / cave)
+			if rooms().has(dest) and dz != 0.0 and (dp.z - pos.z) * dz > -0.2:
 				se("lge_door_open")
-				_go(dest, _room_arrival(dest, _area_at(dp), dz), PI if dz < 0.0 else 0.0)
+				_go(dest, to if to != Vector3.INF else _room_arrival(dest, _area_at(dp), dz), PI if dz < 0.0 else 0.0)
 				return
 		elif _is_outside(dest):
 			# out: walking through the exit away from the room's middle (south out of a house; a gate's far side too)
-			if (dp.z - _room_middle_z()) * dz > 0.0:
+			if dz != 0.0 and (dp.z - _room_middle_z()) * dz > 0.0:
 				se("lge_door_close")
-				_go("world", _town_arrival(key, dest, dp, dz), 0.0 if dz > 0.0 else PI)
+				_go("world", to if to != Vector3.INF else _town_arrival(key, dest, dp, dz), 0.0 if dz > 0.0 else PI)
 				return
 		elif dest == key:
+			# stairs / a cave's ladders: step onto them (Let's Go names the exact spot they lead to)
+			if dist > 0.7:
+				continue
+			if to != Vector3.INF:
+				se("lge_stairs")
+				_go(key, to, heading)
+				return
 			for o in map.get("doors", []):
 				if o != d and String(o.get("dest", "")) == key:
 					se("lge_stairs")
 					_go(key, Vector3(o.pos[0], 0, o.pos[2] + 1.0), 0.0)
 					return
+
+## Where a door leads, in this scene's coordinates (Let's Go's own target: rooms in their own space, the outside in its
+## area's space + the area's place in the world), or INF when the data has none.
+func _door_to(d: Dictionary) -> Vector3:
+	var t: Array = d.get("to", [])
+	if t.size() < 3 or (float(t[0]) == 0.0 and float(t[2]) == 0.0):
+		return Vector3.INF
+	var p := Vector3(t[0], 0, t[2])
+	var dest := String(d.get("dest", ""))
+	if _is_outside(dest):
+		var off: Array = (index.get("offsets", {}) as Dictionary).get(dest, [])
+		if off.size() < 2:
+			return Vector3.INF
+		p += Vector3(float(off[0]) * 0.01, 0, float(off[1]) * 0.01)
+	return p
 
 static func _is_outside(dest: String) -> bool:
 	return dest.begins_with("area") or dest == "forest"
@@ -1300,10 +1327,32 @@ func _wild_tick(dt: float) -> void:
 		return
 	_wild_t = 1.2
 	var cells := _grass_cells_near(WILD_FAR)
-	if cells.is_empty():
+	var table: Array = []
+	var spot := Vector3.INF
+	if not cells.is_empty():
+		var pick: Array = cells[randi() % cells.size()]
+		table = ((chunks[pick[1]].data as Dictionary).get("wild", []) as Array)
+		spot = pick[0]
+	elif key != "world":
+		# a cave: Let's Go's Pokémon walk about anywhere on the floor you're on
+		for f in map.get("floors", []):
+			if (f.get("wild", []) as Array).is_empty():
+				continue
+			if pos.x < float(f.lo[0]) - 1.0 or pos.x > float(f.hi[0]) + 1.0 or pos.z < float(f.lo[1]) - 1.0 or pos.z > float(f.hi[1]) + 1.0:
+				continue
+			for _i in 8:
+				var a := randf() * TAU
+				var r := randf_range(WILD_NEAR, WILD_FAR * 0.7)
+				var q := Vector3(pos.x + cos(a) * r, 0, pos.z + sin(a) * r)
+				if q.x > float(f.lo[0]) and q.x < float(f.hi[0]) and q.z > float(f.lo[1]) and q.z < float(f.hi[1]) \
+						and walkable(q.x, q.z):
+					q.y = height_at(q.x, q.z)
+					spot = q
+					table = f.wild
+					break
+			break
+	if spot == Vector3.INF:
 		return
-	var pick: Array = cells[randi() % cells.size()]
-	var table: Array = ((chunks[pick[1]].data as Dictionary).get("wild", []) as Array)
 	var tot := 0.0
 	for e in table:
 		tot += float(e.weight)
@@ -1311,7 +1360,7 @@ func _wild_tick(dt: float) -> void:
 	for e in table:
 		r -= float(e.weight)
 		if r <= 0.0:
-			_wild_put(e, pick[0])
+			_wild_put(e, spot)
 			break
 
 func _wild_put(e: Dictionary, spot: Vector3) -> void:

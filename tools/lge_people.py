@@ -41,7 +41,7 @@ CLASS_MODEL = {'Youngster': 'tr0027_00_shortpants', 'Bug Catcher': 'tr0026_00_bu
 # Let's Go's areas -> the places converted so far: zone (text file, placement zone path), chunk / room
 # Mart stock by town (item ids of the game's item table, as The Wayfarer's Road's Kanto Marts; Let's Go's own lists
 # aren't decoded): Viridian, Pewter
-MART = {'t002': [4, 17, 18, 22, 21], 't003': [4, 17, 18, 22, 21, 19, 20]}
+MART = {'t002': [4, 17, 18, 22, 21], 't003': [4, 17, 18, 22, 21, 19, 20], 't004': [4, 3, 17, 18, 22, 21, 19, 20]}
 
 
 def places(out):
@@ -54,8 +54,9 @@ def places(out):
         if os.path.isfile(mp):
             m = json.load(open(mp))
             stems = [os.path.basename(pc['file'])[:-4] for pc in m.get('pieces', [])]      # <room>NN_00 / <room>_00
-            if stems:            # people of the first floor (one map.json per building for now)
-                fl = stems[0][:-3]
+            # people of the first floor (one map.json per building for now); a cave: every floor
+            for st in (stems if m.get('cave') else stems[:1]):
+                fl = st[:-3]
                 pl.append((fl, 'bin/field/model/%s/%s_00_zone.gfbcol' % (room, fl), '%s/map.json' % room))
     return pl
 
@@ -104,6 +105,9 @@ def wild(romfs, out):
     for e in r.vec_table(0):
         zone = names.get(e.scalar(0, 'Q'))
         dst = os.path.join(out, 'world', zone or '-', 'chunk.json')
+        room = os.path.join(out, (zone or '-')[:7], 'map.json')      # a cave floor (r004d0101 -> r004d01's floor list)
+        if zone and not os.path.isfile(dst) and os.path.isfile(room):
+            dst = room
         if not zone or not os.path.isfile(dst):
             continue
         hi = e.scalar(8, 'I')
@@ -111,6 +115,13 @@ def wild(romfs, out):
         table = [{'dex': s_.scalar(1, 'I'), 'weight': s_.scalar(0, 'I'), 'min': lo, 'max': hi}
                  for s_ in e.vec_table(10) if s_.scalar(1, 'I')]
         j = json.load(open(dst))
+        if dst == room:
+            for f in j.get('floors', []):
+                if f['stem'].startswith(zone):
+                    f['wild'] = table
+            json.dump(j, open(dst, 'w'), separators=(',', ':'))
+            print('wild', zone, [(t['dex'], t['weight']) for t in table], lo, hi)
+            continue
         j['wild'] = table
         j['wild_raw'] = {'f3': e.scalar(3, 'I'), 'f11': e.scalar(11, 'I')}
         json.dump(j, open(dst, 'w'), separators=(',', ':'))
@@ -129,6 +140,7 @@ def main():
     lay = lge_field.layout()
     zt = lge_field.zone_table(romfs)
     models = set()
+    filled = set()
     for zone, zpath, rel in places(out):
         dst = os.path.join(out, rel)
         if not os.path.isfile(dst):
@@ -208,6 +220,9 @@ def main():
         tpos = [p['pos'] for p in people if 'trainer' in p]
         people = [p for p in people if 'trainer' in p or p['pos'] not in tpos]
         j = json.load(open(dst))
+        if rel in filled:
+            people = j.get('people', []) + people       # a cave's next floor
+        filled.add(rel)
         j['people'] = people
         json.dump(j, open(dst, 'w'), separators=(',', ':'))
         print(zone, ['%s%s' % (p['role'], ' (trainer)' if 'trainer' in p else '') for p in people])

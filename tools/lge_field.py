@@ -272,6 +272,7 @@ def convert_piece(romfs, out, area, piece, offset, W, area_tex, bm, bm_tex):
     """One Let's Go piece (bin/archive/field/<area>/<piece>.gfpak) as one world chunk, in world metres: the area's
     offset from kanto_layout.json (cm) + the piece's own coordinates."""
     import lge_kanto_towns as T
+    import lge_caves as C
     F = os.path.join(romfs, 'bin/archive/field')
     ox, oz = offset
     off = np.array([ox, 0.0, oz]) * CM
@@ -328,7 +329,9 @@ def convert_piece(romfs, out, area, piece, offset, W, area_tex, bm, bm_tex):
             pos, rot = T.transform(e)
             ss = T.find_strings(e)
             mdl = next((s for s in ss if s.endswith('.gfbmdl')), None)
-            door = {'pos': to_w(pos), 'rot': rot, 'dest': next((s for s in ss if not s.startswith('bin/')), None)}
+            tgt, dst = C.door_target(e)
+            door = {'pos': to_w(pos), 'rot': rot, 'dest': dst or next((s for s in ss if not s.startswith('bin/')), None),
+                    'to': [round(x * CM, 3) for x in tgt]}     # where it leads, in the destination's own space
             if mdl:
                 fn = 'world/%s/door_%d.glb' % (cid, len(ch['doors']))
                 if W.model(bm.file(mdl), bm_tex, os.path.join(out, fn), place=((pos[0] + ox, pos[1], pos[2] + oz), rot, (1, 1, 1))):
@@ -517,6 +520,7 @@ def convert_room(romfs, out, key):
     path bin/field/model/<key>/...): 'area..' = out to the town, '<key>' = the stairs to the building's other floor."""
     import glob
     import lge_kanto_towns as T
+    import lge_caves as C
     W = Writer(out)
     md = os.path.join(out, key)
     os.makedirs(md, exist_ok=True)
@@ -526,16 +530,38 @@ def convert_room(romfs, out, key):
     floors = sorted(glob.glob(os.path.join(romfs, 'bin/field/model', key, key + '[0-9][0-9]_00.gfbmdl')))
     if not floors:                     # Centers / Marts: one floor named <key>_00
         floors = sorted(glob.glob(os.path.join(romfs, 'bin/field/model', key, key + '_00.gfbmdl')))
+    if not floors:                     # caves: one piece pack per floor (0 model, then floor / wall collision)
+        floors = sorted(glob.glob(os.path.join(romfs, 'bin/archive/field', key, key + '[0-9][0-9]_00.gfpak')))
+        info['cave'] = True
     for fi, mp in enumerate(floors):
-        stem = os.path.basename(mp)[:-7]
-        ids = W.model(open(mp, 'rb').read(), texs, os.path.join(md, stem + '.glb'))
+        if mp.endswith('.gfpak'):
+            fp = la_gfpak.Pack(mp)
+            stem = os.path.basename(mp)[:-6]
+            ftex = dict(texs); ftex.update(textures_from(fp))
+            model, cols = fp.data(0), []
+            for i in range(1, len(fp.entries)):
+                try:
+                    names, v, t, a = read_col(fp.data(i))
+                except Exception:
+                    continue
+                if len(t) and names:
+                    cols.append(('wall' if any(n in BLOCKING for n in names) else 'floor', (names, v, t, a)))
+        else:
+            stem = os.path.basename(mp)[:-7]
+            ftex, model, cols = texs, open(mp, 'rb').read(), []
+            for kind in ('floor', 'wall'):
+                cp = mp[:-7] + '_%s.gfbcol' % kind
+                if os.path.isfile(cp):
+                    cols.append((kind, read_col(open(cp, 'rb').read())))
+        ids = W.model(model, ftex, os.path.join(md, stem + '.glb'))
         if ids:
             info['pieces'].append({'file': key + '/' + stem + '.glb', 'meshes': ids})
-        for kind in ('floor', 'wall'):
-            cp = mp[:-7] + '_%s.gfbcol' % kind
-            if not os.path.isfile(cp):
-                continue
-            names, v, t, a = read_col(open(cp, 'rb').read())
+        fl = [v for kind, (names, v, t, a) in cols if kind == 'floor' and len(v)]
+        if fl:
+            fa_ = np.concatenate(fl)
+            info.setdefault('floors', []).append({'stem': stem, 'lo': [round(float(x), 2) for x in fa_[:, [0, 2]].min(0)],
+                                                  'hi': [round(float(x), 2) for x in fa_[:, [0, 2]].max(0)]})
+        for kind, (names, v, t, a) in cols:
             if kind == 'floor':
                 for n in names:
                     if n not in attr_names:
@@ -552,8 +578,10 @@ def convert_room(romfs, out, key):
             for e in T.vec(z, 4):
                 pos, rot = T.transform(e)
                 ss = T.find_strings(e)
+                to, dest = C.door_target(e)
                 info['doors'].append({'pos': [round(x * CM, 3) for x in pos], 'rot': rot, 'floor': fi,
-                                      'dest': next((s for s in ss if not s.startswith('bin/')), None)})
+                                      'dest': dest or next((s for s in ss if not s.startswith('bin/')), None),
+                                      'to': [round(x * CM, 3) for x in to]})
     FV = np.concatenate(fv) if fv else np.zeros((0, 3))
     WV = np.concatenate(wv) if wv else np.zeros((0, 3))
     FT = np.concatenate(ft) if ft else np.zeros((0, 3), int)
