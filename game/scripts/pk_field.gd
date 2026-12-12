@@ -724,6 +724,7 @@ var _talk_with: Node3D = null      # while talking: the camera frames you and th
 func _place_camera(snap: bool, dt := 0.0) -> void:
 	if _talk_with != null and is_instance_valid(_talk_with):
 		_talk_camera(dt)
+		_cam_blend = 0.0
 		return
 	if absf(yaw - _yaw_seen) > 0.001:       # RtBattle turned the camera (toward the foe, lock-on)
 		cam_yaw = deg_to_rad(yaw)
@@ -732,17 +733,86 @@ func _place_camera(snap: bool, dt := 0.0) -> void:
 	yaw = rad_to_deg(cam_yaw)
 	_yaw_seen = yaw
 	_cam_touch = 0 if not _cam_fingers.is_empty() else -1     # RtBattle stops its turn when you touch the camera
+	_auto_turn(dt)
 	var target := cam_point()
 	var inside := key != "world"
-	var p := deg_to_rad((CAM_PITCH_IN if inside else CAM_PITCH) + cam_tilt)
-	var back := Vector3(sin(cam_yaw) * cos(p), sin(p), cos(cam_yaw) * cos(p))
-	var dist := (CAM_DIST_IN if inside else CAM_DIST) * cam_zoom
-	dist = _cam_room(target, back, dist)
-	var want := target + back * dist
-	cam.position = want if snap else cam.position.lerp(want, minf(1.0, dt * 8.0))
-	cam.look_at(cam.position - back, Vector3.UP)
+	# Legends Z-A's feel (Wayfarer's sv_field): the wanted yaw / tilt / zoom follow the finger or stick at once, the camera
+	# eases toward them (ZA_RESOLVE 10 a second), the look-at point follows you smoothly, and the pull-in distance eases in
+	# quickly and back out slowly, so nothing snaps or jitters.
+	var e := 1.0 if snap or dt >= 1.0 else 1.0 - exp(-ZA_RESOLVE * dt)
+	if snap or _c_target == Vector3.INF:
+		_c_yaw = cam_yaw
+		_c_tilt = cam_tilt
+		_c_zoom = cam_zoom
+		_c_target = target
+	else:
+		_c_yaw += wrapf(cam_yaw - _c_yaw, -PI, PI) * e
+		_c_tilt = lerpf(_c_tilt, cam_tilt, e)
+		_c_zoom = lerpf(_c_zoom, cam_zoom, e)
+		_c_target = _c_target.lerp(target, 1.0 - exp(-ZA_FOLLOW * dt))
+	var p := deg_to_rad((CAM_PITCH_IN if inside else CAM_PITCH) + _c_tilt)
+	var back := Vector3(sin(_c_yaw) * cos(p), sin(p), cos(_c_yaw) * cos(p))
+	var dist := (CAM_DIST_IN if inside else CAM_DIST) * _c_zoom
+	var want_d := _cam_room(_c_target, back, dist)
+	if snap or _c_dist < 0.0:
+		_c_dist = want_d
+	else:
+		var rate := ZA_RESOLVE if want_d < _c_dist else ZA_RESOLVE * 0.35      # in fast, out gently
+		_c_dist = lerpf(_c_dist, want_d, 1.0 - exp(-rate * dt))
+	var goal := _c_target + back * _c_dist
+	if _cam_blend < 1.0 and not snap and dt < 1.0:      # coming back from the talk camera: ease over half a second
+		_cam_blend = minf(1.0, _cam_blend + dt * 2.0)
+		cam.position = cam.position.lerp(goal, 1.0 - exp(-ZA_RESOLVE * dt))
+		cam.look_at(_c_target, Vector3.UP)
+	else:
+		_cam_blend = 1.0
+		cam.position = goal
+		cam.look_at(_c_target, Vector3.UP)
 	if _dark != null:
 		_dark_follow()
+
+const ZA_RESOLVE := 10.0           # Legends Z-A's camera ease (Wayfarer sv_field.gd ZA_RESOLVE)
+const ZA_FOLLOW := 14.0            # how fast the look-at point follows you (OURS: smooths steps and hops)
+const ZA_YAW_SPEED := 120.0        # Z-A: degrees a second on the right stick
+const ZA_PITCH_SPEED := 75.0
+const ZA_AUTO_YAW := 67.5          # Z-A: swings behind you at this speed...
+const ZA_AUTO_WAIT := 0.7          # ...once you've left the camera alone this long...
+const ZA_MOVE_TOL := 0.35          # ...and walked this far
+const TURN_DEG := 0.35             # degrees of turn per pixel dragged at 1080 px (Wayfarer's TURN): the drag follows 1:1
+var _c_yaw := 0.0
+var _c_tilt := 0.0
+var _c_zoom := 1.0
+var _cam_blend := 1.0
+var _c_dist := -1.0
+var _c_target := Vector3.INF
+var _moved := 0.0
+var _cam_last := Vector3.INF
+var _cam_free := false             # you've turned the camera yourself (Let's Go's fixed view until then)
+
+## Z-A's auto-turn: once you've walked 0.35 m without touching the camera for 0.7 s, it swings round behind you. Only after
+## you've turned the camera yourself: Let's Go's own view (the default) never moves on its own (owner's ask).
+func _auto_turn(dt: float) -> void:
+	if dt >= 1.0:
+		return
+	_since_turn += dt
+	if _cam_last != Vector3.INF:
+		_moved += Vector2(pos.x - _cam_last.x, pos.z - _cam_last.z).length()
+	_cam_last = pos
+	if not _cam_free or not _cam_fingers.is_empty() or _since_turn < ZA_AUTO_WAIT or _moved < ZA_MOVE_TOL \
+			or battle != null or key != "world":
+		return
+	if TouchControls.vector().length() < 0.15:
+		_moved = 0.0
+		return
+	var behind := heading + PI
+	var diff := wrapf(behind - cam_yaw, -PI, PI)
+	var step := deg_to_rad(ZA_AUTO_YAW) * dt * minf(1.0, absf(diff) / deg_to_rad(45.0))
+	cam_yaw += clampf(diff, -step, step)
+
+func _cam_turned() -> void:
+	_since_turn = 0.0
+	_moved = 0.0
+	_cam_free = true
 
 # --- the player's camera (owner's ask): Let's Go's view is the default; drag the right half / a second finger to turn and
 # tilt, pinch to zoom, double tap to reset; gamepad right stick turns / tilts, clicking it resets. Limits are OURS. -------
@@ -755,7 +825,6 @@ const CAM_TILT_IN := [-14.0, 16.0] # rooms: tighter
 const CAM_ZOOM := [0.5, 1.6]
 const CAM_ZOOM_IN := [0.65, 1.1]
 const CAM_YAW_IN := 0.6            # rooms: +- 34 degrees (their open side faces the default camera)
-const CAM_TURN := 0.0045           # radians per pixel dragged (scaled by the screen's short side / 1080)
 var _cam_fingers := {}               # index -> position, touches that aren't the stick or a button
 var _cam_pinch := 0.0
 var _cam_tap_t := -10.0
@@ -766,6 +835,7 @@ func cam_reset() -> void:
 	cam_yaw = 0.0
 	cam_tilt = 0.0
 	cam_zoom = 1.0
+	_cam_free = false
 
 func _cam_clamp() -> void:
 	var inside := key != "world"
@@ -783,9 +853,11 @@ func _cam_pad(dt: float) -> void:
 	var rx := Input.get_joy_axis(0, JOY_AXIS_RIGHT_X)
 	var ry := Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y)
 	if absf(rx) > 0.2:
-		cam_yaw -= rx * 2.2 * dt
+		cam_yaw -= rx * deg_to_rad(ZA_YAW_SPEED) * dt
+		_cam_turned()
 	if absf(ry) > 0.2:
-		cam_tilt += ry * 60.0 * dt
+		cam_tilt += ry * ZA_PITCH_SPEED * dt
+		_cam_turned()
 
 ## Pulls the camera in (as Wayfarer's sv_field does) where the line to it would pass under the ground, or through a low
 ## block (a blocked walk-grid cell with the line under 1.2 m over the ground there). The walk grid has no heights for walls
@@ -829,10 +901,10 @@ func _unhandled_input(e: InputEvent) -> void:
 		if t.pressed:
 			_cam_fingers[t.index] = t.position
 			_cam_moved = 0.0
-			_cam_pinch = _pinch_len()
+			_cam_pinch = _pinch_len()          # a second finger starts a fresh pinch: no jump
 		else:
 			_cam_fingers.erase(t.index)
-			_cam_pinch = _pinch_len()
+			_cam_pinch = _pinch_len()          # lifting one: the other carries on dragging from where it is
 			if _cam_moved < 12.0 and _cam_fingers.is_empty():
 				var now := Time.get_ticks_msec() / 1000.0
 				if now - _cam_tap_t < 0.35 and t.position.distance_to(_cam_tap_at) < 80.0:
@@ -850,12 +922,15 @@ func _unhandled_input(e: InputEvent) -> void:
 		if _cam_fingers.size() >= 2:
 			var l := _pinch_len()
 			if _cam_pinch > 1.0 and l > 1.0:
-				cam_zoom *= _cam_pinch / l
+				cam_zoom *= _cam_pinch / l          # the wanted zoom; the camera eases to it (_place_camera)
+				_cam_turned()
 			_cam_pinch = l
 		else:
-			var k := CAM_TURN * 1080.0 / maxf(1.0, minf(get_viewport().get_visible_rect().size.x, get_viewport().get_visible_rect().size.y))
-			cam_yaw -= d.relative.x * k
-			cam_tilt += rad_to_deg(d.relative.y * k)
+			var vs := get_viewport().get_visible_rect().size
+			var k := TURN_DEG * 1080.0 / maxf(1.0, minf(vs.x, vs.y))
+			cam_yaw -= deg_to_rad(d.relative.x * k)
+			cam_tilt += d.relative.y * k * ZA_PITCH_SPEED / ZA_YAW_SPEED
+			_cam_turned()
 
 func _pinch_len() -> float:
 	var ps := _cam_fingers.values()

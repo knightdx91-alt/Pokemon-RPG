@@ -349,6 +349,57 @@ func _process(dt: float) -> bool:
 					roles.append(String(n.data.get("role", "")))
 				say(roles.has("nurse"), "Cerulean's Pokémon Center has its nurse (%s)" % ", ".join(roles))
 				F._go("world", Vector3(254.6, 0, -271.0), 0.0)
+				next_to(130)
+		130:  # a recorded drag + pinch, one event a frame: the camera moves smoothly (no snaps when a finger lands / lifts)
+			if F.key != "world" or not F._ready_done or t < 2.0:
+				return false
+			if not note.has("rec"):
+				note.rec = 0
+				note.dmax = 0.0
+				note.amax = 0.0
+				note.prev_p = F.cam.global_position
+				note.prev_f = -F.cam.global_transform.basis.z
+				var sz0: Vector2 = root.get_visible_rect().size
+				note.a = Vector2(sz0.x * 0.75, sz0.y * 0.5)
+				note.b = note.a + Vector2(160, 0)
+				_touch(0, note.a, true)
+			var i: int = note.rec
+			if i < 40:
+				note.a += Vector2(10, 3)
+				_drag(0, note.a, Vector2(10, 3))
+			elif i == 40:
+				_touch(1, note.b, true)               # a second finger lands
+			elif i < 60:
+				note.b -= Vector2(6, 0)
+				_drag(1, note.b, Vector2(-6, 0))
+			elif i == 60:
+				_touch(1, note.b, false)              # ...and lifts
+			elif i < 75:
+				note.a += Vector2(-8, 0)
+				_drag(0, note.a, Vector2(-8, 0))
+			elif i == 75:
+				_touch(0, note.a, false)
+			var pnow: Vector3 = F.cam.global_position
+			var fnow: Vector3 = -F.cam.global_transform.basis.z
+			var k60 := (1.0 / 60.0) / maxf(dt, 1.0 / 240.0)      # this machine draws a few frames a second: per 60th of a second
+			var dd: float = pnow.distance_to(note.prev_p) * k60
+			var da: float = rad_to_deg(fnow.angle_to(note.prev_f)) * k60
+			note.dmax = maxf(note.dmax, dd)
+			note.amax = maxf(note.amax, da)
+			if not note.has("steps"):
+				note.steps = []
+			if dd > 0.0005:
+				note.steps.append(dd)
+			note.prev_p = pnow
+			note.prev_f = fnow
+			note.rec += 1
+			if note.rec > 110:
+				var st: Array = note.steps.duplicate()
+				st.sort()
+				var med: float = st[st.size() / 2] if st.size() > 0 else 0.0
+				say(note.dmax < 0.3 and note.amax < 4.0 and note.dmax < med * 8.0 + 0.02,
+					"the camera follows a drag and a pinch smoothly (per 60th of a second at most %.2f m, %.1f deg; median %.3f m)" % [note.dmax, note.amax, med])
+				F.cam_reset()
 				next_to(83)
 		83:  # the player's camera: drag the right half to turn, pinch to zoom, double tap to reset
 			if F.key == "world" and F._ready_done and t > 2.0:
