@@ -16,6 +16,17 @@ static func glow() -> Shader:
 			"render_mode blend_add, depth_draw_never, cull_disabled, unshaded;")
 	return _glow
 ## The same shader, drawn from both sides (grass and leaf cards are single planes).
+static var _soft: Shader
+
+## Lawn edges / grass strips (modes 4, 6): their mask fades them into the ground in Let's Go; cut at 0.5 they showed as
+## hard-edged lighter rectangles. Blended by the mask instead, drawn after the ground, no depth write.
+static func soft() -> Shader:
+	if _soft == null:
+		_soft = Shader.new()
+		_soft.code = SHADER.code.replace("render_mode depth_draw_opaque, cull_back,", "render_mode depth_draw_never, cull_disabled,") \
+			.replace("ALPHA_SCISSOR_THRESHOLD = alpha_cut;", "")
+	return _soft
+
 static func two_sided() -> Shader:
 	if _two_sided == null:
 		_two_sided = Shader.new()
@@ -119,12 +130,18 @@ static func build(m: Dictionary, A: PkAssets) -> ShaderMaterial:
 	sm.set_shader_parameter("rim", Vector4(fl.get("RimLight_Min", 1.0), fl.get("RimLight_Max", 1.0), fl.get("RimLight_Strength", 0.0), 0))
 	if fl.has("Tex01_Scale_U") and float(fl.get("Tex01_Scale_U", 0.0)) != 0.0:
 		sm.set_shader_parameter("uv_a", Vector4(fl.get("Tex01_Scale_U", 1.0), fl.get("Tex01_Scale_V", 1.0), fl.get("Tex01_Translate_U", 0.0), fl.get("Tex01_Translate_V", 0.0)))
+	if String(tex.get("Texture01", "")).begins_with("bm_signboard03"):
+		# the town boards' UVs run the other way in V (their front face sampled the frame strips at the top of the atlas
+		# instead of the picture below them: checked on the model's UVs)
+		sm.set_shader_parameter("uv_a", Vector4(1.0, -1.0, 0.0, 1.0))
 	var cut := 0.0
 	if mode in [3, 4, 5, 6, 11] or sh == "FieldTreeShader01":
 		cut = 0.5
 		sm.shader = two_sided()
 	if mode in [4, 5, 6, 11]:
 		sm.set_shader_parameter("up_normal", true)
+	if mode in [4, 6]:
+		sm.shader = soft()
 	elif mode == 0 and (float(fl.get("Transparent", 1.0)) < 1.0 or m.get("cutout", false)):
 		cut = 0.5                       # flower cards, fences with see-through parts: the texture's own alpha
 		sm.shader = two_sided()
@@ -157,4 +174,15 @@ static func chara(std: BaseMaterial3D, A: PkAssets) -> ShaderMaterial:
 	sm.set_shader_parameter("rim_color", Vector3(0.35, 0.35, 0.35))
 	sm.set_shader_parameter("rim", Vector4(0.6, 1.0, 0.6, 0))
 	sm.set_shader_parameter("cloud_amount", 0.0)
+	# Let's Go's own per-material colours (tools/swsh_models.py writes them as glTF extras "lge"): the skin's shadow is a warm
+	# red, not the field's teal (with the teal, skin showed grey / reddish blotches)
+	var ex = std.get_meta("extras", {}) if std else {}
+	if ex is Dictionary and (ex as Dictionary).has("lge"):
+		var lc: Dictionary = ex.lge
+		if lc.has("ShadowColor"):
+			var c: Array = lc.ShadowColor
+			sm.set_shader_parameter("shadow_color", Vector3(c[0], c[1], c[2]))
+		if lc.has("RimColor"):
+			var r: Array = lc.RimColor
+			sm.set_shader_parameter("rim_color", Vector3(r[0], r[1], r[2]) * 0.5)
 	return sm

@@ -355,6 +355,10 @@ def convert_piece(romfs, out, area, piece, offset, W, area_tex, bm, bm_tex):
                     ch.setdefault('grass', {}).setdefault(fn, []).extend(
                         [[round(x * CM + off[0], 3), round(y * CM, 3), round(zz * CM + off[2], 3)] for x, y, zz in cells])
                     continue
+                if '_reduction' in mdl:
+                    # a neighbouring area's distant low-detail stand-in (town002_reduction = Viridian), placed at its real
+                    # spot: in one open world the real area is there, so it only doubled the land (floating grass cards)
+                    continue
                 fn = 'world/%s/decor_%d.glb' % (cid, len(ch['decor']))
                 try:
                     if W.model(bm.file(mdl), bm_tex, os.path.join(out, fn), place=((pos[0] + ox, pos[1], pos[2] + oz), rot, sc)):

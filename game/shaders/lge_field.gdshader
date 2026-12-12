@@ -124,7 +124,9 @@ void fragment() {
 	} else if (mode == 6) {
 		float g = texture(m1, v_world.xz * 0.05).r;
 		col = mix(texture(t0, u0).rgb, has_t1 ? texture(t1, u0).rgb : texture(t0, u0).rgb, g);
-		alpha = texture(m0, u1).a;
+		// the blade mask (alpha01, two rows of tufts) on UV set 2 runs the other way in V: read straight, the cards sampled
+		// the gap between the rows and stood as half-transparent slabs on the ledges
+		alpha = texture(m0, vec2(u1.x, 1.0 - u1.y)).a;
 	} else if (mode == 7) {
 		float w = texture(t0, u0).r;
 		col = mix(color_b, color_a, w);
@@ -168,9 +170,15 @@ void fragment() {
 void light() {
 	float ndl = dot(NORMAL, LIGHT);
 	float t = texture(toon, vec2(clamp(ndl * 0.5 + 0.5, 0.01, 0.99), 0.5)).r;
+	if (mode == 10) {
+		t = smoothstep(-0.45, -0.1, ndl);   // characters: lit except the far side (OURS; Let's Go's chara light table isn't used yet)
+	}
 	float lit = t * ATTENUATION * v_lit_mul;
 	vec3 tint = mix(evening, vec3(1.0), time_of_day);
 	vec3 sh = mix(shadow_color * vec3(0.72, 0.62, 0.95), shadow_color, time_of_day);
+	if (mode == 10) {
+		sh = mix(vec3(1.0), sh, 0.5);       // characters: half the material's ShadowColor (full strength turned skin salmon; OURS)
+	}
 	vec3 c = mix(sh, tint, lit);
 	DIFFUSE_LIGHT += c * LIGHT_COLOR / PI;
 	if (has_light_toon) {

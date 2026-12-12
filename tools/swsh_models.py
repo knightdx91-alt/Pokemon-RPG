@@ -262,7 +262,10 @@ def lge_chara_albedo(m, maps, texs, src):
     if (m.string(1) or '') == 'CharaEyeShader' and l1 is not None:
         fl = mat_floats(m)
         su, sv = max(1, int(round(fl.get('L1ScaleU', 1.0)))), max(1, int(round(fl.get('L1ScaleV', 1.0))))
-        cell = l1.convert('RGB').resize((src.width // su, src.height // sv), Image.LANCZOS)
+        # weighted by the layer's alpha: townsfolk use the blank chara_d_alpha (alpha 0) here, which must change nothing
+        cell = l1.convert('RGBA').resize((src.width // su, src.height // sv), Image.LANCZOS)
+        white = Image.new('RGBA', cell.size, (255, 255, 255, 255))
+        cell = Image.alpha_composite(white, cell).convert('RGB')
         tiled = Image.new('RGB', src.size, 'white')
         for i in range(su):
             for k in range(sv):
@@ -352,6 +355,10 @@ def convert(pack_path, out_glb, shiny=False, pack=None, stem=None, motions=None,
             src = texs[col]
             if 'L0ColTex' in maps:
                 src = lge_chara_albedo(m, maps, texs, src)
+                # Let's Go's own per-material toon colours (linear), for the app's character shader (PkMaterial.chara)
+                lc = mat_colors(m)
+                gm['extras'] = {'lge': {k: [round(float(x), 4) for x in lc[k]]
+                                        for k in ('ShadowColor', 'DeepShadowColor', 'RimColor', 'RimColorShadow') if k in lc}}
             key = '%s_%d%d' % (col, mu, mv)
             msk = maps.get('Col0ColChangeTex')
             if switches.get('UseCol0ColorChange') and msk in texs:     # trainers / townsfolk: tints baked in

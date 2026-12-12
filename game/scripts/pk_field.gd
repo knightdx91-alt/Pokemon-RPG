@@ -313,7 +313,7 @@ func _add_chunk(id: String, data: Dictionary) -> void:
 ## (loc_bd_01), playing its own gg0050_shoulderwait01_loop (tools/lge_chara.py). Only the lead Pokémon, when it's
 ## one of the two and has HP; otherwise nothing rides.
 static var PARTNER_POINT := {133: "loc_bd_02", 25: "loc_bd_01"}
-static var PARTNER_NUDGE := {133: Vector3(0.11, 0.01, 0.13), 25: Vector3.ZERO}
+static var PARTNER_NUDGE := {133: Vector3(0.11, 0.05, 0.13), 25: Vector3.ZERO}
 var partner: Node3D
 
 func _partner_ride(hero: Node3D) -> void:
