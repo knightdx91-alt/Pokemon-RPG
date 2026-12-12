@@ -291,7 +291,7 @@ def convert_piece(romfs, out, area, piece, offset, W, area_tex, bm, bm_tex):
     if ids:
         ch['pieces'].append({'file': 'world/%s/ground.glb' % cid})
     fv, ft, fa, wv, wt, attr_names = [], [], [], [], [], []
-    jt = []
+    jt, st = [], []
     for i in range(1, len(pk.entries)):
         try:
             names, v, t, a = read_col(pk.data(i))
@@ -311,18 +311,21 @@ def convert_piece(romfs, out, area, piece, offset, W, area_tex, bm, bm_tex):
         elif any(n in BLOCKING for n in names):
             # walls, invisible walls (col_sky: round houses, fences, the map's edge) and the water's edge (col_water,
             # until surfing) block; ledges (col_jump) are marked 2 in the grid (hop down them); col_safety doesn't
-            keep = [k for k, n in enumerate(names) if n in BLOCKING and n != 'col_jump']
+            keep = [k for k, n in enumerate(names) if n in BLOCKING and n not in ('col_jump', 'col_water')]
             jump = [k for k, n in enumerate(names) if n == 'col_jump']
+            shore = [k for k, n in enumerate(names) if n == 'col_water']
             base = sum(len(x) for x in wv)
             wv.append(v)
             wt.append(t[[j for j, k in enumerate(a) if k in keep]] + base)
             jt.append(t[[j for j, k in enumerate(a) if k in jump]] + base)
+            st.append(t[[j for j, k in enumerate(a) if k in shore]] + base)
     FV = np.concatenate(fv) if fv else np.zeros((0, 3))
     WV = np.concatenate(wv) if wv else np.zeros((0, 3))
     FT = np.concatenate(ft) if ft else np.zeros((0, 3), int)
     WT = np.concatenate(wt) if wt else np.zeros((0, 3), int)
     JT = np.concatenate(jt) if jt else np.zeros((0, 3), int)
-    ch['walk'] = walk_grid(FV, FT, fa, attr_names, WV, WT, jt=JT)
+    ST = np.concatenate(st) if st else np.zeros((0, 3), int)
+    ch['walk'] = walk_grid(FV, FT, fa, attr_names, WV, WT, jt=JT, st=ST)
     ch['attrs'] = attr_names
     z = zone_table(romfs).get('bin/field/model/%s/%s_zone.gfbcol' % (area, piece))
     to_w = lambda p: [round(p[0] * CM + off[0], 3), round(p[1] * CM, 3), round(p[2] * CM + off[2], 3)]
@@ -456,10 +459,11 @@ def convert_world(romfs, out, areas):
     json.dump(index, open(idx_path, 'w'), indent=1)
 
 
-def walk_grid(fv, ft, fa, attrs, wv, wt, cell=0.25, radius=0.3, jt=None):
+def walk_grid(fv, ft, fa, attrs, wv, wt, cell=0.25, radius=0.3, jt=None, st=None):
     """Let's Go's collision as a grid the app walks on: 1 = walkable floor (any floor attribute but the sea), 0 = not; walls
     (vertical triangles, seen from above as segments) widened by the walker's radius; 2 = a ledge (col_jump walls, same width:
-    you hop down over them, never up). Heights from the floor triangles."""
+    you hop down over them, never up), 3 = water (col_sea / col_water floor: Sea Skim crosses it), 4 = the shore (col_water
+    walls: blocked on foot, crossed when getting on or off the water). Heights from the floor triangles."""
     import base64, zlib
     if not len(ft):
         return None
@@ -468,7 +472,7 @@ def walk_grid(fv, ft, fa, attrs, wv, wt, cell=0.25, radius=0.3, jt=None):
     w, h = int(math.ceil((hi[0] - lo[0]) / cell)), int(math.ceil((hi[1] - lo[1]) / cell))
     walk = np.zeros((h, w), np.uint8)
     hgt = np.full((h, w), np.nan, np.float32)
-    sea = [i for i, n in enumerate(attrs) if n == 'col_sea']
+    sea = [i for i, n in enumerate(attrs) if n in ('col_sea', 'col_water')]   # water: 3 (Sea Skim crosses it)
     xs = lo[0] + (np.arange(w) + 0.5) * cell
     zs = lo[1] + (np.arange(h) + 0.5) * cell
     for t, a in zip(ft.reshape(-1, 3), fa):
@@ -492,11 +496,11 @@ def walk_grid(fv, ft, fa, attrs, wv, wt, cell=0.25, radius=0.3, jt=None):
         better = inside & (np.isnan(sub) | (y > sub))
         sub[better] = y[better]
         wk = walk[j0:j1, i0:i1]
-        wk[inside] = 0 if a in sea else 1
+        wk[inside] = 3 if a in sea else 1
     # walls: every wall triangle's footprint (its xz segment), widened by the radius; ledges first, so a real wall wins
-    sets = ([(jt, 2)] if jt is not None and len(jt) else []) + [(wt, 0)]
+    sets = ([(st, 4)] if st is not None and len(st) else []) + ([(jt, 2)] if jt is not None and len(jt) else []) + [(wt, 0)]
     for tris, val in sets:
-      for t in tris.reshape(-1, 3):
+      for ti, t in enumerate(tris.reshape(-1, 3)):
         p = wv[t]
         for u, v in ((0, 1), (1, 2), (2, 0)):
             a2, b2 = p[u][[0, 2]], p[v][[0, 2]]
@@ -508,7 +512,7 @@ def walk_grid(fv, ft, fa, attrs, wv, wt, cell=0.25, radius=0.3, jt=None):
                 for jj in range(max(0, int(j - r)), min(h, int(j + r) + 2)):
                     for ii in range(max(0, int(i - r)), min(w, int(i + r) + 2)):
                         if (ii + 0.5 - i) ** 2 + (jj + 0.5 - j) ** 2 <= r * r:
-                            if val == 0 or walk[jj, ii] == 1:
+                            if val == 0 or walk[jj, ii] == 1 or (val == 4 and walk[jj, ii] == 3):
                                 walk[jj, ii] = val
     hgt = np.nan_to_num(hgt, nan=0.0)
     return {'origin': [round(float(lo[0]), 3), round(float(lo[1]), 3)], 'cell': cell, 'w': w, 'h': h,
@@ -537,6 +541,7 @@ def convert_room(romfs, out, key):
     texs = textures_from(la_gfpak.Pack(os.path.join(romfs, 'bin/archive/field', src + '.gfpak')))
     info = {'name': key, 'interior': True, 'pieces': [], 'doors': [], 'decor': [], 'people': [], 'spots': []}
     fv, ft, fa, wv, wt, attr_names = [], [], [], [], [], []
+    rst = []
     floors = sorted(glob.glob(os.path.join(romfs, 'bin/field/model', src, src + '[0-9][0-9]_00.gfbmdl')))
     if not floors:                     # Centers / Marts: one floor named <key>_00
         floors = sorted(glob.glob(os.path.join(romfs, 'bin/field/model', src, src + '_00.gfbmdl')))
@@ -582,10 +587,11 @@ def convert_room(romfs, out, key):
                 base = sum(len(x) for x in fv)
                 fv.append(v); ft.append(t + base); fa += [attr_names.index(names[k]) for k in a]
             else:
-                keep = [k for k, n in enumerate(names) if n in BLOCKING]
+                keep = [k for k, n in enumerate(names) if n in BLOCKING and n != 'col_water']
                 sel = [j for j, k in enumerate(a) if k in keep]
+                shore = [j for j, k in enumerate(a) if names[k] == 'col_water']
                 base = sum(len(x) for x in wv)
-                wv.append(v); wt.append(t[sel] + base)
+                wv.append(v); wt.append(t[sel] + base); rst.append(t[shore] + base)
         zp = 'bin/field/model/%s/%s_zone.gfbcol' % (src, stem)
         for ar, z in all_zones_with(romfs, zp):
             for e in T.vec(z, 4):
@@ -601,7 +607,8 @@ def convert_room(romfs, out, key):
     WV = np.concatenate(wv) if wv else np.zeros((0, 3))
     FT = np.concatenate(ft) if ft else np.zeros((0, 3), int)
     WT = np.concatenate(wt) if wt else np.zeros((0, 3), int)
-    info['walk'] = walk_grid(FV, FT, fa, attr_names, WV, WT, radius=0.25)
+    RST = np.concatenate(rst) if rst else np.zeros((0, 3), int)
+    info['walk'] = walk_grid(FV, FT, fa, attr_names, WV, WT, radius=0.25, st=RST)
     info['light'] = lights(romfs, 'room')
     info['materials'] = W.mats
     json.dump(info, open(os.path.join(md, 'map.json'), 'w'), separators=(',', ':'))

@@ -80,7 +80,8 @@ const ZONE_SONGS := {"town001": "lge_masara", "road001": "lge_road1", "t001r01":
 	"town008": "lge_hanada", "town009": "lge_road4", "road015_2": "lge_road4", "road018_2": "lge_road4", "road019": "lge_road4",
 	"road020": "lge_road4", "road020_2": "lge_road4", "road021": "lge_road4", "road022": "lge_road4", "road016_1": "lge_cycling",
 	"road017": "lge_cycling", "road018_1": "lge_cycling", "r020d01": "lge_otsukimi", "t004d01": "lge_otsukimi",
-	"s001r01": "lge_go_park", "r015g01": "lge_road4", "r018g01": "lge_road4", "r022g01": "lge_road4"}
+	"s001r01": "lge_go_park", "r015g01": "lge_road4", "r018g01": "lge_road4", "r022g01": "lge_road4",
+	"road023": "lge_road4", "road023_2": "lge_road4", "r023d01": "lge_otsukimi", "town010": "lge_pokecen", "t010champ": "lge_gym"}
 ## Buildings by kind (a room's name ends in it): Centers, Gyms, Marts; houses take their town's song (t00N -> town00N).
 const KIND_SONGS := {"pc01": "lge_pokecen", "gym": "lge_gym"}
 const BATTLE_SONGS := {"wild": "lge_vs_wild", "trainer": "lge_vs_trainer", "gym": "lge_vs_trainer",
@@ -466,15 +467,19 @@ func walkable(x: float, z: float) -> bool:
 	for id in chunks:
 		var c: Dictionary = chunks[id]
 		var k := _cell(c, x, z)
-		if k >= 0 and (c.walk as PackedByteArray)[k] == 1:
+		if k >= 0 and _can_stand(int((c.walk as PackedByteArray)[k])):
 			return true
 	return false
+
+## Walk-grid values: 1 ground, 2 ledge, 3 water, 4 shore (tools/lge_field.py walk_grid). On foot only 1; on Sea Skim 3 / 4.
+func _can_stand(v: int) -> bool:
+	return v == 1 if not surfing else (v == 3 or v == 4)
 
 func height_at(x: float, z: float) -> float:
 	for id in chunks:
 		var c: Dictionary = chunks[id]
 		var k := _cell(c, x, z)
-		if k >= 0 and (c.walk as PackedByteArray)[k] == 1:
+		if k >= 0 and _can_stand(int((c.walk as PackedByteArray)[k])):
 			return (c.hb as PackedByteArray).decode_half(k * 2)
 	return pos.y
 
@@ -666,8 +671,10 @@ func _physics_process(dt: float) -> void:
 	elif v.length() > 0.1 and not _fading:
 		var run := TouchControls.running()
 		var dir := Vector3(v.x, 0, v.y).normalized().rotated(Vector3.UP, cam_yaw)   # screen up = away from the camera
-		var sp := (RUN_SPEED if run else WALK_SPEED) * minf(v.length() * 1.25, 1.0)
+		var sp := (RUN_SPEED if run else WALK_SPEED) * minf(v.length() * 1.25, 1.0) * (SKIM_SPEED if surfing else 1.0)
 		var step := dir * sp * dt
+		if surfing and not _skim_busy and _cell_val(pos.x + dir.x * 0.6, pos.z + dir.z * 0.6) == 1:
+			_skim_off(dir)
 		var moved := false
 		if walkable(pos.x + step.x, pos.z):
 			pos.x += step.x
@@ -688,6 +695,10 @@ func _physics_process(dt: float) -> void:
 		pos.y = lerpf(pos.y, height_at(pos.x, pos.z), minf(1.0, dt * 12.0))
 	player.position = pos
 	player.rotation.y = heading
+	if surfing and _ride != null:
+		_ride.position = pos + Vector3(0, _ride_float, 0)
+		_ride.rotation.y = heading
+		player.position.y += _ride_seat
 	_place_camera(false, dt)
 	_see_through()
 	_save_t += dt
@@ -1155,7 +1166,7 @@ func zone_here() -> String:
 	for id in chunks:
 		var c: Dictionary = chunks[id]
 		var k := _cell(c, pos.x, pos.z)
-		if k >= 0 and (c.walk as PackedByteArray)[k] == 1:
+		if k >= 0 and (c.walk as PackedByteArray)[k] >= 1:
 			return id
 	return ""
 
@@ -1322,6 +1333,13 @@ const TREE_R := 0.75
 var _trees: Array = []           # [{node, pos, cut}]
 
 func _technique_prompt() -> void:
+	if not surfing and not _skim_busy and battle == null:
+		var f := Vector3(sin(heading), 0, cos(heading))
+		var ahead := _cell_val(pos.x + f.x * 1.0, pos.z + f.z * 1.0)
+		if (ahead == 3 or ahead == 4) and not PkAbilities.who("surf").is_empty():
+			action_help("tech", "Sea Skim", pos + f * 1.0 + Vector3(0, 1.2, 0), _skim_on)
+			_ah_place()
+			return
 	if _dark != null and not PkAbilities.who("light").is_empty():
 		action_help("tech", "Light Up", pos + Vector3(0, 2.2, 0), _light_up)
 		_ah_place()
@@ -1426,6 +1444,82 @@ func _light_up() -> void:
 	_dark = null
 	_lit_rooms[key] = true
 	_busy = false
+
+# --- Sea Skim (Let's Go's surf: you ride a Water-type across water). Who: PkAbilities "surf" (owner's rule: right type +
+# size, no move needed). Getting on: face water (walk grid 3 / 4) and use the prompt; off: walk onto ground. Riding pose,
+# float height and speed are OURS (Let's Go's own ri motions exist per species and aren't converted yet). ---------------
+
+const SKIM_SPEED := 1.35
+var surfing := false
+var _skim_busy := false
+var _ride: Node3D = null
+var _ride_seat := 0.6
+var _ride_float := 0.0
+
+func _skim_on() -> void:
+	if surfing or _skim_busy or _busy:
+		return
+	var mon := PkAbilities.who("surf")
+	if mon.is_empty():
+		return
+	var f := Vector3(sin(heading), 0, cos(heading))
+	var spot := Vector3.INF
+	var r := 0.5
+	while r <= 3.0:
+		var v := _cell_val(pos.x + f.x * r, pos.z + f.z * r)
+		if v == 3:
+			spot = Vector3(pos.x + f.x * (r + 0.5), 0, pos.z + f.z * (r + 0.5))
+			break
+		r += 0.25
+	if spot == Vector3.INF:
+		return
+	_skim_busy = true
+	action_help_off("tech")
+	var dex := int(mon.get("dex", 0))
+	var path: String = await ModelCache.fetch(ModelCache.key_for(dex))
+	var pm := PokemonModel.new() if path != "" else null
+	if pm != null:
+		add_child(pm)
+		if not pm.load_model(path):
+			pm.queue_free()
+			pm = null
+	if pm != null:
+		var sc := BattleRules.world_scale(pm, dex, int(mon.get("size", 128)), pm.visible_aabb())
+		sc = maxf(sc, 1.6 / maxf(0.1, pm.visible_aabb().size.y))      # big enough to stand on (OURS)
+		pm.scale = Vector3.ONE * sc
+		var ms := pm.motions()
+		pm.play("field_00" if ms.has("field_00") else "battle_00")
+		_ride_float = -pm.posed_floor() * sc - 0.35 * pm.visible_aabb().size.y * sc
+		_ride_seat = 0.3 * pm.visible_aabb().size.y * sc
+		_ride = pm
+	se("lge_wave")
+	_partner_hide(true)
+	surfing = true
+	var from := pos
+	var tw := create_tween()
+	tw.tween_method(func(t: float): pos = from.lerp(Vector3(spot.x, height_at(spot.x, spot.z), spot.z), t), 0.0, 1.0, 0.35)
+	await tw.finished
+	_skim_busy = false
+
+func _skim_off(dir: Vector3) -> void:
+	_skim_busy = true
+	surfing = false
+	var land := Vector3(pos.x + dir.x * 0.9, 0, pos.z + dir.z * 0.9)
+	land.y = height_at(land.x, land.z)
+	var from := pos
+	var tw := create_tween()
+	tw.tween_method(func(t: float): pos = from.lerp(land, t) + Vector3(0, sin(t * PI) * 0.4, 0), 0.0, 1.0, 0.3)
+	await tw.finished
+	if _ride != null:
+		_ride.queue_free()
+		_ride = null
+	_partner_hide(false)
+	_skim_busy = false
+
+## The partner rides in your arms / on your head except while you're on the water (OURS).
+func _partner_hide(on: bool) -> void:
+	if partner != null and is_instance_valid(partner):
+		partner.visible = not on
 
 ## The Pokémon doing a technique: the partner hops off your head and plays Let's Go's technique motion (cut / push), then
 ## hops back; anyone else comes out of its ball and plays its own attack motion (owner's rule).
