@@ -136,6 +136,14 @@ static func build(m: Dictionary, A: PkAssets) -> ShaderMaterial:
 		# instead of the picture below them: checked on the model's UVs)
 		sm.set_shader_parameter("uv_a", Vector4(1.0, -1.0, 0.0, 1.0))
 	var cut := 0.0
+	if mode == 4 and String(tex.get("green_hikari", "")).begins_with("grassdecoration") \
+			and String(tex.get("TextureMap01", "")).begins_with("grass"):
+		# Let's Go's decoration cards (tufts along terrace edges, bushes, flowers) are cut out by the atlas's alpha; the
+		# forest's floor / banks (colour floor01_forest, same atlas) stay solid (0.1.2's holes). Owner's 12 Dec shots: flat
+		# squares. The shape is the atlas's alpha on UV set 1 (on set 2 every card sampled a solid patch).
+		sm.set_shader_parameter("deco", true)
+		cut = 0.5
+		sm.shader = two_sided()
 	if mode in [3, 5, 6, 11] or sh == "FieldTreeShader01":
 		cut = 0.5
 		sm.shader = two_sided()

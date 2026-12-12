@@ -252,26 +252,32 @@ def color_change(img, msk, colors):
 
 
 def lge_chara_albedo(m, maps, texs, src):
-    """Let's Go characters (CharaDefaultShader / CharaEyeShader). CharaEyeShader: the iris layer (L1ColTex, white with the
-    irises) MULTIPLIES the eye texture (L0: skin, brows and the eye whites, an atlas of open / half / closed rows), sampled
-    at the eye's UV x (L1ScaleU, L1ScaleV) (2 x 4 on the hero), repeating. AmbientTex is not used: its G channel is a mask
-    of the nose / ears / hands (mostly 0), not occlusion (read as occlusion it greyed all skin)."""
-    from PIL import Image, ImageChops
+    """Let's Go characters (CharaDefaultShader / CharaEyeShader). CharaEyeShader: the eye texture (L0: skin, brows, lids;
+    an atlas of open / half / closed rows) has HOLES (alpha 0) where the eyes are, and the iris sheet (L1ColTex: eye whites
+    with the irises) shows through them, sampled at the eye's UV x (L1ScaleU, L1ScaleV) (2 x 4 on the hero), repeating,
+    mirrored on a mirror-wrapped axis. Baked as L0 over the tiled L1, opaque. (Before 12 Dec 2026 L1 was multiplied over L0:
+    black eyes.) Townsfolk use the blank chara_d_alpha as L1: their eyes are painted in L0, nothing to do.
+    AmbientTex is not used: its G channel is a mask of the nose / ears / hands, not occlusion."""
+    from PIL import Image
     src = src.convert('RGBA')
     l1 = texs.get(maps.get('L1ColTex'))
-    if (m.string(1) or '') == 'CharaEyeShader' and l1 is not None:
+    if (m.string(1) or '') == 'CharaEyeShader' and l1 is not None and maps.get('L1ColTex') != 'chara_d_alpha':
         fl = mat_floats(m)
         su, sv = max(1, int(round(fl.get('L1ScaleU', 1.0)))), max(1, int(round(fl.get('L1ScaleV', 1.0))))
-        # weighted by the layer's alpha: townsfolk use the blank chara_d_alpha (alpha 0) here, which must change nothing
+        mu, mv = (x == 2 for x in col_wrap(m, 'L1ColTex'))
         cell = l1.convert('RGBA').resize((src.width // su, src.height // sv), Image.LANCZOS)
         white = Image.new('RGBA', cell.size, (255, 255, 255, 255))
-        cell = Image.alpha_composite(white, cell).convert('RGB')
-        tiled = Image.new('RGB', src.size, 'white')
+        cell = Image.alpha_composite(white, cell)
+        under = Image.new('RGBA', src.size, (255, 255, 255, 255))
         for i in range(su):
             for k in range(sv):
-                tiled.paste(cell, (i * cell.width, k * cell.height))
-        rgb = ImageChops.multiply(src.convert('RGB'), tiled)
-        src = Image.merge('RGBA', (*rgb.split(), src.split()[3]))
+                c = cell
+                if mu and i % 2:
+                    c = c.transpose(Image.FLIP_LEFT_RIGHT)
+                if mv and k % 2:
+                    c = c.transpose(Image.FLIP_TOP_BOTTOM)
+                under.paste(c, (i * cell.width, k * cell.height))
+        src = Image.alpha_composite(under, src)
     return src
 
 
@@ -360,6 +366,8 @@ def convert(pack_path, out_glb, shiny=False, pack=None, stem=None, motions=None,
                 gm['extras'] = {'lge': {k: [round(float(x), 4) for x in lc[k]]
                                         for k in ('ShadowColor', 'DeepShadowColor', 'RimColor', 'RimColorShadow') if k in lc}}
             key = '%s_%d%d' % (col, mu, mv)
+            if 'L0ColTex' in maps and (m.string(1) or '') == 'CharaEyeShader' and maps.get('L1ColTex') in texs:
+                key += '_eye'     # the eyes' baked copy: the face's skin shares this atlas and must keep the plain one
             msk = maps.get('Col0ColChangeTex')
             if switches.get('UseCol0ColorChange') and msk in texs:     # trainers / townsfolk: tints baked in
                 cols = mat_colors(m)
@@ -429,7 +437,8 @@ def convert(pack_path, out_glb, shiny=False, pack=None, stem=None, motions=None,
                 'skeleton': roots[0]}]
     # animations + sidecar
     base_uv = {m.string(0): uv_of(mat_floats(m)) for m in mats}
-    wraps = {m.string(0): tuple(x == 2 for x in col_wrap(m)) for m in mats}
+    wraps = {m.string(0): tuple(x == 2 for x in col_wrap(m, 'L0ColTex' if any(t.string(0) == 'L0ColTex' for t in
+                                                                           m.vec_table(11)) else 'Col0Tex')) for m in mats}
     bases = {m.string(0): (mat_floats(m).get('ColorBaseU', 0.0), mat_floats(m).get('ColorBaseV', 0.0)) for m in mats}
 
     def godot(table):
@@ -442,7 +451,10 @@ def convert(pack_path, out_glb, shiny=False, pack=None, stem=None, motions=None,
         for gm in g.mats:
             t = gm.get('pbrMetallicRoughness', {}).get('baseColorTexture')
             uv = base_uv.get(gm['name'])
-            if t is not None and uv and uv != [1.0, 1.0, 0.0, 0.0]:
+            mirror = any(wraps.get(gm['name'], (False, False)))
+            # a mirror-wrapped texture is baked at double size: its UVs must be halved even with no UV offsets of its own
+            # (Let's Go's character skin: without this the face sampled a squeezed, shifted atlas: owner's 12 Dec shots)
+            if t is not None and uv and (uv != [1.0, 1.0, 0.0, 0.0] or mirror):
                 su, sv, ou, ov = to_godot(uv, *wraps.get(gm['name'], (False, False)))
                 t['extensions'] = {'KHR_texture_transform': {'offset': [ou, ov], 'scale': [su, sv]}}
                 g.ext_used = ['KHR_texture_transform']

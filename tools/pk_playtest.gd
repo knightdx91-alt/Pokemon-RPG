@@ -42,6 +42,7 @@ func put(x: float, z: float, face: float) -> void:
 	F.pos = Vector3(x, F.height_at(x, z), z)
 	F.heading = face
 	F._arrived = Vector3.INF
+	F.cam_reset()                  # a battle may have turned the camera; the test's stick directions assume Let's Go's view
 	F._place_camera(true)
 
 func tap_through(limit := 40) -> int:
