@@ -46,7 +46,12 @@ uniform vec4 scroll = vec4(0.0);               // water: tex01 / tex02 speeds
 uniform float cloud_scale = 0.5;
 uniform float cloud_amount = 0.35;
 uniform float time_of_day = 1.0;               // 1 day, lerps the light toward the evening tint below
-uniform vec3 evening = vec3(1.0, 0.62, 0.4);   // ours: Let's Go has no evening (no clock); asked for as a check
+uniform vec3 evening = vec3(1.0, 0.62, 0.4);
+// trees between the camera and the player thin out (screen dither) so you stay in view; set every frame by pk_field.gd.
+// OURS: Let's Go's own occlusion handling isn't decoded.
+uniform vec3 see_from = vec3(0.0);
+uniform vec3 see_to = vec3(0.0);
+uniform float see_r = 0.0;   // ours: Let's Go has no evening (no clock); asked for as a check
 
 varying vec3 v_world;
 varying vec2 v_uv3;    // Let's Go's third UV set (glTF TEXCOORD_2 -> CUSTOM0)
@@ -97,6 +102,17 @@ void fragment() {
 		col = texture(t1, vec2(0.5, clamp(1.0 - lift * vc.r, 0.02, 0.98))).rgb;
 		col = mix(col, a.rgb * 2.0, 0.15);
 		vc = vec4(1.0);
+		if (see_r > 0.0) {
+			vec3 seg = see_to - see_from;
+			float t = clamp(dot(v_world - see_from, seg) / dot(seg, seg), 0.0, 1.0);
+			float d = length(v_world - (see_from + seg * t));
+			float k = (1.0 - smoothstep(see_r * 0.6, see_r, d)) * step(t, 0.92);
+			ivec2 f = ivec2(FRAGCOORD.xy) % 4;
+			float bayer = float((f.x * 4 + f.y * 7) % 16) / 16.0;   // a fixed 4 x 4 screen pattern
+			if (k * 0.8 > bayer) {
+				discard;
+			}
+		}
 	} else if (mode == 4) {
 		float g = texture(m1, v_world.xz * 0.05).r;
 		col = mix(texture(t0, u0).rgb, has_t1 ? texture(t1, u0).rgb : texture(t0, u0).rgb, g);

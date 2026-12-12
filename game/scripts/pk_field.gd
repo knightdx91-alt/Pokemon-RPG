@@ -355,7 +355,19 @@ func _material(scope: String, name: String, mats: Dictionary) -> ShaderMaterial:
 		_mats[k] = PkMaterial.build(mats.get(name, {}), A) if mats.has(name) else null
 		if _mats[k]:
 			(_mats[k] as ShaderMaterial).set_shader_parameter("time_of_day", 0.0 if evening else 1.0)
+			if int((_mats[k] as ShaderMaterial).get_shader_parameter("mode")) == 3:
+				_tree_mats.append(_mats[k])
 	return _mats[k]
+
+var _tree_mats: Array = []
+
+## Trees between the camera and you thin out (lge_field.gdshader see_*).
+func _see_through() -> void:
+	var to := pos + Vector3(0, 0.8, 0)
+	for m in _tree_mats:
+		(m as ShaderMaterial).set_shader_parameter("see_from", cam.global_position)
+		(m as ShaderMaterial).set_shader_parameter("see_to", to)
+		(m as ShaderMaterial).set_shader_parameter("see_r", 2.2 if key == "world" else 0.0)
 
 func _add_model(parent: Node3D, rel: String, mats: Dictionary, scope: String) -> void:
 	var n := A.glb(rel)
@@ -553,6 +565,7 @@ func _physics_process(dt: float) -> void:
 	player.position = pos
 	player.rotation.y = heading
 	_place_camera(false, dt)
+	_see_through()
 	_save_t += dt
 	if _save_t > 3.0:
 		_save_t = 0.0
@@ -569,7 +582,12 @@ func _physics_process(dt: float) -> void:
 		_music_t = 1.0
 		_music_here()
 
+var _talk_with: Node3D = null      # while talking: the camera frames you and them side by side
+
 func _place_camera(snap: bool, dt := 0.0) -> void:
+	if _talk_with != null and is_instance_valid(_talk_with):
+		_talk_camera(dt)
+		return
 	var target := pos + Vector3(0, CAM_LOOK_UP, 0)
 	var inside := key != "world"
 	var p := deg_to_rad(CAM_PITCH_IN if inside else CAM_PITCH)
@@ -577,6 +595,23 @@ func _place_camera(snap: bool, dt := 0.0) -> void:
 	var want := target + back * (CAM_DIST_IN if inside else CAM_DIST)
 	cam.position = want if snap else cam.position.lerp(want, minf(1.0, dt * 8.0))
 	cam.look_at(cam.position - back, Vector3.UP)
+
+## Talking: the camera turns side-on to the pair (perpendicular to the line between you, on the side nearer the usual
+## camera), lower and closer, so the two stand side by side as Wayfarer frames a talk. OUR framing (Let's Go's talk camera
+## isn't decoded).
+func _talk_camera(dt: float) -> void:
+	var o: Vector3 = _talk_with.global_position
+	var d := Vector2(o.x - pos.x, o.z - pos.z)
+	var n := Vector2(-d.y, d.x).normalized() if d.length() > 0.05 else Vector2(0, 1)
+	if n.y < 0.0:
+		n = -n                                   # the south side, where the field camera is
+	var mid := (pos + o) * 0.5 + Vector3(0, 1.0, 0)
+	var p := deg_to_rad(22.0)
+	var dist := maxf(3.6, d.length() * 1.4 + 2.6)
+	var back := Vector3(n.x * cos(p), sin(p), n.y * cos(p))
+	var want := mid + back * dist
+	cam.position = cam.position.lerp(want, minf(1.0, dt * 5.0)) if dt > 0.0 else want
+	cam.look_at(mid, Vector3.UP)
 
 # --- people (tools/lge_people.py: Let's Go's spots, models and lines) ------------------------------------------------
 
@@ -669,9 +704,13 @@ func _talk(n: Dictionary) -> void:
 		lines = p.get("after", lines)
 	var to := Vector2(pos.x, pos.z) - Vector2(n.node.position.x, n.node.position.z)
 	n.node.rotation.y = atan2(to.x, to.y)
+	heading = atan2(-to.x, -to.y)                 # you turn to them too
+	player.rotation.y = heading
+	_talk_with = n.node
 	_npc_anim(n, "speak")
 	await _say(lines)
 	_npc_anim(n, "idle")
+	_talk_with = null
 	if not tr.is_empty() and not n.fought and not (Save.data.get("beaten", []) as Array).has(String(tr.id)):
 		_trainer_battle(n)
 
