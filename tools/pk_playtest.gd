@@ -332,6 +332,42 @@ func _process(dt: float) -> bool:
 				for n in F.people:
 					roles.append(String(n.data.get("role", "")))
 				say(roles.has("nurse"), "Cerulean's Pokémon Center has its nurse (%s)" % ", ".join(roles))
+				F._go("world", Vector3(254.6, 0, -271.0), 0.0)
+				next_to(83)
+		83:  # the player's camera: drag the right half to turn, pinch to zoom, double tap to reset
+			if F.key == "world" and F._ready_done and t > 2.0:
+				var sz: Vector2 = root.get_visible_rect().size
+				var a := Vector2(sz.x * 0.75, sz.y * 0.5)
+				_touch(0, a, true)
+				for i in 10:
+					_drag(0, a + Vector2(20.0 * (i + 1), 6.0 * (i + 1)), Vector2(20, 6))
+				_touch(0, a + Vector2(200, 60), false)
+				say(absf(F.cam_yaw) > 0.5 and F.cam_tilt > 0.0, "dragging the right half turns and tilts the camera (yaw %.2f, tilt %.1f)" % [F.cam_yaw, F.cam_tilt])
+				var z0: float = F.cam_zoom
+				_touch(0, a, true)
+				_touch(1, a + Vector2(200, 0), true)
+				for i in 5:
+					_drag(1, a + Vector2(200 - 25.0 * (i + 1), 0), Vector2(-25, 0))
+				_touch(1, a + Vector2(75, 0), false)
+				_touch(0, a, false)
+				say(F.cam_zoom > z0 * 1.2, "pinching in zooms the camera out / in (%.2f -> %.2f)" % [z0, F.cam_zoom])
+				note.p0 = F.pos
+				Input.action_press("ui_up")
+				next()
+		84:
+			if t > 1.0:
+				Input.action_release("ui_up")
+				var mv: Vector3 = F.pos - note.p0
+				var fwd := -Vector3(sin(F.cam_yaw), 0, cos(F.cam_yaw))
+				say(mv.length() > 0.5 and mv.normalized().dot(fwd) > 0.7, "the stick's up walks away from the turned camera (dot %.2f)" % (mv.normalized().dot(fwd) if mv.length() > 0.01 else 0.0))
+				say(F.cam.global_position.y > F.height_at(F.cam.global_position.x, F.cam.global_position.z) + 0.3, "the camera stays above the ground")
+				var sz: Vector2 = root.get_visible_rect().size
+				var a := Vector2(sz.x * 0.75, sz.y * 0.4)
+				_touch(0, a, true)
+				_touch(0, a, false)
+				_touch(0, a, true)
+				_touch(0, a, false)
+				say(F.cam_yaw == 0.0 and F.cam_tilt == 0.0 and F.cam_zoom == 1.0, "a double tap puts Let's Go's view back")
 				next_to(11)
 			elif t > 15.0:
 				Input.action_release("ui_up")
@@ -392,6 +428,22 @@ func _process(dt: float) -> bool:
 				say(false, "Continue resumes the field")
 				return finish()
 	return false
+
+func _touch(i: int, p: Vector2, down: bool) -> void:
+	var e := InputEventScreenTouch.new()
+	e.index = i
+	e.position = p
+	e.pressed = down
+	Input.parse_input_event(e)
+	Input.flush_buffered_events()
+
+func _drag(i: int, p: Vector2, rel: Vector2) -> void:
+	var e := InputEventScreenDrag.new()
+	e.index = i
+	e.position = p
+	e.relative = rel
+	Input.parse_input_event(e)
+	Input.flush_buffered_events()
 
 func finish() -> bool:
 	log_line("%d failed" % fails)

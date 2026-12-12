@@ -133,6 +133,7 @@ func _ready() -> void:
 	start = {}
 	_label.text = ""
 	TouchControls.enabled = true
+	TouchControls.stick_left_only = true       # the right half (and a second finger) turns the camera
 	if not TouchControls.menu_pressed.is_connected(_open_menu):
 		TouchControls.menu_pressed.connect(_open_menu)
 	_ready_done = true
@@ -174,6 +175,7 @@ func _open_menu() -> void:
 	_menu = ZaMenu.open(self)
 
 func _exit_tree() -> void:
+	TouchControls.stick_left_only = false
 	if TouchControls.menu_pressed.is_connected(_open_menu):
 		TouchControls.menu_pressed.disconnect(_open_menu)
 
@@ -643,7 +645,7 @@ func _physics_process(dt: float) -> void:
 		pass
 	elif v.length() > 0.1 and not _fading:
 		var run := TouchControls.running()
-		var dir := Vector3(v.x, 0, v.y).normalized()     # screen up = north (-z): the camera never turns
+		var dir := Vector3(v.x, 0, v.y).normalized().rotated(Vector3.UP, cam_yaw)   # screen up = away from the camera
 		var sp := (RUN_SPEED if run else WALK_SPEED) * minf(v.length() * 1.25, 1.0)
 		var step := dir * sp * dt
 		var moved := false
@@ -690,13 +692,133 @@ func _place_camera(snap: bool, dt := 0.0) -> void:
 	if _talk_with != null and is_instance_valid(_talk_with):
 		_talk_camera(dt)
 		return
+	_cam_pad(dt)
+	_cam_clamp()
 	var target := pos + Vector3(0, CAM_LOOK_UP, 0)
 	var inside := key != "world"
-	var p := deg_to_rad(CAM_PITCH_IN if inside else CAM_PITCH)
-	var back := Vector3(0, sin(p), cos(p))
-	var want := target + back * (CAM_DIST_IN if inside else CAM_DIST)
+	var p := deg_to_rad((CAM_PITCH_IN if inside else CAM_PITCH) + cam_tilt)
+	var back := Vector3(sin(cam_yaw) * cos(p), sin(p), cos(cam_yaw) * cos(p))
+	var dist := (CAM_DIST_IN if inside else CAM_DIST) * cam_zoom
+	dist = _cam_room(target, back, dist)
+	var want := target + back * dist
 	cam.position = want if snap else cam.position.lerp(want, minf(1.0, dt * 8.0))
 	cam.look_at(cam.position - back, Vector3.UP)
+
+# --- the player's camera (owner's ask): Let's Go's view is the default; drag the right half / a second finger to turn and
+# tilt, pinch to zoom, double tap to reset; gamepad right stick turns / tilts, clicking it resets. Limits are OURS. -------
+
+static var cam_yaw := 0.0          # radians round the player (0 = Let's Go's view from the south)
+static var cam_tilt := 0.0         # degrees added to the default pitch
+static var cam_zoom := 1.0         # x the default distance
+const CAM_TILT := [-25.0, 30.0]    # outdoors: 15 .. 70 degrees below the horizon
+const CAM_TILT_IN := [-14.0, 16.0] # rooms: tighter
+const CAM_ZOOM := [0.5, 1.6]
+const CAM_ZOOM_IN := [0.65, 1.1]
+const CAM_YAW_IN := 0.6            # rooms: +- 34 degrees (their open side faces the default camera)
+const CAM_TURN := 0.0045           # radians per pixel dragged (scaled by the screen's short side / 1080)
+var _cam_fingers := {}               # index -> position, touches that aren't the stick or a button
+var _cam_pinch := 0.0
+var _cam_tap_t := -10.0
+var _cam_tap_at := Vector2.ZERO
+var _cam_moved := 0.0
+
+func cam_reset() -> void:
+	cam_yaw = 0.0
+	cam_tilt = 0.0
+	cam_zoom = 1.0
+
+func _cam_clamp() -> void:
+	var inside := key != "world"
+	var t: Array = CAM_TILT_IN if inside else CAM_TILT
+	var z: Array = CAM_ZOOM_IN if inside else CAM_ZOOM
+	cam_tilt = clampf(cam_tilt, t[0], t[1])
+	cam_zoom = clampf(cam_zoom, z[0], z[1])
+	cam_yaw = wrapf(cam_yaw, -PI, PI)
+	if inside:
+		cam_yaw = clampf(cam_yaw, -CAM_YAW_IN, CAM_YAW_IN)
+
+func _cam_pad(dt: float) -> void:
+	if _busy or battle != null:
+		return
+	var rx := Input.get_joy_axis(0, JOY_AXIS_RIGHT_X)
+	var ry := Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y)
+	if absf(rx) > 0.2:
+		cam_yaw -= rx * 2.2 * dt
+	if absf(ry) > 0.2:
+		cam_tilt += ry * 60.0 * dt
+
+## Pulls the camera in (as Wayfarer's sv_field does) where the line to it would pass under the ground, or low through a
+## wall / building (a blocked cell of the walk grid with the line under 2.6 m over the ground there).
+func _cam_room(target: Vector3, back: Vector3, dist: float) -> float:
+	var d := 0.6
+	while d <= dist:
+		var q := target + back * d
+		var g := height_at(q.x, q.z)
+		if q.y < g + 0.35:
+			return maxf(0.6, d - 0.3)
+		if q.y < g + 2.6 and _cell_any(q.x, q.z) == 0:
+			return maxf(0.6, d - 0.3)
+		d += 0.25
+	return dist
+
+## The walk grid's value under a point: -1 off every grid, else 0 blocked / 1 walkable / 2 ledge.
+func _cell_any(x: float, z: float) -> int:
+	var seen := false
+	for id in chunks:
+		var c: Dictionary = chunks[id]
+		var k := _cell(c, x, z)
+		if k < 0:
+			continue
+		var v := int((c.walk as PackedByteArray)[k])
+		if v >= 1:
+			return v
+		seen = true
+	return 0 if seen else -1
+
+func _unhandled_input(e: InputEvent) -> void:
+	if not _ready_done or UpdateUI.open or (_box != null and _box.visible) or _menu != null:
+		return
+	if e is InputEventJoypadButton and e.pressed and e.button_index == JOY_BUTTON_RIGHT_STICK:
+		cam_reset()
+		return
+	if e is InputEventScreenTouch:
+		var t := e as InputEventScreenTouch
+		if t.index == TouchControls.stick_touch():
+			return
+		if t.pressed:
+			_cam_fingers[t.index] = t.position
+			_cam_moved = 0.0
+			_cam_pinch = _pinch_len()
+		else:
+			_cam_fingers.erase(t.index)
+			_cam_pinch = _pinch_len()
+			if _cam_moved < 12.0 and _cam_fingers.is_empty():
+				var now := Time.get_ticks_msec() / 1000.0
+				if now - _cam_tap_t < 0.35 and t.position.distance_to(_cam_tap_at) < 80.0:
+					cam_reset()
+					_cam_tap_t = -10.0
+				else:
+					_cam_tap_t = now
+					_cam_tap_at = t.position
+	elif e is InputEventScreenDrag:
+		var d := e as InputEventScreenDrag
+		if not _cam_fingers.has(d.index):
+			return
+		_cam_fingers[d.index] = d.position
+		_cam_moved += d.relative.length()
+		if _cam_fingers.size() >= 2:
+			var l := _pinch_len()
+			if _cam_pinch > 1.0 and l > 1.0:
+				cam_zoom *= _cam_pinch / l
+			_cam_pinch = l
+		else:
+			var k := CAM_TURN * 1080.0 / maxf(1.0, minf(get_viewport().get_visible_rect().size.x, get_viewport().get_visible_rect().size.y))
+			cam_yaw -= d.relative.x * k
+			cam_tilt += rad_to_deg(d.relative.y * k)
+
+func _pinch_len() -> float:
+	var ps := _cam_fingers.values()
+	return (ps[0] as Vector2).distance_to(ps[1]) if ps.size() >= 2 else 0.0
 
 ## Talking: the camera turns side-on to the pair (perpendicular to the line between you, on the side nearer the usual
 ## camera), lower and closer, so the two stand side by side as Wayfarer frames a talk. OUR framing (Let's Go's talk camera

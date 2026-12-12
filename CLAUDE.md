@@ -1911,6 +1911,12 @@ git works).
   (also known: kuchiba, shion, tamamushi, cycling, naminori, ajito); streamed wems fetched from the private bucket
   lets_go_eevee/romfs/bin/sound/NX64/wwise/bank/<id>.wem. Staging = only files whose sha1 differs from the published
   pokemon/assets/v1/manifest.json, + the new manifest.
+- Player camera (owner's ask, 0.1.3): Let's Go's view stays the default; pk_field static cam_yaw / cam_tilt / cam_zoom
+  (survive door reloads): drag the right half (TouchControls.stick_left_only) or a second finger to turn / tilt, pinch to
+  zoom, double tap resets; pad right stick turns / tilts, R3 resets. Limits OURS (outdoors tilt 15-70 deg, zoom 0.5-1.6;
+  rooms tilt +-15, zoom 0.65-1.1, yaw +-34 deg). The stick follows the camera. Pull-in (`_cam_room`): the line from the
+  player is shortened where it would pass under the ground or lower than 2.6 m over a blocked walk-grid cell (no physics
+  bodies in this scene). The battle's `_cam_touch` (int) is a separate stub RtBattle reads.
 - Play test: `xvfb-run -a ~/tools/godot --rendering-driver opengl3 --path game -s ../tools/pk_playtest.gd -- <report>` (talk, the
   Route 1 trainer battle, a wild battle, music town -> route -> lab, ledges, Chop Down, menu save, title Continue; 26 checks). Needs the assets in
   user://pk/v1 and the models in user://models/v3/lge (Godot can't download through this environment's proxy).
