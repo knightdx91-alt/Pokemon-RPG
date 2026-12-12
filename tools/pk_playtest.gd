@@ -285,6 +285,11 @@ func _process(dt: float) -> bool:
 					w.node.queue_free()
 				F._wild.clear()
 				F._wild_t = 999.0
+				var b: Array = SV.data.get("beaten", [])
+				for n in F.people:                  # the cave's trainers would stop the walk to the ladder / exit
+					if n.data.has("trainer"):
+						b.append(String(n.data.trainer.id))
+				SV.data["beaten"] = b
 				put(31.45, 17.4, PI)
 				F._arrived = Vector3.INF
 				Input.action_press("ui_up")
@@ -302,6 +307,8 @@ func _process(dt: float) -> bool:
 				say(false, "the ladder takes you down (pos %s)" % str(F.pos))
 				next_to(11)
 		80:
+			if F._fading or F.key == "world":
+				Input.action_release("ui_up")     # held on, it walks you straight back in through Route 4's mouth
 			if F.key == "world" and F._ready_done and t > 1.0:
 				Input.action_release("ui_up")
 				say(F._area_at(F.pos) == "area04", "Mt. Moon's far exit comes out on Route 4 (%s, %s)" % [F._area_at(F.pos), str(F.pos)])
@@ -320,6 +327,7 @@ func _process(dt: float) -> bool:
 		82:
 			if F.key == "t004pc01":
 				Input.action_release("ui_up")
+			if F.key == "t004pc01" and t > 3.0:
 				var roles := []
 				for n in F.people:
 					roles.append(String(n.data.get("role", "")))

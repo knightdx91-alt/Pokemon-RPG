@@ -676,7 +676,7 @@ func _physics_process(dt: float) -> void:
 	if key == "world" and _stream_t > 0.5:
 		_stream_t = 0.0
 		_stream()
-	if key == "world":
+	if key == "world" or map.has("floors"):
 		_wild_tick(dt)
 	_people_tick(dt)
 	_music_t -= dt
