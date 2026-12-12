@@ -31,6 +31,16 @@ SOUNDS = {
     'lge_walk_grass': 'Play_SE_boy_walk_007_grass',
     'lge_run_grass': 'Play_SE_boy_run_007_grass',
     'lge_jump': 'Play_SE_field_001_jump',
+    # Secret Techniques (hiden): names cracked by hashing guesses against the bank's events (FNV-1 32). 003 is still
+    # unnamed (a guess matched only by chance: it has no Play action), so there's no tree-cutting sound yet.
+    'lge_hiden_cut_in': 'Play_SE_field_hiden_008_cut_in',
+    'lge_rock_move': 'Play_SE_field_hiden_001_kairiki_move',
+    'lge_rock_fall': 'Play_SE_field_hiden_002_kairiki_fall',
+    'lge_rock_push': 'Play_SE_field_hiden_004_kairiki_push',
+    'lge_flash': 'Play_SE_field_hiden_007_flash',
+    'lge_sky': 'Play_SE_field_hiden_005_sky',
+    'lge_wave': 'Play_SE_field_hiden_006_wave',
+    'lge_sky_jump': 'Play_SE_field_hiden_010_sky_jump',
 }
 
 

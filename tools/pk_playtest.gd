@@ -166,6 +166,43 @@ func _process(dt: float) -> bool:
 			if t > 2.0:
 				Input.action_release("ui_up")
 				say(F.pos.z > -32.3 and F.pos.y < 2.8, "the same ledge can't be climbed from below (z %.2f, y %.2f)" % [F.pos.z, F.pos.y])
+				put(9.03, -56.9, 0.0)          # south of Viridian's first cut tree (9.03, -55.53), facing it
+				next_to(60)
+		60:  # Chop Down with the partner Eevee
+			if t > 3.0:
+				note.tree = F._trees.filter(func(x): return Vector2(x.pos.x - 9.03, x.pos.z + 55.53).length() < 0.2)
+				say(not F.walkable(9.03, -55.53), "Viridian's cut tree blocks the way")
+				say(F._ah_slot == "tech", "a \"Chop Down\" prompt shows in front of it")
+				if F._ah_slot == "tech":
+					F._ah_cb.call()
+				next_to(61)
+		61:
+			if t > 5.0:
+				var cut: bool = note.tree.size() > 0 and note.tree[0].cut
+				say(cut and F.walkable(9.03, -55.53) and F.partner.get_parent() is BoneAttachment3D,
+					"Eevee hops off, cuts it with Let's Go's tail swing, the way opens, Eevee is back on your head")
+				# someone else: a party of one Bellsprout (Grass) at Viridian's second tree (15.03, -76.53)
+				note.party = SV.data.party
+				SV.data.party = [SV.make_pokemon(69, 5)]
+				put(16.45, -76.53, -PI / 2)
+				next_to(62)
+		62:
+			if t > 3.0:
+				say(F._ah_slot == "tech", "Bellsprout (Grass) qualifies for Chop Down")
+				if F._ah_slot == "tech":
+					F._ah_cb.call()
+				next_to(63)
+		63:
+			if t > 6.0:
+				say(F.walkable(15.03, -76.53), "Bellsprout comes out, attacks, and the second tree is cut")
+				SV.data.party = [SV.make_pokemon(19, 5)]
+				var any_tree := false
+				for x in F._trees:
+					if not x.cut:
+						any_tree = true
+				F._technique_prompt()
+				say(F._ah_slot != "tech", "Rattata (Normal) doesn't qualify: no prompt")
+				SV.data.party = note.party
 				next_to(11)
 		11:  # into Oak's lab through its door
 			if t > 3.0 and F.battle == null:

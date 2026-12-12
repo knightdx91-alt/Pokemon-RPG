@@ -288,7 +288,10 @@ func _add_chunk(id: String, data: Dictionary) -> void:
 		if dr.has("model"):
 			_add_model(node, String(dr.model), mats, id)
 	for dc in data.get("decor", []):
-		_add_model(node, String(dc.file), mats, id)
+		var dn := _add_model(node, String(dc.file), mats, id)
+		if dn != null and String(dc.get("model", "")).begins_with("iaigiri_tree"):
+			var tp: Array = dc.pos
+			_trees.append({"node": dn, "pos": Vector3(tp[0], tp[1], tp[2]), "cut": false})
 	var grass: Dictionary = data.get("grass", {})
 	for rel in grass:
 		_add_grass(node, String(rel), grass[rel], mats, id)
@@ -367,13 +370,13 @@ func _see_through() -> void:
 	for m in _tree_mats:
 		(m as ShaderMaterial).set_shader_parameter("see_from", cam.global_position)
 		(m as ShaderMaterial).set_shader_parameter("see_to", to)
-		(m as ShaderMaterial).set_shader_parameter("see_r", 2.2 if key == "world" else 0.0)
+		(m as ShaderMaterial).set_shader_parameter("see_r", 1.3 if key == "world" else 0.0)
 
-func _add_model(parent: Node3D, rel: String, mats: Dictionary, scope: String) -> void:
+func _add_model(parent: Node3D, rel: String, mats: Dictionary, scope: String) -> Node3D:
 	var n := A.glb(rel)
 	if n == null:
 		push_warning("PkField: missing " + rel)
-		return
+		return null
 	parent.add_child(n)
 	for mi in n.find_children("*", "MeshInstance3D", true, false):
 		var inst := mi as MeshInstance3D
@@ -395,6 +398,7 @@ func _add_model(parent: Node3D, rel: String, mats: Dictionary, scope: String) ->
 				mesh.surface_set_material(i, sm)
 		if shadow_only:
 			inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	return n
 
 ## Tall grass: Let's Go grows one clump in each 1 m square of an encounter area (tools/lge_field.py "grass").
 func _add_grass(parent: Node3D, rel: String, cells: Array, mats: Dictionary, scope: String) -> void:
@@ -433,6 +437,9 @@ func _cell(c: Dictionary, x: float, z: float) -> int:
 	return j * c.w + i
 
 func walkable(x: float, z: float) -> bool:
+	for t in _trees:
+		if not t.cut and Vector2(x - t.pos.x, z - t.pos.z).length() < TREE_R:
+			return false
 	for id in chunks:
 		var c: Dictionary = chunks[id]
 		var k := _cell(c, x, z)
@@ -697,7 +704,9 @@ func _people_tick(dt: float) -> void:
 			best = n
 	if best == null:
 		action_help_off("talk")
+		_technique_prompt()
 		return
+	action_help_off("tech")
 	var who: Dictionary = best
 	action_help("talk", "Talk", (who.node as Node3D).position + Vector3(0, 1.5, 0), func(): _talk(who))
 	_ah_place()
@@ -1043,6 +1052,110 @@ func _hop(land: Vector3, face: float) -> void:
 	_play("hop_end")
 	await get_tree().create_timer(0.3).timeout
 	_hopping = false
+
+# --- field abilities (tools/pokemon/field_abilities.md; who qualifies: pk_abilities.gd) -------------------------------
+
+## Chop Down: Let's Go's small cut trees (placement decor iaigiri_tree01 / 02) block a 1.5 m gap until cut. They grow back
+## when the map reloads (as the old games' trees did; Let's Go's own rule isn't decoded).
+const TREE_R := 0.75
+var _trees: Array = []           # [{node, pos, cut}]
+
+func _technique_prompt() -> void:
+	var fwd := Vector2(sin(heading), cos(heading))
+	for t in _trees:
+		if t.cut or not is_instance_valid(t.node):
+			continue
+		var to := Vector2(t.pos.x - pos.x, t.pos.z - pos.z)
+		if to.length() < 1.9 and fwd.dot(to.normalized()) > 0.5:
+			var mon := PkAbilities.who("chop")
+			if mon.is_empty():
+				break
+			var tree: Dictionary = t
+			action_help("tech", "Chop Down", t.pos + Vector3(0, 1.8, 0), func(): _chop(tree))
+			_ah_place()
+			return
+	action_help_off("tech")
+
+func _chop(tree: Dictionary) -> void:
+	if _busy or tree.cut:
+		return
+	var mon := PkAbilities.who("chop")
+	if mon.is_empty():
+		return
+	_busy = true
+	action_help_off("tech")
+	_play("idle")
+	var to := Vector2(tree.pos.x - pos.x, tree.pos.z - pos.z).normalized()
+	heading = atan2(to.x, to.y)
+	player.rotation.y = heading
+	se("lge_hiden_cut_in")
+	var spot := Vector3(tree.pos.x - to.x * 1.0, 0, tree.pos.z - to.y * 1.0)
+	spot.y = height_at(spot.x, spot.z)
+	await _technique_actor(mon, spot, heading, "cut")
+	# the tree goes over and away (OURS: Let's Go's ef_poke_iaigiri particle isn't decoded)
+	var n: Node3D = tree.node
+	var tw := create_tween()
+	tw.tween_property(n, "rotation:x", deg_to_rad(80.0), 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(n, "scale", Vector3(0.01, 0.01, 0.01), 0.25)
+	await tw.finished
+	n.visible = false
+	tree.cut = true
+	_busy = false
+
+## The Pokémon doing a technique: the partner hops off your head and plays Let's Go's technique motion (cut / push), then
+## hops back; anyone else comes out of its ball and plays its own attack motion (owner's rule).
+func _technique_actor(mon: Dictionary, spot: Vector3, face: float, motion: String) -> void:
+	var dex := int(mon.get("dex", 0))
+	if partner != null and PkAbilities.PARTNERS.has(dex) and is_same(mon, (Save.data.get("party", []) as Array)[0]):
+		var holder: Node = partner.get_parent()
+		var keep := partner.transform
+		partner.reparent(self)
+		var ap: AnimationPlayer = partner.find_children("*", "AnimationPlayer", true, false)[0]
+		ap.play("hop_off")
+		var tw := create_tween()
+		tw.tween_property(partner, "global_position", spot, 0.45).set_trans(Tween.TRANS_QUAD)
+		tw.parallel().tween_property(partner, "global_rotation", Vector3(0, face, 0), 0.2)
+		await tw.finished
+		ap.play(motion if ap.has_animation(motion) else "stand")
+		await get_tree().create_timer(ap.current_animation_length * 0.8).timeout
+		ap.play("stand")
+		await get_tree().create_timer(0.35).timeout
+		partner.reparent(holder)
+		partner.transform = keep
+		ap.play("idle")
+		return
+	var path: String = await ModelCache.fetch(ModelCache.key_for(dex))
+	if path == "":
+		return
+	var pm := PokemonModel.new()
+	add_child(pm)
+	if not pm.load_model(path):
+		pm.queue_free()
+		return
+	var sc := BattleRules.world_scale(pm, dex, int(mon.get("size", 128)), pm.visible_aabb())
+	pm.scale = Vector3.ONE * 0.01
+	pm.rotation.y = face
+	se("seq_se_dp_bowa4")
+	var ms := pm.motions()
+	pm.play("battle_00" if ms.has("battle_00") else "field_00")
+	pm.position = spot + Vector3(0, -pm.posed_floor() * sc, 0)
+	var tw2 := create_tween()
+	tw2.tween_property(pm, "scale", Vector3.ONE * sc, 0.3)
+	await tw2.finished
+	var atk := "attack_00" if motion != "light" and ms.has("attack_00") else ("attack_01" if ms.has("attack_01") else "")
+	if atk != "":
+		pm.play(atk)
+		await get_tree().create_timer(1.0).timeout
+	else:
+		var hop := create_tween()
+		hop.tween_property(pm, "position:y", pm.position.y + 0.3, 0.15)
+		hop.tween_property(pm, "position:y", pm.position.y, 0.15)
+		await hop.finished
+		await get_tree().create_timer(0.4).timeout
+	var tw3 := create_tween()
+	tw3.tween_property(pm, "scale", Vector3.ONE * 0.01, 0.25)
+	await tw3.finished
+	pm.queue_free()
 
 func blackout() -> void:
 	var tw := create_tween()

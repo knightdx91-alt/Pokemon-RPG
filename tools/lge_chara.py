@@ -21,7 +21,8 @@ CHARAS = {'lge_hero': 'tr0001_00_hero', 'lge_heroine': 'tr0002_00_heroine'}
 # The partners (bin/archive/chara/data/bd): Let's Go's riding Pikachu / Eevee. idle = gg0050_shoulderwait01_loop, the
 # motion they play on the player (on the hero's loc_bd_* point), stand / walk / run = their own field motions.
 PARTNER_MOTIONS = {'idle': ['gg0050_shoulderwait01_loop'], 'stand': ['fi0001_wait01_loop'],
-                   'walk': ['fi0010_walk01_loop'], 'run': ['fi0012_run01_loop']}
+                   'walk': ['fi0010_walk01_loop'], 'run': ['fi0012_run01_loop'],
+                   'cut': ['fi0135_tailswing01'], 'push': ['fi0130_rush01'], 'hop_off': ['fi0250_bdoff01']}
 PARTNERS = {'lge_partner_025': 'bd0001_00_pikachu', 'lge_partner_133': 'bd0002_00_eievui'}
 
 
