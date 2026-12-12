@@ -518,7 +518,9 @@ def walk_grid(fv, ft, fa, attrs, wv, wt, cell=0.25, radius=0.3, jt=None):
 
 # The Underground Path's tunnel (com_chika): underground02 = Route 5 <-> Route 6 (Route 7 <-> 8's underground01 later:
 # both tunnels share coordinates, so they'd need to be separate rooms).
-ROOM_FLOORS = {'com_chika': ['underground02_00']}
+ROOM_FLOORS = {'com_chika': ['underground02_00'], 'com_chika2': ['underground01_00']}
+ROOM_SRC = {'com_chika2': 'com_chika'}        # Route 7 <-> 8's tunnel: its own room, from the same files
+ROOM_DEST = {('r007u01', 'com_chika'): 'com_chika2', ('r008u01', 'com_chika'): 'com_chika2'}
 
 
 def convert_room(romfs, out, key):
@@ -530,17 +532,18 @@ def convert_room(romfs, out, key):
     import lge_caves as C
     W = Writer(out)
     md = os.path.join(out, key)
+    src = ROOM_SRC.get(key, key)       # the Let's Go folder holding this room's files
     os.makedirs(md, exist_ok=True)
-    texs = textures_from(la_gfpak.Pack(os.path.join(romfs, 'bin/archive/field', key + '.gfpak')))
+    texs = textures_from(la_gfpak.Pack(os.path.join(romfs, 'bin/archive/field', src + '.gfpak')))
     info = {'name': key, 'interior': True, 'pieces': [], 'doors': [], 'decor': [], 'people': [], 'spots': []}
     fv, ft, fa, wv, wt, attr_names = [], [], [], [], [], []
-    floors = sorted(glob.glob(os.path.join(romfs, 'bin/field/model', key, key + '[0-9][0-9]_00.gfbmdl')))
+    floors = sorted(glob.glob(os.path.join(romfs, 'bin/field/model', src, src + '[0-9][0-9]_00.gfbmdl')))
     if not floors:                     # Centers / Marts: one floor named <key>_00
-        floors = sorted(glob.glob(os.path.join(romfs, 'bin/field/model', key, key + '_00.gfbmdl')))
+        floors = sorted(glob.glob(os.path.join(romfs, 'bin/field/model', src, src + '_00.gfbmdl')))
     if key in ROOM_FLOORS:             # rooms whose files aren't named after them
-        floors = [os.path.join(romfs, 'bin/field/model', key, f + '.gfbmdl') for f in ROOM_FLOORS[key]]
+        floors = [os.path.join(romfs, 'bin/field/model', src, f + '.gfbmdl') for f in ROOM_FLOORS[key]]
     if not floors:                     # caves: one piece pack per floor (0 model, then floor / wall collision)
-        floors = sorted(glob.glob(os.path.join(romfs, 'bin/archive/field', key, key + '[0-9][0-9]_00.gfpak')))
+        floors = sorted(glob.glob(os.path.join(romfs, 'bin/archive/field', src, src + '[0-9][0-9]_00.gfpak')))
         info['cave'] = True
     for fi, mp in enumerate(floors):
         if mp.endswith('.gfpak'):
@@ -582,14 +585,16 @@ def convert_room(romfs, out, key):
                 sel = [j for j, k in enumerate(a) if k in keep]
                 base = sum(len(x) for x in wv)
                 wv.append(v); wt.append(t[sel] + base)
-        zp = 'bin/field/model/%s/%s_zone.gfbcol' % (key, stem)
+        zp = 'bin/field/model/%s/%s_zone.gfbcol' % (src, stem)
         for ar, z in all_zones_with(romfs, zp):
             for e in T.vec(z, 4):
                 pos, rot = T.transform(e)
                 ss = T.find_strings(e)
                 to, dest = C.door_target(e)
+                dest = dest or next((s for s in ss if not s.startswith('bin/')), None)
+                dest = ROOM_DEST.get((key, dest), dest)
                 info['doors'].append({'pos': [round(x * CM, 3) for x in pos], 'rot': rot, 'floor': fi,
-                                      'dest': dest or next((s for s in ss if not s.startswith('bin/')), None),
+                                      'dest': dest,
                                       'to': [round(x * CM, 3) for x in to]})
     FV = np.concatenate(fv) if fv else np.zeros((0, 3))
     WV = np.concatenate(wv) if wv else np.zeros((0, 3))
@@ -647,8 +652,9 @@ if __name__ == '__main__':
         if room in seen:
             continue
         seen.add(room)
-        if os.path.isdir(os.path.join(romfs, 'bin/field/model', room)) and \
-                os.path.isfile(os.path.join(romfs, 'bin/archive/field', room + '.gfpak')):
+        src = ROOM_SRC.get(room, room)
+        if os.path.isdir(os.path.join(romfs, 'bin/field/model', src)) and \
+                os.path.isfile(os.path.join(romfs, 'bin/archive/field', src + '.gfpak')):
             convert_room(romfs, out, room)
             rooms.append(room)
             for d in json.load(open(os.path.join(out, room, 'map.json'))).get('doors', []):

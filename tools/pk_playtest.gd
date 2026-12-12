@@ -458,6 +458,46 @@ func _process(dt: float) -> bool:
 		94:
 			if F.key == "world" and F._ready_done and t > 3.0:
 				say(MU.current == "lge_shion", "Lavender Town plays Let's Go's Lavender theme (%s)" % MU.current)
+				F._go("world", Vector3(149.25, 0, -155.0), PI)
+				next_to(95)
+		95:  # Celadon, Saffron, the Route 7 <-> 8 tunnel
+			if F.key == "world" and F._ready_done and t > 3.0:
+				say(MU.current == "lge_tamamushi", "Celadon City plays Let's Go's Celadon theme (%s)" % MU.current)
+				F._go("world", Vector3(240.08, 0, -133.5), PI)
+				next()
+		96:
+			if F.key == "world" and F._ready_done and t > 3.0:
+				say(MU.current == "lge_nibi", "Saffron City plays the Pewter / Saffron theme (%s)" % MU.current)
+				F._go("r007u01", Vector3(10.5, 0, 6.2), PI)
+				next()
+		97:
+			if F.key == "r007u01" and F._ready_done and t > 2.0:
+				put(10.5, 5.3, PI)
+				Input.action_press("ui_up")
+				next()
+		98:
+			if F.key == "com_chika2" and t > 3.0:
+				Input.action_release("ui_up")
+				say(absf(F.pos.x - 85.0) < 1.5, "Route 7's stairs lead into the east-west tunnel (%s)" % str(F.pos))
+				put(158.8, 3.0, PI * 0.5)
+				Input.action_press("ui_right")
+				next()
+			elif F.key == "com_chika2":
+				Input.action_release("ui_up")
+			elif t > 15.0:
+				Input.action_release("ui_up")
+				say(false, "down into the Route 7 tunnel (key %s, pos %s)" % [F.key, str(F.pos)])
+				next_to(11)
+		99:
+			if F.key == "r008u01" and t > 2.0:
+				Input.action_release("ui_right")
+				say(true, "the tunnel's east end comes up in Route 8's house")
+				next_to(11)
+			elif F.key == "r008u01":
+				Input.action_release("ui_right")
+			elif t > 15.0:
+				Input.action_release("ui_right")
+				say(false, "through the tunnel to Route 8 (key %s, pos %s)" % [F.key, str(F.pos)])
 				next_to(11)
 			elif t > 15.0:
 				Input.action_release("ui_up")

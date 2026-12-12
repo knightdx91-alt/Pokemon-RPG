@@ -72,7 +72,11 @@ const ZONE_SONGS := {"town001": "lge_masara", "road001": "lge_road1", "t001r01":
 	"road011_1": "lge_road4", "r005u01": "lge_road4", "r006u01": "lge_road4", "com_chika": "lge_road4",
 	"town005": "lge_shion", "t005r03": "lge_shion", "r010d01": "lge_otsukimi", "road008": "lge_road4", "road010_1": "lge_road4",
 	"road011_2": "lge_road4", "road012": "lge_road4", "road012_2": "lge_road4", "road012_3": "lge_road4", "road013": "lge_road4",
-	"road014": "lge_road4", "road015_1": "lge_road4", "r012g01": "lge_road4", "r012r01": "lge_road4", "r011g01": "lge_road4"}
+	"road014": "lge_road4", "road015_1": "lge_road4", "r012g01": "lge_road4", "r012r01": "lge_road4", "r011g01": "lge_road4",
+	"town007": "lge_tamamushi", "town011": "lge_nibi", "road007": "lge_road4", "road016_2": "lge_cycling",
+	"r016g01": "lge_road4", "r016g02": "lge_road4", "r016r01": "lge_road4", "r007u01": "lge_road4",
+	"r008u01": "lge_road4", "com_chika2": "lge_road4", "r011d01": "lge_otsukimi", "t007r06": "lge_game_corner",
+	"t007r08": "lge_ajito", "t011r04": "lge_ajito"}
 ## Buildings by kind (a room's name ends in it): Centers, Gyms, Marts; houses take their town's song (t00N -> town00N).
 const KIND_SONGS := {"pc01": "lge_pokecen", "gym": "lge_gym"}
 const BATTLE_SONGS := {"wild": "lge_vs_wild", "trainer": "lge_vs_trainer", "gym": "lge_vs_trainer",
