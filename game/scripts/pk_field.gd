@@ -761,8 +761,9 @@ func _cam_pad(dt: float) -> void:
 	if absf(ry) > 0.2:
 		cam_tilt += ry * 60.0 * dt
 
-## Pulls the camera in (as Wayfarer's sv_field does) where the line to it would pass under the ground, or low through a
-## wall / building (a blocked cell of the walk grid with the line under 2.6 m over the ground there).
+## Pulls the camera in (as Wayfarer's sv_field does) where the line to it would pass under the ground, or through a low
+## block (a blocked walk-grid cell with the line under 1.2 m over the ground there). The walk grid has no heights for walls
+## and also blocks water, ledges and invisible edges, so a higher test pulled the camera into your face; roofs it can't see.
 func _cam_room(target: Vector3, back: Vector3, dist: float) -> float:
 	var d := 0.6
 	while d <= dist:
@@ -770,7 +771,7 @@ func _cam_room(target: Vector3, back: Vector3, dist: float) -> float:
 		var g := height_at(q.x, q.z)
 		if q.y < g + 0.35:
 			return maxf(0.6, d - 0.3)
-		if q.y < g + 2.6 and _cell_any(q.x, q.z) == 0:
+		if q.y < g + 1.2 and _cell_any(q.x, q.z) == 0:
 			return maxf(0.6, d - 0.3)
 		d += 0.25
 	return dist
