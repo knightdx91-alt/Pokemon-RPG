@@ -17,6 +17,11 @@ import swsh_models     # noqa: E402
 
 MOTIONS = {'idle': ['fi0001_wait01_loop'], 'walk': ['fi0010_walk01_loop'], 'run': ['fi0012_run01_loop']}
 CHARAS = {'lge_hero': 'tr0001_00_hero', 'lge_heroine': 'tr0002_00_heroine'}
+# The partners (bin/archive/chara/data/bd): Let's Go's riding Pikachu / Eevee. idle = gg0050_shoulderwait01_loop, the
+# motion they play on the player (on the hero's loc_bd_* point), stand / walk / run = their own field motions.
+PARTNER_MOTIONS = {'idle': ['gg0050_shoulderwait01_loop'], 'stand': ['fi0001_wait01_loop'],
+                   'walk': ['fi0010_walk01_loop'], 'run': ['fi0012_run01_loop']}
+PARTNERS = {'lge_partner_025': 'bd0001_00_pikachu', 'lge_partner_133': 'bd0002_00_eievui'}
 
 
 def main():
@@ -28,6 +33,12 @@ def main():
         p = la_gfpak.Pack(os.path.join(romfs, 'bin/archive/chara/data/tr', pack + '.gfpak'))
         stem = '_'.join(pack.split('_')[:2])
         ok = swsh_models.convert(None, os.path.join(d, name + '.glb'), pack=p, stem=stem, motions=MOTIONS, bake_uv=True)
+        print(name, 'ok' if ok else 'FAILED')
+    for name, pack in PARTNERS.items():
+        p = la_gfpak.Pack(os.path.join(romfs, 'bin/archive/chara/data/bd', pack + '.gfpak'))
+        stem = '_'.join(pack.split('_')[:2])
+        ok = swsh_models.convert(None, os.path.join(d, name + '.glb'), pack=p, stem=stem, motions=PARTNER_MOTIONS,
+                                 bake_uv=True)
         print(name, 'ok' if ok else 'FAILED')
 
 

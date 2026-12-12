@@ -29,7 +29,7 @@ func _ready() -> void:
 					dd.remove(f)
 			d.remove(sub)
 	# folders of retired sources (0.4.84: sva / zaa ... replaced by svb / zab, re-converted with their own colours)
-	var keep := ["sw3"]
+	var keep := ["sw3", "lge"]
 	for s in SOURCES:
 		keep.append(String(s[0]))
 	var v := DirAccess.open(DIR)
@@ -46,6 +46,11 @@ func _ready() -> void:
 ## Z-A's (same converter, models/v<N>/zab/), then Sword / Shield's (tools/swsh_models.py -> sw3/); the rest keep Ultra
 ## Moon's. Only base forms for now.
 static var _lists: Dictionary = {}
+## The "Pokémon" app (pk_field.gd sets this to "lge"): Let's Go's own Pokémon models first (tools/swsh_models.py run on Let's
+## Go's romfs: same format as Sword / Shield), served from that app's assets (pokemon/assets/v1/models/, list in
+## res://data/lge_models.json), cached under user://models/v<N>/lge/. Wayfarer never sets it.
+static var prefer := ""
+const LGE_BASE := "https://pub-dfcaaedee0214c4c9d3110a38de815f8.r2.dev/pokemon/assets/v1/models/"
 const SOURCES := [["svb", "res://data/svb_models.json"], ["zab", "res://data/zab_models.json"],
 	["sw3", "res://data/swsh_models.json"]]   # raise a folder name when its converted files change
 
@@ -58,19 +63,21 @@ static func key_for(dex: int, form := 0, shiny := false) -> String:
 				for x in d:
 					set[int(x)] = true
 			_lists[s[0]] = set
+	if form == 0 and prefer == "lge":
+		if not _lists.has("lge"):
+			var set := {}
+			var d = JSON.parse_string(FileAccess.get_file_as_string("res://data/lge_models.json"))
+			if d is Array:
+				for x in d:
+					set[int(x)] = true
+			_lists["lge"] = set
+		if _lists["lge"].has(dex):
+			return "lge/%03d_0%s" % [dex, "s" if shiny else ""]
 	if form == 0:
 		for s in SOURCES:
 			if _lists[s[0]].has(dex):
 				return "%s/%03d_0%s" % [s[0], dex, "s" if shiny else ""]
 	return "%03d_%d%s" % [dex, form, "s" if shiny else ""]
-
-## A species from one source first when it has it (the "Pokémon" app prefers Sword / Shield's models: their motions are
-## Let's Go's own, and they sit in Let's Go's look), else the usual order.
-static func key_prefer(dex: int, source: String, shiny := false) -> String:
-	key_for(dex)
-	if _lists.has(source) and (_lists[source] as Dictionary).has(dex):
-		return "%s/%03d_0%s" % [source, dex, "s" if shiny else ""]
-	return key_for(dex, 0, shiny)
 
 func path_for(key: String) -> String:
 	return DIR + key + ".glb"
@@ -107,7 +114,8 @@ func _fetch(key: String) -> void:
 		http.download_file = DIR + key + ext + ".part"
 		http.timeout = 60.0
 		add_child(http)
-		if http.request(BASE + key + ext) != OK:
+		var url: String = (LGE_BASE + key.substr(4) if key.begins_with("lge/") else BASE + key) + ext
+		if http.request(url) != OK:
 			ok = false
 		else:
 			var res: Array = await http.request_completed

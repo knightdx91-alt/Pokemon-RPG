@@ -6,4 +6,7 @@ Let's Go's toon look (shaders/lge_field.gdshader). Every borrowed piece is liste
 
 | Game | File path in that game | Stands in for | Where used |
 |------|------------------------|---------------|------------|
-| (none yet: Pallet Town, Route 1 and the rest of Let's Go's area02 are all Let's Go's own pieces) | | | |
+| (maps, buildings, people, Pokémon models, partner, music and field sounds are all Let's Go's own) | | | |
+| Legends Z-A | ui pack field_action_help, msg/msg_00, main_menu, bag, box, status, pokedex ... (Wayfarer's assets/ui2d) | Let's Go's menus, talk window and talk prompt | the menu (Menu button), the talk window, the "Talk" prompt, the battle HUD: the owner's pick (Wayfarer's Z-A menus) |
+| Pokémon Platinum (DS) | SDAT SEQ_SE_DP_* (game/assets/sound/se) | Let's Go's battle sounds (Battle_System_Common.bnk, not converted yet) | ball throw, hits, faint, EXP in Wayfarer's real-time battle |
+| Legends Z-A / Scarlet / Ultra Moon | Wayfarer's models/v3 (ModelCache) | Let's Go Pokémon models not converted yet | only species outside game/data/lge_models.json (none in Pallet / Route 1) |

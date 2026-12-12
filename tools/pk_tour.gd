@@ -18,6 +18,7 @@ var views := [
 	["north_route1", Vector3(20, 9, 8), Vector3(20, 1, -12)],
 	["south_shore", Vector3(20, 10, 20), Vector3(18, 0, 40)],
 	["low_street", Vector3(15, 1.6, 12), Vector3(24, 1.5, 3)],
+	["route1_people", Vector3(22, 6, -26), Vector3(22, 1.5, -36)],
 ]
 var vi := 0
 var phase := 0
@@ -41,6 +42,9 @@ func _initialize() -> void:
 func _process(_dt: float) -> bool:
 	frames += 1
 	if F == null and frames == 2:
+		var sv := root.get_node("Save")
+		if (sv.data.get("party", []) as Array).is_empty():
+			sv.new_game("Red", "boy", "Trace", 133, false)
 		var scr = load("res://scripts/pk_field.gd")
 		scr.start = {"gender": "girl" if room != "" else "boy"}
 		if room != "":

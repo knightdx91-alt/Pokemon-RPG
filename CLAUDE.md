@@ -1850,3 +1850,31 @@ git works).
   within LOAD_R of the player, walk grids from Let's Go's collision, doors north into rooms / south out, stairs). Save
   user://pk_save.json. Pictures: `xvfb-run -a -s "-screen 0 1280x720x24" ~/tools/godot --rendering-driver vulkan --rendering-method
   mobile --path game -s ../tools/pk_tour.gd -- <out> 1280 720 [room]` (needs the assets copied into user://pk/v1 first).
+
+- Pallet + Route 1 life (0.1.0 re-stage, 12 Dec 2026): `python3 tools/lge_people.py <romfs> <out>` = people / trainers at Let's Go's
+  spots (placement sections 1 / 15) with their zone's own text (msg_<zone>_<role>_NN labels; which spot gets which role is OUR
+  order, the person scripts aren't decoded), Mom / the rival's sister / Oak + aides in the rooms, Route 1's Youngster (trainer
+  table team, sight from the placement), chunk "wild" tables from encount_data_e.bin (levels: OUR reading of its fields), NPC
+  models chara/npc_<pack>.glb (idle / walk / speak). pk_field.gd: Z-A talk prompt + ZaMsgBox, trainers see you (sight + facing),
+  walk up, talk, Wayfarer's RtBattle.begin_trainer; wild Pokémon in the tall grass cells (RtBattle.begin on touch); Z-A menus
+  (ZaMenu) + Save.data.location {scene "pk_field", inside, pos} = the title's Continue. Bare spots without a model are skipped.
+- Pokémon models: Let's Go's own (bin/archive/pokemon/pmNNNN_00.gfpak through `tools/swsh_models.py <romfs> <out>/models`: same
+  format as Shield) -> pokemon/assets/v1/models/<dex>_0[s].glb, list game/data/lge_models.json. `ModelCache.prefer = "lge"`
+  (set by pk_field) makes key_for return "lge/<dex>_0" fetched from that base; Wayfarer never sets it.
+- Partner (`tools/lge_chara.py` also writes chara/lge_partner_133 / _025 from bin/archive/chara/data/bd/bd0002_00_eievui /
+  bd0001_00_pikachu, idle = gg0050_shoulderwait01_loop): rides the hero's loc_bd_02 (head, Eevee) / loc_bd_01 (left shoulder,
+  Pikachu) via BoneAttachment3D when it's the lead with HP. Let's Go's attachment code isn't decoded: its motion leaves Eevee
+  11 cm aside / 5 cm behind the point, so PARTNER_NUDGE (OURS, from renders) puts it on the cap.
+- Character colours fixed: CharaEyeShader's L1ColTex (irises on white) MULTIPLIES L0 at UV x (L1ScaleU, L1ScaleV) (2 x 4);
+  AmbientTex G is a nose / ear / hand mask, not occlusion (as occlusion it greyed all skin). swsh_models.lge_chara_albedo.
+- Music `tools/lge_music.py` (BGM_Common.bnk field / battle switch states -> music/lge_*.ogg, Music autoload fetches lge_* from
+  pokemon/assets/v1/music/), zones: Pallet + its houses masara, Route 1 road1, lab labo; battles vs_wild / vs_trainer /
+  eye_shisen01 / win_*; segment order and loop split are OUR reading, not checked by ear.
+- Sounds `tools/lge_sounds.py <dir with System_Common.bnk> <out>`: event names are strings in exefs main (Play_SE_System_Message,
+  Play_SE_field_door_001_open_wood, Play_SE_boy_walk_007_grass ...; FNV-1 32) -> sound/lge_*.ogg (embedded media). Used: talk
+  page, menu open, doors, stairs, the grass rustle loop while walking / running in tall grass. Battle sounds stay Platinum's.
+- Camera: Let's Go's romfs has no field camera file (only battle / move cameras) and the program only names the classes
+  (pikachuFieldCamera / eeveeFieldCamera), so pk_field's CAM_* stay fitted to a screenshot.
+- Play test: `xvfb-run -a ~/tools/godot --rendering-driver opengl3 --path game -s ../tools/pk_playtest.gd -- <report>` (talk, the
+  Route 1 trainer battle, a wild battle, music town -> route -> lab, menu save, title Continue; 18 checks). Needs the assets in
+  user://pk/v1 and the models in user://models/v3/lge (Godot can't download through this environment's proxy).

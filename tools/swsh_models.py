@@ -252,18 +252,22 @@ def color_change(img, msk, colors):
 
 
 def lge_chara_albedo(m, maps, texs, src):
-    """Let's Go characters (CharaDefaultShader / CharaEyeShader): the eye's iris layer (L1ColTex) over the eye white by
-    its alpha, and the baked ambient occlusion (AmbientTex: G = occlusion; R ~0 and B = 128 hold other data) multiplied in."""
+    """Let's Go characters (CharaDefaultShader / CharaEyeShader). CharaEyeShader: the iris layer (L1ColTex, white with the
+    irises) MULTIPLIES the eye texture (L0: skin, brows and the eye whites, an atlas of open / half / closed rows), sampled
+    at the eye's UV x (L1ScaleU, L1ScaleV) (2 x 4 on the hero), repeating. AmbientTex is not used: its G channel is a mask
+    of the nose / ears / hands (mostly 0), not occlusion (read as occlusion it greyed all skin)."""
     from PIL import Image, ImageChops
     src = src.convert('RGBA')
     l1 = texs.get(maps.get('L1ColTex'))
     if (m.string(1) or '') == 'CharaEyeShader' and l1 is not None:
-        l1 = l1.convert('RGBA').resize(src.size)
-        src = Image.alpha_composite(src, l1)
-    amb = texs.get(maps.get('AmbientTex'))
-    if amb is not None and maps.get('AmbientTex') != 'chara_d_ambient':
-        a = amb.convert('RGB').split()[1].resize(src.size).point(lambda v: 96 + v * 159 // 255)   # softened: it shades the ambient part only
-        rgb = ImageChops.multiply(src.convert('RGB'), Image.merge('RGB', (a, a, a)))
+        fl = mat_floats(m)
+        su, sv = max(1, int(round(fl.get('L1ScaleU', 1.0)))), max(1, int(round(fl.get('L1ScaleV', 1.0))))
+        cell = l1.convert('RGB').resize((src.width // su, src.height // sv), Image.LANCZOS)
+        tiled = Image.new('RGB', src.size, 'white')
+        for i in range(su):
+            for k in range(sv):
+                tiled.paste(cell, (i * cell.width, k * cell.height))
+        rgb = ImageChops.multiply(src.convert('RGB'), tiled)
         src = Image.merge('RGBA', (*rgb.split(), src.split()[3]))
     return src
 

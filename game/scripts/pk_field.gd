@@ -69,6 +69,7 @@ const BATTLE_SONGS := {"wild": "lge_vs_wild", "trainer": "lge_vs_trainer", "gym"
 var _music_t := 0.0
 
 func _ready() -> void:
+	ModelCache.prefer = "lge"         # Let's Go's own Pokémon models (model_cache.gd)
 	A = PkAssets.new()
 	add_child(A)
 	var cl := CanvasLayer.new()
@@ -96,7 +97,7 @@ func _ready() -> void:
 	if not await A.load_manifest():
 		_label.text = "Couldn't reach the game's files. Connect to the internet and try again."
 		return
-	await A.fetch(["world/index.json", "tex/", "chara/"] + ROOMS.map(func(r): return r + "/"))
+	await A.fetch(["world/index.json", "tex/", "chara/", "sound/"] + ROOMS.map(func(r): return r + "/"))
 	var j = JSON.parse_string(FileAccess.get_file_as_string(A.path("world/index.json")))
 	if typeof(j) != TYPE_DICTIONARY:
 		_label.text = "The world didn't load."
@@ -162,6 +163,7 @@ func _open_menu() -> void:
 		return
 	_play("idle")
 	save()
+	se("lge_menu_open")
 	_menu = ZaMenu.open(self)
 
 func _exit_tree() -> void:
@@ -218,6 +220,7 @@ func _build() -> void:
 				if anim.has_animation(n):
 					anim.get_animation(n).loop_mode = Animation.LOOP_LINEAR
 			_play("idle")
+		_partner_ride(m)
 	cam = Camera3D.new()
 	cam.fov = CAM_FOV
 	cam.near = 0.3
@@ -302,6 +305,49 @@ func _add_chunk(id: String, data: Dictionary) -> void:
 		var hb := Marshalls.base64_to_raw(String(w.height)).decompress(c.w * c.h * 2, FileAccess.COMPRESSION_DEFLATE)
 		c.hb = hb
 	chunks[id] = c
+
+## Let's Go's partner rides on you: Eevee on your head (the hero's loc_bd_02 point), Pikachu on your left shoulder
+## (loc_bd_01), playing its own gg0050_shoulderwait01_loop (tools/lge_chara.py). Only the lead Pokémon, when it's
+## one of the two and has HP; otherwise nothing rides.
+static var PARTNER_POINT := {133: "loc_bd_02", 25: "loc_bd_01"}
+static var PARTNER_NUDGE := {133: Vector3(0.11, 0.01, 0.13), 25: Vector3.ZERO}
+var partner: Node3D
+
+func _partner_ride(hero: Node3D) -> void:
+	var party: Array = Save.data.get("party", [])
+	if party.is_empty():
+		return
+	var lead: Dictionary = party[0]
+	var dex := int(lead.get("dex", 0))
+	if not PARTNER_POINT.has(dex) or int(lead.get("hp", 1)) <= 0:
+		return
+	var sk: Skeleton3D = null
+	for s in hero.find_children("*", "Skeleton3D", true, false):
+		if (s as Skeleton3D).find_bone(PARTNER_POINT[dex]) >= 0:
+			sk = s
+	if sk == null:
+		return
+	var m := A.glb("chara/lge_partner_%03d.glb" % dex)
+	if m == null:
+		return
+	for mi in m.find_children("*", "MeshInstance3D", true, false):
+		var mesh: Mesh = (mi as MeshInstance3D).mesh
+		for i in mesh.get_surface_count():
+			mesh.surface_set_material(i, PkMaterial.chara(mesh.surface_get_material(i) as BaseMaterial3D, A))
+	var at := BoneAttachment3D.new()
+	at.bone_name = PARTNER_POINT[dex]
+	sk.add_child(at)
+	at.add_child(m)
+	# Let's Go's attachment code isn't decoded: with its motion as-is the partner hangs ~11 cm to the side and 5 cm behind
+	# the point (the motion's Waist offset), so the model is moved back over the head. OUR offset, set from renders.
+	m.position = PARTNER_NUDGE.get(dex, Vector3.ZERO)
+	partner = m
+	var aps := m.find_children("*", "AnimationPlayer", true, false)
+	if aps.size() > 0:
+		var ap: AnimationPlayer = aps[0]
+		if ap.has_animation("idle"):
+			ap.get_animation("idle").loop_mode = Animation.LOOP_LINEAR
+			ap.play("idle")
 
 func _material(scope: String, name: String, mats: Dictionary) -> ShaderMaterial:
 	var k := scope + "|" + name
@@ -417,15 +463,18 @@ func _check_doors(moving: Vector3) -> void:
 			continue
 		if key == "world":
 			if moving.z < -0.3 and ROOMS.has(dest):     # walking north into the door
+				se("lge_door_open")
 				_go(dest, _room_arrival(dest), PI)
 				return
 		elif dest.begins_with("area"):
 			if moving.z > 0.3:                          # out through the mat
+				se("lge_door_close")
 				_go("world", _town_arrival(key), 0.0)
 				return
 		elif dest == key:
 			for o in map.get("doors", []):
 				if o != d and String(o.get("dest", "")) == key:
+					se("lge_stairs")
 					_go(key, Vector3(o.pos[0], 0, o.pos[2] + 1.0), 0.0)
 					return
 
@@ -496,8 +545,10 @@ func _physics_process(dt: float) -> void:
 		heading = lerp_angle(heading, atan2(dir.x, dir.z), minf(1.0, dt * 14.0))
 		_play("run" if run else "walk", sp / (RUN_SPEED if run else WALK_SPEED))
 		_check_doors(dir)
+		_grass_steps(dt, "lge_run_grass" if run else "lge_walk_grass")
 	else:
 		_play("idle")
+		_grass_steps(dt, "")
 	pos.y = lerpf(pos.y, height_at(pos.x, pos.z), minf(1.0, dt * 12.0))
 	player.position = pos
 	player.rotation.y = heading
@@ -543,6 +594,8 @@ var _ah_w := 120.0
 var _watching := {}                # a trainer who has seen you and is walking up
 
 func _add_person(parent: Node3D, p: Dictionary) -> void:
+	if not p.has("model"):
+		return                    # a bare Let's Go spot nobody has been placed on yet (towns past Route 1)
 	var n := A.glb(String(p.model))
 	if n == null:
 		return
@@ -649,7 +702,7 @@ func _next_page() -> void:
 		_box.visible = false
 		return
 	_box.show_page(_pages.pop_front())
-	se("seq_se_dp_select")
+	se("lge_message")
 	_box.visible = true
 
 func _input(e: InputEvent) -> void:
@@ -806,7 +859,23 @@ func _music_here() -> void:
 		Music.play(ZONE_SONGS[z])
 
 ## Platinum / Z-A sound effects the battle asks for by name (Wayfarer's own files under assets/sound/se).
+## Let's Go's own sounds (tools/lge_sounds.py, sound/lge_*.ogg in this app's assets) by name; Wayfarer's battle code asks
+## for Platinum's names, mapped here where Let's Go has the same moment, else Platinum's own file.
+const LGE_SE := {"seq_se_dp_select": "lge_decide"}
+
 func se(name: String) -> void:
+	name = String(LGE_SE.get(name, name))
+	if name.begins_with("lge_"):
+		var f := PkAssets.DIR + "sound/" + name + ".ogg"
+		if not FileAccess.file_exists(f):
+			return
+		var s := AudioStreamPlayer.new()
+		s.stream = AudioStreamOggVorbis.load_from_file(f)
+		s.volume_db = linear_to_db(float(Save.settings.get("sfx", 80)) / 100.0)
+		get_tree().root.add_child(s)
+		s.play()
+		s.finished.connect(s.queue_free)
+		return
 	var p := "res://assets/sound/se/%s.wav" % name
 	if not ResourceLoader.exists(p):
 		p = "res://assets/sound/se/%s.ogg" % name
@@ -818,6 +887,48 @@ func se(name: String) -> void:
 	get_tree().root.add_child(a)
 	a.play()
 	a.finished.connect(a.queue_free)
+
+## Walking / running through tall grass: Let's Go's rustle loop (Play_SE_boy_walk_007_grass / _run_), stopped when you
+## stop or step out, as its Stop_ events do.
+var _rustle: AudioStreamPlayer
+var _rustle_name := ""
+var _grass_t := 0.0
+var _in_grass := false
+
+func _grass_steps(dt: float, want: String) -> void:
+	_grass_t -= dt
+	if _grass_t <= 0.0:
+		_grass_t = 0.2
+		_in_grass = _grass_here()
+	if not _in_grass or _busy or battle != null:
+		want = ""
+	if want == _rustle_name:
+		return
+	_rustle_name = want
+	if _rustle != null:
+		_rustle.queue_free()
+		_rustle = null
+	var f := PkAssets.DIR + "sound/" + want + ".ogg"
+	if want == "" or not FileAccess.file_exists(f):
+		return
+	var st := AudioStreamOggVorbis.load_from_file(f)
+	st.loop = true
+	_rustle = AudioStreamPlayer.new()
+	_rustle.stream = st
+	_rustle.volume_db = linear_to_db(float(Save.settings.get("sfx", 80)) / 100.0)
+	add_child(_rustle)
+	_rustle.play()
+
+func _grass_here() -> bool:
+	if key != "world":
+		return false
+	for id in chunks:
+		var g: Dictionary = (chunks[id].data as Dictionary).get("grass", {})
+		for rel in g:
+			for q in g[rel]:
+				if absf(q[0] - pos.x) < 0.6 and absf(q[2] - pos.z) < 0.6:
+					return true
+	return false
 
 func blackout() -> void:
 	var tw := create_tween()
@@ -890,7 +1001,7 @@ func _wild_tick(dt: float) -> void:
 func _wild_put(e: Dictionary, spot: Vector3) -> void:
 	_wild_loading = true
 	var dex := int(e.dex)
-	var path: String = await ModelCache.fetch(ModelCache.key_prefer(dex, "sw3"))
+	var path: String = await ModelCache.fetch(ModelCache.key_for(dex))
 	_wild_loading = false
 	if path == "" or not is_inside_tree():
 		return
