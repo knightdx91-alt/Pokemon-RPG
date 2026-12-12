@@ -340,6 +340,10 @@ func _add_chunk(id: String, data: Dictionary) -> void:
 		_add_grass(node, String(rel), grass[rel], mats, id)
 	for p in data.get("people", []):
 		_add_person(node, p)
+	_load_story()
+	for p in (_story.get("world", {}) as Dictionary).get(id, []):
+		if _story_ok(p):
+			_add_person(node, p)
 	var c := {"node": node, "data": data}
 	var w: Dictionary = data.get("walk", {}) if data.get("walk") != null else {}
 	if not w.is_empty():
@@ -537,7 +541,8 @@ func _check_doors(moving: Vector3) -> void:
 		var to := _door_to(d)
 		if key == "world":
 			# into a building: walking toward its door (north into town buildings; either way into a gate / cave)
-			if rooms().has(dest) and dz != 0.0 and (dp.z - pos.z) * dz > -0.2:
+			var side := bool(d.get("side", false)) and absf(moving.x) > 0.3 and (dp.x - pos.x) * signf(moving.x) > -0.2
+			if rooms().has(dest) and ((dz != 0.0 and (dp.z - pos.z) * dz > -0.2) or side):
 				if _door_locked(dest, d, moving):
 					return
 				se("lge_door_open")
@@ -1108,6 +1113,13 @@ func _talk(n: Dictionary) -> void:
 	var lines: Array = p.get("lines", [])
 	if not tr.is_empty() and ((Save.data.get("beaten", []) as Array).has(String(tr.id)) or n.fought):
 		lines = p.get("after", lines)
+	if not tr.is_empty() and _may_battle(p) and p.has("ready") and not n.fought \
+			and not (Save.data.get("beaten", []) as Array).has(String(tr.id)):
+		lines = p.ready
+	if p.has("once"):
+		var ofl: Dictionary = Save.data.get("flags", {})
+		ofl[String(p.once)] = true
+		Save.data["flags"] = ofl
 	var gift_flag := "gift_%s_%d" % [key, int(p.get("gift", 0))]
 	if p.has("gift") and (Save.data.get("flags", {}) as Dictionary).has(gift_flag):
 		lines = p.get("after", lines)
@@ -1162,7 +1174,7 @@ func _talk(n: Dictionary) -> void:
 			var m := ZaMenu.open_shop(self, p.get("shop", [4, 17]))
 			await m.closed
 			_busy = false
-	if not tr.is_empty() and not n.fought and not (Save.data.get("beaten", []) as Array).has(String(tr.id)):
+	if not tr.is_empty() and not n.fought and not (Save.data.get("beaten", []) as Array).has(String(tr.id)) and _may_battle(p):
 		_trainer_battle(n)
 
 ## Lines in Z-A's talk window; returns when they've been read.
@@ -2334,14 +2346,31 @@ func _add_story_people() -> void:
 	if not chunks.has(key):
 		return
 	for p in (_story.get("rooms", {}) as Dictionary).get(key, []):
-		if p.has("if_partner") and int(p.if_partner) != partner_dex():
-			continue
-		var b: Array = Save.data.get("beaten", [])
-		if p.has("needs") and not (p.needs as Array).all(func(x): return b.has(String(x))):
-			continue                     # appears once the story gets there (Giovanni after Archer, Silph's president)
-		if p.get("leaves", false) and p.has("trainer") and b.has(String(p.trainer.id)):
-			continue                     # villains and the rival move on once beaten
-		_add_person(chunks[key].node, p)
+		if _story_ok(p):
+			_add_person(chunks[key].node, p)
+
+## Whether a story person is here now: the rival who took the other partner, after the trainers they wait for, gone once
+## beaten if they move on, post-game ones only once you're Champion.
+func _story_ok(p: Dictionary) -> bool:
+	if p.has("if_partner") and int(p.if_partner) != partner_dex():
+		return false
+	var b: Array = Save.data.get("beaten", [])
+	if p.has("needs") and not (p.needs as Array).all(func(x): return b.has(String(x))):
+		return false                     # appears once the story gets there (Giovanni after Archer, Blue after Giovanni)
+	if p.get("leaves", false) and p.has("trainer") and b.has(String(p.trainer.id)):
+		return false                     # villains and the rival move on once beaten
+	if p.get("champion_only", false) and not Save.data.get("champion", false):
+		return false
+	if p.has("badges") and (Save.data.get("badges", []) as Array).size() < int(p.badges):
+		return false
+	if p.has("once") and (Save.data.get("flags", {}) as Dictionary).has(String(p.once)):
+		return false                     # a talk-only scene that's been seen: they've moved on
+	return true
+
+## Blue at the Viridian Gym talks until you're Champion, then battles (main_event_1230: "I think you've got a bigger
+## challenge to face right now").
+func _may_battle(p: Dictionary) -> bool:
+	return String(p.get("battle_if", "")) != "champion" or bool(Save.data.get("champion", false))
 
 ## A door the story keeps shut: says why, steps you back. True when it stopped you.
 func _door_locked(dest: String, d: Dictionary, moving: Vector3) -> bool:

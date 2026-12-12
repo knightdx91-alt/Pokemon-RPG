@@ -777,6 +777,77 @@ func _process(dt: float) -> bool:
 				SV.data["beaten"] = []
 				F._go("s001r01", Vector3(0, 0, 2.0), PI)
 				next_to(170)
+		180:  # the rival's other scenes and Blue (story.json): each in its place, on walkable floor
+			if not note.has("scenes"):
+				SV.data["beaten"] = []
+				SV.data["champion"] = false
+				note.scenes = [["t001r03", Vector3(6, 0, 9)], ["world", Vector3(-39, 0, -61)], ["world", Vector3(8, 0, -273)],
+					["t006r0303", Vector3(6, 0, 8)], ["t011r04", Vector3(2, 0, 5)]]
+				note.si = 0
+			if note.si >= note.scenes.size():
+				next_to(183)
+			elif t > 0.5 and not note.has("going"):
+				note.going = true
+				var sc: Array = note.scenes[note.si]
+				F._go(sc[0], sc[1], PI)
+				next()
+		181:
+			var sc2: Array = note.scenes[note.si]
+			if F._ready_done and t > 2.0 and (F.key == sc2[0] or (sc2[0] == "world" and F.key == "world")):
+				if sc2[0] == "world":
+					F._stream(true)
+				var found := ""
+				for n in F.people:
+					if n.data.has("trainer") and (String(n.data.trainer.id).contains("RIVAL") or String(n.data.trainer.id).contains("GREEN")):
+						var q: Vector3 = n.node.position
+						found += "%s%s " % [n.data.trainer.id, "" if F.walkable(q.x, q.z) else " (NOT WALKABLE)"]
+				say(found != "" and not found.contains("NOT"), "%s: %s" % [sc2[0] if sc2[0] != "world" else F.zone_here(), found])
+				note.si += 1
+				note.erase("going")
+				next_to(180)
+			elif t > 30.0:
+				say(false, "scene %d loaded (key %s)" % [note.si, F.key])
+				note.si += 1
+				note.erase("going")
+				next_to(180)
+		183:  # the S.S. Anne: walking west onto the gangway from Vermilion's dock boards the ship
+			if not note.has("anne"):
+				note.anne = true
+				F._go("world", Vector3(245.5, 0, -1.8), -PI / 2)
+			elif F.key == "world" and F._ready_done and t > 3.0 and not note.has("west"):
+				note.west = true
+				put(244.7, -2.0, -PI / 2)
+				Input.action_press("ui_left")
+			elif F.key == "t006r0302" and F._ready_done and F.chunks.has("t006r0302"):
+				Input.action_release("ui_left")
+				say(F.walkable(F.pos.x, F.pos.z), "the gangway on Vermilion's dock boards the S.S. Anne (%s)" % str(F.pos))
+				next_to(185)
+			elif t > 25.0:
+				Input.action_release("ui_left")
+				say(false, "the gangway boards the S.S. Anne (key %s, pos %s)" % [F.key, str(F.pos)])
+				next_to(185)
+		185:  # Blue at the Viridian Gym: there after Giovanni, talks until you're Champion, then battles
+			if not note.has("vg"):
+				note.vg = true
+				SV.data["beaten"] = ["TRID_GYM08_01"]
+				SV.data["champion"] = false
+				F._go("t002gym", Vector3(7.5, 0, -10), PI)
+			elif F.key == "t002gym" and F._ready_done and t > 2.0 and not note.has("blue"):
+				for n in F.people:
+					if n.data.has("trainer") and String(n.data.trainer.id) == "TRID_GREEN_02":
+						note.blue = n
+				var gone := true
+				for n in F.people:
+					if n.data.has("trainer") and String(n.data.trainer.id) == "TRID_GYM08_01":
+						gone = false
+				say(note.has("blue") and gone, "after Giovanni, Blue stands in the Viridian Gym and Giovanni is gone")
+				if note.has("blue"):
+					say(not F._may_battle(note.blue.data), "...Blue only talks before you're Champion")
+					SV.data["champion"] = true
+					say(F._may_battle(note.blue.data), "...and battles once you are")
+				SV.data["champion"] = false
+				SV.data["beaten"] = []
+				next_to(11)
 		170:  # GO Park: the lobby's north door into the park, wild Pokémon there, the gate back out
 			if F.key == "world" and not note.has("golobby") and t > 1.0:
 				note.golobby = true
@@ -809,7 +880,7 @@ func _process(dt: float) -> bool:
 			if F.key == "s001r01":
 				Input.action_release("ui_down")
 				say(true, "GO Park's gate leads back to the lobby")
-				next_to(11)
+				next_to(180)
 			elif t > 12.0:
 				Input.action_release("ui_down")
 				say(false, "GO Park's gate leads back to the lobby (key %s, pos %s)" % [F.key, str(F.pos)])

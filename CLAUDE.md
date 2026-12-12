@@ -1958,6 +1958,14 @@ git works).
   is one game per partner). Then you wake in your room (t001r01 upstairs (64, 4.5)) and the rival's main_event_0010
   lines play (pk_field start "say"). pk_field `gendered()` picks Let's Go's paired words (boygirl, hiser, manlady,
   fellowlady, pallady, boyschildren). Test: `tools/pk_intro_test.gd -- <report> [<shots>]` (6 checks).
+- Rival + Blue (0.1.14): lge_story RIVAL_SCENES (battles P/ERIVAL_01 Oak's lab, 02 Route 22 by the League gate, 03 Pewter's
+  forest side, 04 S.S. Anne corridor, 06 Silph lobby, 09 post-game outside your house), RIVAL_TALKS (talk-only, `once`:
+  0300 Bill's house, 0355 the Underground Path, 1110 Cinnabar, 1200 the Viridian Gym door; `badges` gate), BLUE_SCENES
+  (GREEN_01 Silph lobby test battle; GREEN_02 = Blue takes the Viridian Gym after Giovanni, who leaves: talks until you're
+  Champion (`battle_if`), then `ready` lines + battle). Spots OURS (`near()` = closest walkable cell with room round it);
+  story.json "world" {chunk: people} for outdoor scenes. The S.S. Anne: t006r0302..26 converted (lge_field EXTRA_ROOMS; its
+  own doors, people and trainers), boarded by OUR gangway door on Vermilion's dock (`EXTRA_WORLD_DOORS`, `side` = entered
+  walking sideways, pk_field door check). Its Let's Go music state isn't named yet (Vermilion's plays).
 - Play test: `xvfb-run -a ~/tools/godot --rendering-driver opengl3 --path game -s ../tools/pk_playtest.gd -- <report>` (talk, the
   Route 1 trainer battle, a wild battle, music town -> route -> lab, ledges, Chop Down, menu save, title Continue; 26 checks). Needs the assets in
   user://pk/v1 and the models in user://models/v3/lge (Godot can't download through this environment's proxy).

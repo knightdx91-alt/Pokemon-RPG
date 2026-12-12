@@ -85,6 +85,40 @@ SCENES = [
                       ['05', '08', '09', '10', '11'])], {}),
     ('r023d01', -1, [(P_E('07'), 'tr0003_00_rival', '1300', 'rival', ['01', '02', '03', '06'], ['04', '05', '07', '08'])], {}),
 ]
+# The rival's other battles and Blue, with Let's Go's own teams and lines; where they stand is OURS (Let's Go places them by
+# script): `near` = a point the scene happens at (the walkable cell with room round it closest to it). `where` = a room key
+# or a world chunk id ("world:<chunk>"). Rules: champion = only after you're Champion; needs = trainers beaten first;
+# battle_if champion = talks before, battles after.
+RIVAL_SCENES = [
+    # Oak's lab: his first battle (Let's Go: after the parcel; here from the start)
+    ('t001r03', (6.0, 6.0), P_E('01'), 'tr0003_00_rival', '0110', 'rival', ['02'], ['05'], {}),
+    # Route 22, by the League gate (main_event_0150)
+    ('world:road022', (-39.0, -64.0), P_E('02'), 'tr0003_00_rival', '0150', 'rival', ['01', '02', '03', '04'],
+     ['05', '06'], {}),
+    # Pewter City, the way in from the forest (main_event_0160: "there's a Pokémon Gym up this way")
+    ('world:town003', (8.0, -276.0), P_E('03'), 'tr0003_00_rival', '0160', 'rival', ['01', '02', '05'], ['04', '03'], {}),
+    # the S.S. Anne, by the stairs up to the captain (main_event_0420)
+    ('t006r0303', (6.0, 6.0), P_E('04'), 'tr0003_00_rival', '0420', 'rival', ['01', '02', '06', '03'], ['04', '05'], {}),
+    # Silph Co.'s lobby, with Blue (main_event_0900): the rival first
+    ('t011r04', None, P_E('06'), 'tr0003_00_rival', '0900', 'rival', ['01', '07', '02'], [], {'floor': 0}),
+    # after the League: the rival comes back for a rematch, outside your house (main_event_2000)
+    ('world:town001', (18.0, 9.0), P_E('09'), 'tr0003_00_rival', '2000', 'rival', ['03', '09'], [], {'champion': True}),
+]
+# The rival's scenes without a battle (Let's Go: Route 24-25 by Bill's house, the Underground Path on Route 5, Cinnabar,
+# the Viridian Gym's locked door): talk once, then they move on (`once`). Spots OURS, near where the scene happens.
+RIVAL_TALKS = [
+    ('world:road025', (316.0, -328.0), '0300', ['01', '02', '03', '04', '05', '06', '07'], {}),
+    ('world:road005', (262.0, -223.0), '0355', ['01', '02', '03', '06', '07', '08', '15'], {}),
+    ('world:town009', (20.0, 134.0), '1110', ['01', '06', '07', '02', '08', '03', '04', '05'], {'badges': 7}),
+    ('world:town002', (32.0, -71.0), '1200', ['01', '02', '03', '04', '05', '06', '10'], {'badges': 7}),
+]
+BLUE_SCENES = [
+    # Silph Co.'s lobby: Blue tests you before you take on Team Rocket (main_event_0900 / 0905)
+    ('t011r04', None, 'TRID_GREEN_01', '0900', 'green', ['12', '09'], ['04'], {'floor': 0}),
+    # the Viridian Gym after Giovanni: Blue takes it over (main_event_1230); he battles you once you're Champion
+    ('t002gym', (7.5, -16.5), 'TRID_GREEN_02', '1230', 'green', ['01', '02', '03', '06'], [],
+     {'needs': ['TRID_GYM08_01'], 'battle_if': 'champion', 'ready': ['07']}),
+]
 PRESIDENT = ('t011r04', -1, 'tr0078_00_president', '0950', ['01', '08', '05', '03', '07', '09'], ['04'],
              'TRID_ROCKETBOSS_02')
 CHAMPION_SPOT = (800, 0, 16400)
@@ -143,6 +177,38 @@ def spots(room_dir, floor, n):
             if ok(px, pz, 2) and all(math.hypot(px - q[0], pz - q[2]) > 1.2 for q in out):
                 out.append([round(px, 2), 0.0, round(pz, 2)])
     return out, round(hd, 1)
+
+
+def near(path, x, z, clear=2):
+    """The walkable cell (with `clear` cells walkable all round) closest to (x, z) in a map.json / chunk.json walk grid."""
+    import math
+    m, w, g = walk_grid(path) if path.endswith('/') else walk_grid_file(path)
+    ox, oz, c, W, H = w['origin'][0], w['origin'][1], w['cell'], w['w'], w['h']
+    best = None
+    for j in range(clear, H - clear):
+        for i in range(clear, W - clear):
+            if g[j * W + i] != 1:
+                continue
+            if not all(g[(j + b) * W + i + a] == 1 for a in range(-clear, clear + 1) for b in range(-clear, clear + 1)):
+                continue
+            px, pz = ox + (i + 0.5) * c, oz + (j + 0.5) * c
+            d = math.hypot(px - x, pz - z)
+            if best is None or d < best[0]:
+                best = (d, px, pz)
+    return [round(best[1], 2), 0.0, round(best[2], 2)] if best else [x, 0.0, z]
+
+
+def walk_grid_file(fp):
+    import base64
+    import zlib
+    m = json.load(open(fp))
+    w = m['walk']
+    raw = base64.b64decode(w['walk'])
+    try:
+        g = zlib.decompress(raw)
+    except zlib.error:
+        g = zlib.decompress(raw, -15)
+    return m, w, g
 
 
 def main():
@@ -234,6 +300,59 @@ def main():
             models.add(mdl)
             prev = pairs[0][0]
         print(room, floor, [c[0] for c in cast], pts)
+    world = {}
+
+    def place(where, pt, p):
+        if where.startswith('world:'):
+            world.setdefault(where[6:], []).append(p)
+        else:
+            rooms.setdefault(where, []).append(p)
+
+    def spot(where, xz, rules):
+        if xz is None:
+            pts, hd = spots(os.path.join(out, where), rules.get('floor', -1), 2)
+            return pts, hd
+        fp = os.path.join(out, 'world', where[6:], 'chunk.json') if where.startswith('world:') else \
+            os.path.join(out, where, 'map.json')
+        a = near(fp, xz[0], xz[1])
+        return [a, [a[0] + 1.4, 0.0, a[2]]], 180.0
+    for where, xz, pairs, mdl, n, who, intro, lose_labs, rules in RIVAL_SCENES:
+        pts, hd = spot(where, xz, rules)
+        for trid, partner in pairs:
+            p = {'pos': pts[0], 'heading': hd, 'model': 'chara/npc_%s.glb' % mdl, 'role': 'story', 'if_partner': partner,
+                 'trainer': trainer(trid, 'trainer'), 'lines': say(n, who, intro),
+                 'lose': lose(trid) + say(n, who, lose_labs), 'after': [], 'leaves': True}
+            if rules.get('champion'):
+                p['champion_only'] = True
+            place(where, pts[0], p)
+        models.add(mdl)
+        print('rival', where, pairs[0][0], pts[0])
+    for where, xz, n, labs, rules in RIVAL_TALKS:
+        pts, hd = spot(where, xz, rules)
+        p = {'pos': pts[0], 'heading': hd, 'model': 'chara/npc_tr0003_00_rival.glb', 'role': 'story',
+             'lines': say(n, 'rival', labs), 'once': 'rival_%s' % n}
+        if rules.get('badges'):
+            p['badges'] = rules['badges']
+        place(where, pts[0], p)
+        print('rival talk', where, n, pts[0])
+    for where, xz, trid, n, who, intro, lose_labs, rules in BLUE_SCENES:
+        pts, hd = spot(where, xz, rules)
+        p = {'pos': pts[-1], 'heading': hd, 'model': 'chara/npc_tr0023_00_green.glb', 'role': 'story',
+             'trainer': trainer(trid, 'gym' if 'GREEN_02' in trid else 'trainer'), 'lines': say(n, who, intro),
+             'lose': lose(trid) + say(n, who, lose_labs), 'after': say(n, who, lose_labs) or lose(trid)}
+        if rules.get('needs'):
+            p['needs'] = rules['needs']
+        if rules.get('battle_if'):
+            p['battle_if'] = rules['battle_if']
+            p['ready'] = say(n, who, rules.get('ready', []))
+        else:
+            p['leaves'] = True
+        place(where, pts[-1], p)
+        print('blue', where, trid, pts[-1])
+    models.add('tr0023_00_green')
+    for p in rooms.get('t002gym', []):
+        if p.get('role') == 'leader':
+            p['leaves'] = True                   # Giovanni: "Let us meet again someday! Farewell!" (Blue takes over)
     room, floor, mdl, n, labs, after, needs = PRESIDENT
     pts, hd = spots(os.path.join(out, room), floor, 2)
     rooms[room].append({'pos': pts[-1], 'heading': hd, 'model': 'chara/npc_%s.glb' % mdl, 'role': 'president',
@@ -249,7 +368,7 @@ def main():
     intro = {k: v for k, v in read_text(com + 'opening_demo.dat', com + 'opening_demo.tbl') if v.strip()}
     intro.update({k: v for k, v in read_text(com + 'strinput.dat', com + 'strinput.tbl') if v.strip()})
     morning = say('0010', 'rival', ['04', '05', '01', '08', '02', '06', '07', '03'])
-    json.dump({'rooms': rooms, 'locks': locks, 'badges': BADGES, 'intro': intro, 'morning': morning},
+    json.dump({'rooms': rooms, 'world': world, 'locks': locks, 'badges': BADGES, 'intro': intro, 'morning': morning},
               open(os.path.join(out, 'story.json'), 'w'),
               indent=1, ensure_ascii=False)
     print('story.json:', {r: len(p) for r, p in rooms.items()}, len(locks), 'locks')

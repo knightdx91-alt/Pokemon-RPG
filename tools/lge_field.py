@@ -541,6 +541,28 @@ EXTRA_WILD = {
     'gogo_play': [{'dex': d, 'weight': w, 'min': 15, 'max': 25} for d, w in
                   ((25, 20), (133, 20), (16, 15), (19, 15), (10, 10), (13, 10), (43, 10))],
 }
+# The S.S. Anne (t006r0302..26, Let's Go's own rooms and doors): Let's Go boards it from Vermilion's dock by script, so
+# the gangway is OUR door, on the dock's cross walkway where the ship's own exit lands you; entered walking west ("side").
+EXTRA_WORLD_DOORS = {
+    't006r0301': [{'pos': [243.6, 0.0, -2.0], 'dest': 't006r0302', 'to': [19.5, 0.0, 3.3], 'side': True}],
+}
+EXTRA_ROOMS = ['t006r03%02d' % n for n in range(2, 27)]
+
+
+def patch_world_doors(out):
+    """Add EXTRA_WORLD_DOORS to their chunks (chunk.json + index.json's door list); safe to run again."""
+    ip = os.path.join(out, 'world/index.json')
+    idx = json.load(open(ip))
+    for cid, ds in EXTRA_WORLD_DOORS.items():
+        cp = os.path.join(out, 'world', cid, 'chunk.json')
+        c = json.load(open(cp))
+        c['doors'] = [d for d in c.get('doors', []) if not d.get('extra')] + [dict(d, extra=True, rot=[0, 0, 0]) for d in ds]
+        json.dump(c, open(cp, 'w'), separators=(',', ':'))
+        ent = idx['chunks'][cid]
+        ent['doors'] = sorted(set(ent.get('doors', [])) | {d['dest'] for d in ds})
+    json.dump(idx, open(ip, 'w'), separators=(',', ':'))
+
+
 ROOM_DEST = {('r007u01', 'com_chika'): 'com_chika2', ('r008u01', 'com_chika'): 'com_chika2'}
 
 
@@ -685,7 +707,9 @@ if __name__ == '__main__':
     # every building a converted chunk's door leads to (and that's on disk), listed in world/index.json "rooms"
     ip = os.path.join(out, 'world/index.json')
     idx = json.load(open(ip))
-    want = set(ROOMS)
+    patch_world_doors(out)
+    idx = json.load(open(ip))
+    want = set(ROOMS) | set(EXTRA_ROOMS)
     for cid in idx['chunks']:
         for d in json.load(open(os.path.join(out, 'world', cid, 'chunk.json'))).get('doors', []):
             if d.get('dest') and not d['dest'].startswith('area') and d['dest'] != 'forest':
