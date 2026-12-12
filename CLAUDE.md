@@ -1875,6 +1875,9 @@ git works).
   page, menu open, doors, stairs, the grass rustle loop while walking / running in tall grass. Battle sounds stay Platinum's.
 - Camera: Let's Go's romfs has no field camera file (only battle / move cameras) and the program only names the classes
   (pikachuFieldCamera / eeveeFieldCamera), so pk_field's CAM_* stay fitted to a screenshot.
+- 0.1.0 PUBLISHED by the parent 11 Dec 2026 10:02 PM Central (APK from 5ad778f; the talk camera + tree see-through of
+  b7edde4 wait for 0.1.1). Publishing a staged release: `bash tools/r2_upload.sh -r <stage>/assets pokemon/assets/v1` (-r =
+  recursive, manifest.json last; without -r only top-level files go, as before).
 - Play test: `xvfb-run -a ~/tools/godot --rendering-driver opengl3 --path game -s ../tools/pk_playtest.gd -- <report>` (talk, the
   Route 1 trainer battle, a wild battle, music town -> route -> lab, menu save, title Continue; 18 checks). Needs the assets in
   user://pk/v1 and the models in user://models/v3/lge (Godot can't download through this environment's proxy).
