@@ -12,6 +12,9 @@ const DIR := "user://pk/v%d/" % VERSION
 signal progress(done: int, total: int)
 
 var manifest: Dictionary = {}
+## Tests (tools/pk_playtest.gd, pk_tour.gd) set this: use the files already in user://pk/v<N>/ and its manifest, never the
+## bucket (the published release would replace freshly converted local files).
+static var offline := false
 var _tex := {}
 var _glb := {}
 
@@ -32,7 +35,7 @@ func _have(rel: String) -> bool:
 
 ## The manifest (fresh from the bucket when online, else the cached one). False if neither exists.
 func load_manifest() -> bool:
-	var ok := await _download("manifest.json", true)
+	var ok := false if offline else await _download("manifest.json", true)
 	if not ok and not FileAccess.file_exists(DIR + "manifest.json"):
 		return false
 	var j = JSON.parse_string(FileAccess.get_file_as_string(DIR + "manifest.json"))
@@ -48,6 +51,8 @@ func fetch(prefixes: Array) -> bool:
 				want.append(rel)
 				break
 	var ok := true
+	if offline:
+		want.clear()
 	for i in want.size():
 		progress.emit(i, want.size())
 		if not await _download(want[i]):

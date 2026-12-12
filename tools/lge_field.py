@@ -288,6 +288,7 @@ def convert_piece(romfs, out, area, piece, offset, W, area_tex, bm, bm_tex):
     if ids:
         ch['pieces'].append({'file': 'world/%s/ground.glb' % cid})
     fv, ft, fa, wv, wt, attr_names = [], [], [], [], [], []
+    jt = []
     for i in range(1, len(pk.entries)):
         try:
             names, v, t, a = read_col(pk.data(i))
@@ -305,17 +306,20 @@ def convert_piece(romfs, out, area, piece, offset, W, area_tex, bm, bm_tex):
             fv.append(v); ft.append(t + base)
             fa += [attr_names.index(names[k]) if k < len(names) else 0 for k in a]
         elif any(n in BLOCKING for n in names):
-            # walls, invisible walls (col_sky: round houses, fences, the map's edge), the water's edge (col_water,
-            # until surfing) and ledges (col_jump: one-way in the game, solid here for now) block; col_safety doesn't
-            keep = [k for k, n in enumerate(names) if n in BLOCKING]
-            sel = [j for j, k in enumerate(a) if k in keep]
+            # walls, invisible walls (col_sky: round houses, fences, the map's edge) and the water's edge (col_water,
+            # until surfing) block; ledges (col_jump) are marked 2 in the grid (hop down them); col_safety doesn't
+            keep = [k for k, n in enumerate(names) if n in BLOCKING and n != 'col_jump']
+            jump = [k for k, n in enumerate(names) if n == 'col_jump']
             base = sum(len(x) for x in wv)
-            wv.append(v); wt.append(t[sel] + base)
+            wv.append(v)
+            wt.append(t[[j for j, k in enumerate(a) if k in keep]] + base)
+            jt.append(t[[j for j, k in enumerate(a) if k in jump]] + base)
     FV = np.concatenate(fv) if fv else np.zeros((0, 3))
     WV = np.concatenate(wv) if wv else np.zeros((0, 3))
     FT = np.concatenate(ft) if ft else np.zeros((0, 3), int)
     WT = np.concatenate(wt) if wt else np.zeros((0, 3), int)
-    ch['walk'] = walk_grid(FV, FT, fa, attr_names, WV, WT)
+    JT = np.concatenate(jt) if jt else np.zeros((0, 3), int)
+    ch['walk'] = walk_grid(FV, FT, fa, attr_names, WV, WT, jt=JT)
     ch['attrs'] = attr_names
     z = zone_table(romfs).get('bin/field/model/%s/%s_zone.gfbcol' % (area, piece))
     to_w = lambda p: [round(p[0] * CM + off[0], 3), round(p[1] * CM, 3), round(p[2] * CM + off[2], 3)]
@@ -443,9 +447,10 @@ def convert_world(romfs, out, areas):
     json.dump(index, open(idx_path, 'w'), indent=1)
 
 
-def walk_grid(fv, ft, fa, attrs, wv, wt, cell=0.25, radius=0.3):
+def walk_grid(fv, ft, fa, attrs, wv, wt, cell=0.25, radius=0.3, jt=None):
     """Let's Go's collision as a grid the app walks on: 1 = walkable floor (any floor attribute but the sea), 0 = not; walls
-    (vertical triangles, seen from above as segments) widened by the walker's radius. Heights from the floor triangles."""
+    (vertical triangles, seen from above as segments) widened by the walker's radius; 2 = a ledge (col_jump walls, same width:
+    you hop down over them, never up). Heights from the floor triangles."""
     import base64, zlib
     if not len(ft):
         return None
@@ -479,8 +484,10 @@ def walk_grid(fv, ft, fa, attrs, wv, wt, cell=0.25, radius=0.3):
         sub[better] = y[better]
         wk = walk[j0:j1, i0:i1]
         wk[inside] = 0 if a in sea else 1
-    # walls: every wall triangle's footprint (its xz segment), widened by the radius
-    for t in wt.reshape(-1, 3):
+    # walls: every wall triangle's footprint (its xz segment), widened by the radius; ledges first, so a real wall wins
+    sets = ([(jt, 2)] if jt is not None and len(jt) else []) + [(wt, 0)]
+    for tris, val in sets:
+      for t in tris.reshape(-1, 3):
         p = wv[t]
         for u, v in ((0, 1), (1, 2), (2, 0)):
             a2, b2 = p[u][[0, 2]], p[v][[0, 2]]
@@ -492,7 +499,8 @@ def walk_grid(fv, ft, fa, attrs, wv, wt, cell=0.25, radius=0.3):
                 for jj in range(max(0, int(j - r)), min(h, int(j + r) + 2)):
                     for ii in range(max(0, int(i - r)), min(w, int(i + r) + 2)):
                         if (ii + 0.5 - i) ** 2 + (jj + 0.5 - j) ** 2 <= r * r:
-                            walk[jj, ii] = 0
+                            if val == 0 or walk[jj, ii] == 1:
+                                walk[jj, ii] = val
     hgt = np.nan_to_num(hgt, nan=0.0)
     return {'origin': [round(float(lo[0]), 3), round(float(lo[1]), 3)], 'cell': cell, 'w': w, 'h': h,
             'walk': base64.b64encode(zlib.compress(walk.tobytes(), 9)).decode(),

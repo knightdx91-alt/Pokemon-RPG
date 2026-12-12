@@ -30,6 +30,10 @@ func say(ok: bool, what: String) -> void:
 		fails += 1
 	log_line(("PASS  " if ok else "FAIL  ") + what)
 
+func next_to(n: int) -> void:
+	step = n
+	t = 0.0
+
 func next() -> void:
 	step += 1
 	t = 0.0
@@ -55,6 +59,7 @@ func _process(dt: float) -> bool:
 		MU = root.get_node("Music")
 		SV.new_game("Red", "boy", "Trace", 133, false)
 		SV.data["location"] = {"scene": "pk_field", "inside": "", "name": "Pallet Town"}
+		load("res://scripts/pk_assets.gd").offline = true      # the local conversion, not the published files
 		var scr = load("res://scripts/pk_field.gd")
 		scr.start = {"gender": "boy"}
 		F = load("res://scenes/pk_field.tscn").instantiate()
@@ -142,7 +147,26 @@ func _process(dt: float) -> bool:
 			if t > 3.0:
 				say(MU.current == "lge_vs_wild", "the wild battle plays Let's Go's wild battle theme (%s)" % MU.current)
 				F.battle._end("ran")
-				next()
+				step = 50
+				t = 0.0
+		50:  # a Route 1 ledge: walking south off it hops you down (z -32.4 .. -31.4 at x 23.5, 3.0 m -> 2.5 m)
+			if t > 3.0 and F.battle == null:
+				put(23.5, -33.4, 0.0)
+				Input.action_press("ui_down")
+				note.y0 = F.pos.y
+				next_to(51)
+		51:
+			if t > 2.0:
+				Input.action_release("ui_down")
+				say(F.pos.z > -31.3 and F.pos.y < float(note.y0) - 0.3, "walking south off a Route 1 ledge hops you down (z %.2f, y %.2f -> %.2f)" % [F.pos.z, float(note.y0), F.pos.y])
+				put(23.5, -30.6, PI)
+				Input.action_press("ui_up")
+				next_to(52)
+		52:
+			if t > 2.0:
+				Input.action_release("ui_up")
+				say(F.pos.z > -32.3 and F.pos.y < 2.8, "the same ledge can't be climbed from below (z %.2f, y %.2f)" % [F.pos.z, F.pos.y])
+				next_to(11)
 		11:  # into Oak's lab through its door
 			if t > 3.0 and F.battle == null:
 				F._go("t001r03", F._room_arrival("t001r03"), PI)

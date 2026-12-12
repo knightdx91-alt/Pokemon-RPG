@@ -45,6 +45,7 @@ func _process(_dt: float) -> bool:
 		var sv := root.get_node("Save")
 		if (sv.data.get("party", []) as Array).is_empty():
 			sv.new_game("Red", "boy", "Trace", 133, false)
+		load("res://scripts/pk_assets.gd").offline = true      # the local conversion, not the published files
 		var scr = load("res://scripts/pk_field.gd")
 		scr.start = {"gender": "girl" if room != "" else "boy"}
 		if room != "":

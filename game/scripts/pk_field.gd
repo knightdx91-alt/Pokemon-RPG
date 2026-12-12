@@ -544,24 +544,32 @@ func _play(n: String, speed := 1.0) -> void:
 func _physics_process(dt: float) -> void:
 	if not _ready_done:
 		return
-	var v := TouchControls.vector() if not _busy else Vector2.ZERO
-	if v.length() > 0.1 and not _fading:
+	var v := TouchControls.vector() if not _busy and not _hopping else Vector2.ZERO
+	if _hopping:
+		pass
+	elif v.length() > 0.1 and not _fading:
 		var run := TouchControls.running()
 		var dir := Vector3(v.x, 0, v.y).normalized()     # screen up = north (-z): the camera never turns
 		var sp := (RUN_SPEED if run else WALK_SPEED) * minf(v.length() * 1.25, 1.0)
 		var step := dir * sp * dt
+		var moved := false
 		if walkable(pos.x + step.x, pos.z):
 			pos.x += step.x
+			moved = true
 		if walkable(pos.x, pos.z + step.z):
 			pos.z += step.z
+			moved = moved or absf(step.z) > 0.0
+		if not moved or _ledge_ahead(dir):
+			_try_hop(dir)
 		heading = lerp_angle(heading, atan2(dir.x, dir.z), minf(1.0, dt * 14.0))
 		_play("run" if run else "walk", sp / (RUN_SPEED if run else WALK_SPEED))
 		_check_doors(dir)
 		_grass_steps(dt, "lge_run_grass" if run else "lge_walk_grass")
-	else:
+	elif not _hopping:
 		_play("idle")
 		_grass_steps(dt, "")
-	pos.y = lerpf(pos.y, height_at(pos.x, pos.z), minf(1.0, dt * 12.0))
+	if not _hopping:
+		pos.y = lerpf(pos.y, height_at(pos.x, pos.z), minf(1.0, dt * 12.0))
 	player.position = pos
 	player.rotation.y = heading
 	_place_camera(false, dt)
@@ -968,6 +976,73 @@ func _grass_here() -> bool:
 				if absf(q[0] - pos.x) < 0.6 and absf(q[2] - pos.z) < 0.6:
 					return true
 	return false
+
+## Ledges (Let's Go's col_jump walls, marked 2 in the walk grid by tools/lge_field.py): walking into one from above hops you
+## down to the first walkable ground beyond it, never up. Let's Go's fi0051 / fi0052 stepjump motions and
+## Play_SE_field_001_jump; the arc's height and length of time are OURS.
+var _hopping := false
+
+func _cell_val(x: float, z: float) -> int:
+	var best := -1
+	for id in chunks:
+		var c: Dictionary = chunks[id]
+		var k := _cell(c, x, z)
+		if k >= 0:
+			best = maxi(best, int((c.walk as PackedByteArray)[k]))
+	return best
+
+func _ledge_ahead(dir: Vector3) -> bool:
+	return _cell_val(pos.x + dir.x * 0.3, pos.z + dir.z * 0.3) == 2
+
+func _try_hop(dir: Vector3) -> void:
+	if _hopping or _fading or battle != null:
+		return
+	# along the way you're pushing (snapped to the main axis: ledges in Let's Go run along the grid)
+	var d := Vector3(signf(dir.x), 0, 0) if absf(dir.x) > absf(dir.z) else Vector3(0, 0, signf(dir.z))
+	var seen := false
+	var land := Vector3.INF
+	var r := 0.25
+	while r <= 2.25:
+		var x := pos.x + d.x * r
+		var z := pos.z + d.z * r
+		var v := _cell_val(x, z)
+		if v == 2:
+			seen = true
+		elif v == 1 and seen:
+			land = Vector3(x + d.x * 0.25, 0, z + d.z * 0.25)
+			if not walkable(land.x, land.z):
+				land = Vector3(x, 0, z)
+			break
+		elif v == 1 and r > 0.6:
+			return                                    # plain ground ahead: not a ledge
+		r += 0.25
+	if not seen or land == Vector3.INF:
+		return
+	land.y = height_at(land.x, land.z)
+	if land.y > pos.y - 0.2:
+		return                                        # only down
+	_hop(land, atan2(d.x, d.z))
+
+func _hop(land: Vector3, face: float) -> void:
+	_hopping = true
+	heading = face
+	_grass_steps(0.0, "")
+	se("lge_jump")
+	_play("hop_start")
+	var from := pos
+	var t := 0.0
+	var dur := 0.45
+	while t < dur and is_inside_tree():
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
+		var k := minf(t / dur, 1.0)
+		pos = from.lerp(land, k)
+		pos.y = lerpf(from.y, land.y, k * k) + sin(k * PI) * 0.45
+		player.position = pos
+	pos = land
+	_play("hop_end")
+	await get_tree().create_timer(0.3).timeout
+	_hopping = false
 
 func blackout() -> void:
 	var tw := create_tween()

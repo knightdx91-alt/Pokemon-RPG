@@ -15,7 +15,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import la_gfpak        # noqa: E402
 import swsh_models     # noqa: E402
 
-MOTIONS = {'idle': ['fi0001_wait01_loop'], 'walk': ['fi0010_walk01_loop'], 'run': ['fi0012_run01_loop']}
+MOTIONS = {'idle': ['fi0001_wait01_loop'], 'walk': ['fi0010_walk01_loop'], 'run': ['fi0012_run01_loop'],
+           'hop_start': ['fi0051_stepjump01_start'], 'hop_end': ['fi0052_stepjump01_end']}
 CHARAS = {'lge_hero': 'tr0001_00_hero', 'lge_heroine': 'tr0002_00_heroine'}
 # The partners (bin/archive/chara/data/bd): Let's Go's riding Pikachu / Eevee. idle = gg0050_shoulderwait01_loop, the
 # motion they play on the player (on the hero's loc_bd_* point), stand / walk / run = their own field motions.
