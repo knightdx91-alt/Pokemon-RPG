@@ -206,7 +206,8 @@ func _process(dt: float) -> bool:
 				put(15.03, -109.6, PI)        # Route 2, south of the gate into Viridian Forest
 				next_to(70)
 		70:  # Route 2's gate, walked straight through into Viridian Forest
-			if t > 2.0 and t < 2.1:
+			if t > 2.0 and not note.has("up"):
+				note.up = true
 				Input.action_press("ui_up")
 			if F.key == "r002g01" and not note.has("gate"):
 				note.gate = true
