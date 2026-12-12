@@ -24,6 +24,9 @@ var views := [
 	["play_forest", "play", Vector3(15.0, 0, -160.0)],
 	["play_pewter", "play", Vector3(10.0, 0, -290.0)],
 	["pewter_wide", Vector3(10, 30, -255), Vector3(10, 0, -292)],
+	["play_route4", "play", Vector3(160.0, 0, -281.0)],
+	["play_cerulean", "play", Vector3(254.6, 0, -272.0)],
+	["cerulean_wide", Vector3(250, 35, -235), Vector3(250, 0, -280)],
 ]
 var vi := 0
 var phase := 0
@@ -56,6 +59,9 @@ func _process(_dt: float) -> bool:
 		if room != "":
 			scr.start["map"] = room
 			views = [["room_" + room, "play", Vector3.ZERO]]
+			if room == "r004d01":          # Mt. Moon: each floor
+				views = [["cave_f1", "play", Vector3(18.9, 0, 30.0)], ["cave_f2", "play", Vector3(104.65, 0, 22.3)], ["cave_f2b", "play", Vector3(75.0, 0, 10.0)],
+					["cave_f3", "play", Vector3(140.0, 0, 20.0)]]
 		F = load("res://scenes/pk_field.tscn").instantiate()
 		root.add_child(F)
 		return false
@@ -76,7 +82,8 @@ func _process(_dt: float) -> bool:
 			if v[2] != Vector3.ZERO:
 				F.pos = v[2]
 				F.pos.y = F.height_at(v[2].x, v[2].z)
-				F._stream()
+				if F.key == "world":
+					F._stream()
 			F._place_camera(true)
 			F.cam.make_current()
 		else:

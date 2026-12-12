@@ -1902,6 +1902,15 @@ git works).
   and a wider lit band (OURS); bm_signboard03 boards flip V; lawn / strip overlays (modes 4, 6) blend by their mask
   (PkMaterial.soft); `<area>_reduction` decor (a neighbour's distant stand-in) is dropped; the strip mask reads UV set 2
   flipped.
+- Mt. Moon / Cerulean (0.1.3): door targets are Let's Go's own (placement door entry table(0) fields 2-4 cm in the
+  destination's space, field 9 = destination; lge_caves.door_target) -> every door's `to`; pk_field `_door_to` adds the
+  area's kanto_layout offset for outdoor targets. Caves = rooms whose floors are piece packs (bin/archive/field/<cave>/
+  <cave>NN_00.gfpak: 0 model, then floor / wall collision); all floors share one space (map.json `cave`, `floors` with
+  bounds + each floor's wild table from encount_data_e.bin zone <cave>NN); ladders (dest == the cave) go to their `to`.
+  Cave wild Pokémon spawn on the walkable floor you're on. Song names: Mt. Moon = Wwise state "otukimi", Cerulean "hanada"
+  (also known: kuchiba, shion, tamamushi, cycling, naminori, ajito); streamed wems fetched from the private bucket
+  lets_go_eevee/romfs/bin/sound/NX64/wwise/bank/<id>.wem. Staging = only files whose sha1 differs from the published
+  pokemon/assets/v1/manifest.json, + the new manifest.
 - Play test: `xvfb-run -a ~/tools/godot --rendering-driver opengl3 --path game -s ../tools/pk_playtest.gd -- <report>` (talk, the
   Route 1 trainer battle, a wild battle, music town -> route -> lab, ledges, Chop Down, menu save, title Continue; 26 checks). Needs the assets in
   user://pk/v1 and the models in user://models/v3/lge (Godot can't download through this environment's proxy).
