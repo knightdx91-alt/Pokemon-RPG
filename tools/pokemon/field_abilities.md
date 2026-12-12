@@ -1,7 +1,7 @@
 # Field abilities (the "Pokémon" app): design note
 
 Owner's rule (11 Dec 2026): **HOW = Let's Go's** (its obstacles, motions, effects and sounds), **WHEN = ours**: any party
-Pokémon able to do it can, not only the partner. Nothing here is built yet; this note comes first, as asked. Status 12 Dec 2026.
+Pokémon able to do it can, not only the partner. Status 12 Dec 2026: ledges, Chop Down, Strong Push, Sea Skim, Light Up, Sky Dash and riding are built (pk_field.gd).
 
 ## What Let's Go has (found in its files; nothing below is guessed unless marked OURS)
 

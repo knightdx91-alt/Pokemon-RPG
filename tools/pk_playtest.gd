@@ -30,8 +30,10 @@ func say(ok: bool, what: String) -> void:
 		fails += 1
 	log_line(("PASS  " if ok else "FAIL  ") + what)
 
+var only := -1               # second argument: run from that step, stop when the test goes back to an earlier one
+
 func next_to(n: int) -> void:
-	step = n
+	step = n if only < 0 or n >= only else 99999
 	t = 0.0
 
 func next() -> void:
@@ -66,6 +68,10 @@ func _process(dt: float) -> bool:
 		F = load("res://scenes/pk_field.tscn").instantiate()
 		root.add_child(F)
 		current_scene = F
+		var a := OS.get_cmdline_user_args()
+		if a.size() > 1:
+			only = int(a[1])
+			step = only
 		return false
 	if frames < 3:
 		return false
@@ -78,6 +84,8 @@ func _process(dt: float) -> bool:
 			say(false, "the field never finished loading")
 			return true
 		return false
+	if step == 99999:
+		return finish()
 	match step:
 		0:   # Pallet: the town's song
 			if t > 2.0:
@@ -614,6 +622,68 @@ func _process(dt: float) -> bool:
 			if t > 2.5:
 				Input.action_release("ui_up")
 				say(note.rock != null and absf(note.rock.pos.z - 15.5) < 0.05, "walking into it pushes it again (z %.2f)" % (note.rock.pos.z if note.rock != null else 0.0))
+				F._go("world", F._spawn(), 0.0)
+				next_to(150)
+		150:  # riding on land: a Tauros in the party, Let's Go's own pair of ride motions
+			if F.key == "world" and F._ready_done and t > 3.0:
+				note.party = SV.data.party
+				SV.data.party = [SV.make_pokemon(128, 30)] + note.party
+				var sp: Vector3 = F._spawn()
+				put(sp.x, sp.z, 0.0)
+				F._mount_guides()
+				say(root.get_node("TouchControls").has_chip("ride"), "a Tauros in the party shows the Ride guide outdoors")
+				F._ride_toggle()
+				next()
+		151:
+			if t > 4.0:
+				say(F.riding == "land" and F._ride_native and F._state == "ride_128",
+					"Ride puts you on Tauros with Let's Go's ride pose (%s, %s)" % [F.riding, F._state])
+				note.from = F.pos
+				Input.action_press("ui_down")      # south, away from your front door
+				next()
+		152:
+			if t > 0.8 and not note.has("ridew"):
+				note.ridew = F._state
+			if t > 1.5:
+				Input.action_release("ui_down")
+				say(String(note.get("ridew", "")) == "ridew_128" and F.pos.distance_to(note.from) > 1.0,
+					"riding moves you with the ride-walk pose (%s, %.1f m)" % [note.get("ridew", ""), F.pos.distance_to(note.from)])
+				F._ride_toggle()
+				say(F.riding == "" and F._ride == null, "Get off puts you back on your feet")
+				SV.data.party = [SV.make_pokemon(6, 36)] + note.party
+				SV.data["pk_visited"] = {"town001": true, "town004": true}
+				F._guides = {}
+				F._mount_guides()
+				say(root.get_node("TouchControls").has_chip("sky"), "a Charizard + a visited town shows the Sky Dash guide")
+				F.fly_to("town004")
+				next()
+		153:
+			if t > 1.0:
+				say(F.riding == "fly" and F._ride_native and F._state == "ridew_6" and F.pos.y > 3.0,
+					"Sky Dash takes off on Charizard with its ride pose (%s, y %.1f)" % [F._state, F.pos.y])
+				next()
+		154:
+			if not F._busy and t > 2.0:
+				var door: Vector3 = F._town_arrival("t004pc01", "", Vector3.INF, 1.0)
+				say(F.zone_here() == "town004" and F.riding == "" and F.walkable(F.pos.x, F.pos.z) and F.pos.distance_to(Vector3(door.x, F.pos.y, door.z)) < 0.5,
+					"Sky Dash lands by Cerulean's Pokémon Center (%s, zone %s)" % [str(F.pos), F.zone_here()])
+				SV.data.party = [SV.make_pokemon(18, 40)] + note.party
+				F.fly_to("town001")
+				next()
+			elif t > 20.0:
+				say(false, "Sky Dash to Cerulean finished (busy %s)" % F._busy)
+				next_to(11)
+		155:
+			if t > 1.0 and not note.has("pidgeot"):
+				note.pidgeot = true
+				say(F.riding == "fly" and not F._ride_native and F._ride_m == 6 and absf(F._ride_lift) < 2.5,
+					"a Pidgeot carries you with the nearest Let's Go pose (pose %d, lift %.2f)" % [F._ride_m, F._ride_lift])
+			if note.has("pidgeot") and not F._busy and t > 2.0:
+				say(F.zone_here() == "town001", "Sky Dash back to Pallet (zone %s)" % F.zone_here())
+				SV.data.party = note.party
+				next_to(11)
+			elif t > 20.0:
+				say(false, "Sky Dash to Pallet finished")
 				next_to(11)
 			elif F.key == "r008u01":
 				Input.action_release("ui_right")

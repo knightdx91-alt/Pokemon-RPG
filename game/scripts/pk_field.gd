@@ -89,6 +89,7 @@ const KIND_SONGS := {"pc01": "lge_pokecen", "gym": "lge_gym"}
 const BATTLE_SONGS := {"wild": "lge_vs_wild", "trainer": "lge_vs_trainer", "gym": "lge_vs_trainer",
 	"win_wild": "lge_win_wild", "win_trainer": "lge_win_trainer"}
 var _music_t := 0.0
+var _guide_t := 0.0
 
 func _ready() -> void:
 	ModelCache.prefer = "lge"         # Let's Go's own Pokémon models (model_cache.gd)
@@ -687,7 +688,8 @@ func _physics_process(dt: float) -> void:
 	elif v.length() > 0.1 and not _fading:
 		var run := TouchControls.running()
 		var dir := Vector3(v.x, 0, v.y).normalized().rotated(Vector3.UP, cam_yaw)   # screen up = away from the camera
-		var sp := (RUN_SPEED if run else WALK_SPEED) * minf(v.length() * 1.25, 1.0) * (SKIM_SPEED if surfing else 1.0)
+		var sp := (RUN_SPEED if run else WALK_SPEED) * minf(v.length() * 1.25, 1.0) * (SKIM_SPEED if surfing else 1.0) \
+			* (RIDE_SPEED if riding == "land" else 1.0)
 		var step := dir * sp * dt
 		if surfing and not _skim_busy and _cell_val(pos.x + dir.x * 0.6, pos.z + dir.z * 0.6) == 1:
 			_skim_off(dir)
@@ -705,20 +707,40 @@ func _physics_process(dt: float) -> void:
 		if not moved or _ledge_ahead(dir):
 			_try_hop(dir)
 		heading = lerp_angle(heading, atan2(dir.x, dir.z), minf(1.0, dt * 14.0))
-		_play("run" if run else "walk", sp / (RUN_SPEED if run else WALK_SPEED))
+		if _ride != null:
+			_ride_anim(true)
+		else:
+			_play("run" if run else "walk", sp / (RUN_SPEED if run else WALK_SPEED))
 		_check_doors(dir)
 		_grass_steps(dt, "lge_run_grass" if run else "lge_walk_grass")
 	elif not _hopping and not piloting():          # while you move your Pokémon, RtBattle walks the trainer
-		_play("idle")
+		if _ride != null:
+			if not _airborne:
+				_ride_anim(false)
+		else:
+			_play("idle")
 		_grass_steps(dt, "")
-	if not _hopping:
+	if not _hopping and not _airborne:
 		pos.y = lerpf(pos.y, height_at(pos.x, pos.z), minf(1.0, dt * 12.0))
 	player.position = pos
 	player.rotation.y = heading
-	if surfing and _ride != null:
+	if _ride != null:
 		_ride.position = pos + Vector3(0, _ride_float, 0)
-		_ride.rotation.y = heading
-		player.position.y += _ride_seat
+		if _ride_tilt != 0.0:
+			_ride.basis = (Basis(Vector3.UP, heading) * Basis(Vector3.RIGHT, deg_to_rad(_ride_tilt))).scaled(_ride.scale)
+		else:
+			_ride.rotation.y = heading
+		if not _ride_native and _seat_bone >= 0 and is_instance_valid(_seat_sk):
+			var o: Vector3 = _ride.global_transform * (_seat_rel * _seat_sk.get_bone_global_pose(_seat_bone).origin)
+			var at := o + Vector3(0, _seat_up, 0) - Basis(Vector3.UP, heading) * (RIDE_HIP[_ride_m] as Vector3)
+			if _ride_tilt != 0.0:          # leaning flyers turn about the seat: you stay put (0.9 m up), it moves under you
+				var want := pos + Vector3(0, 0.9, 0)
+				_ride.position += want - at
+				at = want
+			player.position = at
+			_ride_lift = player.position.y - pos.y
+		else:
+			player.position.y += _ride_lift
 	_place_camera(false, dt)
 	_see_through()
 	_save_t += dt
@@ -736,6 +758,11 @@ func _physics_process(dt: float) -> void:
 	if _music_t <= 0.0:
 		_music_t = 1.0
 		_music_here()
+		_visit()
+	_guide_t -= dt
+	if _guide_t <= 0.0:
+		_guide_t = 0.25
+		_mount_guides()
 
 var _talk_with: Node3D = null      # while talking: the camera frames you and them side by side
 
@@ -767,11 +794,11 @@ func _place_camera(snap: bool, dt := 0.0) -> void:
 		_c_yaw += wrapf(cam_yaw - _c_yaw, -PI, PI) * e
 		_c_tilt = lerpf(_c_tilt, cam_tilt, e)
 		_c_zoom = lerpf(_c_zoom, cam_zoom, e)
-		_c_target = _c_target.lerp(target, 1.0 - exp(-ZA_FOLLOW * dt))
+		_c_target = target if _airborne else _c_target.lerp(target, 1.0 - exp(-ZA_FOLLOW * dt))
 	var p := deg_to_rad((CAM_PITCH_IN if inside else CAM_PITCH) + _c_tilt)
 	var back := Vector3(sin(_c_yaw) * cos(p), sin(p), cos(_c_yaw) * cos(p))
 	var dist := (CAM_DIST_IN if inside else CAM_DIST) * _c_zoom
-	var want_d := _cam_room(_c_target, back, dist)
+	var want_d := dist if _airborne else _cam_room(_c_target, back, dist)     # Sky Dash: nothing up there to pull in for
 	if snap or _c_dist < 0.0:
 		_c_dist = want_d
 	else:
@@ -1168,6 +1195,8 @@ func _watch_trainers(dt: float) -> void:
 func _trainer_battle(n: Dictionary) -> void:
 	n.fought = true
 	var tr: Dictionary = (n.data.trainer as Dictionary).duplicate(true)
+	if riding == "land":
+		_unmount()
 	_play("idle")
 	battle = RtBattle.begin_trainer(self, tr, n.node)
 	battle.finished.connect(func(result: String):
@@ -1420,7 +1449,8 @@ func _hop(land: Vector3, face: float) -> void:
 	heading = face
 	_grass_steps(0.0, "")
 	se("lge_jump")
-	_play("hop_start")
+	if _ride == null:
+		_play("hop_start")
 	var from := pos
 	var t := 0.0
 	var dur := 0.45
@@ -1432,7 +1462,8 @@ func _hop(land: Vector3, face: float) -> void:
 		pos.y = lerpf(from.y, land.y, k * k) + sin(k * PI) * 0.45
 		player.position = pos
 	pos = land
-	_play("hop_end")
+	if _ride == null:
+		_play("hop_end")
 	await get_tree().create_timer(0.3).timeout
 	_hopping = false
 
@@ -1561,17 +1592,118 @@ func _light_up() -> void:
 	_lit_rooms[key] = true
 	_busy = false
 
-# --- Sea Skim (Let's Go's surf: you ride a Water-type across water). Who: PkAbilities "surf" (owner's rule: right type +
-# size, no move needed). Getting on: face water (walk grid 3 / 4) and use the prompt; off: walk onto ground. Riding pose,
-# float height and speed are OURS (Let's Go's own ri motions exist per species and aren't converted yet). ---------------
+# --- Mounts: Sea Skim, riding and Sky Dash share one way of getting on a Pokémon. Let's Go's 18 mounts (Charizard,
+# Lapras, Tauros ...) use Let's Go's own pair of motions: the mount's ri<dex>_wait01 / walk01 and the hero's matching
+# ri<dex> pose, both from the mount's origin at the model's own size (they line up exactly: checked on renders). Any
+# other Pokémon that qualifies (PkAbilities) is drawn at its real size and the hero takes the nearest Let's Go pose
+# (Lapras' on water, Charizard's in the air, Tauros' on land), lifted to its back (OURS). --------------------------------
 
 const SKIM_SPEED := 1.35
+const RIDE_SPEED := 1.4             # on land, x walking / running speed (OURS)
+const RIDES := [6, 53, 59, 68, 78, 85, 93, 95, 111, 112, 115, 121, 128, 130, 131, 142, 143, 149]
+const RIDE_FALLBACK := {"surf": 131, "fly": 6, "land": 128}
+# From Let's Go's own pairs: the hero's hips in its ri pose (6 Charizard 1.63 m, 131 Lapras 0.79, 128 Tauros 1.18) sit at
+# this fraction of the mount's height over its origin (2.65 / 1.74 / 1.56 m). Other mounts get the same fraction.
+const RIDE_HIP := {6: Vector3(0.06, 1.63, -0.15), 131: Vector3(-0.07, 0.79, 0.25), 128: Vector3(0.0, 1.18, -0.15)}
+const RIDE_SEAT := {"fly": 0.62, "surf": 0.45, "land": 0.76}
 var surfing := false
+var riding := ""                    # "", "surf", "land", "fly"
 var _skim_busy := false
 var _ride: Node3D = null
-var _ride_seat := 0.6
-var _ride_float := 0.0
+var _ride_m := 0                    # the hero's ri<dex> pose in use
+var _ride_native := false
+var _ride_lift := 0.0               # added to the hero's height (other Pokémon: up to their back)
+var _ride_float := 0.0              # the mount's origin under your feet
+var _ride_moving := false
+var _airborne := false              # Sky Dash: the height is set by the flight, not the ground
+var _seat_sk: Skeleton3D = null     # other mounts in the air / on land: the hips sit on this back bone (Wayfarer's way)
+var _seat_bone := -1
+var _seat_rel := Transform3D.IDENTITY
+var _seat_up := 0.0
+var _ride_tilt := 0.0               # degrees: other flyers lean forward into a flying line (their hover stands upright; OURS)
 
+## Get on `mon` ("surf" / "land" / "fly"): loads its model and puts you on it. False when the model can't be had.
+func _mount(mon: Dictionary, kind: String) -> bool:
+	var dex := int(mon.get("dex", 0))
+	var path: String = await ModelCache.fetch(ModelCache.key_for(dex))
+	if path == "" or not is_inside_tree():
+		return false
+	var pm := PokemonModel.new()
+	add_child(pm)
+	if not pm.load_model(path):
+		pm.queue_free()
+		return false
+	var ms := pm.motions()
+	_ride_native = RIDES.has(dex) and ms.has("ride_00") and anim != null and anim.has_animation("ride_%d" % dex)
+	_ride_m = dex if _ride_native else int(RIDE_FALLBACK[kind])
+	if _ride_native:
+		pm.scale = Vector3.ONE
+		_ride_float = 0.0
+		_ride_lift = 0.0
+	else:
+		var bb := pm.visible_aabb()
+		var sc := BattleRules.world_scale(pm, dex, int(mon.get("size", 128)), bb)
+		sc = maxf(sc, (2.4 if kind == "fly" else 1.6) / maxf(0.1, bb.size.y))      # big enough to sit on (OURS)
+		pm.scale = Vector3.ONE * sc
+		pm.play("battle_00" if kind == "fly" or not ms.has("field_00") else "field_00")   # flyers: their wings-out stance
+		_ride_float = -pm.posed_floor() * sc
+		if kind == "surf":
+			_ride_float -= 0.2 * bb.size.y * sc        # partly under the water, as Let's Go's Lapras
+		_ride_lift = (bb.end.y * sc + _ride_float) * float(RIDE_SEAT[kind]) - (RIDE_HIP[_ride_m] as Vector3).y
+		_seat_bone = -1
+		for c in (pm.find_children("*", "Skeleton3D", true, false) if kind != "surf" else []):
+			for bn in ["Spine1", "Spine", "Waist", "Hips", "Spine2"]:
+				var i := (c as Skeleton3D).find_bone(bn)
+				if i >= 0:
+					_seat_sk = c
+					_seat_bone = i
+					_seat_rel = pm.global_transform.affine_inverse() * (c as Skeleton3D).global_transform
+					_seat_up = bb.size.y * sc * 0.15
+					break
+			break
+	for n in ["ride_%d" % _ride_m, "ridew_%d" % _ride_m, "float"]:
+		if anim != null and anim.has_animation(n):
+			anim.get_animation(n).loop_mode = Animation.LOOP_LINEAR
+	_ride = pm
+	_ride_tilt = 55.0 if kind == "fly" and not _ride_native else 0.0
+	if _ride_native:
+		_seat_bone = -1
+	riding = kind
+	surfing = kind == "surf"
+	_partner_hide(true)
+	_ride_moving = true
+	_ride_anim(false)
+	_ride.position = pos + Vector3(0, _ride_float, 0)
+	_ride.rotation.y = heading
+	return true
+
+func _ride_anim(moving: bool) -> void:
+	if _ride == null or moving == _ride_moving:
+		return
+	_ride_moving = moving
+	var pm := _ride as PokemonModel
+	var ms := pm.motions()
+	if _ride_native:
+		pm.play("ride_02" if moving else "ride_00")
+	elif riding == "fly":
+		pm.play("battle_00")
+	else:
+		pm.play("field_02" if moving and ms.has("field_02") else ("field_00" if ms.has("field_00") else "battle_00"))
+	_play(("ridew_%d" if moving else "ride_%d") % _ride_m)
+
+func _unmount() -> void:
+	if _ride != null:
+		_ride.queue_free()
+		_ride = null
+	riding = ""
+	surfing = false
+	_ride_lift = 0.0
+	_partner_hide(false)
+	_state = ""
+	_play("idle")
+
+# Sea Skim (Let's Go's surf). Who: PkAbilities "surf". Getting on: face water (walk grid 3 / 4) and use the prompt; off:
+# walk onto ground. Speed is OURS.
 func _skim_on() -> void:
 	if surfing or _skim_busy or _busy:
 		return
@@ -1591,26 +1723,12 @@ func _skim_on() -> void:
 		return
 	_skim_busy = true
 	action_help_off("tech")
-	var dex := int(mon.get("dex", 0))
-	var path: String = await ModelCache.fetch(ModelCache.key_for(dex))
-	var pm := PokemonModel.new() if path != "" else null
-	if pm != null:
-		add_child(pm)
-		if not pm.load_model(path):
-			pm.queue_free()
-			pm = null
-	if pm != null:
-		var sc := BattleRules.world_scale(pm, dex, int(mon.get("size", 128)), pm.visible_aabb())
-		sc = maxf(sc, 1.6 / maxf(0.1, pm.visible_aabb().size.y))      # big enough to stand on (OURS)
-		pm.scale = Vector3.ONE * sc
-		var ms := pm.motions()
-		pm.play("field_00" if ms.has("field_00") else "battle_00")
-		_ride_float = -pm.posed_floor() * sc - 0.35 * pm.visible_aabb().size.y * sc
-		_ride_seat = 0.3 * pm.visible_aabb().size.y * sc
-		_ride = pm
+	if riding != "":
+		_unmount()
+	if not await _mount(mon, "surf"):
+		_skim_busy = false
+		return
 	se("lge_wave")
-	_partner_hide(true)
-	surfing = true
 	var from := pos
 	var tw := create_tween()
 	tw.tween_method(func(t: float): pos = from.lerp(Vector3(spot.x, height_at(spot.x, spot.z), spot.z), t), 0.0, 1.0, 0.35)
@@ -1626,11 +1744,149 @@ func _skim_off(dir: Vector3) -> void:
 	var tw := create_tween()
 	tw.tween_method(func(t: float): pos = from.lerp(land, t) + Vector3(0, sin(t * PI) * 0.4, 0), 0.0, 1.0, 0.3)
 	await tw.finished
-	if _ride != null:
-		_ride.queue_free()
-		_ride = null
-	_partner_hide(false)
+	_unmount()
 	_skim_busy = false
+
+# Riding on land (Let's Go: any of its 18 mounts, from the menu). Ours: the "Ride" guide outdoors whenever a party
+# Pokémon qualifies (PkAbilities "ride"), "Get off" to stop. Doors, battles and the water take you off.
+func _ride_toggle() -> void:
+	if _busy or _skim_busy or battle != null or key != "world" or surfing:
+		return
+	if riding == "land":
+		_unmount()
+		return
+	var mon := PkAbilities.who("ride")
+	if mon.is_empty():
+		return
+	_skim_busy = true
+	if await _mount(mon, "land"):
+		se("lge_decide")
+	_skim_busy = false
+
+# Sky Dash (Let's Go's Fly: a visited town from the list). Ours: the "Sky Dash" guide outdoors when a party Pokémon
+# qualifies (PkAbilities "fly"); you get on it, rise into the clouds, the land streams in round the town, you come down
+# by its Pokémon Center (your house in Pallet). Heights and timings are OURS; sounds are Let's Go's (hiden_005 / 010).
+const TOWN_NAMES := {"town001": "Pallet Town", "town002": "Viridian City", "town003": "Pewter City",
+	"town004": "Cerulean City", "town005": "Lavender Town", "town006": "Vermilion City", "town007": "Celadon City",
+	"town008": "Fuchsia City", "town009": "Cinnabar Island", "town010": "Indigo Plateau", "town011": "Saffron City"}
+const SKY_UP := 30.0
+
+func _visit() -> void:
+	var z := zone_here()
+	if TOWN_NAMES.has(z):
+		var v: Dictionary = Save.data.get("pk_visited", {})
+		if not v.has(z):
+			v[z] = true
+			Save.data["pk_visited"] = v
+
+func sky_towns() -> Array:
+	var v: Dictionary = Save.data.get("pk_visited", {})
+	var here := zone_here()
+	var out := []
+	for t in TOWN_NAMES:
+		if v.has(t) and t != here:
+			out.append(t)
+	return out
+
+func _sky_dash() -> void:
+	if _busy or _skim_busy or battle != null or key != "world" or surfing:
+		return
+	var towns := sky_towns()
+	if towns.is_empty() or PkAbilities.who("fly").is_empty():
+		return
+	_busy = true
+	_play("idle")
+	var m := ZaMenu.open_list(self, towns.map(func(t): return TOWN_NAMES[t]), "Sky Dash")
+	await m.closed
+	_busy = false
+	if m.picked >= 0:
+		await fly_to(towns[m.picked])
+
+## Where Sky Dash lands in a town: in front of its Pokémon Center, your house in Pallet, else its first building.
+func sky_landing(town: String) -> Vector3:
+	var n := town.substr(4, 3)
+	var want := ["t001r01"] if n == "001" else ["t%spc01" % n]
+	for r in rooms():
+		if String(r).begins_with("t" + n) and not want.has(r):
+			want.append(r)
+	for r in want:
+		if rooms().has(r):
+			var p := _town_arrival(r, "", Vector3.INF, 1.0)
+			if p != _spawn():
+				return p
+	var b: Array = (index.chunks.get(town, {}) as Dictionary).get("bounds", [])
+	return Vector3((float(b[0]) + float(b[2])) * 0.5, 0, (float(b[1]) + float(b[3])) * 0.5) if b.size() >= 4 else _spawn()
+
+func fly_to(town: String) -> void:
+	var mon := PkAbilities.who("fly")
+	if mon.is_empty() or _busy:
+		return
+	_busy = true
+	action_help_off("tech")
+	if riding != "":
+		_unmount()
+	if not await _mount(mon, "fly"):
+		_busy = false
+		return
+	_airborne = true
+	_ride_anim(true)
+	se("lge_sky_jump")
+	var from := pos
+	var t := 0.0
+	while t < 1.4 and is_inside_tree():
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
+		var k := minf(t / 1.4, 1.0)
+		pos.y = from.y + SKY_UP * k * k
+	se("lge_sky")
+	_fade.color = Color(1, 1, 1, 0)
+	var tw := create_tween()
+	tw.tween_property(_fade, "color:a", 1.0, 0.35)
+	await tw.finished
+	var land := sky_landing(town)
+	pos = Vector3(land.x, 0, land.z)
+	await _stream(true)
+	land.y = height_at(land.x, land.z)
+	pos.y = land.y + SKY_UP
+	heading = 0.0
+	_place_camera(true)
+	tw = create_tween()
+	tw.tween_property(_fade, "color:a", 0.0, 0.45)
+	t = 0.0
+	while t < 1.6 and is_inside_tree():
+		await get_tree().physics_frame
+		t += get_physics_process_delta_time()
+		var k := minf(t / 1.6, 1.0)
+		pos.y = land.y + SKY_UP * (1.0 - k) * (1.0 - k)
+	pos = land
+	_airborne = false
+	_unmount()
+	_fade.color = Color(0, 0, 0, 0)
+	_arrived = pos
+	_busy = false
+	_visit()
+	save()
+	_music_here()
+
+## The Ride / Sky Dash guides (bottom right, Z-A's field guide look), kept up to date a few times a second.
+var _guides := {}
+func _mount_guides() -> void:
+	var want := {}
+	if key == "world" and battle == null and not _busy and not _fading and not surfing:
+		if riding == "land":
+			want["ride"] = "Get off"
+		elif not PkAbilities.who("ride").is_empty():
+			want["ride"] = "Ride"
+		if not PkAbilities.who("fly").is_empty() and not sky_towns().is_empty():
+			want["sky"] = "Sky Dash"
+	for id in ["ride", "sky"]:
+		if _guides.get(id, "") == want.get(id, ""):
+			continue
+		_guides[id] = want.get(id, "")
+		if want.has(id):
+			TouchControls.show_chip(id, want[id], _ride_toggle if id == "ride" else _sky_dash)
+		elif TouchControls.has_chip(id):
+			TouchControls.hide_chip(id)
 
 ## The partner rides in your arms / on your head except while you're on the water (OURS).
 func _partner_hide(on: bool) -> void:
@@ -1994,6 +2250,8 @@ func _wild_meet(w: Dictionary) -> void:
 		return
 	_wild.erase(w)
 	w.node.scale = Vector3.ONE * float(w.scale)
+	if riding == "land":
+		_unmount()
 	_play("idle")
 	battle = RtBattle.begin(self, w, randi_range(int(w.sp.min), int(w.sp.max)))
 	battle.finished.connect(func(result: String):

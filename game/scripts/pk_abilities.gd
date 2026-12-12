@@ -14,6 +14,7 @@ const RULES := {
 	"light": {"types": ["Electric", "Fire", "Fairy"], "size": 0.0},
 	"surf": {"types": ["Water"], "size": 1.0},
 	"fly": {"types": ["Flying"], "size": 1.2, "or_types": ["Dragon"], "or_size": 2.0},
+	"ride": {"types": [], "size": 1.2},     # any type that isn't only at home in water (see qualifies)
 }
 
 static func height(dex: int) -> float:
@@ -24,11 +25,13 @@ static func qualifies(tech: String, mon: Dictionary, partner_ok := true) -> bool
 	if int(mon.get("hp", 0)) <= 0 or not RULES.has(tech):
 		return false
 	var dex := int(mon.get("dex", 0))
-	if partner_ok and PARTNERS.has(dex) and tech != "surf" and tech != "fly":
+	if partner_ok and PARTNERS.has(dex) and tech != "surf" and tech != "fly" and tech != "ride":
 		return true                       # Let's Go's partner (it rides you; it doesn't carry you)
 	var r: Dictionary = RULES[tech]
 	var types: Array = Save.sp(dex).get("types", [])
 	var h := height(dex)
+	if tech == "ride":
+		return h >= float(r.size) and not types.is_empty() and types != ["Water"]
 	for t in types:
 		if (r.types as Array).has(t) and h >= float(r.size):
 			return true

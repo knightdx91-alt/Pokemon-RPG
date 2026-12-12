@@ -1928,6 +1928,14 @@ git works).
   Wayfarer's RtBattle through field hooks (piloting, cam_point, yaw <-> cam_yaw, roll_motion, face_foe_always). Dodge =
   Legends Z-A's p0_00_00190_rolling01_000 (za_romfs_get.py) retargeted onto the hero by lge_ride.retarget_to_lge.
   Staging: restore re-encoded music / sound from the public bucket before diffing (vorbis output isn't byte-stable).
+- Mounts (0.1.10): Let's Go's 17 mount pairs line up EXACTLY at the models' own size with both origins together (rendered:
+  Charizard, Lapras, Tauros): the mount plays its pmNNNN_00_ri<dex>_wait01_loop / walk01_loop (swsh_models main adds them as
+  ride_00 / ride_02), the hero its tr0001_00_ri<dex>_* (lge_chara RIDES -> ride_<dex> / ridew_<dex>, + float = fi0160). Arcanine
+  (59) has no ri motions in its pack. pk_field `_mount(mon, kind)` is shared by Sea Skim, riding ("Ride" / "Get off" guide
+  outdoors, PkAbilities "ride" = 1.2 m+, not pure Water) and Sky Dash ("Sky Dash" guide when a flyer qualifies and another
+  visited town exists: Save.data.pk_visited, list on ZaMenu.open_list, rise 30 m, white fade, stream the target, come down by
+  the town's Pokémon Center / your house; `fly_to(town)`). Other Pokémon: real size, nearest Let's Go pose (water 131, air 6,
+  land 128) lifted by their top minus RIDE_HIP / RIDE_SEAT (OURS). Hero glb grew 3.2 -> 7.6 MB.
 - Play test: `xvfb-run -a ~/tools/godot --rendering-driver opengl3 --path game -s ../tools/pk_playtest.gd -- <report>` (talk, the
   Route 1 trainer battle, a wild battle, music town -> route -> lab, ledges, Chop Down, menu save, title Continue; 26 checks). Needs the assets in
   user://pk/v1 and the models in user://models/v3/lge (Godot can't download through this environment's proxy).

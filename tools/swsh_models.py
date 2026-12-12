@@ -539,8 +539,11 @@ def main():
             continue
         for shiny in (False, True):
             name = '%03d_0%s.glb' % (dex, 's' if shiny else '')
+            # Let's Go's mounts carry their own riding motions (ri<dex>_wait01_loop / walk01_loop, played under the hero's
+            # matching ri motion); Shield's packs have none, so this adds nothing there
+            mo = dict(MOTIONS, ride_00=['ri%04d_wait01_loop' % dex], ride_02=['ri%04d_walk01_loop' % dex])
             try:
-                if convert(path, os.path.join(out, name), shiny):
+                if convert(path, os.path.join(out, name), shiny, motions=mo):
                     ok.append(name)
             except Exception as e:
                 print(dex, shiny, 'failed:', e)

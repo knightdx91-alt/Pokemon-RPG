@@ -22,6 +22,13 @@ import swsh_models     # noqa: E402
 
 MOTIONS = {'idle': ['fi0001_wait01_loop'], 'walk': ['fi0010_walk01_loop'], 'run': ['fi0012_run01_loop'],
            'hop_start': ['fi0051_stepjump01_start'], 'hop_end': ['fi0052_stepjump01_end']}
+# Riding (Let's Go: any of its 18 mounts): the hero's own pose per mount, ride_<dex> (wait) / ridew_<dex> (walk), and
+# fi0160_float01_loop (Sky Dash's take-off / landing float).
+RIDES = [6, 53, 59, 68, 78, 85, 93, 95, 111, 112, 115, 121, 128, 130, 131, 142, 143, 149]
+for _d in RIDES:
+    MOTIONS['ride_%d' % _d] = ['ri%04d_wait01_loop' % _d]
+    MOTIONS['ridew_%d' % _d] = ['ri%04d_walk01_loop' % _d]
+MOTIONS['float'] = ['fi0160_float01_loop']
 CHARAS = {'lge_hero': 'tr0001_00_hero', 'lge_heroine': 'tr0002_00_heroine'}
 # The partners (bin/archive/chara/data/bd): Let's Go's riding Pikachu / Eevee. idle = gg0050_shoulderwait01_loop, the
 # motion they play on the player (on the hero's loc_bd_* point), stand / walk / run = their own field motions.
