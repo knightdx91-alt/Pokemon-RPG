@@ -1917,6 +1917,17 @@ git works).
   rooms tilt +-15, zoom 0.65-1.1, yaw +-34 deg). The stick follows the camera. Pull-in (`_cam_room`): the line from the
   player is shortened where it would pass under the ground or lower than 2.6 m over a blocked walk-grid cell (no physics
   bodies in this scene). The battle's `_cam_touch` (int) is a separate stub RtBattle reads.
+- 0.1.4-0.1.8 (12 Dec 2026): all of Kanto's land, rooms and caves are converted (484 doors, every one leads somewhere: the
+  play test's door check). Walk grid values: 1 ground, 2 ledge, 3 water, 4 shore (Sea Skim crosses 3 / 4; PkAbilities "surf").
+  Caves that need light: pk_field DARK_ROOMS (Rock Tunnel) + Light Up. Rooms can lead to rooms (Underground Path tunnels;
+  lge_field ROOM_FLOORS / ROOM_SRC / ROOM_DEST give the Route 7-8 tunnel its own room "com_chika2").
+  Character fixes: Let's Go's skin atlas is mirror-wrapped in U, baked double-width, so its UVs must be halved for EVERY
+  material (swsh_models `wraps` reads L0ColTex); CharaEyeShader = the iris sheet (L1, x L1Scale, mirrored) UNDER the eye
+  texture's holes, not multiplied. Decoration cards (FieldGrassShader01/02 with green_hikari grassdecoration* and a grass
+  colour map) cut out by the atlas alpha on UV set 1; the forest's floor01_forest surfaces stay solid. Battles use
+  Wayfarer's RtBattle through field hooks (piloting, cam_point, yaw <-> cam_yaw, roll_motion, face_foe_always). Dodge =
+  Legends Z-A's p0_00_00190_rolling01_000 (za_romfs_get.py) retargeted onto the hero by lge_ride.retarget_to_lge.
+  Staging: restore re-encoded music / sound from the public bucket before diffing (vorbis output isn't byte-stable).
 - Play test: `xvfb-run -a ~/tools/godot --rendering-driver opengl3 --path game -s ../tools/pk_playtest.gd -- <report>` (talk, the
   Route 1 trainer battle, a wild battle, music town -> route -> lab, ledges, Chop Down, menu save, title Continue; 26 checks). Needs the assets in
   user://pk/v1 and the models in user://models/v3/lge (Godot can't download through this environment's proxy).
