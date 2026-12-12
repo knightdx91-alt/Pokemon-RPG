@@ -9,7 +9,8 @@ set -euo pipefail
 REC=0
 if [ "${1:-}" = "-r" ]; then REC=1; shift; fi
 DIR="$1"; PREFIX="$2"; BUCKET="${3:-wayfarers-road}"
-export PREFIX BUCKET
+FAILED=$(mktemp)
+export PREFIX BUCKET FAILED
 LIST=$(mktemp)
 if [ "$REC" = 1 ]; then
   (cd "$DIR" && find . -type f ! -name '*.part' | sed 's|^\./||' | grep -vx 'manifest.json' || true) > "$LIST"
@@ -26,14 +27,26 @@ put() {
          -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: $ct" --data-binary @"$f" > /dev/null; then exit 0; fi
     sleep $((i * 2))
   done
-  echo "FAILED {}" >&2
+  echo "{}" >> "$FAILED"
 ' "$DIR"
 }
 put < "$LIST"
+# files that failed all four tries (rate limits under load) get up to three more passes after a pause
+for pass in 1 2 3; do
+  [ -s "$FAILED" ] || break
+  sleep $((pass * 10))
+  RETRY=$(mktemp); mv "$FAILED" "$RETRY"; : > "$FAILED"
+  echo "retrying $(wc -l < "$RETRY") failed files (pass $pass)" >&2
+  put < "$RETRY"
+  rm -f "$RETRY"
+done
+if [ -s "$FAILED" ]; then
+  echo "STILL FAILED ($(wc -l < "$FAILED")):" >&2; sed 's/^/  /' "$FAILED" >&2
+fi
 N=$(wc -l < "$LIST")
 if [ -f "$DIR/manifest.json" ]; then
   echo manifest.json | put
   N=$((N + 1))
 fi
-rm -f "$LIST"
+rm -f "$LIST" "$FAILED"
 echo "uploaded $N files to $BUCKET/$PREFIX"
