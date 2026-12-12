@@ -106,7 +106,7 @@ func _begin_trainer(field, tr: Dictionary, node: Node3D) -> void:
 	_build_hud()
 	var kanto: bool = f.get("KANTO_SONGS") == true      # HeartGold's Kanto battle themes in the open-world Kanto
 	var gym := String(tr.get("id", "")).begins_with("gym")
-	Music.play(_song("gym" if gym else "trainer", ("seq_gs_vs_gymreader_kanto" if gym else "seq_gs_vs_trainer_kanto") if kanto else ("seq_ba_gym" if gym else "seq_ba_train")))
+	Music.play(_song(String(tr.get("music", "gym" if gym else "trainer")), ("seq_gs_vs_gymreader_kanto" if gym else "seq_gs_vs_trainer_kanto") if kanto else ("seq_ba_gym" if gym else "seq_ba_train")))
 	_say("You are challenged by %s!" % String(tr.name), 1)
 	await _trainer_send()
 	if not is_inside_tree():

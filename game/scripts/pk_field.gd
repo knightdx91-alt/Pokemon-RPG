@@ -86,7 +86,8 @@ const ZONE_SONGS := {"town001": "lge_masara", "road001": "lge_road1", "t001r01":
 	"road023": "lge_road4", "road023_2": "lge_road4", "r023d01": "lge_otsukimi", "town010": "lge_pokecen", "t010champ": "lge_gym"}
 ## Buildings by kind (a room's name ends in it): Centers, Gyms, Marts; houses take their town's song (t00N -> town00N).
 const KIND_SONGS := {"pc01": "lge_pokecen", "gym": "lge_gym"}
-const BATTLE_SONGS := {"wild": "lge_vs_wild", "trainer": "lge_vs_trainer", "gym": "lge_vs_trainer",
+const BATTLE_SONGS := {"wild": "lge_vs_wild", "trainer": "lge_vs_trainer", "gym": "lge_vs_gymleader",
+	"elite": "lge_vs_gymleader", "champion": "lge_vs_champ",
 	"win_wild": "lge_win_wild", "win_trainer": "lge_win_trainer"}
 var _music_t := 0.0
 var _guide_t := 0.0
@@ -144,6 +145,7 @@ func _ready() -> void:
 		await _stream(true)
 	else:
 		_add_chunk(key, map)
+		_add_story_people()
 	pos.y = height_at(pos.x, pos.z)
 	_place_camera(true)
 	start = {}
@@ -532,6 +534,8 @@ func _check_doors(moving: Vector3) -> void:
 		if key == "world":
 			# into a building: walking toward its door (north into town buildings; either way into a gate / cave)
 			if rooms().has(dest) and dz != 0.0 and (dp.z - pos.z) * dz > -0.2:
+				if _door_locked(dest, d, moving):
+					return
 				se("lge_door_open")
 				_go(dest, to if to != Vector3.INF else _room_arrival(dest, _area_at(dp), dz), PI if dz < 0.0 else 0.0)
 				return
@@ -551,6 +555,8 @@ func _check_doors(moving: Vector3) -> void:
 			# stairs / a cave's ladders: step onto them (Let's Go names the exact spot they lead to)
 			if dist > 0.7:
 				continue
+			if _door_locked(dest, d, moving):
+				return
 			if to != Vector3.INF:
 				se("lge_stairs")
 				_go(key, to, heading)
@@ -1113,6 +1119,18 @@ func _talk(n: Dictionary) -> void:
 			_busy = false
 			await _say(p.get("after", []))
 			Save.save_game()
+		"hall":       # the Hall of Fame: Oak records your team, then home to Pallet (OURS: Let's Go rolls its credits)
+			_busy = true
+			Save.data["hall_of_fame"] = (Save.data.get("hall_of_fame", []) as Array) + [{"date": Time.get_date_string_from_system(),
+				"team": (Save.data.get("party", []) as Array).map(func(m): return int(m.get("dex", 0)))}]
+			for m in Save.data.get("party", []):
+				m.hp = int(Save.stats(m).hp)
+				m.status = ""
+			Save.save_game()
+			se("lge_heal")
+			await get_tree().create_timer(2.0).timeout
+			_busy = false
+			_go("world", _town_arrival("t001r01", "", Vector3.INF, 1.0), 0.0)
 		"shop":       # the Mart's clerk: Wayfarer's Z-A shop
 			_busy = true
 			var m := ZaMenu.open_shop(self, p.get("shop", [4, 17]))
@@ -1207,6 +1225,7 @@ func _trainer_battle(n: Dictionary) -> void:
 				b.append(String(tr.id))
 			Save.data["beaten"] = b
 			await _say(n.data.get("lose", []))
+			_story_win(n.data)
 		update_music())
 
 # Legends Z-A's talk prompt (field_action_help_interact_00), as sv_field.gd shows it.
@@ -2267,3 +2286,70 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED:
 		if _ready_done:
 			save()
+
+# --- the story (tools/lge_story.py -> story.json): Gym Leaders, the Elite Four, the Champion and the Hall of Fame, with
+# Let's Go's own teams, spots and lines; Badges in Save.data.badges (names, in the order won); locked doors. ----------------
+
+var _story := {}
+
+func _load_story() -> void:
+	if _story.is_empty() and FileAccess.file_exists(A.path("story.json")):
+		var j = JSON.parse_string(FileAccess.get_file_as_string(A.path("story.json")))
+		if typeof(j) == TYPE_DICTIONARY:
+			_story = j
+
+## Let's Go's partner (the first Pokémon you had) decides which rival is the Champion.
+static func partner_dex() -> int:
+	var c: Array = Save.data.get("caught", [])
+	return int(c[0]) if not c.is_empty() else 133
+
+func _add_story_people() -> void:
+	_load_story()
+	if not chunks.has(key):
+		return
+	for p in (_story.get("rooms", {}) as Dictionary).get(key, []):
+		if p.has("if_partner") and int(p.if_partner) != partner_dex():
+			continue
+		_add_person(chunks[key].node, p)
+
+## A door the story keeps shut: says why, steps you back. True when it stopped you.
+func _door_locked(dest: String, d: Dictionary, moving: Vector3) -> bool:
+	_load_story()
+	for l in _story.get("locks", []):
+		if String(l.room) != dest:
+			continue
+		if l.has("door"):
+			if key != dest or Vector2(float(d.pos[0]) - float(l.door[0]), float(d.pos[2]) - float(l.door[1])).length() > 1.0:
+				continue
+		elif key == dest:
+			continue
+		var shut := false
+		if l.has("badges") and (Save.data.get("badges", []) as Array).size() < int(l.badges):
+			shut = true
+		if l.has("beaten"):
+			var need: Array = l.beaten if l.beaten is Array else [l.beaten]
+			var b: Array = Save.data.get("beaten", [])
+			shut = shut or not need.any(func(x): return b.has(String(x)))
+		if not shut:
+			continue
+		_bounce(l.get("lines", []), moving)
+		return true
+	return false
+
+func _bounce(lines: Array, moving: Vector3) -> void:
+	_busy = true
+	_play("idle")
+	pos -= Vector3(moving.x, 0, moving.z).normalized() * 0.6
+	_arrived = pos
+	await _say(lines)
+	_busy = false
+
+func _story_win(p: Dictionary) -> void:
+	if p.has("badge"):
+		var bs: Array = Save.data.get("badges", [])
+		if not bs.has(String(p.badge)):
+			bs.append(String(p.badge))
+			Save.data["badges"] = bs
+	if p.get("champion", false):
+		Save.data["champion"] = true
+	Save.save_game()
