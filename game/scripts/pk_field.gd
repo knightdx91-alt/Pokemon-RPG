@@ -110,6 +110,7 @@ func _ready() -> void:
 	cl.add_child(_label)
 	set_meta("scene_id", "pk_field")
 	var s: Dictionary = start
+	var opening: Array = s.get("say", [])        # the new game's first lines (pk_intro: the rival wakes you)
 	if s.is_empty():
 		s = _load_save()
 	gender = String(s.get("gender", "boy"))
@@ -161,6 +162,9 @@ func _ready() -> void:
 	_ready_done = true
 	var tw := create_tween()
 	tw.tween_property(_fade, "color:a", 0.0, 0.3)
+	if not opening.is_empty():
+		await tw.finished
+		_say(opening)
 
 func _spawn() -> Vector3:
 	var sp: Array = index.get("spawn", [16, 0, 7])
@@ -1057,7 +1061,16 @@ func _names() -> Array:
 
 func _fill(t: String) -> String:
 	var nm := _names()
-	return t.replace("{PLAYER}", nm[0]).replace("{RIVAL}", nm[1])
+	return gendered(t.replace("{PLAYER}", nm[0]).replace("{RIVAL}", nm[1]), String(Save.data.get("gender", "boy")))
+
+## Let's Go's text carries both words where the player's gender changes them ("my boygirl", "hiser", "young manlady"):
+## its program picks one. These are the pairs seen in its English banks.
+const GENDER_PAIRS := [["boygirl", "boy", "girl"], ["boyschildren", "boys", "children"], ["hiser", "his", "her"],
+	["himher", "him", "her"], ["manlady", "man", "lady"], ["fellowlady", "fellow", "lady"], ["pallady", "pal", "lady"]]
+static func gendered(t: String, g: String) -> String:
+	for pr in GENDER_PAIRS:
+		t = t.replace(pr[0], pr[2] if g == "girl" else pr[1])
+	return t
 
 func _people_tick(dt: float) -> void:
 	for n in people.duplicate():

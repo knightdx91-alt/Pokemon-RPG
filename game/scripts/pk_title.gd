@@ -1,6 +1,6 @@
 extends "res://scripts/sv_title.gd"
 ## The "Pokémon" app's title: The Wayfarer's Road's Legends Z-A title layout with this app's own name and choices
-## (Continue / New Game -> boy or girl -> Pallet Town, scenes/pk_field.tscn). Its save is user://pk_save.json (the app has
+## (Continue -> scenes/pk_field.tscn; New Game -> Oak's opening, scenes/pk_intro.tscn). Its save is user://pk_save.json (the app has
 ## its own user:// on the phone: another package).
 
 func _ready() -> void:
@@ -31,17 +31,8 @@ func _continue() -> void:
 	get_tree().change_scene_to_file("res://scenes/pk_field.tscn")
 
 func _new_game() -> void:
-	_confirm = true
-	_show_list([["Boy", func(): _go("boy"), 0], ["Girl", func(): _go("girl"), 0], ["Go back", _start, 1]])
-
-## A new adventure: Let's Go Eevee's own start (you and Eevee); the rival's name is Let's Go's default for now.
-func _go(g: String) -> void:
-	Save.new_game("Red" if g == "boy" else "Elaine", g, "Trace", 133, false)
-	Save.data["location"] = {"scene": "pk_field", "inside": "", "name": "Pallet Town"}
-	Save.save_game()
-	var f = load("res://scripts/pk_field.gd")
-	f.start = {"gender": g}
-	get_tree().change_scene_to_file("res://scenes/pk_field.tscn")
+	# Let's Go's own opening: Professor Oak, your look, your name, your rival's (scenes/pk_intro.tscn)
+	get_tree().change_scene_to_file("res://scenes/pk_intro.tscn")
 
 class PkLogo extends Node2D:
 	func _draw() -> void:

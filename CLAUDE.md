@@ -1951,6 +1951,13 @@ git works).
   the blocked middle of the park's south edge and inside the play area's fence) and `EXTRA_WILD` an OUR table of Kanto
   favourites (Lv. 20-30 / 15-25), spawned like a cave floor. Music: Wwise state go_park. Placement section 5 flowers
   of the two parks aren't drawn (rooms don't read decor). lge_people now skips NPC models already converted (REBUILD=1).
+- New game (0.1.13): title New Game -> scenes/pk_intro.tscn (scripts/pk_intro.gd): Let's Go's opening word for word
+  (common/opening_demo: Oak's welcome, look, name, rival's name, "Let's go!"; strinput prompts; story.json "intro"),
+  Oak's Let's Go model on a bright stage (ours), Z-A talk window + ZaContextMenu, names on Z-A's settings card typed with
+  the phone keyboard (empty = Let's Go's defaults Chase / Elaine / Trace), a partner pick Pikachu / Eevee (ours: Let's Go
+  is one game per partner). Then you wake in your room (t001r01 upstairs (64, 4.5)) and the rival's main_event_0010
+  lines play (pk_field start "say"). pk_field `gendered()` picks Let's Go's paired words (boygirl, hiser, manlady,
+  fellowlady, pallady, boyschildren). Test: `tools/pk_intro_test.gd -- <report> [<shots>]` (6 checks).
 - Play test: `xvfb-run -a ~/tools/godot --rendering-driver opengl3 --path game -s ../tools/pk_playtest.gd -- <report>` (talk, the
   Route 1 trainer battle, a wild battle, music town -> route -> lab, ledges, Chop Down, menu save, title Continue; 26 checks). Needs the assets in
   user://pk/v1 and the models in user://models/v3/lge (Godot can't download through this environment's proxy).

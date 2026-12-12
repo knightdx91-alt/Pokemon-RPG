@@ -244,7 +244,13 @@ def main():
         'pos': m(HALL_SPOT), 'heading': 180, 'model': 'chara/npc_tr0004_00_doctor.glb', 'role': 'doctor',
         'lines': say('1510', 'doctor', ['01', '02', '03', '04', '05']), 'action': 'hall'})
     models.add('tr0004_00_doctor')
-    json.dump({'rooms': rooms, 'locks': locks, 'badges': BADGES}, open(os.path.join(out, 'story.json'), 'w'),
+    # the new game: Oak's opening (common/opening_demo + strinput: every label, the intro picks them) and the morning (the
+    # rival wakes you: main_event_0010 in Let's Go's script order)
+    intro = {k: v for k, v in read_text(com + 'opening_demo.dat', com + 'opening_demo.tbl') if v.strip()}
+    intro.update({k: v for k, v in read_text(com + 'strinput.dat', com + 'strinput.tbl') if v.strip()})
+    morning = say('0010', 'rival', ['04', '05', '01', '08', '02', '06', '07', '03'])
+    json.dump({'rooms': rooms, 'locks': locks, 'badges': BADGES, 'intro': intro, 'morning': morning},
+              open(os.path.join(out, 'story.json'), 'w'),
               indent=1, ensure_ascii=False)
     print('story.json:', {r: len(p) for r, p in rooms.items()}, len(locks), 'locks')
     swsh_models.MAX_TEX = 0
