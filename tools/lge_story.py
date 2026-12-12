@@ -9,7 +9,8 @@ What comes from Let's Go:
   same reading as tools/lge_people.py (TRID_GYM01_01 Brock ... TRID_BIGFOUR04_01 Lance, TRID_PRIVAL_08 / ERIVAL_08 the
   rival as Champion: PRIVAL = the rival who took Eevee, so it's the one you face when your partner is Pikachu);
 - where they stand: the first section-1 spot of each Gym / League room in placement.gfpak (the leader's own spot, facing
-  the door; picked by hand per room below, coordinates in cm as Let's Go has them);
+  the door; picked by hand per room below, coordinates in cm as Let's Go has them; Giovanni's is 1 m nearer the door:
+  his own spot sits on a blocked patch of our walk grid);
 - what they say: the story text banks (bin/message/English/script/main_event_8000..8200, 1500, 1510; labels picked by
   hand per leader below: intro before the battle, the badge lines after it, the line for talking again), plus
   trmsg's _TRMSG_FIGHT_LOSE where Let's Go's battle text is the right line;
@@ -49,7 +50,7 @@ LEADERS = [
      ['01', '06', '07', '08'], ['02', 'sys_01'], ['05']),
     ('t009gym', 'TRID_GYM07_01', '8060', 'fire', (1200, 36, -300), -45, 'tr0014_00_fire', 6,
      ['26', '27', '28'], ['23', 'sys_08'], ['22']),
-    ('t002gym', 'TRID_GYM08_01', '8070', 'rocketboss', (750, 0, -1850), 0, 'tr0015_00_rocketboss', 7,
+    ('t002gym', 'TRID_GYM08_01', '8070', 'rocketboss', (750, 0, -1750), 0, 'tr0015_00_rocketboss', 7,
      ['01', '06', '07', '08', '09'], ['02', 'sys_01', '10'], ['05', '13']),
 ]
 # The Elite Four: their rooms are floors of t010champ, side by side; you come in at z 89.5 and leave by the door at 78.2.
@@ -63,9 +64,85 @@ ELITE = [
     ('TRID_BIGFOUR04_01', '8130', 'dragon', (23250, 0, 8200), 'tr0021_00_dragon',
      ['01', '10', '11', '12', '13', '14', '15'], ['02', '26', '16', '17', '18'], ['07'], (232.5, 78.2)),
 ]
+# Story scenes in Let's Go's own rooms: (room, floor index (-1 = last), [(trainer id or partner pair, model, bank, speaker,
+# intro labels, lose labels)], extra rules). Who stands where in Let's Go is set by its event scripts (not decoded), so the
+# spot is OURS: the walkable cell of that floor (1 m clear all round) farthest from its doors (first person), the next ones 1.5-3 m round it.
+# `needs` = trainer ids that must be beaten before they appear; villains and the rival leave once beaten (`leaves`).
+P_E = lambda n: (('TRID_PRIVAL_%s' % n, 25), ('TRID_ERIVAL_%s' % n, 133))
+SCENES = [
+    ('r004d01', -1, [('TRID_WROCKETM_01', 'tr0016_00_musashi', '0184', 'musashi', ['01'], []),
+                     ('TRID_WROCKETK_01', 'tr0017_00_kojiro', '0186', 'kojiro', ['01'], [])], {}),
+    ('t007r08', -1, [('TRID_ROCKETLEADER_01', 'tr0085_00_rocketcheif', '0730', 'rocketchief', ['04', '05', '06'], ['07']),
+                     ('TRID_ROCKETBOSS_01', 'tr0015_00_rocketboss', '0740', 'rocketboss', ['01', '02', '05', '06', '07'],
+                      ['03', '08', 'sys_01', '04', '09', '10', '11'])], {'chain': True}),
+    ('t005r03', 1, [(P_E('05'), 'tr0003_00_rival', '0510', 'rival', ['01', '02', '07', '03'], ['05', '06'])], {}),
+    ('t005r03', -1, [('TRID_WROCKETM_03', 'tr0016_00_musashi', '0810', 'musashi', ['01', '04'], ['05', '06']),
+                     ('TRID_WROCKETK_03', 'tr0017_00_kojiro', '0810', 'kojiro', ['01', '03'], ['05', '04'])], {}),
+    ('t011r04', 6, [('TRID_ROCKETLEADER_02', 'tr0085_00_rocketcheif', '0920', 'rocketchief', ['01', '02'], ['03'])], {}),
+    ('t011r04', 9, [('TRID_WROCKETM_04', 'tr0016_00_musashi', '0930', 'kojiro', ['01'], ['03']),
+                    ('TRID_WROCKETK_04', 'tr0017_00_kojiro', '0930', 'kojiro', ['02'], ['03'])], {}),
+    ('t011r04', -1, [('TRID_ROCKETBOSS_02', 'tr0015_00_rocketboss', '0940', 'rocketboss', ['04', '07'],
+                      ['05', '08', '09', '10', '11'])], {}),
+    ('r023d01', -1, [(P_E('07'), 'tr0003_00_rival', '1300', 'rival', ['01', '02', '03', '06'], ['04', '05', '07', '08'])], {}),
+]
+PRESIDENT = ('t011r04', -1, 'tr0078_00_president', '0950', ['01', '08', '05', '03', '07', '09'], ['04'],
+             'TRID_ROCKETBOSS_02')
 CHAMPION_SPOT = (800, 0, 16400)
 CHAMPION_DOOR = (8.0, 159.0)
 HALL_SPOT = (8150, 0, 15550)
+
+
+def walk_grid(room_dir):
+    import base64
+    import zlib
+    m = json.load(open(os.path.join(room_dir, 'map.json')))
+    w = m['walk']
+    raw = base64.b64decode(w['walk'])
+    try:
+        g = zlib.decompress(raw)
+    except zlib.error:
+        g = zlib.decompress(raw, -15)
+    return m, w, g
+
+
+def spots(room_dir, floor, n):
+    """n standing spots on a floor: the walkable cell (with walkable cells all round it) farthest from the floor's doors,
+    then cells 1.5 m beside it. Returns [[x, y, z] m] and the heading (degrees) toward the nearest door."""
+    import math
+    m, w, g = walk_grid(room_dir)
+    fl = m['floors'][floor]
+    lo, hi = fl['lo'], fl['hi']
+    ox, oz, c, W, H = w['origin'][0], w['origin'][1], w['cell'], w['w'], w['h']
+    doors = [d['pos'] for d in m.get('doors', []) if lo[0] - 1 <= d['pos'][0] <= hi[0] + 1 and lo[1] - 1 <= d['pos'][2] <= hi[1] + 1]
+
+    def ok(x, z, r=2):
+        i, j = int((x - ox) / c), int((z - oz) / c)
+        return all(0 <= i + a < W and 0 <= j + b < H and g[(j + b) * W + i + a] == 1
+                   for a in range(-r, r + 1) for b in range(-r, r + 1))
+    best = None
+    for j in range(H):
+        for i in range(W):
+            x, z = ox + (i + 0.5) * c, oz + (j + 0.5) * c
+            if not (lo[0] <= x <= hi[0] and lo[1] <= z <= hi[1]) or g[j * W + i] != 1 or not ok(x, z, 4):
+                continue
+            dd = min((math.hypot(x - d[0], z - d[2]) for d in doors), default=0.0)
+            if best is None or dd > best[0]:
+                best = (dd, x, z)
+    if best is None:
+        return [], 0.0
+    _, x, z = best
+    near = min(doors, key=lambda d: math.hypot(x - d[0], z - d[2])) if doors else [x, 0, z + 1]
+    hd = math.degrees(math.atan2(near[0] - x, near[2] - z))
+    out = [[round(x, 2), 0.0, round(z, 2)]]
+    for r in (1.5, 2.0, 2.5, 3.0):
+        for k in range(16):
+            if len(out) >= n:
+                break
+            ang = math.radians(hd + 90 + k * 22.5)
+            px, pz = x + math.sin(ang) * r, z + math.cos(ang) * r
+            if ok(px, pz, 2) and all(math.hypot(px - q[0], pz - q[2]) > 1.2 for q in out):
+                out.append([round(px, 2), 0.0, round(pz, 2)])
+    return out, round(hd, 1)
 
 
 def main():
@@ -140,6 +217,29 @@ def main():
     models.add('tr0003_00_rival')
     locks.append({'room': 't010champ', 'door': list(CHAMPION_DOOR), 'beaten': ['TRID_PRIVAL_08', 'TRID_ERIVAL_08'],
                   'lines': ['The door is shut.', 'You have to win here first!']})
+    for room, floor, cast, rules in SCENES:
+        pts, hd = spots(os.path.join(out, room), floor, len(cast))
+        prev = None
+        for (who_id, mdl, n, who, intro, lose_labs), pt in zip(cast, pts):
+            pairs = who_id if isinstance(who_id, tuple) else ((who_id, None),)
+            for trid, partner in pairs:
+                p = {'pos': pt, 'heading': hd, 'model': 'chara/npc_%s.glb' % mdl, 'role': 'story',
+                     'trainer': trainer(trid, 'trainer'), 'lines': say(n, who, intro),
+                     'lose': lose(trid) + say(n, who, lose_labs), 'after': [], 'leaves': True}
+                if partner:
+                    p['if_partner'] = partner
+                if rules.get('chain') and prev:
+                    p['needs'] = [prev]
+                rooms.setdefault(room, []).append(p)
+            models.add(mdl)
+            prev = pairs[0][0]
+        print(room, floor, [c[0] for c in cast], pts)
+    room, floor, mdl, n, labs, after, needs = PRESIDENT
+    pts, hd = spots(os.path.join(out, room), floor, 2)
+    rooms[room].append({'pos': pts[-1], 'heading': hd, 'model': 'chara/npc_%s.glb' % mdl, 'role': 'president',
+                        'lines': say(n, 'president', labs), 'after': say(n, 'president', after), 'needs': [needs],
+                        'gift': 1})
+    models.add(mdl)
     rooms['t010champ'].append({
         'pos': m(HALL_SPOT), 'heading': 180, 'model': 'chara/npc_tr0004_00_doctor.glb', 'role': 'doctor',
         'lines': say('1510', 'doctor', ['01', '02', '03', '04', '05']), 'action': 'hall'})

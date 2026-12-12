@@ -681,9 +681,100 @@ func _process(dt: float) -> bool:
 			if note.has("pidgeot") and not F._busy and t > 2.0:
 				say(F.zone_here() == "town001", "Sky Dash back to Pallet (zone %s)" % F.zone_here())
 				SV.data.party = note.party
-				next_to(11)
+				next_to(160)
 			elif t > 20.0:
 				say(false, "Sky Dash to Pallet finished")
+				next_to(11)
+		160:  # the story: every Gym Leader / Elite Four / Champion stands on walkable floor in their room
+			if not note.has("rooms"):
+				SV.data["beaten"] = []       # earlier steps beat everyone in Mt. Moon / Victory Road; story people leave once beaten
+				note.rooms = ["t003gym", "t004gym", "t006gym", "t007gym", "t008gym", "t011gym", "t009gym", "t002gym", "r004d01",
+					"t007r08", "t005r03", "t011r04", "r023d01", "t010champ"]
+				note.ri = 0
+			if note.ri >= note.rooms.size():
+				next_to(163)
+			elif t > 0.5:
+				var r: String = note.rooms[note.ri]
+				var d: Array = (JSON.parse_string(FileAccess.get_file_as_string(F.A.path(r + "/map.json"))) as Dictionary).get("doors", [])
+				var dd: Dictionary = d[0]
+				F._go(r, Vector3(dd.pos[0], 0, float(dd.pos[2]) - 1.3), PI)
+				next()
+		161:
+			if F.key == note.rooms[note.ri] and F._ready_done and t > 2.0:
+				var found := []
+				for n in F.people:
+					var role := String(n.data.get("role", ""))
+					if role in ["leader", "elite", "champion", "story"]:
+						var q: Vector3 = n.node.position
+						found.append("%s%s" % [n.data.trainer.name, "" if F.walkable(q.x, q.z) else " (NOT WALKABLE)"])
+				var bad := found.filter(func(x): return String(x).ends_with("WALKABLE)"))
+				say(not found.is_empty() and bad.is_empty(), "%s: %s" % [F.key, ", ".join(found)])
+				if F.key == "t003gym":
+					next()
+				else:
+					note.ri += 1
+					next_to(160)
+			elif t > 30.0:
+				say(false, "into %s (key %s)" % [note.rooms[note.ri], F.key])
+				note.ri += 1
+				next_to(160)
+		162:  # Brock: his lines, Let's Go's Gym Leader theme, the Boulder Badge
+			if not note.has("brock"):
+				for n in F.people:
+					if String(n.data.get("role", "")) == "leader":
+						note.brock = n
+				var b: Dictionary = note.brock
+				var q: Vector3 = b.node.position
+				put(q.x, q.z + 1.2, PI)
+				F._talk(b)
+			elif F._box != null and F._box.visible and F.battle == null:
+				note.bpages = int(note.get("bpages", 0)) + tap_through()
+			elif F.battle != null and not note.has("bwon"):
+				if t > 3.0:
+					say(MU.current == "lge_vs_gymleader", "Brock's battle plays Let's Go's Gym Leader theme (%s)" % MU.current)
+					say(int(note.get("bpages", 0)) >= 4, "Brock speaks his Let's Go lines first (%d pages)" % int(note.get("bpages", 0)))
+					note.bwon = true
+					F.battle._end("win")
+			elif note.has("bwon") and F.battle == null:
+				if F._box != null and F._box.visible:
+					tap_through()
+				elif t > 6.0:
+					say((SV.data.get("badges", []) as Array).has("Boulder Badge"), "beating Brock gives the Boulder Badge (%s)" % str(SV.data.get("badges", [])))
+					note.ri += 1
+					next_to(160)
+			if t > 40.0:
+				say(false, "Brock's battle finished")
+				note.ri += 1
+				next_to(160)
+		163:  # the locks: Viridian's Gym wants 7 Badges, the League 8, each Elite Four door its Trainer beaten
+			if F.key == "t010champ" and t > 1.0:
+				var ld := {"pos": [7.5, 0, 78.2], "dest": "t010champ"}
+				say(F._door_locked("t010champ", ld, Vector3(0, 0, -1)), "Lorelei's far door stays shut until she's beaten")
+				F._box.visible = false
+				F._busy = false
+				SV.data["beaten"] = (SV.data.get("beaten", []) as Array) + ["TRID_BIGFOUR01_01"]
+				say(not F._door_locked("t010champ", ld, Vector3(0, 0, -1)), "...and opens once she is")
+				var champ := ""
+				for n in F.people:
+					if String(n.data.get("role", "")) == "champion":
+						champ = String(n.data.trainer.id)
+				say(champ == ("TRID_ERIVAL_08" if F.partner_dex() == 133 else "TRID_PRIVAL_08"), "the Champion is the rival with the other partner (%s)" % champ)
+				F._go("world", F._spawn(), 0.0)
+				next()
+		164:
+			if F.key == "world" and F._ready_done and t > 2.0:
+				SV.data["badges"] = ["Boulder Badge"]
+				var gd := {"pos": [0, 0, 0], "dest": "t002gym"}
+				say(F._door_locked("t002gym", gd, Vector3(0, 0, -1)), "Viridian's Gym is locked with one Badge")
+				F._box.visible = false
+				F._busy = false
+				SV.data["badges"] = ["a", "b", "c", "d", "e", "f", "g"]
+				say(not F._door_locked("t002gym", gd, Vector3(0, 0, -1)), "...and opens with seven")
+				say(F._door_locked("t010champ", {"pos": [0, 0, 0], "dest": "t010champ"}, Vector3(0, 0, -1)), "the League wants eight")
+				F._box.visible = false
+				F._busy = false
+				SV.data["badges"] = []
+				SV.data["beaten"] = []
 				next_to(11)
 			elif F.key == "r008u01":
 				Input.action_release("ui_right")

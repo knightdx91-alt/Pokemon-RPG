@@ -1095,6 +1095,9 @@ func _talk(n: Dictionary) -> void:
 	var lines: Array = p.get("lines", [])
 	if not tr.is_empty() and ((Save.data.get("beaten", []) as Array).has(String(tr.id)) or n.fought):
 		lines = p.get("after", lines)
+	var gift_flag := "gift_%s_%d" % [key, int(p.get("gift", 0))]
+	if p.has("gift") and (Save.data.get("flags", {}) as Dictionary).has(gift_flag):
+		lines = p.get("after", lines)
 	var to := Vector2(pos.x, pos.z) - Vector2(n.node.position.x, n.node.position.z)
 	n.node.rotation.y = atan2(to.x, to.y)
 	heading = atan2(-to.x, -to.y)                 # you turn to them too
@@ -1104,6 +1107,16 @@ func _talk(n: Dictionary) -> void:
 	await _say(lines)
 	_npc_anim(n, "idle")
 	_talk_with = null
+	if p.has("gift") and not (Save.data.get("flags", {}) as Dictionary).has(gift_flag):
+		var fl: Dictionary = Save.data.get("flags", {})
+		fl[gift_flag] = true
+		Save.data["flags"] = fl
+		var bag: Dictionary = Save.data.get("bag", {})
+		bag[str(int(p.gift))] = int(bag.get(str(int(p.gift)), 0)) + 1
+		Save.data["bag"] = bag
+		se("lge_heal")
+		await _say(["You got a %s!" % String(Save.item(int(p.gift)).get("name", "Master Ball"))])
+		Save.save_game()
 	match String(p.get("action", "")):
 		"heal":       # the Center's nurse: party restored, Let's Go's healing jingle
 			_busy = true
@@ -2310,6 +2323,11 @@ func _add_story_people() -> void:
 	for p in (_story.get("rooms", {}) as Dictionary).get(key, []):
 		if p.has("if_partner") and int(p.if_partner) != partner_dex():
 			continue
+		var b: Array = Save.data.get("beaten", [])
+		if p.has("needs") and not (p.needs as Array).all(func(x): return b.has(String(x))):
+			continue                     # appears once the story gets there (Giovanni after Archer, Silph's president)
+		if p.get("leaves", false) and p.has("trainer") and b.has(String(p.trainer.id)):
+			continue                     # villains and the rival move on once beaten
 		_add_person(chunks[key].node, p)
 
 ## A door the story keeps shut: says why, steps you back. True when it stopped you.

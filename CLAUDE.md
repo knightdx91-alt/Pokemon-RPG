@@ -1936,6 +1936,15 @@ git works).
   visited town exists: Save.data.pk_visited, list on ZaMenu.open_list, rise 30 m, white fade, stream the target, come down by
   the town's Pokémon Center / your house; `fly_to(town)`). Other Pokémon: real size, nearest Let's Go pose (water 131, air 6,
   land 128) lifted by their top minus RIDE_HIP / RIDE_SEAT (OURS). Hero glb grew 3.2 -> 7.6 MB.
+- Story (0.1.11): `python3 tools/lge_story.py <romfs> <out>` -> story.json (+ leader / villain models). From Let's Go: teams
+  (trainer tables: TRID_GYM0N_01, BIGFOUR0N_01, P/ERIVAL_NN (PRIVAL = the rival who took Eevee, faced when your partner is
+  Pikachu), WROCKETM/K (Jessie / James), ROCKETLEADER (Archer), ROCKETBOSS (Giovanni)), lines (main_event_8000-8200 Gyms /
+  League, 0184-0950 Rocket scenes, 1300 / 1500 / 1510; labels picked by hand per scene), leader spots (each Gym / League
+  floor's first section-1 spot; Giovanni 1 m nearer the door). Story scenes' spots are OURS (the floor's walkable cell
+  farthest from its doors). Battle themes: Wwise states vs_gymleader / vs_champ (cracked); trainer.music picks the
+  kind. Locks: Viridian Gym 7 Badges (ours), the League 8, each Elite Four room's far door until beaten. pk_field
+  `_add_story_people` (needs / leaves / if_partner), `_door_locked`, `_story_win` (Save.data.badges names), Hall of
+  Fame -> home. Not yet: outdoor rival scenes (Route 22 / 24, S.S. Anne), Blue, Lorelei's Celadon scene, rematch teams.
 - Play test: `xvfb-run -a ~/tools/godot --rendering-driver opengl3 --path game -s ../tools/pk_playtest.gd -- <report>` (talk, the
   Route 1 trainer battle, a wild battle, music town -> route -> lab, ledges, Chop Down, menu save, title Continue; 26 checks). Needs the assets in
   user://pk/v1 and the models in user://models/v3/lge (Godot can't download through this environment's proxy).
