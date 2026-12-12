@@ -166,10 +166,12 @@ func _process(dt: float) -> bool:
 			if t > 2.0:
 				Input.action_release("ui_up")
 				say(F.pos.z > -32.3 and F.pos.y < 2.8, "the same ledge can't be climbed from below (z %.2f, y %.2f)" % [F.pos.z, F.pos.y])
+				if F.battle != null:           # a wild Pokémon on Route 1 may have walked into you during the ledge test
+					F.battle._end("ran")
 				put(9.03, -56.9, 0.0)          # south of Viridian's first cut tree (9.03, -55.53), facing it
 				next_to(60)
 		60:  # Chop Down with the partner Eevee
-			if t > 3.0:
+			if t > 3.0 and F.battle == null:
 				note.tree = F._trees.filter(func(x): return Vector2(x.pos.x - 9.03, x.pos.z + 55.53).length() < 0.2)
 				say(not F.walkable(9.03, -55.53), "Viridian's cut tree blocks the way")
 				say(F._ah_slot == "tech", "a \"Chop Down\" prompt shows in front of it (slot %s busy %s battle %s pos %s)" % [F._ah_slot, F._busy, F.battle, F.pos])
