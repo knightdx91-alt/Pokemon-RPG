@@ -503,7 +503,10 @@ func _process(dt: float) -> bool:
 				Input.action_release("ui_up")
 				say(false, "into Cerulean's Pokémon Center (key %s)" % F.key)
 				next_to(11)
-		11:  # into Oak's lab through its door
+		11:  # into Oak's lab through its door (first: every door in the built world leads somewhere real)
+			if not note.has("doors_checked"):
+				note.doors_checked = true
+				_check_all_doors()
 			if t > 3.0 and F.battle == null:
 				F._go("t001r03", F._room_arrival("t001r03"), PI)
 				next()
@@ -558,6 +561,37 @@ func _process(dt: float) -> bool:
 				say(false, "Continue resumes the field")
 				return finish()
 	return false
+
+## Every door, gate, ladder and cave mouth in the converted world: its destination must be built (a room in the index's
+## room list, or an outdoor area with chunks) and it must name Let's Go's arrival spot there.
+func _check_all_doors() -> void:
+	var idx: Dictionary = F.index
+	var areas := {}
+	for id in idx.chunks:
+		areas[String(idx.chunks[id].get("area", ""))] = true
+	var files := []
+	for id in idx.chunks:
+		files.append(["world/%s/chunk.json" % id, id])
+	for r in F.rooms():
+		files.append(["%s/map.json" % r, r])
+	var total := 0
+	var bad := []
+	for f in files:
+		var j = JSON.parse_string(FileAccess.get_file_as_string(F.A.path(f[0])))
+		if typeof(j) != TYPE_DICTIONARY:
+			bad.append("%s: file missing" % f[1])
+			continue
+		for d in j.get("doors", []):
+			total += 1
+			var dest := String(d.get("dest", ""))
+			var ok: bool = dest != "" and (F.rooms().has(dest) or areas.has(dest))
+			if ok and F._door_to(d) == Vector3.INF:
+				ok = false
+			if not ok:
+				bad.append("%s -> %s" % [f[1], dest])
+	for b in bad:
+		log_line("      door leads nowhere: " + b)
+	say(bad.is_empty(), "every door in the built world leads somewhere real (%d doors, %d lead nowhere)" % [total, bad.size()])
 
 func _touch(i: int, p: Vector2, down: bool) -> void:
 	var e := InputEventScreenTouch.new()

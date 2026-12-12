@@ -543,7 +543,8 @@ def convert_room(romfs, out, key):
     if key in ROOM_FLOORS:             # rooms whose files aren't named after them
         floors = [os.path.join(romfs, 'bin/field/model', src, f + '.gfbmdl') for f in ROOM_FLOORS[key]]
     if not floors:                     # caves: one piece pack per floor (0 model, then floor / wall collision)
-        floors = sorted(glob.glob(os.path.join(romfs, 'bin/archive/field', src, src + '[0-9][0-9]_00.gfpak')))
+        floors = sorted(glob.glob(os.path.join(romfs, 'bin/archive/field', src, src + '[0-9][0-9]*_00.gfpak')) +
+                        glob.glob(os.path.join(romfs, 'bin/archive/field', src, src + '_00.gfpak')))   # Seafoam's 04_1 / 04_2; GO Park
         info['cave'] = True
     for fi, mp in enumerate(floors):
         if mp.endswith('.gfpak'):

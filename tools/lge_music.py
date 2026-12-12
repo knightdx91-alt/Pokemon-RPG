@@ -24,7 +24,7 @@ import wave
 SONGS = {'masara': 'lge_masara', 'road1': 'lge_road1', 'labo': 'lge_labo', 'pokecen': 'lge_pokecen',
          'road2': 'lge_road2', 'road4': 'lge_road4', 'tokiwa': 'lge_tokiwa', 'nibi': 'lge_nibi', 'gym': 'lge_gym',
          'otukimi': 'lge_otsukimi', 'hanada': 'lge_hanada', 'kuchiba': 'lge_kuchiba', 'shion': 'lge_shion', 'tamamushi': 'lge_tamamushi', 'game_corner': 'lge_game_corner',
-         'ajito': 'lge_ajito', 'cycling': 'lge_cycling',
+         'ajito': 'lge_ajito', 'cycling': 'lge_cycling', 'go_park': 'lge_go_park',
          'vs_wild': 'lge_vs_wild', 'vs_trainer': 'lge_vs_trainer', 'eye_shisen01': 'lge_eye_trainer',
          'win_win1': 'lge_win_wild', 'win_win2': 'lge_win_trainer', 'win_win3': 'lge_win_gym'}
 

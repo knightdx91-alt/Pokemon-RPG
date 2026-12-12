@@ -41,7 +41,7 @@ CLASS_MODEL = {'Youngster': 'tr0027_00_shortpants', 'Bug Catcher': 'tr0026_00_bu
 # Let's Go's areas -> the places converted so far: zone (text file, placement zone path), chunk / room
 # Mart stock by town (item ids of the game's item table, as The Wayfarer's Road's Kanto Marts; Let's Go's own lists
 # aren't decoded): Viridian, Pewter
-MART = {'t002': [4, 17, 18, 22, 21], 't003': [4, 17, 18, 22, 21, 19, 20], 't004': [4, 3, 17, 18, 22, 21, 19, 20], 't006': [4, 3, 17, 26, 18, 22, 21, 19, 20], 't005': [4, 3, 17, 26, 18, 22, 21, 19, 20, 27]}
+MART = {'t002': [4, 17, 18, 22, 21], 't003': [4, 17, 18, 22, 21, 19, 20], 't004': [4, 3, 17, 18, 22, 21, 19, 20], 't006': [4, 3, 17, 26, 18, 22, 21, 19, 20], 't005': [4, 3, 17, 26, 18, 22, 21, 19, 20, 27], 't008': [3, 2, 26, 25, 27, 18, 22, 21, 19, 20], 't009': [2, 3, 25, 24, 27, 28]}
 
 
 def places(out):
