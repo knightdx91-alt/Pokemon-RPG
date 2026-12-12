@@ -492,6 +492,29 @@ func _process(dt: float) -> bool:
 			if F.key == "r008u01" and t > 2.0:
 				Input.action_release("ui_right")
 				say(true, "the tunnel's east end comes up in Route 8's house")
+				F._go("world", Vector3(14.655, 0, 14.1), 0.0)
+				next_to(100)
+		100:  # Sea Skim: a Lapras in the party carries you over Pallet's water, walking onto land gets you off
+			if F.key == "world" and F._ready_done and t > 3.0:
+				note.party = SV.data.party
+				SV.data.party = [SV.make_pokemon(131, 30)] + note.party
+				put(14.655, 14.1, 0.0)
+				F._technique_prompt()
+				say(F._ah_slot == "tech", "facing water with a Lapras in the party shows the Sea Skim prompt")
+				if F._ah_slot == "tech":
+					F._ah_cb.call()
+				next()
+		101:
+			if t > 6.0:
+				var v: int = F._cell_val(F.pos.x, F.pos.z)
+				say(F.surfing and (v == 3 or v == 4), "Sea Skim puts you on the water (cell %d, %s)" % [v, str(F.pos)])
+				Input.action_press("ui_up")
+				next()
+		102:
+			if t > 3.0:
+				Input.action_release("ui_up")
+				say(not F.surfing and F._cell_val(F.pos.x, F.pos.z) == 1, "walking back onto land gets you off (%s)" % str(F.pos))
+				SV.data.party = note.party
 				next_to(11)
 			elif F.key == "r008u01":
 				Input.action_release("ui_right")
