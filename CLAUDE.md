@@ -1878,6 +1878,17 @@ git works).
 - 0.1.0 PUBLISHED by the parent 11 Dec 2026 10:02 PM Central (APK from 5ad778f; the talk camera + tree see-through of
   b7edde4 wait for 0.1.1). Publishing a staged release: `bash tools/r2_upload.sh -r <stage>/assets pokemon/assets/v1` (-r =
   recursive, manifest.json last; without -r only top-level files go, as before).
+- Field abilities (tools/pokemon/field_abilities.md; owner 12 Dec 2026: right type + size, no move, no story gates; non-partner
+  Pokémon use their own attack motion). `scripts/pk_abilities.gd` (PkAbilities.qualifies / who; partner Pikachu / Eevee do
+  every technique but Surf / Fly). Ledges: lge_field.walk_grid marks col_jump walls 2; pk_field `_try_hop` hops down to the
+  first walkable cell beyond (never up), hero hop_start / hop_end = Let's Go's fi0051 / fi0052 stepjump. Chop Down: placement
+  decor iaigiri_tree01 / 02 block 0.75 m until cut (`_trees`), the "Chop Down" prompt, `_technique_actor` (partner hops off
+  with hop_off = fi0250_bdoff01, plays cut = fi0135_tailswing01, hops back; others: PokemonModel attack_00). Let's Go's
+  boulders (kairiki_rock) are only in caves. Technique sounds (lge_sounds.py): hiden_001 kairiki_move, 002 kairiki_fall,
+  004 kairiki_push, 005 / 009 sky, 006 wave, 007 flash, 008 cut_in, 010 sky_jump (cracked by hashing; 003 unnamed).
+- Trees between the camera and the player dither out (lge_field.gdshader see_*, radius 1.3 m, OURS); talking frames the pair
+  side by side (`_talk_camera`, OURS). Tests set `PkAssets.offline = true` (Godot here CAN reach the public bucket, and the
+  published files would replace fresh local conversions).
 - Play test: `xvfb-run -a ~/tools/godot --rendering-driver opengl3 --path game -s ../tools/pk_playtest.gd -- <report>` (talk, the
-  Route 1 trainer battle, a wild battle, music town -> route -> lab, menu save, title Continue; 18 checks). Needs the assets in
+  Route 1 trainer battle, a wild battle, music town -> route -> lab, ledges, Chop Down, menu save, title Continue; 26 checks). Needs the assets in
   user://pk/v1 and the models in user://models/v3/lge (Godot can't download through this environment's proxy).
