@@ -1554,7 +1554,7 @@ func _help_tap(i: int) -> void:
 				if is_instance_valid(b):
 					b.pane("T_option_top_00").text = Ui2d.msg("main_menu.mstxt:main_menu_02_05"))
 		2:
-			get_tree().change_scene_to_file("res://scenes/sv_title.tscn")
+			get_tree().change_scene_to_file(String(ProjectSettings.get_setting("application/run/main_scene", "res://scenes/sv_title.tscn")))
 
 func _store_location() -> void:
 	if field == null or not ("pos" in field):

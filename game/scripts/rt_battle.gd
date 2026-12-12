@@ -74,6 +74,14 @@ var trainer_node: Node3D
 # --- starting -----------------------------------------------------------------------------------------------------
 
 ## Start a battle with a wild Pokémon from the field's list (`w` = its entry: node, sp, offset, scale).
+## A field can bring its own battle songs (the "Pokémon" app: Let's Go's): f.BATTLE_SONGS {wild, trainer, gym, win_wild,
+## win_trainer} -> song names for Music.
+func _song(kind: String, fallback: String) -> String:
+	var bs = f.get("BATTLE_SONGS") if f else null
+	if bs is Dictionary and (bs as Dictionary).has(kind):
+		return String(bs[kind])
+	return fallback
+
 static func begin(field, w: Dictionary, level: int, first_line := "", mon := {}) -> RtBattle:
 	var b := RtBattle.new()
 	field.add_child(b)
@@ -98,7 +106,7 @@ func _begin_trainer(field, tr: Dictionary, node: Node3D) -> void:
 	_build_hud()
 	var kanto: bool = f.get("KANTO_SONGS") == true      # HeartGold's Kanto battle themes in the open-world Kanto
 	var gym := String(tr.get("id", "")).begins_with("gym")
-	Music.play(("seq_gs_vs_gymreader_kanto" if gym else "seq_gs_vs_trainer_kanto") if kanto else ("seq_ba_gym" if gym else "seq_ba_train"))
+	Music.play(_song("gym" if gym else "trainer", ("seq_gs_vs_gymreader_kanto" if gym else "seq_gs_vs_trainer_kanto") if kanto else ("seq_ba_gym" if gym else "seq_ba_train")))
 	_say("You are challenged by %s!" % String(tr.name), 1)
 	await _trainer_send()
 	if not is_inside_tree():
@@ -165,7 +173,7 @@ func _begin(field, w: Dictionary, level: int, first_line: String, mon: Dictionar
 	_say(first_line if first_line != "" else "A wild %s appeared!" % BattleRules.cap(Save.display_name(foe.mon)))
 	_face(foe_node, f.pos)
 	_anim(foe_node, "battle_00")
-	Music.play("seq_gs_vs_norapoke_kanto" if f.get("KANTO_SONGS") == true else "seq_ba_poke")
+	Music.play(_song("wild", "seq_gs_vs_norapoke_kanto" if f.get("KANTO_SONGS") == true else "seq_ba_poke"))
 	var i := _first_able()
 	if i < 0:
 		_say("Your Pokémon are too tired to battle! You backed away.")
@@ -800,7 +808,7 @@ func _foe_fainted() -> void:
 		await _trainer_send()
 		paused = false
 		return
-	Music.play("seq_wintrainer" if not trainer.is_empty() else "seq_winpoke")
+	Music.play(_song("win_trainer" if not trainer.is_empty() else "win_wild", "seq_wintrainer" if not trainer.is_empty() else "seq_winpoke"))
 	_once(me_node, "glad_00")
 	await _wait(0.6)
 	if not trainer.is_empty():

@@ -6,7 +6,6 @@ extends Node3D
 ## their own motions, walking on Let's Go's own floor / wall collision, a fixed-angle camera like Let's Go's overworld.
 ## Buildings are rooms (<room>/map.json), entered by walking into their doors. Step 1 = Pallet Town + Route 1.
 
-const SAVE := "user://pk_save.json"
 const WALK_SPEED := 2.4        # m/s
 const RUN_SPEED := 5.2
 ## The camera: Let's Go's own field camera numbers aren't in the data we have (they're in its program, which isn't in the
@@ -48,6 +47,26 @@ var _stream_t := 0.0
 var _mats := {}
 var gender := "boy"
 var evening := false
+var inside := ""                  # ZaMenu reads where you are: "" outdoors, else the room's id
+var _busy := false                # a menu / talk is open: no walking
+var _menu: ZaMenu
+# what RtBattle (Wayfarer's real-time battle) reads from the field it runs in
+var battle: RtBattle
+var yaw := 180.0                 # our camera never turns; RtBattle eases this, nothing reads it back
+var cam_dist := 4.6
+var _since_turn := 0.0
+var _cam_touch := -1
+var _wild: Array = []            # [{node, sp, target, wait, walking, offset, scale, h, home}]
+var _wild_t := 0.0
+var _wild_loading := false
+var _sounds := {}
+## Let's Go's own music (Wwise BGM_Common: the field switch's states masara / road1 / labo / pokecen ..., the battle
+## switch's vs_wild / vs_trainer, the win segments), rendered by tools/lge_music.py.
+const ZONE_SONGS := {"town001": "lge_masara", "road001": "lge_road1", "t001r01": "lge_masara", "t001r02": "lge_masara",
+	"t001r03": "lge_labo"}
+const BATTLE_SONGS := {"wild": "lge_vs_wild", "trainer": "lge_vs_trainer", "gym": "lge_vs_trainer",
+	"win_wild": "lge_win_wild", "win_trainer": "lge_win_trainer"}
+var _music_t := 0.0
 
 func _ready() -> void:
 	A = PkAssets.new()
@@ -64,6 +83,7 @@ func _ready() -> void:
 	_label.position = Vector2(24, 24)
 	_label.text = "Loading…"
 	cl.add_child(_label)
+	set_meta("scene_id", "pk_field")
 	var s: Dictionary = start
 	if s.is_empty():
 		s = _load_save()
@@ -71,6 +91,7 @@ func _ready() -> void:
 	key = String(s.get("map", "world"))
 	if key != "world" and not ROOMS.has(key):
 		key = "world"
+	inside = "" if key == "world" else key
 	A.progress.connect(func(d, t): _label.text = ("Downloading Kanto… %d / %d" % [d, t]) if t > 0 and d < t else "")
 	if not await A.load_manifest():
 		_label.text = "Couldn't reach the game's files. Connect to the internet and try again."
@@ -104,6 +125,8 @@ func _ready() -> void:
 	start = {}
 	_label.text = ""
 	TouchControls.enabled = true
+	if not TouchControls.menu_pressed.is_connected(_open_menu):
+		TouchControls.menu_pressed.connect(_open_menu)
 	_ready_done = true
 	var tw := create_tween()
 	tw.tween_property(_fade, "color:a", 0.0, 0.3)
@@ -112,16 +135,38 @@ func _spawn() -> Vector3:
 	var sp: Array = index.get("spawn", [16, 0, 7])
 	return Vector3(sp[0], sp[1], sp[2])
 
+## Where you are and who you are: the shared save (autoload Save; this app has its own user:// on the phone). Its
+## "location" {scene "pk_field", inside (room id or ""), pos, heading} is what the title's Continue resumes.
 func _load_save() -> Dictionary:
-	if not FileAccess.file_exists(SAVE):
-		return {}
-	var j = JSON.parse_string(FileAccess.get_file_as_string(SAVE))
-	return j if typeof(j) == TYPE_DICTIONARY else {}
+	var loc: Dictionary = Save.data.get("location", {})
+	if String(loc.get("scene", "")) != "pk_field":
+		return {"gender": String(Save.data.get("gender", "boy"))}
+	var room := String(loc.get("inside", ""))
+	return {"gender": String(Save.data.get("gender", "boy")), "map": room if room != "" else "world",
+		"pos": loc.get("pos", []), "heading": float(loc.get("heading", 0.0))}
 
+## Keeps the save's location up to date (the file is written by the menu's Save, as in Z-A).
 func save() -> void:
-	var f := FileAccess.open(SAVE, FileAccess.WRITE)
-	if f:
-		f.store_string(JSON.stringify({"gender": gender, "map": key, "pos": [pos.x, pos.y, pos.z]}))
+	if Save.data.is_empty():
+		return
+	var loc: Dictionary = Save.data.get("location", {})
+	Save.data["location"] = {"scene": "pk_field", "inside": inside, "pos": [pos.x, pos.y, pos.z], "heading": heading,
+		"name": String(loc.get("name", "Pallet Town"))}
+
+func _open_menu() -> void:
+	if _menu != null and is_instance_valid(_menu):
+		if _menu.visible and _menu._sub == null:
+			_menu._pop()
+		return
+	if not _ready_done or _busy or _fading:
+		return
+	_play("idle")
+	save()
+	_menu = ZaMenu.open(self)
+
+func _exit_tree() -> void:
+	if TouchControls.menu_pressed.is_connected(_open_menu):
+		TouchControls.menu_pressed.disconnect(_open_menu)
 
 # --- building ---------------------------------------------------------------------------------------------------------
 
@@ -244,6 +289,8 @@ func _add_chunk(id: String, data: Dictionary) -> void:
 	var grass: Dictionary = data.get("grass", {})
 	for rel in grass:
 		_add_grass(node, String(rel), grass[rel], mats, id)
+	for p in data.get("people", []):
+		_add_person(node, p)
 	var c := {"node": node, "data": data}
 	var w: Dictionary = data.get("walk", {}) if data.get("walk") != null else {}
 	if not w.is_empty():
@@ -418,6 +465,7 @@ func _go(to: String, at: Vector3, face: float) -> void:
 		return
 	start = {"gender": gender, "map": to, "arrive": [at.x, 0, at.z], "heading": face}
 	key = to
+	inside = "" if to == "world" else to
 	pos = at
 	save()
 	get_tree().reload_current_scene()
@@ -435,7 +483,7 @@ func _play(n: String, speed := 1.0) -> void:
 func _physics_process(dt: float) -> void:
 	if not _ready_done:
 		return
-	var v := TouchControls.vector()
+	var v := TouchControls.vector() if not _busy else Vector2.ZERO
 	if v.length() > 0.1 and not _fading:
 		var run := TouchControls.running()
 		var dir := Vector3(v.x, 0, v.y).normalized()     # screen up = north (-z): the camera never turns
@@ -462,6 +510,13 @@ func _physics_process(dt: float) -> void:
 	if key == "world" and _stream_t > 0.5:
 		_stream_t = 0.0
 		_stream()
+	if key == "world":
+		_wild_tick(dt)
+	_people_tick(dt)
+	_music_t -= dt
+	if _music_t <= 0.0:
+		_music_t = 1.0
+		_music_here()
 
 func _place_camera(snap: bool, dt := 0.0) -> void:
 	var target := pos + Vector3(0, CAM_LOOK_UP, 0)
@@ -471,6 +526,453 @@ func _place_camera(snap: bool, dt := 0.0) -> void:
 	var want := target + back * (CAM_DIST_IN if inside else CAM_DIST)
 	cam.position = want if snap else cam.position.lerp(want, minf(1.0, dt * 8.0))
 	cam.look_at(cam.position - back, Vector3.UP)
+
+# --- people (tools/lge_people.py: Let's Go's spots, models and lines) ------------------------------------------------
+
+var people: Array = []            # [{node, data, anim, home}]
+var _box: ZaMsgBox
+var _pages: Array = []
+var _talking := {}
+var _ah_layer: CanvasLayer
+var _ah: Ui2d
+var _ah_btn: Button
+var _ah_slot := ""
+var _ah_point := Vector3.ZERO
+var _ah_cb := Callable()
+var _ah_w := 120.0
+var _watching := {}                # a trainer who has seen you and is walking up
+
+func _add_person(parent: Node3D, p: Dictionary) -> void:
+	var n := A.glb(String(p.model))
+	if n == null:
+		return
+	var holder := Node3D.new()
+	parent.add_child(holder)
+	holder.add_child(n)
+	var pp: Array = p.pos
+	holder.position = Vector3(pp[0], pp[1], pp[2])
+	holder.position.y = height_at(holder.position.x, holder.position.z) if walkable(holder.position.x, holder.position.z) else holder.position.y
+	holder.rotation.y = deg_to_rad(float(p.get("heading", 0.0)))
+	for mi in n.find_children("*", "MeshInstance3D", true, false):
+		var mesh: Mesh = (mi as MeshInstance3D).mesh
+		for i in mesh.get_surface_count():
+			mesh.surface_set_material(i, PkMaterial.chara(mesh.surface_get_material(i) as BaseMaterial3D, A))
+	var ap: AnimationPlayer = null
+	var aps := n.find_children("*", "AnimationPlayer", true, false)
+	if aps.size() > 0:
+		ap = aps[0]
+		for a in ["idle", "walk", "speak"]:
+			if ap.has_animation(a):
+				ap.get_animation(a).loop_mode = Animation.LOOP_LINEAR
+		if ap.has_animation("idle"):
+			ap.play("idle")
+	people.append({"node": holder, "data": p, "anim": ap, "home": holder.position, "fought": false})
+
+func _npc_anim(n: Dictionary, a: String) -> void:
+	var ap: AnimationPlayer = n.anim
+	if ap and ap.has_animation(a) and ap.current_animation != a:
+		ap.play(a, 0.2)
+
+func _names() -> Array:
+	return [String(Save.data.get("name", "Red")), String(Save.data.get("rival", "Trace"))]
+
+func _fill(t: String) -> String:
+	var nm := _names()
+	return t.replace("{PLAYER}", nm[0]).replace("{RIVAL}", nm[1])
+
+func _people_tick(dt: float) -> void:
+	for n in people.duplicate():
+		if not is_instance_valid(n.node):
+			people.erase(n)
+	if _busy or battle != null or _fading:
+		_ah_hide()
+		return
+	_watch_trainers(dt)
+	# who's in front of you, close enough to talk
+	var best = null
+	var bd := 1.7
+	var fwd := Vector2(sin(heading), cos(heading))
+	for n in people:
+		var q: Vector3 = (n.node as Node3D).position
+		var to := Vector2(q.x - pos.x, q.z - pos.z)
+		var d := to.length()
+		if d < bd and (d < 0.6 or fwd.dot(to.normalized()) > 0.3):
+			bd = d
+			best = n
+	if best == null:
+		action_help_off("talk")
+		return
+	var who: Dictionary = best
+	action_help("talk", "Talk", (who.node as Node3D).position + Vector3(0, 1.5, 0), func(): _talk(who))
+	_ah_place()
+
+func _talk(n: Dictionary) -> void:
+	if _busy:
+		return
+	var p: Dictionary = n.data
+	var tr: Dictionary = p.get("trainer", {})
+	var lines: Array = p.get("lines", [])
+	if not tr.is_empty() and ((Save.data.get("beaten", []) as Array).has(String(tr.id)) or n.fought):
+		lines = p.get("after", lines)
+	var to := Vector2(pos.x, pos.z) - Vector2(n.node.position.x, n.node.position.z)
+	n.node.rotation.y = atan2(to.x, to.y)
+	_npc_anim(n, "speak")
+	await _say(lines)
+	_npc_anim(n, "idle")
+	if not tr.is_empty() and not n.fought and not (Save.data.get("beaten", []) as Array).has(String(tr.id)):
+		_trainer_battle(n)
+
+## Lines in Z-A's talk window; returns when they've been read.
+func _say(lines: Array) -> void:
+	if _box == null:
+		var cl := CanvasLayer.new()
+		cl.layer = 4
+		add_child(cl)
+		_box = ZaMsgBox.new()
+		_box.visible = false
+		cl.add_child(_box)
+	_pages = []
+	for l in lines:
+		_pages.append_array(_box.paginate(_fill(String(l))))
+	if _pages.is_empty():
+		return
+	action_help_off("talk")
+	_play("idle")
+	_busy = true
+	_next_page()
+	while _box.visible and is_inside_tree():
+		await get_tree().process_frame
+	_busy = false
+
+func _next_page() -> void:
+	if _pages.is_empty():
+		_box.visible = false
+		return
+	_box.show_page(_pages.pop_front())
+	se("seq_se_dp_select")
+	_box.visible = true
+
+func _input(e: InputEvent) -> void:
+	if e is InputEventMouseButton and e.device == InputEvent.DEVICE_ID_EMULATION:
+		return
+	if UpdateUI.open or _box == null or not _box.visible:
+		return
+	var tap: bool = (e is InputEventScreenTouch and e.pressed) or (e is InputEventMouseButton and e.pressed) \
+		or e.is_action_pressed("ui_accept")
+	if tap:
+		get_viewport().set_input_as_handled()
+		_next_page()
+
+## Trainers see you from their own sight range (Let's Go's trainer entry, metres) when you're in front of them, walk up,
+## speak, battle (Wayfarer's real-time battle with Let's Go's trainer team).
+func _watch_trainers(dt: float) -> void:
+	if not _watching.is_empty():
+		var n: Dictionary = _watching
+		var q: Vector3 = n.node.position
+		var to := Vector2(pos.x - q.x, pos.z - q.z)
+		if to.length() > 1.2:
+			var step := to.normalized() * 2.4 * dt
+			n.node.position = Vector3(q.x + step.x, height_at(q.x + step.x, q.z + step.y), q.z + step.y)
+			n.node.rotation.y = atan2(to.x, to.y)
+			_npc_anim(n, "walk")
+			return
+		_watching = {}
+		_npc_anim(n, "idle")
+		_talk(n)
+		return
+	for n in people:
+		var p: Dictionary = n.data
+		if not p.has("trainer") or n.fought or (Save.data.get("beaten", []) as Array).has(String(p.trainer.id)):
+			continue
+		var q: Vector3 = n.node.position
+		var to := Vector2(pos.x - q.x, pos.z - q.z)
+		var face := Vector2(sin(n.node.rotation.y), cos(n.node.rotation.y))
+		if to.length() < float(p.trainer.get("sight", 4.0)) + 0.5 and face.dot(to.normalized()) > 0.85:
+			_watching = n
+			_play("idle")
+			Music.play("lge_eye_trainer")
+			return
+
+func _trainer_battle(n: Dictionary) -> void:
+	n.fought = true
+	var tr: Dictionary = (n.data.trainer as Dictionary).duplicate(true)
+	_play("idle")
+	battle = RtBattle.begin_trainer(self, tr, n.node)
+	battle.finished.connect(func(result: String):
+		battle = null
+		if result == "win":
+			var b: Array = Save.data.get("beaten", [])
+			if not b.has(String(tr.id)):
+				b.append(String(tr.id))
+			Save.data["beaten"] = b
+			await _say(n.data.get("lose", []))
+		update_music())
+
+# Legends Z-A's talk prompt (field_action_help_interact_00), as sv_field.gd shows it.
+func action_help(slot: String, label: String, at: Vector3, cb: Callable) -> void:
+	if _ah == null:
+		_ah_layer = CanvasLayer.new()
+		_ah_layer.layer = 45
+		add_child(_ah_layer)
+		_ah = Ui2d.make("field_action_help", "field_action_help_interact_00")
+		_ah_layer.add_child(_ah)
+		_ah_btn = Button.new()
+		_ah_btn.flat = true
+		_ah_btn.focus_mode = Control.FOCUS_NONE
+		var empty := StyleBoxEmpty.new()
+		for st in ["normal", "hover", "pressed", "focus"]:
+			_ah_btn.add_theme_stylebox_override(st, empty)
+		_ah_btn.pressed.connect(func(): if _ah_cb.is_valid() and not _busy: _ah_cb.call())
+		_ah_layer.add_child(_ah_btn)
+	_ah_point = at
+	_ah_cb = cb
+	if _ah_slot == slot:
+		return
+	_ah_slot = slot
+	var tl := _ah.pane("T_action_00")
+	if tl:
+		tl.text = label
+		tl.apply()
+		_ah_w = tl.text_width()
+	for nme in ["T_name_00", "W_bg_01"]:
+		var pn := _ah.pane(nme)
+		if pn:
+			pn.force_hidden = true
+			pn.apply()
+	_ah.visible = true
+	_ah_btn.visible = true
+	_ah.play("in")
+	_ah.play("keep", true)
+	TouchControls.show_chip(slot, label, func(): if _ah_cb.is_valid() and not _busy: _ah_cb.call(), true)
+
+func action_help_off(slot: String) -> void:
+	if TouchControls.has_chip(slot):
+		TouchControls.hide_chip(slot)
+	if _ah_slot != slot:
+		return
+	_ah_slot = ""
+	_ah_cb = Callable()
+	_ah_hide()
+
+func _ah_hide() -> void:
+	if _ah:
+		_ah.visible = false
+		_ah_btn.visible = false
+
+func _ah_place() -> void:
+	if _ah == null or _ah_slot == "":
+		return
+	if cam == null or cam.is_position_behind(_ah_point) or TouchControls.covered():
+		_ah_hide()
+		return
+	var vs := get_viewport().get_visible_rect().size
+	var sc := clampf(minf(vs.x, vs.y) / 1080.0, 0.6, 3.0)
+	var pp := cam.unproject_position(_ah_point)
+	var origin := pp + Vector2(39.0, 68.0) * sc
+	_ah.scale = Vector2.ONE * sc
+	_ah.position = origin - Vector2(960.0, 540.0) * sc
+	_ah.visible = true
+	_ah_btn.visible = true
+	_ah_btn.position = origin + Vector2(-40.0, -44.0) * sc
+	_ah_btn.size = Vector2(_ah_w + 120.0, 88.0) * sc
+
+# --- what RtBattle needs from a field ---------------------------------------------------------------------------------
+
+func blocked_at(x: float, z: float) -> bool:
+	return not walkable(x, z)
+
+func cam_point() -> Vector3:
+	return pos + Vector3(0, CAM_LOOK_UP, 0)
+
+func update_music() -> void:
+	_music_here()
+
+## The chunk (Let's Go piece) under the player: the one whose walk grid says walkable here.
+func zone_here() -> String:
+	if key != "world":
+		return key
+	for id in chunks:
+		var c: Dictionary = chunks[id]
+		var k := _cell(c, pos.x, pos.z)
+		if k >= 0 and (c.walk as PackedByteArray)[k] == 1:
+			return id
+	return ""
+
+func _music_here() -> void:
+	if battle != null:
+		return
+	var z := zone_here()
+	if ZONE_SONGS.has(z):
+		Music.play(ZONE_SONGS[z])
+
+## Platinum / Z-A sound effects the battle asks for by name (Wayfarer's own files under assets/sound/se).
+func se(name: String) -> void:
+	var p := "res://assets/sound/se/%s.wav" % name
+	if not ResourceLoader.exists(p):
+		p = "res://assets/sound/se/%s.ogg" % name
+		if not ResourceLoader.exists(p):
+			return
+	var a := AudioStreamPlayer.new()
+	a.stream = load(p)
+	a.volume_db = linear_to_db(float(Save.settings.get("sfx", 80)) / 100.0)
+	get_tree().root.add_child(a)
+	a.play()
+	a.finished.connect(a.queue_free)
+
+func blackout() -> void:
+	var tw := create_tween()
+	tw.tween_property(_fade, "color:a", 1.0, 0.5)
+	await tw.finished
+	pos = _spawn()
+	pos.y = height_at(pos.x, pos.z)
+	player.position = pos
+	_place_camera(true)
+	await get_tree().create_timer(0.4).timeout
+	tw = create_tween()
+	tw.tween_property(_fade, "color:a", 0.0, 0.5)
+
+## Pokémon models keep their own materials (Shield's and Scarlet's): nothing to swap here.
+func _lit(_pm: Node3D) -> void:
+	pass
+
+# --- wild Pokémon (Let's Go shows them walking about in its tall grass; walking into one starts a battle) -------------
+
+const WILD_MAX := 5
+const WILD_NEAR := 6.0
+const WILD_FAR := 26.0
+
+func _grass_cells_near(r: float) -> Array:
+	var out := []
+	for id in chunks:
+		var c: Dictionary = chunks[id]
+		var d: Dictionary = (c.data as Dictionary)
+		if (d.get("wild", []) as Array).is_empty():
+			continue
+		for rel in d.get("grass", {}):
+			for p in d.grass[rel]:
+				var q := Vector3(p[0], p[1], p[2])
+				var dd := Vector2(q.x - pos.x, q.z - pos.z).length()
+				if dd > WILD_NEAR and dd < r:
+					out.append([q, id])
+	return out
+
+func _wild_tick(dt: float) -> void:
+	for w in _wild.duplicate():
+		if not is_instance_valid(w.node):
+			_wild.erase(w)
+			continue
+		var here: Vector3 = w.node.position
+		if Vector2(here.x - pos.x, here.z - pos.z).length() > WILD_FAR + 12.0:
+			w.node.queue_free()
+			_wild.erase(w)
+			continue
+		if battle == null:
+			_wild_step(w, dt)
+	_wild_t -= dt
+	if _wild_t > 0.0 or _wild_loading or _wild.size() >= WILD_MAX or battle != null:
+		return
+	_wild_t = 1.2
+	var cells := _grass_cells_near(WILD_FAR)
+	if cells.is_empty():
+		return
+	var pick: Array = cells[randi() % cells.size()]
+	var table: Array = ((chunks[pick[1]].data as Dictionary).get("wild", []) as Array)
+	var tot := 0.0
+	for e in table:
+		tot += float(e.weight)
+	var r := randf() * tot
+	for e in table:
+		r -= float(e.weight)
+		if r <= 0.0:
+			_wild_put(e, pick[0])
+			break
+
+func _wild_put(e: Dictionary, spot: Vector3) -> void:
+	_wild_loading = true
+	var dex := int(e.dex)
+	var path: String = await ModelCache.fetch(ModelCache.key_prefer(dex, "sw3"))
+	_wild_loading = false
+	if path == "" or not is_inside_tree():
+		return
+	var pm := PokemonModel.new()
+	add_child(pm)
+	if not pm.load_model(path):
+		pm.queue_free()
+		return
+	var b := pm.visible_aabb()
+	var roll := randi() % 256
+	var sc := BattleRules.world_scale(pm, dex, roll, b)
+	var sp := {"dex": dex, "min": int(e.min), "max": int(e.max), "speed": 1.2}
+	var w := {"node": pm, "sp": sp, "target": spot, "wait": randf_range(0.5, 3.0), "walking": false,
+		"offset": 0.0, "scale": sc, "grow": 0.0, "roll": roll, "h": b.size.y * sc, "home": Vector2(spot.x, spot.z), "home_r": 4.0}
+	pm.scale = Vector3.ONE * 0.001
+	pm.rotation.y = randf() * TAU
+	_wild_anim(w, "field_00")
+	w.offset = -pm.posed_floor() * sc
+	pm.position = spot + Vector3(0, w.offset, 0)
+	_wild.append(w)
+
+func _wild_anim(w: Dictionary, name: String) -> void:
+	var pm: PokemonModel = w.node
+	var ms := pm.motions()
+	if not ms.has(name):
+		name = "field_00" if ms.has("field_00") else "battle_00"
+	if pm.motion != name and ms.has(name):
+		pm.play(name)
+
+func _wild_step(w: Dictionary, dt: float) -> void:
+	var pm: PokemonModel = w.node
+	if w.grow < 1.0:
+		w.grow = minf(1.0, w.grow + dt / 0.4)
+		pm.scale = Vector3.ONE * float(w.scale) * w.grow
+	var here := pm.position - Vector3(0, w.offset, 0)
+	var to_me := Vector2(pos.x - here.x, pos.z - here.z)
+	if to_me.length() < 0.5 + float(w.get("h", 0.5)) * 0.5 and not _busy and not _fading:
+		_wild_meet(w)
+		return
+	if not w.walking:
+		w.wait -= dt
+		if w.wait > 0.0:
+			return
+		for _try in 8:
+			var a := randf() * TAU
+			var r := randf_range(1.0, 3.5)
+			var t := here + Vector3(cos(a) * r, 0, sin(a) * r)
+			if Vector2(t.x, t.z).distance_to(w.home) > float(w.home_r) or not walkable(t.x, t.z):
+				continue
+			w.target = t
+			w.walking = true
+			_wild_anim(w, "field_02")
+			return
+		w.wait = randf_range(1.0, 3.0)
+		return
+	var d := Vector2(w.target.x - here.x, w.target.z - here.z)
+	if d.length() < 0.1:
+		w.walking = false
+		w.wait = randf_range(1.5, 5.0)
+		_wild_anim(w, "field_00")
+		return
+	var step := d.normalized() * minf(float(w.sp.speed) * dt, d.length())
+	var nx := here.x + step.x
+	var nz := here.z + step.y
+	pm.position = Vector3(nx, height_at(nx, nz) + w.offset, nz)
+	pm.rotation.y = lerp_angle(pm.rotation.y, atan2(d.x, d.y), 1.0 - exp(-8.0 * dt))
+
+func _wild_meet(w: Dictionary) -> void:
+	if battle != null:
+		return
+	_wild.erase(w)
+	w.node.scale = Vector3.ONE * float(w.scale)
+	_play("idle")
+	battle = RtBattle.begin(self, w, randi_range(int(w.sp.min), int(w.sp.max)))
+	battle.finished.connect(func(result: String):
+		battle = null
+		var pm: Node3D = w.node
+		if is_instance_valid(pm) and result != "lose":
+			var tw := create_tween()
+			tw.tween_property(pm, "scale", Vector3.ONE * 0.001, 0.4)
+			tw.tween_callback(pm.queue_free)
+		update_music())
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED:

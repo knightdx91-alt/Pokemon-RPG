@@ -45,7 +45,7 @@ func play(seq: String, volume := 127) -> void:
 	var st := AudioStreamOggVorbis.load_from_file(path)
 	if st == null:
 		return
-	var js = JSON.parse_string(FileAccess.get_file_as_string(DIR + name + ".json"))
+	var js = JSON.parse_string(FileAccess.get_file_as_string(path.get_basename() + ".json"))
 	var ls = js.get("loop_start") if js is Dictionary else null
 	st.loop = ls != null
 	if ls != null:
@@ -80,19 +80,26 @@ func _fade_to(level: float) -> void:
 	_tween.tween_property(_player, "volume_db", _gain_db(level), FADE)
 	await _tween.finished
 
+## Songs named "lge_*" are Let's Go's own (the "Pokémon" app's assets, pokemon/assets/v1/music/, tools/lge_music.py).
 func _fetch(name: String) -> String:
-	var ogg := DIR + name + ".ogg"
-	if FileAccess.file_exists(ogg) and FileAccess.file_exists(DIR + name + ".json"):
+	if name.begins_with("lge_"):
+		return await _fetch_from(name, "https://pub-dfcaaedee0214c4c9d3110a38de815f8.r2.dev/pokemon/assets/v1/music/", "user://pk/v1/music/")
+	return await _fetch_from(name, BASE, DIR)
+
+func _fetch_from(name: String, base: String, dir: String) -> String:
+	DirAccess.make_dir_recursive_absolute(dir)
+	var ogg := dir + name + ".ogg"
+	if FileAccess.file_exists(ogg) and FileAccess.file_exists(dir + name + ".json"):
 		return ogg
 	for ext in [".json", ".ogg"]:
 		var http := HTTPRequest.new()
 		add_child(http)
-		http.download_file = DIR + name + ext + ".part"
-		http.request(BASE + name + ext)
+		http.download_file = dir + name + ext + ".part"
+		http.request(base + name + ext)
 		var r: Array = await http.request_completed
 		http.queue_free()
 		if r[0] != HTTPRequest.RESULT_SUCCESS or int(r[1]) != 200:
-			DirAccess.remove_absolute(DIR + name + ext + ".part")
+			DirAccess.remove_absolute(dir + name + ext + ".part")
 			return ""
-		DirAccess.rename_absolute(DIR + name + ext + ".part", DIR + name + ext)
+		DirAccess.rename_absolute(dir + name + ext + ".part", dir + name + ext)
 	return ogg

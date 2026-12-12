@@ -20,8 +20,8 @@ func _start() -> void:
 	tw.tween_property(_logo, "position:y", H * 0.17, 0.35).set_trans(Tween.TRANS_CUBIC)
 	tw.parallel().tween_property(_logo, "scale", Vector2(0.62, 0.62), 0.35)
 	var items: Array = []
-	if FileAccess.file_exists("user://pk_save.json"):
-		items.append(["Continue", _continue, 1])
+	if Save.has_save() and Save.load_game() and String((Save.data.get("location", {}) as Dictionary).get("scene", "")) == "pk_field":
+		items.append(["Continue  ·  %s  ·  %s" % [String(Save.data.get("name", "")), Save.play_time()], _continue, 1])
 	items.append(["New Game", _new_game, 0])
 	_show_list(items)
 
@@ -34,8 +34,11 @@ func _new_game() -> void:
 	_confirm = true
 	_show_list([["Boy", func(): _go("boy"), 0], ["Girl", func(): _go("girl"), 0], ["Go back", _start, 1]])
 
+## A new adventure: Let's Go Eevee's own start (you and Eevee); the rival's name is Let's Go's default for now.
 func _go(g: String) -> void:
-	DirAccess.remove_absolute("user://pk_save.json")
+	Save.new_game("Red" if g == "boy" else "Elaine", g, "Trace", 133, false)
+	Save.data["location"] = {"scene": "pk_field", "inside": "", "name": "Pallet Town"}
+	Save.save_game()
 	var f = load("res://scripts/pk_field.gd")
 	f.start = {"gender": g}
 	get_tree().change_scene_to_file("res://scenes/pk_field.tscn")

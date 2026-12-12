@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+"""Let's Go Eevee's own music -> the "Pokémon" app's assets (music/lge_<name>.ogg + .json).
+
+    python3 tools/lge_music.py <dir with BGM_Common.bnk and the .wem files> <out dir> [vgmstream-cli]
+
+Let's Go's sound is Wwise (bank version 128, bin/sound/NX64/wwise/bank/). Its field music is ONE Music Switch Container in
+BGM_Common.bnk on the state group "bgm_field", whose state values are Let's Go's own place names (FNV-1 32 of the lower-
+cased name, as Wwise hashes names; cracked against guesses): masara (Pallet Town), road1, road2, road4, tokiwa, nibi,
+hanada, kuchiba, tamamushi, shion, silent, annai, ajito, naminori, pokecen, gym, labo (Oak's lab), cycling, game_corner,
++ 14 not yet named. The battle switch ("bgm_battle") has vs_wild, vs_trainer, eye_shisen01, eye_rocket, win_win1..3, none.
+Each state leads to a Music Random/Sequence container -> segments -> tracks -> streamed .wem files (Wwise Opus, fmt 0x3039,
+decoded by vgmstream with FFmpeg). A song = its segments in playlist order, written as one ogg; the loop point in the json
+is after the first segment when that is a short intro (< 6 s), else the whole file loops. The playlist's own loop rules
+aren't decoded: that split is OUR reading, not checked by ear. Event names (Play_BGM_field, Push_BGM_field_to_battle ...)
+are strings in the program (exefs main).
+"""
+import json
+import os
+import struct
+import subprocess
+import sys
+import wave
+
+SONGS = {'masara': 'lge_masara', 'road1': 'lge_road1', 'labo': 'lge_labo', 'pokecen': 'lge_pokecen',
+         'vs_wild': 'lge_vs_wild', 'vs_trainer': 'lge_vs_trainer', 'eye_shisen01': 'lge_eye_trainer',
+         'win_win1': 'lge_win_wild', 'win_win2': 'lge_win_trainer', 'win_win3': 'lge_win_gym'}
+
+
+def fnv1(s):
+    h = 2166136261
+    for c in s.lower().encode():
+        h = (h * 16777619) & 0xffffffff
+        h ^= c
+    return h
+
+
+def hirc(path):
+    b = open(path, 'rb').read()
+    o, objs = 0, {}
+    while o < len(b):
+        tag, sz = b[o:o + 4], struct.unpack_from('<I', b, o + 4)[0]
+        if tag == b'HIRC':
+            cnt, p = struct.unpack_from('<I', b, o + 8)[0], o + 12
+            for _ in range(cnt):
+                t = b[p]
+                ln, oid = struct.unpack_from('<II', b, p + 1)
+                objs[oid] = (t, b[p + 9:p + 5 + ln])
+                p += 5 + ln
+        o += 8 + sz
+    return objs
+
+
+def u32s(body):
+    for sh in range(4):
+        for v in struct.unpack_from('<%dI' % ((len(body) - sh) // 4), body, sh):
+            yield v
+
+
+def state_targets(objs, names):
+    """state name -> the container its leaf in a music switch's decision tree points at (u32 key, u32 node, u16, u16)."""
+    want = {fnv1(n): n for n in names}
+    out = {}
+    for oid, (t, body) in objs.items():
+        if t != 12:
+            continue
+        for off in range(0, len(body) - 8):
+            k, node = struct.unpack_from('<II', body, off)
+            if k in want and node in objs and objs[node][0] == 13:
+                out.setdefault(want[k], node)
+    return out
+
+
+def wems_of(objs, oid, have, seen=None):
+    seen = seen if seen is not None else set()
+    out = []
+    if oid in seen or oid not in objs:
+        return out
+    seen.add(oid)
+    t, body = objs[oid]
+    for v in u32s(body):
+        if t == 11 and v in have and v not in out:
+            out.append(v)
+        elif v in objs and v != oid and objs[v][0] in (10, 11, 13):
+            out += [x for x in wems_of(objs, v, have, seen) if x not in out]
+    return out
+
+
+def main():
+    src, out = sys.argv[1], sys.argv[2]
+    vgm = sys.argv[3] if len(sys.argv) > 3 else 'vgmstream-cli'
+    objs = hirc(os.path.join(src, 'BGM_Common.bnk'))
+    have = {int(f[:-4]) for f in os.listdir(src) if f.endswith('.wem')}
+    targets = state_targets(objs, list(SONGS))
+    os.makedirs(os.path.join(out, 'music'), exist_ok=True)
+    for state, node in targets.items():
+        ids = wems_of(objs, node, have)
+        wavs, lens = [], []
+        for i in ids:
+            w = os.path.join(src, '%d.wav' % i)
+            subprocess.run([vgm, '-i', '-o', w, os.path.join(src, '%d.wem' % i)], capture_output=True, check=True)
+            with wave.open(w) as f:
+                lens.append(f.getnframes() / f.getframerate())
+            wavs.append(w)
+        lst = os.path.join(src, state + '.txt')
+        open(lst, 'w').write(''.join("file '%s'\n" % w for w in wavs))
+        ogg = os.path.join(out, 'music', SONGS[state] + '.ogg')
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', lst, '-c:a', 'libvorbis',
+                        '-q:a', '5', ogg], check=True)
+        loop = round(lens[0], 3) if lens and lens[0] < 6.0 else 0.0
+        json.dump({'loop_start': loop, 'segments': [round(x, 3) for x in lens], 'state': state, 'wem': ids},
+                  open(ogg[:-4] + '.json', 'w'))
+        print(SONGS[state], ids, [round(x, 1) for x in lens], 'loop', loop)
+
+
+if __name__ == '__main__':
+    main()

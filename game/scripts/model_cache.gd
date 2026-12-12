@@ -64,6 +64,14 @@ static func key_for(dex: int, form := 0, shiny := false) -> String:
 				return "%s/%03d_0%s" % [s[0], dex, "s" if shiny else ""]
 	return "%03d_%d%s" % [dex, form, "s" if shiny else ""]
 
+## A species from one source first when it has it (the "Pokémon" app prefers Sword / Shield's models: their motions are
+## Let's Go's own, and they sit in Let's Go's look), else the usual order.
+static func key_prefer(dex: int, source: String, shiny := false) -> String:
+	key_for(dex)
+	if _lists.has(source) and (_lists[source] as Dictionary).has(dex):
+		return "%s/%03d_0%s" % [source, dex, "s" if shiny else ""]
+	return key_for(dex, 0, shiny)
+
 func path_for(key: String) -> String:
 	return DIR + key + ".glb"
 
