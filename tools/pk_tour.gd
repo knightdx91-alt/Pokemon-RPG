@@ -19,6 +19,11 @@ var views := [
 	["south_shore", Vector3(20, 10, 20), Vector3(18, 0, 40)],
 	["low_street", Vector3(15, 1.6, 12), Vector3(24, 1.5, 3)],
 	["route1_people", Vector3(22, 6, -26), Vector3(22, 1.5, -36)],
+	["play_viridian", "play", Vector3(20.0, 0, -60.0)],
+	["play_route2", "play", Vector3(20.0, 0, -100.0)],
+	["play_forest", "play", Vector3(15.0, 0, -160.0)],
+	["play_pewter", "play", Vector3(10.0, 0, -290.0)],
+	["pewter_wide", Vector3(10, 30, -255), Vector3(10, 0, -292)],
 ]
 var vi := 0
 var phase := 0
