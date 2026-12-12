@@ -922,7 +922,7 @@ const LGE_SE := {"seq_se_dp_select": "lge_decide"}
 func se(name: String) -> void:
 	name = String(LGE_SE.get(name, name))
 	if name.begins_with("lge_"):
-		var f := PkAssets.DIR + "sound/" + name + ".ogg"
+		var f := PkAssets.dir() + "sound/" + name + ".ogg"
 		if not FileAccess.file_exists(f):
 			return
 		var s := AudioStreamPlayer.new()
@@ -964,7 +964,7 @@ func _grass_steps(dt: float, want: String) -> void:
 	if _rustle != null:
 		_rustle.queue_free()
 		_rustle = null
-	var f := PkAssets.DIR + "sound/" + want + ".ogg"
+	var f := PkAssets.dir() + "sound/" + want + ".ogg"
 	if want == "" or not FileAccess.file_exists(f):
 		return
 	var st := AudioStreamOggVorbis.load_from_file(f)

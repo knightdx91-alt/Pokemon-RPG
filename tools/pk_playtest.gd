@@ -172,7 +172,7 @@ func _process(dt: float) -> bool:
 			if t > 3.0:
 				note.tree = F._trees.filter(func(x): return Vector2(x.pos.x - 9.03, x.pos.z + 55.53).length() < 0.2)
 				say(not F.walkable(9.03, -55.53), "Viridian's cut tree blocks the way")
-				say(F._ah_slot == "tech", "a \"Chop Down\" prompt shows in front of it")
+				say(F._ah_slot == "tech", "a \"Chop Down\" prompt shows in front of it (slot %s busy %s battle %s pos %s)" % [F._ah_slot, F._busy, F.battle, F.pos])
 				if F._ah_slot == "tech":
 					F._ah_cb.call()
 				next_to(61)

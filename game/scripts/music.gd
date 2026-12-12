@@ -83,7 +83,7 @@ func _fade_to(level: float) -> void:
 ## Songs named "lge_*" are Let's Go's own (the "Pokémon" app's assets, pokemon/assets/v1/music/, tools/lge_music.py).
 func _fetch(name: String) -> String:
 	if name.begins_with("lge_"):
-		return await _fetch_from(name, "https://pub-dfcaaedee0214c4c9d3110a38de815f8.r2.dev/pokemon/assets/v1/music/", "user://pk/v1/music/")
+		return await _fetch_from(name, "https://pub-dfcaaedee0214c4c9d3110a38de815f8.r2.dev/pokemon/assets/v1/music/", PkAssets.dir() + "music/")
 	return await _fetch_from(name, BASE, DIR)
 
 func _fetch_from(name: String, base: String, dir: String) -> String:

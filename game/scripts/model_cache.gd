@@ -79,11 +79,16 @@ static func key_for(dex: int, form := 0, shiny := false) -> String:
 				return "%s/%03d_0%s" % [s[0], dex, "s" if shiny else ""]
 	return "%03d_%d%s" % [dex, form, "s" if shiny else ""]
 
+## Where a key's files live: Let's Go's ("lge/...") in the Pokémon app's asset folder (PkAssets.dir() + "models/", the
+## OBB folder on Android, filled by the download screen), everything else in user://models/v<N>/.
+func _local(key: String) -> String:
+	return PkAssets.dir() + "models/" + key.substr(4) if key.begins_with("lge/") else DIR + key
+
 func path_for(key: String) -> String:
-	return DIR + key + ".glb"
+	return _local(key) + ".glb"
 
 func has(key: String) -> bool:
-	return FileAccess.file_exists(path_for(key)) and FileAccess.file_exists(DIR + key + ".json")
+	return FileAccess.file_exists(path_for(key)) and FileAccess.file_exists(_local(key) + ".json")
 
 ## Start fetching (no-op when cached or already downloading). Listen to `fetched`.
 func request(key: String) -> void:
@@ -93,7 +98,7 @@ func request(key: String) -> void:
 	if _pending.has(key):
 		return
 	_pending[key] = true
-	DirAccess.make_dir_recursive_absolute((DIR + key).get_base_dir())
+	DirAccess.make_dir_recursive_absolute(_local(key).get_base_dir())
 	_fetch(key)
 
 ## Wait for a model (await ModelCache.fetch(key)); returns the local .glb path or "".
@@ -111,7 +116,7 @@ func _fetch(key: String) -> void:
 	var ok := true
 	for ext in [".json", ".glb"]:
 		var http := HTTPRequest.new()
-		http.download_file = DIR + key + ext + ".part"
+		http.download_file = _local(key) + ext + ".part"
 		http.timeout = 60.0
 		add_child(http)
 		var url: String = (LGE_BASE + key.substr(4) if key.begins_with("lge/") else BASE + key) + ext
@@ -123,10 +128,10 @@ func _fetch(key: String) -> void:
 		http.queue_free()
 		if not ok:
 			break
-		DirAccess.rename_absolute(DIR + key + ext + ".part", DIR + key + ext)
+		DirAccess.rename_absolute(_local(key) + ext + ".part", _local(key) + ext)
 	_pending.erase(key)
 	if not ok:
 		for ext in [".json", ".glb"]:
-			DirAccess.remove_absolute(DIR + key + ext + ".part")
-			DirAccess.remove_absolute(DIR + key + ext)
+			DirAccess.remove_absolute(_local(key) + ext + ".part")
+			DirAccess.remove_absolute(_local(key) + ext)
 	fetched.emit(key, path_for(key) if ok else "")
