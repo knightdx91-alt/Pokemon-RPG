@@ -150,8 +150,10 @@ class Writer:
         img.save(os.path.join(self.out, 'tex', name + '.png'), optimize=True)
         self.tex_written.add(name)
 
-    def model(self, data, texs, out_glb, place=None, prefix=''):
-        """A GFBMDL -> glb (world metres). place = (position cm, rotation degrees xyz, scale) of a placed model."""
+    def model(self, data, texs, out_glb, place=None, prefix='', bones=None, shift=None):
+        """A GFBMDL -> glb (world metres). place = (position cm, rotation degrees xyz, scale) of a placed model.
+        bones = only the groups hanging on these bone indices (a kit piece cut out of a town model, tools/kit);
+        shift = metres added to every position (the piece moved to its own origin)."""
         r = sv_fb.root(data)
         tex_names = r.vec_string(2)
         mats = r.vec_table(6)
@@ -165,13 +167,15 @@ class Writer:
         buckets = {}
         for g in r.vec_table(7):
             bi, mi = g.scalar(0, 'I'), g.scalar(1, 'I')
-            if mi >= len(meshes):
+            if mi >= len(meshes) or (bones is not None and bi not in bones):
                 continue
             v, polys = read_mesh(meshes[mi])
             if 0 not in v:
                 continue
             m = pm @ (world[bi] if bi < len(world) else np.eye(4))
             pos = (v[0][:, :3] @ m[:3, :3].T + m[:3, 3]) * CM
+            if shift is not None:
+                pos = pos + np.asarray(shift)
             nrm = v[1][:, :3] @ np.linalg.inv(m[:3, :3]).T if 1 in v else np.tile([0, 1, 0], (len(pos), 1))
             l = np.linalg.norm(nrm, axis=1, keepdims=True); l[l == 0] = 1
             nrm = nrm / l
