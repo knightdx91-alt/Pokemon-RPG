@@ -39,6 +39,7 @@ const MODES := {
 	"FieldTreeShader02": 3, "FieldTreeShader04": 3, "FieldTreeShader05": 3,
 	"FieldGrassShader01": 4, "FieldGrassShader02": 4, "FieldGrassShader04": 5, "FieldGrassShader05": 6,
 	"FieldWindowShader": 7, "FieldWaterShader01": 8, "FieldWaterShader02": 9, "FieldEncGrassShader01": 11,
+	"FieldForestShadowShader": 12,
 }
 
 static func _first(tex: Dictionary, names: Array) -> String:
@@ -135,16 +136,20 @@ static func build(m: Dictionary, A: PkAssets) -> ShaderMaterial:
 		# instead of the picture below them: checked on the model's UVs)
 		sm.set_shader_parameter("uv_a", Vector4(1.0, -1.0, 0.0, 1.0))
 	var cut := 0.0
-	if mode in [3, 4, 5, 6, 11] or sh == "FieldTreeShader01":
+	if mode in [3, 5, 6, 11] or sh == "FieldTreeShader01":
 		cut = 0.5
 		sm.shader = two_sided()
 	if mode in [4, 5, 6, 11]:
 		sm.set_shader_parameter("up_normal", true)
-	if mode in [4, 6]:
+	if mode == 6 or mode == 12:
 		sm.shader = soft()
+	if mode == 12:
+		sm.render_priority = 1
 	elif mode == 0 and (float(fl.get("Transparent", 1.0)) < 1.0 or m.get("cutout", false)):
 		cut = 0.5                       # flower cards, fences with see-through parts: the texture's own alpha
 		sm.shader = two_sided()
+	if mode == 12:
+		cut = 0.01                      # (the soft shader only writes ALPHA when alpha_cut > 0)
 	sm.set_shader_parameter("alpha_cut", cut)
 	if "comlight" in String(tex.get("Texture01", "")):
 		sm.shader = glow()

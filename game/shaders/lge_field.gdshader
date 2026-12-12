@@ -114,9 +114,13 @@ void fragment() {
 			}
 		}
 	} else if (mode == 4) {
+		// FieldGrassShader01 / 02: opaque ground (TextureMap01 / 02 by green_blend). green_hikari ("green light") is a
+		// highlight pattern of blade shapes, not transparency (read as alpha it holed Viridian Forest's floor and edged
+		// Pallet's lawns as rectangles): a faint lift where it's set (strength OURS).
 		float g = texture(m1, v_world.xz * 0.05).r;
 		col = mix(texture(t0, u0).rgb, has_t1 ? texture(t1, u0).rgb : texture(t0, u0).rgb, g);
-		alpha = texture(m0, u1).a;
+		col *= 1.0 + texture(m0, u1).a * 0.08;
+		alpha = 1.0;
 	} else if (mode == 5) {
 		vec4 a = texture(t0, u0);
 		alpha = a.a;
@@ -142,6 +146,12 @@ void fragment() {
 		vec4 a = texture(t0, u0);
 		alpha = a.a;
 		col = a.rgb + light_color * texture(t1, u0).r;
+	} else if (mode == 12) {
+		// FieldForestShadowShader: Viridian Forest's canopy shadow, a white texture whose alpha is the shade; drawn as a
+		// translucent dark overlay (darkness OURS)
+		col = shadow_color * 0.35;
+		alpha = texture(t0, u0).a * 0.6;
+		vc = vec4(1.0);
 	} else if (mode == 9) {
 		vec4 a = texture(t0, u0 + scroll.xy * TIME * 0.02);
 		col = vec3(1.0);
