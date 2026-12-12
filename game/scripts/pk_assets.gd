@@ -169,6 +169,8 @@ func plan(check := false, on_check := Callable()) -> Array:
 	var i := 0
 	for rel in files:
 		i += 1
+		if on_demand(rel):
+			continue
 		if not _have(rel):
 			want.append(rel)
 		elif verify and _sha1(dir() + rel) != String(files[rel].get("sha1", "")):
@@ -182,6 +184,11 @@ func plan(check := false, on_check := Callable()) -> Array:
 		if f:
 			f.store_string("ok")
 	return want
+
+## Files fetched only when needed, not on the download screen: shiny Pokémon models (models/<dex>_0s.*; ModelCache
+## downloads one the first time a shiny is met).
+static func on_demand(rel: String) -> bool:
+	return rel.begins_with("models/") and rel.get_basename().ends_with("s")
 
 func bytes_of(rels: Array) -> int:
 	var n := 0

@@ -63,7 +63,11 @@ var _sounds := {}
 ## Let's Go's own music (Wwise BGM_Common: the field switch's states masara / road1 / labo / pokecen ..., the battle
 ## switch's vs_wild / vs_trainer, the win segments), rendered by tools/lge_music.py.
 const ZONE_SONGS := {"town001": "lge_masara", "road001": "lge_road1", "t001r01": "lge_masara", "t001r02": "lge_masara",
-	"t001r03": "lge_labo"}
+	"t001r03": "lge_labo", "town002": "lge_tokiwa", "road002_1": "lge_road1", "road002_2": "lge_road1",
+	"r002g01": "lge_road1", "r002g02": "lge_road1", "r002g03": "lge_road1", "r002r01": "lge_road1",
+	"forest001": "lge_road2", "road003": "lge_road2", "road004_1": "lge_road2", "town003": "lge_nibi"}
+## Buildings by kind (a room's name ends in it): Centers, Gyms, Marts; houses take their town's song (t00N -> town00N).
+const KIND_SONGS := {"pc01": "lge_pokecen", "gym": "lge_gym"}
 const BATTLE_SONGS := {"wild": "lge_vs_wild", "trainer": "lge_vs_trainer", "gym": "lge_vs_trainer",
 	"win_wild": "lge_win_wild", "win_trainer": "lge_win_trainer"}
 var _music_t := 0.0
@@ -90,14 +94,14 @@ func _ready() -> void:
 		s = _load_save()
 	gender = String(s.get("gender", "boy"))
 	key = String(s.get("map", "world"))
-	if key != "world" and not ROOMS.has(key):
+	if key != "world" and not FileAccess.file_exists(PkAssets.dir() + key + "/map.json"):
 		key = "world"
 	inside = "" if key == "world" else key
 	A.progress.connect(func(d, t): _label.text = ("Downloading Kanto… %d / %d" % [d, t]) if t > 0 and d < t else "")
 	if not await A.load_manifest():
 		_label.text = "Couldn't reach the game's files. Connect to the internet and try again."
 		return
-	await A.fetch(["world/index.json", "tex/", "chara/", "sound/"] + ROOMS.map(func(r): return r + "/"))
+	await A.fetch(["world/index.json", "tex/", "chara/", "sound/"])
 	var j = JSON.parse_string(FileAccess.get_file_as_string(A.path("world/index.json")))
 	if typeof(j) != TYPE_DICTIONARY:
 		_label.text = "The world didn't load."
@@ -473,6 +477,9 @@ func _check_doors(moving: Vector3) -> void:
 		if Vector2(pos.x - _arrived.x, pos.z - _arrived.z).length() > 0.6:
 			_arrived = Vector3.INF
 		return
+	var dz := signf(moving.z) if absf(moving.z) > 0.3 else 0.0
+	if dz == 0.0:
+		return
 	for d in _doors():
 		var dp := Vector3(d.pos[0], 0, d.pos[2])
 		if Vector2(dp.x - pos.x, dp.z - pos.z).length() > 1.1:
@@ -481,14 +488,16 @@ func _check_doors(moving: Vector3) -> void:
 		if dest == "":
 			continue
 		if key == "world":
-			if moving.z < -0.3 and ROOMS.has(dest):     # walking north into the door
+			# into a building: walking toward its door (north into town buildings; either way into a gate)
+			if rooms().has(dest) and (dp.z - pos.z) * dz > -0.2:
 				se("lge_door_open")
-				_go(dest, _room_arrival(dest), PI)
+				_go(dest, _room_arrival(dest, _area_at(dp), dz), PI if dz < 0.0 else 0.0)
 				return
-		elif dest.begins_with("area"):
-			if moving.z > 0.3:                          # out through the mat
+		elif _is_outside(dest):
+			# out: walking through the exit away from the room's middle (south out of a house; a gate's far side too)
+			if (dp.z - _room_middle_z()) * dz > 0.0:
 				se("lge_door_close")
-				_go("world", _town_arrival(key), 0.0)
+				_go("world", _town_arrival(key, dest, dp, dz), 0.0 if dz > 0.0 else PI)
 				return
 		elif dest == key:
 			for o in map.get("doors", []):
@@ -497,23 +506,74 @@ func _check_doors(moving: Vector3) -> void:
 					_go(key, Vector3(o.pos[0], 0, o.pos[2] + 1.0), 0.0)
 					return
 
-func _room_arrival(room: String) -> Vector3:
+static func _is_outside(dest: String) -> bool:
+	return dest.begins_with("area") or dest == "forest"
+
+func rooms() -> Array:
+	return index.get("rooms", ROOMS)
+
+## The Let's Go area of the world chunk a point is in ("area02", "forest" ...).
+func _area_at(p: Vector3) -> String:
+	var any := ""
+	for id in chunks:
+		var c: Dictionary = chunks[id]
+		var k := _cell(c, p.x, p.z)
+		if k < 0:
+			continue
+		var ar := String((index.chunks.get(id, {}) as Dictionary).get("area", ""))
+		if int((c.walk as PackedByteArray)[k]) >= 1:
+			return ar                    # the chunk you're standing on (grids overlap at their edges)
+		if any == "":
+			any = ar
+	return any
+
+func _room_middle_z() -> float:
+	var ds: Array = map.get("doors", [])
+	var outs := ds.filter(func(d): return _is_outside(String(d.get("dest", ""))))
+	if outs.size() < 2:
+		return -1e6 if outs.is_empty() else float(outs[0].pos[2]) - 3.0     # one exit: the room lies north of it
+	var z := 0.0
+	for d in outs:
+		z += float(d.pos[2])
+	return z / outs.size()
+
+## Into a room: at its exit toward the area you came from, one step in, the way you were walking.
+func _room_arrival(room: String, from_area := "", dz := -1.0) -> Vector3:
 	var j = JSON.parse_string(FileAccess.get_file_as_string(A.path(room + "/map.json")))
 	if typeof(j) == TYPE_DICTIONARY:
+		var best = null
 		for d in j.get("doors", []):
-			if String(d.get("dest", "")).begins_with("area"):
-				return Vector3(d.pos[0], 0, d.pos[2] - 1.3)
+			var dd := String(d.get("dest", ""))
+			if _is_outside(dd) and (best == null or dd == from_area):
+				best = d
+		if best != null:
+			return Vector3(best.pos[0], 0, best.pos[2] + 1.3 * signf(dz if dz != 0.0 else -1.0))
 	return Vector3.ZERO
 
-func _town_arrival(room: String) -> Vector3:
+## Out of a room through an exit into `area`: the world door of this room in that area nearest `near` (a gate has one
+## on each side), one step on the way you were walking.
+func _town_arrival(room: String, area := "", near := Vector3.INF, dz := 1.0) -> Vector3:
+	var best := Vector3.INF
+	var bestd := INF
 	for id in index.get("chunks", {}):
-		if (index.chunks[id].get("doors", []) as Array).has(room):
-			var j = JSON.parse_string(FileAccess.get_file_as_string(A.path("world/%s/chunk.json" % id)))
-			if typeof(j) == TYPE_DICTIONARY:
-				for d in j.get("doors", []):
-					if String(d.get("dest", "")) == room:
-						return Vector3(d.pos[0], 0, d.pos[2] + 1.3)
-	return _spawn()
+		var c: Dictionary = index.chunks[id]
+		if not (c.get("doors", []) as Array).has(room):
+			continue
+		if area != "" and String(c.get("area", "")) != area:
+			continue
+		var j = JSON.parse_string(FileAccess.get_file_as_string(A.path("world/%s/chunk.json" % id)))
+		if typeof(j) != TYPE_DICTIONARY:
+			continue
+		for d in j.get("doors", []):
+			if String(d.get("dest", "")) == room:
+				var p := Vector3(d.pos[0], 0, d.pos[2])
+				var k := 0.0 if near == Vector3.INF else p.distance_to(near)
+				if k < bestd:
+					bestd = k
+					best = p
+	if best == Vector3.INF:
+		return _spawn()
+	return best + Vector3(0, 0, 1.3 * signf(dz))
 
 func _go(to: String, at: Vector3, face: float) -> void:
 	_fading = true
@@ -728,6 +788,26 @@ func _talk(n: Dictionary) -> void:
 	await _say(lines)
 	_npc_anim(n, "idle")
 	_talk_with = null
+	match String(p.get("action", "")):
+		"heal":       # the Center's nurse: party restored, Let's Go's healing jingle
+			_busy = true
+			for m in Save.data.get("party", []):
+				m.hp = int(Save.stats(m).hp)
+				m.status = ""
+				for mv in m.get("moves", []):
+					mv.pp = int(Save.moves.get(str(int(mv.id)), {}).get("pp", 10))
+			Music.pause(true)
+			se("lge_heal")
+			await get_tree().create_timer(3.0).timeout
+			Music.pause(false)
+			_busy = false
+			await _say(p.get("after", []))
+			Save.save_game()
+		"shop":       # the Mart's clerk: Wayfarer's Z-A shop
+			_busy = true
+			var m := ZaMenu.open_shop(self, p.get("shop", [4, 17]))
+			await m.closed
+			_busy = false
 	if not tr.is_empty() and not n.fought and not (Save.data.get("beaten", []) as Array).has(String(tr.id)):
 		_trainer_battle(n)
 
@@ -913,6 +993,15 @@ func _music_here() -> void:
 	var z := zone_here()
 	if ZONE_SONGS.has(z):
 		Music.play(ZONE_SONGS[z])
+		return
+	for k in KIND_SONGS:
+		if z.ends_with(k) and z != "":
+			Music.play(KIND_SONGS[k])
+			return
+	if z.length() >= 4 and z.begins_with("t0"):          # a house: its town's song (t003r01 -> town003)
+		var town := "town" + z.substr(1, 3)
+		if ZONE_SONGS.has(town):
+			Music.play(ZONE_SONGS[town])
 
 ## Platinum / Z-A sound effects the battle asks for by name (Wayfarer's own files under assets/sound/se).
 ## Let's Go's own sounds (tools/lge_sounds.py, sound/lge_*.ogg in this app's assets) by name; Wayfarer's battle code asks

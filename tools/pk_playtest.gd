@@ -203,6 +203,58 @@ func _process(dt: float) -> bool:
 				F._technique_prompt()
 				say(F._ah_slot != "tech", "Rattata (Normal) doesn't qualify: no prompt")
 				SV.data.party = note.party
+				put(15.03, -109.6, PI)        # Route 2, south of the gate into Viridian Forest
+				next_to(70)
+		70:  # Route 2's gate, walked straight through into Viridian Forest
+			if t > 2.0 and t < 2.1:
+				Input.action_press("ui_up")
+			if F.key == "r002g01" and not note.has("gate"):
+				note.gate = true
+				say(true, "walking north into Route 2's gate puts you inside it")
+			if note.has("gate") and F.key == "world" and F.pos.z < -137.0:
+				Input.action_release("ui_up")
+				say(F._area_at(F.pos) == "forest", "walking on through the gate's far side comes out in Viridian Forest (z %.1f)" % F.pos.z)
+				next_to(71)
+			elif t > 25.0:
+				Input.action_release("ui_up")
+				say(false, "through Route 2's gate into Viridian Forest (key %s, pos %s)" % [F.key, F.pos])
+				next_to(71)
+		71:
+			if t > 2.5:
+				say(MU.current == "lge_road2", "Viridian Forest plays a route theme for now (%s)" % MU.current)
+				put(10.0, -290.0, PI)
+				next_to(72)
+		72:
+			if t > 3.0:
+				say(MU.current == "lge_nibi", "Pewter City plays Let's Go's Pewter theme (%s)" % MU.current)
+				put(3.96, -283.9, PI)
+				Input.action_press("ui_up")
+				next_to(73)
+		73:
+			if F.key == "t003pc01":
+				Input.action_release("ui_up")
+				if t > 3.0:
+					say(MU.current == "lge_pokecen", "Pewter's Pokémon Center: Let's Go's Center theme (%s)" % MU.current)
+					for m in SV.data.party:
+						m.hp = 1
+					var nurse = null
+					for n in F.people:
+						if String(n.data.get("role", "")) == "nurse":
+							nurse = n
+					say(nurse != null, "the nurse is behind the counter")
+					if nurse != null:
+						F._talk(nurse)
+					next_to(74)
+			elif t > 15.0:
+				Input.action_release("ui_up")
+				say(false, "into Pewter's Pokémon Center (key %s)" % F.key)
+				next_to(11)
+		74:
+			if F._box != null and F._box.visible:
+				F._next_page()
+			if t > 8.0:
+				var m: Dictionary = SV.data.party[0]
+				say(int(m.hp) == int(SV.stats(m).hp), "talking to her heals the party (%d / %d)" % [int(m.hp), int(SV.stats(m).hp)])
 				next_to(11)
 		11:  # into Oak's lab through its door
 			if t > 3.0 and F.battle == null:

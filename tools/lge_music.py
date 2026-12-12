@@ -22,6 +22,7 @@ import sys
 import wave
 
 SONGS = {'masara': 'lge_masara', 'road1': 'lge_road1', 'labo': 'lge_labo', 'pokecen': 'lge_pokecen',
+         'road2': 'lge_road2', 'road4': 'lge_road4', 'tokiwa': 'lge_tokiwa', 'nibi': 'lge_nibi', 'gym': 'lge_gym',
          'vs_wild': 'lge_vs_wild', 'vs_trainer': 'lge_vs_trainer', 'eye_shisen01': 'lge_eye_trainer',
          'win_win1': 'lge_win_wild', 'win_win2': 'lge_win_trainer', 'win_win3': 'lge_win_gym'}
 
@@ -85,11 +86,35 @@ def wems_of(objs, oid, have, seen=None):
     return out
 
 
+# one-off jingles: event name (exefs strings) -> our name; event -> its Play action -> the jingle's streamed .wem
+JINGLES = {'lge_heal': 'Play_jingle_kaifuku', 'lge_item_get': 'Play_Jingle_item_get', 'lge_badge_get': 'Play_Jingle_gym_batch_get'}
+
+
+def jingles(src, out, vgm, objs, have):
+    for name, ev in JINGLES.items():
+        t, body = objs[fnv1(ev)]
+        ids = []
+        for a in struct.unpack_from('<%dI' % body[0], body, 1):
+            for v in u32s(objs[a][1]):
+                if v in objs:
+                    ids += [x for x in wems_of(objs, v, have) if x not in ids]
+        if not ids:
+            print(name, 'no media')
+            continue
+        w = os.path.join(src, '%d.wav' % ids[0])
+        subprocess.run([vgm, '-o', w, os.path.join(src, '%d.wem' % ids[0])], capture_output=True, check=True)
+        ogg = os.path.join(out, 'sound', name + '.ogg')
+        os.makedirs(os.path.dirname(ogg), exist_ok=True)
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', w, '-c:a', 'libvorbis', '-q:a', '5', ogg], check=True)
+        print(name, ids[0])
+
+
 def main():
     src, out = sys.argv[1], sys.argv[2]
     vgm = sys.argv[3] if len(sys.argv) > 3 else 'vgmstream-cli'
     objs = hirc(os.path.join(src, 'BGM_Common.bnk'))
     have = {int(f[:-4]) for f in os.listdir(src) if f.endswith('.wem')}
+    jingles(src, out, vgm, objs, have)
     targets = state_targets(objs, list(SONGS))
     os.makedirs(os.path.join(out, 'music'), exist_ok=True)
     for state, node in targets.items():

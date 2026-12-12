@@ -39,13 +39,38 @@ ROLE_MODEL = {'youngf': 'tr0060_00_youngf', 'youngm': 'tr0059_00_youngm', 'fat':
 CLASS_MODEL = {'Youngster': 'tr0027_00_shortpants', 'Bug Catcher': 'tr0026_00_bugcatcher', 'Lass': 'tr0028_00_miniskirt',
                'Hiker': 'tr0032_00_wondervogel', 'Camper': 'tr0034_00_boyscout', 'Picnicker': 'tr0035_00_girlscout'}
 # Let's Go's areas -> the places converted so far: zone (text file, placement zone path), chunk / room
-PLACES = [
-    ('town001', 'bin/field/model/area02/town001_00_zone.gfbcol', 'world/town001/chunk.json'),
-    ('road001', 'bin/field/model/area02/road001_00_zone.gfbcol', 'world/road001/chunk.json'),
-    ('t001r0101', 'bin/field/model/t001r01/t001r0101_00_zone.gfbcol', 't001r01/map.json'),
-    ('t001r0201', 'bin/field/model/t001r02/t001r0201_00_zone.gfbcol', 't001r02/map.json'),
-    ('t001r0301', 'bin/field/model/t001r03/t001r0301_00_zone.gfbcol', 't001r03/map.json'),
-]
+# Mart stock by town (item ids of the game's item table, as The Wayfarer's Road's Kanto Marts; Let's Go's own lists
+# aren't decoded): Viridian, Pewter
+MART = {'t002': [4, 17, 18, 22, 21], 't003': [4, 17, 18, 22, 21, 19, 20]}
+
+
+def places(out):
+    """Every converted world chunk (world/index.json) and room: (zone, its placement zone path, the json to fill)."""
+    idx = json.load(open(os.path.join(out, 'world/index.json')))
+    pl = [(cid, 'bin/field/model/%s/%s_00_zone.gfbcol' % (c['area'], cid), 'world/%s/chunk.json' % cid)
+          for cid, c in idx['chunks'].items()]
+    for room in sorted(os.listdir(out)):
+        mp = os.path.join(out, room, 'map.json')
+        if os.path.isfile(mp):
+            m = json.load(open(mp))
+            stems = [os.path.basename(pc['file'])[:-4] for pc in m.get('pieces', [])]      # <room>NN_00 / <room>_00
+            if stems:            # people of the first floor (one map.json per building for now)
+                fl = stems[0][:-3]
+                pl.append((fl, 'bin/field/model/%s/%s_00_zone.gfbcol' % (room, fl), '%s/map.json' % room))
+    return pl
+
+
+def role_model(romfs, role):
+    """Let's Go's own model for a speaker role: ROLE_MODEL, else the trainer pack whose name ends with the role."""
+    if role in ROLE_MODEL:
+        return ROLE_MODEL[role]
+    d = os.path.join(romfs, 'bin/archive/chara/data/tr')
+    for f in sorted(os.listdir(d)):
+        if f.endswith('_00_%s.gfpak' % role):
+            return f[:-6]
+    return None
+
+
 SKIP = re.compile(r'_(kanban|post|tv|game|bg|map|photo|zukan|ball|poster|pc|machine|book|8rom)_')
 # Oak isn't in his lab at the start of Let's Go (he's out on Route 1); the owner asked for him there: a story line of
 # his own stands in until the new story text exists.
@@ -104,7 +129,7 @@ def main():
     lay = lge_field.layout()
     zt = lge_field.zone_table(romfs)
     models = set()
-    for zone, zpath, rel in PLACES:
+    for zone, zpath, rel in places(out):
         dst = os.path.join(out, rel)
         if not os.path.isfile(dst):
             print('skip (not converted):', rel)
@@ -124,8 +149,30 @@ def main():
                 if flags == 0 and not zone.startswith('t0'):
                     continue                     # outdoors: shown only by story scripts
                 spots.append((pos, rot[1]))
+        # staff: the Center's counter spots are Let's Go's nurse (800, 350) and Chansey (915, 300); the Mart's clerk stands
+        # behind the counter at (225, 450). Their lines are common text, not the room's, so the spots are taken here.
+        if zone.endswith('pc01'):
+            pc = dict(read_text(os.path.join(textdir, 'pokemoncenter.dat'), os.path.join(textdir, 'pokemoncenter.tbl')))
+            for (sp, rot) in list(spots):
+                if abs(sp[0] - 800) < 30 and abs(sp[2] - 350) < 30 and not any(p.get('action') == 'heal' for p in people):
+                    people.append({'pos': to_w(sp), 'heading': 0.0, 'model': 'chara/npc_tr0069_00_pc.glb', 'role': 'nurse',
+                                   'action': 'heal', 'lines': pages(pc.get('msg_pokecen_kaifuku_01_01b', '')) +
+                                   pages(pc.get('msg_pokecen_kaifuku_02_02', '')),
+                                   'after': pages(pc.get('msg_pokecen_kaifuku_02_03', '')) +
+                                   pages(pc.get('msg_pokecen_kaifuku_02_04', ''))})
+                    models.add('tr0069_00_pc')
+            spots = [(sp, r) for sp, r in spots if not ((abs(sp[0] - 800) < 30 and abs(sp[2] - 350) < 30) or
+                                                        (abs(sp[0] - 915) < 30 and abs(sp[2] - 300) < 30))]
+        if zone.endswith('fs01'):
+            for (sp, rot) in list(spots):
+                if abs(sp[0] - 225) < 30 and abs(sp[2] - 450) < 30:
+                    people.append({'pos': to_w(sp), 'heading': rot, 'model': 'chara/npc_tr0071_00_clerkm.glb',
+                                   'role': 'clerk', 'action': 'shop', 'shop': MART.get(zone[:4], MART['t002']),
+                                   'lines': []})
+                    models.add('tr0071_00_clerkm')
+            spots = [(sp, r) for sp, r in spots if not (abs(sp[0] - 225) < 30 and abs(sp[2] - 450) < 30)]
         for (role, lines), (pos, hd) in zip(roles(textdir, zone), spots):
-            mdl = ROLE_MODEL.get(role)
+            mdl = role_model(romfs, role)
             if not mdl:
                 continue
             people.append({'pos': to_w(pos), 'heading': hd, 'model': 'chara/npc_%s.glb' % mdl, 'role': role,

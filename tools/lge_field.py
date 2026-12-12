@@ -297,7 +297,7 @@ def convert_piece(romfs, out, area, piece, offset, W, area_tex, bm, bm_tex):
         if not len(t) or not names:
             continue
         v = v + off
-        if any(n in ('col_ground', 'col_grass', 'col_sea', 'col_sand', 'col_tile', 'col_water') for n in names) \
+        if any(n in ('col_ground', 'col_grass', 'col_sea', 'col_sand', 'col_tile', 'col_water', 'col_woods') for n in names) \
                 and not any(n in ('col_wall', 'col_sky') for n in names):
             for n in names:
                 if n not in attr_names:
@@ -524,6 +524,8 @@ def convert_room(romfs, out, key):
     info = {'name': key, 'interior': True, 'pieces': [], 'doors': [], 'decor': [], 'people': [], 'spots': []}
     fv, ft, fa, wv, wt, attr_names = [], [], [], [], [], []
     floors = sorted(glob.glob(os.path.join(romfs, 'bin/field/model', key, key + '[0-9][0-9]_00.gfbmdl')))
+    if not floors:                     # Centers / Marts: one floor named <key>_00
+        floors = sorted(glob.glob(os.path.join(romfs, 'bin/field/model', key, key + '_00.gfbmdl')))
     for fi, mp in enumerate(floors):
         stem = os.path.basename(mp)[:-7]
         ids = W.model(open(mp, 'rb').read(), texs, os.path.join(md, stem + '.glb'))
@@ -594,7 +596,22 @@ if __name__ == '__main__':
     romfs, out = sys.argv[1], sys.argv[2]
     areas = sys.argv[3:] or ['area02']
     convert_world(romfs, out, areas)
-    for room in ROOMS:
-        if os.path.isdir(os.path.join(romfs, 'bin/field/model', room)):
+    # every building a converted chunk's door leads to (and that's on disk), listed in world/index.json "rooms"
+    ip = os.path.join(out, 'world/index.json')
+    idx = json.load(open(ip))
+    want = set(ROOMS)
+    for cid in idx['chunks']:
+        for d in json.load(open(os.path.join(out, 'world', cid, 'chunk.json'))).get('doors', []):
+            if d.get('dest') and not d['dest'].startswith('area') and d['dest'] != 'forest':
+                want.add(d['dest'])
+    rooms = []
+    for room in sorted(want):
+        if os.path.isdir(os.path.join(romfs, 'bin/field/model', room)) and \
+                os.path.isfile(os.path.join(romfs, 'bin/archive/field', room + '.gfpak')):
             convert_room(romfs, out, room)
+            rooms.append(room)
+        else:
+            print('room not on disk (skipped):', room)
+    idx['rooms'] = rooms
+    json.dump(idx, open(ip, 'w'), separators=(',', ':'))
     manifest(out)
