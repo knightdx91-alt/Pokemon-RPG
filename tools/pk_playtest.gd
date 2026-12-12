@@ -775,6 +775,44 @@ func _process(dt: float) -> bool:
 				F._busy = false
 				SV.data["badges"] = []
 				SV.data["beaten"] = []
+				F._go("s001r01", Vector3(0, 0, 2.0), PI)
+				next_to(170)
+		170:  # GO Park: the lobby's north door into the park, wild Pokémon there, the gate back out
+			if F.key == "world" and not note.has("golobby") and t > 1.0:
+				note.golobby = true
+				F._go("s001r01", Vector3(0, 0, 2.0), PI)
+			elif F.key == "s001r01" and F._ready_done and t > 2.0:
+				put(0.0, -13.6, PI)
+				Input.action_press("ui_up")
+				next()
+			elif t > 30.0:
+				say(false, "into the GO Park lobby (key %s)" % F.key)
+				next_to(11)
+		171:
+			if F.key == "gogo_park":
+				Input.action_release("ui_up")
+				if F._ready_done and t > 1.0:
+					say(true, "the lobby's north door leads into GO Park")
+					next()
+			elif t > 12.0:
+				Input.action_release("ui_up")
+				say(false, "the lobby's north door leads into GO Park (key %s, pos %s)" % [F.key, str(F.pos)])
+				next_to(11)
+		172:
+			if t > 10.0:
+				say(F._wild.size() > 0, "GO Park has Pokémon walking about (%d)" % F._wild.size())
+				say(MU.current == "lge_go_park", "GO Park plays Let's Go's GO Park theme (%s)" % MU.current)
+				put(33.0, 62.4, 0.0)
+				Input.action_press("ui_down")
+				next()
+		173:
+			if F.key == "s001r01":
+				Input.action_release("ui_down")
+				say(true, "GO Park's gate leads back to the lobby")
+				next_to(11)
+			elif t > 12.0:
+				Input.action_release("ui_down")
+				say(false, "GO Park's gate leads back to the lobby (key %s, pos %s)" % [F.key, str(F.pos)])
 				next_to(11)
 			elif F.key == "r008u01":
 				Input.action_release("ui_right")

@@ -64,7 +64,7 @@ var _wild_loading := false
 var _sounds := {}
 ## Let's Go's own music (Wwise BGM_Common: the field switch's states masara / road1 / labo / pokecen ..., the battle
 ## switch's vs_wild / vs_trainer, the win segments), rendered by tools/lge_music.py.
-const ZONE_SONGS := {"town001": "lge_masara", "road001": "lge_road1", "t001r01": "lge_masara", "t001r02": "lge_masara",
+const ZONE_SONGS := {"gogo_park": "lge_go_park", "gogo_play": "lge_go_park", "town001": "lge_masara", "road001": "lge_road1", "t001r01": "lge_masara", "t001r02": "lge_masara",
 	"t001r03": "lge_labo", "town002": "lge_tokiwa", "road002_1": "lge_road1", "road002_2": "lge_road1",
 	"r002g01": "lge_road1", "r002g02": "lge_road1", "r002g03": "lge_road1", "r002r01": "lge_road1",
 	"forest001": "lge_road2", "road003": "lge_road2", "road004_1": "lge_road2", "town003": "lge_nibi",

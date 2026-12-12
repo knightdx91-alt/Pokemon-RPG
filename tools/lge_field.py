@@ -524,6 +524,23 @@ def walk_grid(fv, ft, fa, attrs, wv, wt, cell=0.25, radius=0.3, jt=None, st=None
 # both tunnels share coordinates, so they'd need to be separate rooms).
 ROOM_FLOORS = {'com_chika': ['underground02_00'], 'com_chika2': ['underground01_00']}
 ROOM_SRC = {'com_chika2': 'com_chika'}        # Route 7 <-> 8's tunnel: its own room, from the same files
+# GO Park (Fuchsia): Let's Go walks you from the lobby's reception (s001r01) into the park (gogo_park) and the play area
+# (gogo_play) by script, so these doors are OURS: two on the lobby's north wall, a gate back on each park's south edge.
+EXTRA_DOORS = {
+    's001r01': [{'pos': [0.0, 0.0, -15.3], 'dest': 'gogo_park', 'to': [33.0, 0.0, 61.5]},
+                {'pos': [8.0, 0.0, -15.3], 'dest': 'gogo_play', 'to': [30.0, 0.0, 46.5]}],
+    'gogo_park': [{'pos': [33.0, 0.0, 63.1], 'dest': 's001r01', 'to': [0.0, 0.0, -14.0]}],
+    'gogo_play': [{'pos': [30.0, 0.0, 48.2], 'dest': 's001r01', 'to': [8.0, 0.0, -14.0]}],
+}
+# GO Park holds Pokémon brought over from Pokémon GO in Let's Go; here it's a wild park of Kanto favourites (OURS: species,
+# weights and levels).
+EXTRA_WILD = {
+    'gogo_park': [{'dex': d, 'weight': w, 'min': 20, 'max': 30} for d, w in
+                  ((1, 6), (4, 6), (7, 6), (25, 10), (133, 10), (147, 4), (129, 10), (52, 10), (39, 10), (35, 8), (113, 2),
+                   (131, 2), (143, 2), (137, 2), (138, 3), (140, 3), (142, 1), (123, 3), (127, 3), (128, 3))],
+    'gogo_play': [{'dex': d, 'weight': w, 'min': 15, 'max': 25} for d, w in
+                  ((25, 20), (133, 20), (16, 15), (19, 15), (10, 10), (13, 10), (43, 10))],
+}
 ROOM_DEST = {('r007u01', 'com_chika'): 'com_chika2', ('r008u01', 'com_chika'): 'com_chika2'}
 
 
@@ -623,6 +640,10 @@ def convert_room(romfs, out, key):
     FT = np.concatenate(ft) if ft else np.zeros((0, 3), int)
     WT = np.concatenate(wt) if wt else np.zeros((0, 3), int)
     RST = np.concatenate(rst) if rst else np.zeros((0, 3), int)
+    for d in EXTRA_DOORS.get(key, []):
+        info['doors'].append(dict(d, rot=[0, 0, 0], floor=0))
+    if key in EXTRA_WILD and info.get('floors'):
+        info['floors'][0]['wild'] = EXTRA_WILD[key]
     info['walk'] = walk_grid(FV, FT, fa, attr_names, WV, WT, radius=0.25, st=RST)
     info['light'] = lights(romfs, 'room')
     info['materials'] = W.mats

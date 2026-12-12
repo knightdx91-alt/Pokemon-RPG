@@ -1945,6 +1945,12 @@ git works).
   kind. Locks: Viridian Gym 7 Badges (ours), the League 8, each Elite Four room's far door until beaten. pk_field
   `_add_story_people` (needs / leaves / if_partner), `_door_locked`, `_story_win` (Save.data.badges names), Hall of
   Fame -> home. Not yet: outdoor rival scenes (Route 22 / 24, S.S. Anne), Blue, Lorelei's Celadon scene, rematch teams.
+- GO Park (0.1.12): Fuchsia's GO Park building door leads to its lobby s001r01 (Let's Go's own door); Let's Go moves you
+  from the reception into the park (gogo_park) and the play area (gogo_play) by script, so lge_field `EXTRA_DOORS` adds
+  OUR doors (lobby north wall (0, -15.3) -> park, (8, -15.3) -> play area; gates back at (33, 63.1) / (30, 48.2), clear of
+  the blocked middle of the park's south edge and inside the play area's fence) and `EXTRA_WILD` an OUR table of Kanto
+  favourites (Lv. 20-30 / 15-25), spawned like a cave floor. Music: Wwise state go_park. Placement section 5 flowers
+  of the two parks aren't drawn (rooms don't read decor). lge_people now skips NPC models already converted (REBUILD=1).
 - Play test: `xvfb-run -a ~/tools/godot --rendering-driver opengl3 --path game -s ../tools/pk_playtest.gd -- <report>` (talk, the
   Route 1 trainer battle, a wild battle, music town -> route -> lab, ledges, Chop Down, menu save, title Continue; 26 checks). Needs the assets in
   user://pk/v1 and the models in user://models/v3/lge (Godot can't download through this environment's proxy).

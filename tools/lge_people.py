@@ -234,6 +234,8 @@ def main():
     swsh_models.MAX_TEX = 0
     os.makedirs(os.path.join(out, 'chara'), exist_ok=True)
     for mdl in sorted(models):
+        if os.path.isfile(os.path.join(out, 'chara', 'npc_%s.glb' % mdl)) and not os.environ.get('REBUILD'):
+            continue                       # already converted (set REBUILD=1 after a converter change)
         p = la_gfpak.Pack(os.path.join(romfs, 'bin/archive/chara/data/tr', mdl + '.gfpak'))
         ok = swsh_models.convert(None, os.path.join(out, 'chara', 'npc_%s.glb' % mdl), pack=p,
                                  stem='_'.join(mdl.split('_')[:2]), motions=MOTIONS, bake_uv=True)
