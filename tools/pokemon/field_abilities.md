@@ -25,27 +25,32 @@ Also in Let's Go and part of the same idea:
   (already converted: sound/lge_jump.ogg). Not a technique, but the same "obstacle -> motion" machinery, so build it first.
 - **Poké Flute** (`fi0150..0152_flute01`) for the sleeping Snorlax; **Silph Scope** (`fi0155..0157_scope01`) in Pokémon Tower.
 
-## WHEN (OURS: the owner's rule, made concrete)
+## WHEN (owner's answers, 12 Dec 2026; the per-technique rules and sizes are OURS)
 
-A technique can be used when a party Pokémon with HP **can learn the matching move** (the move's Gen-7 learnset / TM-HM
-compatibility, data already in Pokemon-Game `data/pokemon/usum_*.json`), and its story point is reached:
+**Open from the start, no story gates**: a technique works as soon as a party Pokémon with HP qualifies. **No move needed:
+right type (+ size where it matters).** Size = the species' real height in metres (BattleRules species "h", the same number
+Wayfarer's size code uses; the individual's size roll is ignored so a species either qualifies or doesn't).
 
-| Technique | Able Pokémon | Story point (Let's Go's flag; the places are from memory of its story, NOT yet checked in its scripts) |
+| Technique | Qualifies (OURS) | Size (OURS) |
 |---|---|---|
-| Chop Down | can learn Cut | after Let's Go's flag IAIGIRI (S.S. Anne captain) |
-| Strong Push | can learn Strength | KAIRIKI (Fuchsia, Safari Zone) |
-| Sea Skim | can learn Surf **and** is 1 m or taller (OURS: something you can sit on) | NAMINORI (Fuchsia) |
-| Sky Dash | can learn Fly **and** is 1.2 m or taller, or a Dragon that can learn Fly | SORAWOTOBU (Celadon) |
-| Light Up | can learn Flash | HURASSYU (Route 2 aide) |
+| Chop Down (cut a small tree) | Grass, Bug, Steel or Dark type, or a bladed species: Sandshrew / Sandslash (27, 28), Paras / Parasect (46, 47), Farfetch'd (83), Krabby / Kingler (98, 99), Scyther (123), Pinsir (127), Kabutops (141) | any |
+| Strong Push (shift / smash a boulder) | Fighting, Rock or Ground type | 0.5 m or more |
+| Light Up (light a dark cave) | Electric, Fire or Fairy type | any |
+| Sea Skim (ride on water) | Water type | 1.0 m or more |
+| Sky Dash (fly) | Flying type, 1.2 m or more; or a Dragon type 2.0 m or more (Dragonite, Gyarados' line isn't Dragon) | as stated |
+| Ride on land | any type that isn't only at home in water | 1.2 m or more |
 
-- Who does it: the partner if able (Let's Go's own motions above exist only for Pikachu / Eevee), else the first able party
-  Pokémon, sent out of its ball, using its own battle motion as the "move" (attack for Chop Down, a push-walk for Strong Push).
-  Their HOW stays Let's Go's: the same obstacle, particle, sound and timing; only the actor changes.
-- Sea Skim / Sky Dash with another Pokémon = riding that Pokémon (its own model at its real size, the hero's ri motion when
-  Let's Go has one for that species, else the closest one: Lapras' for swimmers, Charizard's / Aerodactyl's for flyers).
+- Who does it: the partner if it qualifies, else the first qualifying party Pokémon (sent out of its ball).
+- Animation: Pikachu / Eevee play Let's Go's own technique motions (tailswing, rush, searide, float). **Any other Pokémon plays its
+  own attack motion** (attack_00 for physical-looking techniques, attack_01 otherwise; its battle idle if it has neither), then
+  the tree falls / the rock breaks / the light comes on with Let's Go's own effects and sounds.
+- Sea Skim / Sky Dash / riding with another Pokémon = riding that Pokémon (its own model at its real size, the hero's ri motion
+  when Let's Go has one for that species, else the closest one: Lapras' for swimmers, Charizard's / Aerodactyl's for flyers,
+  Rapidash's / Tauros' on land).
 - No HM moves taking up move slots (Let's Go doesn't either).
+- Ledges aren't a technique: anyone hops down them.
 
-## Build order (after Pallet + Route 1 are signed off)
+## Build order (each checked in the play test)
 1. Ledges (`col_jump`: hop down, never up) — needed on Route 1 already.
 2. Chop Down + Strong Push (obstacles placed by Let's Go: trees from placement decor, boulders from the zone's objects).
 3. Sea Skim (open water across the world; the col_sea floor is already walkable-tagged in the walk grids).
@@ -53,8 +58,6 @@ compatibility, data already in Pokemon-Game `data/pokemon/usum_*.json`), and its
 5. Light Up (needs Rock Tunnel's darkness first).
 6. Riding (any of the 18, then "any big enough Pokémon" by the same rule as Sea Skim / Sky Dash).
 
-## Open questions for the owner
-1. Is "can learn the move" the right test for "able", or should size / type alone also count (e.g. any Fire type for Light Up)?
-2. Keep Let's Go's story points for unlocking, or have every technique open from the start once a Pokémon can do it?
-3. The partner's own Secret-Technique motions only exist for Pikachu / Eevee: when another Pokémon is the partner, use its
-   battle motions (as above), or keep Pikachu / Eevee as the only shoulder partner?
+## Settled questions
+Owner, 12 Dec 2026: type + size, not "can learn the move"; no story gates; non-Pikachu / Eevee Pokémon use their own attack
+motion followed by Let's Go's effect and sound.
