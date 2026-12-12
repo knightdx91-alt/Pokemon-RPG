@@ -1889,6 +1889,19 @@ git works).
 - Trees between the camera and the player dither out (lge_field.gdshader see_*, radius 1.3 m, OURS); talking frames the pair
   side by side (`_talk_camera`, OURS). Tests set `PkAssets.offline = true` (Godot here CAN reach the public bucket, and the
   published files would replace fresh local conversions).
+- Download screen (0.1.1, owner's ask): main scene for the pokemon feature = scenes/pk_download.tscn (scripts/pk_download.gd):
+  total size + free space, "Wi-Fi only" (user://pk_download.cfg), Pause / Continue, 4 files at a time, each checked against
+  its sha1 (all files re-hashed once per new manifest, then a .verified stamp), resume = files already there are kept; later
+  starts fetch only changed files, else go straight to the title. Screen kept on while downloading. NOT done: background
+  download + progress notification (needs an Android service plugin; no Android SDK here). Files live in PkAssets.dir():
+  Android = getObbDir() + pk/v1/ (Android/obb/com.pokemon.world/), else getExternalFilesDir, else user://pk/v1/ (via
+  AndroidRuntime + JavaClassWrapper; old user://pk/v1 moved over on first start); ModelCache's "lge/" models and Music's
+  lge_* songs come from there too. Not run on a phone yet. Tests: PkAssets.use_dir(<folder>) to download elsewhere.
+- Owner's screenshot fixes (0.1.1): CharaEyeShader L1 layer weighted by its alpha (townsfolk use the blank chara_d_alpha:
+  black faces before); characters use Let's Go's own per-material ShadowColor / RimColor (glTF extras "lge", half strength)
+  and a wider lit band (OURS); bm_signboard03 boards flip V; lawn / strip overlays (modes 4, 6) blend by their mask
+  (PkMaterial.soft); `<area>_reduction` decor (a neighbour's distant stand-in) is dropped; the strip mask reads UV set 2
+  flipped.
 - Play test: `xvfb-run -a ~/tools/godot --rendering-driver opengl3 --path game -s ../tools/pk_playtest.gd -- <report>` (talk, the
   Route 1 trainer battle, a wild battle, music town -> route -> lab, ledges, Chop Down, menu save, title Continue; 26 checks). Needs the assets in
   user://pk/v1 and the models in user://models/v3/lge (Godot can't download through this environment's proxy).
