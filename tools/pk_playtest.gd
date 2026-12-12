@@ -258,6 +258,76 @@ func _process(dt: float) -> bool:
 			if t > 8.0:
 				var m: Dictionary = SV.data.party[0]
 				say(int(m.hp) == int(SV.stats(m).hp), "talking to her heals the party (%d / %d)" % [int(m.hp), int(SV.stats(m).hp)])
+				next_to(75)
+		75:  # Mt. Moon from Route 3: walk north into the cave mouth
+			if t > 1.0:
+				F._go("world", Vector3(115.46, 0, -318.3), PI)
+				next()
+		76:
+			if F.key == "world" and F._ready_done and t > 2.0:
+				F._arrived = Vector3.INF
+				Input.action_press("ui_up")
+				next()
+		77:
+			if F.key == "r004d01":
+				Input.action_release("ui_up")
+				say(Vector2(F.pos.x - 18.9, F.pos.z - 38.5).length() < 1.5, "Route 3's cave mouth leads to Let's Go's spot inside Mt. Moon (%s)" % str(F.pos))
+				next()
+			elif t > 15.0:
+				Input.action_release("ui_up")
+				say(false, "into Mt. Moon (key %s, pos %s)" % [F.key, str(F.pos)])
+				next_to(11)
+		78:
+			if t > 12.0:
+				say(MU.current == "lge_otsukimi", "Mt. Moon plays Let's Go's Mt. Moon theme (%s)" % MU.current)
+				say(F._wild.size() > 0, "wild Pokémon walk about the cave floor (%d)" % F._wild.size())
+				for w in F._wild:
+					w.node.queue_free()
+				F._wild.clear()
+				F._wild_t = 999.0
+				put(31.45, 17.4, PI)
+				F._arrived = Vector3.INF
+				Input.action_press("ui_up")
+				next()
+		79:
+			if F.pos.x > 60.0 and not F._fading:
+				Input.action_release("ui_up")
+				say(Vector2(F.pos.x - 104.65, F.pos.z - 22.5).length() < 1.5, "a ladder leads to its own spot on the next floor (%s)" % str(F.pos))
+				put(106.5, 5.6, PI)
+				F._arrived = Vector3.INF
+				Input.action_press("ui_up")
+				next()
+			elif t > 10.0:
+				Input.action_release("ui_up")
+				say(false, "the ladder takes you down (pos %s)" % str(F.pos))
+				next_to(11)
+		80:
+			if F.key == "world" and F._ready_done and t > 1.0:
+				Input.action_release("ui_up")
+				say(F._area_at(F.pos) == "area04", "Mt. Moon's far exit comes out on Route 4 (%s, %s)" % [F._area_at(F.pos), str(F.pos)])
+				F._go("world", Vector3(254.61, 0, -273.6), PI)
+				next()
+			elif t > 15.0:
+				Input.action_release("ui_up")
+				say(false, "out of Mt. Moon (key %s, pos %s)" % [F.key, str(F.pos)])
+				next_to(11)
+		81:
+			if F.key == "world" and F._ready_done and t > 3.0:
+				say(MU.current == "lge_hanada", "Cerulean City plays Let's Go's Cerulean theme (%s)" % MU.current)
+				F._arrived = Vector3.INF
+				Input.action_press("ui_up")
+				next()
+		82:
+			if F.key == "t004pc01":
+				Input.action_release("ui_up")
+				var roles := []
+				for n in F.people:
+					roles.append(String(n.data.get("role", "")))
+				say(roles.has("nurse"), "Cerulean's Pokémon Center has its nurse (%s)" % ", ".join(roles))
+				next_to(11)
+			elif t > 15.0:
+				Input.action_release("ui_up")
+				say(false, "into Cerulean's Pokémon Center (key %s)" % F.key)
 				next_to(11)
 		11:  # into Oak's lab through its door
 			if t > 3.0 and F.battle == null:
