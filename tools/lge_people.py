@@ -156,6 +156,33 @@ def wild(romfs, out):
         print('wild', zone, [(t['dex'], t['weight']) for t in table], lo, hi)
 
 
+THINGS = {'statue', 'doll', 'gomi', 'report', 'monitor', 'art', 'goods', 'tenji', 'surf', 'kanban', 'book', 'post', 'board', 'pc',
+          'tv', 'shelf', 'machine', 'note', 'map', 'poster', 'box', 'desk', 'bed', 'sink'}
+SCRIPT_LINES = {}
+TEXT = {}
+# labels a script shows that aren't the person speaking: system notices, menus, yes / no, item fanfares
+SYSTEM_LABEL = re.compile(r'(_sys_|_system_|_select_|item_get|common_scr|fld_ev_|_menu\d|_yes$|_no$|_bg_)')
+
+
+def spoken_default(labs, role):
+    """The line a person says first: among the labels its script shows (conditions pick between them), the speaker's own
+    (not system / menu / item text), those naming its role first, then the lowest number."""
+    sp = [l for l in labs if not SYSTEM_LABEL.search(l)]
+    if not sp:
+        return None                   # only notices / menus: a story-driven spot (story.json), not a talker
+    mine = [l for l in sp if role and ('_%s_' % role) in l.replace('middle_m', 'middlem')]
+    pool = mine or sp
+    num = lambda l: [int(x) for x in re.findall(r'\d+', l.split('_', 2)[-1])] or [999]
+    best = min(pool, key=lambda l: (num(l), l))
+    # the script may reach only the middle of a conversation (the rest is shown through a shared quest script): the same
+    # speaker's first line of it in the text file
+    if not best.startswith(('msg_sub', 'msg_main')):
+        return best                   # a zone's own labels: _01 / _02 are different people
+    pre = re.sub(r'_?\d+$', '', best)
+    same = [l for l in TEXT if re.sub(r'_?\d+$', '', l) == pre and TEXT[l].strip()]
+    return min(same, key=lambda l: (num(l), l)) if same else best
+
+
 def main():
     romfs, out = sys.argv[1], sys.argv[2]
     textdir = os.path.join(romfs, 'bin/message/English/script')
@@ -170,6 +197,23 @@ def main():
     models = set()
     filled = set()
     words = role_words(romfs, textdir)
+    # every script line: label hash -> label (each .tbl entry = u64 hash, u16 length, label), label -> text; then each
+    # placement script hash -> the labels its AMX function shows
+    global SCRIPT_LINES, TEXT
+    lab_of = {}
+    for f in sorted(os.listdir(textdir)):
+        if f.endswith('.dat') and os.path.isfile(os.path.join(textdir, f[:-4] + '.tbl')):
+            for label, text in read_text(os.path.join(textdir, f), os.path.join(textdir, f[:-4] + '.tbl')):
+                TEXT.setdefault(label, text)
+            t = open(os.path.join(textdir, f[:-4] + '.tbl'), 'rb').read()
+            o = 8
+            for _ in range(struct.unpack_from('<I', t, 4)[0]):
+                h = struct.unpack_from('<Q', t, o)[0]
+                ln = struct.unpack_from('<H', t, o + 8)[0]
+                lab_of[h] = t[o + 10:o + 10 + ln].rstrip(b'\0').decode()
+                o += 10 + ln
+    import lge_amx
+    SCRIPT_LINES = {h: v[1] for h, v in lge_amx.script_lines(romfs, lab_of).items()}
     cd = os.path.join(romfs, 'bin/archive/chara/data/tr')
     model_words = {re.match(r'tr\d+_\d+_(.+)\.gfpak$', f).group(1) for f in os.listdir(cd) if re.match(r'tr\d+_\d+_(.+)\.gfpak$', f)}
     unmatched = []
@@ -193,12 +237,14 @@ def main():
                 if flags == 0 and not zone.startswith('t0'):
                     continue                     # outdoors: shown only by story scripts
                 rh = e.table(0).scalar(2, 'Q') if e.table(0).off(2) else 0
-                spots.append((pos, rot[1], words.get(rh)))
+                tt = e.table(0).table(0)
+                sh = tt.scalar(11, 'Q') if tt.off(11) else 0       # the zone script's case for this spot (lge_amx)
+                spots.append((pos, rot[1], words.get(rh), sh))
         # staff: the Center's counter spots are Let's Go's nurse (800, 350) and Chansey (915, 300); the Mart's clerk stands
         # behind the counter at (225, 450). Their lines are common text, not the room's, so the spots are taken here.
         if zone.endswith('pc01'):
             pc = dict(read_text(os.path.join(textdir, 'pokemoncenter.dat'), os.path.join(textdir, 'pokemoncenter.tbl')))
-            for (sp, rot, _r) in list(spots):
+            for (sp, rot, _r, _s) in list(spots):
                 if _r == 'pc' and not any(p.get('action') == 'heal' for p in people):
                     people.append({'pos': to_w(sp), 'heading': 0.0, 'model': 'chara/npc_tr0069_00_pc.glb', 'role': 'nurse',
                                    'action': 'heal', 'lines': pages(pc.get('msg_pokecen_kaifuku_01_01b', '')) +
@@ -206,10 +252,10 @@ def main():
                                    'after': pages(pc.get('msg_pokecen_kaifuku_02_03', '')) +
                                    pages(pc.get('msg_pokecen_kaifuku_02_04', ''))})
                     models.add('tr0069_00_pc')
-            spots = [(sp, r, w) for sp, r, w in spots if not ((abs(sp[0] - 800) < 30 and abs(sp[2] - 350) < 30) or
-                                                              (abs(sp[0] - 915) < 30 and abs(sp[2] - 300) < 30))]
+            spots = [t for t in spots if not ((abs(t[0][0] - 800) < 30 and abs(t[0][2] - 350) < 30) or
+                                              (abs(t[0][0] - 915) < 30 and abs(t[0][2] - 300) < 30))]
         if zone.endswith('fs01'):
-            for (sp, rot, _r) in list(spots):
+            for (sp, rot, _r, _s) in list(spots):
                 if _r in ('clerkm', 'clerkf') and not any(p.get('action') == 'shop' for p in people):
                     people.append({'pos': to_w(sp), 'heading': rot, 'model': 'chara/npc_tr0071_00_clerkm.glb',
                                    'role': 'clerk', 'action': 'shop', 'shop': MART.get(zone[:4], MART['t002']),
@@ -219,15 +265,42 @@ def main():
                 people.append({'pos': to_w([225, 0, 450]), 'heading': 270.0, 'model': 'chara/npc_tr0071_00_clerkm.glb',
                                'role': 'clerk', 'action': 'shop', 'shop': MART.get(zone[:4], MART['t002']), 'lines': []})
                 models.add('tr0071_00_clerkm')
-            spots = [(sp, r, w) for sp, r, w in spots if w not in ('clerkm', 'clerkf')]
+            spots = [t for t in spots if t[2] not in ('clerkm', 'clerkf')]
         # each spot its own role (the placement's role hash) and that role's lines in this zone
         rl = role_lines(textdir, zone)
         used = {}
-        spoken = {r for (_, _, r) in spots if r in rl}
+        spoken = {t[2] for t in spots if t[2] in rl}
         # speakers named by character, not by model type ("sister" on a youngf spot): only names that aren't model types
-        spare = [r for r in rl if r not in spoken and r not in model_words and r not in NOT_SPEAKERS]
-        for (pos, hd, role) in spots:
+        # speakers some spot's own script already shows, and things rather than people (statues, bins, reports, exhibits:
+        # bg events, not people), are never handed out to spare spots
+        scripted = set()
+        for t in spots:
+            for l in SCRIPT_LINES.get(t[3], []):
+                m = re.match(r'msg_[a-z0-9]+_([a-z]+)_?\d*', l)
+                if m:
+                    scripted.add({'jeveniles': 'juveniles'}.get(m.group(1), m.group(1)))
+        spare = [r for r in rl if r not in spoken and r not in model_words and r not in NOT_SPEAKERS
+                 and r not in scripted and r not in THINGS]
+        for (pos, hd, role, sh) in spots:
             if not role or role in ('pc', 'clerkm', 'clerkf'):
+                continue
+            # the spot's own script (Let's Go's AMX, tools/lge_amx.py): the lines it shows, exactly
+            labs = [l for l in SCRIPT_LINES.get(sh, []) if TEXT.get(l, '').strip()]
+            if labs and spoken_default(labs, role) is None:
+                labs = []                     # menus only (the Name Rater): the role's own lines below
+            if labs:
+                mdl = role_model(romfs, role)
+                if not mdl:
+                    unmatched.append('%s:%s (no model)' % (zone, role))
+                    continue
+                default = spoken_default(labs, role)
+                pp = {'pos': to_w(pos), 'heading': hd, 'model': 'chara/npc_%s.glb' % mdl, 'role': role,
+                      'lines': pages(TEXT[default]), 'script': '%016x' % sh, 'labels': labs}
+                alt = [pages(TEXT[l]) for l in labs if l != default and not SYSTEM_LABEL.search(l)]
+                if alt:
+                    pp['alt'] = alt
+                people.append(pp)
+                models.add(mdl)
                 continue
             by_order = False
             if not rl.get(role):

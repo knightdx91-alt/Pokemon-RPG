@@ -2047,3 +2047,11 @@ git works).
   (9) pk_field hides a person between the camera and you or within 1.8 m of the lens. HGSS reference renders: Pokemon-Game
   (cloned at /home/user/pokemon-game) "Reverse Engineering/Pokemon HeartGold/johto/renders/<TOWN>.png". Kit build: kit_lge main
   -> --doors -> --trees (KIT_ONLY=<regex> limits the pieces for tests); Johto composes into pk/v1/johto (delete it first).
+- Let's Go's own lines per person (owner's ask, after Johto): `tools/lge_amx.py` reads bin/archive/script_amx.gfpak (705 Pawn
+  AMX, compact, 64-bit cells, Pawn 3 opcodes). Each person spot (placement section 1) carries a u64 at transform-table
+  field 11; the zone script's main SWITCHes on it, the case CALLs that person's function, which pushes the u64 hashes of the
+  message labels it shows (.tbl: u64 hash, u16 length, label). lge_people uses them first: default line = the speaker's own
+  (not system / menu / item text), those naming the spot's role first, lowest number; quest scripts (msg_sub / msg_main) start
+  at that speaker's first line of the conversation; other labels kept as `alt`; scripts with menus only (the Name Rater) fall
+  back to the role's lines; spare labels already shown by some script, or naming things (THINGS: statues, bins, exhibits)
+  are never handed out. Result: 386 scripted people, spare guesses 65 -> 1 (Daisy, her own line), 95 people added.
