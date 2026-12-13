@@ -296,8 +296,13 @@ class Region:
         jj, kk = np.nonzero(ok[max(0, j - 12):j + 13, max(0, k - 12):k + 13])
         if not len(jj):
             return j, k
-        i = int(np.argmin((jj + max(0, j - 12) - j) ** 2 + (kk + max(0, k - 12) - k) ** 2))
-        return int(jj[i] + max(0, j - 12)), int(kk[i] + max(0, k - 12))
+        jj, kk = jj + max(0, j - 12), kk + max(0, k - 12)
+        # dry at the tile middle (the shore band's rounded waterline can drown a beach tile's edge)
+        dry = np.array([not self.under_water(*self.tpos(b + 0.5, a + 0.5)) for a, b in zip(jj, kk)])
+        if dry.any():
+            jj, kk = jj[dry], kk[dry]
+        i = int(np.argmin((jj - j) ** 2 + (kk - k) ** 2))
+        return int(jj[i]), int(kk[i])
 
     # --- coordinates -------------------------------------------------------------------------------------------------
     def wtile(self, X, Z):
@@ -314,6 +319,10 @@ class Region:
         k, j = int(math.floor(gx)), int(math.floor(gz))
         if not (0 <= j < self.H and 0 <= k < self.W) or np.isnan(self.h[j, k]):
             return 0.0
+        if self.band[j, k]:
+            fh = self.fine_height(x, z)
+            if fh is not None:
+                return fh
         fx, fz = gx - k, gz - j
         c = self.corners[j, k]
         return float((c[0] * (1 - fx) + c[1] * fx) * (1 - fz) + (c[3] * (1 - fx) + c[2] * fx) * fz)
@@ -357,43 +366,92 @@ class Region:
                     out[j, k, ci] = own if (sx or sz) else (np.mean(vals) if vals else me)
         return out
 
-    SHELF = 2.5                 # tiles over which land within SHELF_MAX of a water body slopes down to the waterline
+    SHELF = 2.5                 # m over which shore land eases down to the waterline
+    SHORE_BAND = 4              # tiles from water drawn from the fine shore grid
     SHELF_MAX = 1.3             # m: higher banks stay cliffs (river gorges, sea cliffs)
 
     def _shelve(self):
-        """Shores slope into the water as Let's Go's coasts do: HGSS draws a beach one step above a flat sea, which our
-        mesh turned into raised blocks with cliff faces (owner's 0.1.18 shot). Every tile corner of sand / grass / path land
-        within SHELF tiles of water and at most SHELF_MAX above it eases down to just over the waterline (smoothstep in the
-        distance). Changes self.corners (walking follows it); returns the number of shelving tiles (OURS: the width / limit)."""
+        """Shores as Let's Go draws its coasts (owner's 0.1.18 shots: beaches stood as square blocks / slabs): tiles of
+        sand / grass / path / low rock within SHORE_BAND of the waterline (and at most SHELF_MAX above it) plus the water
+        tiles beside them form a band drawn from a 0.25 m height grid instead of tile corners. The waterline is the 0.5
+        line of a blurred, noise-stirred land mask (round and irregular, not the tile grid); land eases down to just over
+        the water within SHELF m of it and keeps going under it as a sandy floor (to 0.6 m deep), and the water over the
+        band carries its depth so the shader can show the shallows (OURS: widths, depths, noise). Fills self.band
+        (tiles), self.fine (vertex heights, nan outside), self.fwl (water level); returns the band's land tile count."""
         import scipy.ndimage as nd
-        H, W = self.H, self.W
+        H, W, S = self.H, self.W, self.SUB
         water = self.cls == 'water'
+        self.band = np.zeros((H, W), bool)
+        self.fine = np.full((H * S + 1, W * S + 1), np.nan, np.float32)
+        self.fwl = np.full((H * S + 1, W * S + 1), np.nan, np.float32)
         if not water.any():
             return 0
-        wpad = np.pad(water, 1)
-        cw = wpad[:-1, :-1] | wpad[:-1, 1:] | wpad[1:, :-1] | wpad[1:, 1:]        # corner (H+1 x W+1) touches water
-        hw = np.where(water, self.h, np.nan)
-        hpad = np.pad(hw, 1, constant_values=np.nan)
-        lvl = np.fmin(np.fmin(hpad[:-1, :-1], hpad[:-1, 1:]), np.fmin(hpad[1:, :-1], hpad[1:, 1:]))
-        dist, idx = nd.distance_transform_edt(~cw, return_indices=True)
-        wl = lvl[idx[0], idx[1]] - 0.1 + 0.03                                       # just above the drawn water (h - 0.1)
-        n = 0
-        cpos = ((0, 0), (0, 1), (1, 1), (1, 0))                                     # NW NE SE SW -> corner grid offsets
-        for j, k in zip(*np.nonzero(~water & np.isin(self.cls, ('sand', 'grass', 'path')))):
-            if np.isnan(self.h[j, k]) or self.tex_top[j, k].startswith('bridge'):
-                continue
-            hit = False
-            for ci, (dj, dk) in enumerate(cpos):
-                d = dist[j + dj, k + dk]
-                w_ = wl[j + dj, k + dk]
-                if d >= self.SHELF or np.isnan(w_) or self.corners[j, k, ci] - w_ > self.SHELF_MAX:
-                    continue
-                t = d / self.SHELF
-                t = t * t * (3 - 2 * t)
-                self.corners[j, k, ci] = w_ + (self.corners[j, k, ci] - w_) * t
-                hit = True
-            n += hit
-        return n
+        dw, iw = nd.distance_transform_edt(~water, return_indices=True)
+        wl_t = self.h[iw[0], iw[1]] - 0.1                     # level of the nearest water tile's drawn surface
+        shore_ok = np.isin(self.cls, ('sand', 'grass', 'path', 'cliff')) & ~np.isnan(self.h) & \
+            (np.nanmax(self.corners, axis=2) - wl_t <= self.SHELF_MAX)
+        shore_ok &= ~np.vectorize(lambda t: t.startswith('bridge'))(self.tex_top)
+        land_band = shore_ok & (dw <= self.SHORE_BAND)
+        dl = nd.distance_transform_edt(~land_band)
+        wat_band = water & (dl <= 3)
+        self.band = land_band | wat_band
+        if not land_band.any():
+            return 0
+        # the waterline: land vs water on the 0.25 m grid, blurred and stirred by noise
+        land = (~water & ~np.isnan(self.h)).astype(np.float32)
+        up = np.pad(np.kron(land, np.ones((S, S), np.float32)), ((0, 1), (0, 1)), mode='edge')
+        f = nd.gaussian_filter(up, 0.9 * S)
+        rng = np.random.default_rng(11)
+        nz = nd.gaussian_filter(rng.standard_normal(up.shape), 2.0 * S)
+        f = f + nz / (np.abs(nz).max() + 1e-9) * 0.22
+        m = f > 0.5
+        sd = (nd.distance_transform_edt(m) - nd.distance_transform_edt(~m)) / S      # metres, + inland
+        sd = nd.gaussian_filter(sd, 0.7 * S)            # smooth: the 0.25 m distance steps drew a staircase waterline
+        # each vertex's tile-corner height (bilinear) and water level
+        bj, bk = np.nonzero(self.band)
+        for j, k in zip(bj, bk):
+            c = self.corners[j, k]
+            for a in range(S + 1):
+                for b in range(S + 1):
+                    fz, fx = a / S, b / S
+                    base = (c[0] * (1 - fx) + c[1] * fx) * (1 - fz) + (c[3] * (1 - fx) + c[2] * fx) * fz
+                    J, K = j * S + a, k * S + b
+                    wl = float(wl_t[j, k])
+                    d = sd[J, K]
+                    if water[j, k]:
+                        base = wl + 0.3                     # a bulge of the blurred land into a water tile: low sand
+                    if d >= 0:
+                        t = min(1.0, d / self.SHELF)
+                        t = t * t * (3 - 2 * t)
+                        hh = wl + 0.03 + (max(base, wl + 0.03) - wl - 0.03) * t
+                    else:
+                        hh = wl - min(0.6, 0.45 * -d)
+                    v = self.fine[J, K]
+                    self.fine[J, K] = hh if np.isnan(v) else max(v, hh) if d >= 0 else min(v, hh)
+                    self.fwl[J, K] = wl
+        return int(land_band.sum())
+
+    def fine_height(self, x, z):
+        """Height from the shore band's 0.25 m grid, or None outside the band."""
+        S = self.SUB
+        gx, gz = (x + self.ox) * S, (z + self.oz) * S
+        k, j = int(math.floor(gx)), int(math.floor(gz))
+        if not (0 <= j < self.fine.shape[0] - 1 and 0 <= k < self.fine.shape[1] - 1):
+            return None
+        q = self.fine[j:j + 2, k:k + 2]
+        if np.isnan(q).any():
+            return None
+        fx, fz = gx - k, gz - j
+        return float((q[0, 0] * (1 - fx) + q[0, 1] * fx) * (1 - fz) + (q[1, 0] * (1 - fx) + q[1, 1] * fx) * fz)
+
+    def under_water(self, x, z):
+        """True where the shore band's ground lies below its waterline."""
+        h = self.fine_height(x, z)
+        if h is None:
+            return None
+        S = self.SUB
+        wl = self.fwl[int((z + self.oz) * S), int((x + self.ox) * S)]
+        return h < wl + 0.02
 
     # --- ground ------------------------------------------------------------------------------------------------------
     def ground(self, cell, path):
@@ -414,7 +472,10 @@ class Region:
         bname = 'bridge01_area02'                 # Let's Go's wooden bridge planks
         rname = 'cliff04_com_soil09_com'
         r_full, _ = blend_rows(tex, mats[rname]['tex'].get('BorderTex') or mats[rname]['tex']['BlendTex'])
-        buckets = {gname: [], sname: [], cname: [], wname: [], bname: [], rname: []}
+        sh_name = 'sea_com_shore'                 # Johto's copy of sea_com that shows its shallows (PkMaterial "shore")
+        if sh_name not in self.kit['materials']:
+            self.kit['materials'][sh_name] = dict(self.kit['materials'][wname], shore=True)
+        buckets = {gname: [], sname: [], cname: [], wname: [], bname: [], rname: [], sh_name: []}
         gx0, gz0 = (cell['col'] - self.c0) * CELL, (cell['row'] - self.r0) * CELL
         for j in range(gz0, gz0 + CELL):
             for k in range(gx0, gx0 + CELL):
@@ -435,6 +496,10 @@ class Region:
                         wy = float(np.nanmin(np.where(wc, win, np.nan)))
                         buckets[wname].append(([(p[0], wy - 0.1, p[2]) for p in P], 0.5, (0, 1, 0)))
                     continue
+                if self.band[j, k]:
+                    self._shore_tile(j, k, x0, z0, cl, buckets, sname, s_empty, gname, g_full, g_empty, g_ramp,
+                                     rname, r_full, sh_name)
+                    continue                     # the shore band slopes into the water: no walls from it
                 if cl == 'water':
                     buckets[wname].append(([(p[0], self.h[j, k] - 0.1, p[2]) for p in P], 0.5, (0, 1, 0)))
                 elif cl == 'cliff':
@@ -514,13 +579,14 @@ class Region:
             if not quads:
                 continue
             Pv, Nv, U0, U1, U2, Cv, I = [], [], [], [], [], [], []
-            for n, (Q, v3, nrm) in enumerate(quads):
-                top = max(p[1] for p in Q)
-                for p in Q:
+            for n, qd in enumerate(quads):
+                Q, v3, nrm = qd[:3]
+                u1 = qd[3] if len(qd) > 3 else None          # per-vertex UV set 1 (the shore water's depth)
+                for vi, p in enumerate(Q):
                     Pv.append(p)
                     if nrm == (0, 1, 0):
                         U0.append((p[0] / 3.0, p[2] / 3.0))
-                        U1.append((p[0] / 10.0, p[2] / 10.0))
+                        U1.append(u1[vi] if u1 else (p[0] / 10.0, p[2] / 10.0))
                     else:          # walls: along the edge, by height (continuous over the face's rows and columns)
                         U0.append(((p[0] + p[2]) / 3.0, -p[1] / 3.0))
                         U1.append(((p[0] + p[2]) / 3.0, -p[1] / 3.0))
@@ -552,6 +618,38 @@ class Region:
             used.append(m)
         g.write(path)
         return used
+
+    def _shore_tile(self, j, k, x0, z0, cl, buckets, sname, s_empty, gname, g_full, g_empty, g_ramp, rname, r_full,
+                    sh_name):
+        """One shore-band tile from the 0.25 m grid: the ground (sand for water tiles and sand land, the land's own
+        material otherwise, sand where it runs under the water) and the water over any part below the waterline, its
+        UV set 1 x = how shallow (1 at the waterline, 0 at 0.6 m), for the shallows tint."""
+        S = self.SUB
+        wt = self.wmask[S * j:S * j + S + 1, S * k:S * k + S + 1]
+        lo_v, hi_v = g_ramp
+        for sj in range(S):
+            for sk in range(S):
+                Q, V, D, WQ = [], [], [], []
+                for dz, dx in ((0, 0), (0, 1), (1, 1), (1, 0)):
+                    J, K = S * j + sj + dz, S * k + sk + dx
+                    y = float(self.fine[J, K])
+                    wl = float(self.fwl[J, K])
+                    px, pz = x0 + (sk + dx) / S, z0 + (sj + dz) / S
+                    Q.append((px, y, pz))
+                    WQ.append((px, wl, pz))
+                    D.append(wl - y)
+                    w = wt[sj + dz, sk + dx]
+                    V.append(g_full if w >= 0.97 else g_empty if w <= 0.03 else lo_v + w * (hi_v - lo_v))
+                wet = min(D) > -0.25                          # this bit of ground is at / under the waterline
+                if cl in ('water', 'sand') or (wet and cl != 'cliff'):
+                    buckets[sname].append((Q, s_empty, (0, 1, 0)))
+                elif cl == 'cliff':
+                    buckets[rname].append((Q, r_full, (0, 1, 0)))
+                else:
+                    buckets[gname].append((Q, V, (0, 1, 0)))
+                if max(D) > -0.02:
+                    sh = [(max(0.0, min(1.0, 1.0 - d / 0.6)), 0.0) for d in D]
+                    buckets[sh_name].append((WQ, 0.5, (0, 1, 0), sh))
 
     # --- trees -------------------------------------------------------------------------------------------------------
     def plant_trees(self, keep_out):
@@ -936,7 +1034,11 @@ def main():
                 x0, z0 = R.tpos(K, J)
                 for a2 in range(sub):
                     for b2 in range(sub):
-                        hgt[j * sub + a2, k * sub + b2] = R.height(x0 + (b2 + 0.5) * WALK_CELL, z0 + (a2 + 0.5) * WALK_CELL)
+                        px_, pz_ = x0 + (b2 + 0.5) * WALK_CELL, z0 + (a2 + 0.5) * WALK_CELL
+                        hgt[j * sub + a2, k * sub + b2] = R.height(px_, pz_)
+                        # the shore band's own waterline: ground under it is water (Sea Skim), not floor
+                        if v == 1 and R.band[J, K] and R.under_water(px_, pz_):
+                            walk[j * sub + a2, k * sub + b2] = 3
         # trees: the region's planted trees standing in this cell
         trees = 0
         for pid, x, z, yaw, sc in R.trees:
@@ -1100,7 +1202,7 @@ def main():
                   'heading': {0: 180.0, 1: 0.0, 2: -90.0, 3: 90.0}.get(o.get('facingDirection', 1), 0.0),
                   'model': 'chara/%s.glb' % mdl, 'role': o['spriteId'].replace('SPRITE_', '').lower(), 'lines': lines}
             # nobody stands on water but swimmers (owner's 0.1.18 shot: a biker in the sea): to the nearest open land tile
-            if R.cls[gz_, gx_] == 'water' and not re.search(r'SWIM|GYARADOS|LAPRAS', o['spriteId']):
+            if (R.cls[gz_, gx_] == 'water' or R.under_water(x, z)) and not re.search(r'SWIM|GYARADOS|LAPRAS', o['spriteId']):
                 lj, lk = R.nearest_land(gz_, gx_)
                 if (lj, lk) != (gz_, gx_):
                     R.off_water.append((cid, o['spriteId'], round(x, 2), round(z, 2)))

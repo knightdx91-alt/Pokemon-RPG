@@ -117,6 +117,7 @@ static func build(m: Dictionary, A: PkAssets) -> ShaderMaterial:
 			sm.set_shader_parameter("color_a", _col(co, ["Base_Color1"], Vector3(0, 0.19, 0.9)))
 			sm.set_shader_parameter("color_b", _col(co, ["Base_Color2"], Vector3(0, 0.29, 1.0)))
 			sm.set_shader_parameter("scroll", Vector4(fl.get("tex01_U", 0.0), fl.get("tex01_V", 0.0), fl.get("tex02_U", 0.0), fl.get("tex02_V", 0.0)))
+			sm.set_shader_parameter("shore", bool(m.get("shore", false)))
 		11:
 			set_t.call("t0", _first(tex, ["Texture01"]))
 			set_t.call("t1", _first(tex, ["Texture02"]))

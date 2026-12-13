@@ -30,6 +30,7 @@ uniform bool has_light_toon = false;
 uniform bool use_vcol = true;
 uniform bool tree_colour = false;   // FieldTreeShader02: colour in Texture01
 uniform bool up_normal = false;
+uniform bool shore = false;   // mode 8, Johto's shore water: UV set 1 x = shallowness (1 at the waterline), tinted toward sand + foam (OURS)
 uniform float glow_gain = 0.0;
 uniform vec3 alpha_light = vec3(1.0);   // FieldGroundShader01's Alpha_light (green): tints its grass (amount fitted by eye)     // > 0: an added light cone (bm_comlight), its picture x this   // grass cards: lit as the ground under them
 uniform int m0_uv = 1;            // which UV set the mask reads (0, 1, 2)
@@ -157,6 +158,11 @@ void fragment() {
 		float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
 		col = mix(color_a, color_b, clamp(fres + 0.25, 0.0, 1.0));
 		col += vec3(max(n1, n2)) * 0.35;
+		if (shore) {
+			float sh = clamp(u1.x, 0.0, 1.0);
+			col = mix(col, vec3(0.42, 0.86, 0.84), sh * 0.75);
+			col = mix(col, vec3(1.0), smoothstep(0.86, 0.98, sh) * (0.45 + 0.35 * n1));
+		}
 		vc = vec4(1.0);
 	} else if (mode == 11) {
 		vec4 a = texture(t0, u0);
