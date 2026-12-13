@@ -2025,3 +2025,25 @@ git works).
   (talk to challenge). Every trainer carries `source` (its placement). AMX scripts (bin/archive/script_amx.gfpak, compact AMX,
   hashed natives, no publics) not decoded. Play test 188 checks it. Johto's title entry is off (pk_title JOHTO_PREVIEW) until the
   owner signs off its look; the region build lives in /tmp/lge/johto_build (not in the assets / manifest).
+- Johto look pass (0.1.18, owner's 0.1.15 shots; JOHTO_PREVIEW back on): (1) Kit buildings take every mesh group lying wholly
+  inside their footprint even when another building's bones carry it (Pallet's two-storey house lost its middle band), and
+  street-wide groups are cut to the footprint (lge_field Writer.model `clip_groups`); `ground_groups` / skip filters match
+  shader names by substring (they all start "Field": the old prefix test never matched). (2) Single trees keep only their own
+  canopy material + trunk (`skip_shaders` callable); before, map ground, cliffs, fences and neighbours' cards came along (the
+  floating green blocks / black shards), and the `--trees` cut boxes were in the wrong coordinates. (3) compose_region copies
+  a kit piece again when the kit's copy changed (it kept the first copy forever). (4) Trees = `plant_trees`: dart throwing over
+  HGSS tree tiles, Let's Go's 4 m+ single trees at 5-6.2 m (Kanto size), trunks TREE_GAP x canopy radii apart, canopy overhang
+  <= OVERHANG 1.6 m over walkable ground (narrow strips get smaller trees, min 3 m), none over building footprints or doorway
+  fronts. (5) lge_field.gdshader tree mode: FieldTreeShader02 colour = Texture01 x Texture02 shading (`tree_colour`); 04/05 =
+  the Texture02 ramp's opaque top half indexed by Texture03 (the old lookup used vertex red, 0 on those trees: grey-teal
+  canopies, Kanto too). (6) Ground: 2 x 2 sub-quads a tile, grass weight blurred + noise through the BlendTex ramp (solid rows
+  for all-grass / all-soil: the ramp's ends have seams); BDHC slopes only where neighbours follow them; cliff walls lean out
+  (foot up to 0.5 m) in jittered 0.5 m columns + corner wedges. (7) HGSS's board_a / board_b sign models -> Let's Go's town /
+  post sign at their spots; HGSS `wind` overlay skipped (it kept trees out of New Bark); turbines 0.105 (HGSS's 5.5 m);
+  gatehouses = Let's Go's Route 22 gatehouse (has a door model); facing from the side of the footprint the kit door is on;
+  buildings scaled 0.6-1.3 to HGSS's footprint; flower tiles -> Pallet's flowers01, fence tiles -> town001_fence011.
+  (8) Johto trainers: pokeheartgold type-1 objects `std_trainer(TRAINER_X)`, team / name / intro / lose / after from
+  files/poketool/trainer/trainers.json (sparse-checkout add), sight = param0, prize OURS; report.json `trainers`.
+  (9) pk_field hides a person between the camera and you or within 1.8 m of the lens. HGSS reference renders: Pokemon-Game
+  (cloned at /home/user/pokemon-game) "Reverse Engineering/Pokemon HeartGold/johto/renders/<TOWN>.png". Kit build: kit_lge main
+  -> --doors -> --trees (KIT_ONLY=<regex> limits the pieces for tests); Johto composes into pk/v1/johto (delete it first).
