@@ -794,6 +794,7 @@ def main():
         fx, fz = g['pos'][0] + 1.8 * g['out'][0], g['pos'][1] + 1.8 * g['out'][1]
         keep.append((fx - 1.8, fz - 1.8, fx + 1.8, fz + 1.8))
     R.trees = R.plant_trees(keep)
+    R.moved = []
     print('trees planted:', len(R.trees))
     for cell in R.L['cells']:
         mname = cell['map']
@@ -1041,6 +1042,75 @@ def main():
         if tab and gr:
             ch['wild'] = sorted(tab.values(), key=lambda e: -e['weight'])
         ox_, oz_ = R.tpos(gx0, gz0)
+        # signs / small decor / flower patches / people / sign spots that ended up inside one of our buildings (our pieces
+        # are fitted to HGSS's, not identical: New Bark's mailbox post stood in the player's house wall, owner 0.1.17) move
+        # straight out in front of that building, keeping their side of the door
+        blds = []
+        for d in ch['decor']:
+            pc = R.pieces.get(d.get('model'))
+            if pc and pc['kind'] in ('house', 'lab', 'pc', 'mart', 'gym', 'gate'):
+                sc = d.get('scale', 1.0)
+                blds.append((d['at'][0], d['at'][2], pc['size'][0] * sc / 2, pc['size'][2] * sc / 2, math.radians(d.get('rot', 0.0))))
+
+        def inside(x, z, pad):
+            for bx, bz, hx, hz, a in blds:
+                ca, sa = math.cos(a), math.sin(a)
+                lx, lz = (x - bx) * ca - (z - bz) * sa, (x - bx) * sa + (z - bz) * ca
+                if abs(lx) <= hx + pad and abs(lz) <= hz + pad:
+                    return (bx, bz, hx, hz, a, lx, lz)
+            return None
+
+        def out_front(x, z, pad):
+            hit = inside(x, z, pad)
+            if not hit:
+                return None
+            bx, bz, hx, hz, a, lx, lz = hit
+            lz = hz + pad + 0.35                     # just in front of the front wall (+z in the piece's own frame)
+            ca, sa = math.cos(a), math.sin(a)
+            return (bx + lx * ca + lz * sa, bz - lx * sa + lz * ca)
+        moved = []
+        for d in ch['decor']:
+            pc = R.pieces.get(d.get('model'))
+            kind = pc['kind'] if pc else ('turbine' if d.get('model') == 'sv_windmill04' else '')
+            if kind in ('house', 'lab', 'pc', 'mart', 'gym', 'gate', 'turbine') or d.get('model', '').startswith('door_'):
+                continue
+            half = 0.5 * max(pc['size'][0], pc['size'][2]) if pc else 0.4
+            if kind == 'fence' and inside(d['at'][0], d['at'][2], half):
+                d['_drop'] = True              # HGSS ground decoration our (differently shaped) building covers
+                moved.append((d['model'], d['at'][0], d['at'][2], ('removed',)))
+                continue
+            nw = out_front(d['at'][0], d['at'][2], half)
+            if nw:
+                moved.append((d['model'], d['at'][0], d['at'][2], nw))
+                d['at'] = [round(nw[0], 2), round(R.height(*nw), 2), round(nw[1], 2)]
+                if kind == 'sign':              # the post blocks walking where it now stands
+                    i0, j0 = int((nw[0] - ox_) / WALK_CELL), int((nw[1] - oz_) / WALK_CELL)
+                    walk[max(0, j0 - 1):j0 + 2, max(0, i0 - 2):i0 + 3] = 0
+                    for sg in ch['signs']:
+                        if math.hypot(sg['pos'][0] - moved[-1][1], sg['pos'][2] - moved[-1][2]) < 1.2:
+                            fz = nw[1] + 0.9 if abs(nw[1] - moved[-1][2]) >= abs(nw[0] - moved[-1][1]) else nw[1]
+                            sg['pos'] = [round(nw[0], 2), sg['pos'][1], round(fz, 2)]
+        for rel, lst in ch['instances'].items():
+            if 'flowers01' in rel:
+                for e in lst:
+                    x, z = e[0] + FLOWER[1][0], e[2] + FLOWER[1][1]
+                    if inside(x, z, 0.6):
+                        e.append('drop')
+                        moved.append(('flowers01', x, z, ('removed',)))
+                ch['instances'][rel] = [e for e in lst if e[-1] != 'drop']
+        for pp in ch['people']:
+            nw = out_front(pp['pos'][0], pp['pos'][2], 0.3)
+            if nw:
+                moved.append((pp.get('role'), pp['pos'][0], pp['pos'][2], nw))
+                pp['pos'] = [round(nw[0], 2), round(R.height(*nw), 2), round(nw[1], 2)]
+        for sg in ch['signs']:
+            nw = out_front(sg['pos'][0], sg['pos'][2], 0.2)
+            if nw:
+                moved.append(('sign spot', sg['pos'][0], sg['pos'][2], nw))
+                sg['pos'] = [round(nw[0], 2), sg['pos'][1], round(nw[1], 2)]
+        ch['decor'] = [d for d in ch['decor'] if not d.pop('_drop', False)]
+        for m_ in moved:
+            R.moved.append((cid,) + m_)
         # our own buildings stand where they stand (fitted to HGSS, not identical): opened cells under one are walls again
         for d in ch['decor']:
             pc = R.pieces.get(d.get('model'))
@@ -1087,6 +1157,9 @@ def main():
     rep = check(R, index)
     rep['missing'] = sorted(R.missing.items())
     rep['trainers'] = trainer_list
+    rep['moved_out_of_buildings'] = [[m[0], m[1], [round(m[2], 2), round(m[3], 2)],
+                                      'removed' if m[4][0] == 'removed' else [round(m[4][0], 2), round(m[4][1], 2)]]
+                                     for m in R.moved]
     json.dump(rep, open(os.path.join(R.rdir, 'report.json'), 'w'), indent=1)
     if 'preview' in opts:
         preview(R, index, opts['preview'])
