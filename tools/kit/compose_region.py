@@ -284,22 +284,22 @@ class Region:
         c = self.corners[j, k]
         return float((c[0] * (1 - fx) + c[1] * fx) * (1 - fz) + (c[3] * (1 - fx) + c[2] * fx) * fz)
 
+    SUB = 4                      # weight grid cells a tile (0.25 m)
+
     def _weights(self):
-        """Grass weight at every 0.5 m vertex of the region (grid 2H+1 x 2W+1): 1 grass, 0 path / sand, blurred and
-        stirred with a little noise so path edges come out rounded and uneven, not tile squares (OURS)."""
+        """Grass weight at every 0.25 m vertex of the region (grid SUB*H+1 x SUB*W+1): 1 grass, 0 path / sand, blurred
+        over ~0.8 m and stirred with a little noise, so path edges come out round and uneven like HGSS's, not tile
+        steps (OURS: the blur, the noise, the ramp width)."""
         import scipy.ndimage as nd
-        H, W = self.H, self.W
-        g = np.zeros((H, W))
-        for j in range(H):
-            for k in range(W):
-                g[j, k] = 0.0 if self.cls[j, k] in ('path', 'sand') else 1.0
-        up = np.kron(g, np.ones((2, 2)))                        # 0.5 m cells
-        up = np.pad(up, ((0, 1), (0, 1)), mode='edge')          # vertices
-        up = nd.gaussian_filter(up, 1.1)
+        S = self.SUB
+        g = np.array([[0.0 if c in ('path', 'sand') else 1.0 for c in row] for row in self.cls])
+        up = np.kron(g, np.ones((S, S)))
+        up = np.pad(up, ((0, 1), (0, 1)), mode='edge')
+        up = nd.gaussian_filter(up, 0.8 * S)
         rng = np.random.default_rng(7)
-        noise = nd.gaussian_filter(rng.standard_normal(up.shape), 2.0)
-        noise = noise / (np.abs(noise).max() + 1e-9) * 0.18
-        return np.clip((up + noise - 0.32) / 0.36, 0.0, 1.0)
+        noise = nd.gaussian_filter(rng.standard_normal(up.shape), 1.2 * S)
+        noise = noise / (np.abs(noise).max() + 1e-9) * 0.16
+        return np.clip((up + noise - 0.22) / 0.56, 0.0, 1.0)
 
     def _corners(self):
         """Per tile its four corner heights (NW, NE, SE, SW)."""
@@ -352,20 +352,24 @@ class Region:
                 if cl == 'water':
                     buckets[wname].append(([(p[0], self.h[j, k] - 0.1, p[2]) for p in P], 0.5, (0, 1, 0)))
                 else:
-                    # 2 x 2 sub-quads per tile; each vertex's grass weight from the smoothed mask, mapped into the
-                    # BlendTex's soft soil -> grass strip (Let's Go's own ground blends its path edges that way)
+                    # sub-quads (0.25 m) where the tile's grass weight varies (path edges), one quad elsewhere; each
+                    # vertex's weight mapped into the BlendTex's soft soil -> grass strip (Let's Go's ground blends that way)
                     m = sname if cl == 'sand' else gname
                     lo_v, hi_v = (s_ramp if cl == 'sand' else g_ramp)
-                    for sj in (0, 1):
-                        for sk in (0, 1):
+                    full, empty = (s_full, s_empty) if cl == 'sand' else (g_full, g_empty)
+                    S = self.SUB
+                    wt = self.wmask[S * j:S * j + S + 1, S * k:S * k + S + 1]
+                    n = S if (wt.max() - wt.min()) > 0.02 or 0.03 < wt.min() < 0.97 else 1
+                    st = S // n
+                    for sj in range(n):
+                        for sk in range(n):
                             Q, V = [], []
                             for dz, dx in ((0, 0), (0, 1), (1, 1), (1, 0)):
-                                fx, fz = (sk + dx) * 0.5, (sj + dz) * 0.5
+                                fx, fz = (sk + dx) / n, (sj + dz) / n
                                 y = (c[0] * (1 - fx) + c[1] * fx) * (1 - fz) + (c[3] * (1 - fx) + c[2] * fx) * fz
                                 Q.append((x0 + fx, float(y), z0 + fz))
-                                w = self.wmask[2 * j + sj + dz, 2 * k + sk + dx]
+                                w = wt[(sj + dz) * st, (sk + dx) * st]
                                 # all grass / all soil on the atlas' solid rows; only the edges use its soft ramp
-                                full, empty = (s_full, s_empty) if cl == 'sand' else (g_full, g_empty)
                                 V.append(full if w >= 0.97 else empty if w <= 0.03 else lo_v + w * (hi_v - lo_v))
                             buckets[m].append((Q, V, (0, 1, 0)))
                 # walls toward lower neighbours (N, E, S, W edges): a rock face leaning out (its foot up to 0.5 m into
