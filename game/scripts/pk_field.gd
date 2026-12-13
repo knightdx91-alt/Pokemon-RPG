@@ -1641,7 +1641,18 @@ func _cell_val(x: float, z: float) -> int:
 	return best
 
 func _ledge_ahead(dir: Vector3) -> bool:
-	return _cell_val(pos.x + dir.x * 0.3, pos.z + dir.z * 0.3) == 2
+	var v := _cell_val(pos.x + dir.x * 0.3, pos.z + dir.z * 0.3)
+	return v == 2 or (v >= 5 and v <= 8)
+
+## One-way ledges (tools/kit/compose_region.py, HGSS's JUMP_* tiles, flat on both sides as in HGSS): walk-grid values
+## 5 hop south (+z), 6 north, 7 east (+x), 8 west. -> the way that value hops, or ZERO for anything else.
+static func ledge_way(v: int) -> Vector3:
+	match v:
+		5: return Vector3(0, 0, 1)
+		6: return Vector3(0, 0, -1)
+		7: return Vector3(1, 0, 0)
+		8: return Vector3(-1, 0, 0)
+	return Vector3.ZERO
 
 func _try_hop(dir: Vector3) -> void:
 	if _hopping or _fading or battle != null:
@@ -1649,13 +1660,19 @@ func _try_hop(dir: Vector3) -> void:
 	# along the way you're pushing (snapped to the main axis: ledges in Let's Go run along the grid)
 	var d := Vector3(signf(dir.x), 0, 0) if absf(dir.x) > absf(dir.z) else Vector3(0, 0, signf(dir.z))
 	var seen := false
+	var one_way := false
 	var land := Vector3.INF
 	var r := 0.25
 	while r <= 2.25:
 		var x := pos.x + d.x * r
 		var z := pos.z + d.z * r
 		var v := _cell_val(x, z)
-		if v == 2:
+		if v >= 5 and v <= 8:
+			if ledge_way(v) != d:
+				return                                    # a one-way ledge from its low side (or along it)
+			seen = true
+			one_way = true
+		elif v == 2:
 			seen = true
 		elif v == 1 and seen:
 			land = Vector3(x + d.x * 0.25, 0, z + d.z * 0.25)
@@ -1668,11 +1685,11 @@ func _try_hop(dir: Vector3) -> void:
 	if not seen or land == Vector3.INF:
 		return
 	land.y = height_at(land.x, land.z)
-	if land.y > pos.y - 0.2:
-		return                                        # only down
-	_hop(land, atan2(d.x, d.z))
+	if not one_way and land.y > pos.y - 0.2:
+		return                                        # only down (Let's Go's ledges); one-way ones say their way
+	_hop(land, atan2(d.x, d.z), 0.75 if one_way else 0.45)    # over the 0.5 m lip drawn on a one-way ledge
 
-func _hop(land: Vector3, face: float) -> void:
+func _hop(land: Vector3, face: float, arc := 0.45) -> void:
 	_hopping = true
 	heading = face
 	_grass_steps(0.0, "")
@@ -1687,7 +1704,7 @@ func _hop(land: Vector3, face: float) -> void:
 		t += get_physics_process_delta_time()
 		var k := minf(t / dur, 1.0)
 		pos = from.lerp(land, k)
-		pos.y = lerpf(from.y, land.y, k * k) + sin(k * PI) * 0.45
+		pos.y = lerpf(from.y, land.y, k * k) + sin(k * PI) * arc
 		player.position = pos
 	pos = land
 	if _ride == null:

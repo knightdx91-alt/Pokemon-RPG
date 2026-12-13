@@ -2055,3 +2055,19 @@ git works).
   at that speaker's first line of the conversation; other labels kept as `alt`; scripts with menus only (the Name Rater) fall
   back to the role's lines; spare labels already shown by some script, or naming things (THINGS: statues, bins, exhibits)
   are never handed out. Result: 386 scripted people, spare guesses 65 -> 1 (Daisy, her own line), 95 people added.
+- Johto routes pass (owner: "routes don't read as routes"): compose_region now (1) treats an HGSS tree-textured tile left
+  UNBLOCKED as open ground when its unblocked patch also holds non-tree ground (the canopy drawn over a corridor's edge);
+  pure-tree unblocked patches (HGSS's unreachable map borders) stay trees and are blocked (walk 0); trees only on blocked tree
+  tiles, OVERHANG 0.6, TREE_MIN_H 2 (narrow HGSS tree rows get small trees instead of none); (2) road tiles by their TOP
+  texture too (road01_r over a grass floor); (3) HGSS ledges (JUMP_SOUTH / NORTH / EAST / WEST, flat on both sides in HGSS)
+  = walk values 5 / 6 / 7 / 8 (LEDGE_DIR) and a 0.5 m lip in the ground mesh only (`vcorners`: drop edge raised LEDGE_H, a
+  leaning cliff face down the drop side); pk_field `_try_hop` hops a 5-8 cell only its own way (`ledge_way`), no height check,
+  arc 0.75; (4) bridge tiles (tex_top bridge*) = path with Let's Go's bridge01_area02 plank deck + the river under it, no walls;
+  (5) HGSS rock / plateau tiles (cliff class) take Let's Go's soil ground (cliff04_com_soil09_com, its ground half) on top.
+- Route tools: `tools/kit/route_check.py <pk/v1> johto [report]` = directed on-foot search over the merged walk grids (ledges
+  one way, rooms join their doors), HGSS's town-to-town walks (PAIRS) + the one-way check (ONE_WAY) + gated links listed
+  (GATED: Cut / Surf / Strength / Rock Smash). Town start = the walkable area holding most of its doors and people.
+  HGSS reference pictures: `tools/kit/hgss_render.py <HGSS johto extraction> <layout.json> /tmp/lge/hgss_glb` (apicula per land
+  cell, ephemeral) + `tools/kit/hgss_top.gd`; ours: `tools/kit/region_top.gd`; side by side per 96 m window:
+  `tools/kit/route_sheets.py <pk/v1> johto /tmp/lge/hgss_glb/cells.json <out> [route_29 ...]` (xvfb screen 1400x1100: at
+  1280x720 the 1024 px pictures are squashed).

@@ -76,8 +76,13 @@ BORROW_SCALE = {'sv_windmill04': 0.105}   # 5.4 m with the hub at 3.9 m: above a
 TREE = 'road009_tree006'
 TREE_SCALE = 1.1              # Let's Go's round 2.2 m tree on an HGSS 2 x 2 tile tree (only when no single trees are in the kit)
 TREE_H = (5.0, 6.2)           # tree heights (m): Let's Go's Kanto trees beside its 1.37 m hero (Pallet / Route 1: ~5.5-7 m)
-OVERHANG = 1.6               # m a canopy may hang over walkable ground (the camera stays out of the trees; OURS)
-TREE_MIN_H = 3.0              # smaller than this and the spot stays open
+OVERHANG = 0.6               # m a canopy may hang over walkable ground (the camera stays out of the trees; OURS)
+LEDGE_H = 0.5                 # m: a ledge's lip (Let's Go's Route 1 ledges drop 0.5 m)
+# HGSS's one-way ledges: behaviour -> the walk-grid value (5 hop south / +z, 6 north, 7 east / +x, 8 west; pk_field
+# _try_hop hops only that way) and the tile corners (NW, NE, SE, SW) on its drop edge
+LEDGE_DIR = {'JUMP_SOUTH': 5, 'JUMP_NORTH': 6, 'JUMP_EAST': 7, 'JUMP_WEST': 8}
+LEDGE_EDGE = {'JUMP_SOUTH': (2, 3), 'JUMP_NORTH': (0, 1), 'JUMP_EAST': (1, 2), 'JUMP_WEST': (0, 3)}
+TREE_MIN_H = 2.0              # smaller than this and the spot stays open
 TREE_GAP = 0.55               # trunks at least this x (canopy radius sum) apart: rows that touch, as Let's Go's do (OURS)
 FLOWER = ('world/town001/decor_0.glb', (17.28, 10.39))  # Pallet's flower patch (Kanto decor) + its middle in Pallet
 FENCE = 'town001_fence011'
@@ -161,6 +166,8 @@ def blend_ramp(tex_dir, name):
 
 def tile_class(top, floor, beh):
     t, f, b = top or '', floor or '', beh or ''
+    if t.startswith('bridge'):
+        return 'path'       # a bridge drawn into the land model over a river (Blackthorn's south exit): walked on
     if 'WATER' in b or 'SEA' in b or 'POND' in b or 'RIVER' in b or 'WATERFALL' in b \
             or re.match(r'(sea|pond|river|swave|water)', f):
         return 'water'
@@ -168,8 +175,8 @@ def tile_class(top, floor, beh):
         return 'tree'
     if re.match(r'(beach|sand)', f):
         return 'sand'
-    if re.match(r'(road|tile|stone)', f):
-        return 'path'
+    if re.match(r'(road|tile|stone)', f) or t.startswith('road'):
+        return 'path'       # HGSS's road tiles (the top texture is the road even where the floor's edge texture is grass)
     if re.match(r'(wall|cliff|rock)', t):
         return 'cliff'
     return 'grass'
@@ -218,6 +225,16 @@ class Region:
                     self.block[oz + j, ox + k] = c['block'][i]
                     self.tex_top[oz + j, ox + k] = c['tex_top'][i] or ''
                     self.cls[oz + j, ox + k] = tile_class(c['tex_top'][i], c['tex_floor'][i], c['beh'][i])
+        # tree-textured tiles HGSS leaves walkable are the canopy drawn over open ground (a corridor's border, the tile
+        # behind a lone tree): open ground here, so trees stand only on HGSS's blocked tree tiles and corridors keep their
+        # width. HGSS also leaves tree tiles unblocked past a map's edges, where nobody can go: an unblocked patch made of
+        # tree tiles only stays trees (and blocked, compose_region's walk grid)
+        import scipy.ndimage as nd
+        tr = self.cls == 'tree'
+        lab, nl = nd.label(self.block == 0)
+        real = np.zeros(nl + 1, bool)
+        real[np.unique(lab[(lab > 0) & ~tr])] = True
+        self.cls[tr & real[lab] & (lab > 0)] = 'grass'
         # the origin: the first named map's cell (New Bark) corner = world 0, 0
         # spikes: a blocked tile far above every neighbour carries the height of something standing on it (a turbine's
         # base, a sign): it takes its highest neighbour's height
@@ -264,6 +281,13 @@ class Region:
         self.ox = (first['col'] - self.c0) * CELL
         self.oz = (first['row'] - self.r0) * CELL
         self.corners = self._corners()
+        # what the ground mesh draws: HGSS's ledges are flat tiles with a painted step, so each ledge tile's drop edge is
+        # raised LEDGE_H into a lip (a grassy ramp up from the uphill side, a leaning rock face down the drop side, as
+        # Let's Go's 0.5 m ledges look); walking heights keep HGSS's flat corners
+        self.vcorners = self.corners.copy()
+        for j, k in zip(*np.nonzero(np.vectorize(lambda b: b in LEDGE_DIR)(self.beh))):
+            for ci in LEDGE_EDGE[self.beh[j, k]]:
+                self.vcorners[j, k, ci] += LEDGE_H
 
     # --- coordinates -------------------------------------------------------------------------------------------------
     def wtile(self, X, Z):
@@ -339,18 +363,36 @@ class Region:
         s_ramp = blend_ramp(tex, mats[sname]['tex']['BlendTex'])
         if not hasattr(self, 'wmask'):
             self.wmask = self._weights()
-        buckets = {gname: [], sname: [], cname: [], wname: []}
+        bname = 'bridge01_area02'                 # Let's Go's wooden bridge planks
+        rname = 'cliff04_com_soil09_com'
+        r_full, _ = blend_rows(tex, mats[rname]['tex'].get('BorderTex') or mats[rname]['tex']['BlendTex'])
+        buckets = {gname: [], sname: [], cname: [], wname: [], bname: [], rname: []}
         gx0, gz0 = (cell['col'] - self.c0) * CELL, (cell['row'] - self.r0) * CELL
         for j in range(gz0, gz0 + CELL):
             for k in range(gx0, gx0 + CELL):
                 if np.isnan(self.h[j, k]):
                     continue
-                c = self.corners[j, k]
+                c = self.vcorners[j, k]
                 x0, z0 = self.tpos(k, j)
                 P = [(x0, c[0], z0), (x0 + 1, c[1], z0), (x0 + 1, c[2], z0 + 1), (x0, c[3], z0 + 1)]
                 cl = self.cls[j, k]
+                if self.tex_top[j, k].startswith('bridge'):
+                    # a bridge drawn into HGSS's land model: Let's Go's plank deck at the walking height, the river
+                    # under it at the nearest water's level, no cliff walls dropping from the deck
+                    y = float(self.h[j, k])
+                    buckets[bname].append(([(p[0], y, p[2]) for p in P], 0.5, (0, 1, 0)))
+                    win = self.h[max(0, j - 3):j + 4, max(0, k - 3):k + 4]
+                    wc = self.cls[max(0, j - 3):j + 4, max(0, k - 3):k + 4] == 'water'
+                    if wc.any():
+                        wy = float(np.nanmin(np.where(wc, win, np.nan)))
+                        buckets[wname].append(([(p[0], wy - 0.1, p[2]) for p in P], 0.5, (0, 1, 0)))
+                    continue
                 if cl == 'water':
                     buckets[wname].append(([(p[0], self.h[j, k] - 0.1, p[2]) for p in P], 0.5, (0, 1, 0)))
+                elif cl == 'cliff':
+                    # HGSS's rocky ground (raised plateaus, mountain sides): Let's Go's brown soil ground (its
+                    # cliff material's ground half), not grass
+                    buckets[rname].append((P, r_full, (0, 1, 0)))
                 else:
                     # sub-quads (0.25 m) where the tile's grass weight varies (path edges), one quad elsewhere; each
                     # vertex's weight mapped into the BlendTex's soft soil -> grass strip (Let's Go's ground blends that way)
@@ -381,7 +423,7 @@ class Region:
                     jj, kk = j + dj, k + dk
                     if cl == 'water' or not (0 <= jj < self.H and 0 <= kk < self.W) or np.isnan(self.h[jj, kk]):
                         continue
-                    nc = self.corners[jj, kk]
+                    nc = self.vcorners[jj, kk]
                     pair = {(0, 1): (3, 2), (1, 2): (0, 3), (2, 3): (1, 0), (3, 0): (2, 1)}[(a, b)]
                     ta, tb = c[a], c[b]
                     ba, bb = min(nc[pair[0]], ta), min(nc[pair[1]], tb)
@@ -409,7 +451,7 @@ class Region:
                                    ((-1, 0, 0), (0, 0, -1), 0)):
                     if n1 in walls and n2 in walls:
                         x, t, z = P[ci]
-                        lo_y = min(self.corners[min(self.H - 1, max(0, j + int(n1[2] + n2[2]))),
+                        lo_y = min(self.vcorners[min(self.H - 1, max(0, j + int(n1[2] + n2[2]))),
                                                 min(self.W - 1, max(0, k + int(n1[0] + n2[0])))]) if True else t
                         lo_y = min(lo_y, t)
                         drop = t - lo_y
@@ -829,8 +871,12 @@ def main():
                     v = 1                    # HGSS's shallow water is walked through
                 elif cl == 'water' or 'WATER' in b or 'SEA' in b or 'POND' in b:
                     v = 3
+                elif b in LEDGE_DIR:
+                    v = LEDGE_DIR[b]         # a one-way ledge (5-8 = the way it hops)
                 elif 'JUMP' in b:
                     v = 2
+                elif cl == 'tree':
+                    v = 0                    # under our trees (HGSS leaves some tree tiles unblocked past its edges)
                 elif R.block[J, K] and (cl not in ('path', 'grass', 'sand') or R.solid[J, K]):
                     # HGSS blocks tiles under its roofs' overhang and its props; where we draw open ground and nothing
                     # of ours stands, it's walkable (a roof overhang across New Bark's road stopped the owner, 0.1.17)
@@ -1244,11 +1290,11 @@ def check(R, index):
                 if 0 <= jj < G.shape[0] and 0 <= kk < G.shape[1] and not seen[jj, kk] and G[jj, kk] in ok:
                     stack.append((jj, kk))
         return seen
-    seen = flood((1, 2))
-    surf = flood((1, 2, 3, 4))
+    seen = flood((1, 2, 5, 6, 7, 8))
+    surf = flood((1, 2, 3, 4, 5, 6, 7, 8))
     # through the rooms: a room joins every outdoor area its doors open onto (gatehouses, caves with two mouths)
     import scipy.ndimage as nd
-    lab, nl = nd.label(np.isin(G, (1, 2)))
+    lab, nl = nd.label(np.isin(G, (1, 2, 5, 6, 7, 8)))
 
     def comp(x, z, r=1.2):
         j, k = int((z - z0) * n), int((x - x0) * n)
@@ -1261,7 +1307,7 @@ def check(R, index):
         c = comp(d['pos'][0], d['pos'][2])
         if c:
             links.setdefault(d['dest'], set()).add(c)
-    start_c = lab[start] if G[start] in (1, 2) else 0
+    start_c = lab[start] if G[start] in (1, 2, 5, 6, 7, 8) else 0
     reached, frontier = {start_c}, [start_c]
     while frontier:
         c = frontier.pop()
@@ -1271,7 +1317,7 @@ def check(R, index):
                     reached.add(c2)
                     frontier.append(c2)
     seen = np.isin(lab, list(reached))
-    lab2, _ = nd.label(np.isin(G, (1, 2, 3, 4)))          # on the water too (Sea Skim) from anywhere reached
+    lab2, _ = nd.label(np.isin(G, (1, 2, 3, 4, 5, 6, 7, 8)))          # on the water too (Sea Skim) from anywhere reached
     surf = np.isin(lab2, np.unique(lab2[seen & (lab2 > 0)]))
 
     def reach(x, z, r=1.1, s=seen):
