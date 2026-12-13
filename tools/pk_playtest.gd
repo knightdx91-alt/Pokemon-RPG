@@ -195,7 +195,15 @@ func _process(dt: float) -> bool:
 				put(9.03, -56.9, 0.0)          # south of Viridian's first cut tree (9.03, -55.53), facing it
 				next_to(60)
 		60:  # Chop Down with the partner Eevee
-			if t > 3.0 and F.battle == null:
+			if F._box != null and F._box.visible:
+				tap_through()
+			if F.battle != null and t > 1.0:
+				F.battle._end("ran")
+			var ready60: bool = F.walkable(9.03, -56.9) and not F._busy and F.battle == null
+			if F.pos.distance_to(Vector3(9.03, F.pos.y, -56.9)) > 0.05 and not F._busy and F.battle == null:
+				put(9.03, -56.9, 0.0)              # a battle / roll may have moved you: back in front of the tree
+				t = minf(t, 2.0)
+			if t > 3.0 and (ready60 or t > 20.0):
 				note.tree = F._trees.filter(func(x): return Vector2(x.pos.x - 9.03, x.pos.z + 55.53).length() < 0.2)
 				say(not F.walkable(9.03, -55.53), "Viridian's cut tree blocks the way")
 				say(F._ah_slot == "tech", "a \"Chop Down\" prompt shows in front of it (slot %s busy %s battle %s pos %s)" % [F._ah_slot, F._busy, F.battle, F.pos])
