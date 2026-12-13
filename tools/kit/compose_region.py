@@ -281,6 +281,7 @@ class Region:
         self.ox = (first['col'] - self.c0) * CELL
         self.oz = (first['row'] - self.r0) * CELL
         self.corners = self._corners()
+        self.shelved = self._shelve()
         # what the ground mesh draws: HGSS's ledges are flat tiles with a painted step, so each ledge tile's drop edge is
         # raised LEDGE_H into a lip (a grassy ramp up from the uphill side, a leaning rock face down the drop side, as
         # Let's Go's 0.5 m ledges look); walking heights keep HGSS's flat corners
@@ -288,6 +289,15 @@ class Region:
         for j, k in zip(*np.nonzero(np.vectorize(lambda b: b in LEDGE_DIR)(self.beh))):
             for ci in LEDGE_EDGE[self.beh[j, k]]:
                 self.vcorners[j, k, ci] += LEDGE_H
+
+    def nearest_land(self, j, k):
+        """The nearest walkable land tile (not water, not tree / cliff, not blocked) to tile j, k."""
+        ok = ~np.isin(self.cls, ('water', 'tree', 'cliff', '')) & (self.block == 0)
+        jj, kk = np.nonzero(ok[max(0, j - 12):j + 13, max(0, k - 12):k + 13])
+        if not len(jj):
+            return j, k
+        i = int(np.argmin((jj + max(0, j - 12) - j) ** 2 + (kk + max(0, k - 12) - k) ** 2))
+        return int(jj[i] + max(0, j - 12)), int(kk[i] + max(0, k - 12))
 
     # --- coordinates -------------------------------------------------------------------------------------------------
     def wtile(self, X, Z):
@@ -346,6 +356,44 @@ class Region:
                     own = me + sx * (-0.5 if ci in (0, 3) else 0.5) + sz * (-0.5 if ci in (0, 1) else 0.5)
                     out[j, k, ci] = own if (sx or sz) else (np.mean(vals) if vals else me)
         return out
+
+    SHELF = 2.5                 # tiles over which land within SHELF_MAX of a water body slopes down to the waterline
+    SHELF_MAX = 1.3             # m: higher banks stay cliffs (river gorges, sea cliffs)
+
+    def _shelve(self):
+        """Shores slope into the water as Let's Go's coasts do: HGSS draws a beach one step above a flat sea, which our
+        mesh turned into raised blocks with cliff faces (owner's 0.1.18 shot). Every tile corner of sand / grass / path land
+        within SHELF tiles of water and at most SHELF_MAX above it eases down to just over the waterline (smoothstep in the
+        distance). Changes self.corners (walking follows it); returns the number of shelving tiles (OURS: the width / limit)."""
+        import scipy.ndimage as nd
+        H, W = self.H, self.W
+        water = self.cls == 'water'
+        if not water.any():
+            return 0
+        wpad = np.pad(water, 1)
+        cw = wpad[:-1, :-1] | wpad[:-1, 1:] | wpad[1:, :-1] | wpad[1:, 1:]        # corner (H+1 x W+1) touches water
+        hw = np.where(water, self.h, np.nan)
+        hpad = np.pad(hw, 1, constant_values=np.nan)
+        lvl = np.fmin(np.fmin(hpad[:-1, :-1], hpad[:-1, 1:]), np.fmin(hpad[1:, :-1], hpad[1:, 1:]))
+        dist, idx = nd.distance_transform_edt(~cw, return_indices=True)
+        wl = lvl[idx[0], idx[1]] - 0.1 + 0.03                                       # just above the drawn water (h - 0.1)
+        n = 0
+        cpos = ((0, 0), (0, 1), (1, 1), (1, 0))                                     # NW NE SE SW -> corner grid offsets
+        for j, k in zip(*np.nonzero(~water & np.isin(self.cls, ('sand', 'grass', 'path')))):
+            if np.isnan(self.h[j, k]) or self.tex_top[j, k].startswith('bridge'):
+                continue
+            hit = False
+            for ci, (dj, dk) in enumerate(cpos):
+                d = dist[j + dj, k + dk]
+                w_ = wl[j + dj, k + dk]
+                if d >= self.SHELF or np.isnan(w_) or self.corners[j, k, ci] - w_ > self.SHELF_MAX:
+                    continue
+                t = d / self.SHELF
+                t = t * t * (3 - 2 * t)
+                self.corners[j, k, ci] = w_ + (self.corners[j, k, ci] - w_) * t
+                hit = True
+            n += hit
+        return n
 
     # --- ground ------------------------------------------------------------------------------------------------------
     def ground(self, cell, path):
@@ -837,6 +885,7 @@ def main():
         keep.append((fx - 1.8, fz - 1.8, fx + 1.8, fz + 1.8))
     R.trees = R.plant_trees(keep)
     R.moved = []
+    R.off_water, R.swim_land = [], []
     print('trees planted:', len(R.trees))
     for cell in R.L['cells']:
         mname = cell['map']
@@ -1050,6 +1099,15 @@ def main():
             pp = {'pos': [round(x, 2), round(R.height(x, z), 2), round(z, 2)],
                   'heading': {0: 180.0, 1: 0.0, 2: -90.0, 3: 90.0}.get(o.get('facingDirection', 1), 0.0),
                   'model': 'chara/%s.glb' % mdl, 'role': o['spriteId'].replace('SPRITE_', '').lower(), 'lines': lines}
+            # nobody stands on water but swimmers (owner's 0.1.18 shot: a biker in the sea): to the nearest open land tile
+            if R.cls[gz_, gx_] == 'water' and not re.search(r'SWIM|GYARADOS|LAPRAS', o['spriteId']):
+                lj, lk = R.nearest_land(gz_, gx_)
+                if (lj, lk) != (gz_, gx_):
+                    R.off_water.append((cid, o['spriteId'], round(x, 2), round(z, 2)))
+                    x, z = R.tpos(lk + 0.5, lj + 0.5)
+                    pp['pos'] = [round(x, 2), round(R.height(x, z), 2), round(z, 2)]
+            elif R.cls[gz_, gx_] != 'water' and 'SWIM' in o['spriteId']:
+                R.swim_land.append((cid, o['spriteId'], round(x, 2), round(z, 2)))
             if tr:
                 # HGSS's own trainer: team, words, sight (object param0, tiles = m); prize OURS (20 x top level)
                 pp['role'] = 'trainer'
@@ -1206,6 +1264,19 @@ def main():
     rep['moved_out_of_buildings'] = [[m[0], m[1], [round(m[2], 2), round(m[3], 2)],
                                       'removed' if m[4][0] == 'removed' else [round(m[4][0], 2), round(m[4][1], 2)]]
                                      for m in R.moved]
+    rep['off_water'] = R.off_water          # non-swimmers HGSS had on water tiles, moved to the nearest land
+    rep['swimmers_on_land'] = R.swim_land
+    rep['shelving_tiles'] = int(R.shelved)
+    # shore edges still dropping straight into water: land tile next to water with a corner > 0.3 m above the waterline
+    drops = []
+    for j, k in zip(*np.nonzero(np.isin(R.cls, ('sand', 'grass', 'path')))):
+        nb = [(j + a, k + b) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)) if 0 <= j + a < R.H and 0 <= k + b < R.W]
+        ws = [R.h[q] for q in nb if R.cls[q] == 'water']
+        if ws and R.corners[j, k].max() - (min(ws) - 0.1) > 0.3 + R.SHELF_MAX:
+            drops.append([R.cls[j, k]] + [round(v, 1) for v in R.tpos(k + 0.5, j + 0.5)] + [round(float(R.corners[j, k].max() - min(ws)), 1)])
+    rep['shore_cliffs'] = drops
+    print('shelving tiles %d, people moved off water %d, swimmers on land %d, shore cliffs left %d (sand %d)' % (
+        R.shelved, len(R.off_water), len(R.swim_land), len(drops), sum(d[0] == 'sand' for d in drops)))
     json.dump(rep, open(os.path.join(R.rdir, 'report.json'), 'w'), indent=1)
     if 'preview' in opts:
         preview(R, index, opts['preview'])
