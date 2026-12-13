@@ -18,6 +18,8 @@ New Bark / Route 29 / Cherrygrove (first proof, 13 Dec 2026). Left out for now, 
 
 | HGSS piece | What it is | Plan |
 |------------|-----------|------|
-| `wind` (New Bark) | the wind turbines on the hill | none in Let's Go; Sword / Shield's Wedgehurst / Route turbines are the nearest (to look up) |
-| `wk_sp1` (New Bark), `yo_sp2` (Cherrygrove) | small yard decorations by the houses (flower boxes / fences) | Let's Go's flower beds / fences from the kit once matched by footprint |
-| house doors | HGSS draws door models apart; the kit's Let's Go houses carry an open doorway | Let's Go's door models (placement section 4 door glbs) as kit pieces |
+| `wk_sp1` (New Bark) | the four wind turbines | BORROWED: Scarlet `field_graphic/terrain_model/objects_un_a_w09_windmill04/objects_un_a_w09_windmill04.trmdl` (Paldea's modern turbine, 51 m) scaled 0.13, blades spinning about the hub (tools/kit/kit_borrow.py); Let's Go and Shield's loose models have none (Galar's are baked into its area meshes) |
+| `wind` (New Bark) | HGSS's spinning-blade overlay for those turbines | not needed (the borrowed turbine spins) |
+| `yo_sp2` (Cherrygrove) | small yard flower boxes | left out (Let's Go's flower beds are whole-street pieces) |
+| house doors | HGSS draws door models apart | DONE with Let's Go's own door models (kit_lge.py --doors: kit/door_*.glb at each building's door spot) |
+| Johto's town decoration (lamps `ko_light` / `en_light`, lanterns `kk_tourou`, flags, Ruins of Alph shrines, the S.S. Aqua, fountains, benches) | street furniture | left out for now (report.json "missing") |

@@ -147,5 +147,32 @@ def main():
     print(len(pieces), 'pieces', dict(Counter(p['kind'] for p in pieces)), len(ground), 'ground materials')
 
 
+def doors(romfs, out):
+    """--doors: each building's Let's Go door model (placement section 4) as its own kit piece at its own origin
+    (kit/door_<name>.glb); index pieces get `door_glb`. The composer places it at the building's door spot."""
+    W = F.Writer(out)
+    bm = la_gfpak.Pack(os.path.join(romfs, 'bin/archive/field/buildmodel.gfpak'))
+    bm_tex = F.textures_from(bm)
+    ip = os.path.join(out, 'kit', 'index.json')
+    idx = json.load(open(ip))
+    done = {}
+    for p in idx['pieces']:
+        dm = p.get('door_model')
+        if not dm:
+            continue
+        if dm not in done:
+            glb = 'kit/door_%s.glb' % os.path.basename(dm)[:-7]
+            W.mats = {}
+            done[dm] = glb if W.model(bm.file(dm), bm_tex, os.path.join(out, glb)) else None
+            for mn, m in W.mats.items():
+                idx['materials'].setdefault(mn, m)
+        p['door_glb'] = done[dm]
+    json.dump(idx, open(ip, 'w'), indent=0, separators=(',', ':'))
+    print(len(done), 'door models')
+
+
 if __name__ == '__main__':
-    main()
+    if '--doors' in sys.argv:
+        doors(*[a for a in sys.argv[1:] if not a.startswith('--')][:2])
+    else:
+        main()

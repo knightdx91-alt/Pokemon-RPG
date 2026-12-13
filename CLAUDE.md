@@ -2003,3 +2003,16 @@ git works).
   is Kanto-only for now. Title: "Visit Johto (preview)" / "Back to Kanto" when johto/index.json is on the phone.
 - First proof: New Bark + Route 29 + Cherrygrove (6 cells, 10 doors, 9 people, 8 signs; all doors reachable, 1 person on a
   sandbar = Sea Skim). Missing: the wind turbines, small yard decorations, house door models (borrowed.md).
+- All of Johto (0.1.16): `hgss_layout.py` without map names reads all of matrix 0 that the Johto extraction has (390 cells);
+  compose_region keeps MAP_EVERYWHERE filler cells only next to a named area (237 cells, 131 doors, 113 people, 77 MB). Doors are
+  made per HGSS warp GROUP (neighbouring warp tiles into one interior: a gate's two tiles), outside = the walkable neighbour tile;
+  each kit building takes the nearest free group within 6 tiles, turns its kit door toward that group's outside and shrinks to the
+  HGSS model's own size (hgss_layout `size` via apicula; scale 0.6..1). Rooms: ROOMS by HGSS interior name (gyms = the Kanto gym
+  rooms in turn, gatehouses r002g02, caves r010d01, the rest Let's Go houses in turn); a room's exits pair with the doorway groups
+  sorted by (z, x). Water bodies flattened to their lowest tile, bridges = path, single raised tiles on flat ground flattened
+  (BDHC plates of something standing there). Cliff walls: CliffTex on UV set 2, BorderTex alpha on set 3. Door models: `kit_lge.py
+  <romfs> <kit> --doors`. Borrowed pieces: `kit_borrow.py <Scarlet data.trpfd> <kit>` reads Scarlet's packs out of the private
+  bucket with ranged requests (`tools/kit/sv_ranged.py`: pack offset = trpfs field 0 hash of the trpfd pack NAME); decor `own` keeps a
+  model's textures (PkMaterial.chara), `spin` turns one surface about a pivot (pk_field `_spin_part`). Reach check follows rooms
+  (a room joins the outdoor areas its doors open on); 99 of 131 doors on foot, the rest need Surf / Ice Path floors / HMs as in
+  HGSS. Songs per town in SONGS (OURS). Not yet: Johto story / trainers, caves' own floors, Kanto <-> Johto link (title entry only).

@@ -48,34 +48,43 @@ STEP = 0.6                    # height difference (m) up to which neighbouring t
 WALK_CELL = 0.25
 
 # HGSS building model name -> Let's Go kit piece (first that exists); None = left out (listed as missing)
+HOUSE_PIECES = ['town003_bldg_nibi_minka01', 'town005_bldg_minka005_00', 'town001_masaratown_house_house2',
+                'town003_bldg_nibi_minka02', 'town005_bldg_minka005_01']
 RULES = [
     (r'^wk_labo', ['town001_masaratown_house_labo']),
     (r'^wk_hhouse', ['town001_masaratown_house_house2']),
-    (r'_h0?\d', ['town003_bldg_nibi_minka01', 'town005_bldg_minka005_00', 'town001_masaratown_house_house2',
-                 'town003_bldg_nibi_minka02', 'town005_bldg_minka005_01']),
-    (r'^poly:39$', ['town002_bldg_pc_002']),
-    (r'^poly:40$', ['town002_bldg_shop_002']),
-    (r'_pc$', ['town002_bldg_pc_002']),
-    (r'_fs$', ['town002_bldg_shop_002']),
+    (r'(_pc$|^poly:39$)', ['town002_bldg_pc_002']),
+    (r'(_fs$|^poly:40$)', ['town002_bldg_shop_002']),
     (r'_gym$', ['town002_bldg_gym_002']),
-    (r'^gate_', ['town011_combldg_gate01']),
+    (r'(^gate_|_gate0\d$|^poke_c_gate$|_aquagate$)', ['town011_combldg_gate01']),
+    (r'(_h0\d[ab]?$|_h03x$|^r\d\d_h01$|_restaurant$|_pharmacy$|_photo$|_cycle$|_seimei$|_naya$)', HOUSE_PIECES),
+    # big special buildings (department store, radio tower, school, theatre, research centre ...): the lab, for now
+    (r'(_depart$|_radio$|_game$|_station$|_wifi$|_school$|_study$|_kabu$|_yake$|_mada$|_educate$|_moumou$|_sekia$|_center$)',
+     ['town001_masaratown_house_labo']),
     (r'^board_', ['town001_signboard01']),
 ]
+DECOR_SKIP = r'(kokage$|^msg_|^msp_)'             # tree-shadow planes and editor markers: nothing to draw
 SKIP = r'(_door\d*_?$|^p_door$|_door$)'          # HGSS door models: the kit buildings carry their own doors
+# HGSS model -> a borrowed piece (tools/kit/kit_borrow.py, <kit>/kit/borrowed.json)
+BORROW_RULES = [(r'^wk_sp1$', 'sv_windmill04')]        # New Bark's wind turbines: Scarlet's
 TREE = 'road009_tree006'
 TREE_SCALE = 1.1              # Let's Go's round 2.2 m tree on an HGSS 2 x 2 tile tree
 GRASS = ('world/road001/enc_grass01.glb', 'road001')       # Let's Go's tall grass clump (+ the chunk holding its material)
 
 # HGSS interior -> Let's Go room template (by the interior map's name)
 ROOMS = [
-    (r'PLAYER_HOUSE_1F$', 't001r01'), (r'PLAYERS_HOUSE_1F$', 't001r01'),
-    (r'ELMS_LAB_1F$', 't001r03'), (r'ELMS_LAB$', 't001r03'),
+    (r'PLAYERS?_HOUSE_1F$', 't001r01'),
+    (r'ELMS_LAB(_1F)?$', 't001r03'),
     (r'RIVAL_HOUSE_1F$', 't001r02'),
     (r'POKECENTER_1F$', 't003pc01'), (r'POKEMART$', 't003fs01'),
-    (r'GATEHOUSE$', 'r002g02'),
-    (r'HOUSE', None),          # other houses: HOUSES in turn
+    (r'_GYM(_ENTRANCE|_ROOM_1)?$', 'GYMS'),
+    (r'(GATEHOUSE|_GATE$|PORT_INTERIOR|ENTRANCE_INTERIOR)', 'r002g02'),
+    (r'(CAVE|WELL|ICE_PATH|DEN_ENTRANCE|MOUNT_MORTAR|WHIRL_ISLANDS|TUNNEL)', 'r010d01'),
+    (r'(EMBEDDED_TOWER|SINJOH)', None),                # event-only rooms
+    (r'.', 'HOUSES'),                                  # everything else: a Let's Go house in turn
 ]
-HOUSES = ['t002r01', 't003r01', 't004r01', 't005r01', 't006r01', 't007r02']
+HOUSES = ['t002r01', 't003r01', 't004r01', 't005r01', 't006r01', 't007r02', 't008r01', 't009r01', 't011r01']
+GYMS = ['t003gym', 't004gym', 't006gym', 't007gym', 't008gym', 't009gym', 't011gym', 't002gym']
 SKIP_ROOMS = r'(_2F$|_B1F$|_3F$)'                # upper floors: the Let's Go room has its own stairs
 
 # HGSS sprite -> Let's Go townsfolk (substring of chara/npc_*.glb names, first found)
@@ -88,7 +97,14 @@ PEOPLE = [
 ]
 STORY_SPRITES = ('SPRITE_POKE', 'SPRITE_BALL', 'SPRITE_TSURE', 'SPRITE_OBJ', 'SPRITE_VAR', 'SPRITE_FOLLOWER', 'SPRITE_GSRIVEL',
                  'SPRITE_DOCTOR', 'SPRITE_GSMAMA', 'SPRITE_TREE', 'SPRITE_MONSTARBALL', 'SPRITE_BONGURI')
-SONGS = {'NEW_BARK': 'lge_masara', 'CHERRYGROVE': 'lge_tokiwa', 'ROUTE': 'lge_road1'}
+# Let's Go songs for HGSS's places (OURS: by feel, the town's size and mood): towns, then routes by stretch
+SONGS = {'NEW_BARK': 'lge_masara', 'CHERRYGROVE': 'lge_tokiwa', 'VIOLET': 'lge_nibi', 'AZALEA': 'lge_shion',
+         'GOLDENROD': 'lge_tamamushi', 'ECRUTEAK': 'lge_shion', 'OLIVINE': 'lge_kuchiba', 'CIANWOOD': 'lge_kuchiba',
+         'MAHOGANY': 'lge_tokiwa', 'BLACKTHORN': 'lge_nibi', 'LAKE_OF_RAGE': 'lge_road4', 'RUINS_OF_ALPH': 'lge_road2',
+         'SAFARI': 'lge_go_park', 'MOUNT_SILVER': 'lge_otsukimi',
+         'ROUTE_29': 'lge_road1', 'ROUTE_30': 'lge_road1', 'ROUTE_31': 'lge_road1', 'ROUTE_32': 'lge_road2',
+         'ROUTE_33': 'lge_road2', 'ROUTE_34': 'lge_road2', 'ROUTE_35': 'lge_road2', 'ROUTE_36': 'lge_road2',
+         'ROUTE_37': 'lge_road2', 'ROUTE_4': 'lge_road4', 'ROUTE_3': 'lge_road4', 'ROUTE': 'lge_road4'}
 
 
 def b64z(a):
@@ -125,6 +141,10 @@ def tile_class(top, floor, beh):
 class Region:
     def __init__(self, layout, kit_dir, out, name):
         self.L = json.load(open(layout))
+        # HGSS's filler cells (MAP_EVERYWHERE: sea, forest walls) only where they touch a named area: one cell of border
+        named = {(c['col'], c['row']) for c in self.L['cells'] if c['map'] != 'MAP_EVERYWHERE'}
+        self.L['cells'] = [c for c in self.L['cells'] if c['map'] != 'MAP_EVERYWHERE' or any(
+            (c['col'] + dc, c['row'] + dr) in named for dc in (-1, 0, 1) for dr in (-1, 0, 1))]
         self.kit_dir = kit_dir
         self.kit = json.load(open(os.path.join(kit_dir, 'kit', 'index.json')))
         self.pieces = {p['id']: p for p in self.kit['pieces']}
@@ -132,6 +152,9 @@ class Region:
         self.name = name
         self.rdir = os.path.join(out, name)
         self.missing = {}
+        self.door_mats = {}
+        bp = os.path.join(kit_dir, 'kit', 'borrowed.json')
+        self.borrowed = json.load(open(bp)) if os.path.isfile(bp) else {}
         self.report = {'checks': [], 'missing': []}
         cells = self.L['cells']
         self.c0 = min(c['col'] for c in cells)
@@ -154,6 +177,31 @@ class Region:
                     self.block[oz + j, ox + k] = c['block'][i]
                     self.cls[oz + j, ox + k] = tile_class(c['tex_top'][i], c['tex_floor'][i], c['beh'][i])
         # the origin: the first named map's cell (New Bark) corner = world 0, 0
+        # spikes: a blocked tile far above every neighbour carries the height of something standing on it (a turbine's
+        # base, a sign): it takes its highest neighbour's height
+        hh = self.h.copy()
+        for j in range(2, H - 2):
+            for k in range(2, W - 2):
+                if np.isnan(hh[j, k]) or self.cls[j, k] == 'cliff':
+                    continue
+                nb = hh[j - 2:j + 3, k - 2:k + 3].ravel()
+                nb = nb[~np.isnan(nb)]
+                med = float(np.median(nb))
+                # a tile standing out of flat ground (most of its 5 x 5 within 0.3 m of their middle height)
+                if abs(hh[j, k] - med) > 0.9 and (np.abs(nb - med) < 0.3).mean() >= 0.6:
+                    self.h[j, k] = med
+        # bridges over water are walked on: path; each connected body of water lies at one level (its lowest tile)
+        for j in range(H):
+            for k in range(W):
+                if 'BRIDGE' in self.beh[j, k]:
+                    self.cls[j, k] = 'path'
+        import scipy.ndimage as nd
+        lab, nl = nd.label(self.cls == 'water')
+        if nl:
+            lows = nd.minimum(np.nan_to_num(self.h, nan=1e9), lab, index=np.arange(1, nl + 1))
+            wl = np.concatenate([[0], lows]).astype(np.float32)
+            m = lab > 0
+            self.h[m] = wl[lab[m]]
         first = next((c for c in cells if c['map'] == 'MAP_NEW_BARK'), cells[0])
         self.ox = (first['col'] - self.c0) * CELL
         self.oz = (first['row'] - self.r0) * CELL
@@ -209,7 +257,7 @@ class Region:
         wname = 'sea_com'
         g_full, g_empty = blend_rows(tex, mats[gname]['tex']['BlendTex'])
         s_full, s_empty = blend_rows(tex, mats[sname]['tex']['BlendTex'])
-        c_full, c_empty = blend_rows(tex, mats[cname]['tex']['BlendTex'])
+        c_full, c_empty = blend_rows(tex, mats[cname]['tex'].get('BorderTex') or mats[cname]['tex']['BlendTex'])
         buckets = {gname: [], sname: [], cname: [], wname: []}
         gx0, gz0 = (cell['col'] - self.c0) * CELL, (cell['row'] - self.r0) * CELL
         for j in range(gz0, gz0 + CELL):
@@ -253,13 +301,15 @@ class Region:
                 continue
             Pv, Nv, U0, U1, U2, Cv, I = [], [], [], [], [], [], []
             for n, (Q, v3, nrm) in enumerate(quads):
+                top = max(p[1] for p in Q)
                 for p in Q:
                     Pv.append(p)
                     if nrm == (0, 1, 0):
                         U0.append((p[0] / 3.0, p[2] / 3.0))
-                    else:          # walls: along the edge x / z, and height
-                        U0.append(((p[0] + p[2]) / 3.0, -p[1] / 3.0))
-                    U1.append((p[0] / 10.0, p[2] / 10.0))
+                        U1.append((p[0] / 10.0, p[2] / 10.0))
+                    else:          # walls: along the edge, down from the top (the cliff texture's grass lip at the top)
+                        U0.append(((p[0] + p[2]) / 3.0, (top - p[1]) / 3.0))
+                        U1.append(((p[0] + p[2]) / 3.0, (top - p[1]) / 3.0))
                     U2.append((0.5, v3))
                     Nv.append(nrm)
                     Cv.append((1, 1, 1, 1))
@@ -288,14 +338,16 @@ class Region:
     # --- kit pieces --------------------------------------------------------------------------------------------------
     def piece_for(self, name, model):
         key = 'poly:%d' % model if name == 'poly' else name
-        if re.search(SKIP, name):
+        if re.search(SKIP, name) or re.search(DECOR_SKIP, name) or not name:
             return None
         for pat, ids in RULES:
             if re.search(pat, key):
                 ids = [i for i in ids if i in self.pieces]
                 if not ids:
                     break
-                n = self._house_n = getattr(self, '_house_n', -1) + 1 if pat == r'_h0?\d' else 0
+                n = 0
+                if ids is HOUSE_PIECES or len(ids) > 1:
+                    n = self._house_n = getattr(self, '_house_n', -1) + 1
                 return self.pieces[ids[n % len(ids)]]
         self.missing[key] = self.missing.get(key, 0) + 1
         return None
@@ -398,25 +450,23 @@ def main():
     house_i = 0
     all_doors = []
     maps = R.L['maps']
-    # rooms first (doors need their arrival points)
-    room_of = {}
+    # rooms: each HGSS interior a copy of a Let's Go room (ROOMS); doors need their arrival points first
+    room_of, gym_i = {}, 0
     for mname, m in maps.items():
         for w in m['warps']:
             dest = w.get('header', '')
-            if not isinstance(dest, str) or re.search(SKIP_ROOMS, dest):
+            if not isinstance(dest, str) or re.search(SKIP_ROOMS, dest) or dest in room_of or dest in maps:
                 continue
-            tpl = None
-            for pat, t in ROOMS:
-                if re.search(pat, dest):
-                    tpl = t
-                    break
-            if tpl is None and re.search('HOUSE', dest):
+            tpl = next((t for pat, t in ROOMS if re.search(pat, dest)), None)
+            if tpl == 'HOUSES':
                 tpl = HOUSES[house_i % len(HOUSES)]
                 house_i += 1
-            if tpl is None and dest not in room_of:
+            elif tpl == 'GYMS':
+                tpl = GYMS[gym_i % len(GYMS)]
+                gym_i += 1
+            if tpl is None:
                 R.missing['room:' + dest] = R.missing.get('room:' + dest, 0) + 1
-                continue
-            room_of.setdefault(dest, tpl)
+            room_of[dest] = tpl
     rooms = {}
     for dest, tpl in room_of.items():
         if tpl is None or not os.path.isfile(os.path.join(out, tpl, 'map.json')):
@@ -424,9 +474,10 @@ def main():
         key = '%s/rooms/%s' % (name, dest.lower().replace('map_', ''))
         m = json.load(open(os.path.join(out, tpl, 'map.json')))
         exits = [d for d in m['doors'] if str(d.get('dest', '')).startswith(('area', 'forest'))]
-        stairs = [d for d in m['doors'] if d.get('dest') == tpl]
-        m['doors'] = [dict(d, dest=key) for d in stairs]
-        m['_exits'] = exits[:1]
+        exits.sort(key=lambda d: (round(d['pos'][2], 1), d['pos'][0]))
+        m['doors'] = [dict(d, dest=key) if d.get('dest') == tpl else d for d in m['doors'] if d not in exits]
+        m['doors'] = [d for d in m['doors'] if d.get('dest') == key]        # its own stairs / ladders stay
+        m['_exits'] = exits
         m['people'] = [p for p in m.get('people', []) if p.get('action')]          # the staff stay (nurse, clerk)
         m['template'] = tpl
         rooms[dest] = (key, m)
@@ -434,9 +485,62 @@ def main():
             index['songs'][key] = 'lge_pokecen'
         elif tpl == 't001r03':
             index['songs'][key] = 'lge_labo'
+        elif 'gym' in tpl:
+            index['songs'][key] = 'lge_gym'
+        elif tpl == 'r010d01':
+            index['songs'][key] = 'lge_otsukimi'
+    # warp groups: neighbouring warp tiles of one map into one interior = one doorway (a gate's two tiles)
+    groups = []
+    for mname, m in maps.items():
+        for w in m['warps']:
+            dest = w.get('header', '')
+            if not isinstance(dest, str) or re.search(SKIP_ROOMS, dest) or dest in maps:
+                continue
+            gx, gz = R.wtile(w['x'], w['z'])
+            if not (0 <= gx < R.W and 0 <= gz < R.H) or np.isnan(R.h[gz, gx]):
+                continue
+            g = next((g for g in groups if g['dest'] == dest and g['map'] == mname
+                      and any(abs(gx - a) + abs(gz - b) <= 1 for a, b in g['tiles'])), None)
+            if g is None:
+                groups.append({'dest': dest, 'map': mname, 'tiles': [(gx, gz)]})
+            else:
+                g['tiles'].append((gx, gz))
+    for g in groups:
+        tx = sum(t[0] for t in g['tiles']) / len(g['tiles']) + 0.5
+        tz = sum(t[1] for t in g['tiles']) / len(g['tiles']) + 0.5
+        g['pos'] = R.tpos(tx, tz)
+        g['cell'] = (int(tx) // CELL + R.c0, int(tz) // CELL + R.r0)
+        # outside = the neighbouring tile you can stand on (south first: most HGSS doors face south)
+        g['out'] = (0.0, 1.0)
+        for dx, dz in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+            ok = all(0 <= t[0] + dx < R.W and 0 <= t[1] + dz < R.H and not R.block[t[1] + dz, t[0] + dx]
+                     and (t[0] + dx, t[1] + dz) not in g['tiles'] and R.cls[t[1] + dz, t[0] + dx] != 'water' for t in g['tiles'])
+            if ok:
+                g['out'] = (float(dx), float(dz))
+                break
+    by_dest = {}
+    for g in groups:
+        by_dest.setdefault(g['dest'], []).append(g)
+    for dest, gs in by_dest.items():
+        gs.sort(key=lambda g: (round(g['pos'][1]), g['pos'][0]))
+        if dest not in rooms:
+            continue
+        key, rm = rooms[dest]
+        ex = rm['_exits']
+        for i, g in enumerate(gs):
+            if not ex:
+                break
+            e = ex[min(i, len(ex) - 1)]
+            mid = room_middle(rm)
+            dx, dz = mid[0] - e['pos'][0], mid[1] - e['pos'][2]
+            ln = math.hypot(dx, dz) or 1.0
+            g['to'] = open_floor(rm, e['pos'][0] + 1.3 * dx / ln, e['pos'][2] + 1.3 * dz / ln)
+            if i < len(ex):            # this exit leads back out to this doorway
+                rm['doors'].append(dict(e, dest='area_' + name,
+                                        to=[round(g['pos'][0] + 1.3 * g['out'][0], 2), 0.0, round(g['pos'][1] + 1.3 * g['out'][1], 2)]))
     for cell in R.L['cells']:
         mname = cell['map']
-        cid = '%s_%d_%d' % (mname.lower().replace('map_', ''), cell['col'], cell['row'])
+        cid = '%s_%d_%d' % (mname.lower().replace('map_', '').replace('everywhere', 'edge'), cell['col'], cell['row'])
         cdir = os.path.join(R.rdir, cid)
         os.makedirs(cdir, exist_ok=True)
         gm = R.ground(cell, os.path.join(cdir, 'ground.glb'))
@@ -504,65 +608,83 @@ def main():
         if gr:
             ch['grass'][grass_rel] = gr
             mats.update(grass_mats)
-        # buildings + their doors
+        # buildings: a kit piece per HGSS building, its door on the HGSS doorway it owns, shrunk to HGSS's footprint
         m = maps.get(mname, {})
-        warps = m.get('warps', [])
-        door_models = [b for b in cell['buildings'] if re.search(SKIP, b['name'])]
+        mine = [g for g in groups if g['cell'] == (cell['col'], cell['row'])]
         for b in cell['buildings']:
+            bx, bz = R.tpos(gx0 + b['x'], gz0 + b['z'])
+            bw = next((v for k, v in BORROW_RULES if re.search(k, b['name'])), None)
+            if bw and bw in R.borrowed:
+                bo = R.borrowed[bw]
+                brel = '%s/%s' % (name, bo['glb'])
+                os.makedirs(os.path.dirname(os.path.join(out, brel)), exist_ok=True)
+                shutil.copy(os.path.join(R.kit_dir, bo['glb']), os.path.join(out, brel))
+                d = {'file': brel, 'at': [round(bx, 2), round(R.height(bx, bz), 2), round(bz, 2)],
+                     'rot': 0.0, 'model': bw, 'own': True, 'scale': bo.get('scale', 1.0)}
+                if bo.get('spin'):
+                    d['spin'] = bo['spin']
+                ch['decor'].append(d)
+                continue
             p = R.piece_for(b['name'], b['model'])
             if p is None:
                 continue
-            bx, bz = R.tpos(gx0 + b['x'], gz0 + b['z'])
+            rel, pm = R.use_piece(p['id'])
+            mats.update(pm)
             if p['kind'] == 'sign' or p.get('door') is None:
-                rel, pm = R.use_piece(p['id'])
-                mats.update(pm)
                 ch['decor'].append({'file': rel, 'at': [round(bx, 2), round(R.height(bx, bz), 2), round(bz, 2)], 'rot': 0.0,
                                     'model': p['id']})
                 continue
-            # the HGSS door of this building: the nearest door model, else the nearest warp
-            near = sorted(door_models, key=lambda d: (d['x'] - b['x']) ** 2 + (d['z'] - b['z']) ** 2)
-            ws = sorted([w for w in warps if not re.search(SKIP_ROOMS, str(w.get('header', '')))], key=lambda w: (R.wtile(w['x'], w['z'])[0] + 0.5 - (gx0 + b['x'])) ** 2
-                        + (R.wtile(w['x'], w['z'])[1] + 0.5 - (gz0 + b['z'])) ** 2)
-            if not ws:
-                continue
-            w = ws[0]
-            wx, wz = R.tpos(*[v + 0.5 for v in R.wtile(w['x'], w['z'])])
-            ddx, ddz = (wx - bx, wz - bz)
-            want = math.degrees(math.atan2(ddx, ddz))
+            # the doorway this building owns: the nearest free warp group within 6 tiles of its middle
+            cand = sorted((g for g in groups if not g.get('owner') and math.hypot(g['pos'][0] - bx, g['pos'][1] - bz) < 6.0),
+                          key=lambda g: math.hypot(g['pos'][0] - bx, g['pos'][1] - bz))
             kd = p['door']
-            have = math.degrees(math.atan2(kd[0], kd[1]))
-            rot = round((want - have) / 90.0) * 90.0 % 360.0
-            rdx, rdz = rot_vec(kd, rot)
-            # the kit door sits on the warp tile's outer edge, the warp's middle + half a tile outward
-            ln = math.hypot(ddx, ddz) or 1.0
-            ex, ez = wx + 0.5 * ddx / ln, wz + 0.5 * ddz / ln
-            px, pz = ex - rdx, ez - rdz
-            rel, pm = R.use_piece(p['id'])
-            mats.update(pm)
-            y = R.height(wx, wz)
-            ch['decor'].append({'file': rel, 'at': [round(px, 2), round(y, 2), round(pz, 2)], 'rot': rot, 'model': p['id']})
-            # its footprint blocks walking, except the door's own tile
-            sx, sz = p['size'][0] / 2, p['size'][2] / 2
-            for a2 in range(n):
-                for b2 in range(n):
-                    x, z = R.tpos(gx0 + (b2 + 0.5) * WALK_CELL, gz0 + (a2 + 0.5) * WALK_CELL)
-                    lx, lz = rot_vec((x - px, z - pz), -rot)
-                    # only up to the door's line: Let's Go's door spots sit inside some footprints (the lab's porch)
-                    front = (lx * kd[0] + lz * kd[1]) / (math.hypot(*kd) or 1.0)
-                    if abs(lx) < sx and abs(lz) < sz and front < math.hypot(*kd) - 0.25 and math.hypot(x - wx, z - wz) > 0.7:
-                        walk[a2, b2] = 0
-            dest = w.get('header', '')
-            if dest in rooms:
-                key, rm = rooms[dest]
-                ex_ = rm['_exits'][0] if rm['_exits'] else None
-                to = open_floor(rm, ex_['pos'][0], ex_['pos'][2] - 1.3) if ex_ else [0, 0, 0]
-                ch['doors'].append({'pos': [round(wx, 2), round(y, 2), round(wz, 2)], 'rot': [0, rot, 0], 'dest': key, 'to': to})
-                out_to = [round(wx + 1.3 * ddx / ln, 2), 0.0, round(wz + 1.3 * ddz / ln, 2)]
-                if ex_ and not any(d.get('dest') == 'area_' + name for d in rm['doors']):
-                    rm['doors'].append(dict(ex_, dest='area_' + name, to=out_to))
+            hs = b.get('size') or p['size']
+            if cand:
+                g = cand[0]
+                g['owner'] = p['id']
+                ox_, oz_ = g['out']
+                rot = round((math.degrees(math.atan2(ox_, oz_)) - math.degrees(math.atan2(kd[0], kd[1]))) / 90.0) * 90.0 % 360.0
+            else:
+                g, rot = None, 0.0
+            kw, kdp = (p['size'][2], p['size'][0]) if rot % 180 else (p['size'][0], p['size'][2])
+            sc = max(0.6, min(1.0, (hs[0] + 0.3) / kw, (hs[2] + 0.3) / kdp))
+            rdx, rdz = rot_vec((kd[0] * sc, kd[1] * sc), rot)
+            if g:
+                ex, ez = g['pos'][0] + 0.5 * g['out'][0], g['pos'][1] + 0.5 * g['out'][1]
+                px, pz = ex - rdx, ez - rdz
+                y = R.height(g['pos'][0], g['pos'][1])
+            else:
+                px, pz = bx, bz
+                ex, ez = px + rdx, pz + rdz
+                y = R.height(bx, bz)
+            dsc = {} if sc == 1.0 else {'scale': round(sc, 3)}
+            ch['decor'].append(dict({'file': rel, 'at': [round(px, 2), round(y, 2), round(pz, 2)], 'rot': rot, 'model': p['id']}, **dsc))
+            if p.get('door_glb'):            # Let's Go's own door for this building, at its door spot
+                drel = '%s/%s' % (name, p['door_glb'])
+                if not os.path.isfile(os.path.join(out, drel)):
+                    shutil.copy(os.path.join(R.kit_dir, p['door_glb']), os.path.join(out, drel))
+                    import glb_read
+                    for pr in glb_read.load(os.path.join(R.kit_dir, p['door_glb'])).values():
+                        if pr['mat'] in R.kit['materials']:
+                            R.door_mats[pr['mat']] = R.kit['materials'][pr['mat']]
+                            for t in R.door_mats[pr['mat']]['tex'].values():
+                                s_, d_ = os.path.join(R.kit_dir, 'tex', t + '.png'), os.path.join(out, 'tex', t + '.png')
+                                if os.path.isfile(s_) and not os.path.isfile(d_):
+                                    shutil.copy(s_, d_)
+                mats.update(R.door_mats)
+                ch['decor'].append(dict({'file': drel, 'at': [round(ex, 2), round(y, 2), round(ez, 2)], 'rot': rot,
+                                         'model': os.path.basename(p['door_glb'])[:-4]}, **dsc))
+        # doors: every doorway whose interior exists (buildings, gates' far sides, cave mouths)
+        for g in mine:
+            if g['dest'] in rooms and g.get('to'):
+                key, rm = rooms[g['dest']]
+                y = R.height(*g['pos'])
+                ch['doors'].append({'pos': [round(g['pos'][0], 2), round(y, 2), round(g['pos'][1], 2)],
+                                    'rot': [0, math.degrees(math.atan2(g['out'][0], g['out'][1])), 0], 'dest': key, 'to': g['to'],
+                                    'side': abs(g['out'][0]) > 0.5})
                 all_doors.append((cid, key))
             else:
-                R.missing['warp:' + str(dest)] = R.missing.get('warp:' + str(dest), 0) + 1
+                R.missing['warp:' + g['dest']] = R.missing.get('warp:' + g['dest'], 0) + 1
         # people + signs with HGSS's words
         texts = map_texts(hg, m.get('code', '')) if m else {}
         for o in m.get('objects', []):
@@ -651,6 +773,16 @@ def main():
         print(('PASS  ' if c[0] else 'FAIL  ') + c[1])
 
 
+def room_middle(m):
+    """The middle of a room's walkable floor (x, z)."""
+    w = m['walk']
+    g = np.frombuffer(zlib.decompress(base64.b64decode(w['walk'])), np.uint8).reshape(w['h'], w['w'])
+    jj, ii = np.nonzero(g == 1)
+    if not len(jj):
+        return (0.0, 0.0)
+    return (w['origin'][0] + (ii.mean() + 0.5) * w['cell'], w['origin'][1] + (jj.mean() + 0.5) * w['cell'])
+
+
 def open_floor(m, x, z, clear=0.5):
     """The walkable point of a room's walk grid nearest (x, z) with `clear` m of floor all round (pk_field.open_spot)."""
     w = m['walk']
@@ -719,6 +851,33 @@ def check(R, index):
         return seen
     seen = flood((1, 2))
     surf = flood((1, 2, 3, 4))
+    # through the rooms: a room joins every outdoor area its doors open onto (gatehouses, caves with two mouths)
+    import scipy.ndimage as nd
+    lab, nl = nd.label(np.isin(G, (1, 2)))
+
+    def comp(x, z, r=1.2):
+        j, k = int((z - z0) * n), int((x - x0) * n)
+        rr = int(r * n)
+        w = lab[max(0, j - rr):j + rr + 1, max(0, k - rr):k + rr + 1]
+        v = w[w > 0]
+        return int(np.bincount(v).argmax()) if len(v) else 0
+    links = {}
+    for _, d in doors:
+        c = comp(d['pos'][0], d['pos'][2])
+        if c:
+            links.setdefault(d['dest'], set()).add(c)
+    start_c = lab[start] if G[start] in (1, 2) else 0
+    reached, frontier = {start_c}, [start_c]
+    while frontier:
+        c = frontier.pop()
+        for comps in links.values():
+            if c in comps:
+                for c2 in comps - reached:
+                    reached.add(c2)
+                    frontier.append(c2)
+    seen = np.isin(lab, list(reached))
+    lab2, _ = nd.label(np.isin(G, (1, 2, 3, 4)))          # on the water too (Sea Skim) from anywhere reached
+    surf = np.isin(lab2, np.unique(lab2[seen & (lab2 > 0)]))
 
     def reach(x, z, r=1.1, s=seen):
         j, k = int((z - z0) * n), int((x - x0) * n)
@@ -733,6 +892,7 @@ def check(R, index):
     out['checks'].append((not npl, 'every person can be reached (%d of %d%s; by Sea Skim only: %s)' % (
         len(people) - len(npl), len(people), ': ' + ', '.join(npl) if npl else '', ', '.join(sur) or 'none')))
     out['walkable_m2'] = int(seen.sum() / (n * n))
+    R.reach_grid = (seen, G, x0, z0, n)
     return out
 
 
@@ -751,6 +911,14 @@ def preview(R, index, path):
                 if 'TALL_GRASS' in R.beh[j, k]:
                     c = c * 0.7
             img[j * S:(j + 1) * S, k * S:(k + 1) * S] = np.clip(c, 0, 255)
+    if getattr(R, 'reach_grid', None) is not None:        # walkable but not reachable from the spawn: red
+        seen, G, x0, z0, n = R.reach_grid
+        for j in range(R.H):
+            for k in range(R.W):
+                x, z = R.tpos(k + 0.5, j + 0.5)
+                jj, kk = int((z - z0) * n), int((x - x0) * n)
+                if 0 <= jj < G.shape[0] and 0 <= kk < G.shape[1] and G[jj, kk] == 1 and not seen[jj, kk]:
+                    img[j * S:(j + 1) * S, k * S:(k + 1) * S] = (220, 40, 40)
     im = Image.fromarray(img)
     from PIL import ImageDraw
     dr = ImageDraw.Draw(im)

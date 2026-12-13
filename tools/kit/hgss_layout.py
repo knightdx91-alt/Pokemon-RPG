@@ -162,6 +162,31 @@ def tile_textures(ext, cell, texset):
     return top, floor
 
 
+def model_size(path):
+    """A building model's size in tiles [w, h, d] (apicula's glb bounds; skinned to one bone at rest)."""
+    import subprocess
+    import tempfile
+    import shutil
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import glb_read
+    tmp = tempfile.mkdtemp()
+    try:
+        subprocess.run([APICULA, 'convert', path, '-o', os.path.join(tmp, 'o'), '-f', 'glb', '--overwrite'],
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        gs = [f for f in os.listdir(os.path.join(tmp, 'o')) if f.endswith('.glb')] if os.path.isdir(os.path.join(tmp, 'o')) else []
+        if not gs:
+            return None
+        lo, hi = None, None
+        for pr in glb_read.load(os.path.join(tmp, 'o', gs[0])).values():
+            P = pr['POSITION']
+            a, b = P.min(0), P.max(0)
+            lo = a if lo is None else [min(x, y) for x, y in zip(lo, a)]
+            hi = b if hi is None else [max(x, y) for x, y in zip(hi, b)]
+        return [round(float(hi[i] - lo[i]) / TILE_UNITS, 2) for i in range(3)]
+    finally:
+        shutil.rmtree(tmp)
+
+
 def height(plates, x, z):
     best = None
     for x1, z1, x2, z2, nx, ny, nz, dd in plates:
@@ -180,7 +205,7 @@ def main():
     w, h, hdr, alt, landids = matrix(hg)
     global TEXSET
     TEXSET = {k: v.get('texset') for k, v in json.load(open(os.path.join(ext, 'MANIFEST.json')))['maps'].items()}
-    bnames = {}
+    bnames, bsizes = {}, {}
     cells, maps_used = [], set()
     for i in range(w * h):
         if landids[i] == 0xFFFF:
@@ -203,7 +228,8 @@ def main():
             if mid not in bnames:
                 p = os.path.join(ext, 'buildings', '%04d.nsbmd' % mid)
                 bnames[mid] = model_name(p) if os.path.isfile(p) else ''
-            bl.append({'model': mid, 'name': bnames[mid], 'x': round(pos[0] / TILE_UNITS + 16.0, 3),
+                bsizes[mid] = model_size(p) if os.path.isfile(p) else None
+            bl.append({'model': mid, 'name': bnames[mid], 'size': bsizes[mid], 'x': round(pos[0] / TILE_UNITS + 16.0, 3),
                        'z': round(pos[2] / TILE_UNITS + 16.0, 3), 'y': round(pos[1] / TILE_UNITS, 3),
                        'rot': round(rot[1], 1)})
         ts = TEXSET.get(mname)

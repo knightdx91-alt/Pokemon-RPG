@@ -336,7 +336,9 @@ func _add_chunk(id: String, data: Dictionary) -> void:
 		if dr.has("model"):
 			_add_model(node, String(dr.model), mats, id)
 	for dc in data.get("decor", []):
-		var dn := _add_model(node, String(dc.file), mats, id)
+		var dn := _add_own(node, String(dc.file)) if dc.get("own", false) else _add_model(node, String(dc.file), mats, id)
+		if dn != null and dc.has("spin"):
+			_spin_part(dn, dc.spin)
 		if dn != null and dc.has("at"):            # a region kit piece: one shared model, placed (compose_region.py)
 			var at: Array = dc.at
 			dn.position = Vector3(at[0], at[1], at[2])
@@ -492,6 +494,67 @@ func _add_grass(parent: Node3D, rel: String, cells: Array, mats: Dictionary, sco
 		inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		parent.add_child(inst)
 	n.free()
+
+## A borrowed model that keeps its own textures (a region kit piece from another game: Scarlet's wind turbine), shaded
+## with Let's Go's character toon look (PkMaterial.chara) so it sits with the rest.
+func _add_own(parent: Node3D, rel: String) -> Node3D:
+	var n := A.glb(rel)
+	if n == null:
+		push_warning("PkField: missing " + rel)
+		return null
+	parent.add_child(n)
+	for mi in n.find_children("*", "MeshInstance3D", true, false):
+		var mesh: Mesh = (mi as MeshInstance3D).mesh
+		for i in mesh.get_surface_count():
+			var m := mesh.surface_get_material(i) as BaseMaterial3D
+			if m:
+				mesh.surface_set_material(i, PkMaterial.chara(m, A))
+	return n
+
+## One surface of a placed model turns about a pivot (decor "spin": {surface, pivot [x, y, z] in the model, axis, speed deg/s}):
+## the surface is moved into its own mesh under a pivot node; _spin_step() turns them.
+var _spinners: Array = []
+func _spin_part(n: Node3D, sp: Dictionary) -> void:
+	var mis := n.find_children("*", "MeshInstance3D", true, false)
+	if mis.is_empty():
+		return
+	var mi := mis[0] as MeshInstance3D
+	var src := mi.mesh
+	var k := int(sp.get("surface", 0))
+	if src == null or k >= src.get_surface_count():
+		return
+	var piv: Array = sp.get("pivot", [0, 0, 0])
+	var pv := Vector3(piv[0], piv[1], piv[2])
+	var rest := ArrayMesh.new()
+	var part := ArrayMesh.new()
+	for i in src.get_surface_count():
+		var arr := src.surface_get_arrays(i)
+		if i == k:
+			var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			for j in v.size():
+				v[j] -= pv
+			arr[Mesh.ARRAY_VERTEX] = v
+			part.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+			part.surface_set_material(0, src.surface_get_material(i))
+		else:
+			rest.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+			rest.surface_set_material(rest.get_surface_count() - 1, src.surface_get_material(i))
+	mi.mesh = rest
+	var pivot := Node3D.new()
+	pivot.position = pv
+	mi.add_child(pivot)
+	var pm := MeshInstance3D.new()
+	pm.mesh = part
+	pivot.add_child(pm)
+	var ax: Array = sp.get("axis", [0, 0, 1])
+	_spinners.append({"node": pivot, "axis": Vector3(ax[0], ax[1], ax[2]).normalized(), "speed": deg_to_rad(float(sp.get("speed", 40.0)))})
+
+func _spin_step(dt: float) -> void:
+	for s in _spinners.duplicate():
+		if not is_instance_valid(s.node):
+			_spinners.erase(s)
+			continue
+		(s.node as Node3D).rotate_object_local(s.axis, s.speed * dt)
 
 ## Many copies of one model (a region's trees): [x, y, z, yaw degrees, scale] each, one MultiMesh per mesh.
 func _add_instances(parent: Node3D, rel: String, list: Array, mats: Dictionary, scope: String) -> void:
@@ -751,6 +814,7 @@ func _play(n: String, speed := 1.0) -> void:
 func _physics_process(dt: float) -> void:
 	if not _ready_done:
 		return
+	_spin_step(dt)
 	if not _after_battle.is_empty() and battle == null and not _fading:
 		var ab: Array = _after_battle
 		_after_battle = []
