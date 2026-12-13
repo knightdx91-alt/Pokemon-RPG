@@ -164,6 +164,32 @@ def blend_ramp(tex_dir, name):
     return ((best[0] + 1.5) / h, (best[1] - 0.5) / h)
 
 
+def _split(poly, i):
+    """Cuts a convex polygon of vertex tuples where component i crosses 0: (part >= 0, part < 0), every component
+    interpolated along the cut edges (the ground's rounded class borders)."""
+    a, b = [], []
+    n = len(poly)
+    for t in range(n):
+        p, q = poly[t], poly[(t + 1) % n]
+        (a if p[i] >= 0 else b).append(p)
+        if (p[i] >= 0) != (q[i] >= 0):
+            f = p[i] / (p[i] - q[i])
+            m = tuple(p[c] + (q[c] - p[c]) * f for c in range(len(p)))
+            a.append(m)
+            b.append(m)
+    return a, b
+
+
+def _fan(poly):
+    """A convex polygon as quads (a triangle = a quad whose last corner repeats), for the ground buckets."""
+    out = []
+    if len(poly) == 4:
+        return [poly]
+    for t in range(1, len(poly) - 1):
+        out.append([poly[0], poly[t], poly[t + 1], poly[t + 1]])
+    return out
+
+
 def tile_class(top, floor, beh):
     t, f, b = top or '', floor or '', beh or ''
     if t.startswith('bridge'):
@@ -344,6 +370,22 @@ class Region:
         noise = noise / (np.abs(noise).max() + 1e-9) * 0.16
         return np.clip((up + noise - 0.22) / 0.56, 0.0, 1.0)
 
+    def _class_fields(self):
+        """Sand and rock (cliff-class soil) shares at every 0.25 m vertex: each class mask blurred over ~0.8 m and stirred
+        by noise, so the borders between sand, soil and grass come out round like the paths, not tile steps (a lone tile
+        of one class inside another melts away). (OURS: blur, noise.)"""
+        import scipy.ndimage as nd
+        S = self.SUB
+        out = []
+        for i, cls in enumerate(('sand', 'cliff')):
+            g = (self.cls == cls).astype(np.float32)
+            up = np.pad(np.kron(g, np.ones((S, S), np.float32)), ((0, 1), (0, 1)), mode='edge')
+            up = nd.gaussian_filter(up, 0.8 * S)
+            rng = np.random.default_rng(23 + i)
+            nz = nd.gaussian_filter(rng.standard_normal(up.shape), 1.5 * S)
+            out.append(up + nz / (np.abs(nz).max() + 1e-9) * 0.18)
+        return out
+
     def _corners(self):
         """Per tile its four corner heights (NW, NE, SE, SW)."""
         H, W = self.H, self.W
@@ -469,6 +511,7 @@ class Region:
         s_ramp = blend_ramp(tex, mats[sname]['tex']['BlendTex'])
         if not hasattr(self, 'wmask'):
             self.wmask = self._weights()
+            self.fsand, self.frock = self._class_fields()
         bname = 'bridge01_area02'                 # Let's Go's wooden bridge planks
         rname = 'cliff04_com_soil09_com'
         r_full, _ = blend_rows(tex, mats[rname]['tex'].get('BorderTex') or mats[rname]['tex']['BlendTex'])
@@ -502,31 +545,37 @@ class Region:
                     continue                     # the shore band slopes into the water: no walls from it
                 if cl == 'water':
                     buckets[wname].append(([(p[0], self.h[j, k] - 0.1, p[2]) for p in P], 0.5, (0, 1, 0)))
-                elif cl == 'cliff':
-                    # HGSS's rocky ground (raised plateaus, mountain sides): Let's Go's brown soil ground (its
-                    # cliff material's ground half), not grass
-                    buckets[rname].append((P, r_full, (0, 1, 0)))
                 else:
-                    # sub-quads (0.25 m) where the tile's grass weight varies (path edges), one quad elsewhere; each
-                    # vertex's weight mapped into the BlendTex's soft soil -> grass strip (Let's Go's ground blends that way)
-                    m = sname if cl == 'sand' else gname
-                    lo_v, hi_v = (s_ramp if cl == 'sand' else g_ramp)
-                    full, empty = (s_full, s_empty) if cl == 'sand' else (g_full, g_empty)
+                    # sub-quads (0.25 m) where the ground varies (path edges, sand / soil / grass borders), one quad
+                    # elsewhere; grass vs path through the BlendTex ramp (Let's Go's ground blends that way), sand and
+                    # HGSS's rocky ground (Let's Go's brown soil, its cliff material's ground half) by the rounded class
+                    # fields, chosen per sub-quad
                     S = self.SUB
                     wt = self.wmask[S * j:S * j + S + 1, S * k:S * k + S + 1]
-                    n = S if (wt.max() - wt.min()) > 0.02 or 0.03 < wt.min() < 0.97 else 1
+                    fs = self.fsand[S * j:S * j + S + 1, S * k:S * k + S + 1]
+                    fr = self.frock[S * j:S * j + S + 1, S * k:S * k + S + 1]
+                    mixed = (fs.max() > 0.5) != (fs.min() > 0.5) or (fr.max() > 0.5) != (fr.min() > 0.5)
+                    n = S if mixed or (wt.max() - wt.min()) > 0.02 or 0.03 < wt.min() < 0.97 else 1
                     st = S // n
+                    lo_v, hi_v = g_ramp
                     for sj in range(n):
                         for sk in range(n):
-                            Q, V = [], []
+                            poly = []
                             for dz, dx in ((0, 0), (0, 1), (1, 1), (1, 0)):
                                 fx, fz = (sk + dx) / n, (sj + dz) / n
                                 y = (c[0] * (1 - fx) + c[1] * fx) * (1 - fz) + (c[3] * (1 - fx) + c[2] * fx) * fz
-                                Q.append((x0 + fx, float(y), z0 + fz))
-                                w = wt[(sj + dz) * st, (sk + dx) * st]
+                                a_, b_ = (sj + dz) * st, (sk + dx) * st
+                                w = wt[a_, b_]
                                 # all grass / all soil on the atlas' solid rows; only the edges use its soft ramp
-                                V.append(full if w >= 0.97 else empty if w <= 0.03 else lo_v + w * (hi_v - lo_v))
-                            buckets[m].append((Q, V, (0, 1, 0)))
+                                v = g_full if w >= 0.97 else g_empty if w <= 0.03 else lo_v + w * (hi_v - lo_v)
+                                poly.append((x0 + fx, float(y), z0 + fz, v, fr[a_, b_] - 0.5, fs[a_, b_] - 0.5))
+                            # cut along the rounded borders (the fields' 0.5 lines): rock first, then sand, grass the rest
+                            rock, rest = _split(poly, 4)
+                            sand, grass = _split(rest, 5)
+                            for part, m_, vv in ((rock, rname, r_full), (sand, sname, s_empty), (grass, gname, None)):
+                                for tri in _fan(part):
+                                    Q = [(q[0], q[1], q[2]) for q in tri]
+                                    buckets[m_].append((Q, [q[3] for q in tri] if vv is None else vv, (0, 1, 0)))
                 # walls toward lower neighbours (N, E, S, W edges): a rock face leaning out (its foot up to 0.5 m into
                 # the lower tile) in 0.5 m columns with a little unevenness, so drops read as Let's Go's rocky banks
                 # rather than boxes (OURS: the lean and the jitter)
@@ -629,7 +678,7 @@ class Region:
         lo_v, hi_v = g_ramp
         for sj in range(S):
             for sk in range(S):
-                Q, V, D, WQ = [], [], [], []
+                Q, D, WQ, poly = [], [], [], []
                 for dz, dx in ((0, 0), (0, 1), (1, 1), (1, 0)):
                     J, K = S * j + sj + dz, S * k + sk + dx
                     y = float(self.fine[J, K])
@@ -639,14 +688,19 @@ class Region:
                     WQ.append((px, wl, pz))
                     D.append(wl - y)
                     w = wt[sj + dz, sk + dx]
-                    V.append(g_full if w >= 0.97 else g_empty if w <= 0.03 else lo_v + w * (hi_v - lo_v))
-                wet = min(D) > -0.25                          # this bit of ground is at / under the waterline
-                if cl in ('water', 'sand') or (wet and cl != 'cliff'):
+                    v = g_full if w >= 0.97 else g_empty if w <= 0.03 else lo_v + w * (hi_v - lo_v)
+                    # the sand field also takes in the wet edge (ground near / under the waterline is sand)
+                    poly.append((px, y, pz, v, self.frock[J, K] - 0.5,
+                                 max(self.fsand[J, K] - 0.5, 0.5 - (y - wl) / 0.25) if cl != 'water' else 1.0))
+                if cl == 'water':
                     buckets[sname].append((Q, s_empty, (0, 1, 0)))
-                elif cl == 'cliff':
-                    buckets[rname].append((Q, r_full, (0, 1, 0)))
                 else:
-                    buckets[gname].append((Q, V, (0, 1, 0)))
+                    rock, rest = _split(poly, 4)
+                    sand, grass = _split(rest, 5)
+                    for part, m_, vv in ((rock, rname, r_full), (sand, sname, s_empty), (grass, gname, None)):
+                        for tri in _fan(part):
+                            buckets[m_].append(([(q[0], q[1], q[2]) for q in tri],
+                                                [q[3] for q in tri] if vv is None else vv, (0, 1, 0)))
                 if max(D) > -0.02:
                     sh = [(max(0.0, min(1.0, 1.0 - d / 0.6)), 0.0) for d in D]
                     buckets[sh_name].append((WQ, 0.5, (0, 1, 0), sh))
