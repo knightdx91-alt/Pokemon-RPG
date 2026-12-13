@@ -2016,3 +2016,12 @@ git works).
   model's textures (PkMaterial.chara), `spin` turns one surface about a pivot (pk_field `_spin_part`). Reach check follows rooms
   (a room joins the outdoor areas its doors open on); 99 of 131 doors on foot, the rest need Surf / Ice Path floors / HMs as in
   HGSS. Songs per town in SONGS (OURS). Not yet: Johto story / trainers, caves' own floors, Kanto <-> Johto link (title entry only).
+- People from the game's own data (0.1.17, owner via parent: "someone battled him inside a Pokémon Center"): a Let's Go person
+  placement's object table field 2 = FNV-1a 64 (Game Freak basis) of its model ROLE word ("guard", "youngf", "pc", "clerkm"),
+  the word its model pack ends with and usually its text labels' speaker (msg_<zone>_<role>_NN). lge_people.py: model and lines
+  by that role (staff by role: "pc" = nurse, "clerkm/f" = clerk); a spot whose role has no text takes a spare speaker label
+  that isn't a model word ("sister") = `lines_by_order` (OURS); story spots (flags 0 outdoors) and TRID_NULL trainers left out.
+  The PC battle was a Let's Go Master Trainer (TRID_MASTER_*, 66 of them in Centers / houses / gates): `champion_only`, sight 0
+  (talk to challenge). Every trainer carries `source` (its placement). AMX scripts (bin/archive/script_amx.gfpak, compact AMX,
+  hashed natives, no publics) not decoded. Play test 188 checks it. Johto's title entry is off (pk_title JOHTO_PREVIEW) until the
+  owner signs off its look; the region build lives in /tmp/lge/johto_build (not in the assets / manifest).

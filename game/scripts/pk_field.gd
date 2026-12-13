@@ -1174,6 +1174,8 @@ func _sign_ahead(fwd: Vector2) -> Dictionary:
 func _add_person(parent: Node3D, p: Dictionary) -> void:
 	if not p.has("model"):
 		return                    # a bare Let's Go spot nobody has been placed on yet (towns past Route 1)
+	if bool(p.get("champion_only", false)) and not bool(Save.data.get("champion", false)):
+		return                    # Let's Go's Master Trainers come out once you're Champion (tools/lge_people.py)
 	var n := A.glb(String(p.model))
 	if n == null:
 		return

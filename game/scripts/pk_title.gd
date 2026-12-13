@@ -3,6 +3,9 @@ extends "res://scripts/sv_title.gd"
 ## (Continue -> scenes/pk_field.tscn; New Game -> Oak's opening, scenes/pk_intro.tscn). Its save is user://pk_save.json (the app has
 ## its own user:// on the phone: another package).
 
+## Johto's title entry stays off until the owner signs off its look (13 Dec 2026: the 0.1.15 preview didn't look right).
+const JOHTO_PREVIEW := false
+
 func _ready() -> void:
 	super._ready()
 	var old := _logo
@@ -23,7 +26,7 @@ func _start() -> void:
 	if Save.has_save() and Save.load_game() and String((Save.data.get("location", {}) as Dictionary).get("scene", "")) == "pk_field":
 		items.append(["Continue  ·  %s  ·  %s" % [String(Save.data.get("name", "")), Save.play_time()], _continue, 1])
 		# the region kit's first Johto stretch (tools/kit/compose_region.py), until a way there exists in the world
-		if FileAccess.file_exists(PkAssets.dir() + "johto/index.json"):
+		if JOHTO_PREVIEW and FileAccess.file_exists(PkAssets.dir() + "johto/index.json"):
 			var here := String((Save.data.get("location", {}) as Dictionary).get("region", "world"))
 			items.append(["Back to Kanto" if here == "johto" else "Visit Johto (preview)", _travel, 0])
 	items.append(["New Game", _new_game, 0])

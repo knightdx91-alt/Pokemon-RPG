@@ -873,6 +873,27 @@ func _process(dt: float) -> bool:
 			elif t > 20.0:
 				say(false, "a blackout brings you to the last Pokémon Center (key %s)" % F.key)
 				next_to(11)
+		188:  # people from the game's own data: no trainer battles you in a Center / Mart / house unless Let's Go's own
+			# trainer table puts one there; Master Trainers only once you're Champion and never by sight
+			var bad := []
+			var masters := 0
+			var dir: String = load("res://scripts/pk_assets.gd").dir()
+			for r in F.rooms():
+				var m = JSON.parse_string(FileAccess.get_file_as_string(dir + String(r) + "/map.json"))
+				if typeof(m) != TYPE_DICTIONARY:
+					continue
+				for p in m.get("people", []):
+					if not p.has("trainer"):
+						continue
+					if bool(p.get("champion_only", false)):
+						masters += 1
+						if float(p.trainer.get("sight", 0.0)) > 0.0:
+							bad.append(String(r) + ":" + String(p.trainer.id) + " (master with sight)")
+						continue
+					if String(r).contains("pc0") or String(r).contains("fs0") or not String(p.trainer.get("source", "")).begins_with("placement"):
+						bad.append(String(r) + ":" + String(p.trainer.id))
+			say(bad.is_empty(), "no trainer in a Center / Mart, every indoor trainer from Let's Go's own placement, %d Master Trainers champion-only (%s)" % [masters, ", ".join(bad.slice(0, 6))])
+			next_to(11)
 		187:  # Johto (the region kit's first stretch): the world loads, a New Bark door leads into its room and back out
 			if not note.has("jo"):
 				note.jo = true
@@ -916,7 +937,7 @@ func _process(dt: float) -> bool:
 				reload_current_scene()
 			elif note.has("jback") and F.key == "world" and F._ready_done and F.region_name() == "world" and t > 1.0:
 				say(true, "...and back to Kanto")
-				next_to(11)
+				next_to(188)
 			elif t > 40.0:
 				Input.action_release("ui_up")
 				Input.action_release("ui_down")

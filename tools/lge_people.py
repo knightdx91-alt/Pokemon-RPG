@@ -8,10 +8,14 @@ walk / speak = Let's Go's fi0001_wait01_loop / fi0010_walk01_loop / fi0025_speak
 
 Where (placement.gfpak, the zone's sections): 1 = people {0 object {0 transform}, 1 flags}, 15 = trainers {0 {0 object},
 1 sight (cm), 2 trainer id hash}. A person spot whose flags are 0 is shown by a story script; flags 159 / 256 = there
-from the start (read off Pallet and Route 1, not from code). Which model and lines a spot gets is set by the person's
-script, which isn't decoded: the zone's text file names each speaker by role (msg_<zone>_<role>_NN, e.g.
-msg_town001_youngf_01) and the roles are handed to the spots in order, with ROLE_MODEL picking Let's Go's own model for
-that role (bin/archive/chara/data/tr/trNNNN_VV_<role>.gfpak). Those two steps are OURS. Trainers come from Let's Go's
+from the start (read off Pallet and Route 1, not from code). Each person spot names its own role: field 0 (object) ->
+field 2 = FNV-1a 64 (Game Freak's basis) of the role word ("guard", "youngf", "pc" ...), the same word the zone's text
+uses for that speaker (msg_<zone>_<role>_NN) and Let's Go's model pack ends with (trNNNN_VV_<role>.gfpak). So a spot gets
+the model and the lines of its own role, the game's link (13 Dec 2026; it used to be OUR order). Several spots of one
+role in a zone take that role's label numbers in turn (_01, _02 ...: OURS where the numbering is ambiguous). The AMX
+scripts (bin/archive/script_amx.gfpak) aren't decoded: who gives items / sells is still by role.
+Master Trainers (TRID_MASTER_*, placed in Centers, houses and gates) appear only once you're Champion and battle only
+when you talk to them (no sight), as in Let's Go; TRID_NULL spots are story placeholders and are left out. Trainers come from Let's Go's
 trainer tables (bin/trainer: id hash table -> trainer_data / trainer_poke / trname / trmsg; tools/lge_kanto_people.py).
 Text is Let's Go's own (bin/message/English), kept only in the converted assets, never in this repo.
 """
@@ -62,37 +66,61 @@ def places(out):
 
 
 def role_model(romfs, role):
-    """Let's Go's own model for a speaker role: ROLE_MODEL, else the trainer pack whose name ends with the role."""
-    if role in ROLE_MODEL:
-        return ROLE_MODEL[role]
+    """Let's Go's own model for a speaker role: the model pack whose name ends with the role, else ROLE_MODEL."""
     d = os.path.join(romfs, 'bin/archive/chara/data/tr')
-    for f in sorted(os.listdir(d)):
-        if f.endswith('_00_%s.gfpak' % role):
-            return f[:-6]
-    return None
+    if os.path.isdir(d):
+        for f in sorted(os.listdir(d)):
+            if f.endswith('_00_%s.gfpak' % role):
+                return f[:-6]
+    return ROLE_MODEL.get(role)
 
 
+NOT_SPEAKERS = {'select', 'door', 'poke', 'test', 'sign', 'item', 'event', 'shop', 'talk', 'yes', 'no', 'info', 'kanban'}
 SKIP = re.compile(r'_(kanban|post|tv|game|bg|map|photo|zukan|ball|poster|pc|machine|book|8rom)_')
 # Oak isn't in his lab at the start of Let's Go (he's out on Route 1); the owner asked for him there: a story line of
 # his own stands in until the new story text exists.
 EXTRA = {'t001r0301': [('doctor', [635, 0, 366], 0, ['main_event_0030', 'msg_main0030_new_doctor_02'])]}
 
 
-def roles(textdir, zone):
+def role_lines(textdir, zone):
+    """role -> [pages of each label number] (msg_<zone>_<role>_NN ...), in label order."""
     p = os.path.join(textdir, zone + '.dat')
     if not os.path.isfile(p):
-        return []
-    out, seen = [], set()
+        return {}
+    out = {}
+    seen = set()
     for label, text in read_text(p, p[:-4] + '.tbl'):
-        m = re.match(r'msg_[a-z0-9]+_([a-z]+)', label)
+        m = re.match(r'msg_[a-z0-9]+_([a-z]+)_?(\d*)', label)
         if not m or SKIP.search(label + '_') or not text.strip():
             continue
-        role = m.group(1)
-        if role in seen:
+        role, num = m.group(1), m.group(2)
+        role = {'jeveniles': 'juveniles'}.get(role, role)      # a typo in Let's Go's own labels (t002fs01)
+        key = (role, num)
+        if key in seen:
             continue
-        seen.add(role)
-        out.append((role, pages(text)))
+        seen.add(key)
+        out.setdefault(role, []).append(pages(text))
     return out
+
+
+def role_words(romfs, textdir):
+    """FNV-1a 64 (Game Freak) of every role word we know -> the word: the speaker roles of all zones' text labels and
+    the role ends of Let's Go's model packs."""
+    import sv_trinity
+    words = set(ROLE_MODEL)
+    for f in os.listdir(textdir):
+        if f.endswith('.tbl'):
+            for label, _ in read_text(os.path.join(textdir, f[:-4] + '.dat'), os.path.join(textdir, f)):
+                m = re.match(r'msg_[a-z0-9]+_([a-z]+)', label)
+                if m:
+                    words.add(m.group(1))
+    d = os.path.join(romfs, 'bin/archive/chara/data/tr')
+    if os.path.isdir(d):
+        for f in os.listdir(d):
+            m = re.match(r'tr\d+_\d+_(.+)\.gfpak$', f)
+            if m:
+                words.add(m.group(1))
+    return {sv_trinity.fnv1a(w): w for w in words}
 
 
 def wild(romfs, out):
@@ -141,6 +169,10 @@ def main():
     zt = lge_field.zone_table(romfs)
     models = set()
     filled = set()
+    words = role_words(romfs, textdir)
+    cd = os.path.join(romfs, 'bin/archive/chara/data/tr')
+    model_words = {re.match(r'tr\d+_\d+_(.+)\.gfpak$', f).group(1) for f in os.listdir(cd) if re.match(r'tr\d+_\d+_(.+)\.gfpak$', f)}
+    unmatched = []
     for zone, zpath, rel in places(out):
         dst = os.path.join(out, rel)
         if not os.path.isfile(dst):
@@ -160,24 +192,25 @@ def main():
                 flags = e.scalar(1, 'I')
                 if flags == 0 and not zone.startswith('t0'):
                     continue                     # outdoors: shown only by story scripts
-                spots.append((pos, rot[1]))
+                rh = e.table(0).scalar(2, 'Q') if e.table(0).off(2) else 0
+                spots.append((pos, rot[1], words.get(rh)))
         # staff: the Center's counter spots are Let's Go's nurse (800, 350) and Chansey (915, 300); the Mart's clerk stands
         # behind the counter at (225, 450). Their lines are common text, not the room's, so the spots are taken here.
         if zone.endswith('pc01'):
             pc = dict(read_text(os.path.join(textdir, 'pokemoncenter.dat'), os.path.join(textdir, 'pokemoncenter.tbl')))
-            for (sp, rot) in list(spots):
-                if abs(sp[0] - 800) < 30 and abs(sp[2] - 350) < 30 and not any(p.get('action') == 'heal' for p in people):
+            for (sp, rot, _r) in list(spots):
+                if _r == 'pc' and not any(p.get('action') == 'heal' for p in people):
                     people.append({'pos': to_w(sp), 'heading': 0.0, 'model': 'chara/npc_tr0069_00_pc.glb', 'role': 'nurse',
                                    'action': 'heal', 'lines': pages(pc.get('msg_pokecen_kaifuku_01_01b', '')) +
                                    pages(pc.get('msg_pokecen_kaifuku_02_02', '')),
                                    'after': pages(pc.get('msg_pokecen_kaifuku_02_03', '')) +
                                    pages(pc.get('msg_pokecen_kaifuku_02_04', ''))})
                     models.add('tr0069_00_pc')
-            spots = [(sp, r) for sp, r in spots if not ((abs(sp[0] - 800) < 30 and abs(sp[2] - 350) < 30) or
-                                                        (abs(sp[0] - 915) < 30 and abs(sp[2] - 300) < 30))]
+            spots = [(sp, r, w) for sp, r, w in spots if not ((abs(sp[0] - 800) < 30 and abs(sp[2] - 350) < 30) or
+                                                              (abs(sp[0] - 915) < 30 and abs(sp[2] - 300) < 30))]
         if zone.endswith('fs01'):
-            for (sp, rot) in list(spots):
-                if abs(sp[0] - 225) < 30 and abs(sp[2] - 450) < 30:
+            for (sp, rot, _r) in list(spots):
+                if _r in ('clerkm', 'clerkf') and not any(p.get('action') == 'shop' for p in people):
                     people.append({'pos': to_w(sp), 'heading': rot, 'model': 'chara/npc_tr0071_00_clerkm.glb',
                                    'role': 'clerk', 'action': 'shop', 'shop': MART.get(zone[:4], MART['t002']),
                                    'lines': []})
@@ -186,13 +219,37 @@ def main():
                 people.append({'pos': to_w([225, 0, 450]), 'heading': 270.0, 'model': 'chara/npc_tr0071_00_clerkm.glb',
                                'role': 'clerk', 'action': 'shop', 'shop': MART.get(zone[:4], MART['t002']), 'lines': []})
                 models.add('tr0071_00_clerkm')
-            spots = [(sp, r) for sp, r in spots if not (abs(sp[0] - 225) < 30 and abs(sp[2] - 450) < 30)]
-        for (role, lines), (pos, hd) in zip(roles(textdir, zone), spots):
+            spots = [(sp, r, w) for sp, r, w in spots if w not in ('clerkm', 'clerkf')]
+        # each spot its own role (the placement's role hash) and that role's lines in this zone
+        rl = role_lines(textdir, zone)
+        used = {}
+        spoken = {r for (_, _, r) in spots if r in rl}
+        # speakers named by character, not by model type ("sister" on a youngf spot): only names that aren't model types
+        spare = [r for r in rl if r not in spoken and r not in model_words and r not in NOT_SPEAKERS]
+        for (pos, hd, role) in spots:
+            if not role or role in ('pc', 'clerkm', 'clerkf'):
+                continue
+            by_order = False
+            if not rl.get(role):
+                if not spare:
+                    unmatched.append('%s:%s' % (zone, role))
+                    continue
+                mdl = role_model(romfs, role)
+                if not mdl:
+                    continue
+                sp_role = spare.pop(0)
+                people.append({'pos': to_w(pos), 'heading': hd, 'model': 'chara/npc_%s.glb' % mdl, 'role': sp_role,
+                               'lines': rl[sp_role][0], 'lines_by_order': True})     # OURS: a leftover speaker label
+                models.add(mdl)
+                continue
             mdl = role_model(romfs, role)
             if not mdl:
+                unmatched.append('%s:%s (no model)' % (zone, role))
                 continue
+            k = used.get(role, 0)
+            used[role] = k + 1
             people.append({'pos': to_w(pos), 'heading': hd, 'model': 'chara/npc_%s.glb' % mdl, 'role': role,
-                           'lines': lines})
+                           'lines': rl[role][min(k, len(rl[role]) - 1)]})
             models.add(mdl)
         for role, pos, hd, (f, lab) in EXTRA.get(zone, []):
             t = dict(read_text(os.path.join(textdir, f + '.dat'), os.path.join(textdir, f + '.tbl'))).get(lab, '')
@@ -206,6 +263,8 @@ def main():
                 if h not in by_hash:
                     continue
                 k, trid = by_hash[h]
+                if trid == 'TRID_NULL':
+                    continue                      # a story placeholder (the scene's script places someone there)
                 d = open(os.path.join(romfs, 'bin/trainer/trainer_data/trainer_data_%03d.bin' % k), 'rb').read()
                 pk = open(os.path.join(romfs, 'bin/trainer/trainer_poke/trainer_poke_%03d.bin' % k), 'rb').read()
                 cls, count = struct.unpack_from('<H', d, 0)[0], d[3]
@@ -216,7 +275,9 @@ def main():
                 people.append({'pos': to_w(pos), 'heading': rot[1], 'model': 'chara/npc_%s.glb' % mdl, 'role': 'trainer',
                                'trainer': {'id': trid, 'name': '%s %s' % (cname, names.get('trname_%d' % k, '')),
                                            'team': team, 'prize': int(d[0x11]) * max(1, team[-1][1] if team else 5),
-                                           'sight': round(e.scalar(1, 'f') / 100.0, 2)},
+                                           'sight': 0.0 if trid.startswith('TRID_MASTER') else round(e.scalar(1, 'f') / 100.0, 2),
+                                           'source': 'placement %s section 15 #%d' % (zone, len(people))},
+                               'champion_only': trid.startswith('TRID_MASTER'),     # Let's Go's Master Trainers
                                'lines': pages(msgs.get(trid + '_TRMSG_FIGHT_START', '')),
                                'lose': pages(msgs.get(trid + '_TRMSG_FIGHT_LOSE', '')),
                                'after': pages(msgs.get(trid + '_TRMSG_FIGHT_AFTER', ''))})
@@ -230,6 +291,7 @@ def main():
         j['people'] = people
         json.dump(j, open(dst, 'w'), separators=(',', ':'))
         print(zone, ['%s%s' % (p['role'], ' (trainer)' if 'trainer' in p else '') for p in people])
+    print('role spots without lines / model:', len(unmatched), sorted(set(unmatched))[:40])
     wild(romfs, out)
     swsh_models.MAX_TEX = 0
     os.makedirs(os.path.join(out, 'chara'), exist_ok=True)
