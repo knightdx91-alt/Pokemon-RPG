@@ -65,6 +65,7 @@ var _since_turn := 0.0
 var _cam_touch := -1
 var _wild: Array = []            # [{node, sp, target, wait, walking, offset, scale, h, home}]
 var _wild_t := 0.0
+static var quiet := false     # tests only: no wild Pokémon, trainers don't look (the on-foot walk check)
 var _wild_loading := false
 var _sounds := {}
 ## Let's Go's own music (Wwise BGM_Common: the field switch's states masara / road1 / labo / pokecen ..., the battle
@@ -1385,6 +1386,8 @@ func _input(e: InputEvent) -> void:
 ## Trainers see you from their own sight range (Let's Go's trainer entry, metres) when you're in front of them, walk up,
 ## speak, battle (Wayfarer's real-time battle with Let's Go's trainer team).
 func _watch_trainers(dt: float) -> void:
+	if quiet:
+		return
 	if not _watching.is_empty():
 		var n: Dictionary = _watching
 		var q: Vector3 = n.node.position
@@ -2343,6 +2346,8 @@ func _grass_cells_near(r: float) -> Array:
 	return out
 
 func _wild_tick(dt: float) -> void:
+	if quiet:
+		return
 	for w in _wild.duplicate():
 		if not is_instance_valid(w.node):
 			_wild.erase(w)

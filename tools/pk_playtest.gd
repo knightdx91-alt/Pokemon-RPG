@@ -899,7 +899,52 @@ func _process(dt: float) -> bool:
 					if String(r).contains("pc0") or String(r).contains("fs0") or not String(p.trainer.get("source", "")).begins_with("placement"):
 						bad.append(String(r) + ":" + String(p.trainer.id))
 			say(bad.is_empty(), "no trainer in a Center / Mart, every indoor trainer from Let's Go's own placement, %d Master Trainers champion-only (%s)" % [masters, ", ".join(bad.slice(0, 6))])
-			next_to(11)
+			next_to(189)
+		189:  # Johto on foot: New Bark -> Route 29 -> Cherrygrove -> Route 30 with the real walking and streaming (the owner
+			# couldn't leave New Bark: HGSS's roof-overhang tiles blocked its road, 0.1.17)
+			var scr = load("res://scripts/pk_field.gd")
+			if not note.has("jw"):
+				note.jw = JSON.parse_string(FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://").path_join("../tools/pokemon/johto_walk.json")))
+				note.jwi = 0
+				note.jwseen = []
+				note.jwlast = 0.0
+				scr.quiet = true
+				scr.start = {"gender": "boy", "map": "world", "region": "johto"}
+				reload_current_scene()
+			elif F.key == "world" and F._ready_done and F.region_name() == "johto" and note.jw != null:
+				var pts: Array = note.jw
+				if note.jwi == 0 and not note.has("jwput"):
+					note.jwput = true
+					put(float(pts[0][0]), float(pts[0][1]), 0.0)
+					note.jwlast = t
+				var wp := Vector2(float(pts[note.jwi][0]), float(pts[note.jwi][1]))
+				var d := wp - Vector2(F.pos.x, F.pos.z)
+				for c in F.chunks:
+					var b: Array = F.index.chunks[c].bounds
+					if F.pos.x >= b[0] and F.pos.x < b[2] and F.pos.z >= b[1] and F.pos.z < b[3]:
+						if note.jwseen.is_empty() or note.jwseen[-1] != c:
+							note.jwseen.append(c)
+				if d.length() < 0.6:
+					note.jwi += 1
+					note.jwlast = t
+				if note.jwi >= pts.size() or (t - note.jwlast) > 8.0 or t > 400.0:
+					for a in ["ui_left", "ui_right", "ui_up", "ui_down"]:
+						Input.action_release(a)
+					var done: bool = note.jwi >= pts.size()
+					say(done and String(note.jwseen[-1]).begins_with("route_30"), "Johto on foot: New Bark -> Route 29 -> Cherrygrove -> Route 30 (%d of %d waypoints, through %s; stopped at %s)" % [note.jwi, pts.size(), " > ".join(note.jwseen), str(F.pos)])
+					scr.quiet = false
+					scr.start = {"gender": "boy", "map": "world", "region": "world"}
+					reload_current_scene()
+					next_to(11)
+				else:
+					var v := d.normalized()
+					Input.action_press("ui_right", maxf(0.0, v.x))
+					Input.action_press("ui_left", maxf(0.0, -v.x))
+					Input.action_press("ui_down", maxf(0.0, v.y))
+					Input.action_press("ui_up", maxf(0.0, -v.y))
+			elif note.jw == null:
+				say(false, "Johto walk: tools/pokemon/johto_walk.json missing")
+				next_to(11)
 		187:  # Johto (the region kit's first stretch): the world loads, a New Bark door leads into its room and back out
 			if not note.has("jo"):
 				note.jo = true

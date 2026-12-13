@@ -772,6 +772,24 @@ def main():
             hs = b.get('size') or [3.0, 3.0, 3.0]
             r = 0.5 * max(hs[0], hs[2]) + 0.8
             keep.append((bx - r, bz - r, bx + r, bz + r))
+    # what we actually stand on the land (HGSS's building / sign / turbine boxes, which our pieces are fitted to) and
+    # HGSS's fence tiles: the only blocked ground tiles that stay blocked (below)
+    R.solid = np.zeros((R.H, R.W), bool)
+    for cell in R.L['cells']:
+        gx0, gz0 = (cell['col'] - R.c0) * CELL, (cell['row'] - R.r0) * CELL
+        for b in cell['buildings']:
+            if re.search(SKIP, b['name']) or re.search(DECOR_SKIP, b['name']):
+                continue
+            hs = b.get('size') or [1.0, 1.0, 1.0]
+            x0_, x1_ = gx0 + b['x'] - hs[0] / 2 - 0.3, gx0 + b['x'] + hs[0] / 2 + 0.3
+            z0_, z1_ = gz0 + b['z'] - hs[2] / 2 - 0.3, gz0 + b['z'] + hs[2] / 2 + 0.3
+            ks = np.arange(max(0, int(math.floor(x0_))), min(R.W, int(math.ceil(x1_))))
+            js = np.arange(max(0, int(math.floor(z0_))), min(R.H, int(math.ceil(z1_))))
+            for j in js:
+                for k in ks:
+                    if x0_ <= k + 0.5 <= x1_ and z0_ <= j + 0.5 <= z1_:
+                        R.solid[j, k] = True
+    R.solid |= np.vectorize(lambda t: t.startswith('fence'))(R.tex_top)
     for g in groups:
         fx, fz = g['pos'][0] + 1.8 * g['out'][0], g['pos'][1] + 1.8 * g['out'][1]
         keep.append((fx - 1.8, fz - 1.8, fx + 1.8, fz + 1.8))
@@ -796,6 +814,7 @@ def main():
         # walk grid
         n = int(CELL / WALK_CELL)
         walk = np.zeros((n, n), np.uint8)
+        opened = np.zeros((n, n), bool)        # HGSS-blocked cells opened as open ground (re-blocked under our buildings)
         hgt = np.zeros((n, n), np.float16)
         sub = int(1 / WALK_CELL)
         for j in range(CELL):
@@ -811,9 +830,13 @@ def main():
                     v = 3
                 elif 'JUMP' in b:
                     v = 2
-                elif R.block[J, K]:
+                elif R.block[J, K] and (cl not in ('path', 'grass', 'sand') or R.solid[J, K]):
+                    # HGSS blocks tiles under its roofs' overhang and its props; where we draw open ground and nothing
+                    # of ours stands, it's walkable (a roof overhang across New Bark's road stopped the owner, 0.1.17)
                     v = 0
                 walk[j * sub:(j + 1) * sub, k * sub:(k + 1) * sub] = v
+                if v == 1 and R.block[J, K]:
+                    opened[j * sub:(j + 1) * sub, k * sub:(k + 1) * sub] = True
                 x0, z0 = R.tpos(K, J)
                 for a2 in range(sub):
                     for b2 in range(sub):
@@ -1018,6 +1041,22 @@ def main():
         if tab and gr:
             ch['wild'] = sorted(tab.values(), key=lambda e: -e['weight'])
         ox_, oz_ = R.tpos(gx0, gz0)
+        # our own buildings stand where they stand (fitted to HGSS, not identical): opened cells under one are walls again
+        for d in ch['decor']:
+            pc = R.pieces.get(d.get('model'))
+            if not pc or pc['kind'] not in ('house', 'lab', 'pc', 'mart', 'gym', 'gate'):
+                continue
+            sc = d.get('scale', 1.0)
+            hx, hz = pc['size'][0] * sc / 2, pc['size'][2] * sc / 2
+            a = math.radians(d.get('rot', 0.0))
+            ca, sa = math.cos(a), math.sin(a)
+            jj, ii = np.nonzero(opened)
+            for j2, i2 in zip(jj, ii):
+                x = ox_ + (i2 + 0.5) * WALK_CELL - d['at'][0]
+                z = oz_ + (j2 + 0.5) * WALK_CELL - d['at'][2]
+                lx, lz = x * ca - z * sa, x * sa + z * ca
+                if abs(lx) <= hx and abs(lz) <= hz:
+                    walk[j2, i2] = 0
         ch['walk'] = {'origin': [ox_, oz_], 'cell': WALK_CELL, 'w': n, 'h': n, 'walk': b64z(walk), 'height': b64z(hgt.astype(np.float16))}
         ch['bounds'] = [ox_, oz_, ox_ + CELL, oz_ + CELL]
         ch['attrs'] = []
