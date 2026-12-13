@@ -150,7 +150,8 @@ class Writer:
         img.save(os.path.join(self.out, 'tex', name + '.png'), optimize=True)
         self.tex_written.add(name)
 
-    def model(self, data, texs, out_glb, place=None, prefix='', bones=None, shift=None, groups=None, clip=None):
+    def model(self, data, texs, out_glb, place=None, prefix='', bones=None, shift=None, groups=None, clip=None, clip_groups=None,
+              skip_shaders=None):
         """A GFBMDL -> glb (world metres). place = (position cm, rotation degrees xyz, scale) of a placed model.
         bones = only the groups hanging on these bone indices (a kit piece cut out of a town model, tools/kit);
         shift = metres added to every position (the piece moved to its own origin)."""
@@ -185,10 +186,20 @@ class Writer:
             for mat, f in polys:
                 if mat >= len(mats) or not len(f):
                     continue
-                if clip is not None:            # only the triangles whose middle lies in the box (x0, z0, x1, z1), metres
+                if skip_shaders is not None:
+                    sh_, nm_ = mats[mat].string(1) or '', mats[mat].string(0) or ''
+                    if callable(skip_shaders) and skip_shaders(nm_, sh_):
+                        continue
+                    if not callable(skip_shaders) and any(x in sh_ for x in skip_shaders):
+                        continue
+                if clip is not None and (clip_groups is None or gi in clip_groups):
+                    # only the triangles whose middle lies in the box (x0, z0, x1, z1[, y min]), metres; with
+                    # clip_groups only those groups are cut, the rest are kept whole
                     tri = f.reshape(-1, 3)
                     cen = pos[tri].mean(1) - (np.asarray(shift) if shift is not None else 0)
                     keep = (cen[:, 0] >= clip[0]) & (cen[:, 0] <= clip[2]) & (cen[:, 2] >= clip[1]) & (cen[:, 2] <= clip[3])
+                    if len(clip) > 4:
+                        keep &= cen[:, 1] >= clip[4]
                     f = tri[keep].ravel()
                     if not len(f):
                         continue
@@ -252,6 +263,23 @@ def group_bounds(data):
         m = world[bi] if bi < len(world) else np.eye(4)
         pos = (v[0][:, :3] @ m[:3, :3].T + m[:3, 3]) * CM
         out.append((gi, bi, pos.min(0), pos.max(0)))
+    return out
+
+
+def ground_groups(data, shaders):
+    """Mesh groups whose every material uses one of these shader families (ground, cliffs, water)."""
+    r = sv_fb.root(data)
+    mats = r.vec_table(6)
+    meshes = r.vec_table(8)
+    out = set()
+    for gi, g in enumerate(r.vec_table(7)):
+        mi = g.scalar(1, 'I')
+        if mi >= len(meshes):
+            continue
+        _, polys = read_mesh(meshes[mi])
+        sh = [(mats[m].string(1) or '') for m, f in polys if m < len(mats)]
+        if sh and all(any(s in x for s in shaders) for x in sh):
+            out.add(gi)
     return out
 
 

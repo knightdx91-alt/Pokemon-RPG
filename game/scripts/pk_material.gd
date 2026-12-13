@@ -95,6 +95,7 @@ static func build(m: Dictionary, A: PkAssets) -> ShaderMaterial:
 			set_t.call("m1", _first(tex, ["BlendTex"]))
 			sm.set_shader_parameter("m0_uv", 2 if tex.has("CliffTex01") else 0)
 		3:
+			sm.set_shader_parameter("tree_colour", sh == "FieldTreeShader02")
 			set_t.call("t0", _first(tex, ["Texture01"]))
 			set_t.call("t1", _first(tex, ["Texture02"]))
 			sm.set_shader_parameter("has_t2", set_t.call("t2", _first(tex, ["Texture03"])))

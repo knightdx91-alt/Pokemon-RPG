@@ -56,19 +56,31 @@ RULES = [
     (r'(_pc$|^poly:39$)', ['town002_bldg_pc_002']),
     (r'(_fs$|^poly:40$)', ['town002_bldg_shop_002']),
     (r'_gym$', ['town002_bldg_gym_002']),
-    (r'(^gate_|_gate0\d$|^poke_c_gate$|_aquagate$)', ['town011_combldg_gate01']),
+    # gatehouses: Let's Go's Route 22 gatehouse (a closed building with its own door model; Saffron's gate pieces are
+    # open shells whose doorways show the sky, owner's 0.1.15 shots)
+    (r'(^gate_|_gate0\d$|^poke_c_gate$|_aquagate$)', ['road022_area02_road022_build01', 'town011_combldg_gate01']),
     (r'(_h0\d[ab]?$|_h03x$|^r\d\d_h01$|_restaurant$|_pharmacy$|_photo$|_cycle$|_seimei$|_naya$)', HOUSE_PIECES),
     # big special buildings (department store, radio tower, school, theatre, research centre ...): the lab, for now
     (r'(_depart$|_radio$|_game$|_station$|_wifi$|_school$|_study$|_kabu$|_yake$|_mada$|_educate$|_moumou$|_sekia$|_center$)',
      ['town001_masaratown_house_labo']),
-    (r'^board_', ['town001_signboard01']),
+    # HGSS's sign models at its sign spots: board_a = a town's name board, board_b (and the rest) = a post sign; Let's Go's
+    # own town / post signs, at their own size, facing the way HGSS's face (south, where they are read from)
+    (r'^board_a', ['town002_signboard_town']),
+    (r'^board_', ['town002_signboard02', 'town002_signboard04']),
 ]
-DECOR_SKIP = r'(kokage$|^msg_|^msp_)'             # tree-shadow planes and editor markers: nothing to draw
+DECOR_SKIP = r'(kokage$|^msg_|^msp_|^wind$)'      # tree-shadow planes, editor markers, New Bark's 47 m wind overlay
 SKIP = r'(_door\d*_?$|^p_door$|_door$)'          # HGSS door models: the kit buildings carry their own doors
 # HGSS model -> a borrowed piece (tools/kit/kit_borrow.py, <kit>/kit/borrowed.json)
 BORROW_RULES = [(r'^wk_sp1$', 'sv_windmill04')]        # New Bark's wind turbines: Scarlet's
+BORROW_SCALE = {'sv_windmill04': 0.105}   # 5.4 m with the hub at 3.9 m: above a 4.2 m house's eaves, not towering (OURS)
 TREE = 'road009_tree006'
-TREE_SCALE = 1.1              # Let's Go's round 2.2 m tree on an HGSS 2 x 2 tile tree
+TREE_SCALE = 1.1              # Let's Go's round 2.2 m tree on an HGSS 2 x 2 tile tree (only when no single trees are in the kit)
+TREE_H = (5.0, 6.2)           # tree heights (m): Let's Go's Kanto trees beside its 1.37 m hero (Pallet / Route 1: ~5.5-7 m)
+OVERHANG = 1.6               # m a canopy may hang over walkable ground (the camera stays out of the trees; OURS)
+TREE_MIN_H = 3.0              # smaller than this and the spot stays open
+TREE_GAP = 0.55               # trunks at least this x (canopy radius sum) apart: rows that touch, as Let's Go's do (OURS)
+FLOWER = ('world/town001/decor_0.glb', (17.28, 10.39))  # Pallet's flower patch (Kanto decor) + its middle in Pallet
+FENCE = 'town001_fence011'
 GRASS = ('world/road001/enc_grass01.glb', 'road001')       # Let's Go's tall grass clump (+ the chunk holding its material)
 
 # HGSS interior -> Let's Go room template (by the interior map's name)
@@ -105,6 +117,12 @@ SONGS = {'NEW_BARK': 'lge_masara', 'CHERRYGROVE': 'lge_tokiwa', 'VIOLET': 'lge_n
          'ROUTE_29': 'lge_road1', 'ROUTE_30': 'lge_road1', 'ROUTE_31': 'lge_road1', 'ROUTE_32': 'lge_road2',
          'ROUTE_33': 'lge_road2', 'ROUTE_34': 'lge_road2', 'ROUTE_35': 'lge_road2', 'ROUTE_36': 'lge_road2',
          'ROUTE_37': 'lge_road2', 'ROUTE_4': 'lge_road4', 'ROUTE_3': 'lge_road4', 'ROUTE': 'lge_road4'}
+
+
+def _jit(x, z):
+    """A fixed pseudo-random value in [-0.5, 0.5] for a point (the same for both walls sharing it)."""
+    v = math.sin(round(x, 3) * 12.9898 + round(z, 3) * 78.233) * 43758.5453
+    return v - math.floor(v) - 0.5
 
 
 def b64z(a):
@@ -183,6 +201,7 @@ class Region:
         W, H = self.W, self.H
         self.h = np.full((H, W), np.nan, np.float32)
         self.cls = np.full((H, W), '', object)
+        self.tex_top = np.full((H, W), '', object)
         self.beh = np.full((H, W), '', object)
         self.block = np.ones((H, W), np.uint8)
         self.slope = np.zeros((H, W, 2), np.float32)
@@ -197,6 +216,7 @@ class Region:
                         self.slope[oz + j, ox + k] = c['slope'][i]
                     self.beh[oz + j, ox + k] = c['beh'][i]
                     self.block[oz + j, ox + k] = c['block'][i]
+                    self.tex_top[oz + j, ox + k] = c['tex_top'][i] or ''
                     self.cls[oz + j, ox + k] = tile_class(c['tex_top'][i], c['tex_floor'][i], c['beh'][i])
         # the origin: the first named map's cell (New Bark) corner = world 0, 0
         # spikes: a blocked tile far above every neighbour carries the height of something standing on it (a turbine's
@@ -210,7 +230,9 @@ class Region:
                 nb = nb[~np.isnan(nb)]
                 med = float(np.median(nb))
                 # a tile standing out of flat ground (most of its 5 x 5 within 0.3 m of their middle height)
-                if abs(hh[j, k] - med) > 0.9 and (np.abs(nb - med) < 0.3).mean() >= 0.6:
+                # (or a blocked one 0.4 m+ off, the plate under a building's step, as in front of Elm's lab)
+                lim = 0.4 if self.block[j, k] else 0.9
+                if abs(hh[j, k] - med) > lim and (np.abs(nb - med) < 0.3).mean() >= 0.6:
                     self.h[j, k] = med
         # bridges over water are walked on: path; each connected body of water lies at one level (its lowest tile)
         for j in range(H):
@@ -224,6 +246,20 @@ class Region:
             wl = np.concatenate([[0], lows]).astype(np.float32)
             m = lab > 0
             self.h[m] = wl[lab[m]]
+        # a BDHC slope counts only where the neighbouring tiles' heights follow it (a real ramp); elsewhere (a plate under
+        # a building's back, Elm's lab) each tile tilting alone made a sawtooth of little walls
+        sl = self.slope
+        for j, k in zip(*np.nonzero(np.abs(sl).sum(2) > 0)):
+            ok = True
+            for ax, (dj, dk) in ((0, (0, 1)), (1, (1, 0))):
+                if abs(sl[j, k, ax]) < 1e-3:
+                    continue
+                a = self.h[min(H - 1, j + dj), min(W - 1, k + dk)]
+                b = self.h[max(0, j - dj), max(0, k - dk)]
+                if np.isnan(a) or np.isnan(b) or abs((a - b) / 2.0 - sl[j, k, ax]) > 0.3:
+                    ok = False
+            if not ok:
+                sl[j, k] = 0.0
         first = next((c for c in cells if c['map'] == 'MAP_NEW_BARK'), cells[0])
         self.ox = (first['col'] - self.c0) * CELL
         self.oz = (first['row'] - self.r0) * CELL
@@ -328,24 +364,56 @@ class Region:
                                 y = (c[0] * (1 - fx) + c[1] * fx) * (1 - fz) + (c[3] * (1 - fx) + c[2] * fx) * fz
                                 Q.append((x0 + fx, float(y), z0 + fz))
                                 w = self.wmask[2 * j + sj + dz, 2 * k + sk + dx]
-                                V.append(lo_v + w * (hi_v - lo_v))
+                                # all grass / all soil on the atlas' solid rows; only the edges use its soft ramp
+                                full, empty = (s_full, s_empty) if cl == 'sand' else (g_full, g_empty)
+                                V.append(full if w >= 0.97 else empty if w <= 0.03 else lo_v + w * (hi_v - lo_v))
                             buckets[m].append((Q, V, (0, 1, 0)))
-                # walls toward lower neighbours (N, E, S, W edges)
+                # walls toward lower neighbours (N, E, S, W edges): a rock face leaning out (its foot up to 0.5 m into
+                # the lower tile) in 0.5 m columns with a little unevenness, so drops read as Let's Go's rocky banks
+                # rather than boxes (OURS: the lean and the jitter)
+                walls = []
                 for (dj, dk), (a, b), nrm in (((-1, 0), (0, 1), (0, 0, -1)), ((0, 1), (1, 2), (1, 0, 0)),
                                               ((1, 0), (2, 3), (0, 0, 1)), ((0, -1), (3, 0), (-1, 0, 0))):
                     jj, kk = j + dj, k + dk
-                    if not (0 <= jj < self.H and 0 <= kk < self.W) or np.isnan(self.h[jj, kk]):
+                    if cl == 'water' or not (0 <= jj < self.H and 0 <= kk < self.W) or np.isnan(self.h[jj, kk]):
                         continue
                     nc = self.corners[jj, kk]
-                    # the neighbour's corners on the shared edge
                     pair = {(0, 1): (3, 2), (1, 2): (0, 3), (2, 3): (1, 0), (3, 0): (2, 1)}[(a, b)]
-                    ta, tb = P[a][1] if cl != 'water' else c[a], P[b][1] if cl != 'water' else c[b]
-                    ba, bb = nc[pair[0]], nc[pair[1]]
-                    if cl == 'water':
+                    ta, tb = c[a], c[b]
+                    ba, bb = min(nc[pair[0]], ta), min(nc[pair[1]], tb)
+                    if ta - ba <= 0.05 and tb - bb <= 0.05:
                         continue
-                    if ta - ba > 0.05 or tb - bb > 0.05:
-                        Q = [(P[a][0], ta, P[a][2]), (P[b][0], tb, P[b][2]), (P[b][0], min(bb, tb), P[b][2]), (P[a][0], min(ba, ta), P[a][2])]
-                        buckets[cname].append((Q, c_empty, nrm))
+                    walls.append(nrm)
+                    for col in (0, 1):
+                        f0, f1 = col * 0.5, col * 0.5 + 0.5
+                        pts = []
+                        for f in (f0, f1):
+                            x = P[a][0] + (P[b][0] - P[a][0]) * f
+                            z = P[a][2] + (P[b][2] - P[a][2]) * f
+                            t = ta + (tb - ta) * f
+                            bo = ba + (bb - ba) * f
+                            drop = t - bo
+                            lean = min(0.5, 0.35 * drop) * (1.0 + 0.5 * _jit(x, z))
+                            mid = 0.55 * lean + 0.12 * _jit(z + 3.1, x)
+                            pts.append(((x, t, z), (x + nrm[0] * mid, t - 0.5 * drop, z + nrm[2] * mid),
+                                        (x + nrm[0] * lean, bo - 0.02, z + nrm[2] * lean)))
+                        for r in (0, 1):
+                            Q = [pts[0][r], pts[1][r], pts[1][r + 1], pts[0][r + 1]]
+                            buckets[cname].append((Q, c_empty, nrm))
+                # outer corners between two leaning faces: a wedge closing the gap
+                for n1, n2, ci in (((0, 0, -1), (1, 0, 0), 1), ((1, 0, 0), (0, 0, 1), 2), ((0, 0, 1), (-1, 0, 0), 3),
+                                   ((-1, 0, 0), (0, 0, -1), 0)):
+                    if n1 in walls and n2 in walls:
+                        x, t, z = P[ci]
+                        lo_y = min(self.corners[min(self.H - 1, max(0, j + int(n1[2] + n2[2]))),
+                                                min(self.W - 1, max(0, k + int(n1[0] + n2[0])))]) if True else t
+                        lo_y = min(lo_y, t)
+                        drop = t - lo_y
+                        lean = min(0.5, 0.35 * drop) * (1.0 + 0.5 * _jit(x, z))
+                        p1 = (x + n1[0] * lean, lo_y - 0.02, z + n1[2] * lean)
+                        p2 = (x + n2[0] * lean, lo_y - 0.02, z + n2[2] * lean)
+                        nn = (n1[0] + n2[0], 0, n1[2] + n2[2])
+                        buckets[cname].append(([(x, t, z), p1, p2, p2], c_empty, nn))
         g = Glb()
         used = []
         for m, quads in buckets.items():
@@ -359,11 +427,15 @@ class Region:
                     if nrm == (0, 1, 0):
                         U0.append((p[0] / 3.0, p[2] / 3.0))
                         U1.append((p[0] / 10.0, p[2] / 10.0))
-                    else:          # walls: along the edge, down from the top (the cliff texture's grass lip at the top)
-                        U0.append(((p[0] + p[2]) / 3.0, (top - p[1]) / 3.0))
-                        U1.append(((p[0] + p[2]) / 3.0, (top - p[1]) / 3.0))
+                    else:          # walls: along the edge, by height (continuous over the face's rows and columns)
+                        U0.append(((p[0] + p[2]) / 3.0, -p[1] / 3.0))
+                        U1.append(((p[0] + p[2]) / 3.0, -p[1] / 3.0))
                     U2.append((p[0] / 4.0 + p[2] / 9.0, v3[len(Pv) - 1 - n * 4] if isinstance(v3, list) else v3))
-                    Nv.append(nrm)
+                    if nrm == (0, 1, 0):
+                        Nv.append(nrm)
+                    else:          # leaning faces catch some of the light from above
+                        ln = math.sqrt(nrm[0] ** 2 + nrm[2] ** 2 + 0.2) or 1.0
+                        Nv.append((nrm[0] / ln, 0.447 / ln, nrm[2] / ln))
                     Cv.append((1, 1, 1, 1))
                 b = n * 4
                 I += [b, b + 2, b + 1, b, b + 3, b + 2] if nrm != (0, 1, 0) else [b, b + 1, b + 2, b, b + 2, b + 3]
@@ -373,7 +445,7 @@ class Region:
             Ia = np.array(I, np.uint32).reshape(-1, 3)
             tri = Pa[Ia]
             fn = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
-            want = f32(Nv)[Ia[:, 0]]
+            want = f32(Nv)[Ia[:, 0]] * np.array([1, 0, 1], np.float32) + np.array([0, 1e-3, 0], np.float32) * (f32(Nv)[Ia[:, 0], 1:2] > 0.9)
             flip = (fn * want).sum(1) < 0
             Ia[flip] = Ia[flip][:, [0, 2, 1]]
             attrs = {'POSITION': g.acc(Pa, 5126, 'VEC3', minmax=True), 'NORMAL': g.acc(f32(Nv), 5126, 'VEC3'),
@@ -387,6 +459,64 @@ class Region:
         g.write(path)
         return used
 
+    # --- trees -------------------------------------------------------------------------------------------------------
+    def plant_trees(self, keep_out):
+        """Let's Go's single trees over HGSS's tree tiles, region-wide: a dart-throwing (Poisson disc) fill so the rows
+        touch without a grid, every trunk on tree ground at least 0.7 m from any other ground, no canopy over a building
+        footprint or a doorway front (keep_out: [(x0, z0, x1, z1)] world metres). Heights TREE_H at random; the kind of
+        tree varies per tree. Returns [(piece id, x, z, yaw, scale)] (OURS: spacing, mix and heights; the tree models and
+        their size are Let's Go's)."""
+        import scipy.ndimage as nd
+        # Let's Go's full-size single trees only (4 m+): its small round trees blown up 3x lost their shading
+        kinds = [p for p in self.kit['pieces'] if p['kind'] == 'ltree' and p['size'][1] >= 4.0]
+        if not kinds:
+            return []
+        tree = (self.cls == 'tree')
+        # trunk ground: tree tiles whose 3 x 3 block is all tree (or off the map); room = distance (m) to the nearest
+        # ground that isn't tree: a canopy may hang at most OVERHANG over it, so narrow tree strips get smaller trees
+        ok = tree.copy()
+        room = nd.distance_transform_edt(np.pad(tree, 1, constant_values=True))[1:-1, 1:-1]
+        rng = np.random.default_rng(29)
+        cells = {}
+        out = []
+        G = 2.0
+        jj, kk = np.nonzero(ok)
+        order = rng.permutation(len(jj))
+        boxes = np.array(keep_out, np.float32).reshape(-1, 4)
+        for i in order:
+            for _ in range(2):
+                gx, gz = kk[i] + rng.random(), jj[i] + rng.random()
+                p = kinds[int(rng.integers(len(kinds)))]
+                h = rng.uniform(*TREE_H)
+                sc = h / max(p['size'][1], 0.5)
+                r0 = 0.5 * max(p['size'][0], p['size'][2])
+                d = float(room[min(self.H - 1, int(gz)), min(self.W - 1, int(gx))]) - 0.5
+                sc = min(sc, (d + OVERHANG) / r0)
+                if sc * p['size'][1] < TREE_MIN_H:
+                    continue
+                r = r0 * sc
+                x, z = self.tpos(gx, gz)
+                if len(boxes) and ((boxes[:, 0] - r < x) & (x < boxes[:, 2] + r) & (boxes[:, 1] - r < z) & (z < boxes[:, 3] + r)).any():
+                    continue
+                cx, cz = int(x // G), int(z // G)
+                bad = False
+                for a in range(-3, 4):
+                    for b in range(-3, 4):
+                        for (x2, z2, r2) in cells.get((cx + a, cz + b), ()):
+                            if math.hypot(x - x2, z - z2) < TREE_GAP * (r + r2):
+                                bad = True
+                                break
+                        if bad:
+                            break
+                    if bad:
+                        break
+                if bad:
+                    continue
+                cells.setdefault((cx, cz), []).append((x, z, r))
+                out.append((p['id'], x, z, float(rng.uniform(0, 360)), sc))
+                break
+        return out
+
     # --- kit pieces --------------------------------------------------------------------------------------------------
     def piece_for(self, name, model):
         key = 'poly:%d' % model if name == 'poly' else name
@@ -398,7 +528,7 @@ class Region:
                 if not ids:
                     break
                 n = 0
-                if ids is HOUSE_PIECES or len(ids) > 1:
+                if ids is HOUSE_PIECES:
                     n = self._house_n = getattr(self, '_house_n', -1) + 1
                 return self.pieces[ids[n % len(ids)]]
         self.missing[key] = self.missing.get(key, 0) + 1
@@ -410,7 +540,8 @@ class Region:
         src = os.path.join(self.kit_dir, p['glb'])
         rel = '%s/kit/%s.glb' % (self.name, pid)
         dst = os.path.join(self.out, rel)
-        if not os.path.isfile(dst):
+        if not os.path.isfile(dst) or os.path.getmtime(dst) < os.path.getmtime(src) or \
+                os.path.getsize(dst) != os.path.getsize(src):          # a re-cut kit piece replaces the old copy
             os.makedirs(os.path.dirname(dst), exist_ok=True)
             shutil.copy(src, dst)
         import glb_read
@@ -464,6 +595,37 @@ def map_texts(hg, code):
     return out
 
 
+def hgss_trainers(hg):
+    """TRAINER_* constant -> {name, team [[dex, level]], lines, lose, after} from pokeheartgold's trainers.json (index =
+    the constant's number in include/constants/trainers.h); names = class (trainer_class.h constant, title-cased) + name."""
+    ids = {}
+    for ln in open(os.path.join(hg, 'include/constants/trainers.h')):
+        m = re.match(r'#define (TRAINER_\w+)\s+(\d+)', ln)
+        if m:
+            ids[m.group(1)] = int(m.group(2))
+    data = json.load(open(os.path.join(hg, 'files/poketool/trainer/trainers.json')))['trainers']
+    spec = species_ids(hg)
+    def txt(t):
+        return pages(t.replace('\\n', '\n').replace('\\r', '\r').replace('\\f', '\f'))
+    out = {}
+    for key, n in ids.items():
+        if n >= len(data):
+            continue
+        t = data[n]
+        cls = t.get('class', '').replace('TRAINERCLASS_', '').replace('_', ' ').title()
+        cls = re.sub(r'\b(M|F)$', '', cls).strip()
+        nm = re.sub(r'\{[^}]*\}', '', t.get('name', '')).strip()
+        msgs = {}
+        for m in t.get('messages', []):
+            msgs.setdefault(m['type'], txt(m['message']))
+        team = [[spec[p['species']], p['level']] for p in t.get('party', []) if p.get('species') in spec]
+        if team:
+            out[key] = {'id': key, 'name': (cls + ' ' + nm).strip(), 'team': team,
+                        'lines': msgs.get('TRMSG_INTRO', []), 'lose': msgs.get('TRMSG_LOSE', []),
+                        'after': msgs.get('TRMSG_AFTER', [])}
+    return out
+
+
 def script_no(s):
     """'_EV_scr_seq_R29_006 + 1' -> 6 (the script's number in the map's scr_seq file); -1 when it names none."""
     m = re.search(r'scr_seq_\w+?_(\d+)\b', str(s or ''))
@@ -489,12 +651,16 @@ def main():
     R = Region(layout, kit_dir, out, name)
     os.makedirs(R.rdir, exist_ok=True)
     spec = species_ids(hg)
+    trainers = hgss_trainers(hg)
+    trainer_list = []
     charas = sorted(f[:-4] for f in os.listdir(os.path.join(out, 'chara')) if f.startswith('npc_') and f.endswith('.glb'))
     kanto_index = json.load(open(os.path.join(out, 'world', 'index.json')))
+    flower_mats = {k: v for k, v in json.load(open(os.path.join(out, 'world', 'town001', 'chunk.json')))['materials'].items()
+                   if k.startswith('flower')}
     grass_mats = {k: v for k, v in json.load(open(os.path.join(out, 'world', GRASS[1], 'chunk.json')))['materials'].items()
                   if k.startswith('encgrass')}
-    tree_rel, tree_mats = R.use_piece(TREE)
     grass_rel = '%s/kit/enc_grass01.glb' % name
+    os.makedirs(os.path.join(out, name, 'kit'), exist_ok=True)
     shutil.copy(os.path.join(out, GRASS[0]), os.path.join(out, grass_rel))
     index = {'chunks': {}, 'light': kanto_index.get('light', {}), 'offsets': {'area_' + name: [0, 0]}, 'rooms': [],
              'songs': {}, 'region': name}
@@ -590,6 +756,23 @@ def main():
             if i < len(ex):            # this exit leads back out to this doorway
                 rm['doors'].append(dict(e, dest='area_' + name,
                                         to=[round(g['pos'][0] + 1.3 * g['out'][0], 2), 0.0, round(g['pos'][1] + 1.3 * g['out'][1], 2)]))
+    # trees, planted once for the region: kept off every building (HGSS's model box, square, 0.8 m margin) and every
+    # doorway's front (3.6 m square in front of it)
+    keep = []
+    for cell in R.L['cells']:
+        gx0, gz0 = (cell['col'] - R.c0) * CELL, (cell['row'] - R.r0) * CELL
+        for b in cell['buildings']:
+            if re.search(SKIP, b['name']) or re.search(DECOR_SKIP, b['name']):
+                continue
+            bx, bz = R.tpos(gx0 + b['x'], gz0 + b['z'])
+            hs = b.get('size') or [3.0, 3.0, 3.0]
+            r = 0.5 * max(hs[0], hs[2]) + 0.8
+            keep.append((bx - r, bz - r, bx + r, bz + r))
+    for g in groups:
+        fx, fz = g['pos'][0] + 1.8 * g['out'][0], g['pos'][1] + 1.8 * g['out'][1]
+        keep.append((fx - 1.8, fz - 1.8, fx + 1.8, fz + 1.8))
+    R.trees = R.plant_trees(keep)
+    print('trees planted:', len(R.trees))
     for cell in R.L['cells']:
         mname = cell['map']
         cid = '%s_%d_%d' % (mname.lower().replace('map_', '').replace('everywhere', 'edge'), cell['col'], cell['row'])
@@ -603,6 +786,7 @@ def main():
                 if os.path.isfile(s) and not os.path.isfile(d):
                     shutil.copy(s, d)
         gx0, gz0 = (cell['col'] - R.c0) * CELL, (cell['row'] - R.r0) * CELL
+        ox0, oz0 = R.tpos(gx0, gz0)
         ch = {'id': cid, 'area': 'area_' + name, 'pieces': [{'file': '%s/%s/ground.glb' % (name, cid)}], 'doors': [],
               'decor': [], 'people': [], 'spots': [], 'signs': [], 'instances': {}, 'grass': {}}
         # walk grid
@@ -630,26 +814,40 @@ def main():
                 for a2 in range(sub):
                     for b2 in range(sub):
                         hgt[j * sub + a2, k * sub + b2] = R.height(x0 + (b2 + 0.5) * WALK_CELL, z0 + (a2 + 0.5) * WALK_CELL)
-        # trees: one Let's Go tree per 2 x 2 HGSS tree block (else per tile)
-        trees = []
-        used = np.zeros((CELL, CELL), bool)
+        # trees: the region's planted trees standing in this cell
+        trees = 0
+        for pid, x, z, yaw, sc in R.trees:
+            if ox0 <= x < ox0 + CELL and oz0 <= z < oz0 + CELL:
+                rel, tm = R.use_piece(pid)
+                ch['instances'].setdefault(rel, []).append([round(x, 2), round(R.height(x, z) - 0.05, 2), round(z, 2),
+                                                             round(yaw, 1), round(sc, 3)])
+                mats.update(tm)
+                trees += 1
+        # HGSS's flower tiles: Pallet's own flower patch (Kanto decor flowers01, 1.2 m: its glb is in Pallet's world
+        # coordinates, so the instance is moved by the difference); fence tiles: Let's Go's 1 m picket piece along the run
+        fl = []
         for j in range(CELL):
             for k in range(CELL):
-                if used[j, k] or R.cls[gz0 + j, gx0 + k] != 'tree':
-                    continue
-                if j + 1 < CELL and k + 1 < CELL and all(R.cls[gz0 + j + a2, gx0 + k + b2] == 'tree' and not used[j + a2, k + b2]
-                                                         for a2 in (0, 1) for b2 in (0, 1)):
-                    used[j:j + 2, k:k + 2] = True
-                    x, z = R.tpos(gx0 + k + 1.0, gz0 + j + 1.0)
-                    s = TREE_SCALE
-                else:
-                    used[j, k] = True
+                t_ = R.tex_top[gz0 + j, gx0 + k]
+                if t_.startswith('flower'):
                     x, z = R.tpos(gx0 + k + 0.5, gz0 + j + 0.5)
-                    s = TREE_SCALE * 0.6
-                trees.append([round(x, 2), round(R.height(x, z), 2), round(z, 2), float((j * 37 + k * 91) % 360), s])
-        if trees:
-            ch['instances'][tree_rel] = trees
-            mats.update(tree_mats)
+                    fl.append([round(x - FLOWER[1][0], 2), round(R.height(x, z), 2), round(z - FLOWER[1][1], 2), 0.0, 1.0])
+                elif t_.startswith('fence') and FENCE in R.pieces:
+                    x, z = R.tpos(gx0 + k + 0.5, gz0 + j + 0.5)
+                    horiz = R.tex_top[gz0 + j, max(0, gx0 + k - 1)].startswith('fence') or \
+                        R.tex_top[gz0 + j, min(R.W - 1, gx0 + k + 1)].startswith('fence') or \
+                        not (R.tex_top[max(0, gz0 + j - 1), gx0 + k].startswith('fence') or
+                             R.tex_top[min(R.H - 1, gz0 + j + 1), gx0 + k].startswith('fence'))
+                    rel, pm = R.use_piece(FENCE)
+                    mats.update(pm)
+                    ch['decor'].append({'file': rel, 'at': [round(x, 2), round(R.height(x, z), 2), round(z, 2)],
+                                        'rot': 0.0 if horiz else 90.0, 'model': FENCE})
+        if fl:
+            frel = '%s/kit/flowers01.glb' % name
+            if not os.path.isfile(os.path.join(out, frel)):
+                shutil.copy(os.path.join(out, FLOWER[0]), os.path.join(out, frel))
+            ch['instances'][frel] = fl
+            mats.update(flower_mats)
         # tall grass
         gr = []
         for j in range(CELL):
@@ -672,7 +870,8 @@ def main():
                 os.makedirs(os.path.dirname(os.path.join(out, brel)), exist_ok=True)
                 shutil.copy(os.path.join(R.kit_dir, bo['glb']), os.path.join(out, brel))
                 d = {'file': brel, 'at': [round(bx, 2), round(R.height(bx, bz), 2), round(bz, 2)],
-                     'rot': 0.0, 'model': bw, 'own': True, 'scale': bo.get('scale', 1.0)}
+                     'rot': 0.0, 'model': bw, 'own': True,
+                     'scale': BORROW_SCALE.get(bw, bo.get('scale', 1.0))}
                 if bo.get('spin'):
                     d['spin'] = bo['spin']
                 ch['decor'].append(d)
@@ -695,11 +894,22 @@ def main():
                 g = cand[0]
                 g['owner'] = p['id']
                 ox_, oz_ = g['out']
-                rot = round((math.degrees(math.atan2(ox_, oz_)) - math.degrees(math.atan2(kd[0], kd[1]))) / 90.0) * 90.0 % 360.0
+                # the side of the footprint the kit door is on (Let's Go fronts face +z; an off-centre door on the front,
+                # like the lab's, still means +z)
+                hz = p['size'][2] / 2
+                if kd[1] > 0.25 * hz:
+                    kf = (0.0, 1.0)
+                elif kd[1] < -0.25 * hz:
+                    kf = (0.0, -1.0)
+                else:
+                    kf = (1.0 if kd[0] > 0 else -1.0, 0.0)
+                rot = round((math.degrees(math.atan2(ox_, oz_)) - math.degrees(math.atan2(kf[0], kf[1]))) / 90.0) * 90.0 % 360.0
             else:
                 g, rot = None, 0.0
             kw, kdp = (p['size'][2], p['size'][0]) if rot % 180 else (p['size'][0], p['size'][2])
-            sc = max(0.6, min(1.0, (hs[0] + 0.3) / kw, (hs[2] + 0.3) / kdp))
+            # fitted to HGSS's footprint, shrunk or enlarged (up to 1.3: Elm's lab and the player's house are bigger in
+            # HGSS than Let's Go's pieces; more would make the doors giant beside the hero)
+            sc = max(0.6, min(1.3, (hs[0] + 0.3) / kw, (hs[2] + 0.3) / kdp))
             rdx, rdz = rot_vec((kd[0] * sc, kd[1] * sc), rot)
             if g:
                 ex, ez = g['pos'][0] + 0.5 * g['out'][0], g['pos'][1] + 0.5 * g['out'][1]
@@ -713,7 +923,8 @@ def main():
             ch['decor'].append(dict({'file': rel, 'at': [round(px, 2), round(y, 2), round(pz, 2)], 'rot': rot, 'model': p['id']}, **dsc))
             if p.get('door_glb'):            # Let's Go's own door for this building, at its door spot
                 drel = '%s/%s' % (name, p['door_glb'])
-                if not os.path.isfile(os.path.join(out, drel)):
+                if not os.path.isfile(os.path.join(out, drel)) or os.path.getsize(os.path.join(out, drel)) != \
+                        os.path.getsize(os.path.join(R.kit_dir, p['door_glb'])):
                     shutil.copy(os.path.join(R.kit_dir, p['door_glb']), os.path.join(out, drel))
                     import glb_read
                     for pr in glb_read.load(os.path.join(R.kit_dir, p['door_glb'])).values():
@@ -745,6 +956,10 @@ def main():
                 continue
             sid = script_no(o.get('scriptId'))
             lines = texts.get(sid, [])
+            tm = re.match(r'std_trainer\((TRAINER_\w+)\)', str(o.get('scriptId', '')))
+            tr = trainers.get(tm.group(1)) if (tm and o.get('type') == 1) else None
+            if tr:
+                lines = tr['lines'] or ['...']
             if not lines or o.get('spriteId', '').startswith(STORY_SPRITES) or re.match(r'(Lyra|Ethan|Prof\. Elm|Mom):', lines[0]):
                 continue        # story people (the friend, the rival, Elm, Mom, follower Pokémon) wait for the story scenes
             mdl = None
@@ -758,9 +973,20 @@ def main():
                     break
             mdl = mdl or next((c for c in charas if 'woman' in c), charas[0])
             x, z = R.tpos(gx_ + 0.5, gz_ + 0.5)
-            ch['people'].append({'pos': [round(x, 2), round(R.height(x, z), 2), round(z, 2)],
-                                 'heading': {0: 180.0, 1: 0.0, 2: -90.0, 3: 90.0}.get(o.get('facingDirection', 1), 0.0),
-                                 'model': 'chara/%s.glb' % mdl, 'role': o['spriteId'].replace('SPRITE_', '').lower(), 'lines': lines})
+            pp = {'pos': [round(x, 2), round(R.height(x, z), 2), round(z, 2)],
+                  'heading': {0: 180.0, 1: 0.0, 2: -90.0, 3: 90.0}.get(o.get('facingDirection', 1), 0.0),
+                  'model': 'chara/%s.glb' % mdl, 'role': o['spriteId'].replace('SPRITE_', '').lower(), 'lines': lines}
+            if tr:
+                # HGSS's own trainer: team, words, sight (object param0, tiles = m); prize OURS (20 x top level)
+                pp['role'] = 'trainer'
+                pp['trainer'] = {'id': tr['id'], 'name': tr['name'], 'team': tr['team'],
+                                 'prize': 20 * max(lv for _, lv in tr['team']), 'sight': float(o.get('param0') or 0),
+                                 'source': 'pokeheartgold %s object %s' % (m.get('code', mname), o.get('id'))}
+                pp['champion_only'] = False
+                pp['lose'] = tr['lose']
+                pp['after'] = tr['after']
+                trainer_list.append((cid, tr['id'], tr['name'], pp['trainer']['source']))
+            ch['people'].append(pp)
         for bg in m.get('bgs', []):
             gx_, gz_ = R.wtile(bg['x'], bg['z'])
             if not (gx0 <= gx_ < gx0 + CELL and gz0 <= gz_ < gz0 + CELL):
@@ -799,7 +1025,7 @@ def main():
         if song:
             index['songs'][cid] = song
         print('%s: %d trees, %d grass, %d buildings, %d doors, %d people, %d signs' % (
-            cid, len(trees), len(gr), sum(1 for d in ch['decor'] if 'sign' not in d['model']), len(ch['doors']),
+            cid, trees, len(gr), sum(1 for d in ch['decor'] if 'sign' not in d['model']), len(ch['doors']),
             len(ch['people']), len(ch['signs'])))
     for dest, (key, rm) in rooms.items():
         rm.pop('_exits', None)
@@ -817,6 +1043,7 @@ def main():
     json.dump(index, open(os.path.join(R.rdir, 'index.json'), 'w'), separators=(',', ':'))
     rep = check(R, index)
     rep['missing'] = sorted(R.missing.items())
+    rep['trainers'] = trainer_list
     json.dump(rep, open(os.path.join(R.rdir, 'report.json'), 'w'), indent=1)
     if 'preview' in opts:
         preview(R, index, opts['preview'])

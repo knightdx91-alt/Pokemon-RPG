@@ -28,6 +28,7 @@ uniform bool has_t1 = false;
 uniform bool has_t2 = false;
 uniform bool has_light_toon = false;
 uniform bool use_vcol = true;
+uniform bool tree_colour = false;   // FieldTreeShader02: colour in Texture01
 uniform bool up_normal = false;
 uniform float glow_gain = 0.0;
 uniform vec3 alpha_light = vec3(1.0);   // FieldGroundShader01's Alpha_light (green): tints its grass (amount fitted by eye)     // > 0: an added light cone (bm_comlight), its picture x this   // grass cards: lit as the ground under them
@@ -100,8 +101,18 @@ void fragment() {
 		vec4 a = texture(t0, u0);
 		alpha = a.a;
 		float lift = has_t2 ? texture(t2, u0).r : 1.0;
-		col = texture(t1, vec2(0.5, clamp(1.0 - lift * vc.r, 0.02, 0.98))).rgb;
-		col = mix(col, a.rgb * 2.0, 0.15);
+		if (tree_colour) {
+			// FieldTreeShader02: Texture01 is the leaves' own colour, Texture02 a greyscale shading map on the same UVs
+			col = a.rgb * mix(0.8, 1.2, texture(t1, u0).r);
+			// the texture's clump bottoms are near black; under our light they read as black blades (OURS: a floor)
+			col = max(col, vec3(0.07, 0.2, 0.1));
+		} else {
+			// FieldTreeShader04 / 05: Texture02 is a vertical colour ramp, opaque in its top half only (below it is
+			// padding); Texture03's leaf shading picks the row (bright leaves at the top). The old lookup (1 - lift x
+			// vertex red) landed in the padding where vertex red is 0 and drew grey-teal canopies (OURS: the mapping)
+			col = texture(t1, vec2(0.5, clamp(0.04 + (1.0 - lift) * 0.42, 0.02, 0.48))).rgb;
+			col = mix(col, a.rgb * 2.0, 0.1);
+		}
 		vc = vec4(1.0);
 		if (see_r > 0.0) {
 			vec3 seg = see_to - see_from;

@@ -83,6 +83,8 @@ def main():
             if not fn.endswith('.gfpak'):
                 continue
             piece = fn[:-6]
+            if os.environ.get('KIT_ONLY') and not re.search(os.environ['KIT_ONLY'], piece):
+                continue
             pk = la_gfpak.Pack(os.path.join(base, area, fn))
             texs = dict(area_tex)
             texs.update(F.textures_from(pk))
@@ -107,11 +109,15 @@ def main():
                     ground.setdefault(n, {'shader': m['shader'], 'src': piece})
             taken = set()
             gb = F.group_bounds(pk.data(0))
+            ground_groups = F.ground_groups(pk.data(0), GROUND_SHADERS)
             # bones that belong to some kind's subtree (a tree, a lamp, another building): never pulled into a building
-            claimed = set()
+            claimed, claimed_small = set(), set()
             for i, n in enumerate(names):
-                if not HEX.match(n) and any(re.search(rx, n) for _, rx in KINDS):
+                k_ = next((k for k, rx in KINDS if re.search(rx, n)), None) if not HEX.match(n) else None
+                if k_:
                     claimed |= subtree(par, i)
+                    if k_ not in BUILDINGS:
+                        claimed_small |= subtree(par, i)
             for i, n in enumerate(names):
                 if HEX.match(n) or i in taken:
                     continue
@@ -141,16 +147,32 @@ def main():
                         inside = (lo[0] - 0.3 <= mid[0] <= hi[0] + 0.3 and lo[2] - 0.3 <= mid[2] <= hi[2] + 0.3 and
                                   ghi[0] - glo[0] <= hi[0] - lo[0] + 0.6 and ghi[2] - glo[2] <= hi[2] - lo[2] + 0.6 and
                                   glo[1] >= lo[1] - 0.5 and glo[1] <= hi[1] + 3.0)
-                        if bi in sub or (inside and bi not in claimed):
+                        # a group wholly inside this footprint belongs to it even when another building's bones carry
+                        # it (Pallet's two-storey house: its middle band hangs on a neighbour's bone)
+                        whole = (glo[0] >= lo[0] - 0.3 and ghi[0] <= hi[0] + 0.3 and glo[2] >= lo[2] - 0.3
+                                 and ghi[2] <= hi[2] + 0.3 and glo[1] >= lo[1] - 0.5)
+                        if bi in sub or (inside and bi not in claimed) or (whole and bi not in claimed_small
+                                                                             and gi not in ground_groups):
                             gsel.add(gi)
+                    # groups spanning several buildings (a street's trims and roof bands in one mesh: the two-storey
+                    # house's middle band, owner's 0.1.15 shots) are cut to this footprint, above its base
+                    big = set()
+                    for gi, bi, glo, ghi in gb:
+                        if gi in gsel or bi in claimed or gi in ground_groups:
+                            continue
+                        if (glo[0] < hi[0] and ghi[0] > lo[0] and glo[2] < hi[2] and ghi[2] > lo[2]
+                                and ghi[1] > lo[1] + 0.3 and glo[1] < hi[1]):
+                            big.add(gi)
+                    clip = (lo[0] - 0.05, lo[2] - 0.05, hi[0] + 0.05, hi[2] + 0.05, lo[1] + 0.15)
+                    gsel |= big
                     W.mats = {}
-                    W.model(pk.data(0), texs, tmp, groups=gsel)
+                    W.model(pk.data(0), texs, tmp, groups=gsel, clip=clip, clip_groups=big)
                     lo, hi = F.model_bounds(tmp)
                 c = np.array([(lo[0] + hi[0]) / 2, lo[1], (lo[2] + hi[2]) / 2])
                 glb = 'kit/%s.glb' % pid
                 W.mats = {}
                 if gsel is not None:
-                    W.model(pk.data(0), texs, os.path.join(out, glb), groups=gsel, shift=-c)
+                    W.model(pk.data(0), texs, os.path.join(out, glb), groups=gsel, shift=-c, clip=clip, clip_groups=big)
                 else:
                     W.model(pk.data(0), texs, os.path.join(out, glb), bones=sub, shift=-c)
                 for mn, m in W.mats.items():
@@ -200,6 +222,12 @@ def doors(romfs, out):
 
 
 TREE_MATS = ('tree001_newsha', 'tree002_newsha', 'tree006_sha', 'tree004_sha', 'tree005_sha')
+
+
+def not_tree(name, shader):
+    """Materials a single-tree piece leaves out: everything but the canopy and the trunk (the cut box
+    also catches the map's ground, cliffs, fences and grass cards around the tree)."""
+    return not ('Tree' in shader or name.endswith('miki'))
 
 
 def single_trees(romfs, out, pieces=('area02/town001_00', 'area02/road001_00', 'area02/road002_1_00', 'area03/road002_2_00')):
@@ -274,12 +302,13 @@ def single_trees(romfs, out, pieces=('area02/town001_00', 'area02/road001_00', '
             count[key] = n + 1
             box = (c[0] - r, c[1] - r, c[0] + r, c[1] + r)
             W.mats = {}
-            W.model(pk.data(0), texs, tmp, clip=box)
+            W.model(pk.data(0), texs, tmp, clip=box, skip_shaders=not_tree)
             lo, hi = F.model_bounds(tmp)
             pid = 'ltree_%s_%d' % (key, n)
             glb = 'kit/%s.glb' % pid
             W.mats = {}
-            W.model(pk.data(0), texs, os.path.join(out, glb), clip=(-r, -r, r, r), shift=[-c[0], -lo[1], -c[1]])
+            W.model(pk.data(0), texs, os.path.join(out, glb), clip=box, shift=[-c[0], -lo[1], -c[1]],
+                    skip_shaders=lambda nm, sh, mat=mat: not (nm == mat or nm.endswith('miki')))
             for mn, m_ in W.mats.items():
                 idx['materials'].setdefault(mn, m_)
             idx['pieces'].append({'id': pid, 'kind': 'ltree', 'src': pc, 'bone': None, 'glb': glb, 'r': round(float(r), 2),
@@ -330,13 +359,13 @@ def single_trees(romfs, out, pieces=('area02/town001_00', 'area02/road001_00', '
             cx, cz = (b0 + b1) / 2
             box = (b0[0] - 0.3, b0[1] - 0.3, b1[0] + 0.3, b1[1] + 0.3)
             W.mats = {}
-            W.model(pk.data(0), texs, tmp, clip=box)
+            W.model(pk.data(0), texs, tmp, clip=box, skip_shaders=not_tree)
             lo, hi = F.model_bounds(tmp)
             pid = 'ltree_%s_%d' % (key, n)
             glb = 'kit/%s.glb' % pid
             W.mats = {}
-            W.model(pk.data(0), texs, os.path.join(out, glb), clip=(box[0] - cx, box[1] - cz, box[2] - cx, box[3] - cz),
-                    shift=[-cx, -lo[1], -cz])
+            W.model(pk.data(0), texs, os.path.join(out, glb), clip=box, shift=[-cx, -lo[1], -cz],
+                    skip_shaders=lambda nm, sh, mat=mat: not (nm == mat or nm.endswith('miki')))
             for mn, m in W.mats.items():
                 idx['materials'].setdefault(mn, m)
             idx['pieces'].append({'id': pid, 'kind': 'ltree', 'src': pc, 'bone': None, 'glb': glb,

@@ -441,6 +441,19 @@ func _see_through() -> void:
 		(m as ShaderMaterial).set_shader_parameter("see_from", cam.global_position)
 		(m as ShaderMaterial).set_shader_parameter("see_to", to)
 		(m as ShaderMaterial).set_shader_parameter("see_r", 1.3 if key == "world" else 0.0)
+	# people between the camera and you, or right in front of the lens, step out of the picture (OURS)
+	var c := cam.global_position
+	var seg := to - c
+	var sl := seg.length_squared()
+	for e in people:
+		var n := e["node"] as Node3D
+		if not is_instance_valid(n):
+			continue
+		var head := n.global_position + Vector3(0, 1.2, 0)
+		var t := clampf((head - c).dot(seg) / maxf(sl, 0.001), 0.0, 1.0)
+		var near := head.distance_to(c) < 1.8 or (t < 0.85 and head.distance_to(c + seg * t) < 0.55)
+		if near == n.visible and not e.get("hidden_by_story", false):
+			n.visible = not near
 
 func _add_model(parent: Node3D, rel: String, mats: Dictionary, scope: String) -> Node3D:
 	var n := A.glb(rel)

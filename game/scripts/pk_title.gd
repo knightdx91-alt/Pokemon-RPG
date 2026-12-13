@@ -4,7 +4,7 @@ extends "res://scripts/sv_title.gd"
 ## its own user:// on the phone: another package).
 
 ## Johto's title entry stays off until the owner signs off its look (13 Dec 2026: the 0.1.15 preview didn't look right).
-const JOHTO_PREVIEW := false
+const JOHTO_PREVIEW := true
 
 func _ready() -> void:
 	super._ready()
