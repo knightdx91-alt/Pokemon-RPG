@@ -11,3 +11,13 @@ Let's Go's toon look (shaders/lge_field.gdshader). Every borrowed piece is liste
 | Pokémon Platinum (DS) | SDAT SEQ_SE_DP_* (game/assets/sound/se) | Let's Go's battle sounds (Battle_System_Common.bnk, not converted yet) | ball throw, hits, faint, EXP in Wayfarer's real-time battle |
 | Legends Z-A / Scarlet / Ultra Moon | Wayfarer's models/v3 (ModelCache) | Let's Go Pokémon models not converted yet | only species outside game/data/lge_models.json (none in Pallet / Route 1) |
 | Dodge roll (the trainer's roll in battles) | Legends Z-A | ik_chara/motion_pc/base/p0_00_00190_rolling01_000.tranm, frames 0-60 (name found by hashing guesses), moved onto Let's Go's hero / heroine skeleton by world rotation (tools/lge_ride.retarget_to_lge, tools/lge_chara.py) | Let's Go's hero has no roll or dodge motion |
+
+## Region kit: what Let's Go lacks for Johto (tools/kit/compose_region.py report.json "missing")
+
+New Bark / Route 29 / Cherrygrove (first proof, 13 Dec 2026). Left out for now, nothing borrowed yet:
+
+| HGSS piece | What it is | Plan |
+|------------|-----------|------|
+| `wind` (New Bark) | the wind turbines on the hill | none in Let's Go; Sword / Shield's Wedgehurst / Route turbines are the nearest (to look up) |
+| `wk_sp1` (New Bark), `yo_sp2` (Cherrygrove) | small yard decorations by the houses (flower boxes / fences) | Let's Go's flower beds / fences from the kit once matched by footprint |
+| house doors | HGSS draws door models apart; the kit's Let's Go houses carry an open doorway | Let's Go's door models (placement section 4 door glbs) as kit pieces |

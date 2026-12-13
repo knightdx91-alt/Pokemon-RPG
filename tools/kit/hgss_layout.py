@@ -16,11 +16,13 @@ Sources (all HGSS's own data, nothing made up):
 - events: files/fielddata/eventdata/zone_event/<id>_<code>.json (warps with their destination map, people, signs; x / z
   in world tiles, 32 a cell); wild Pokémon: files/fielddata/encountdata/gs_enc_data.json (by map code).
 
-layout.json = {tile_m, cells: [{col, row, map, land, alt, beh [1024], block [1024 0/1], h [1024 metres], buildings:
+layout.json = {tile_m, cells: [{col, row, map, land, alt, tex_top / tex_floor [1024 texture names at each tile middle:
+ top = what shows (tree01), floor = the lowest surface (road01, grass01, sea_un)], beh [1024], block [1024 0/1], h [1024 metres], buildings:
 [{model, name, x, z (tiles from the cell's corner), rot}]}], maps: {name: {code, id, warps, objects, bgs, wild}}}.
 """
 import glob
 import json
+import math
 import os
 import re
 import struct
@@ -104,6 +106,62 @@ def land(ext, cell):
     return attrs, props, plates
 
 
+APICULA = os.path.expanduser('~/tools/apicula/target/release/apicula')
+
+
+def tile_textures(ext, cell, texset):
+    """Per tile, the land model's textures at the tile's centre, top first (from the HGSS land BMD0 converted with apicula):
+    the top one is what you see (tree01 over a tree tile), the lowest is the floor (road01 / grass01 / sea_un ...).
+    Returns (top[1024], floor[1024]) texture names ('' where nothing covers the centre)."""
+    import subprocess
+    import tempfile
+    import shutil
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import glb_read
+    d = open(os.path.join(ext, 'land', '%04d.bin' % cell), 'rb').read()
+    a, p, m, b = struct.unpack_from('<4I', d, 0)
+    base = 0x14 + struct.unpack_from('<H', d, 0x12)[0]
+    tmp = tempfile.mkdtemp()
+    try:
+        open(os.path.join(tmp, 'land.nsbmd'), 'wb').write(d[base + a + p:base + a + p + m])
+        subprocess.run([APICULA, 'convert', os.path.join(tmp, 'land.nsbmd'), os.path.join(ext, 'textures', '%04d.nsbtx' % texset),
+                        '-o', os.path.join(tmp, 'o'), '-f', 'glb', '--overwrite'], check=True,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        g = [f for f in os.listdir(os.path.join(tmp, 'o')) if f.endswith('.glb')][0]
+        prims = glb_read.load(os.path.join(tmp, 'o', g))
+    finally:
+        shutil.rmtree(tmp)
+    hits = [[] for _ in range(1024)]
+    for pr in prims.values():
+        P = pr['POSITION']
+        T = pr['IDX'].reshape(-1, 3)
+        name = pr['mat'] or ''
+        for t in T:
+            A, B, C = P[t[0]], P[t[1]], P[t[2]]
+            x0, x1 = min(A[0], B[0], C[0]), max(A[0], B[0], C[0])
+            z0, z1 = min(A[2], B[2], C[2]), max(A[2], B[2], C[2])
+            k0, k1 = int(math.ceil((x0 + 256) / 16 - 0.5)), int(math.floor((x1 + 256) / 16 - 0.5))
+            j0, j1 = int(math.ceil((z0 + 256) / 16 - 0.5)), int(math.floor((z1 + 256) / 16 - 0.5))
+            den = (B[2] - C[2]) * (A[0] - C[0]) + (C[0] - B[0]) * (A[2] - C[2])
+            if abs(den) < 1e-6:
+                continue
+            for j in range(max(j0, 0), min(j1, 31) + 1):
+                for k in range(max(k0, 0), min(k1, 31) + 1):
+                    x, z = -256 + 16 * (k + 0.5), -256 + 16 * (j + 0.5)
+                    l1 = ((B[2] - C[2]) * (x - C[0]) + (C[0] - B[0]) * (z - C[2])) / den
+                    l2 = ((C[2] - A[2]) * (x - C[0]) + (A[0] - C[0]) * (z - C[2])) / den
+                    l3 = 1 - l1 - l2
+                    if min(l1, l2, l3) < -1e-4:
+                        continue
+                    hits[j * 32 + k].append((l1 * A[1] + l2 * B[1] + l3 * C[1], name))
+    top, floor = [], []
+    for hl in hits:
+        hl.sort(reverse=True)
+        top.append(hl[0][1] if hl else '')
+        floor.append(hl[-1][1] if hl else '')
+    return top, floor
+
+
 def height(plates, x, z):
     best = None
     for x1, z1, x2, z2, nx, ny, nz, dd in plates:
@@ -120,6 +178,8 @@ def main():
     beh = behaviours(hg)
     names = map_names(hg)
     w, h, hdr, alt, landids = matrix(hg)
+    global TEXSET
+    TEXSET = {k: v.get('texset') for k, v in json.load(open(os.path.join(ext, 'MANIFEST.json')))['maps'].items()}
     bnames = {}
     cells, maps_used = [], set()
     for i in range(w * h):
@@ -146,7 +206,9 @@ def main():
             bl.append({'model': mid, 'name': bnames[mid], 'x': round(pos[0] / TILE_UNITS + 16.0, 3),
                        'z': round(pos[2] / TILE_UNITS + 16.0, 3), 'y': round(pos[1] / TILE_UNITS, 3),
                        'rot': round(rot[1], 1)})
-        cells.append({'col': col, 'row': row, 'map': mname, 'land': lid, 'alt': alt[i],
+        ts = TEXSET.get(mname)
+        top, floor = tile_textures(ext, lid, ts) if ts is not None else ([''] * 1024, [''] * 1024)
+        cells.append({'col': col, 'row': row, 'map': mname, 'land': lid, 'alt': alt[i], 'tex_top': top, 'tex_floor': floor,
                       'beh': [beh.get(a & 0xFF, str(a & 0xFF)) for a in attrs], 'block': [1 if a & 0x8000 else 0 for a in attrs],
                       'h': hs, 'buildings': bl})
         maps_used.add(hdr[i])

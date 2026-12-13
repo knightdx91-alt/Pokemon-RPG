@@ -1562,6 +1562,8 @@ func _store_location() -> void:
 	Save.data["location"] = {"scene": String(field.get_meta("scene_id", "sv_pallet")), "inside": String(field.get("inside")),
 		"pos": [field.pos.x, field.pos.y, field.pos.z], "heading": float(field.get("heading")), "kanto_x3": true,
 		"name": String((Save.data.get("location", {}) as Dictionary).get("name", "Pallet Town"))}
+	if field.has_method("region_name"):        # the "Pokémon" app: which region's world you're in (pk_field.region)
+		Save.data.location["region"] = String(field.call("region_name"))
 
 # --- Settings (Z-A's option_gamesetting, OptionUi) -----------------------------------------------------------
 # Z-A's three tabs (msg_option_setting_tab_01..03: Gameplay / Camera / Sound) on N_switch_00; L / R or a tap switches.

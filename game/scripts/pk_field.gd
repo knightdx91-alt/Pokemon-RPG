@@ -20,7 +20,12 @@ const CAM_DIST_IN := 7.5
 const LOAD_R := 70.0           # chunks whose model bounds come this close get loaded
 const DROP_R := 110.0          # and dropped beyond this
 
-static var start := {}         # {gender, map ("world" or a room), pos [x, y, z] | arrive [x, y, z], heading}
+static var start := {}         # {gender, map ("world" or a room), region, pos [x, y, z] | arrive [x, y, z], heading}
+## The outdoor world's folder: "world" = Kanto (tools/lge_field.py), "johto" ... = a region composed by the region kit
+## (tools/kit/compose_region.py) in the same chunk format; key "world" still means "outdoors" in whichever it is.
+static var region := "world"
+func region_name() -> String:
+	return region
 const ROOMS := ["t001r01", "t001r02", "t001r03"]
 
 var A: PkAssets
@@ -114,16 +119,24 @@ func _ready() -> void:
 	if s.is_empty():
 		s = _load_save()
 	gender = String(s.get("gender", "boy"))
+	region = String(s.get("region", region))
 	key = String(s.get("map", "world"))
 	if key != "world" and not FileAccess.file_exists(PkAssets.dir() + key + "/map.json"):
 		key = "world"
 	inside = "" if key == "world" else key
+	if key.contains("pc0") and not Save.data.is_empty():
+		Save.data["pk_last_pc"] = key          # where a blackout brings you back (blackout())
 	A.progress.connect(func(d, t): _label.text = ("Downloading Kanto… %d / %d" % [d, t]) if t > 0 and d < t else "")
 	if not await A.load_manifest():
 		_label.text = "Couldn't reach the game's files. Connect to the internet and try again."
 		return
-	await A.fetch(["world/index.json", "tex/", "chara/", "sound/"])
-	var j = JSON.parse_string(FileAccess.get_file_as_string(A.path("world/index.json")))
+	await A.fetch([region + "/index.json", "tex/", "chara/", "sound/"])
+	if region != "world" and not FileAccess.file_exists(A.path(region + "/index.json")):
+		region = "world"
+		key = "world"
+		inside = ""
+		await A.fetch(["world/index.json"])
+	var j = JSON.parse_string(FileAccess.get_file_as_string(A.path(region + "/index.json")))
 	if typeof(j) != TYPE_DICTIONARY:
 		_label.text = "The world didn't load."
 		return
@@ -178,7 +191,7 @@ func _load_save() -> Dictionary:
 		return {"gender": String(Save.data.get("gender", "boy"))}
 	var room := String(loc.get("inside", ""))
 	return {"gender": String(Save.data.get("gender", "boy")), "map": room if room != "" else "world",
-		"pos": loc.get("pos", []), "heading": float(loc.get("heading", 0.0))}
+		"pos": loc.get("pos", []), "heading": float(loc.get("heading", 0.0)), "region": String(loc.get("region", "world"))}
 
 ## Keeps the save's location up to date (the file is written by the menu's Save, as in Z-A).
 func save() -> void:
@@ -186,7 +199,7 @@ func save() -> void:
 		return
 	var loc: Dictionary = Save.data.get("location", {})
 	Save.data["location"] = {"scene": "pk_field", "inside": inside, "pos": [pos.x, pos.y, pos.z], "heading": heading,
-		"name": String(loc.get("name", "Pallet Town"))}
+		"name": String(loc.get("name", "Pallet Town")), "region": region}
 
 func _open_menu() -> void:
 	if _menu != null and is_instance_valid(_menu):
@@ -303,10 +316,10 @@ func _stream(wait := false) -> void:
 
 func _load_chunk(id: String) -> void:
 	_loading[id] = true
-	await A.fetch(["world/%s/" % id])
+	await A.fetch(["%s/%s/" % [region, id]])
 	if _ready_done:
 		_label.text = ""
-	var j = JSON.parse_string(FileAccess.get_file_as_string(A.path("world/%s/chunk.json" % id)))
+	var j = JSON.parse_string(FileAccess.get_file_as_string(A.path("%s/%s/chunk.json" % [region, id])))
 	_loading.erase(id)
 	if typeof(j) != TYPE_DICTIONARY or chunks.has(id):
 		return
@@ -324,6 +337,11 @@ func _add_chunk(id: String, data: Dictionary) -> void:
 			_add_model(node, String(dr.model), mats, id)
 	for dc in data.get("decor", []):
 		var dn := _add_model(node, String(dc.file), mats, id)
+		if dn != null and dc.has("at"):            # a region kit piece: one shared model, placed (compose_region.py)
+			var at: Array = dc.at
+			dn.position = Vector3(at[0], at[1], at[2])
+			dn.rotation.y = deg_to_rad(float(dc.get("rot", 0.0)))
+			dn.scale = Vector3.ONE * float(dc.get("scale", 1.0))
 		if dn != null and String(dc.get("model", "")).begins_with("iaigiri_tree"):
 			var tp: Array = dc.pos
 			_trees.append({"node": dn, "pos": Vector3(tp[0], tp[1], tp[2]), "cut": false})
@@ -338,6 +356,9 @@ func _add_chunk(id: String, data: Dictionary) -> void:
 	var grass: Dictionary = data.get("grass", {})
 	for rel in grass:
 		_add_grass(node, String(rel), grass[rel], mats, id)
+	var inst: Dictionary = data.get("instances", {})
+	for rel in inst:
+		_add_instances(node, String(rel), inst[rel], mats, id)
 	for p in data.get("people", []):
 		_add_person(node, p)
 	_load_story()
@@ -470,6 +491,40 @@ func _add_grass(parent: Node3D, rel: String, cells: Array, mats: Dictionary, sco
 		inst.multimesh = mm
 		inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		parent.add_child(inst)
+	n.free()
+
+## Many copies of one model (a region's trees): [x, y, z, yaw degrees, scale] each, one MultiMesh per mesh.
+func _add_instances(parent: Node3D, rel: String, list: Array, mats: Dictionary, scope: String) -> void:
+	var n := A.glb(rel)
+	if n == null:
+		return
+	for mi in n.find_children("*", "MeshInstance3D", true, false):
+		var src := mi as MeshInstance3D
+		var mesh: Mesh = src.mesh
+		var shadow_only := true
+		for i in mesh.get_surface_count():
+			var nm := String(mesh.surface_get_material(i).resource_name) if mesh.surface_get_material(i) else String(src.name)
+			if String((mats.get(nm, {}) as Dictionary).get("shader", "")) == "FieldShadowOnlyShader":
+				mesh.surface_set_material(i, StandardMaterial3D.new())
+				continue
+			shadow_only = false
+			var sm := _material(scope, nm, mats)
+			if sm:
+				mesh.surface_set_material(i, sm)
+		var local := src.transform
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = mesh
+		mm.instance_count = list.size()
+		for k in list.size():
+			var p: Array = list[k]
+			var b := Basis(Vector3.UP, deg_to_rad(float(p[3]))).scaled(Vector3.ONE * float(p[4]))
+			mm.set_instance_transform(k, Transform3D(b, Vector3(p[0], p[1], p[2])) * local)
+		var mmi := MultiMeshInstance3D.new()
+		mmi.multimesh = mm
+		if shadow_only:
+			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		parent.add_child(mmi)
 	n.free()
 
 # --- collision: a point is walkable when some loaded chunk's grid says so -----------------------------------------------
@@ -646,7 +701,7 @@ func _town_arrival(room: String, area := "", near := Vector3.INF, dz := 1.0) -> 
 			continue
 		if area != "" and String(c.get("area", "")) != area:
 			continue
-		var j = JSON.parse_string(FileAccess.get_file_as_string(A.path("world/%s/chunk.json" % id)))
+		var j = JSON.parse_string(FileAccess.get_file_as_string(A.path("%s/%s/chunk.json" % [region, id])))
 		if typeof(j) != TYPE_DICTIONARY:
 			continue
 		for d in j.get("doors", []):
@@ -676,7 +731,7 @@ func _go(to: String, at: Vector3, face: float) -> void:
 		await t2.finished
 		_fading = false
 		return
-	start = {"gender": gender, "map": to, "arrive": [at.x, 0, at.z], "heading": face}
+	start = {"gender": gender, "map": to, "arrive": [at.x, 0, at.z], "heading": face, "region": region}
 	key = to
 	inside = "" if to == "world" else to
 	pos = at
@@ -695,6 +750,11 @@ func _play(n: String, speed := 1.0) -> void:
 
 func _physics_process(dt: float) -> void:
 	if not _ready_done:
+		return
+	if not _after_battle.is_empty() and battle == null and not _fading:
+		var ab: Array = _after_battle
+		_after_battle = []
+		_go(String(ab[0]), ab[1], 0.0)
 		return
 	_push_cd = maxf(0.0, _push_cd - dt)
 	var v := TouchControls.vector() if not _busy and not _hopping and not piloting() else Vector2.ZERO
@@ -1028,6 +1088,25 @@ var _ah_cb := Callable()
 var _ah_w := 120.0
 var _watching := {}                # a trainer who has seen you and is walking up
 
+## A sign in front of you (chunk / room "signs": [{pos, lines}], the region kit writes them with the game's own words).
+func _sign_ahead(fwd: Vector2) -> Dictionary:
+	var list: Array = []
+	if key != "world":
+		list = map.get("signs", [])
+	else:
+		for id in chunks:
+			list.append_array((chunks[id].data as Dictionary).get("signs", []))
+	var best := {}
+	var bd := 1.4
+	for sg in list:
+		var sp: Array = sg.pos
+		var to := Vector2(float(sp[0]) - pos.x, float(sp[2]) - pos.z)
+		var d := to.length()
+		if d < bd and (d < 0.5 or fwd.dot(to.normalized()) > 0.4):
+			bd = d
+			best = sg
+	return best
+
 func _add_person(parent: Node3D, p: Dictionary) -> void:
 	if not p.has("model"):
 		return                    # a bare Let's Go spot nobody has been placed on yet (towns past Route 1)
@@ -1097,6 +1176,12 @@ func _people_tick(dt: float) -> void:
 			bd = d
 			best = n
 	if best == null:
+		var sg := _sign_ahead(fwd)
+		if not sg.is_empty():
+			action_help_off("tech")
+			var sp: Array = sg.pos
+			action_help("talk", "Investigate", Vector3(sp[0], float(sp[1]) + 1.2, sp[2]), func(): _say(sg.lines))
+			return
 		action_help_off("talk")
 		_technique_prompt()
 		return
@@ -1371,6 +1456,10 @@ func _music_here() -> void:
 	if battle != null:
 		return
 	var z := zone_here()
+	var rs: Dictionary = index.get("songs", {})        # a composed region names its chunks' / rooms' songs itself
+	if rs.has(z):
+		Music.play(String(rs[z]))
+		return
 	if ZONE_SONGS.has(z):
 		Music.play(ZONE_SONGS[z])
 		return
@@ -1837,6 +1926,8 @@ func _visit() -> void:
 			Save.data["pk_visited"] = v
 
 func sky_towns() -> Array:
+	if region != "world":
+		return []                 # Sky Dash knows Kanto's towns only (a composed region has no landing places yet)
 	var v: Dictionary = Save.data.get("pk_visited", {})
 	var here := zone_here()
 	var out := []
@@ -2045,7 +2136,9 @@ func _technique_actor(mon: Dictionary, spot: Vector3, face: float, motion: Strin
 	if not pm.load_model(path):
 		pm.queue_free()
 		return
+	_lit(pm)
 	var sc := BattleRules.world_scale(pm, dex, int(mon.get("size", 128)), pm.visible_aabb())
+	sc *= display_boost(pm.visible_aabb().size.y * sc)
 	pm.scale = Vector3.ONE * 0.01
 	pm.rotation.y = face
 	se("seq_se_dp_bowa4")
@@ -2070,21 +2163,84 @@ func _technique_actor(mon: Dictionary, spot: Vector3, face: float, motion: Strin
 	await tw3.finished
 	pm.queue_free()
 
+## Out of usable Pokémon (RtBattle has healed the party already): back to the last Pokémon Center you went into (Let's
+## Go's way; Save pk_last_pc), on open floor in front of the nurse; your house before any Center. The move waits for
+## the battle to close (it frees its nodes), see _physics_process.
+var _after_battle := []
 func blackout() -> void:
 	var tw := create_tween()
 	tw.tween_property(_fade, "color:a", 1.0, 0.5)
 	await tw.finished
-	pos = _spawn()
-	pos.y = height_at(pos.x, pos.z)
-	player.position = pos
-	_place_camera(true)
-	await get_tree().create_timer(0.4).timeout
-	tw = create_tween()
-	tw.tween_property(_fade, "color:a", 0.0, 0.5)
+	var room := String(Save.data.get("pk_last_pc", ""))
+	var spot := Vector3.INF
+	if room != "":
+		var j = JSON.parse_string(FileAccess.get_file_as_string(A.path(room + "/map.json")))
+		if typeof(j) == TYPE_DICTIONARY:
+			var near := Vector3.INF
+			for p in j.get("people", []):
+				if String(p.get("action", "")) == "heal":
+					near = Vector3(p.pos[0], 0, float(p.pos[2]) + 3.0)
+			if near != Vector3.INF:
+				spot = open_spot(j, near)
+	if spot == Vector3.INF:
+		room = "t001r01"
+		var j2 = JSON.parse_string(FileAccess.get_file_as_string(A.path(room + "/map.json")))
+		spot = open_spot(j2, Vector3(5.0, 0, 5.0)) if typeof(j2) == TYPE_DICTIONARY else Vector3(5.0, 0, 5.0)
+	_after_battle = [room, spot]
+
+## The walkable point of a room / chunk (its map.json "walk") nearest `near` with 0.5 m of walkable floor all round.
+static func open_spot(m: Dictionary, near: Vector3) -> Vector3:
+	var w: Dictionary = m.get("walk", {}) if m.get("walk") != null else {}
+	if w.is_empty():
+		return near
+	var cw := int(w.w)
+	var ch := int(w.h)
+	var cell := float(w.cell)
+	var g := Marshalls.base64_to_raw(String(w.walk)).decompress(cw * ch, FileAccess.COMPRESSION_DEFLATE)
+	var r := int(ceil(0.5 / cell))
+	var best := Vector3.INF
+	var bd := INF
+	for j in range(r, ch - r):
+		for i in range(r, cw - r):
+			var x := float(w.origin[0]) + (i + 0.5) * cell
+			var z := float(w.origin[1]) + (j + 0.5) * cell
+			var d := Vector2(x - near.x, z - near.z).length()
+			if d >= bd or d > 8.0:
+				continue
+			var ok := true
+			for dj in range(-r, r + 1):
+				for di in range(-r, r + 1):
+					if g[(j + dj) * cw + i + di] != 1:
+						ok = false
+						break
+				if not ok:
+					break
+			if ok:
+				bd = d
+				best = Vector3(x, 0, z)
+	return best if best != Vector3.INF else near
 
 ## Pokémon models keep their own materials (Shield's and Scarlet's): nothing to swap here.
-func _lit(_pm: Node3D) -> void:
-	pass
+## The field has no ambient light (Let's Go's toon shader carries its own shadow colour), so a Pokémon's side away from
+## the sun drew black (owner's shot of 0.1.14: "the colors are too dark"): its surfaces get a fill of their own colour.
+const POKE_FILL := 0.45
+func _lit(pm: Node3D) -> void:
+	for mi in pm.find_children("*", "MeshInstance3D", true, false):
+		var m: Mesh = (mi as MeshInstance3D).mesh
+		if m == null:
+			continue
+		for i in m.get_surface_count():
+			var mat = (mi as MeshInstance3D).get_active_material(i)
+			if mat is ShaderMaterial and (mat as ShaderMaterial).shader != null:
+				var sh: Shader = (mat as ShaderMaterial).shader
+				if sh.resource_path.ends_with("swsh_base.gdshader") or sh.resource_path.ends_with("swsh_layer.gdshader"):
+					(mat as ShaderMaterial).set_shader_parameter("fill", POKE_FILL)
+
+## Pokémon are drawn bigger than life in this app (owner, 0.1.14: "Pikachu is really small"): small ones most (a
+## 0.4 m Pikachu x1.64), nothing for 2 m and up. OURS. RtBattle asks for it; rides keep life size (the hero's ride
+## motions fit the mount exactly).
+func display_boost(h: float) -> float:
+	return clampf(1.8 - 0.4 * h, 1.0, 1.7)
 
 # --- wild Pokémon (Let's Go shows them walking about in its tall grass; walking into one starts a battle) -------------
 
@@ -2172,9 +2328,11 @@ func _wild_put(e: Dictionary, spot: Vector3) -> void:
 	if not pm.load_model(path):
 		pm.queue_free()
 		return
+	_lit(pm)
 	var b := pm.visible_aabb()
 	var roll := randi() % 256
 	var sc := BattleRules.world_scale(pm, dex, roll, b)
+	sc *= display_boost(b.size.y * sc)
 	var sp := {"dex": dex, "min": int(e.min), "max": int(e.max), "speed": 1.2}
 	var w := {"node": pm, "sp": sp, "target": spot, "wait": randf_range(0.5, 3.0), "walking": false,
 		"offset": 0.0, "scale": sc, "grow": 0.0, "roll": roll, "h": b.size.y * sc, "home": Vector2(spot.x, spot.z), "home_r": 4.0}

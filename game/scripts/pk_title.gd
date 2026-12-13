@@ -22,12 +22,22 @@ func _start() -> void:
 	var items: Array = []
 	if Save.has_save() and Save.load_game() and String((Save.data.get("location", {}) as Dictionary).get("scene", "")) == "pk_field":
 		items.append(["Continue  ·  %s  ·  %s" % [String(Save.data.get("name", "")), Save.play_time()], _continue, 1])
+		# the region kit's first Johto stretch (tools/kit/compose_region.py), until a way there exists in the world
+		if FileAccess.file_exists(PkAssets.dir() + "johto/index.json"):
+			var here := String((Save.data.get("location", {}) as Dictionary).get("region", "world"))
+			items.append(["Back to Kanto" if here == "johto" else "Visit Johto (preview)", _travel, 0])
 	items.append(["New Game", _new_game, 0])
 	_show_list(items)
 
 func _continue() -> void:
 	var f = load("res://scripts/pk_field.gd")
 	f.start = {}
+	get_tree().change_scene_to_file("res://scenes/pk_field.tscn")
+
+func _travel() -> void:
+	var here := String((Save.data.get("location", {}) as Dictionary).get("region", "world"))
+	var f = load("res://scripts/pk_field.gd")
+	f.start = {"gender": String(Save.data.get("gender", "boy")), "map": "world", "region": "world" if here == "johto" else "johto"}
 	get_tree().change_scene_to_file("res://scenes/pk_field.tscn")
 
 func _new_game() -> void:

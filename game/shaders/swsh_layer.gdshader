@@ -5,6 +5,7 @@ shader_type spatial;
 uniform sampler2D base_tex : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D layer_tex : source_color, filter_linear_mipmap, repeat_enable;
 uniform vec2 uv_scale = vec2(1.0);
+uniform float fill = 0.0;          // a share of the colour drawn regardless of light (the "Pokémon" app's field has no ambient)
 uniform vec2 uv_offset = vec2(0.0);
 uniform vec2 layer_scale = vec2(1.0);
 uniform vec2 layer_offset = vec2(0.0);
@@ -14,4 +15,5 @@ void fragment() {
 	vec3 l = texture(layer_tex, UV * layer_scale + layer_offset).rgb;
 	ALBEDO = mix(l, b.rgb, b.a);
 	ROUGHNESS = 0.8;
+	EMISSION = ALBEDO * fill;
 }

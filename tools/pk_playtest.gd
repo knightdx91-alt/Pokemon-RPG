@@ -847,6 +847,72 @@ func _process(dt: float) -> bool:
 					say(F._may_battle(note.blue.data), "...and battles once you are")
 				SV.data["champion"] = false
 				SV.data["beaten"] = []
+				next_to(186)
+		186:  # a blackout lands you in the last Pokémon Center you went into, on open floor in front of the nurse
+			if not note.has("bo"):
+				note.bo = true
+				SV.data["pk_last_pc"] = "t003pc01"
+				F.blackout()
+			elif F.key == "t003pc01" and F._ready_done and t > 2.0:
+				var p: Vector3 = F.pos
+				var open := true
+				for dx in [-0.4, 0.0, 0.4]:
+					for dz in [-0.4, 0.0, 0.4]:
+						if not F.walkable(p.x + dx, p.z + dz):
+							open = false
+				say(open and p.distance_to(Vector3(8, p.y, 3.5)) < 4.5, "a blackout brings you to the last Pokémon Center, on open floor by the counter (%s)" % str(p))
+				next_to(187)
+			elif t > 20.0:
+				say(false, "a blackout brings you to the last Pokémon Center (key %s)" % F.key)
+				next_to(11)
+		187:  # Johto (the region kit's first stretch): the world loads, a New Bark door leads into its room and back out
+			if not note.has("jo"):
+				note.jo = true
+				if not FileAccess.file_exists(load("res://scripts/pk_assets.gd").dir() + "johto/index.json"):
+					say(false, "Johto's files are there")
+					next_to(11)
+				else:
+					var scr = load("res://scripts/pk_field.gd")
+					scr.start = {"gender": "boy", "map": "world", "region": "johto"}
+					reload_current_scene()
+			elif F.key == "world" and F._ready_done and F.region_name() == "johto" and t > 2.0 and not note.has("jdoor"):
+				var door = null
+				for id in F.chunks:
+					for d in (F.chunks[id].data as Dictionary).get("doors", []):
+						if String(d.dest).ends_with("player_house_1f"):
+							door = d
+				say(door != null and F.chunks.size() > 0, "Johto loads (%d chunks around New Bark) with its doors" % F.chunks.size())
+				say(root.get_node("Music").current == "lge_masara", "New Bark plays the region's song (%s)" % root.get_node("Music").current)
+				if door == null:
+					next_to(11)
+				else:
+					note.jdoor = door
+					put(float(door.pos[0]), float(door.pos[2]) + 1.0, PI)
+					Input.action_press("ui_up")
+			elif note.has("jdoor") and not note.has("jin") and F.key.begins_with("johto/rooms/") and F._ready_done and F.chunks.has(F.key):
+				Input.action_release("ui_up")
+				note.jin = F.key
+				say(F.walkable(F.pos.x, F.pos.z), "...walking into the player's house door goes into its room (%s), onto floor (%s)" % [F.key, str(F.pos)])
+				t = 0.0
+			elif note.has("jin") and not note.has("jout") and F.key == note.jin and t > 1.5:
+				note.jout = true
+				put(F.pos.x, F.pos.z, 0.0)
+				Input.action_press("ui_down")
+			elif note.has("jout") and F.key == "world" and F._ready_done and not note.has("jback"):
+				Input.action_release("ui_down")
+				note.jback = true
+				var d: Dictionary = note.jdoor
+				say(F.pos.distance_to(Vector3(d.pos[0], F.pos.y, d.pos[2])) < 3.0, "...and out again in front of the same door (%s)" % str(F.pos))
+				var scr = load("res://scripts/pk_field.gd")
+				scr.start = {"gender": "boy", "map": "world", "region": "world"}
+				reload_current_scene()
+			elif note.has("jback") and F.key == "world" and F._ready_done and F.region_name() == "world" and t > 1.0:
+				say(true, "...and back to Kanto")
+				next_to(11)
+			elif t > 40.0:
+				Input.action_release("ui_up")
+				Input.action_release("ui_down")
+				say(false, "Johto: stuck (key %s, region %s, pos %s)" % [F.key, F.region_name(), str(F.pos)])
 				next_to(11)
 		170:  # GO Park: the lobby's north door into the park, wild Pokémon there, the gate back out
 			if F.key == "world" and not note.has("golobby") and t > 1.0:

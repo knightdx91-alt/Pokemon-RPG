@@ -7,6 +7,7 @@ uniform sampler2D tex : source_color, filter_linear_mipmap, repeat_enable;
 uniform bool has_tex = true;
 uniform vec4 albedo : source_color = vec4(1.0);
 uniform vec2 uv_scale = vec2(1.0);
+uniform float fill = 0.0;          // a share of the colour drawn regardless of light (the "Pokémon" app's field has no ambient)
 uniform vec2 uv_offset = vec2(0.0);
 uniform float alpha_cut = 0.0;
 uniform float roughness = 0.7;
@@ -15,4 +16,5 @@ void fragment() {
 	if (alpha_cut > 0.0 && c.a < alpha_cut) { discard; }
 	ALBEDO = c.rgb;
 	ROUGHNESS = roughness;
+	EMISSION = ALBEDO * fill;
 }

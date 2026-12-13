@@ -6,7 +6,7 @@ extends Node3D
 ## (as Wayfarer's intro: Z-A's settings card shows what's typed). Then you wake up in your room upstairs and the rival
 ## comes up (main_event_0010, story.json "morning"), as in Let's Go.
 
-const BED := [64.0, 0.0, 4.5]          # your room (t001r01's upstairs floor, x 60-69, z 1-7)
+const BED := [65.5, 0.0, 6.0]          # your room (t001r01's upstairs floor, x 60-69, z 1-7): open floor south of the TV table
 const OAK := "Professor Oak"
 
 var A: PkAssets
@@ -85,9 +85,30 @@ func _build() -> void:
 	_add("oak", "chara/npc_tr0004_00_doctor.glb", Vector3.ZERO)
 	_add("boy", "chara/lge_hero.glb", Vector3(-0.75, 0, 0.2))
 	_add("girl", "chara/lge_heroine.glb", Vector3(0.75, 0, 0.2))
-	_add("p25", "chara/lge_partner_025.glb", Vector3(-0.6, 0, 0.6))
-	_add("p133", "chara/lge_partner_133.glb", Vector3(0.6, 0, 0.6))
+	# the partner candidates: Let's Go's own standing Pokémon models (the battle ones), not the head / shoulder riders
+	_add_mon("p25", 25, Vector3(-0.3, 0, 0.8))
+	_add_mon("p133", 133, Vector3(0.3, 0, 0.8))
 	_show(["oak"])
+
+func _add_mon(id: String, dex: int, at: Vector3) -> void:
+	ModelCache.prefer = "lge"
+	var path: String = await ModelCache.fetch(ModelCache.key_for(dex))
+	if path == "" or not is_inside_tree():
+		return
+	var pm := PokemonModel.new()
+	add_child(pm)
+	if not pm.load_model(path):
+		pm.queue_free()
+		return
+	var mo := pm.motions()
+	pm.play("field_00" if mo.has("field_00") else ("battle_00" if mo.has("battle_00") else (mo[0] if mo.size() > 0 else "")))
+	var bb := pm.visible_aabb()
+	var sc := BattleRules.world_scale(pm, dex, 128, bb)
+	pm.scale = Vector3.ONE * sc
+	pm.position = at + Vector3(0, -pm.posed_floor() * sc, 0)
+	pm.rotation.y = -0.25 if at.x > 0.0 else 0.25        # turned a little toward each other / the camera
+	pm.visible = _stage.has(id) and (_stage[id].node as Node3D).visible
+	_stage[id] = {"node": pm, "anim": null}
 
 func _add(id: String, rel: String, at: Vector3) -> void:
 	var n := A.glb(rel)
@@ -108,6 +129,38 @@ func _add(id: String, rel: String, at: Vector3) -> void:
 				ap.get_animation(a).loop_mode = Animation.LOOP_LINEAR
 		ap.play("stand" if ap.has_animation("stand") else "idle")
 	_stage[id] = {"node": n, "anim": ap}
+
+## Frames the shown models in the part of the screen the talk window (bottom) and the choice list (right) leave free:
+## left of the screen's 62 % line and above its 64 % line (owner's shot: Eevee stood half behind both).
+func _frame(ids: Array) -> void:
+	var box := AABB()
+	var first := true
+	for id in ids:
+		var n: Node3D = _stage.get(id, {}).get("node")
+		if n == null:
+			continue
+		for mi in n.find_children("*", "MeshInstance3D", true, false):
+			var b: AABB = (mi as MeshInstance3D).global_transform * (mi as MeshInstance3D).get_aabb()
+			box = b if first else box.merge(b)
+			first = false
+	if first:
+		return
+	var c := box.get_center()
+	var r := maxf(box.size.y * 0.5, box.size.x * 0.5) * 1.05
+	var vp := get_viewport().get_visible_rect().size
+	var aspect := vp.x / maxf(vp.y, 1.0)
+	var t := tan(deg_to_rad(cam.fov * 0.5))
+	# free area: x 4 %..62 %, y 6 %..64 % -> its half sizes as fractions of the screen's half sizes
+	var fy := 0.58
+	var fx := 0.58
+	var d := maxf(r / (fy * t), r / (fx * t * aspect))
+	cam.h_offset = 0.0
+	cam.v_offset = 0.0
+	cam.transform = Transform3D(Basis(), c + Vector3(0, 0.15 * d, d))
+	cam.look_at(c, Vector3.UP)
+	var hh := d * t
+	cam.h_offset = (0.5 - 0.33) * 2.0 * hh * aspect      # the group's middle at 33 % across ...
+	cam.v_offset = -(0.5 - 0.35) * 2.0 * hh               # ... and 35 % down
 
 func _show(ids: Array) -> void:
 	for id in _stage:
@@ -173,12 +226,20 @@ func _type_name(prompt: String, fallback: String) -> String:
 	var sc := minf(vp.x / 1920.0, vp.y / 1080.0)
 	holder.scale = Vector2(sc, sc)
 	holder.position = (vp - Vector2(1920, 1080) * sc) * 0.5
+	# Z-A draws a blurred, darkened copy of the screen behind the card's left half (P_off_screen_00, a run-time
+	# capture our ui2d can't fill): a dark panel stands in, so the white heading and the typed name read
+	var back := ColorRect.new()
+	back.color = Color(0.06, 0.08, 0.15, 0.86)
+	back.position = -holder.position / sc                  # from the screen's left edge, top to bottom
+	back.size = Vector2(960.0 + holder.position.x / sc, vp.y / sc)
+	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.add_child(back)
 	var u := Ui2d.make("player_select", "player_select_confirm_00")
 	holder.add_child(u)
 	if u.play("in"):
 		u.settle("in")
 	u.play_keep()
-	for n in ["P_off_screen_00", "W_h_base_00", "T_h_lang_00", "T_v_lang_00", "L_btn_00", "L_btn_02", "N_opguide_00",
+	for n in ["W_h_base_00", "T_h_lang_00", "T_v_lang_00", "L_btn_00", "L_btn_02", "N_opguide_00",
 			"L_cmn_cursor_00", "P_title_text_01", "P_h_deco_00"]:
 		var hp := u.pane(n)
 		if hp:
@@ -267,10 +328,16 @@ func _run() -> void:
 	await _say(_line("msg_opening_doctor_10", rival))
 	# OURS: Let's Go is one game per partner; here you pick
 	_show(["p25", "p133"])
+	var cam_was := [cam.transform, cam.h_offset, cam.v_offset]
+	_frame(["p25", "p133"])
 	await _say("And which Pokémon will be your partner on this journey?")
 	partner = 25 if await _choose(["Pikachu", "Eevee"]) == 0 else 133
 	_show(["p25" if partner == 25 else "p133"])
-	await get_tree().create_timer(0.6).timeout
+	_frame(["p25" if partner == 25 else "p133"])
+	await get_tree().create_timer(0.9).timeout
+	cam.transform = cam_was[0]
+	cam.h_offset = cam_was[1]
+	cam.v_offset = cam_was[2]
 	_show(["oak"])
 	for l in ["msg_opening_doctor_11", "msg_opening_doctor_15", "msg_opening_doctor_16", "msg_opening_doctor_17"]:
 		await _say(_line(l))

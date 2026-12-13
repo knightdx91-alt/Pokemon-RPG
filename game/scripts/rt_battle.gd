@@ -230,6 +230,8 @@ func _send_out(i: int) -> void:
 		f._lit(me_node)
 	var bb := me_node.visible_aabb()
 	var s := BattleRules.world_scale(me_node, int(mon.dex), int(mon.get("size", 128)), bb)
+	if f.has_method("display_boost"):
+		s *= f.display_boost(bb.size.y * s)       # the field draws Pokémon bigger than life (pk_field)
 	me_h = bb.size.y * s
 	if me_node.motions().has("battle_00"):
 		me_node.play("battle_00")
@@ -1069,6 +1071,8 @@ func _evo_model(dex: int, spot: Vector3, size_roll := 128) -> PokemonModel:
 		f._lit(n)
 	var bb := n.visible_aabb()
 	var sc := BattleRules.world_scale(n, dex, size_roll, bb)
+	if f.has_method("display_boost"):
+		sc *= f.display_boost(bb.size.y * sc)
 	var hh := bb.size.y * sc
 	if n.motions().has("battle_00"):
 		n.play("battle_00")

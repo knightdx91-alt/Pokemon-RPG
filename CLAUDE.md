@@ -1969,3 +1969,37 @@ git works).
 - Play test: `xvfb-run -a ~/tools/godot --rendering-driver opengl3 --path game -s ../tools/pk_playtest.gd -- <report>` (talk, the
   Route 1 trainer battle, a wild battle, music town -> route -> lab, ledges, Chop Down, menu save, title Continue; 26 checks). Needs the assets in
   user://pk/v1 and the models in user://models/v3/lge (Godot can't download through this environment's proxy).
+
+- Owner's 0.1.14 shots fixed (0.1.15): the Pokémon app's field has NO ambient light (Let's Go's toon shader carries its own
+  shadow colour), so Pokémon models (swsh_base / swsh_layer) drew black away from the sun: both shaders have a `fill` uniform
+  (default 0 = Wayfarer unchanged) that pk_field `_lit()` sets to POKE_FILL 0.45 for battle and wild Pokémon. Size: pk_field
+  `display_boost(h)` = clamp(1.8 - 0.4 h, 1, 1.7) (OURS: Pikachu 0.48 -> 0.77 m), asked by RtBattle (`f.has_method`) and wild /
+  technique Pokémon; rides keep life size. Wake-up spot pk_intro BED (65.5, 0, 6.0). Name card: Z-A's P_off_screen_00 is a
+  run-time blurred capture our ui2d can't fill: a dark ColorRect stands in (pk_intro + sv_intro). Partner choice uses the standing
+  Let's Go Pokémon models (PokemonModel via ModelCache, not the head / shoulder riders) framed by `_frame()` in the screen part the
+  talk window and list leave free (h_offset / v_offset: an empty stage, nothing to clip). Blackout = the last Pokémon Center you
+  entered (Save pk_last_pc), on open floor in front of the nurse (`open_spot(map, near)`), else your house; the move waits for the
+  battle to close (`_after_battle`). Play test 186 (blackout), 187 (Johto).
+
+## 🧰 Region kit (13 Dec 2026, owner's ask: "one command per region, then only hand fixes")
+- `python3 tools/kit/kit_lge.py <Let's Go romfs> <kit out>` -> kit/<id>.glb + kit/index.json (257 Let's Go pieces cut from its town
+  / route models by bone subtree, with size + door spot; materials). `python3 tools/kit/hgss_layout.py "<Pokemon-Game>/Reverse
+  Engineering/Pokemon HeartGold/johto" /home/user/pokeheartgold <layout.json> [MAP_...]` -> per cell: tile behaviours / blocked /
+  heights (BDHC) / the HGSS land model's texture at each tile middle (tex_top / tex_floor, through apicula: build it at
+  ~/tools/apicula, `cargo build --release`), buildings by model name; per map warps / people / signs / wild. pokeheartgold sparse
+  checkout now also has files/fielddata/script + files/msgdata (people's and signs' own words).
+- `python3 tools/kit/compose_region.py <layout.json> <kit dir> <assets (pk/v1)> johto [--preview=out.png]` -> pk/v1/johto/: index.json
+  (chunks, spawn, light, offsets {"area_johto": [0, 0]}, rooms, songs), one chunk per HGSS cell (ground.glb built from the heights:
+  Let's Go's FieldGround material, grass vs soil via BlendTex alpha on UV set 3 = what Let's Go's own ground does; sand, sea, cliff
+  walls at drops > 0.6 m), trees as `instances` (road009_tree006 per 2 x 2 HGSS tree block), tall grass on TALL_GRASS tiles (Let's
+  Go's enc_grass01), kit buildings by RULES (turned to the HGSS door's side, kit door on the HGSS warp; footprint blocks walking up
+  to the door line), doors into copies of Let's Go rooms (ROOMS: player house t001r01, lab t001r03, rival t001r02, Center t003pc01,
+  Mart t003fs01, gate r002g02, other houses in turn; only staff with an action stay; the exit leads back to the warp), people and
+  `signs` with HGSS's own text (story people left for the story pass), HGSS land wild slots (day, HeartGold levels), report.json
+  (door / walk / reach checks + missing pieces -> tools/pokemon/borrowed.md). New Bark = world 0, 0; 1 HGSS tile = 1 m.
+- pk_field: `static var region` ("world" = Kanto; "johto" ...) picks <region>/index.json + chunks; saved in Save location `region`
+  (ZaMenu `_store_location` asks `region_name()`); chunk decor `at` / `rot` / `scale` place shared kit pieces; `instances` {glb:
+  [[x, y, z, yaw, scale]]} = MultiMeshes; `signs` [{pos, lines}] -> Z-A "Investigate"; index `songs` {chunk / room: song}. Sky Dash
+  is Kanto-only for now. Title: "Visit Johto (preview)" / "Back to Kanto" when johto/index.json is on the phone.
+- First proof: New Bark + Route 29 + Cherrygrove (6 cells, 10 doors, 9 people, 8 signs; all doors reachable, 1 person on a
+  sandbar = Sea Skim). Missing: the wind turbines, small yard decorations, house door models (borrowed.md).

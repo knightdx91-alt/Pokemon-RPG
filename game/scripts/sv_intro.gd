@@ -743,12 +743,20 @@ func _type_name(prompt: String, fallback: String) -> String:
 	var sc := minf(vp.x / 1920.0, vp.y / 1080.0)
 	holder.scale = Vector2(sc, sc)
 	holder.position = (vp - Vector2(1920, 1080) * sc) * 0.5
+	# Z-A draws a blurred, darkened copy of the screen behind the card's left half (P_off_screen_00, a run-time
+	# capture our ui2d can't fill): a dark panel stands in, so the white heading and the typed name read
+	var back := ColorRect.new()
+	back.color = Color(0.06, 0.08, 0.15, 0.86)
+	back.position = -holder.position / sc                  # from the screen's left edge, top to bottom
+	back.size = Vector2(960.0 + holder.position.x / sc, vp.y / sc)
+	back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.add_child(back)
 	var u := Ui2d.make("player_select", "player_select_confirm_00")
 	holder.add_child(u)
 	if u.play("in"):
 		u.settle("in")
 	u.play_keep()
-	for n in ["P_off_screen_00", "W_h_base_00", "T_h_lang_00", "T_v_lang_00", "L_btn_00", "L_btn_02", "N_opguide_00",
+	for n in ["W_h_base_00", "T_h_lang_00", "T_v_lang_00", "L_btn_00", "L_btn_02", "N_opguide_00",
 			"L_cmn_cursor_00", "P_title_text_01", "P_h_deco_00"]:
 		var hp := u.pane(n)
 		if hp:
