@@ -150,7 +150,7 @@ class Writer:
         img.save(os.path.join(self.out, 'tex', name + '.png'), optimize=True)
         self.tex_written.add(name)
 
-    def model(self, data, texs, out_glb, place=None, prefix='', bones=None, shift=None):
+    def model(self, data, texs, out_glb, place=None, prefix='', bones=None, shift=None, groups=None, clip=None):
         """A GFBMDL -> glb (world metres). place = (position cm, rotation degrees xyz, scale) of a placed model.
         bones = only the groups hanging on these bone indices (a kit piece cut out of a town model, tools/kit);
         shift = metres added to every position (the piece moved to its own origin)."""
@@ -165,9 +165,9 @@ class Writer:
             pm[:3, :3] = euler_q(*[math.radians(a) for a in rot]) @ np.diag(sc)
             pm[:3, 3] = pos
         buckets = {}
-        for g in r.vec_table(7):
+        for gi, g in enumerate(r.vec_table(7)):
             bi, mi = g.scalar(0, 'I'), g.scalar(1, 'I')
-            if mi >= len(meshes) or (bones is not None and bi not in bones):
+            if mi >= len(meshes) or (bones is not None and bi not in bones) or (groups is not None and gi not in groups):
                 continue
             v, polys = read_mesh(meshes[mi])
             if 0 not in v:
@@ -185,6 +185,13 @@ class Writer:
             for mat, f in polys:
                 if mat >= len(mats) or not len(f):
                     continue
+                if clip is not None:            # only the triangles whose middle lies in the box (x0, z0, x1, z1), metres
+                    tri = f.reshape(-1, 3)
+                    cen = pos[tri].mean(1) - (np.asarray(shift) if shift is not None else 0)
+                    keep = (cen[:, 0] >= clip[0]) & (cen[:, 0] <= clip[2]) & (cen[:, 2] >= clip[1]) & (cen[:, 2] <= clip[3])
+                    f = tri[keep].ravel()
+                    if not len(f):
+                        continue
                 name = prefix + (mats[mat].string(0) or 'mat%d' % mat)
                 if name not in self.mats:
                     mm = mats[mat]
@@ -227,6 +234,25 @@ class Writer:
             return None
         g.write(out_glb)
         return mesh_ids
+
+
+def group_bounds(data):
+    """Per mesh group of a GFBMDL: (group index, bone index, lo xyz, hi xyz) in metres, placed as Writer.model places it."""
+    r = sv_fb.root(data)
+    meshes = r.vec_table(8)
+    world = bone_world(r.vec_table(9))
+    out = []
+    for gi, g in enumerate(r.vec_table(7)):
+        bi, mi = g.scalar(0, 'I'), g.scalar(1, 'I')
+        if mi >= len(meshes):
+            continue
+        v, _ = read_mesh(meshes[mi])
+        if 0 not in v:
+            continue
+        m = world[bi] if bi < len(world) else np.eye(4)
+        pos = (v[0][:, :3] @ m[:3, :3].T + m[:3, 3]) * CM
+        out.append((gi, bi, pos.min(0), pos.max(0)))
+    return out
 
 
 def lights(romfs, kind='default'):

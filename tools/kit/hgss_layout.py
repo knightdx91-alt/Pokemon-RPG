@@ -187,14 +187,17 @@ def model_size(path):
         shutil.rmtree(tmp)
 
 
-def height(plates, x, z):
-    best = None
+def height(plates, x, z, slope=False):
+    """Ground height (units) under a point from the BDHC plates (the plate nearest 0 where several cover it); with
+    slope=True also the plate's slope (dy/dx, dy/dz)."""
+    best, sl = None, (0.0, 0.0)
     for x1, z1, x2, z2, nx, ny, nz, dd in plates:
         if min(x1, x2) <= x <= max(x1, x2) and min(z1, z2) <= z <= max(z1, z2) and abs(ny) > 1e-6:
             y = -(nx * x + nz * z + dd) / ny
             if best is None or abs(y) < abs(best):
-                best = y
-    return best if best is not None else 0.0
+                best, sl = y, (-nx / ny, -nz / ny)
+    y = best if best is not None else 0.0
+    return (y, sl) if slope else y
 
 
 def main():
@@ -218,11 +221,13 @@ def main():
             continue
         attrs, props, plates = land(ext, lid)
         col, row = i % w, i // w
-        hs = []
+        hs, sls = [], []
         for j in range(32):
             for k in range(32):
                 x, z = (k - 15.5) * TILE_UNITS, (j - 15.5) * TILE_UNITS
-                hs.append(round(height(plates, x, z) / TILE_UNITS, 3))     # metres (1 tile = 1 m)
+                y, sl = height(plates, x, z, slope=True)
+                hs.append(round(y / TILE_UNITS, 3))     # metres (1 tile = 1 m)
+                sls.append([round(sl[0], 3), round(sl[1], 3)])
         bl = []
         for mid, pos, rot in props:
             if mid not in bnames:
@@ -236,7 +241,7 @@ def main():
         top, floor = tile_textures(ext, lid, ts) if ts is not None else ([''] * 1024, [''] * 1024)
         cells.append({'col': col, 'row': row, 'map': mname, 'land': lid, 'alt': alt[i], 'tex_top': top, 'tex_floor': floor,
                       'beh': [beh.get(a & 0xFF, str(a & 0xFF)) for a in attrs], 'block': [1 if a & 0x8000 else 0 for a in attrs],
-                      'h': hs, 'buildings': bl})
+                      'h': hs, 'slope': sls, 'buildings': bl})
         maps_used.add(hdr[i])
     enc = {e['map']: e for e in json.load(open(os.path.join(hg, 'files/fielddata/encountdata/gs_enc_data.json')))['encounters']}
     maps = {}

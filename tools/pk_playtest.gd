@@ -90,7 +90,13 @@ func _process(dt: float) -> bool:
 		0:   # Pallet: the town's song
 			if t > 2.0:
 				say(MU.current == "lge_masara", "Pallet Town plays Let's Go's Pallet theme (%s)" % MU.current)
-				put(15.03, 14.6, PI)     # just south of the man by the houses, facing him
+				# just south of Pallet's townsperson (where Let's Go's own placement puts him), facing him
+				var who = null
+				for n in F.people:
+					if not n.data.has("trainer") and (n.node as Node3D).position.distance_to(Vector3(20, 0, 15)) < 12.0:
+						who = n
+				var q: Vector3 = (who.node as Node3D).position if who != null else Vector3(22.53, 0, 17.97)
+				put(q.x, q.z + 1.0, PI)
 				next()
 		1:   # talk
 			if t > 0.5:

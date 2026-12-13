@@ -46,6 +46,9 @@ KINDS = [
     ('fence', r'^fence0\d+$'),
     ('flowers', r'^(kadan\d*|flower_bed|kadan005_00)$'),
 ]
+BUILDINGS = ('pc', 'mart', 'gym', 'lab', 'house', 'gate')
+
+
 HEX = re.compile(r'^[0-9a-f]{16,}$')
 GROUND_SHADERS = ('FieldGround', 'Cliff', 'Rock', 'Water', 'Sea')
 
@@ -103,6 +106,12 @@ def main():
                 if any(m['shader'].startswith(g) for g in GROUND_SHADERS):
                     ground.setdefault(n, {'shader': m['shader'], 'src': piece})
             taken = set()
+            gb = F.group_bounds(pk.data(0))
+            # bones that belong to some kind's subtree (a tree, a lamp, another building): never pulled into a building
+            claimed = set()
+            for i, n in enumerate(names):
+                if not HEX.match(n) and any(re.search(rx, n) for _, rx in KINDS):
+                    claimed |= subtree(par, i)
             for i, n in enumerate(names):
                 if HEX.match(n) or i in taken:
                     continue
@@ -121,10 +130,29 @@ def main():
                 lo, hi = F.model_bounds(tmp)
                 if kind == 'house' and max(hi[0] - lo[0], hi[2] - lo[2]) > 9.0:
                     continue        # a whole street in one subtree: its named children (if any) are taken instead
+                gsel = None
+                if kind in BUILDINGS:
+                    # the WHOLE building: its subtree's groups + every other group standing inside its footprint (Let's
+                    # Go hangs upper floors / roofs / signs of one house on other bones: cut by bone alone they were left
+                    # out or came from elsewhere, owner's shots of 0.1.15)
+                    gsel = set()
+                    for gi, bi, glo, ghi in gb:
+                        mid = (glo + ghi) / 2
+                        inside = (lo[0] - 0.3 <= mid[0] <= hi[0] + 0.3 and lo[2] - 0.3 <= mid[2] <= hi[2] + 0.3 and
+                                  ghi[0] - glo[0] <= hi[0] - lo[0] + 0.6 and ghi[2] - glo[2] <= hi[2] - lo[2] + 0.6 and
+                                  glo[1] >= lo[1] - 0.5 and glo[1] <= hi[1] + 3.0)
+                        if bi in sub or (inside and bi not in claimed):
+                            gsel.add(gi)
+                    W.mats = {}
+                    W.model(pk.data(0), texs, tmp, groups=gsel)
+                    lo, hi = F.model_bounds(tmp)
                 c = np.array([(lo[0] + hi[0]) / 2, lo[1], (lo[2] + hi[2]) / 2])
                 glb = 'kit/%s.glb' % pid
                 W.mats = {}
-                W.model(pk.data(0), texs, os.path.join(out, glb), bones=sub, shift=-c)
+                if gsel is not None:
+                    W.model(pk.data(0), texs, os.path.join(out, glb), groups=gsel, shift=-c)
+                else:
+                    W.model(pk.data(0), texs, os.path.join(out, glb), bones=sub, shift=-c)
                 for mn, m in W.mats.items():
                     materials.setdefault(mn, m)
                 size = [round(float(x), 2) for x in (hi - lo)]
@@ -171,8 +199,158 @@ def doors(romfs, out):
     print(len(done), 'door models')
 
 
+TREE_MATS = ('tree001_newsha', 'tree002_newsha', 'tree006_sha', 'tree004_sha', 'tree005_sha')
+
+
+def single_trees(romfs, out, pieces=('area02/town001_00', 'area02/road001_00', 'area02/road002_1_00', 'area03/road002_2_00')):
+    """--trees: Let's Go's trees one by one (its towns and routes draw them as rows in one mesh): the canopy triangles of
+    each tree material clustered by position (linked within 1.0 m), the isolated ones (no other canopy within 1.5 m of
+    the box) cut out with everything standing in that box (trunk, canopy, drop shadow), at their own size -> kit/
+    ltree_<mat>_<k>.glb + index pieces kind 'ltree' with size."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import glb_read
+    W = F.Writer(out)
+    ip = os.path.join(out, 'kit', 'index.json')
+    idx = json.load(open(ip))
+    idx['pieces'] = [p for p in idx['pieces'] if p['kind'] != 'ltree']
+    base = os.path.join(romfs, 'bin/archive/field')
+    tmp = os.path.join(out, 'kit', '_whole.glb')
+    count = {}
+    for pc in pieces:
+        area, piece = pc.split('/')
+        pk = la_gfpak.Pack(os.path.join(base, area, piece + '.gfpak'))
+        texs = F.textures_from(la_gfpak.Pack(os.path.join(base, area + '.gfpak')))
+        texs.update(F.textures_from(pk))
+        W.mats = {}
+        W.model(pk.data(0), texs, tmp)
+        for mn, m in W.mats.items():
+            idx['materials'].setdefault(mn, m)
+        prims = glb_read.load(tmp)
+        canopy = []          # (material, centroid xz, y top)
+        for pr in prims.values():
+            mat = pr['mat'] or ''
+            if not mat.startswith(TREE_MATS):
+                continue
+            P = pr['POSITION']
+            T = pr['IDX'].reshape(-1, 3)
+            for c, top in zip(P[T].mean(1), P[T][:, :, 1].max(1)):
+                canopy.append((mat, c[0], c[2], top))
+        if not canopy:
+            continue
+        # trees in fused rows: one per trunk (area02_tree2_tree_miki pieces), cut to the box halfway to the next trunk
+        trunks = []
+        for pr in prims.values():
+            if (pr['mat'] or '').endswith('tree_miki'):
+                P = pr['POSITION']
+                T = pr['IDX'].reshape(-1, 3)
+                trunks.append(P[T].mean(1)[:, [0, 2]])
+        tr = np.concatenate(trunks) if trunks else np.zeros((0, 2))
+        cent = []
+        used = np.zeros(len(tr), bool)
+        for i in range(len(tr)):
+            if used[i]:
+                continue
+            m = np.linalg.norm(tr - tr[i], axis=1) < 0.6
+            used |= m
+            cent.append(tr[m].mean(0))
+        cent = np.array(cent) if cent else np.zeros((0, 2))
+        cpts = np.array([[c[1], c[2]] for c in canopy])
+        cmat = np.array([c[0] for c in canopy])
+        for ci, c in enumerate(cent):
+            d = np.linalg.norm(cent - c, axis=1)
+            d[ci] = 1e9
+            r = min(3.0, 0.5 * d.min())
+            if r < 1.6:
+                continue
+            near = np.linalg.norm(cpts - c, axis=1) < r
+            if near.sum() < 50:
+                continue
+            ms = list(cmat[near])
+            mat = max(set(ms), key=ms.count)
+            key = mat.split('_')[0]
+            n = count.get(key, 0)
+            if n >= 3:
+                continue
+            count[key] = n + 1
+            box = (c[0] - r, c[1] - r, c[0] + r, c[1] + r)
+            W.mats = {}
+            W.model(pk.data(0), texs, tmp, clip=box)
+            lo, hi = F.model_bounds(tmp)
+            pid = 'ltree_%s_%d' % (key, n)
+            glb = 'kit/%s.glb' % pid
+            W.mats = {}
+            W.model(pk.data(0), texs, os.path.join(out, glb), clip=(-r, -r, r, r), shift=[-c[0], -lo[1], -c[1]])
+            for mn, m_ in W.mats.items():
+                idx['materials'].setdefault(mn, m_)
+            idx['pieces'].append({'id': pid, 'kind': 'ltree', 'src': pc, 'bone': None, 'glb': glb, 'r': round(float(r), 2),
+                                  'size': [round(float(x), 2) for x in (hi - lo)], 'door': None, 'door_model': None})
+            print(pid, pc, 'trunk', [round(float(x), 2) for x in (hi - lo)])
+        pts = np.array([[c[1], c[2]] for c in canopy])
+        # link clustering on a 0.5 m grid
+        lab = -np.ones(len(pts), int)
+        cell = {}
+        for i, (x, z) in enumerate(pts):
+            cell.setdefault((int(x // 1.0), int(z // 1.0)), []).append(i)
+        k = 0
+        for i in range(len(pts)):
+            if lab[i] >= 0:
+                continue
+            lab[i] = k
+            stack = [i]
+            while stack:
+                j = stack.pop()
+                cx, cz = int(pts[j][0] // 1.0), int(pts[j][1] // 1.0)
+                for dx in (-1, 0, 1):
+                    for dz in (-1, 0, 1):
+                        for q in cell.get((cx + dx, cz + dz), []):
+                            if lab[q] < 0 and abs(pts[q][0] - pts[j][0]) < 1.0 and abs(pts[q][1] - pts[j][1]) < 1.0:
+                                lab[q] = k
+                                stack.append(q)
+            k += 1
+        boxes = []
+        for c in range(k):
+            sel = pts[lab == c]
+            if len(sel) < 30:
+                continue
+            mats = [canopy[i][0] for i in np.nonzero(lab == c)[0]]
+            boxes.append((sel.min(0), sel.max(0), max(set(mats), key=mats.count)))
+        for b0, b1, mat in boxes:
+            w = b1 - b0
+            if w.max() > 7.0 or w.min() < 1.0:
+                continue                  # a fused row, or a sliver
+            near = any(not (o0 is b0) and o1[0] > b0[0] - 1.5 and o0[0] < b1[0] + 1.5 and o1[1] > b0[1] - 1.5 and o0[1] < b1[1] + 1.5
+                       for o0, o1, _ in boxes if o0 is not b0)
+            if near:
+                continue
+            key = mat.split('_')[0]
+            n = count.get(key, 0)
+            if n >= 3:
+                continue
+            count[key] = n + 1
+            cx, cz = (b0 + b1) / 2
+            box = (b0[0] - 0.3, b0[1] - 0.3, b1[0] + 0.3, b1[1] + 0.3)
+            W.mats = {}
+            W.model(pk.data(0), texs, tmp, clip=box)
+            lo, hi = F.model_bounds(tmp)
+            pid = 'ltree_%s_%d' % (key, n)
+            glb = 'kit/%s.glb' % pid
+            W.mats = {}
+            W.model(pk.data(0), texs, os.path.join(out, glb), clip=(box[0] - cx, box[1] - cz, box[2] - cx, box[3] - cz),
+                    shift=[-cx, -lo[1], -cz])
+            for mn, m in W.mats.items():
+                idx['materials'].setdefault(mn, m)
+            idx['pieces'].append({'id': pid, 'kind': 'ltree', 'src': pc, 'bone': None, 'glb': glb,
+                                  'size': [round(float(x), 2) for x in (hi - lo)], 'door': None, 'door_model': None})
+            print(pid, pc, [round(float(x), 2) for x in (hi - lo)])
+    if os.path.exists(tmp):
+        os.remove(tmp)
+    json.dump(idx, open(ip, 'w'), indent=0, separators=(',', ':'))
+
+
 if __name__ == '__main__':
-    if '--doors' in sys.argv:
+    if '--trees' in sys.argv:
+        single_trees(*[a for a in sys.argv[1:] if not a.startswith('--')][:2])
+    elif '--doors' in sys.argv:
         doors(*[a for a in sys.argv[1:] if not a.startswith('--')][:2])
     else:
         main()

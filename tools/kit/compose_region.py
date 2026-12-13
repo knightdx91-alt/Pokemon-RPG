@@ -122,6 +122,25 @@ def blend_rows(tex_dir, name):
     return pick(full), pick(empty)
 
 
+def blend_ramp(tex_dir, name):
+    """(soil row v, grass row v) of the BlendTex's longest smooth ramp from transparent to opaque (glassmask01: rows
+    264 -> 338 of 1024): any v between them is a partial blend, so a triangle can fade from path to grass."""
+    a = np.asarray(Image.open(os.path.join(tex_dir, name + '.png')).convert('RGBA'))[:, :, 3].astype(float).mean(1)
+    best, cur = (0, 0), None
+    for r in range(1, len(a)):
+        if a[r] >= a[r - 1] - 1.0 and a[r] > a[r - 1] - 1.0:
+            if cur is None:
+                cur = r - 1
+            if a[cur] < 8 and a[r] > 240 and r - cur > best[1] - best[0]:
+                best = (cur, r)
+        else:
+            cur = None
+    if best == (0, 0):
+        return blend_rows(tex_dir, name)[::-1]
+    h = len(a)
+    return ((best[0] + 1.5) / h, (best[1] - 0.5) / h)
+
+
 def tile_class(top, floor, beh):
     t, f, b = top or '', floor or '', beh or ''
     if 'WATER' in b or 'SEA' in b or 'POND' in b or 'RIVER' in b or 'WATERFALL' in b \
@@ -166,6 +185,7 @@ class Region:
         self.cls = np.full((H, W), '', object)
         self.beh = np.full((H, W), '', object)
         self.block = np.ones((H, W), np.uint8)
+        self.slope = np.zeros((H, W, 2), np.float32)
         for c in cells:
             ox, oz = (c['col'] - self.c0) * CELL, (c['row'] - self.r0) * CELL
             alt = c.get('alt', 0) * 0.5        # matrix altitude (8 units = half a tile, as in Platinum's land_data)
@@ -173,6 +193,8 @@ class Region:
                 for k in range(CELL):
                     i = j * CELL + k
                     self.h[oz + j, ox + k] = c['h'][i] + alt
+                    if 'slope' in c:
+                        self.slope[oz + j, ox + k] = c['slope'][i]
                     self.beh[oz + j, ox + k] = c['beh'][i]
                     self.block[oz + j, ox + k] = c['block'][i]
                     self.cls[oz + j, ox + k] = tile_class(c['tex_top'][i], c['tex_floor'][i], c['beh'][i])
@@ -226,6 +248,23 @@ class Region:
         c = self.corners[j, k]
         return float((c[0] * (1 - fx) + c[1] * fx) * (1 - fz) + (c[3] * (1 - fx) + c[2] * fx) * fz)
 
+    def _weights(self):
+        """Grass weight at every 0.5 m vertex of the region (grid 2H+1 x 2W+1): 1 grass, 0 path / sand, blurred and
+        stirred with a little noise so path edges come out rounded and uneven, not tile squares (OURS)."""
+        import scipy.ndimage as nd
+        H, W = self.H, self.W
+        g = np.zeros((H, W))
+        for j in range(H):
+            for k in range(W):
+                g[j, k] = 0.0 if self.cls[j, k] in ('path', 'sand') else 1.0
+        up = np.kron(g, np.ones((2, 2)))                        # 0.5 m cells
+        up = np.pad(up, ((0, 1), (0, 1)), mode='edge')          # vertices
+        up = nd.gaussian_filter(up, 1.1)
+        rng = np.random.default_rng(7)
+        noise = nd.gaussian_filter(rng.standard_normal(up.shape), 2.0)
+        noise = noise / (np.abs(noise).max() + 1e-9) * 0.18
+        return np.clip((up + noise - 0.32) / 0.36, 0.0, 1.0)
+
     def _corners(self):
         """Per tile its four corner heights (NW, NE, SE, SW)."""
         H, W = self.H, self.W
@@ -243,7 +282,9 @@ class Region:
                         jj, kk = j + dj, k + dk
                         if 0 <= jj < H and 0 <= kk < W and not np.isnan(self.h[jj, kk]) and abs(self.h[jj, kk] - me) <= STEP:
                             vals.append(self.h[jj, kk])
-                    out[j, k, ci] = np.mean(vals) if vals else me
+                    sx, sz = self.slope[j, k] if hasattr(self, 'slope') else (0.0, 0.0)
+                    own = me + sx * (-0.5 if ci in (0, 3) else 0.5) + sz * (-0.5 if ci in (0, 1) else 0.5)
+                    out[j, k, ci] = own if (sx or sz) else (np.mean(vals) if vals else me)
         return out
 
     # --- ground ------------------------------------------------------------------------------------------------------
@@ -258,6 +299,10 @@ class Region:
         g_full, g_empty = blend_rows(tex, mats[gname]['tex']['BlendTex'])
         s_full, s_empty = blend_rows(tex, mats[sname]['tex']['BlendTex'])
         c_full, c_empty = blend_rows(tex, mats[cname]['tex'].get('BorderTex') or mats[cname]['tex']['BlendTex'])
+        g_ramp = blend_ramp(tex, mats[gname]['tex']['BlendTex'])
+        s_ramp = blend_ramp(tex, mats[sname]['tex']['BlendTex'])
+        if not hasattr(self, 'wmask'):
+            self.wmask = self._weights()
         buckets = {gname: [], sname: [], cname: [], wname: []}
         gx0, gz0 = (cell['col'] - self.c0) * CELL, (cell['row'] - self.r0) * CELL
         for j in range(gz0, gz0 + CELL):
@@ -269,15 +314,22 @@ class Region:
                 P = [(x0, c[0], z0), (x0 + 1, c[1], z0), (x0 + 1, c[2], z0 + 1), (x0, c[3], z0 + 1)]
                 cl = self.cls[j, k]
                 if cl == 'water':
-                    m, v3 = wname, 0.5
-                    P = [(p[0], self.h[j, k] - 0.1, p[2]) for p in P]
-                elif cl == 'sand':
-                    m, v3 = sname, s_empty
-                elif cl == 'path':
-                    m, v3 = gname, g_empty
+                    buckets[wname].append(([(p[0], self.h[j, k] - 0.1, p[2]) for p in P], 0.5, (0, 1, 0)))
                 else:
-                    m, v3 = gname, g_full
-                buckets[m].append((P, v3, (0, 1, 0)))
+                    # 2 x 2 sub-quads per tile; each vertex's grass weight from the smoothed mask, mapped into the
+                    # BlendTex's soft soil -> grass strip (Let's Go's own ground blends its path edges that way)
+                    m = sname if cl == 'sand' else gname
+                    lo_v, hi_v = (s_ramp if cl == 'sand' else g_ramp)
+                    for sj in (0, 1):
+                        for sk in (0, 1):
+                            Q, V = [], []
+                            for dz, dx in ((0, 0), (0, 1), (1, 1), (1, 0)):
+                                fx, fz = (sk + dx) * 0.5, (sj + dz) * 0.5
+                                y = (c[0] * (1 - fx) + c[1] * fx) * (1 - fz) + (c[3] * (1 - fx) + c[2] * fx) * fz
+                                Q.append((x0 + fx, float(y), z0 + fz))
+                                w = self.wmask[2 * j + sj + dz, 2 * k + sk + dx]
+                                V.append(lo_v + w * (hi_v - lo_v))
+                            buckets[m].append((Q, V, (0, 1, 0)))
                 # walls toward lower neighbours (N, E, S, W edges)
                 for (dj, dk), (a, b), nrm in (((-1, 0), (0, 1), (0, 0, -1)), ((0, 1), (1, 2), (1, 0, 0)),
                                               ((1, 0), (2, 3), (0, 0, 1)), ((0, -1), (3, 0), (-1, 0, 0))):
@@ -310,7 +362,7 @@ class Region:
                     else:          # walls: along the edge, down from the top (the cliff texture's grass lip at the top)
                         U0.append(((p[0] + p[2]) / 3.0, (top - p[1]) / 3.0))
                         U1.append(((p[0] + p[2]) / 3.0, (top - p[1]) / 3.0))
-                    U2.append((0.5, v3))
+                    U2.append((p[0] / 4.0 + p[2] / 9.0, v3[len(Pv) - 1 - n * 4] if isinstance(v3, list) else v3))
                     Nv.append(nrm)
                     Cv.append((1, 1, 1, 1))
                 b = n * 4
