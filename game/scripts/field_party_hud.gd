@@ -35,6 +35,7 @@ func _process(_dt: float) -> void:
 	var want: bool = not bool(f.hud_hidden()) and not (Save.data.get("party", []) as Array).is_empty()
 	if want != _shown:
 		_shown = want
+		_vs = Vector2.ZERO                    # lay it out again once it's drawn
 		L.visible = true
 		L.play("in" if want else "out")
 		_out_t = 0.5
@@ -50,6 +51,7 @@ func _process(_dt: float) -> void:
 	if fp != _seen:
 		_seen = fp
 		_draw()
+		_vs = Vector2.ZERO
 
 func _fingerprint() -> String:
 	var s := ""
@@ -57,11 +59,30 @@ func _fingerprint() -> String:
 		s += "%d:%d:%d|" % [int(p.get("dex", 0)), int(p.get("hp", 0)), int(Save.stats(p).hp)]
 	return s
 
+var _vs := Vector2.ZERO
 func _layout() -> void:
 	var vs := get_viewport().get_visible_rect().size
+	if vs == _vs:
+		return
+	_vs = vs
 	_s = minf(vs.x, vs.y) / H
 	L.scale = Vector2(_s, _s)
 	L.position = Vector2(0, vs.y - H * _s)          # Z-A's spot: the bottom left
+	# the HP tabs under the slots hang below the layout's own bottom on screens taller than 16:9: lift it to fit (as the
+	# battle HUD does)
+	var low := -INF
+	for n in L.find_children("*", "Ui2dPane", true, false):
+		var pn := n as Ui2dPane
+		if not pn.is_visible_in_tree() or pn.kind == "pan" or pn.kind == "scr" or pn.p_alpha <= 0:
+			continue
+		var r := pn.draw_rect_local()
+		if r.size.y <= 0.0:
+			continue
+		var gt := pn.get_global_transform()
+		for c in [r.position, r.end]:
+			low = maxf(low, (gt * c).y)
+	if low > vs.y - 6.0:
+		L.position.y -= low - (vs.y - 6.0)
 
 func _draw() -> void:
 	var party: Array = Save.data.get("party", [])
