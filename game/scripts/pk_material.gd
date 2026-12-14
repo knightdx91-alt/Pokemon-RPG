@@ -36,6 +36,7 @@ const MODES := {
 	"FieldDefaultShader": 0, "FieldObjectShader": 0, "FieldObjectShader_Emission": 0, "FieldObjectShader_room": 0,
 	"FieldTreeShader01": 0,
 	"FieldGroundShader01": 1, "FieldCliffShader01": 2, "FieldRockShader": 2,
+	"FieldCliffShader02": 2, "FieldRockShader02": 2,     # Mt. Moon / Seafoam variants (drew magenta before)
 	"FieldTreeShader02": 3, "FieldTreeShader04": 3, "FieldTreeShader05": 3,
 	"FieldGrassShader01": 4, "FieldGrassShader02": 4, "FieldGrassShader04": 5, "FieldGrassShader05": 6,
 	"FieldWindowShader": 7, "FieldWaterShader01": 8, "FieldWaterShader02": 9, "FieldEncGrassShader01": 11,
