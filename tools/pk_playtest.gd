@@ -1322,7 +1322,7 @@ func _process(dt: float) -> bool:
 				note.rb1 = true
 				var rib = null
 				for c2 in F.get_children():
-					if c2 is FieldPartyHud:
+					if c2.get_script() != null and String(c2.get_script().resource_path).ends_with("field_party_hud.gd"):
 						rib = c2
 				note.rib = rib
 				say(rib != null and rib._shown and rib.L.visible, "the party ribbon is on the field HUD")
@@ -1333,7 +1333,7 @@ func _process(dt: float) -> bool:
 				note.rb2 = true
 				var lead_dex := int(SV.data.party[0].dex)
 				say(lead_dex == 7 and F.follower.dex == 7, "its ▶ mark makes the next Pokémon the lead, and it follows you (lead %d, follower %d)" % [lead_dex, F.follower.dex])
-				note.rib.lead(2)
+				note.rib.lead(1)
 				t = 0.0
 			elif note.has("rb2") and not note.has("rb3") and t > 2.0:
 				note.rb3 = true
