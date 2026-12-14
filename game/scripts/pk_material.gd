@@ -56,6 +56,35 @@ static func _col(c: Dictionary, names: Array, d := Vector3.ZERO) -> Vector3:
 			return Vector3(a[0], a[1], a[2])
 	return d
 
+static var _edge_cache := {}
+
+## A BlendTex whose border is opaque (Mt. Moon's rockmask03: a crater ring on an opaque sheet) is the inverse of the
+## usual edge-strip atlas (detail opaque on clear): drawn as is, its whole square took the other ground texture and
+## showed as a grey square on the cave floor. Such masks are read inverted, so their border matches the floor round
+## them (OURS: Let's Go's ground shader isn't decoded).
+static func _edge_opaque(A: PkAssets, name: String) -> bool:
+	if name == "" or not name.begins_with("rockmask"):    # cave rock masks only (an outdoor mask, glassmask01_area02,
+		return false                                     # also has an opaque border and is right as it is)
+	if not _edge_cache.has(name):
+		var t := A.tex(name)
+		var img: Image = t.get_image() if t != null else null
+		var yes := false
+		if img != null and not img.is_empty():
+			if img.is_compressed():
+				img = img.duplicate()
+				img.decompress()
+			var w := img.get_width()
+			var h := img.get_height()
+			var lo := 1.0
+			for k in 16:
+				var u := int((w - 1) * k / 15.0)
+				var v := int((h - 1) * k / 15.0)
+				lo = minf(lo, minf(minf(img.get_pixel(u, 0).a, img.get_pixel(u, h - 1).a),
+						minf(img.get_pixel(0, v).a, img.get_pixel(w - 1, v).a)))
+			yes = lo > 0.97
+		_edge_cache[name] = yes
+	return _edge_cache[name]
+
 ## null = don't draw (shadow-only casters are made by the caller).
 static func build(m: Dictionary, A: PkAssets) -> ShaderMaterial:
 	var sh := String(m.get("shader", ""))
@@ -88,6 +117,7 @@ static func build(m: Dictionary, A: PkAssets) -> ShaderMaterial:
 			set_t.call("m0", _first(tex, ["BlendTex"]))
 			set_t.call("m1", _first(tex, ["GrassBlendTex"]))
 			sm.set_shader_parameter("alpha_light", _col(co, ["Alpha_light"], Vector3.ONE))
+			sm.set_shader_parameter("blend_invert", _edge_opaque(A, _first(tex, ["BlendTex"])))
 		2:
 			set_t.call("t0", _first(tex, ["CliffTex01", "Rock_tex"]))
 			set_t.call("t1", _first(tex, ["GroundTex01"]))
@@ -147,6 +177,13 @@ static func build(m: Dictionary, A: PkAssets) -> ShaderMaterial:
 		sm.set_shader_parameter("deco", true)
 		cut = 0.5
 		sm.shader = two_sided()
+	if mode == 4 and String(tex.get("green_hikari", "")).begins_with("rockmask"):
+		# cave pebble decals (Mt. Moon's rockmask02: pebble shapes on a clear sheet) lie on the floor; drawn solid, each
+		# card showed as a grey square on the cave floor (parent's report, 14 Dec 2026). Blended by the shapes' alpha.
+		sm.set_shader_parameter("deco", true)
+		sm.set_shader_parameter("deco_set2", true)
+		cut = 0.5                       # (the soft shader drops the scissor; a cut value makes the shader write ALPHA)
+		sm.shader = soft()
 	if mode in [3, 5, 6, 11] or sh == "FieldTreeShader01":
 		cut = 0.5
 		sm.shader = two_sided()

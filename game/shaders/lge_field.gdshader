@@ -34,8 +34,10 @@ uniform bool shore = false;   // mode 8, Johto's shore water: UV set 1 x = shall
 uniform float glow_gain = 0.0;
 uniform vec3 alpha_light = vec3(1.0);   // FieldGroundShader01's Alpha_light (green): tints its grass (amount fitted by eye)     // > 0: an added light cone (bm_comlight), its picture x this   // grass cards: lit as the ground under them
 uniform int m0_uv = 1;            // which UV set the mask reads (0, 1, 2)
-uniform float alpha_cut = 0.0;    // > 0: cut-out
-uniform bool deco = false;        // mode 4: the map is Let's Go's grassdecoration atlas (alpha = the card's shape)
+uniform float alpha_cut = 0.0;
+uniform bool blend_invert = false;  // mode 1: the BlendTex is opaque with clear detail (see PkMaterial._edge_opaque)    // > 0: cut-out
+uniform bool deco = false;
+uniform bool deco_set2 = false;   // mode 4 deco: the shape is on UV set 2, V flipped (cave pebble decals)        // mode 4: the map is Let's Go's grassdecoration atlas (alpha = the card's shape)
 uniform vec3 shadow_color = vec3(0.235, 0.361, 0.391);   // linear, as the material stores it
 uniform vec3 light_color = vec3(0.0);
 uniform vec3 rim_color = vec3(0.0);
@@ -91,6 +93,7 @@ void fragment() {
 		vec3 grass = mix(texture(t0, u0).rgb, texture(t1, u0).rgb, g) * mix(vec3(1.0), alpha_light, 0.3);
 		vec3 soil = mix(texture(t2, u0).rgb, texture(t3, u0).rgb, g);
 		float m = texture(m0, u2).a;                       // BlendTex (edge-strip atlas) on UV set 3
+		if (blend_invert) { m = 1.0 - m; }
 		col = mix(soil, grass, m);
 	} else if (mode == 2) {
 		vec3 rock = texture(t0, uvset(m0_uv == 2 ? 1 : 0, u0, u1, u2)).rgb;
@@ -133,7 +136,7 @@ void fragment() {
 		float g = texture(m1, v_world.xz * 0.05).r;
 		col = mix(texture(t0, u0).rgb, has_t1 ? texture(t1, u0).rgb : texture(t0, u0).rgb, g);
 		if (deco) {
-			alpha = texture(m0, u0).a;     // decoration cards (grassdecoration atlas): bush tufts, edges, flowers, cut out
+			alpha = deco_set2 ? texture(m0, vec2(u1.x, 1.0 - u1.y)).a : texture(m0, u0).a;     // decoration cards (grassdecoration atlas): bush tufts, edges, flowers, cut out
 		} else {
 			col *= 1.0 + texture(m0, u1).a * 0.08;
 			alpha = 1.0;
