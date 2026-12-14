@@ -13,4 +13,4 @@ class_name = "World"
 
 [[migrations]]
 tag = "v1"
-new_classes = ["World"]
+new_sqlite_classes = ["World"]
