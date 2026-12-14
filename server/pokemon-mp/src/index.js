@@ -148,7 +148,8 @@ export class World {
 	async hello(ws, a, m) {
 		if (m.v !== 1) { this.send(ws, { t: "error", code: "version", text: "Update the app to play online." }); ws.close(4000, "version"); return; }
 		if (a.server === "family") {
-			const want = (this.env.FAMILY_CODE_SHA256 || "").toLowerCase();
+			const plain = this.env.FAMILY_CODE ? String(this.env.FAMILY_CODE).trim() : "";
+			const want = plain ? await sha256hex(plain) : (this.env.FAMILY_CODE_SHA256 || "").toLowerCase();
 			const got = await sha256hex(String(m.code || ""));
 			if (!want || !sameText(got, want)) {
 				this.send(ws, { t: "error", code: "code", text: "That family code isn't right." });
