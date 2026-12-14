@@ -508,11 +508,208 @@ class Region:
         return h < wl + 0.02
 
     # --- ground ------------------------------------------------------------------------------------------------------
+    RELIEF = 0.5                # m: the relief grid (rounded cave walls, border mountains)
+    # HGSS's mountain border cells (MAP_EVERYWHERE, mostly rock): rounded mountains rising from the land round them,
+    # grassy where gentle, rock faces where steep (OURS: the shape)
+    MOUNTAIN = {'look': 'mountain', 'g': 'grass01_com_soil01_com', 'c': 'cliff01_com_grass01_com',
+                'r': 'grass01_com_soil01_com', 'rise': 7.0, 'top': 6.0, 'reach': 12.0, 'rough': 2.5, 'void': False}
+
+    BIG_ROCK = 60               # tiles: rock areas at least this big get the relief (smaller ones stay tile walls)
+
+    def _mountain_cell(self, cell):
+        if cell['map'] != 'MAP_EVERYWHERE':
+            return False
+        gx0, gz0 = (cell['col'] - self.c0) * CELL, (cell['row'] - self.r0) * CELL
+        win = self.cls[gz0:gz0 + CELL, gx0:gx0 + CELL]
+        return (win == 'cliff').mean() > 0.6
+
+    def _relief_fields(self, rise, top, reach, rough, only=None, void=True):
+        """The relief heightfield over the whole map, on vertices every RELIEF m: open ground (walkable, water) keeps its
+        floor; rock (cliff tiles) rises from the floor along the distance into it (`reach` m to full height), rounded by
+        a smoothstep and stirred by noise, to `rise` m + up to `top` m of bumps. Vertices deeper in than reach + 1.5 m
+        are left out (the dark void over cave walls). OURS: the profile and the noise."""
+        import scipy.ndimage as nd
+        f = int(round(1 / self.RELIEF))
+        H, W = self.H * f, self.W * f
+        rock_t = (self.cls == 'cliff') | np.isnan(self.h) if only is None else (self.cls == 'cliff')
+        rock = np.kron(rock_t, np.ones((f, f), bool))     # rooms: the void counts as rock
+        have = np.kron(~np.isnan(self.h), np.ones((f, f), bool))
+        floor_t = np.where(self.cls == 'water', self.h - 0.6, self.h)
+        floor = np.kron(np.nan_to_num(floor_t, nan=0.0), np.ones((f, f), np.float32))
+        din = nd.distance_transform_edt(rock) * self.RELIEF          # m into the rock (sub-cell centres)
+        _, (ij, ik) = nd.distance_transform_edt(rock, return_indices=True)
+        fl = floor[ij, ik]                                            # rock: the nearest open floor's height
+        fl = nd.uniform_filter(fl, 3)
+        rng = np.random.default_rng(7)
+        def noise(scale_m, amp):
+            n = rng.standard_normal((H // max(1, int(scale_m * f)) + 3, W // max(1, int(scale_m * f)) + 3))
+            n = nd.zoom(n, (H / (n.shape[0] - 2), W / (n.shape[1] - 2)), order=3)[:H, :W]
+            return n * amp
+        n1, n2 = noise(1.5, 1.0), noise(4.0, 1.0)
+        t = np.clip((din - 0.1 + rough * n1) / reach, 0, 1)
+        sm = t * t * (3 - 2 * t)
+        if only is not None:
+            # overworld rock: keeps HGSS's own height (blurred over the rock, so its edges round off), reached within
+            # ~1.5 m of the open ground; deep inside a big mass, mountains grow on top of it
+            own = np.kron(np.nan_to_num(self.h, nan=0.0), np.ones((f, f), np.float32))
+            rk = rock & have
+            target = nd.gaussian_filter(own * rk, 3) / np.maximum(nd.gaussian_filter(rk * 1.0, 3), 1e-3)
+            t1 = np.clip((din + 0.3 * n1) / 1.5, 0, 1)
+            s1 = t1 * t1 * (3 - 2 * t1)
+            t2 = np.clip((din - 3.0 + rough * n1) / reach, 0, 1)
+            s2 = t2 * t2 * (3 - 2 * t2)
+            hh = np.where(rock, fl + np.maximum(target - fl, 0) * s1 + s2 * (rise + top * (0.5 + 0.5 * np.tanh(n2))), floor)
+        else:
+            hh = np.where(rock, fl + sm * (rise + top * (0.5 + 0.5 * np.tanh(n2))), floor)
+        hh[~have] = np.nan
+        if void:
+            hh[rock & (din > reach + 1.5)] = np.nan
+
+        # sub-cell centres -> vertices (mean of the up to four cells round each)
+        P = np.pad(hh, 1, constant_values=np.nan)
+        stack = np.stack([P[:-1, :-1], P[:-1, 1:], P[1:, :-1], P[1:, 1:]])
+        with np.errstate(all='ignore'):
+            vh = np.nanmean(stack, 0)
+        bad = np.isnan(stack).all(0) | (np.isnan(stack).sum(0) >= 3)
+        vh[bad] = np.nan
+        Pf = np.pad(floor * 1.0, 1, mode='edge')
+        vf = (Pf[:-1, :-1] + Pf[:-1, 1:] + Pf[1:, :-1] + Pf[1:, 1:]) / 4
+        return (vh, vf, np.pad(noise(3.0, 1.0), ((0, 1), (0, 1)), mode='edge'))
+
+    def relief_ground(self, cell, path, ms):
+        """A cell drawn from the relief heightfield: one continuous surface (no gaps at corners), steep parts in the
+        cliff material, high tops in the rock material, the floor in its ground material with patches of its second
+        layer (floor variety), water tiles as water quads. Smooth vertex normals."""
+        if not hasattr(self, '_reliefs'):
+            self._reliefs = {}
+        rk = ms.get('look', 'room')
+        if rk not in self._reliefs:
+            self._reliefs[rk] = self._relief_fields(ms.get('rise', 2.0), ms.get('top', 0.5), ms.get('reach', 1.1),
+                                                    ms.get('rough', 0.25), ms.get('only'), ms.get('void', True))
+        vh, vf, nv = self._reliefs[rk]
+        tex = os.path.join(self.out, 'tex')
+        mats = self.kit['materials']
+        gname, cname, rname, wname = ms['g'], ms['c'], ms['r'], ms.get('w', 'sea_com')
+        def rows(m):           # an object material (towers' wood) has no blend atlas: any row
+            t_ = mats[m]['tex'].get('BorderTex') or mats[m]['tex'].get('BlendTex')
+            return blend_rows(tex, t_) if t_ else (0.5, 0.5)
+        bt = mats[gname]['tex'].get('BlendTex')
+        g_ramp = blend_ramp(tex, bt) if bt else (0.5, 0.5)
+        g_full, g_empty = rows(gname) if not bt else blend_rows(tex, bt)
+        c_full, c_empty = rows(cname)
+        r_full, r_face = rows(rname)
+        f = int(round(1 / self.RELIEF))
+        R = self.RELIEF
+        gx0, gz0 = (cell['col'] - self.c0) * CELL, (cell['row'] - self.r0) * CELL
+        a0, b0 = gz0 * f, gx0 * f
+        n = CELL * f
+        Vh = vh[a0:a0 + n + 1, b0:b0 + n + 1]
+        Vf = vf[a0:a0 + n + 1, b0:b0 + n + 1]
+        # normals from the whole field (continuous across cells)
+        A = vh[max(0, a0 - 1):a0 + n + 2, max(0, b0 - 1):b0 + n + 2]
+        gz_, gx_ = np.gradient(np.nan_to_num(A, nan=np.nanmean(A) if np.isfinite(A).any() else 0.0), R)
+        oa, ob = a0 - max(0, a0 - 1), b0 - max(0, b0 - 1)
+        gx_, gz_ = gx_[oa:oa + n + 1, ob:ob + n + 1], gz_[oa:oa + n + 1, ob:ob + n + 1]
+        N = np.stack([-gx_, np.ones_like(gx_), -gz_], -1)
+        N /= np.linalg.norm(N, axis=-1, keepdims=True)
+        lo_v, hi_v = g_ramp
+        nvv = nv[a0:a0 + n + 1, b0:b0 + n + 1]
+        out = {gname: [], cname: [], rname: [], wname: []}
+        onl = ms.get('only')
+        steep = 0.8 - N[..., 1]                                  # > 0: cliff face
+        topf = (Vh - Vf) - 0.9                                   # > 0 (and not steep): rock top
+        for a in range(n):
+            for b in range(n):
+                q = Vh[a:a + 2, b:b + 2]
+                if np.isnan(q).any():
+                    continue
+                if onl is not None and not onl[(a0 + a) // f, (b0 + b) // f]:
+                    continue
+                poly = []
+                for da, db in ((0, 0), (0, 1), (1, 1), (1, 0)):
+                    wx, wz = self.tpos((b0 + b + db) * R, (a0 + a + da) * R)
+                    w_ = float(np.clip(0.5 + 0.9 * nvv[a + da, b + db], 0, 1))
+                    v_ = g_full if w_ >= 0.97 else g_empty if w_ <= 0.03 else lo_v + w_ * (hi_v - lo_v)
+                    nr = N[a + da, b + db]
+                    poly.append((wx, float(Vh[a + da, b + db]), wz, v_, float(steep[a + da, b + db]),
+                                 float(topf[a + da, b + db]), float(nr[0]), float(nr[1]), float(nr[2])))
+                cliff, rest = _split(poly, 4)
+                rock, flo = _split(rest, 5)
+                for part, m, vv in ((cliff, cname, c_empty), (rock, rname, r_face), (flo, gname, None)):
+                    if len(part) < 3:
+                        continue
+                    for tri in _fan(part):
+                        out[m].append(([(t_[0], t_[1], t_[2]) for t_ in tri],
+                                       [t_[3] for t_ in tri] if vv is None else vv,
+                                       [(t_[6], t_[7], t_[8]) for t_ in tri]))
+        # water tiles: their own quads at the surface (rooms; the overworld draws its own water)
+        for j in (range(gz0, gz0 + CELL) if onl is None else []):
+            for k in range(gx0, gx0 + CELL):
+                if self.cls[j, k] == 'water' and not np.isnan(self.h[j, k]):
+                    x0, z0 = self.tpos(k, j)
+                    y = float(self.h[j, k]) - 0.1
+                    out[wname].append(([(x0, y, z0), (x0 + 1, y, z0), (x0 + 1, y, z0 + 1), (x0, y, z0 + 1)], 0.5,
+                                       [(0.0, 1.0, 0.0)] * 4))
+        g = Glb()
+        used = []
+        for m, quads in out.items():
+            if not quads:
+                continue
+            Pv, Nv, U0, U1, U2, Cv, I = [], [], [], [], [], [], []
+            for qi, (Q, v3, nr) in enumerate(quads):
+                for vi, p in enumerate(Q):
+                    Pv.append(p)
+                    Nv.append(nr[vi])
+                    if m == cname:            # faces: along the face's own run (its normal's minor axis), by height
+                        nr_ = nr[vi]
+                        u_ = p[0] if abs(nr_[2]) >= abs(nr_[0]) else p[2]
+                        U0.append((u_ / 3.0, -p[1] / 3.0))
+                        U1.append((u_ / 3.0, -p[1] / 3.0))
+                    else:
+                        U0.append((p[0] / 3.0, p[2] / 3.0))
+                        U1.append((p[0] / 10.0, p[2] / 10.0))
+                    U2.append((p[0] / 4.0 + p[2] / 9.0, v3[vi] if isinstance(v3, list) else v3))
+                    Cv.append((1, 1, 1, 1))
+                bb = qi * 4
+                I += [bb, bb + 1, bb + 2, bb, bb + 2, bb + 3]
+            f32 = lambda x_: np.ascontiguousarray(np.array(x_, np.float32))
+            Pa = f32(Pv)
+            Ia = np.array(I, np.uint32).reshape(-1, 3)
+            tri = Pa[Ia]
+            fn = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
+            flip = fn[:, 1] < 0
+            Ia[flip] = Ia[flip][:, [0, 2, 1]]
+            attrs = {'POSITION': g.acc(Pa, 5126, 'VEC3', minmax=True), 'NORMAL': g.acc(f32(Nv), 5126, 'VEC3'),
+                     'TEXCOORD_0': g.acc(f32(U0), 5126, 'VEC2'), 'TEXCOORD_1': g.acc(f32(U1), 5126, 'VEC2'),
+                     'TEXCOORD_2': g.acc(f32(U2), 5126, 'VEC2'), 'COLOR_0': g.acc(f32(Cv), 5126, 'VEC4')}
+            g.mats.append({'name': m})
+            g.meshes.append({'name': m, 'primitives': [{'attributes': attrs, 'material': len(g.mats) - 1,
+                                                         'indices': g.acc(np.ascontiguousarray(Ia.ravel()), 5125, 'SCALAR', 34963)}]})
+            g.nodes.append({'name': m, 'mesh': len(g.meshes) - 1})
+            used.append(m)
+        g.write(path)
+        return used
+
     def ground(self, cell, path):
         """The cell's ground as one glb: per tile a quad (own corners), cliff walls where a neighbour is lower."""
         tex = os.path.join(self.out, 'tex')
         mats = self.kit['materials']
         ms = getattr(self, 'matset', {})                 # a style's materials (hgss_rooms: caves / towers)
+        if ms.get('relief'):
+            return self.relief_ground(cell, path, ms)
+        relief_used = []
+        if not ms:
+            if not hasattr(self, '_mtn_only'):
+                # big connected rock (HGSS's plateaus and mountain borders): drawn by the relief
+                import scipy.ndimage as nd
+                lab, nl = nd.label(self.cls == 'cliff')
+                size = np.bincount(lab.ravel(), minlength=nl + 1)
+                size[0] = 0
+                self._mtn_only = (size[lab] >= self.BIG_ROCK) & ~np.isnan(self.h)
+            gx0_, gz0_ = (cell['col'] - self.c0) * CELL, (cell['row'] - self.r0) * CELL
+            if self._mtn_only[gz0_:gz0_ + CELL, gx0_:gx0_ + CELL].any():
+                relief_used = self.relief_ground(cell, path[:-4] + '_r.glb', dict(self.MOUNTAIN, only=self._mtn_only))
+        skip_t = getattr(self, '_mtn_only', None) if not ms else None
         gname = ms.get('g', 'grass01_com_soil01_com')
         sname = ms.get('s', 'grass01_com_sand02_com')
         cname = ms.get('c', 'cliff01_com_grass01_com')
@@ -537,7 +734,7 @@ class Region:
         gx0, gz0 = (cell['col'] - self.c0) * CELL, (cell['row'] - self.r0) * CELL
         for j in range(gz0, gz0 + CELL):
             for k in range(gx0, gx0 + CELL):
-                if np.isnan(self.h[j, k]):
+                if np.isnan(self.h[j, k]) or (skip_t is not None and skip_t[j, k]):
                     continue
                 c = self.vcorners[j, k]
                 x0, z0 = self.tpos(k, j)
@@ -689,7 +886,7 @@ class Region:
             g.nodes.append({'name': m, 'mesh': len(g.meshes) - 1})
             used.append(m)
         g.write(path)
-        return used
+        return used + [m for m in relief_used if m not in used]
 
     def _shore_tile(self, j, k, x0, z0, cl, buckets, sname, s_empty, gname, g_full, g_empty, g_ramp, rname, r_full,
                     sh_name):
@@ -1110,7 +1307,8 @@ def main():
                     shutil.copy(s, d)
         gx0, gz0 = (cell['col'] - R.c0) * CELL, (cell['row'] - R.r0) * CELL
         ox0, oz0 = R.tpos(gx0, gz0)
-        ch = {'id': cid, 'area': 'area_' + name, 'pieces': [{'file': '%s/%s/ground.glb' % (name, cid)}], 'doors': [],
+        ch = {'id': cid, 'area': 'area_' + name, 'pieces': [{'file': '%s/%s/ground.glb' % (name, cid)}] + (
+            [{'file': '%s/%s/ground_r.glb' % (name, cid)}] if os.path.isfile(os.path.join(cdir, 'ground_r.glb')) else []), 'doors': [],
               'decor': [], 'people': [], 'spots': [], 'signs': [], 'instances': {}, 'grass': {}}
         # walk grid
         n = int(CELL / WALK_CELL)

@@ -47,6 +47,20 @@ LINK_MAPS = ['MAP_TOHJO_FALLS', 'MAP_TOHJO_FALLS_HIDDEN_ROOM', 'MAP_ROUTE_26_NOR
 WALL = 2.0                                   # m: under pk_field's 2.6 m camera pull-in, so the view stays over the rock
 CAVE_MATS = 'r004d01'                       # Let's Go's Mt. Moon: its ground + cliff materials
 CAVE_FLOOR = 'grd007_r004d01'
+# the relief look per kind of dungeon: Let's Go room whose materials it borrows, {role: (its material, our name)}, the
+# relief's shape (compose_region Region._relief_fields). OURS: which Let's Go place stands in for each.
+ICE_RE = r'^MAP_(ICE_PATH|.*ICEFALL)'
+LOOKS = {
+    'cave': ('r004d01', {'g': ('grd007_r004d01', 'grd007_r004d01'), 'c': ('cliff001_01_r004d01_grd004_01', 'cliff001_01_r004d01_grd004_01'),
+                         'r': ('cliff001_01_r004d01_grd004_01', 'cliff001_01_r004d01_grd004_01')},
+             {'rise': 2.0, 'top': 0.6, 'reach': 1.1, 'rough': 0.25}),
+    'ice': ('r020d01', {'g': ('greenblend01_com', 'ice_floor_r020d01'), 'c': ('cliff001_01_r020d01_grd004_01', 'ice_cliff_r020d01'),
+                        'r': ('cliff001_01_r020d01_grd004_01', 'ice_cliff_r020d01')},
+            {'rise': 2.0, 'top': 0.6, 'reach': 1.1, 'rough': 0.25}),
+    'tower': ('t008r04', {'g': ('floor01_t008r04', 'tower_floor_t008r04'), 'c': ('wood01_t008r04_2', 'tower_wall_t008r04'),
+                          'r': ('wood01_t008r04_2', 'tower_wall_t008r04')},
+              {'rise': 2.6, 'top': 0.0, 'reach': 0.35, 'rough': 0.04}),
+}
 CAVE_CLIFF = 'cliff001_01_r004d01_grd004_01'
 SONG_ROOM = {'t003pc01': 'lge_pokecen', 't003fs01': 'lge_pokecen', 't003gym': 'lge_gym', 't001r03': 'lge_labo'}
 SONG = {'cave': 'lge_otsukimi', 'dark': 'lge_otsukimi', 'mountain': 'lge_road4', 'forest': 'lge_road2', 'tower': 'lge_shion'}
@@ -175,10 +189,14 @@ def build(ext, hg, kit_dir, out, region, mname, man, beh, codes, spec, trainers,
         open_ = (R.cls != 'cliff') & ~np.isnan(R.h)
         far = nd.distance_transform_edt(~open_) > 2.0
         R.h[far & (R.cls == 'cliff')] = np.nan
-        lm = json.load(open(os.path.join(out, CAVE_MATS, 'map.json')))['materials']
-        for k in (CAVE_FLOOR, CAVE_CLIFF):
-            R.kit['materials'][k] = lm[k]
-        R.matset = {'g': CAVE_FLOOR, 'c': CAVE_CLIFF, 'r': CAVE_CLIFF, 'tile_classes': True}
+        look = 'tower' if style == 'tower' else 'ice' if re.search(ICE_RE, mname) else 'cave'
+        src, mset, shape = LOOKS[look]
+        lm = json.load(open(os.path.join(out, src, 'map.json')))['materials']
+        names = {}
+        for role, (src_m, own) in mset.items():
+            R.kit['materials'][own] = lm[src_m]       # renamed: rooms reuse material names with other textures
+            names[role] = own
+        R.matset = dict({'g': names['g'], 'c': names['c'], 'r': names['r'], 'tile_classes': True, 'relief': True}, **shape)
     mats, pieces = {}, []
     for cell in L['cells']:
         rel = '%s/g_%d_%d.glb' % (key, cell['col'], cell['row'])
