@@ -125,8 +125,9 @@ func _ready() -> void:
 	if key != "world" and not FileAccess.file_exists(PkAssets.dir() + key + "/map.json"):
 		key = "world"
 	inside = "" if key == "world" else key
-	if key.contains("pc0") and not Save.data.is_empty():
+	if is_center(key) and not Save.data.is_empty():
 		Save.data["pk_last_pc"] = key          # where a blackout brings you back (blackout())
+		Save.data["pk_last_pc_region"] = region
 	A.progress.connect(func(d, t): _label.text = ("Downloading Kanto… %d / %d" % [d, t]) if t > 0 and d < t else "")
 	if not await A.load_manifest():
 		_label.text = "Couldn't reach the game's files. Connect to the internet and try again."
@@ -168,6 +169,7 @@ func _ready() -> void:
 	else:
 		_add_chunk(key, map)
 		_add_story_people()
+		_ensure_nurse()
 	pos.y = height_at(pos.x, pos.z)
 	_place_camera(true)
 	start = {}
@@ -1318,13 +1320,16 @@ func _people_tick(dt: float) -> void:
 	_watch_trainers(dt)
 	# who's in front of you, close enough to talk
 	var best = null
-	var bd := 1.7
+	var bd := 99.0
 	var fwd := Vector2(sin(heading), cos(heading))
 	for n in people:
 		var q: Vector3 = (n.node as Node3D).position
 		var to := Vector2(q.x - pos.x, q.z - pos.z)
 		var d := to.length()
-		if d < bd and (d < 0.6 or fwd.dot(to.normalized()) > 0.3):
+		# staff behind a counter (the nurse, clerks) are talked to across it, as in Let's Go: the counter keeps you
+		# 2.1 m from a Center's nurse (owner's report, 14 Dec 2026: no Talk prompt for her)
+		var reach := COUNTER_REACH if String(n.data.get("action", "")) in ["heal", "shop", "train"] else 1.7
+		if d < reach and d < bd and (d < 0.6 or fwd.dot(to.normalized()) > 0.3):
 			bd = d
 			best = n
 	if best == null:
@@ -2379,6 +2384,35 @@ func _technique_actor(mon: Dictionary, spot: Vector3, face: float, motion: Strin
 ## Go's way; Save pk_last_pc), on open floor in front of the nurse; your house before any Center. The move waits for
 ## the battle to close (it frees its nodes), see _physics_process.
 var _after_battle := []
+const COUNTER_REACH := 2.9
+
+## A Pokémon Center room: Let's Go's (tNNNpc01, the route Centers) and the region kit's (Johto / Sevii *_pokecenter_1f).
+static func is_center(k: String) -> bool:
+	return k.contains("pc0") or k.ends_with("pokecenter_1f")
+
+## Every Center has its nurse: the Johto / Sevii / route Centers are built in Let's Go's Center room but came without her
+## (the region kit keeps only staff it has words for); she's taken from Let's Go's own Center (t003pc01) at her counter.
+func _center_nurse(m: Dictionary) -> Dictionary:
+	for p in m.get("people", []):
+		if String(p.get("action", "")) == "heal":
+			return p
+	var t = JSON.parse_string(FileAccess.get_file_as_string(A.path("t003pc01/map.json")))
+	if typeof(t) == TYPE_DICTIONARY:
+		for p in t.get("people", []):
+			if String(p.get("action", "")) == "heal":
+				return p
+	return {}
+
+func _ensure_nurse() -> void:
+	if not is_center(key) or not chunks.has(key):
+		return
+	for p in map.get("people", []):
+		if String(p.get("action", "")) == "heal":
+			return
+	var n := _center_nurse(map)
+	if not n.is_empty():
+		_add_person(chunks[key].node, n)
+
 func blackout() -> void:
 	if events != null and events.soft_loss():
 		return                    # Let's Go's first rival battle: lose it and the story carries on where you stand
@@ -2391,17 +2425,20 @@ func blackout() -> void:
 		var j = JSON.parse_string(FileAccess.get_file_as_string(A.path(room + "/map.json")))
 		if typeof(j) == TYPE_DICTIONARY:
 			var near := Vector3.INF
-			for p in j.get("people", []):
-				if String(p.get("action", "")) == "heal":
-					near = Vector3(p.pos[0], 0, float(p.pos[2]) + 3.0)
+			var nurse := _center_nurse(j)
+			if not nurse.is_empty():
+				near = Vector3(nurse.pos[0], 0, float(nurse.pos[2]) + 3.0)
 			if near != Vector3.INF:
 				spot = open_spot(j, near)
 	if spot == Vector3.INF:
 		# No Center yet: your house, downstairs, just inside the front door (owner, 14 Dec 2026: (5, 5) put you inside
 		# Mom's table, whose middle is walkable in Let's Go's grid; open_spot now only takes floor reachable from a door).
 		room = "t001r01"
+		region = "world"
 		var j2 = JSON.parse_string(FileAccess.get_file_as_string(A.path(room + "/map.json")))
 		spot = open_spot(j2, Vector3(4.0, 0, 6.5)) if typeof(j2) == TYPE_DICTIONARY else Vector3(4.0, 0, 6.5)
+	if room != "t001r01":
+		region = String(Save.data.get("pk_last_pc_region", region))   # the Center may be in another region
 	_after_battle = [room, spot]
 
 ## The walkable point of a room / chunk (its map.json "walk") nearest `near` with 0.5 m of walkable floor all round.

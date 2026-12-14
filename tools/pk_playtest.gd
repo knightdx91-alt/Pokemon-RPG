@@ -1259,6 +1259,55 @@ func _process(dt: float) -> bool:
 				elif t > 30.0:
 					say(false, "the rival's first battle ends and the story carries on")
 					next_to(195)
+		197:  # every Pokémon Center heals: walk in from the door to the counter, Talk shows for the nurse, she heals the party
+			# (owner, 14 Dec 2026: no Talk prompt for the nurse; the Johto / Sevii / route Centers had no nurse at all)
+			if not note.has("cs"):
+				note.cs = [["t002pc01", "world"], ["r003pc01", "world"], ["johto/rooms/goldenrod_pokecenter_1f", "johto"],
+					["sevii/rooms/one_island_pokecenter_1f", "world"]]
+				note.ci = 0
+				note.cparty = SV.data.party
+			if note.ci >= note.cs.size():
+				SV.data.party = note.cparty
+				var scr0 = load("res://scripts/pk_field.gd")
+				scr0.region = "world"
+				scr0.start = {"gender": "boy", "map": "world", "region": "world"}
+				reload_current_scene()
+				next_to(196)
+				return false
+			var c: Array = note.cs[note.ci]
+			if not note.has("cgo"):
+				note.cgo = true
+				for m in SV.data.party:
+					m.hp = 1
+				var scr = load("res://scripts/pk_field.gd")
+				scr.region = String(c[1])
+				scr.start = {"gender": "boy", "map": String(c[0]), "region": String(c[1]), "arrive": [8.0, 0.0, 8.6], "heading": PI}
+				reload_current_scene()
+				t = 0.0
+			elif F._ready_done and F.key == String(c[0]) and t > 1.0 and not note.has("cwalk"):
+				Input.action_press("ui_up")
+				if F._ah_slot == "talk":
+					Input.action_release("ui_up")
+					note.cwalk = true
+					note.cprompt = true
+					F._ah_cb.call()
+					t = 0.0
+				elif t > 6.0:
+					Input.action_release("ui_up")
+					note.cwalk = true
+					note.cprompt = false
+					t = 0.0
+			elif note.has("cwalk") and t > 0.5:
+				tap_through(1)
+				var healed := true
+				for m in SV.data.party:
+					if int(m.hp) < int(SV.stats(m).hp):
+						healed = false
+				if healed or t > 12.0:
+					say(note.cprompt and healed, "%s: walking up to the counter shows Talk for the nurse, and she heals the party (prompt %s, healed %s, at %s)" % [c[0], str(note.cprompt), str(healed), str(F.pos)])
+					note.ci += 1
+					note.erase("cgo")
+					note.erase("cwalk")
 		196:  # every Kanto story event plays to its end: its marks given, you go there, it starts, its battles are won,
 			# its menus answer the first choice; checked by its done mark (pictures of some on the way)
 			var EV = load("res://scripts/pk_events.gd")
@@ -1420,7 +1469,7 @@ func _process(dt: float) -> bool:
 				var scr = load("res://scripts/pk_field.gd")
 				scr.start = {"gender": "boy", "map": "world", "region": "world"}
 				reload_current_scene()
-				next_to(196)
+				next_to(197)
 			elif t > 40.0:
 				Input.action_release("ui_up")
 				say(false, "follower step stuck (%s)" % str(note.keys()))
