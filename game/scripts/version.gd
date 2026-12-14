@@ -4,8 +4,8 @@ extends Node
 ## The two apps are one Godot project; the Pokémon app's export preset adds the feature tag "pokemon".
 const CODE_WR := 130
 const NAME_WR := "0.4.119"
-const CODE_PK := 28
-const NAME_PK := "0.1.27"
+const CODE_PK := 29
+const NAME_PK := "0.1.28"
 
 var POKEMON := OS.has_feature("pokemon")
 var CODE: int = CODE_PK if POKEMON else CODE_WR
