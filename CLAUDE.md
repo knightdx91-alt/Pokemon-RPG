@@ -2095,6 +2095,9 @@ git works).
   unblocked but empty) + its own furniture placements (land data props = bm_room models, named via the extraction's rooms/NNNN.nsbmd),
   each mapped by kind (FURN) onto Let's Go's own furniture: `python3 tools/kit/kit_lge.py <romfs> <kit> --furniture` cuts every
   bm_<thing>_<n> bone of every Let's Go room model (141 pieces, kind 'furniture', id furn_<thing>). Floor / wall materials from a
-  Let's Go room of the same kind (TEMPLATE: t003pc01 Center, t003fs01 Mart, t003gym Gym, t001r03 lab, t001r01 house); back + side walls
-  ROOM_H 2.8 m, camera side open. Nurse / clerk take the template's staff (heal / shop). Not yet: HGSS gyms' raised walkways /
-  puzzles (flat now), Mom and other story people, room-specific decor (posters, carpets, mats are skipped).
+  Let's Go room of the same kind. REVISED after the parent's review (the bare boxes read worse than the copies): rooms are built in
+  a Let's Go room SHELL (`build_shell_room`): Centers / Marts = the Let's Go room's own model (counter, machine, shelves, staff);
+  houses / labs = the shell's floor-0 model with its loose furniture (bm_* nodes except KEEP_BM: windows, pictures, clocks...)
+  left out (`strip_glb`, one stripped copy per template in <region>/shells/), and HGSS's furniture + people + stairs mapped from
+  HGSS's room rectangle onto the shell's floor rectangle; outdoor warps = the shell's own front door; Mom / Prof. Elm added as
+  people with lines. Gyms keep the Kanto gym copies until HGSS's walkways / puzzles are rebuilt (own task).

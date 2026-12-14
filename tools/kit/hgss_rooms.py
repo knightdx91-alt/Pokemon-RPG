@@ -446,6 +446,192 @@ def build_interior(ext, hg, kit_dir, out, region, mname, man, beh, codes, spec, 
     return key, rmj
 
 
+# Let's Go room shells: the template's walls / trims / windows / pictures / rugs stay; its loose furniture (bm_<thing>) goes
+KEEP_BM = r'^bm_(combg|comlight|window|picture|calendar|clock|flame|plate|cloth|switch|board)'
+HOUSE_SHELLS = ['t001r01', 't002r01', 't003r01', 't004r01', 't005r01', 't006r01', 't008r01', 't009r01']
+
+
+def strip_glb(src, dst, drop):
+    """A copy of a glb whose scene leaves out the nodes whose name `drop` matches (their meshes stay in the file, unused)."""
+    import struct
+    d = open(src, 'rb').read()
+    n = struct.unpack_from('<I', d, 12)[0]
+    j = json.loads(d[20:20 + n])
+    gone = {i for i, nd in enumerate(j['nodes']) if drop(nd.get('name', ''))}
+    for sc in j['scenes']:
+        sc['nodes'] = [i for i in sc['nodes'] if i not in gone]
+    for nd in j['nodes']:
+        if 'children' in nd:
+            nd['children'] = [i for i in nd['children'] if i not in gone]
+    js = json.dumps(j, separators=(',', ':')).encode()
+    js += b' ' * ((4 - len(js) % 4) % 4)
+    rest = d[20 + n:]
+    out = struct.pack('<III', 0x46546C67, 2, 12 + 8 + len(js) + len(rest)) + struct.pack('<II', len(js), 0x4E4F534A) + js + rest
+    open(dst, 'wb').write(out)
+    return len(gone)
+
+
+def build_shell_room(ext, hg, kit_dir, out, region, mname, man, beh, codes, trainers, charas, kit, rm_names, tpl, keep_furniture):
+    """A Johto interior in a Let's Go room shell (tpl's floor 0): HGSS's warps, people and (houses) furniture mapped from HGSS's
+    room rectangle onto the shell's floor rectangle."""
+    import shutil
+    code = codes[mname]
+    L = map_layout(ext, hg, mname, man, beh, code)
+    if not L['cells']:
+        return None
+    key = '%s/rooms/%s' % (region, mname.lower().replace('map_', ''))
+    os.makedirs(os.path.join(out, key), exist_ok=True)
+    tm = json.load(open(os.path.join(out, tpl, 'map.json')))
+    fl = tm['floors'][0]
+    lo, hi = fl['lo'], fl['hi']
+    # HGSS's room rectangle
+    c0 = min(c['col'] for c in L['cells'])
+    r0 = min(c['row'] for c in L['cells'])
+    pts, props = [], []
+    for c in L['cells']:
+        oz, ox = (c['row'] - r0) * 32, (c['col'] - c0) * 32
+        for i in range(1024):
+            if c['tex_top'][i] and not c['block'][i]:
+                pts.append((ox + i % 32, oz + i // 32))
+        attrs, pr, plates = H.land(ext, c['land'])
+        for mid, pos, rot in pr:
+            props.append((rm_names.get(mid, ''), ox + pos[0] / H.TILE_UNITS + 16.0, oz + pos[2] / H.TILE_UNITS + 16.0, rot[1]))
+    if not pts:
+        return None
+    pk = [p[0] for p in pts]
+    pz = [p[1] for p in pts]
+    k0, k1, j0, j1 = min(pk), max(pk) + 1, min(pz), max(pz) + 1
+    pad = 0.6
+    sx = (hi[0] - lo[0] - 2 * pad) / max(1.0, k1 - k0)
+    sz = (hi[1] - lo[1] - 2 * pad) / max(1.0, j1 - j0)
+
+    def mp(x, z):           # HGSS room tiles -> the shell's floor (metres)
+        return [round(lo[0] + pad + (min(max(x, k0), k1) - k0) * sx, 2), 0.0, round(lo[1] + pad + (min(max(z, j0), j1) - j0) * sz, 2)]
+    # the shell: floor 0's model, loose furniture left out unless the room keeps it (Centers, Marts)
+    src = os.path.join(out, tm['pieces'][0]['file'])
+    if keep_furniture:
+        rel = tm['pieces'][0]['file']              # the Let's Go room's own model, already in the assets
+    else:
+        rel = '%s/shells/%s.glb' % (region, tpl)    # one stripped shell per template, shared
+        if not os.path.isfile(os.path.join(out, rel)):
+            os.makedirs(os.path.dirname(os.path.join(out, rel)), exist_ok=True)
+            strip_glb(src, os.path.join(out, rel), lambda nm: nm.startswith('bm_') and not re.match(KEEP_BM, nm))
+    mats = dict(tm['materials'])
+    # walk: the shell's own grid; without its furniture, the floor rectangle (0.4 m in from the walls) is open again
+    w = tm['walk']
+    import base64
+    import zlib
+    grid = np.frombuffer(zlib.decompress(base64.b64decode(w['walk'])), np.uint8).reshape(w['h'], w['w']).copy()
+    hgt = np.frombuffer(zlib.decompress(base64.b64decode(w['height'])), np.float16).reshape(w['h'], w['w']).copy()
+    cell = w['cell']
+
+    def gi(x, z):
+        return int((z - w['origin'][1]) / cell), int((x - w['origin'][0]) / cell)
+    decor = []
+    if not keep_furniture:
+        a0, b0 = gi(lo[0] + 0.4, lo[1] + 0.4)
+        a1, b1 = gi(hi[0] - 0.4, hi[1] - 0.4)
+        grid[max(0, a0):a1, max(0, b0):b1] = 1
+        n_f = {}
+        for name, x, z, rot in props:
+            ids = next((ids for pat, ids in FURN if re.search(pat, name)), None)
+            if not ids:
+                continue
+            pid = ids[n_f.get(name, 0) % len(ids)]
+            n_f[name] = n_f.get(name, 0) + 1
+            pc = kit['pieces'].get(pid)
+            if not pc:
+                continue
+            frel = '%s/kit/%s.glb' % (region, pid)
+            dst = os.path.join(out, frel)
+            if not os.path.isfile(dst):
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
+                shutil.copy(os.path.join(kit_dir, pc['glb']), dst)
+            import glb_read
+            for pr_ in glb_read.load(os.path.join(kit_dir, pc['glb'])).values():
+                if pr_['mat'] in kit['materials']:
+                    mats[pr_['mat']] = kit['materials'][pr_['mat']]
+            at = mp(x, z)
+            decor.append({'file': frel, 'at': at, 'rot': round(-rot, 1), 'model': pid})
+            # its footprint blocks walking
+            hx, hz = pc['size'][0] / 2, pc['size'][2] / 2
+            if abs(round(rot / 90)) % 2 == 1:
+                hx, hz = hz, hx
+            a0, b0 = gi(at[0] - hx, at[2] - hz)
+            a1, b1 = gi(at[0] + hx, at[2] + hz)
+            grid[max(0, a0):a1 + 1, max(0, b0):b1 + 1] = 0
+    m = L['maps'][mname]
+    texts = C.map_texts(hg, code)
+    staff = {p.get('action'): p for p in tm.get('people', []) if p.get('action')}
+    people = [] if not keep_furniture else []
+    for o in m.get('objects', []):
+        sid = C.script_no(o.get('scriptId'))
+        lines = texts.get(sid, [])
+        tmm = re.match(r'std_trainer\((TRAINER_\w+)\)', str(o.get('scriptId', '')))
+        tr = trainers.get(tmm.group(1)) if (tmm and o.get('type') == 1) else None
+        if tr:
+            lines = tr['lines'] or ['...']
+        sp = o.get('spriteId', '')
+        act = 'heal' if 'NURSE' in sp else 'shop' if ('CLERK' in sp) and 'shop' in staff else None
+        story_person = sp in ('SPRITE_GSMAMA', 'SPRITE_DOCTOR') and lines     # Mom, Prof. Elm: people with their lines
+        if sp.startswith(C.STORY_SPRITES) and not story_person:
+            continue
+        if not lines and not act:
+            continue
+        at = mp(o['x'] - c0 * 32 + 0.5, o['z'] - r0 * 32 + 0.5)
+        heading = {0: 180.0, 1: 0.0, 2: -90.0, 3: 90.0}.get(o.get('facingDirection', 1), 0.0)
+        if act and act in staff:
+            # the shell's own nurse / clerk stays where the shell puts her (behind its counter), with HGSS's words
+            pp = dict(staff[act])
+            if lines:
+                pp['lines'] = lines
+            people.append(pp)
+            continue
+        mdl = None
+        look = [('GSMAMA', ['mother']), ('DOCTOR', ['researcher', 'doctor'])] + C.PEOPLE
+        for key_, subs in look:
+            if key_ in sp:
+                mdl = next((ch for s_ in subs for ch in charas if s_ in ch), None)
+                if mdl:
+                    break
+        mdl = mdl or next((ch for ch in charas if 'man' in ch), charas[0])
+        pp = {'pos': at, 'heading': heading, 'model': 'chara/%s.glb' % mdl, 'role': sp.replace('SPRITE_', '').lower(), 'lines': lines}
+        if tr:
+            pp['role'] = 'trainer'
+            pp['trainer'] = {'id': tr['id'], 'name': tr['name'], 'team': tr['team'],
+                             'prize': 20 * max(lv for _, lv in tr['team']), 'sight': float(o.get('param0') or 0),
+                             'source': 'pokeheartgold %s object %s' % (code, o.get('id'))}
+            pp['champion_only'] = False
+            pp['lose'] = tr['lose']
+            pp['after'] = tr['after']
+        people.append(pp)
+    # doors: a warp out of the building = the shell's own front door; stairs / ladders at HGSS's spot in the shell
+    out_door = next((d for d in tm['doors'] if d.get('floor', 0) == 0 and str(d.get('dest', '')).startswith(('area', 'forest'))), None)
+    doors = []
+    for i, w_ in enumerate(m['warps']):
+        dest = w_.get('header', '')
+        outdoor = dest in man and man[dest].get('matrix') == 0
+        if outdoor and out_door:
+            pos = list(out_door['pos'])
+            mid = [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2]
+            dx, dz = mid[0] - pos[0], mid[1] - pos[2]
+            ln = math.hypot(dx, dz) or 1.0
+            arr = [round(pos[0] + 1.3 * dx / ln, 2), 0.0, round(pos[2] + 1.3 * dz / ln, 2)]
+        else:
+            pos = mp(w_['x'] - c0 * 32 + 0.5, w_['z'] - r0 * 32 + 0.5)
+            arr = [pos[0], 0.0, round(min(pos[2] + 1.0, hi[1] - 0.6), 2)]
+            a_, b_ = gi(pos[0], pos[2])
+            grid[max(0, a_ - 2):a_ + 3, max(0, b_ - 2):b_ + 3] = 1
+        doors.append({'pos': pos, 'rot': [0.0, 0.0, 0.0], 'floor': 0, 'warp': i, 'hgss_dest': dest,
+                      'anchor': w_.get('anchor', 0), 'arrive': arr})
+    rmj = {'name': key.split('/')[-1], 'interior': True, 'pieces': [{'file': rel}], 'doors': doors, 'decor': decor,
+           'people': people, 'spots': [], 'signs': [], 'instances': {},
+           'walk': dict(w, walk=C.b64z(grid), height=C.b64z(hgt)),
+           'floors': [{'stem': key.split('/')[-1], 'lo': lo, 'hi': hi, 'wild': []}],
+           'light': tm.get('light', {}), 'materials': mats, 'hgss': mname, 'style': 'interior', 'template': tpl}
+    return key, rmj
+
+
 def interior_maps(man):
     """HGSS interiors: maps on their own matrix that aren't dungeons (houses, Centers, Marts, Gyms, labs, gatehouses)."""
     return sorted(n for n, v in man.items() if v.get('matrix') not in (0, None) and not style_of(n)
@@ -469,10 +655,16 @@ def main():
         rm_names = {}
         for f in os.listdir(os.path.join(ext, 'rooms')):
             rm_names[int(f[:4])] = H.model_name(os.path.join(ext, 'rooms', f))
+        house_i = 0
         for n in interior_maps(man):
-            if (only and n not in only) or n not in codes:
-                continue
-            r = build_interior(ext, hg, kit_dir, out, region, n, man, beh, codes, spec, trainers, charas, kit, rm_names)
+            if (only and n not in only) or n not in codes or re.search(r'GYM', n):
+                continue                     # Gyms: the Kanto gym copies until HGSS's walkways / puzzles are rebuilt
+            tpl = next(t for pat, t in TEMPLATE if re.search(pat, n))
+            keep = tpl in ('t003pc01', 't003fs01')
+            if tpl == 't001r01' and not re.search(r'PLAYER_HOUSE', n):
+                tpl = HOUSE_SHELLS[house_i % len(HOUSE_SHELLS)]
+                house_i += 1
+            r = build_shell_room(ext, hg, kit_dir, out, region, n, man, beh, codes, trainers, charas, kit, rm_names, tpl, keep)
             if r:
                 built[n] = r
                 print(n, 'interior', r[1]['template'], len(r[1]['decor']), 'furniture', len(r[1]['people']), 'people')
