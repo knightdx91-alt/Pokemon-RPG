@@ -89,6 +89,14 @@ def main():
         os.makedirs(os.path.dirname(os.path.abspath(sys.argv[3])), exist_ok=True)
         s3.download_file(BUCKET, sys.argv[2], sys.argv[3], Config=transfer())
         print("got", sys.argv[2])
+    elif cmd == "rm":                                     # rm <prefix/>: clear a stage folder before re-staging into it
+        prefix = sys.argv[2].strip("/") + "/"
+        if prefix.count("/") < 3 or not prefix.startswith(("pokemon/release/", "wayfarer/release/")):
+            sys.exit("rm only clears a release stage folder (pokemon/release/<name>/ or wayfarer/release/<name>/)")
+        keys = [o["Key"] for o in objects(s3, prefix)]
+        for i in range(0, len(keys), 1000):
+            s3.delete_objects(Bucket=BUCKET, Delete={"Objects": [{"Key": k} for k in keys[i:i + 1000]]})
+        print("removed", len(keys), "objects under", prefix)
     elif cmd == "ls":
         tot = 0
         for o in objects(s3, sys.argv[2] if len(sys.argv) > 2 else ""):
