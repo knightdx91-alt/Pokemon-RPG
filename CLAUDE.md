@@ -2209,5 +2209,9 @@ git works).
   rock pebble decals (FieldGrassShader02 with green_hikari rockmask*) are blended by the shapes' alpha on UV set 2, V
   flipped (deco_set2); a rock BlendTex with an opaque border (rockmask03) is read inverted (blend_invert). The lge
   shader writes ALPHA only when a cut value is set, soft() just drops the scissor.
+- Opening set (opening_fix): Let's Go's own new-game backdrop is demo/res/effect/sd9030_gamestart/sd9030_BG01 (dome +
+  floor disc, effect shader FxMulti01 not decoded); pk_intro rebuilds it from its ConstantColor values (DOME_SHADER /
+  FLOOR_SHADER), lit like the field (no ambient). `_frame(ids, _free_rect(opts))` frames whole bodies above the talk
+  window (and above a choice menu of `opts` rows). pk_intro_test.gd saves a picture of each choice.
 - Playtest 193 (blackout, no Center), 194 (opening events + one rival / one Oak), 195 (follower). The test marks every
   event done at the start so the other steps aren't interrupted. pk_tour TOUR_MARKS="ev_0030,..." shows a story moment.
