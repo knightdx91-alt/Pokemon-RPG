@@ -63,6 +63,11 @@ func _process(_dt: float) -> bool:
 			if tp != "":
 				var q := tp.split(",")
 				views[0][2] = Vector3(float(q[0]), 0, float(q[1]))
+			var tc := OS.get_environment("TOUR_CAM")         # "x,y,z,lx,ly,lz": a fixed camera looking at a point
+			if tc != "":
+				var c := tc.split(",")
+				views = [["room_" + room.replace("/", "_") + "_wide", Vector3(float(c[0]), float(c[1]), float(c[2])),
+					Vector3(float(c[3]), float(c[4]), float(c[5]))]]
 			if room == "r004d01":          # Mt. Moon: each floor
 				views = [["cave_f1", "play", Vector3(18.9, 0, 30.0)], ["cave_f2", "play", Vector3(104.65, 0, 22.3)], ["cave_f2b", "play", Vector3(75.0, 0, 10.0)],
 					["cave_f3", "play", Vector3(140.0, 0, 20.0)]]

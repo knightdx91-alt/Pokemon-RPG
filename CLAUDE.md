@@ -2090,3 +2090,11 @@ git works).
   pairs each outdoor doorway with the room exit whose anchor is that map's warp (groups carry `warps`). Not yet: Ilex Forest /
   Bell Tower / Dragon's Den Shrine links that go through other rooms (gatehouses, corridor, shrine), surf tables in caves, ice
   floors, HGSS's own interiors (houses, Centers, Gyms) — those are still Let's Go room copies. `tools/pk_tour.gd` takes TOUR_POS.
+- Johto interiors from HGSS's own layouts (`INTERIORS=1` or `--interiors` on hgss_rooms.py; 186 maps: houses, Centers, Marts,
+  Gyms, labs, gatehouses): the room = HGSS's tiles with geometry (`tex_top` non-empty; HGSS leaves the rest of the 32 x 32 cell
+  unblocked but empty) + its own furniture placements (land data props = bm_room models, named via the extraction's rooms/NNNN.nsbmd),
+  each mapped by kind (FURN) onto Let's Go's own furniture: `python3 tools/kit/kit_lge.py <romfs> <kit> --furniture` cuts every
+  bm_<thing>_<n> bone of every Let's Go room model (141 pieces, kind 'furniture', id furn_<thing>). Floor / wall materials from a
+  Let's Go room of the same kind (TEMPLATE: t003pc01 Center, t003fs01 Mart, t003gym Gym, t001r03 lab, t001r01 house); back + side walls
+  ROOM_H 2.8 m, camera side open. Nurse / clerk take the template's staff (heal / shop). Not yet: HGSS gyms' raised walkways /
+  puzzles (flat now), Mom and other story people, room-specific decor (posters, carpets, mats are skipped).

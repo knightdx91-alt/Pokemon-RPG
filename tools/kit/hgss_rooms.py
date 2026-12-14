@@ -43,6 +43,7 @@ WALL = 2.0                                   # m: under pk_field's 2.6 m camera 
 CAVE_MATS = 'r004d01'                       # Let's Go's Mt. Moon: its ground + cliff materials
 CAVE_FLOOR = 'grd007_r004d01'
 CAVE_CLIFF = 'cliff001_01_r004d01_grd004_01'
+SONG_ROOM = {'t003pc01': 'lge_pokecen', 't003fs01': 'lge_pokecen', 't003gym': 'lge_gym', 't001r03': 'lge_labo'}
 SONG = {'cave': 'lge_otsukimi', 'dark': 'lge_otsukimi', 'mountain': 'lge_road4', 'forest': 'lge_road2', 'tower': 'lge_shion'}
 
 
@@ -265,9 +266,195 @@ def build(ext, hg, kit_dir, out, region, mname, man, beh, codes, spec, trainers,
     return key, rm
 
 
+# interiors: HGSS's own room layout (its tiles + its furniture placements) in Let's Go's room materials and furniture
+TEMPLATE = [(r'POKECENTER', 't003pc01'), (r'(POKEMART|MART|DEPT_STORE)', 't003fs01'), (r'GYM', 't003gym'),
+            (r'(ELMS_LAB|_LAB)', 't001r03'), (r'.', 't001r01')]
+# HGSS furniture model (bm_room) -> Let's Go furniture pieces (kit_lge --furniture); first match, one of the list by place
+FURN = [(r'^bed', ['furn_bed01']), (r'^tv', ['furn_tv01']), (r'^(pc0|bf_pc)', ['furn_pc01']), (r'^ref', ['furn_icebox02']),
+        (r'^(sink|kitchen)', ['furn_kitchen01']), (r'^(table_l|desk)', ['furn_desk01']), (r'^table', ['furn_table02', 'furn_table05']),
+        (r'^(chair_pc|sofa|lchair)', ['furn_sofa01']), (r'^chair', ['furn_chair09', 'furn_chair06']),
+        (r'^shelf_fs', ['furn_shelf17']), (r'^shelf', ['furn_shelf01', 'furn_shelf03', 'furn_shelf12']),
+        (r'^gym03_flower', ['furn_flower01']), (r'^plant', ['furn_plant01', 'furn_plant09']), (r'^flower', ['furn_flower03']),
+        (r'^dustbox', ['furn_dustbox01']), (r'^box', ['furn_box01']), (r'^machine_pc', ['furn_machine03']),
+        (r'^machine', ['furn_machine01', 'furn_machinery01']), (r'^counter_pc', ['furn_counter02']),
+        (r'^counter', ['furn_counter03']), (r'^radio', ['furn_machine05']), (r'^(dispenser|vending)', ['furn_vendingmachine']),
+        (r'^clock', ['furn_clock02']), (r'^kamidana', ['furn_shelf07'])]
+ROOM_H = 2.8
+
+
+def _glb(path, quads):
+    """{material: [(4 points, normal)]} -> a glb (UV set 0 = world x / z or along a wall, 2 m a repeat)."""
+    g = C.Glb()
+    for m, qs in quads.items():
+        P, N, U, I = [], [], [], []
+        for n, (Q, nrm) in enumerate(qs):
+            for p in Q:
+                P.append(p)
+                N.append(nrm)
+                U.append((p[0] / 2.0, p[2] / 2.0) if nrm == (0, 1, 0) else ((p[0] + p[2]) / 2.0, -p[1] / 2.0))
+            b = n * 4
+            I += [b, b + 1, b + 2, b, b + 2, b + 3]
+        f32 = lambda a: np.ascontiguousarray(np.array(a, np.float32))
+        Pa, Ia = f32(P), np.array(I, np.uint32).reshape(-1, 3)
+        tri = Pa[Ia]
+        fn = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
+        flip = (fn * f32(N)[Ia[:, 0]]).sum(1) < 0
+        Ia[flip] = Ia[flip][:, [0, 2, 1]]
+        attrs = {'POSITION': g.acc(Pa, 5126, 'VEC3', minmax=True), 'NORMAL': g.acc(f32(N), 5126, 'VEC3'),
+                 'TEXCOORD_0': g.acc(f32(U), 5126, 'VEC2'), 'TEXCOORD_1': g.acc(f32(U), 5126, 'VEC2'),
+                 'COLOR_0': g.acc(f32([(1, 1, 1, 1)] * len(P)), 5126, 'VEC4')}
+        g.mats.append({'name': m})
+        g.meshes.append({'name': m, 'primitives': [{'attributes': attrs, 'material': len(g.mats) - 1,
+                                                     'indices': g.acc(np.ascontiguousarray(Ia.ravel()), 5125, 'SCALAR', 34963)}]})
+        g.nodes.append({'name': m, 'mesh': len(g.meshes) - 1})
+    g.write(path)
+
+
+def build_interior(ext, hg, kit_dir, out, region, mname, man, beh, codes, spec, trainers, charas, kit, rm_names):
+    code = codes[mname]
+    L = map_layout(ext, hg, mname, man, beh, code)
+    if not L['cells']:
+        return None
+    key = '%s/rooms/%s' % (region, mname.lower().replace('map_', ''))
+    os.makedirs(os.path.join(out, key), exist_ok=True)
+    tpl = next(t for pat, t in TEMPLATE if re.search(pat, mname))
+    tm = json.load(open(os.path.join(out, tpl, 'map.json')))
+    tmats = tm['materials']
+    floor_m = next((k for k in tmats if k.startswith('floor')), None)
+    wall_m = next((k for k in tmats if k.startswith('wall')), None)
+    c0 = min(c['col'] for c in L['cells'])
+    r0 = min(c['row'] for c in L['cells'])
+    W = (max(c['col'] for c in L['cells']) - c0 + 1) * 32
+    H_ = (max(c['row'] for c in L['cells']) - r0 + 1) * 32
+    block = np.ones((H_, W), bool)
+    hh = np.zeros((H_, W), np.float32)
+    behg = np.full((H_, W), '', object)
+    geom = np.zeros((H_, W), bool)            # HGSS's land model covers the tile (outside the room: nothing, yet unblocked)
+    props = []
+    for c in L['cells']:
+        oz, ox = (c['row'] - r0) * 32, (c['col'] - c0) * 32
+        for i in range(1024):
+            block[oz + i // 32, ox + i % 32] = bool(c['block'][i])
+            hh[oz + i // 32, ox + i % 32] = c['h'][i]
+            behg[oz + i // 32, ox + i % 32] = c['beh'][i]
+            geom[oz + i // 32, ox + i % 32] = bool(c['tex_top'][i])
+        attrs, pr, plates = H.land(ext, c['land'])
+        for mid, pos, rot in pr:
+            props.append((rm_names.get(mid, ''), ox + pos[0] / H.TILE_UNITS + 16.0, oz + pos[2] / H.TILE_UNITS + 16.0, rot[1]))
+    open_ = (~block & geom) | np.vectorize(lambda b: 'WARP' in b or 'DOOR' in b)(behg)
+    jj, kk = np.nonzero(open_)
+    if not len(jj):
+        return None
+    j0, j1, k0, k1 = jj.min(), jj.max(), kk.min(), kk.max()
+    y0 = float(np.median(hh[open_]))
+    quads = {floor_m: [], wall_m: []}
+    for j in range(j0, j1 + 1):
+        for k in range(k0, k1 + 1):
+            quads[floor_m].append(([(k, y0, j), (k + 1, y0, j), (k + 1, y0, j + 1), (k, y0, j + 1)], (0, 1, 0)))
+    # the back wall (north) and the two side walls, faces inward; the camera side stays open, as Let's Go's rooms
+    quads[wall_m].append(([(k0, y0, j0), (k1 + 1, y0, j0), (k1 + 1, y0 + ROOM_H, j0), (k0, y0 + ROOM_H, j0)], (0, 0, 1)))
+    quads[wall_m].append(([(k0, y0, j0), (k0, y0, j1 + 1), (k0, y0 + ROOM_H, j1 + 1), (k0, y0 + ROOM_H, j0)], (1, 0, 0)))
+    quads[wall_m].append(([(k1 + 1, y0, j0), (k1 + 1, y0, j1 + 1), (k1 + 1, y0 + ROOM_H, j1 + 1), (k1 + 1, y0 + ROOM_H, j0)], (-1, 0, 0)))
+    rel = '%s/room.glb' % key
+    _glb(os.path.join(out, rel), quads)
+    mats = {floor_m: tmats[floor_m], wall_m: tmats[wall_m]}
+    decor, n_f = [], {}
+    for name, x, z, rot in props:
+        ids = next((ids for pat, ids in FURN if re.search(pat, name)), None)
+        if not ids:
+            continue
+        pid = ids[n_f.get(name, 0) % len(ids)]
+        n_f[name] = n_f.get(name, 0) + 1
+        pc = kit['pieces'].get(pid)
+        if not pc:
+            continue
+        frel = '%s/kit/%s.glb' % (region, pid)
+        src, dst = os.path.join(kit_dir, pc['glb']), os.path.join(out, frel)
+        if not os.path.isfile(dst):
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            import shutil
+            shutil.copy(src, dst)
+        import glb_read
+        for pr_ in glb_read.load(src).values():
+            mt = pr_['mat']
+            if mt in kit['materials']:
+                mats[mt] = kit['materials'][mt]
+        decor.append({'file': frel, 'at': [round(x, 2), round(y0, 2), round(z, 2)], 'rot': round(-rot, 1), 'model': pid})
+    # walk grid: HGSS's own blocked bits
+    S = int(1 / C.WALK_CELL)
+    walk = np.kron(open_.astype(np.uint8), np.ones((S, S), np.uint8))
+    hgt = np.full(walk.shape, y0, np.float16)
+    m = L['maps'][mname]
+    texts = C.map_texts(hg, code)
+    staff = {p.get('action'): p for p in tm.get('people', []) if p.get('action')}
+    people = []
+    for o in m.get('objects', []):
+        sid = C.script_no(o.get('scriptId'))
+        lines = texts.get(sid, [])
+        tmm = re.match(r'std_trainer\((TRAINER_\w+)\)', str(o.get('scriptId', '')))
+        tr = trainers.get(tmm.group(1)) if (tmm and o.get('type') == 1) else None
+        if tr:
+            lines = tr['lines'] or ['...']
+        sp = o.get('spriteId', '')
+        act = 'heal' if 'NURSE' in sp else 'shop' if ('CLERK' in sp or 'FSCLERK' in sp) and 'shop' in staff else None
+        if not lines and not act:
+            continue
+        if sp.startswith(C.STORY_SPRITES):
+            continue
+        x, z = o['x'] - c0 * 32 + 0.5, o['z'] - r0 * 32 + 0.5
+        heading = {0: 180.0, 1: 0.0, 2: -90.0, 3: 90.0}.get(o.get('facingDirection', 1), 0.0)
+        if act and act in staff:
+            pp = dict(staff[act], pos=[round(x, 2), y0, round(z, 2)], heading=heading)
+            if lines:
+                pp['lines'] = lines
+            people.append(pp)
+            continue
+        mdl = None
+        for key_, subs in C.PEOPLE:
+            if key_ in sp:
+                mdl = next((ch for s_ in subs for ch in charas if s_ in ch), None)
+                if mdl:
+                    break
+        mdl = mdl or next((ch for ch in charas if 'man' in ch), charas[0])
+        pp = {'pos': [round(x, 2), y0, round(z, 2)], 'heading': heading, 'model': 'chara/%s.glb' % mdl,
+              'role': sp.replace('SPRITE_', '').lower(), 'lines': lines}
+        if tr:
+            pp['role'] = 'trainer'
+            pp['trainer'] = {'id': tr['id'], 'name': tr['name'], 'team': tr['team'],
+                             'prize': 20 * max(lv for _, lv in tr['team']), 'sight': float(o.get('param0') or 0),
+                             'source': 'pokeheartgold %s object %s' % (code, o.get('id'))}
+            pp['champion_only'] = False
+            pp['lose'] = tr['lose']
+            pp['after'] = tr['after']
+        people.append(pp)
+    doors = []
+    for i, w in enumerate(m['warps']):
+        gx, gz = w['x'] - c0 * 32, w['z'] - r0 * 32
+        arr = None
+        for dx, dz in ((0, -1), (0, 1), (1, 0), (-1, 0)):        # arrive one tile into the room (north first)
+            jj_, kk_ = gz + dz, gx + dx
+            if 0 <= jj_ < H_ and 0 <= kk_ < W and not block[jj_, kk_]:
+                arr = [kk_ + 0.5, y0, jj_ + 0.5]
+                break
+        doors.append({'pos': [gx + 0.5, y0, gz + 0.5], 'rot': [0.0, 0.0, 0.0], 'floor': 0, 'warp': i,
+                      'hgss_dest': w.get('header'), 'anchor': w.get('anchor', 0), 'arrive': arr or [gx + 0.5, y0, gz + 0.5]})
+    rmj = {'name': key.split('/')[-1], 'interior': True, 'pieces': [{'file': rel}], 'doors': doors, 'decor': decor,
+           'people': people, 'spots': [], 'signs': [], 'instances': {},
+           'walk': {'origin': [0.0, 0.0], 'cell': C.WALK_CELL, 'w': W * S, 'h': H_ * S, 'walk': C.b64z(walk),
+                    'height': C.b64z(hgt)},
+           'light': {}, 'materials': mats, 'hgss': mname, 'style': 'interior', 'template': tpl}
+    return key, rmj
+
+
+def interior_maps(man):
+    """HGSS interiors: maps on their own matrix that aren't dungeons (houses, Centers, Marts, Gyms, labs, gatehouses)."""
+    return sorted(n for n, v in man.items() if v.get('matrix') not in (0, None) and not style_of(n)
+                  and not re.search(r'(EMBEDDED_TOWER|SINJOH|UNION$|BATTLE_|SAFARI_ZONE_(?!GATE)|POKEATHLON|RADIO_TOWER_[2-5])', n))
+
+
 def main():
     ext, hg, kit_dir, out, region = sys.argv[1:6]
-    only = set(sys.argv[6:])
+    only = set(a for a in sys.argv[6:] if not a.startswith('--'))
     man = json.load(open(os.path.join(ext, 'MANIFEST.json')))['maps']
     beh = H.behaviours(hg)
     codes = {n: c for n, c in H.map_names(hg).values()}
@@ -276,6 +463,19 @@ def main():
     charas = sorted(f[:-4] for f in os.listdir(os.path.join(out, 'chara')) if f.startswith('npc_') and f.endswith('.glb'))
     names = sorted(n for n in man if style_of(n) and (not only or n in only) and n in codes)
     built = {}
+    if '--interiors' in sys.argv or os.environ.get('INTERIORS'):
+        kit = json.load(open(os.path.join(kit_dir, 'kit', 'index.json')))
+        kit['pieces'] = {p['id']: p for p in kit['pieces']}
+        rm_names = {}
+        for f in os.listdir(os.path.join(ext, 'rooms')):
+            rm_names[int(f[:4])] = H.model_name(os.path.join(ext, 'rooms', f))
+        for n in interior_maps(man):
+            if (only and n not in only) or n not in codes:
+                continue
+            r = build_interior(ext, hg, kit_dir, out, region, n, man, beh, codes, spec, trainers, charas, kit, rm_names)
+            if r:
+                built[n] = r
+                print(n, 'interior', r[1]['template'], len(r[1]['decor']), 'furniture', len(r[1]['people']), 'people')
     for n in names:
         r = build(ext, hg, kit_dir, out, region, n, man, beh, codes, spec, trainers, charas)
         if r:
@@ -300,7 +500,8 @@ def main():
         rm['doors'] = keep
         rm['light'] = light
         json.dump(rm, open(os.path.join(out, key, 'map.json'), 'w'), separators=(',', ':'))
-    json.dump({n: {'key': key, 'song': SONG[built[n][1]['style']], 'exits': exits.get(n, [])} for n, (key, _) in built.items()},
+    json.dump({n: {'key': key, 'song': SONG.get(built[n][1]['style']) or SONG_ROOM.get(built[n][1].get('template'), 'lge_masara'),
+                   'exits': exits.get(n, [])} for n, (key, _) in built.items()},
               open(os.path.join(out, region, 'rooms', 'built.json'), 'w'), indent=1)
     print(len(built), 'maps built')
 

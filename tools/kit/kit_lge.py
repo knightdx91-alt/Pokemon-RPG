@@ -376,8 +376,62 @@ def single_trees(romfs, out, pieces=('area02/town001_00', 'area02/road001_00', '
     json.dump(idx, open(ip, 'w'), indent=0, separators=(',', ':'))
 
 
+def furniture(romfs, out):
+    """Let's Go's room furniture as kit pieces (kind 'furniture'): every bone named bm_<thing>_<n> in every Let's Go room
+    model (bin/field/model/<room>/<room>*_00.gfbmdl, textures from bin/archive/field/<room>.gfpak) cut with its subtree, the
+    first of each thing kept, moved to its own origin (bottom middle). Appended to kit/index.json."""
+    import glob
+    kd = os.path.join(out, 'kit')
+    idx = json.load(open(os.path.join(kd, 'index.json')))
+    have = {p['id'] for p in idx['pieces']}
+    W = F.Writer(out)
+    n_new = 0
+    for path in sorted(glob.glob(os.path.join(romfs, 'bin/field/model', '[tr]*', '*_00.gfbmdl'))):
+        room = os.path.basename(os.path.dirname(path))
+        pk_path = os.path.join(romfs, 'bin/archive/field', room + '.gfpak')
+        if not os.path.isfile(pk_path):
+            continue
+        texs = F.textures_from(la_gfpak.Pack(pk_path))
+        data = open(path, 'rb').read()
+        r = sv_fb.root(data)
+        bones = r.vec_table(9)
+        names = [b.string(0) or '' for b in bones]
+        par = [b.scalar(2, 'i', -1) for b in bones]
+        tmp = os.path.join(kd, '_probe.glb')
+        for i, nm in enumerate(names):
+            mm = re.match(r'^(bm_[a-z]+\d*)(_\d+)?$', nm)
+            if not mm:
+                continue
+            pid = 'furn_' + mm.group(1)[3:]
+            if pid in have:
+                continue
+            sub = subtree(par, i)
+            W.mats = {}
+            if not W.model(data, texs, tmp, bones=sub):
+                continue
+            lo, hi = F.model_bounds(tmp)
+            if max(hi[0] - lo[0], hi[2] - lo[2]) > 6.0 or (hi - lo).max() < 0.05:
+                continue                    # a whole wall / backdrop, or nothing
+            c = np.array([(lo[0] + hi[0]) / 2, lo[1], (lo[2] + hi[2]) / 2])
+            glb = 'kit/%s.glb' % pid
+            W.mats = {}
+            W.model(data, texs, os.path.join(out, glb), bones=sub, shift=-c)
+            for mn, m_ in W.mats.items():
+                idx['materials'].setdefault(mn, m_)
+            idx['pieces'].append({'id': pid, 'kind': 'furniture', 'src': room, 'bone': nm, 'glb': glb,
+                                  'size': [round(float(x), 2) for x in (hi - lo)], 'door': None, 'door_model': None})
+            have.add(pid)
+            n_new += 1
+    if os.path.exists(os.path.join(kd, '_probe.glb')):
+        os.remove(os.path.join(kd, '_probe.glb'))
+    json.dump(idx, open(os.path.join(kd, 'index.json'), 'w'), indent=0, separators=(',', ':'))
+    print(n_new, 'furniture pieces')
+
+
 if __name__ == '__main__':
-    if '--trees' in sys.argv:
+    if '--furniture' in sys.argv:
+        furniture(*[a for a in sys.argv[1:] if not a.startswith('--')][:2])
+    elif '--trees' in sys.argv:
         single_trees(*[a for a in sys.argv[1:] if not a.startswith('--')][:2])
     elif '--doors' in sys.argv:
         doors(*[a for a in sys.argv[1:] if not a.startswith('--')][:2])
