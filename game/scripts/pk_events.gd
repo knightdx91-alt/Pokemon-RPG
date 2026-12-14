@@ -322,7 +322,7 @@ func _hop(n, by: Vector3) -> void:
 	var node: Node3D = n.node
 	var a := node.position
 	var b := a + by
-	var tw := f.create_tween()
+	var tw: Tween = f.create_tween()
 	tw.tween_method(func(k: float):
 		if is_instance_valid(node):
 			node.position = a.lerp(b, k) + Vector3(0, sin(k * PI) * (0.5 + maxf(0.0, by.y) * 0.3), 0), 0.0, 1.0, 0.35)
@@ -343,12 +343,12 @@ func _reveal(role: String) -> void:
 	cl.layer = 3
 	f.add_child(cl)
 	cl.add_child(fl)
-	var tw := f.create_tween()
+	var tw: Tween = f.create_tween()
 	tw.tween_property(fl, "color:a", 1.0, 0.25)
 	await tw.finished
 	for mi in (n.node as Node).find_children("*", "MeshInstance3D", true, false):
 		(mi as MeshInstance3D).material_override = null
-	var tw2 := f.create_tween()
+	var tw2: Tween = f.create_tween()
 	tw2.tween_property(fl, "color:a", 0.0, 0.6)
 	await tw2.finished
 	cl.queue_free()
@@ -357,7 +357,7 @@ func _fall(n) -> void:
 	if n == null:
 		return
 	var node: Node3D = n.node
-	var tw := f.create_tween()
+	var tw: Tween = f.create_tween()
 	tw.tween_property(node, "rotation:x", -PI / 2.0, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tw.parallel().tween_property(node, "position:y", node.position.y + 0.15, 0.45)
 	await tw.finished
@@ -367,7 +367,7 @@ func _vanish(role: String) -> void:
 	if n == null:
 		return
 	var node: Node3D = n.node
-	var tw := f.create_tween()
+	var tw: Tween = f.create_tween()
 	tw.tween_property(node, "scale", node.scale * 0.01, 0.8)
 	await tw.finished
 	_drop(role)
