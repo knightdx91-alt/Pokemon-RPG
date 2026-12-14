@@ -6,11 +6,11 @@ extends Node
 ##
 ## Progress = "marks" (Save.data.story_marks): each event done adds "ev_<id>", items handed over add "key:<item>", a
 ## trainer beaten counts by its id, "badges:N" by the badge count, "champion" once Champion. A person or event with
-## `after` [marks] waits until all are there; with `until` [marks] it's gone once any is. story.json "rules"
-## {place: [{role, after, until}]} gates the places' own people the same way (one person per role: the lab's own rival
+## `need` [marks] waits until all are there; with `gone` [marks] it's gone once any is (not "after": trainers keep their
+## lines once beaten under that key). story.json "rules" {place: [{role, need, gone}]} gates the places' own people the same way (one person per role: the lab's own rival
 ## and Oak stand aside while the story's are on stage).
 ##
-## Event: {id, where (chunk id or room), trigger {"enter": true} | {"at": [x, z, r]} | {"talk": role}, after, until,
+## Event: {id, where (chunk id or room), trigger {"enter": true} | {"at": [x, z, r]} | {"talk": role}, need, gone,
 ## partner (dex), cast [{role, model, pos, heading, reuse}], steps [...]}. Steps:
 ##   ["say", role, [lines]]  ["sayg", role, [boy lines], [girl lines]]  ["choose", [options]]
 ##   ["ask", question, [answers], [steps for answer 0], [steps for answer 1] ...]  ["if", mark, [steps], [else steps]]  ["walk", role, [x, z]]  ["player", [x, z]]  ["face", role, target]
@@ -42,13 +42,13 @@ static func add_mark(s: String) -> void:
 		m.append(s)
 	Save.data["story_marks"] = m
 
-## A person / event whose `after` / `until` / partner rules say it's here now.
+## A person / event whose `need` / `gone` / partner rules say it's here now.
 static func ok(p: Dictionary) -> bool:
 	var m := marks()
-	for a in p.get("after", []):
+	for a in p.get("need", []):
 		if not m.has(String(a)):
 			return false
-	for u in p.get("until", []):
+	for u in p.get("gone", []):
 		if m.has(String(u)):
 			return false
 	if p.has("partner") and int(p.partner) != f_partner():
@@ -126,8 +126,8 @@ func run(ev: Dictionary) -> void:
 		if found == null:
 			var before: int = f.people.size()
 			var p: Dictionary = (c as Dictionary).duplicate(true)
-			p.erase("after")
-			p.erase("until")
+			p.erase("need")
+			p.erase("gone")
 			p["cast"] = true
 			f._add_person(place, p)
 			if f.people.size() > before:

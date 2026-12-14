@@ -2173,8 +2173,8 @@ git works).
   Let's Go's main_event_NNNN banks with their tokens kept (0x100:0 player, 0x100:1 / 0x1CD rival, 0x101:2 / 0x102:3 partner,
   0x101:4 the rival's Pokémon -> {PLAYER} {RIVAL} {PARTNER} {RIVALMON}). Let's Go runs each event from its own standalone AMX
   script with no place in it, so each event's place / trigger / spots are OURS. `scripts/pk_events.gd` (PkEvents): progress =
-  Save.data.story_marks ("ev_<id>", "key:<item>") + beaten trainer ids + "badges:N" + "champion"; a person / event with `after`
-  waits for all its marks, `until` = gone once any is there; story.json "rules" {place: [{role, at?, after, until}]} gate a
+  Save.data.story_marks ("ev_<id>", "key:<item>") + beaten trainer ids + "badges:N" + "champion"; a person / event with `need`
+  waits for all its marks, `gone` = gone once any is there; story.json "rules" {place: [{role, at?, need, gone}]} gate a
   place's own people (one person per role: the lab's own rival until 0030, Oak after it; the rooms whose own rival / Blue /
   Archer the story's stand in for are off). Steps: say, sayg (boy / girl lines), choose, ask, if, walk, player, face, battle
   (soft = losable, Let's Go's first rival battle), give (id or key-item name), mark, leave, remove, go, wait, sound.

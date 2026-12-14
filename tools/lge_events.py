@@ -150,7 +150,7 @@ def events(T, story, assets):
 
     # 0030: Route 1's edge. Oak comes out of the grass with his Pidgey and notices your partner. OURS: at Pallet's north
     # exit (Let's Go: he stops you there), then you go to the lab together.
-    ev.append({'id': '0030', 'where': 'town001', 'trigger': {'at': [20.5, 1.2, 2.2]}, 'after': [],
+    ev.append({'id': '0030', 'where': 'town001', 'trigger': {'at': [20.5, 1.2, 2.2]}, 'need': [],
                'cast': [{'role': 'doctor', 'model': OAK, 'pos': [20.5, 0.0, -7.0], 'heading': 0.0}],
                'steps': [say('doctor', T('0030', 'new_doctor_01', 'new_doctor_09')),
                          ['walk', 'doctor', [20.5, -0.6]],
@@ -158,7 +158,7 @@ def events(T, story, assets):
                                          'new_doctor_06', 'new_doctor_07')),
                          ['go', 't001r03', [6.0, 0.0, 9.0], 180.0]]})
     # 0050 + 0055: in the lab, the rival takes the other Pokémon; Oak gives you both a Pokédex.
-    both({'id': '0050', 'where': 't001r03', 'trigger': {'enter': True}, 'after': ['ev_0030'],
+    both({'id': '0050', 'where': 't001r03', 'trigger': {'enter': True}, 'need': ['ev_0030'],
           'cast': [{'role': 'doctor', 'model': OAK, 'pos': [6.35, 0.0, 3.66], 'heading': 0.0, 'reuse': True},
                    {'role': 'rival', 'model': RIVAL, 'pos': [7.8, 0.0, 5.4], 'heading': 270.0}]},
          lambda dex: [['player', [5.6, 6.2]],
@@ -173,7 +173,7 @@ def events(T, story, assets):
                       say('doctor', T('0055', 'doctor_08')),
                       ['walk', 'rival', [7.2, 9.6]]])
     # 0060: on your way out, the rival's first battle (you may lose it and carry on, as in Let's Go).
-    both({'id': '0060', 'where': 't001r03', 'trigger': {'at': [6.0, 9.6, 1.4]}, 'after': ['ev_0050'],
+    both({'id': '0060', 'where': 't001r03', 'trigger': {'at': [6.0, 9.6, 1.4]}, 'need': ['ev_0050'],
           'cast': [{'role': 'doctor', 'model': OAK, 'pos': [6.35, 0.0, 3.66], 'heading': 0.0, 'reuse': True},
                    {'role': 'rival', 'model': RIVAL, 'pos': [7.6, 0.0, 6.6], 'heading': 180.0}]},
          lambda dex: [say('rival', T('0060', 'rival_01')),
@@ -186,7 +186,7 @@ def events(T, story, assets):
                       say('doctor', T('0060', 'doctor_01', 'doctor_02')),
                       ['leave', 'rival']])
     # 0057: Mom's Town Map (talk to her once you have your Pokémon).
-    both({'id': '0057', 'where': 't001r01', 'trigger': {'talk': 'mother'}, 'after': ['ev_0060'],
+    both({'id': '0057', 'where': 't001r01', 'trigger': {'talk': 'mother'}, 'need': ['ev_0060'],
           'cast': [{'role': 'mother', 'model': model('tr0005_00_mother'), 'pos': [2.0, 0.0, 4.5], 'reuse': True}]},
          lambda dex: [say('mother', T('0057', 'mother_01', 'mother_02')),
                       say('', T('0057', P(dex, 'poke_01', 'poke_02'))),
@@ -194,14 +194,14 @@ def events(T, story, assets):
                       ['give', 'Town Map', 1, T('0057', 'sys_01')[0]],
                       say('mother', T('0057', 'mother_04'))])
     # 0100: Viridian's Poké Mart: the clerk's parcel for Oak.
-    ev.append({'id': '0100', 'where': 't002fs01', 'trigger': {'enter': True}, 'after': ['ev_0060'],
+    ev.append({'id': '0100', 'where': 't002fs01', 'trigger': {'enter': True}, 'need': ['ev_0060'],
                'cast': [{'role': 'clerk', 'model': model('tr0071_00_clerkm'), 'pos': [3.5, 0.0, 2.5], 'reuse': True}],
                'steps': [['player', [4.0, 4.6]],
                          say('clerk', T('0100', 'clerkm_01', 'clerkm_02')),
                          ['give', 'Parcel', 1, T('0100', 'sys_01')[0]],
                          say('clerk', T('0100', 'clerkm_03'))]})
     # 0110: Oak gets his parcel; the rival comes in; Razz Berries for both.
-    both({'id': '0110', 'where': 't001r03', 'trigger': {'enter': True}, 'after': ['ev_0100'],
+    both({'id': '0110', 'where': 't001r03', 'trigger': {'enter': True}, 'need': ['ev_0100'],
           'cast': [{'role': 'doctor', 'model': OAK, 'pos': [6.35, 0.0, 3.66], 'heading': 0.0, 'reuse': True},
                    {'role': 'rival', 'model': RIVAL, 'pos': [6.0, 0.0, 11.2], 'heading': 180.0}]},
          lambda dex: [['player', [5.6, 5.6]],
@@ -221,14 +221,14 @@ def events(T, story, assets):
                       say('doctor', T('0110', 'doctor_08')),
                       ['leave', 'rival']])
     # 0120: the rival's big sister's gift.
-    ev.append({'id': '0120', 'where': 't001r02', 'trigger': {'talk': 'sister'}, 'after': ['ev_0110'],
+    ev.append({'id': '0120', 'where': 't001r02', 'trigger': {'talk': 'sister'}, 'need': ['ev_0110'],
                'cast': [{'role': 'sister', 'model': model('tr0033_00_woman'), 'pos': [3.5, 0.0, 3.77], 'reuse': True}],
                'steps': [say('sister', T('0120', 'sister_01', 'sister_08', 'sister_09')),
                          ['give', 'Sportswear', 1, T('0120', 'sister_03')[0]],
                          say('sister', T('0120', 'sister_04', 'sister_06', 'sister_05'))]})
     # 0150: Route 22, the rival on the way to the League gate (Let's Go's teams P/ERIVAL_02).
     p22 = tr['TRID_PRIVAL_02']['pos']
-    both({'id': '0150', 'where': 'road022', 'trigger': {'at': [p22[0], p22[2], 6.0]}, 'after': ['ev_0110'],
+    both({'id': '0150', 'where': 'road022', 'trigger': {'at': [p22[0], p22[2], 6.0]}, 'need': ['ev_0110'],
           'cast': [{'role': 'rival', 'model': RIVAL, 'pos': p22, 'heading': 90.0}]},
          lambda dex: [say('rival', T('0150', 'rival_01', 'rival_02', 'rival_03', 'rival_04')),
                       ['battle', 'rival', tr['TRID_%sRIVAL_02' % P(dex, 'P', 'E')]['trainer']],
@@ -236,7 +236,7 @@ def events(T, story, assets):
                       ['leave', 'rival']])
     # 0160: Pewter, from the forest side.
     p3 = tr['TRID_PRIVAL_03']['pos']
-    both({'id': '0160', 'where': 'town003', 'trigger': {'at': [p3[0], p3[2], 6.0]}, 'after': ['ev_0110'],
+    both({'id': '0160', 'where': 'town003', 'trigger': {'at': [p3[0], p3[2], 6.0]}, 'need': ['ev_0110'],
           'cast': [{'role': 'rival', 'model': RIVAL, 'pos': p3, 'heading': 180.0}]},
          lambda dex: [say('rival', T('0160', 'rival_01', 'rival_02', 'rival_05')),
                       ['battle', 'rival', tr['TRID_%sRIVAL_03' % P(dex, 'P', 'E')]['trainer']],
@@ -246,7 +246,7 @@ def events(T, story, assets):
     gym3 = door_out(assets, 'town003', 't003gym')
     if gym3:
         ev.append({'id': '0170', 'where': 'town003', 'trigger': {'at': [gym3[0], gym3[2], 4.0]},
-                   'after': ['TRID_GYM01_01'],
+                   'need': ['TRID_GYM01_01'],
                    'cast': [{'role': 'green', 'model': BLUE, 'pos': [gym3[0] + 3.0, 0.0, gym3[2] + 1.5], 'heading': 270.0}],
                    'steps': [say('green', T('0170', 'green_01', 'green_02')),
                              ['choose', T('0170', 'select_01') + T('0170', 'select_02')],
@@ -258,7 +258,7 @@ def events(T, story, assets):
     # OURS: Let's Go's scientist stands by the Fossils; here by Jessie and James' spot, once they're beaten.
     jm = tr['TRID_WROCKETM_01']['pos']
     sci = near(os.path.join(assets, 'r004d01/'), jm[0] + 3.0, jm[2])
-    ev.append({'id': '0200', 'where': 'r004d01', 'trigger': {'at': [jm[0], jm[2], 4.0]}, 'after': ['TRID_WROCKETM_01'],
+    ev.append({'id': '0200', 'where': 'r004d01', 'trigger': {'at': [jm[0], jm[2], 4.0]}, 'need': ['TRID_WROCKETM_01'],
                'cast': [{'role': 'scientist', 'model': model('tr0054_00_scientist'), 'pos': sci, 'heading': 270.0}],
                'steps': [say('scientist', T('0200', 'scientist_01', 'scientist_05', 'scientist_06', 'scientist_02')),
                          ['ask', T('0200', 'sys_01')[0], ['Yes', 'No'],
@@ -266,7 +266,7 @@ def events(T, story, assets):
                           [['give', 'Helix Fossil', 1, T('0200', 'sys_03')[0]]]],
                          say('scientist', T('0200', 'scientist_03', 'scientist_04'))]})
     # 0320 + 0330: Bill's cottage (Route 25): Bill turned into a Pokémon, the Cell Separation System, the S.S. Ticket.
-    ev.append({'id': '0320', 'where': 'r025r01', 'trigger': {'enter': True}, 'after': [],
+    ev.append({'id': '0320', 'where': 'r025r01', 'trigger': {'enter': True}, 'need': [],
                'cast': [],
                'steps': [['sayg', '', T('0320', 'masaki_01', 'masaki_06', 'masaki_07', 'masaki_03', 'masaki_08'),
                           T('0320', 'masaki_01', 'masaki_06', 'masaki_02', 'masaki_03', 'masaki_08')],
@@ -279,7 +279,7 @@ def events(T, story, assets):
                          ['give', 'S.S. Ticket', 1, T('0330', 'sys_01')[0]],
                          say('', T('0330', 'masaki_03'))]})
     # 0430: the S.S. Anne's captain (Chop Down).
-    both({'id': '0430', 'where': captain_room(assets), 'trigger': {'talk': 'captain'}, 'after': [],
+    both({'id': '0430', 'where': captain_room(assets), 'trigger': {'talk': 'captain'}, 'need': [],
           'cast': []},
          lambda dex: [say('captain', T('0430', 'captain_01')),
                       say('', T('0430', 'sys_01', 'sys_03')),
@@ -291,17 +291,17 @@ def events(T, story, assets):
                       say('captain', T('0430', 'captain_05', 'captain_15', 'captain_06')),
                       ['mark', 'technique:chop']])
     # 0820: Mr. Fuji at the top of the Pokémon Tower, once Jessie and James are beaten there; 0830: the Poké Flute at home.
-    ev.append({'id': '0820', 'where': 't005r03', 'trigger': {'at': tower_top(assets, tr)}, 'after': ['TRID_WROCKETM_03'],
+    ev.append({'id': '0820', 'where': 't005r03', 'trigger': {'at': tower_top(assets, tr)}, 'need': ['TRID_WROCKETM_03'],
                'cast': [{'role': 'fuji', 'model': model('tr0007_00_fuji'), 'pos': fuji_spot(assets, tr), 'heading': 180.0}],
                'steps': [say('fuji', T('0820', 'fuji_02', 'fuji_03', 'fuji_04', 'fuji_05', 'fuji_06')),
                          ['leave', 'fuji']]})
-    ev.append({'id': '0830', 'where': 't005r01', 'trigger': {'talk': 'fuji'}, 'after': ['ev_0820'],
+    ev.append({'id': '0830', 'where': 't005r01', 'trigger': {'talk': 'fuji'}, 'need': ['ev_0820'],
                'cast': [],
                'steps': [say('fuji', T('0830', 'fuji_01')),
                          ['give', 'Poké Flute', 1, T('0830', 'sys_01')[0]],
                          say('fuji', T('0830', 'fuji_02'))]})
     # 1210: back in Pallet after Silph Co.: Oak, Blue and the rival in the lab; the Key Stone.
-    ev.append({'id': '1210', 'where': 't001r03', 'trigger': {'enter': True}, 'after': ['TRID_ROCKETBOSS_02'],
+    ev.append({'id': '1210', 'where': 't001r03', 'trigger': {'enter': True}, 'need': ['TRID_ROCKETBOSS_02'],
                'cast': [{'role': 'doctor', 'model': OAK, 'pos': [6.35, 0.0, 3.66], 'heading': 0.0, 'reuse': True},
                         {'role': 'green', 'model': BLUE, 'pos': [4.8, 0.0, 4.4], 'heading': 90.0},
                         {'role': 'rival', 'model': RIVAL, 'pos': [7.8, 0.0, 5.4], 'heading': 270.0}],
@@ -356,15 +356,15 @@ def fuji_spot(assets, tr):
 
 # The places' own people a story scene stands in for (one person per role): Let's Go keeps them for its event scripts.
 RULES = {
-    't001r03': [{'role': 'rival', 'until': ['ev_0030']},               # "Professor Oak isn't here" -> until he's back
-                {'role': 'doctor', 'after': ['ev_0030']}],             # Oak's out on Route 1 until 0030
-    't005r03': [{'role': 'rival', 'after': ['never']}],                # the story's rival (0510) stands in
-    't006r0302': [{'role': 'rival', 'after': ['never']}],              # the S.S. Anne rival = the story's (0420)
-    't002gym': [{'role': 'green', 'after': ['never']}],                # Blue at the Gym = the story's (1230)
-    'town002': [{'role': 'musashi', 'until': ['badges:1']}, {'role': 'kojiro', 'until': ['badges:1']}],
-    't002fs01': [{'role': 'trainer', 'after': ['never']}],             # an empty spot (no team, no lines)
-    't011r04': [{'role': 'rival', 'after': ['never']}, {'role': 'rocketcheif', 'after': ['never']}],  # = the story's
-    't010champ': [{'role': 'doctor', 'at': [214.0, 77.2], 'after': ['TRID_BIGFOUR04_01']}],  # Oak after Lance only
+    't001r03': [{'role': 'rival', 'gone': ['ev_0030']},               # "Professor Oak isn't here" -> until he's back
+                {'role': 'doctor', 'need': ['ev_0030']}],             # Oak's out on Route 1 until 0030
+    't005r03': [{'role': 'rival', 'need': ['never']}],                # the story's rival (0510) stands in
+    't006r0302': [{'role': 'rival', 'need': ['never']}],              # the S.S. Anne rival = the story's (0420)
+    't002gym': [{'role': 'green', 'need': ['never']}],                # Blue at the Gym = the story's (1230)
+    'town002': [{'role': 'musashi', 'gone': ['badges:1']}, {'role': 'kojiro', 'gone': ['badges:1']}],
+    't002fs01': [{'role': 'trainer', 'need': ['never']}],             # an empty spot (no team, no lines)
+    't011r04': [{'role': 'rival', 'need': ['never']}, {'role': 'rocketcheif', 'need': ['never']}],  # = the story's
+    't010champ': [{'role': 'doctor', 'at': [214.0, 77.2], 'need': ['TRID_BIGFOUR04_01']}],  # Oak after Lance only
 }
 
 # Story people's place in the story (lge_story.py put them all out at once): trainer id / once id -> after marks.
@@ -410,7 +410,7 @@ def main():
                     if GATES[gid] is None:
                         dropped += 1
                         continue                       # this scene is an event now
-                    p['after'] = GATES[gid]
+                    p['need'] = GATES[gid]
                 keep.append(p)
             ps[:] = keep
     json.dump(story, open(sp, 'w'), ensure_ascii=False)
