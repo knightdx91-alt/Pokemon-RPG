@@ -167,6 +167,14 @@ func _ready() -> void:
 	var ribbon := FieldPartyHud.new()      # Z-A's party ribbon, always on the field HUD (field_party_hud.gd)
 	ribbon.f = self
 	add_child(ribbon)
+	if PkNet.mode != "":                   # online (tools/pokemon/multiplayer.md): other players in this area
+		net = PkNet.new()
+		add_child(net)
+		remote = PkRemote.new()
+		add_child(remote)
+		remote.setup(self, net)
+		net.failed.connect(func(tx: String): _net_note(tx))
+		net.start(region, _net_state(true))
 	if key == "world":
 		await _stream(true)
 	else:
@@ -416,17 +424,23 @@ func _partner_ride(hero: Node3D) -> void:
 			lead = m0
 			break
 	var dex := int(lead.get("dex", 0))
+	var m := attach_partner(hero, dex)
+	if m != null:
+		partner = m
+
+## The partner (Pikachu / Eevee) on a trainer model's head / shoulder; also used for other players (pk_remote.gd).
+func attach_partner(hero: Node3D, dex: int) -> Node3D:
 	if not PARTNER_POINT.has(dex):
-		return
+		return null
 	var sk: Skeleton3D = null
 	for s in hero.find_children("*", "Skeleton3D", true, false):
 		if (s as Skeleton3D).find_bone(PARTNER_POINT[dex]) >= 0:
 			sk = s
 	if sk == null:
-		return
+		return null
 	var m := A.glb("chara/lge_partner_%03d.glb" % dex)
 	if m == null:
-		return
+		return null
 	for mi in m.find_children("*", "MeshInstance3D", true, false):
 		var mesh: Mesh = (mi as MeshInstance3D).mesh
 		for i in mesh.get_surface_count():
@@ -438,13 +452,13 @@ func _partner_ride(hero: Node3D) -> void:
 	# Let's Go's attachment code isn't decoded: with its motion as-is the partner hangs ~11 cm to the side and 5 cm behind
 	# the point (the motion's Waist offset), so the model is moved back over the head. OUR offset, set from renders.
 	m.position = PARTNER_NUDGE.get(dex, Vector3.ZERO)
-	partner = m
 	var aps := m.find_children("*", "AnimationPlayer", true, false)
 	if aps.size() > 0:
 		var ap: AnimationPlayer = aps[0]
 		if ap.has_animation("idle"):
 			ap.get_animation("idle").loop_mode = Animation.LOOP_LINEAR
 			ap.play("idle")
+	return m
 
 static var SOLID_RE := RegEx.create_from_string("(^|_)(floor|tile|bridge|roof|cliff)")
 func _material(scope: String, name: String, mats: Dictionary) -> ShaderMaterial:
@@ -897,6 +911,8 @@ func _physics_process(dt: float) -> void:
 	if not _ready_done:
 		return
 	_spin_step(dt)
+	if net != null:
+		net.send_state(_net_state())
 	if events != null and not _hopping:
 		events.tick()
 	if not _after_battle.is_empty() and battle == null and not _fading:
@@ -2919,3 +2935,50 @@ func _story_win(p: Dictionary) -> void:
 	if p.get("champion", false):
 		Save.data["champion"] = true
 	Save.save_game()
+
+# --- online (multiplayer part a: presence) --------------------------------------------------------------------------------
+
+var net: PkNet = null
+var remote: PkRemote = null
+
+## What other players see of you (sent through PkNet, which only sends changes).
+func _net_state(full := false) -> Dictionary:
+	var d := {"area": key, "p": [snappedf(pos.x, 0.01), snappedf(pos.y, 0.01), snappedf(pos.z, 0.01)],
+		"h": snappedf(heading, 0.01), "s": _state if _state != "" else "idle",
+		"mount": {"dex": _ride_dex, "kind": riding} if riding != "" and _ride_dex > 0 else null,
+		"partner": partner_dex() if partner != null and partner.visible else 0}
+	var fd := 0
+	var fs := false
+	if follower != null and follower.pm != null and follower.pm.visible:
+		fd = follower.dex
+		fs = bool(follower.mon.get("shiny", false))
+	d["follower"] = {"dex": fd, "shiny": fs} if fd > 0 else null
+	if full:
+		d["name"] = String(Save.data.get("name", "Trainer"))
+		d["gender"] = gender
+	return d
+
+func _net_note(tx: String) -> void:
+	push_warning("PkNet: " + tx)
+	if _box == null or not _box.visible:
+		_show_toast(tx)
+
+var _toast: Label = null
+func _show_toast(tx: String) -> void:
+	if _toast == null:
+		var cl := CanvasLayer.new()
+		cl.layer = 6
+		add_child(cl)
+		_toast = Label.new()
+		_toast.add_theme_font_size_override("font_size", 26)
+		_toast.add_theme_color_override("font_outline_color", Color(0.05, 0.08, 0.2))
+		_toast.add_theme_constant_override("outline_size", 8)
+		_toast.position = Vector2(24, 24)
+		_toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cl.add_child(_toast)
+	_toast.text = tx
+	_toast.visible = true
+	_toast.modulate.a = 1.0
+	var tw := create_tween()
+	tw.tween_interval(3.0)
+	tw.tween_property(_toast, "modulate:a", 0.0, 0.6)

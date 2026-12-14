@@ -1,0 +1,16 @@
+# The "Pokémon" app's multiplayer server (tools/pokemon/multiplayer.md). Deploy ONLY from this folder:
+#   cd server/pokemon-mp && npx wrangler deploy
+# Secrets (never in the repo): FAMILY_CODE_SHA256 = hex sha256 of the family code
+#   (npx wrangler secret put FAMILY_CODE_SHA256, run from this folder)
+name = "pokemon-mp"
+main = "src/index.js"
+compatibility_date = "2024-11-01"
+workers_dev = true
+
+[[durable_objects.bindings]]
+name = "WORLD"
+class_name = "World"
+
+[[migrations]]
+tag = "v1"
+new_classes = ["World"]
