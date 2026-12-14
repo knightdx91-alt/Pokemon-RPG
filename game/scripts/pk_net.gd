@@ -27,6 +27,10 @@ signal paired(d: Dictionary)           # {rid, kind, with, name, sid, first}
 signal team(ids: Array)
 signal unteam(ids: Array)
 signal chat(d: Dictionary)             # {id, name, text}
+signal trade_state(d: Dictionary)      # {sid, rev, mine, theirs, my_ok, their_ok}
+signal trade_done(d: Dictionary)       # {sid, give, get}
+signal trade_end(d: Dictionary)        # {sid, why}
+signal trade_bad(d: Dictionary)
 
 var ws := WebSocketPeer.new()
 var me := ""                       # my session id
@@ -165,6 +169,14 @@ func _on_msg(s: String) -> void:
 			unteam.emit(m.get("ids", []))
 		"chat":
 			chat.emit(m)
+		"trade_state":
+			trade_state.emit(m)
+		"trade_done":
+			trade_done.emit(m)
+		"trade_end":
+			trade_end.emit(m)
+		"trade_bad":
+			trade_bad.emit(m)
 
 ## Your own state; sent when it changed (at most 10 a second) and every 2 s.
 func send_state(d: Dictionary) -> void:
@@ -203,6 +215,16 @@ func leave_team() -> void:
 
 func say(text: String) -> void:
 	_send({"t": "chat", "text": text.left(140)})
+
+## Part (c): trades (pk_trade.gd).
+func trade_offer(sid: String, offer: Dictionary) -> void:
+	_send({"t": "trade", "sid": sid, "offer": offer})
+
+func trade_ok(sid: String, rev: int, yes: bool) -> void:
+	_send({"t": "trade_ok", "sid": sid, "rev": rev, "yes": yes})
+
+func trade_cancel(sid: String) -> void:
+	_send({"t": "trade_cancel", "sid": sid})
 
 func block(bid: String, on := true) -> void:
 	var c := cfg()

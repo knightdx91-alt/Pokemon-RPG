@@ -6,7 +6,7 @@
 
 const SERVERS = ["family", "open"];
 const REGIONS = ["world", "johto"];
-const MAX_MSG = 2048;            // bytes
+const MAX_MSG = 6144;            // bytes (a trade offer of 3 Pokémon fits)
 const RATE = 20;                 // messages a second, averaged over 2 s
 const LIMIT = 6000;
 const REQ_TTL = 30000;           // a request waits 30 s for an answer              // |coordinate| sanity bound (metres)
@@ -68,6 +68,49 @@ function cleanMount(m) {
 	if (!m || typeof m !== "object" || !Number.isInteger(m.dex) || m.dex < 1 || m.dex > 1025) return null;
 	const k = ["surf", "land", "fly"].includes(m.kind) ? m.kind : "land";
 	return { dex: m.dex, kind: k };
+}
+
+// A Pokémon offered in a trade: the save's own record, checked for sane values (the clients trust only what passes here).
+const STAT_KEYS = ["hp", "atk", "def", "spa", "spd", "spe"];
+function int(v, lo, hi) { return Number.isInteger(v) && v >= lo && v <= hi; }
+function cleanMonFull(p) {
+	if (!p || typeof p !== "object") return null;
+	if (!int(p.dex, 1, 1025) || !int(p.level, 1, 100) || !int(p.nature ?? 0, 0, 24) || !int(p.ability ?? 0, 0, 2)) return null;
+	if (!int(p.hp ?? 1, 0, 999) || !int(p.exp ?? 0, 0, 2000000) || !int(p.friendship ?? 70, 0, 255)) return null;
+	const ivs = p.ivs || {}, evs = p.evs || {};
+	let evsum = 0;
+	for (const k of STAT_KEYS) {
+		if (!int(ivs[k], 0, 31) || !int(evs[k] ?? 0, 0, 252)) return null;
+		evsum += evs[k] ?? 0;
+	}
+	if (evsum > 510) return null;
+	if (!Array.isArray(p.moves) || p.moves.length < 1 || p.moves.length > 4) return null;
+	for (const mv of p.moves) if (!mv || !int(mv.id, 1, 1000) || !int(mv.pp ?? 0, 0, 64)) return null;
+	if (p.held !== undefined && p.held !== null && !int(p.held, 1, 19999)) return null;
+	const nick = typeof p.nick === "string" ? p.nick.slice(0, 12) : "";
+	const out = { dex: p.dex, nick, level: p.level, exp: p.exp ?? 0, nature: p.nature ?? 0, ability: p.ability ?? 0,
+		ivs: Object.fromEntries(STAT_KEYS.map((k) => [k, ivs[k]])), evs: Object.fromEntries(STAT_KEYS.map((k) => [k, evs[k] ?? 0])),
+		moves: p.moves.map((mv) => ({ id: mv.id, pp: mv.pp ?? 0 })), shiny: p.shiny === true,
+		gender: ["male", "female", "none"].includes(p.gender) ? p.gender : "none", status: "", hp: p.hp ?? 1,
+		met: typeof p.met === "string" ? p.met.slice(0, 32) : "", met_level: int(p.met_level ?? 1, 1, 100) ? p.met_level ?? 1 : 1,
+		ball: int(p.ball ?? 4, 1, 30) ? p.ball ?? 4 : 4, friendship: p.friendship ?? 70, size: int(p.size ?? 128, 0, 255) ? p.size ?? 128 : 128 };
+	if (p.held) out.held = p.held;
+	if (typeof p.ot === "string") out.ot = p.ot.slice(0, 12);
+	return out;
+}
+function cleanOffer(o) {
+	if (!o || typeof o !== "object") return null;
+	const mons = Array.isArray(o.mons) ? o.mons : [];
+	if (mons.length > 3) return null;
+	const out = { mons: [], items: {} };
+	for (const p of mons) { const c = cleanMonFull(p); if (!c) return null; out.mons.push(c); }
+	const items = o.items && typeof o.items === "object" ? o.items : {};
+	if (Object.keys(items).length > 12) return null;
+	for (const [k, n] of Object.entries(items)) {
+		if (!/^\d{1,5}$/.test(k) || !int(n, 1, 999) || Number(k) >= 20000) return null;      // story items (20000+) never trade
+		out.items[k] = n;
+	}
+	return out;
 }
 
 function cleanArea(a) {
@@ -142,6 +185,9 @@ export class World {
 		if (m.t === "cancel") return this.cancel(ws, a, m);
 		if (m.t === "unteam") return this.unteam(ws, a);
 		if (m.t === "chat") return this.chat(ws, a, m);
+		if (m.t === "trade") return this.trade(ws, a, m);
+		if (m.t === "trade_ok") return this.tradeOk(ws, a, m);
+		if (m.t === "trade_cancel") return this.tradeEnd(m.sid, "cancelled", a.id);
 		ws.serializeAttachment(a);
 	}
 
@@ -248,7 +294,7 @@ export class World {
 		this.send(ws, { t: "sent", rid, to: b.id, kind: m.kind });
 	}
 
-	ans(ws, a, m) {
+	async ans(ws, a, m) {
 		ws.serializeAttachment(a);
 		if (typeof m.rid !== "string") return;
 		for (const [w2, b] of this.players()) {
@@ -261,6 +307,9 @@ export class World {
 				ws.serializeAttachment(a);
 				w2.serializeAttachment(b);
 				const sid = crypto.randomUUID().slice(0, 8);      // the session the pair shares (trade / battle, parts c-e)
+				if (kind === "trade") {
+					await this.state.storage.put("trade:" + sid, { ids: [a.id, b.id], offers: {}, ok: {}, at: Date.now() });
+				}
 				this.send(w2, { t: "paired", rid: m.rid, kind, with: a.id, name: a.name, sid, first: true });
 				this.send(ws, { t: "paired", rid: m.rid, kind, with: b.id, name: b.name, sid, first: false });
 				if (kind === "team") this.teamNote(a, b);
@@ -312,8 +361,80 @@ export class World {
 		}
 	}
 
-	async webSocketClose(ws) { this.gone(ws); }
-	async webSocketError(ws) { this.gone(ws); }
+	// --- part (c): trades. The DO keeps the trade (its storage), checks every offer, waits for both "ok" on the same
+	// offers and then sends both sides the result in one step; any change of offer resets both "ok".
+	async trade(ws, a, m) {
+		ws.serializeAttachment(a);
+		const tr = await this.state.storage.get("trade:" + m.sid);
+		if (!tr || !tr.ids.includes(a.id)) return;
+		const offer = cleanOffer(m.offer);
+		if (!offer) { this.send(ws, { t: "trade_bad", sid: m.sid, text: "That offer can't be traded." }); return; }
+		tr.offers[a.id] = offer;
+		tr.ok = {};
+		tr.rev = (tr.rev || 0) + 1;
+		await this.state.storage.put("trade:" + m.sid, tr);
+		this.tradeState(m.sid, tr);
+	}
+
+	async tradeOk(ws, a, m) {
+		ws.serializeAttachment(a);
+		const key = "trade:" + m.sid;
+		const tr = await this.state.storage.get(key);
+		if (!tr || !tr.ids.includes(a.id) || m.rev !== tr.rev) return;      // ok only for the offers you saw
+		tr.ok[a.id] = m.yes === true;
+		const [x, y] = tr.ids;
+		const ox = tr.offers[x] || { mons: [], items: {} }, oy = tr.offers[y] || { mons: [], items: {} };
+		const empty = (o) => o.mons.length === 0 && Object.keys(o.items).length === 0;
+		if (tr.ok[x] && tr.ok[y] && !(empty(ox) && empty(oy))) {
+			await this.state.storage.delete(key);
+			const [wx] = this.find(x), [wy] = this.find(y);
+			if (!wx || !wy) { this.tradeEndSend(m.sid, tr, "gone"); return; }
+			this.send(wx, { t: "trade_done", sid: m.sid, give: ox, get: oy });
+			this.send(wy, { t: "trade_done", sid: m.sid, give: oy, get: ox });
+			return;
+		}
+		await this.state.storage.put(key, tr);
+		this.tradeState(m.sid, tr);
+	}
+
+	tradeState(sid, tr) {
+		for (const id of tr.ids) {
+			const [w] = this.find(id);
+			const other = tr.ids.find((i) => i !== id);
+			if (w) this.send(w, { t: "trade_state", sid, rev: tr.rev || 0, mine: tr.offers[id] || null,
+				theirs: tr.offers[other] || null, my_ok: !!tr.ok[id], their_ok: !!tr.ok[other] });
+		}
+	}
+
+	async tradeEnd(sid, why, by) {
+		if (typeof sid !== "string") return;
+		const tr = await this.state.storage.get("trade:" + sid);
+		if (!tr || (by && !tr.ids.includes(by))) return;
+		await this.state.storage.delete("trade:" + sid);
+		this.tradeEndSend(sid, tr, why);
+	}
+
+	tradeEndSend(sid, tr, why) {
+		for (const id of tr.ids) {
+			const [w] = this.find(id);
+			if (w) this.send(w, { t: "trade_end", sid, why });
+		}
+	}
+
+	async webSocketClose(ws) { await this.goneTrades(ws); this.gone(ws); }
+	async webSocketError(ws) { await this.goneTrades(ws); this.gone(ws); }
+
+	async goneTrades(ws) {
+		const a = ws.deserializeAttachment();
+		if (!a || !a.id) return;
+		const all = await this.state.storage.list({ prefix: "trade:" });
+		for (const [key, tr] of all) {
+			if (tr.ids.includes(a.id) || Date.now() - tr.at > 3600000) {
+				await this.state.storage.delete(key);
+				this.tradeEndSend(key.slice(6), tr, "gone");
+			}
+		}
+	}
 
 	gone(ws) {
 		const a = ws.deserializeAttachment();

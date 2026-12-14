@@ -67,6 +67,18 @@ numbers finite and inside the map's range, strings short, enums known.
 - Team: both get `paired kind team`, everyone in the area `team {ids}`; `unteam` / a teammate leaving -> `unteam {ids}`.
 - `chat {text}` -> everyone in the area (incl. you) `chat {id, name, text}`.
 
+## Part (c) protocol: trades
+- Accepting a trade request makes a trade record in the DO's storage ("trade:<sid>": ids, offers, ok, rev).
+- `trade {sid, offer: {mons: [up to 3 full Pokémon records], items: {id: count}}}`: checked (cleanOffer / cleanMonFull:
+  species 1-1025, level 1-100, IVs 0-31, EVs 0-252 and 510 in all, 1-4 known-range moves, held item, nature, ...; at
+  most 12 kinds of item, no story items 20000+), stored, both confirmations cleared, `rev` raised; both get
+  `trade_state {sid, rev, mine, theirs, my_ok, their_ok}`. A refused offer = `trade_bad`.
+- `trade_ok {sid, rev, yes}`: counts only for the offers of that `rev`. Both yes (and not both empty) -> the record is
+  deleted and each gets `trade_done {sid, give, get}` in the same step; each app removes what it gave, adds what it got
+  and saves. `trade_cancel` or either side leaving -> `trade_end {sid, why}`, nothing changes.
+- App rules (pk_trade.gd): the partner Pokémon and Key / story items can't go on the table; you always keep one Pokémon
+  able to battle; a received Pokémon keeps its trainer ("ot") and is marked "traded"; a full party sends it to the box.
+
 ## Client (Godot)
 - `scripts/pk_net.gd` (PkNet): WebSocketPeer, hello, sending own state, signals `joined / moved / left / welcome / failed`.
   Static `mode` ("" offline, "family", "open"), `code` (kept only in memory unless the user ticks "remember on this

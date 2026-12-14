@@ -198,8 +198,13 @@ func _on_paired(d: Dictionary) -> void:
 	elif kind == "battle":
 		f._show_toast("%s accepted: battle!" % nm)
 	else:
-		f._show_toast("%s accepted: trade!" % nm)
+		var tr := PkTrade.new()                  # part (c): the trade table (pk_trade.gd)
+		tr.setup(f, net, String(d.get("sid", "")), nm)
+		f.add_child(tr)
+		trade = tr
 	paired.emit(d)
+
+var trade: PkTrade = null
 
 func _on_team(ids: Array) -> void:
 	for i in ids:
