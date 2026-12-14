@@ -2191,5 +2191,17 @@ git works).
   "follower"); land ride = alongside; Sea Skim: Water types / swimmers swim beside, others ride behind you (real height
   <= 1 m) or float; flying: Flying / Levitate fly beside (their own walk / run motions), others ride behind; hidden in
   battles and when it IS your ride (`_ride_dex`). Let's Go's follow code is in its exefs (not backed up): numbers OURS.
+- On-screen actions (kanto_actions, 14 Dec 2026): event steps poke (a Pokémon on stage: sleep / ghost (gas shader) / up
+  options), hop, reveal (white flash, gas cleared), fall (a person tips over flat: OURS, no faint motion), vanish, partner
+  (the rider hops off / back on), together (steps at once). Cast spots stay 2.4 m+ from an `at` trigger unless 'free'.
+  pk_field SOLID_RE: floor / tile / bridge / roof / cliff materials are never cut out (Bill's floor: a wear mask).
+  A room with no outside door arrives by its first door. PkMaterial MODES must list every Let's Go shader family: an unknown
+  one draws MAGENTA (FieldRockShader02 / FieldCliffShader02 were missing in caves).
+- Centers (center_hotfix): people with action heal / shop / train talk from COUNTER_REACH 2.9 m; `_ensure_nurse` adds
+  t003pc01's nurse to any Center room without one (route / Johto / Sevii Centers had none). Playtest 197.
+- Party ribbon (both apps): `scripts/field_party_hud.gd` (FieldPartyHud) = Z-A's hud/hud_pokelist_00 bottom left, always on
+  in the field; ▲ / ▼ marks, L / R, Q / E or a tap on a slot change the lead (and the follower); hidden while the field's
+  `hud_hidden()` is true (menus, talk, scenes, battles, fades). Playtest 198. `tools/check_scripts.gd` (run by
+  check_scenes.sh) compiles every script: scripts loaded late (PkEvents) slipped past the scene check once.
 - Playtest 193 (blackout, no Center), 194 (opening events + one rival / one Oak), 195 (follower). The test marks every
   event done at the start so the other steps aren't interrupted. pk_tour TOUR_MARKS="ev_0030,..." shows a story moment.
