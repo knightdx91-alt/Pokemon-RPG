@@ -708,10 +708,12 @@ func _process(dt: float) -> bool:
 		160:  # the story: every Gym Leader / Elite Four / Champion stands on walkable floor in their room
 			if not note.has("rooms"):
 				SV.data["beaten"] = []       # earlier steps beat everyone in Mt. Moon / Victory Road; story people leave once beaten
+				load("res://scripts/pk_events.gd").all_on = true     # every story person, whatever the story's progress
 				note.rooms = ["t003gym", "t004gym", "t006gym", "t007gym", "t008gym", "t011gym", "t009gym", "t002gym", "r004d01",
 					"t007r08", "t005r03", "t011r04", "r023d01", "t010champ"]
 				note.ri = 0
 			if note.ri >= note.rooms.size():
+				load("res://scripts/pk_events.gd").all_on = false
 				next_to(163)
 			elif t > 0.5:
 				var r: String = note.rooms[note.ri]

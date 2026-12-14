@@ -49,7 +49,11 @@ static func add_mark(s: String) -> void:
 	Save.data["story_marks"] = m
 
 ## A person / event whose `need` / `gone` / partner rules say it's here now.
+static var all_on := false        # tests only: every story person shows whatever the progress (pk_playtest step 160)
+
 static func ok(p: Dictionary) -> bool:
+	if all_on and not p.has("partner"):
+		return true
 	var m := marks()
 	for a in p.get("need", []):
 		if not m.has(String(a)):
