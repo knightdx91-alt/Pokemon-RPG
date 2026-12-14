@@ -1,6 +1,7 @@
 # The "Pokémon" app's multiplayer server (tools/pokemon/multiplayer.md). Deploy ONLY from this folder:
 #   cd server/pokemon-mp && npx wrangler deploy
-# Secrets (never in the repo): FAMILY_CODE_SHA256 = hex sha256 of the family code
+# Secrets (never in the repo): FAMILY_CODE (the code itself; dashboard -> Settings -> Variables and Secrets) or
+#   FAMILY_CODE_SHA256 (its hex sha256)
 #   (npx wrangler secret put FAMILY_CODE_SHA256, run from this folder)
 name = "pokemon-mp"
 main = "src/index.js"
