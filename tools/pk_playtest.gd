@@ -1311,9 +1311,10 @@ func _process(dt: float) -> bool:
 				if F.battle != null and t > 2.0:
 					F.battle._end("win")
 				if F._box != null and F._box.visible:
-					if not note.eshot and (note.ei % 6 == 0) and F.events.running:
-						note.eshot = true
-						_shot("/tmp/lge/ev_%s.png" % String(e.id))
+					note.epage = int(note.get("epage", 0)) + 1
+					var want := ["0182", "0340", "0520", "0690", "0715", "0800", "0805", "0890", "0010", "0110"]
+					if want.has(String(e.id)) and F.events.running and note.epage in [2, 5, 9, 14]:
+						_shot("/tmp/lge/ev_%s_%d.png" % [String(e.id), int(note.epage)])
 					tap_through(1)
 				var done: bool = (SV.data.get("story_marks", []) as Array).has("ev_" + String(e.id))
 				if done and not F.events.running:
@@ -1321,6 +1322,7 @@ func _process(dt: float) -> bool:
 					note.ei += 1
 					note.erase("ego")
 					note.erase("etalk")
+					note.erase("epage")
 				elif t > 60.0:
 					say(false, "event %s in %s plays to its end (running %s, pos %s, key %s)" % [e.id, e.where, str(F.events.running), str(F.pos), F.key])
 					note.ei += 1

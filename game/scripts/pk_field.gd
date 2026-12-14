@@ -823,6 +823,9 @@ func _room_arrival(room: String, from_area := "", dz := -1.0) -> Vector3:
 				best = d
 		if best != null:
 			return Vector3(best.pos[0], 0, best.pos[2] + 1.3 * signf(dz if dz != 0.0 else -1.0))
+		var ds: Array = j.get("doors", [])
+		if not ds.is_empty():          # no way outside (the Rocket Hideout): open floor by its first door, not (0, 0)
+			return open_spot(j, Vector3(float(ds[0].pos[0]), 0, float(ds[0].pos[2])))
 	return Vector3.ZERO
 
 ## Out of a room through an exit into `area`: the world door of this room in that area nearest `near` (a gate has one
