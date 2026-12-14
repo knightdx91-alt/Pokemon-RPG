@@ -15,13 +15,19 @@ extends Node
 ##   ["say", role, [lines]]  ["sayg", role, [boy lines], [girl lines]]  ["choose", [options]]
 ##   ["ask", question, [answers], [steps for answer 0], [steps for answer 1] ...]  ["if", mark, [steps], [else steps]]  ["walk", role, [x, z]]  ["player", [x, z]]  ["face", role, target]
 ##   ["battle", role, trainer]  ["give", item id | name, count, line]  ["mark", name]  ["leave", role]  ["remove", role]
-##   ["go", place, [x, y, z], heading]  ["wait", seconds]  ["sound", name]
+##   ["go", place, [x, y, z], heading]  ["wait", seconds]  ["sound", name]  ["hide", role]  ["show", role]
 ## role "player" = you; target = a role, "player" or [x, z].
 
 var f                       # the field (pk_field.gd)
 var running := false
 var _cast := {}             # role -> person dict (field.people entry)
 var _soft := false          # an event battle you may lose and carry on (Let's Go's first rival battle)
+
+## Saves from before the story events (no "story_marks" at all) are past the opening: it doesn't replay for them.
+const OPENING := ["ev_0010", "ev_0030", "ev_0050", "ev_0060", "ev_0057", "ev_0100", "ev_0110", "ev_0120"]
+static func migrate() -> void:
+	if not Save.data.has("story_marks"):
+		Save.data["story_marks"] = OPENING.duplicate()
 
 static func marks() -> Array:
 	var m: Array = (Save.data.get("story_marks", []) as Array).duplicate()
@@ -71,6 +77,9 @@ static func person_ok(story: Dictionary, place: String, p: Dictionary) -> bool:
 			if not ok(r):
 				return false
 	return true
+
+func _ready() -> void:
+	migrate()
 
 func tick() -> void:
 	if running or f._busy or f._fading or f.battle != null:
@@ -213,6 +222,10 @@ func _steps(steps: Array) -> void:
 				await f.get_tree().create_timer(float(s[1])).timeout
 			"sound":
 				f.se(String(s[1]))
+			"hide", "show":                # off stage / on stage (someone calling from downstairs, then coming up)
+				var n5 = _cast.get(String(s[1]))
+				if n5 != null and is_instance_valid(n5.node):
+					(n5.node as Node3D).visible = op == "show"
 
 func _drop(role: String) -> void:
 	var n = _cast.get(role)

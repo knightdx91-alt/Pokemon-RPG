@@ -148,6 +148,21 @@ def events(T, story, assets):
     def P(dex, pika, eevee):
         return pika if dex == 25 else eevee
 
+    # 0010: the morning in your room: the rival calls from downstairs, comes up the stairs to you, talks, goes off to the
+    # lab. Spots OURS: the top of your house's stairs (its door at (67.5, 1.7)) and beside your bed.
+    ev.append({'id': '0010', 'where': 't001r01', 'trigger': {'enter': True}, 'need': [], 'gone': ['ev_0030'],
+               'cast': [{'role': 'rival', 'model': RIVAL, 'pos': [67.5, 0.0, 2.3], 'heading': 180.0}],
+               'steps': [['hide', 'rival'],
+                         say('', T('0010', 'rival_04')),
+                         ['sound', 'lge_stairs'],
+                         ['show', 'rival'],
+                         ['walk', 'rival', [66.3, 4.6]],
+                         ['face', 'player', 'rival'],
+                         say('rival', T('0010', 'rival_05', 'rival_01', 'rival_08', 'rival_02', 'rival_06', 'rival_07',
+                                        'rival_03')),
+                         ['walk', 'rival', [67.5, 2.3]],
+                         ['sound', 'lge_stairs'],
+                         ['remove', 'rival']]})
     # 0030: Route 1's edge. Oak comes out of the grass with his Pidgey and notices your partner. OURS: at Pallet's north
     # exit (Let's Go: he stops you there), then you go to the lab together.
     ev.append({'id': '0030', 'where': 'town001', 'trigger': {'at': [20.5, 1.2, 2.2]}, 'need': [],

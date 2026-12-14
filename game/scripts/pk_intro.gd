@@ -345,9 +345,10 @@ func _run() -> void:
 	await _fade_to(1.0, 0.8)
 	Save.new_game(pname, gender, rival, partner, false)
 	Save.data["location"] = {"scene": "pk_field", "inside": "t001r01", "name": "Your house"}
+	Save.data["story_marks"] = []          # a new story: the morning (event 0010, pk_events.gd) plays in your room
 	Save.save_game()
 	var f = load("res://scripts/pk_field.gd")
-	f.start = {"gender": gender, "map": "t001r01", "arrive": BED, "heading": 0.0, "say": _morning}
+	f.start = {"gender": gender, "map": "t001r01", "arrive": BED, "heading": 0.0}
 	get_tree().change_scene_to_file("res://scenes/pk_field.tscn")
 
 
