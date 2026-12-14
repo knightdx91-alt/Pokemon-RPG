@@ -157,6 +157,12 @@ func _ready() -> void:
 		_arrived = pos
 		heading = float(s.get("heading", 0.0))
 	_build()
+	events = PkEvents.new()
+	events.f = self
+	add_child(events)
+	follower = PkFollower.new()
+	follower.f = self
+	add_child(follower)
 	if key == "world":
 		await _stream(true)
 	else:
@@ -399,9 +405,13 @@ func _partner_ride(hero: Node3D) -> void:
 	var party: Array = Save.data.get("party", [])
 	if party.is_empty():
 		return
-	var lead: Dictionary = party[0]
+	var lead := {}
+	for m0 in party:                 # your partner rides you whenever it's in the party and able (owner, 14 Dec 2026:
+		if int(m0.get("dex", 0)) == partner_dex() and int(m0.get("hp", 1)) > 0:     # another lead follows on foot)
+			lead = m0
+			break
 	var dex := int(lead.get("dex", 0))
-	if not PARTNER_POINT.has(dex) or int(lead.get("hp", 1)) <= 0:
+	if not PARTNER_POINT.has(dex):
 		return
 	var sk: Skeleton3D = null
 	for s in hero.find_children("*", "Skeleton3D", true, false):
@@ -873,6 +883,8 @@ func _physics_process(dt: float) -> void:
 	if not _ready_done:
 		return
 	_spin_step(dt)
+	if events != null and not _hopping:
+		events.tick()
 	if not _after_battle.is_empty() and battle == null and not _fading:
 		var ab: Array = _after_battle
 		_after_battle = []
@@ -1234,6 +1246,9 @@ func _sign_ahead(fwd: Vector2) -> Dictionary:
 func _add_person(parent: Node3D, p: Dictionary) -> void:
 	if not p.has("model"):
 		return                    # a bare Let's Go spot nobody has been placed on yet (towns past Route 1)
+	_load_story()
+	if not PkEvents.person_ok(_story, String(parent.name), p):
+		return                    # not at this point of the story (pk_events.gd: after / until, story.json rules)
 	if bool(p.get("champion_only", false)) and not bool(Save.data.get("champion", false)):
 		return                    # Let's Go's Master Trainers come out once you're Champion (tools/lge_people.py)
 	var n := A.glb(String(p.model))
@@ -1271,6 +1286,8 @@ func _names() -> Array:
 
 func _fill(t: String) -> String:
 	var nm := _names()
+	var pd := partner_dex()                    # Let's Go's text names your partner and the one the rival took
+	t = t.replace("{PARTNER}", "Pikachu" if pd == 25 else "Eevee").replace("{RIVALMON}", "Eevee" if pd == 25 else "Pikachu")
 	return gendered(t.replace("{PLAYER}", nm[0]).replace("{RIVAL}", nm[1]), String(Save.data.get("gender", "boy")))
 
 ## Let's Go's text carries both words where the player's gender changes them ("my boygirl", "hiser", "young manlady"):
@@ -1319,6 +1336,8 @@ func _people_tick(dt: float) -> void:
 func _talk(n: Dictionary) -> void:
 	if _busy:
 		return
+	if events != null and events.talked(n):
+		return                    # this talk starts a story event (pk_events.gd)
 	var p: Dictionary = n.data
 	var tr: Dictionary = p.get("trainer", {})
 	var lines: Array = p.get("lines", [])
@@ -1340,6 +1359,8 @@ func _talk(n: Dictionary) -> void:
 	player.rotation.y = heading
 	_talk_with = n.node
 	_npc_anim(n, "speak")
+	if String(p.get("role", "")) == "follower" and follower != null:
+		follower.react()
 	await _say(lines)
 	_npc_anim(n, "idle")
 	_talk_with = null
@@ -1949,8 +1970,10 @@ var _seat_up := 0.0
 var _ride_tilt := 0.0               # degrees: other flyers lean forward into a flying line (their hover stands upright; OURS)
 
 ## Get on `mon` ("surf" / "land" / "fly"): loads its model and puts you on it. False when the model can't be had.
+var _ride_dex := 0               # the Pokémon you ride (the follower doesn't show twice, pk_follower.gd)
 func _mount(mon: Dictionary, kind: String) -> bool:
 	var dex := int(mon.get("dex", 0))
+	_ride_dex = dex
 	var path: String = await ModelCache.fetch(ModelCache.key_for(dex))
 	if path == "" or not is_inside_tree():
 		return false
@@ -2348,6 +2371,8 @@ func _technique_actor(mon: Dictionary, spot: Vector3, face: float, motion: Strin
 ## the battle to close (it frees its nodes), see _physics_process.
 var _after_battle := []
 func blackout() -> void:
+	if events != null and events.soft_loss():
+		return                    # Let's Go's first rival battle: lose it and the story carries on where you stand
 	var tw := create_tween()
 	tw.tween_property(_fade, "color:a", 1.0, 0.5)
 	await tw.finished
@@ -2363,9 +2388,11 @@ func blackout() -> void:
 			if near != Vector3.INF:
 				spot = open_spot(j, near)
 	if spot == Vector3.INF:
+		# No Center yet: your house, downstairs, just inside the front door (owner, 14 Dec 2026: (5, 5) put you inside
+		# Mom's table, whose middle is walkable in Let's Go's grid; open_spot now only takes floor reachable from a door).
 		room = "t001r01"
 		var j2 = JSON.parse_string(FileAccess.get_file_as_string(A.path(room + "/map.json")))
-		spot = open_spot(j2, Vector3(5.0, 0, 5.0)) if typeof(j2) == TYPE_DICTIONARY else Vector3(5.0, 0, 5.0)
+		spot = open_spot(j2, Vector3(4.0, 0, 6.5)) if typeof(j2) == TYPE_DICTIONARY else Vector3(4.0, 0, 6.5)
 	_after_battle = [room, spot]
 
 ## The walkable point of a room / chunk (its map.json "walk") nearest `near` with 0.5 m of walkable floor all round.
@@ -2378,6 +2405,7 @@ static func open_spot(m: Dictionary, near: Vector3) -> Vector3:
 	var cell := float(w.cell)
 	var g := Marshalls.base64_to_raw(String(w.walk)).decompress(cw * ch, FileAccess.COMPRESSION_DEFLATE)
 	var r := int(ceil(0.5 / cell))
+	var reach := _reachable(m, g, cw, ch, cell)
 	var best := Vector3.INF
 	var bd := INF
 	for j in range(r, ch - r):
@@ -2387,7 +2415,7 @@ static func open_spot(m: Dictionary, near: Vector3) -> Vector3:
 			var d := Vector2(x - near.x, z - near.z).length()
 			if d >= bd or d > 8.0:
 				continue
-			var ok := true
+			var ok := reach.is_empty() or reach[j * cw + i] == 1
 			for dj in range(-r, r + 1):
 				for di in range(-r, r + 1):
 					if g[(j + dj) * cw + i + di] != 1:
@@ -2399,6 +2427,49 @@ static func open_spot(m: Dictionary, near: Vector3) -> Vector3:
 				bd = d
 				best = Vector3(x, 0, z)
 	return best if best != Vector3.INF else near
+
+## Walkable cells joined to one of the map's doors (flood fill from the walkable cell nearest each door, within 2 m), so
+## a spot is never inside furniture whose outline alone blocks the grid (a table's middle). Empty = no doors (keep all).
+static func _reachable(m: Dictionary, g: PackedByteArray, cw: int, ch: int, cell: float) -> PackedByteArray:
+	var w: Dictionary = m.walk
+	var out := PackedByteArray()
+	var stack: Array[int] = []
+	out.resize(cw * ch)
+	for d in m.get("doors", []):
+		var dp: Array = d.get("pos", [])
+		if dp.size() < 3:
+			continue
+		var bi := -1
+		var bd := 2.0
+		var ci := int((float(dp[0]) - float(w.origin[0])) / cell)
+		var cj := int((float(dp[2]) - float(w.origin[1])) / cell)
+		var k := int(ceil(2.0 / cell))
+		for j in range(maxi(cj - k, 0), mini(cj + k + 1, ch)):
+			for i in range(maxi(ci - k, 0), mini(ci + k + 1, cw)):
+				if g[j * cw + i] == 1:
+					var dd := Vector2(i - ci, j - cj).length() * cell
+					if dd < bd:
+						bd = dd
+						bi = j * cw + i
+		if bi >= 0 and out[bi] == 0:
+			out[bi] = 1
+			stack.append(bi)
+	if stack.is_empty():
+		return PackedByteArray()
+	while not stack.is_empty():
+		var c: int = stack.pop_back()
+		var ci2 := c % cw
+		var cj2 := c / cw
+		for o in [[1, 0], [-1, 0], [0, 1], [0, -1]]:
+			var ni: int = ci2 + o[0]
+			var nj: int = cj2 + o[1]
+			if ni < 0 or nj < 0 or ni >= cw or nj >= ch:
+				continue
+			var n := nj * cw + ni
+			if out[n] == 0 and g[n] == 1:
+				out[n] = 1
+				stack.append(n)
+	return out
 
 ## Pokémon models keep their own materials (Shield's and Scarlet's): nothing to swap here.
 ## The field has no ambient light (Let's Go's toon shader carries its own shadow colour), so a Pokémon's side away from
@@ -2669,6 +2740,46 @@ func _notification(what: int) -> void:
 # Let's Go's own teams, spots and lines; Badges in Save.data.badges (names, in the order won); locked doors. ----------------
 
 var _story := {}
+var events: PkEvents          # Let's Go's Kanto story events (pk_events.gd)
+var follower: PkFollower      # the lead Pokémon walking with you (pk_follower.gd)
+
+## Whether you stand inside an outdoor chunk's bounds (world/index.json).
+func _in_chunk(id: String) -> bool:
+	if key != "world":
+		return false
+	var c: Dictionary = (index.get("chunks", {}) as Dictionary).get(id, {})
+	var b: Array = c.get("bounds", [])
+	return b.size() == 4 and pos.x >= float(b[0]) and pos.x <= float(b[2]) and pos.z >= float(b[1]) and pos.z <= float(b[3])
+
+## Where a story person walks off to: the nearest door of the place, else 6 m on from where they stand.
+func _leave_point(from: Vector3) -> Vector3:
+	var best := Vector3.INF
+	for d in _doors():
+		var dp := Vector3(float(d.pos[0]), 0, float(d.pos[2]))
+		if best == Vector3.INF or dp.distance_to(from) < best.distance_to(from):
+			best = dp
+	if best == Vector3.INF or best.distance_to(from) > 30.0:
+		best = from + Vector3(0, 0, 6.0)
+	return best
+
+## A place's people again after an event: the story moved on, so some come, some go.
+func _refresh_people(place: String) -> void:
+	if not chunks.has(place):
+		return
+	var node: Node3D = chunks[place].node
+	for n in people.duplicate():
+		if is_instance_valid(n.node) and n.node.get_parent() == node:
+			people.erase(n)
+			n.node.queue_free()
+	for p in (chunks[place].data as Dictionary).get("people", []):
+		_add_person(node, p)
+	for p in (_story.get("world", {}) as Dictionary).get(place, []):
+		if _story_ok(p):
+			_add_person(node, p)
+	if place == key:
+		for p in (_story.get("rooms", {}) as Dictionary).get(key, []):
+			if _story_ok(p):
+				_add_person(node, p)
 
 func _load_story() -> void:
 	if _story.is_empty() and FileAccess.file_exists(A.path("story.json")):

@@ -54,6 +54,8 @@ func _process(_dt: float) -> bool:
 		if (sv.data.get("party", []) as Array).is_empty():
 			sv.new_game("Red", "boy", "Trace", 133, false)
 		load("res://scripts/pk_assets.gd").offline = true      # the local conversion, not the published files
+		if OS.get_environment("TOUR_MARKS") != "":           # story progress to show ("ev_0030,ev_0050"; pk_events.gd)
+			sv.data["story_marks"] = Array(OS.get_environment("TOUR_MARKS").split(","))
 		var scr = load("res://scripts/pk_field.gd")
 		scr.start = {"gender": "girl" if room != "" else "boy"}
 		if OS.get_environment("TOUR_REGION") != "":        # a composed region (johto ...) instead of Kanto

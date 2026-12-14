@@ -1,0 +1,315 @@
+class_name PkEvents
+extends Node
+## Let's Go's Kanto story events, run on the field (owner, 14 Dec 2026: "Kanto's story events must run"). The events are
+## data (story.json "events", written by tools/lge_events.py from Let's Go's own story text banks main_event_NNNN, in
+## the game's order); this node starts each when its place and progress match, and plays its steps.
+##
+## Progress = "marks" (Save.data.story_marks): each event done adds "ev_<id>", items handed over add "key:<item>", a
+## trainer beaten counts by its id, "badges:N" by the badge count, "champion" once Champion. A person or event with
+## `after` [marks] waits until all are there; with `until` [marks] it's gone once any is. story.json "rules"
+## {place: [{role, after, until}]} gates the places' own people the same way (one person per role: the lab's own rival
+## and Oak stand aside while the story's are on stage).
+##
+## Event: {id, where (chunk id or room), trigger {"enter": true} | {"at": [x, z, r]} | {"talk": role}, after, until,
+## partner (dex), cast [{role, model, pos, heading, reuse}], steps [...]}. Steps:
+##   ["say", role, [lines]]  ["sayg", role, [boy lines], [girl lines]]  ["choose", [options]]
+##   ["ask", question, [answers], [steps for answer 0], [steps for answer 1] ...]  ["if", mark, [steps], [else steps]]  ["walk", role, [x, z]]  ["player", [x, z]]  ["face", role, target]
+##   ["battle", role, trainer]  ["give", item id | name, count, line]  ["mark", name]  ["leave", role]  ["remove", role]
+##   ["go", place, [x, y, z], heading]  ["wait", seconds]  ["sound", name]
+## role "player" = you; target = a role, "player" or [x, z].
+
+var f                       # the field (pk_field.gd)
+var running := false
+var _cast := {}             # role -> person dict (field.people entry)
+var _soft := false          # an event battle you may lose and carry on (Let's Go's first rival battle)
+
+static func marks() -> Array:
+	var m: Array = (Save.data.get("story_marks", []) as Array).duplicate()
+	m.append_array(Save.data.get("beaten", []))
+	m.append("badges:%d" % (Save.data.get("badges", []) as Array).size())
+	for i in (Save.data.get("badges", []) as Array).size():
+		m.append("badges:%d" % i)
+	if Save.data.get("champion", false):
+		m.append("champion")
+	return m
+
+static func has_mark(s: String) -> bool:
+	return marks().has(s)
+
+static func add_mark(s: String) -> void:
+	var m: Array = Save.data.get("story_marks", [])
+	if not m.has(s):
+		m.append(s)
+	Save.data["story_marks"] = m
+
+## A person / event whose `after` / `until` / partner rules say it's here now.
+static func ok(p: Dictionary) -> bool:
+	var m := marks()
+	for a in p.get("after", []):
+		if not m.has(String(a)):
+			return false
+	for u in p.get("until", []):
+		if m.has(String(u)):
+			return false
+	if p.has("partner") and int(p.partner) != f_partner():
+		return false
+	return true
+
+static func f_partner() -> int:
+	var c: Array = Save.data.get("caught", [])        # as pk_field.partner_dex(): your first Pokémon
+	return int(c[0]) if not c.is_empty() else 133
+
+## A place's own person (map.json / chunk people) under story.json "rules".
+static func person_ok(story: Dictionary, place: String, p: Dictionary) -> bool:
+	if p.get("cast", false):
+		return true                        # an event's own cast: on stage for the scene
+	if not ok(p):
+		return false
+	for r in (story.get("rules", {}) as Dictionary).get(place, []):
+		if String(r.get("role", "")) == String(p.get("role", "")) and (not r.has("at") or \
+				Vector2(float(p.pos[0]) - float(r.at[0]), float(p.pos[2]) - float(r.at[1])).length() < 0.6):
+			if not ok(r):
+				return false
+	return true
+
+func tick() -> void:
+	if running or f._busy or f._fading or f.battle != null:
+		return
+	for ev in f._story.get("events", []):
+		var w := String(ev.get("where", ""))
+		if not f.chunks.has(w) or has_mark("ev_" + String(ev.id)) or not ok(ev):
+			continue
+		var t: Dictionary = ev.get("trigger", {})
+		if t.has("at"):
+			var a: Array = t.at
+			if Vector2(f.pos.x - float(a[0]), f.pos.z - float(a[1])).length() > float(a[2]):
+				continue
+		elif t.get("enter", false):
+			if w != f.key and not f._in_chunk(w):
+				continue
+		else:
+			continue                       # talk triggers start from _talk (talked())
+		run(ev)
+		return
+
+## You talked to `n` (a field.people entry): an event waiting on that role here starts instead. True if one did.
+func talked(n: Dictionary) -> bool:
+	if running:
+		return false
+	var place := String((n.node as Node3D).get_parent().name)
+	for ev in f._story.get("events", []):
+		var t: Dictionary = ev.get("trigger", {})
+		if String(t.get("talk", "")) == "" or String(t.talk) != String(n.data.get("role", "")):
+			continue
+		if String(ev.get("where", "")) != place or has_mark("ev_" + String(ev.id)) or not ok(ev):
+			continue
+		_cast[String(t.talk)] = n
+		run(ev)
+		return true
+	return false
+
+func run(ev: Dictionary) -> void:
+	running = true
+	f._busy = true
+	f._play("idle")
+	var place: Node3D = f.chunks[String(ev.where)].node
+	for c in ev.get("cast", []):
+		var role := String(c.role)
+		if _cast.has(role):
+			continue
+		var found = null
+		if c.get("reuse", false):
+			for n in f.people:
+				if String(n.data.get("role", "")) == role and n.node.get_parent() == place:
+					found = n
+					break
+		if found == null:
+			var before: int = f.people.size()
+			var p: Dictionary = (c as Dictionary).duplicate(true)
+			p.erase("after")
+			p.erase("until")
+			p["cast"] = true
+			f._add_person(place, p)
+			if f.people.size() > before:
+				found = f.people[f.people.size() - 1]
+		if found != null:
+			_cast[role] = found
+	await _steps(ev.get("steps", []))
+	add_mark("ev_" + String(ev.id))
+	Save.save_game()
+	_cast = {}
+	f._refresh_people(String(ev.where))
+	running = false
+	f._busy = false
+
+func _steps(steps: Array) -> void:
+	for s in steps:
+		if not f.is_inside_tree():
+			return
+		var op := String(s[0])
+		match op:
+			"say":
+				var n = _cast.get(String(s[1]))
+				if n != null:
+					_face(n, "player")
+					_face_player_to(n)
+					f._npc_anim(n, "speak")
+					f._talk_with = n.node
+				f._busy = false
+				await f._say(s[2])
+				f._busy = true
+				f._talk_with = null
+				if n != null:
+					f._npc_anim(n, "idle")
+			"sayg":                       # boy / girl versions of the lines (Let's Go has both: "pal" / "lady")
+				var g := String(Save.data.get("gender", "boy"))
+				await _steps([["say", s[1], s[2] if g != "girl" else s[3]]])
+			"choose":
+				var m := ZaMenu.open_list(f, s[1], "")
+				await m.closed
+			"ask":                        # a question with answers, each with its own steps
+				f._busy = false
+				await f._say([s[1]])
+				f._busy = true
+				var m2 := ZaMenu.open_list(f, s[2], "")
+				await m2.closed
+				var pick: int = maxi(0, m2.picked)
+				if pick + 3 < s.size():
+					await _steps(s[pick + 3])
+			"if":                         # ["if", mark, steps when it's there, steps when not]
+				await _steps(s[2] if has_mark(String(s[1])) else s[3])
+			"walk":
+				await _walk(_cast.get(String(s[1])), Vector3(float(s[2][0]), 0, float(s[2][1])))
+			"player":
+				await _walk_player(Vector3(float(s[1][0]), 0, float(s[1][1])))
+			"face":
+				var n2 = _cast.get(String(s[1]))
+				if n2 != null:
+					_face(n2, s[2])
+				elif String(s[1]) == "player" and _cast.has(String(s[2])):
+					_face_player_to(_cast[String(s[2])])
+			"battle":
+				var n3 = _cast.get(String(s[1]))
+				if n3 != null:
+					await _battle(n3, s[2], s.size() > 3 and bool(s[3]))
+			"give":
+				await _give(s[1], int(s[2]), String(s[3]) if s.size() > 3 else "")
+			"mark":
+				add_mark(String(s[1]))
+			"leave":
+				var n4 = _cast.get(String(s[1]))
+				if n4 != null:
+					var away: Vector3 = f._leave_point(n4.node.position)
+					await _walk(n4, away)
+					_drop(String(s[1]))
+			"remove":
+				_drop(String(s[1]))
+			"go":
+				var at: Array = s[2]
+				add_mark("ev_going")
+				f._go(String(s[1]), Vector3(float(at[0]), float(at[1]), float(at[2])), deg_to_rad(float(s[3])) if s.size() > 3 else 0.0)
+				return
+			"wait":
+				await f.get_tree().create_timer(float(s[1])).timeout
+			"sound":
+				f.se(String(s[1]))
+
+func _drop(role: String) -> void:
+	var n = _cast.get(role)
+	if n == null:
+		return
+	_cast.erase(role)
+	f.people.erase(n)
+	if is_instance_valid(n.node):
+		n.node.queue_free()
+
+func _face(n: Dictionary, target) -> void:
+	var to := Vector2.ZERO
+	var q: Vector3 = n.node.position
+	if typeof(target) == TYPE_STRING and String(target) == "player":
+		to = Vector2(f.pos.x - q.x, f.pos.z - q.z)
+	elif typeof(target) == TYPE_STRING and _cast.has(String(target)):
+		var o: Vector3 = _cast[String(target)].node.position
+		to = Vector2(o.x - q.x, o.z - q.z)
+	elif typeof(target) == TYPE_ARRAY:
+		to = Vector2(float(target[0]) - q.x, float(target[1]) - q.z)
+	if to.length() > 0.01:
+		n.node.rotation.y = atan2(to.x, to.y)
+
+func _face_player_to(n: Dictionary) -> void:
+	var q: Vector3 = n.node.position
+	var to := Vector2(q.x - f.pos.x, q.z - f.pos.z)
+	if to.length() > 0.01:
+		f.heading = atan2(to.x, to.y)
+		f.player.rotation.y = f.heading
+
+func _walk(n, to: Vector3) -> void:
+	if n == null:
+		return
+	var node: Node3D = n.node
+	f._npc_anim(n, "walk")
+	while is_instance_valid(node) and Vector2(node.position.x - to.x, node.position.z - to.z).length() > 0.08:
+		var dt: float = node.get_physics_process_delta_time()
+		var d := Vector2(to.x - node.position.x, to.z - node.position.z)
+		var step := minf(d.length(), 2.4 * dt)
+		var v := d.normalized() * step
+		node.rotation.y = atan2(d.x, d.y)
+		node.position = Vector3(node.position.x + v.x, f.height_at(node.position.x + v.x, node.position.z + v.y), node.position.z + v.y)
+		await f.get_tree().physics_frame
+	if is_instance_valid(node):
+		f._npc_anim(n, "idle")
+
+func _walk_player(to: Vector3) -> void:
+	f._play("walk")
+	while Vector2(f.pos.x - to.x, f.pos.z - to.z).length() > 0.08:
+		var dt: float = f.get_physics_process_delta_time()
+		var d := Vector2(to.x - f.pos.x, to.z - f.pos.z)
+		var v := d.normalized() * minf(d.length(), 2.6 * dt)
+		f.heading = atan2(d.x, d.y)
+		f.pos = Vector3(f.pos.x + v.x, f.height_at(f.pos.x + v.x, f.pos.z + v.y), f.pos.z + v.y)
+		f._arrived = f.pos
+		await f.get_tree().physics_frame
+	f._play("idle")
+
+func _battle(n: Dictionary, tr: Dictionary, soft: bool) -> void:
+	_soft = soft
+	f._play("idle")
+	var b = RtBattle.begin_trainer(f, (tr as Dictionary).duplicate(true), n.node)
+	f.battle = b
+	var res: Array = [""]
+	b.finished.connect(func(r: String): res[0] = r)
+	while res[0] == "" and f.is_inside_tree():
+		await f.get_tree().process_frame
+	f.battle = null
+	_soft = false
+	if res[0] == "win":
+		var bt: Array = Save.data.get("beaten", [])
+		if not bt.has(String(tr.id)):
+			bt.append(String(tr.id))
+		Save.data["beaten"] = bt
+	add_mark(("won_" if res[0] == "win" else "lost_") + String(tr.id))
+	f.update_music()
+
+## A battle you may lose here (Let's Go lets you lose the first rival battle and carries on): no trip home.
+func soft_loss() -> bool:
+	return running and _soft
+
+func _give(item, count: int, line: String) -> void:
+	var id := -1
+	if typeof(item) == TYPE_FLOAT or typeof(item) == TYPE_INT:
+		id = int(item)
+	if id > 0:
+		var bag: Dictionary = Save.data.get("bag", {})
+		bag[str(id)] = int(bag.get(str(id), 0)) + count
+		Save.data["bag"] = bag
+	else:
+		add_mark("key:" + String(item))          # key items (Parcel, Pokédex, Town Map, S.S. Ticket ...) live as marks
+		var ki: Array = Save.data.get("key_items", [])
+		if not ki.has(String(item)):
+			ki.append(String(item))
+		Save.data["key_items"] = ki
+	f.se("lge_heal")
+	if line != "":
+		f._busy = false
+		await f._say([line])
+		f._busy = true

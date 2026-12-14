@@ -62,6 +62,12 @@ func _process(dt: float) -> bool:
 		MU = root.get_node("Music")
 		SV.new_game("Red", "boy", "Trace", 133, false)
 		SV.data["location"] = {"scene": "pk_field", "inside": "", "name": "Pallet Town"}
+		var sj = JSON.parse_string(FileAccess.get_file_as_string(load("res://scripts/pk_assets.gd").dir() + "story.json"))
+		var done := []                     # the story events are tested in 194; the other steps start past them
+		for e in (sj.get("events", []) if typeof(sj) == TYPE_DICTIONARY else []):
+			done.append("ev_" + String(e.id))
+		SV.data["story_marks"] = done
+		note.all_marks = done
 		load("res://scripts/pk_assets.gd").offline = true      # the local conversion, not the published files
 		var scr = load("res://scripts/pk_field.gd")
 		scr.start = {"gender": "boy"}
@@ -1082,7 +1088,7 @@ func _process(dt: float) -> bool:
 				var scr = load("res://scripts/pk_field.gd")
 				scr.start = {"gender": "boy", "map": "world", "region": "world"}
 				reload_current_scene()
-				next_to(11)
+				next_to(193)
 			elif t > 60.0:
 				Input.action_release("ui_up")
 				Input.action_release("ui_down")
@@ -1090,6 +1096,229 @@ func _process(dt: float) -> bool:
 					SV2.data.party = note.party
 				say(false, "Sea voyage: stuck (key %s, region %s, pos %s, surfing %s, busy %s, fading %s, hop %s, stick %s, ahead %s)" % [F.key, F.region_name(), str(F.pos), str(F.surfing),
 					str(F._busy), str(F._fading), str(F._hopping), str(root.get_node("TouchControls").vector()), str(F.walkable(F.pos.x, F.pos.z - 0.5))] + " chunks %d idx %s loading %s" % [F.chunks.size(), str((F.index.get("chunks", {}) as Dictionary).has("sevii_sea_-21_5")), str(F._loading.keys())])
+				next_to(11)
+		193:  # a blackout before you've ever been in a Pokémon Center: your house, on open floor you can walk from (owner,
+			# 14 Dec 2026: it put you inside Mom's table, whose middle is walkable in Let's Go's grid)
+			if not note.has("b0"):
+				if F._ready_done and t > 1.0:
+					note.b0 = true
+					SV.data["pk_last_pc"] = ""
+					F.blackout()
+			elif F.key == "t001r01" and F._ready_done and t > 2.0:
+				var p: Vector3 = F.pos
+				var open := true
+				for dx in [-0.4, 0.0, 0.4]:
+					for dz in [-0.4, 0.0, 0.4]:
+						if not F.walkable(p.x + dx, p.z + dz):
+							open = false
+				var reach: PackedByteArray = load("res://scripts/pk_field.gd")._reachable(F.map, _grid(F.map), int(F.map.walk.w), int(F.map.walk.h), float(F.map.walk.cell))
+				var ci := int((p.x - float(F.map.walk.origin[0])) / float(F.map.walk.cell))
+				var cj := int((p.z - float(F.map.walk.origin[1])) / float(F.map.walk.cell))
+				var joined := reach.size() > 0 and reach[cj * int(F.map.walk.w) + ci] == 1
+				say(open and joined, "a blackout with no Center visited: your house, on open floor joined to the door (%s)" % str(p))
+				var before: Vector3 = F.pos
+				Input.action_press("ui_down")
+				note.walk_t = 0.0
+				note.before = before
+				next_to(1931)
+			elif t > 20.0:
+				say(false, "a blackout with no Center visited lands in your house (key %s)" % F.key)
+				next_to(194)
+		1931:  # ...and you can walk from there
+			if t > 0.8:
+				Input.action_release("ui_down")
+				say(F.pos.distance_to(note.before) > 0.5, "...and you can walk away from there (moved %.1f m)" % F.pos.distance_to(note.before))
+				next_to(194)
+		194:  # Let's Go's opening events: Oak on Route 1's edge, the lab (your partner, the rival's, the Pokédex), the rival's
+			# first battle on the way out; one rival and one Oak in the lab at every point
+			if not note.has("ev0"):
+				note.ev0 = true
+				SV.data["story_marks"] = []
+				SV.data["beaten"] = []
+				var scr = load("res://scripts/pk_field.gd")
+				scr.start = {"gender": "boy", "map": "t001r03", "arrive": [6.0, 0.0, 10.0], "heading": PI}
+				reload_current_scene()
+				t = 0.0
+			elif not note.has("ev_lab0") and F.key == "t001r03" and F._ready_done and t > 1.5:
+				note.ev_lab0 = true
+				var rivals := 0
+				var oaks := 0
+				for n in F.people:
+					var m := String(n.data.get("model", ""))
+					rivals += 1 if m.ends_with("rival.glb") else 0
+					oaks += 1 if m.ends_with("doctor.glb") else 0
+				say(rivals == 1 and oaks == 0, "before the story starts: the lab has one rival waiting and no Oak (rivals %d, Oaks %d)" % [rivals, oaks])
+				var scr = load("res://scripts/pk_field.gd")
+				scr.start = {"gender": "boy", "map": "world", "pos": [20.5, 0.0, 6.0], "heading": PI}
+				reload_current_scene()
+				t = 0.0
+			elif note.has("ev_lab0") and not note.has("ev30") and F.key == "world" and F._ready_done and t > 2.0:
+				Input.action_press("ui_up")
+				if F.events.running:
+					Input.action_release("ui_up")
+					note.ev30 = true
+					t = 0.0
+				elif t > 12.0:
+					Input.action_release("ui_up")
+					say(false, "walking out of Pallet to the north starts Oak's scene (pos %s)" % str(F.pos))
+					next_to(11)
+			elif note.has("ev30") and not note.has("ev50"):
+				tap_through()
+				if F.key == "t001r03" and F._ready_done and F.events.running:
+					note.ev50 = true
+					var m30: bool = SV.data.story_marks.has("ev_0030")
+					say(m30, "Oak's Route 1 scene plays and takes you to the lab")
+					t = 0.0
+				elif t > 30.0:
+					say(false, "Oak's Route 1 scene takes you to the lab (key %s, running %s)" % [F.key, str(F.events.running)])
+					next_to(11)
+			elif note.has("ev50") and not note.has("ev50d"):
+				if F.events.running:
+					var rivals := 0
+					var oaks := 0
+					for n in F.people:
+						var m := String(n.data.get("model", ""))
+						rivals += 1 if m.ends_with("rival.glb") else 0
+						oaks += 1 if m.ends_with("doctor.glb") else 0
+					note.most_r = maxi(int(note.get("most_r", 0)), rivals)
+					note.most_o = maxi(int(note.get("most_o", 0)), oaks)
+					tap_through()
+				else:
+					note.ev50d = true
+					say(SV.data.story_marks.has("ev_0050") and SV.data.story_marks.has("key:Pokédex"),
+						"in the lab: the rival takes the other Pokémon and Oak hands over the Pokédex")
+					say(int(note.most_r) == 1 and int(note.most_o) == 1, "...with one rival and one Oak on stage (rivals %d, Oaks %d)" % [int(note.most_r), int(note.most_o)])
+					put(6.0, 9.0, PI)
+					Input.action_press("ui_down")
+					t = 0.0
+			elif note.has("ev50d") and not note.has("ev60"):
+				if F.events.running:
+					Input.action_release("ui_down")
+					tap_through()
+					if F.battle != null:
+						note.ev60 = true
+						say(true, "on the way out the rival challenges you (Let's Go's first rival battle)")
+						F.battle._end("lose")
+				elif t > 8.0:
+					Input.action_release("ui_down")
+					say(false, "the rival's first battle starts on the way out (pos %s, marks %s, busy %s, fading %s, partner %d)" % [str(F.pos), str(SV.data.story_marks), str(F._busy), str(F._fading), 0])
+					next_to(11)
+			elif note.has("ev60") and not note.has("ev60d"):
+				tap_through()
+				if not F.events.running and F.battle == null:
+					note.ev60d = true
+					say(F.key == "t001r03" and SV.data.story_marks.has("ev_0060"),
+						"losing it, the story carries on in the lab, as in Let's Go (key %s)" % F.key)
+					var rivals := 0
+					for n in F.people:
+						rivals += 1 if String(n.data.get("model", "")).ends_with("rival.glb") else 0
+					say(rivals == 0, "...and the rival has left (%d in the lab)" % rivals)
+					SV.data["story_marks"] = note.all_marks
+					SV.data["beaten"] = []
+					var scr = load("res://scripts/pk_field.gd")
+					scr.start = {"gender": "boy", "map": "world", "region": "world"}
+					reload_current_scene()
+					next_to(195)
+				elif t > 30.0:
+					say(false, "the rival's first battle ends and the story carries on")
+					next_to(195)
+		195:  # the lead Pokémon follows you (Let's Go), the partner keeps riding; it surfs and flies with you too
+			if not note.has("fw"):
+				note.fw = true
+				note.fparty = SV.data.party
+				var partner_m = null
+				for m in SV.data.party:
+					if int(m.dex) == 133:
+						partner_m = m
+				note.fpartner = partner_m
+				SV.data.party = [SV.make_pokemon(1, 12)] + ([partner_m] if partner_m != null else [])
+				var scr = load("res://scripts/pk_field.gd")
+				scr.start = {"gender": "boy", "map": "world", "region": "world", "pos": [20.5, 0.0, 20.0], "heading": PI}
+				reload_current_scene()
+				t = 0.0
+			elif not note.has("fw1") and F.key == "world" and F._ready_done and t > 3.0:
+				var fo = F.follower
+				if fo.pm == null:
+					if t > 30.0:
+						say(false, "a lead that isn't your partner follows you (no model)")
+						next_to(11)
+					return false
+				note.fw1 = true
+				say(fo.dex == 1 and fo.pm.visible, "the lead (Bulbasaur) walks with you")
+				say(F.partner != null, "...and your partner still rides on you")
+				Input.action_press("ui_up")
+				t = 0.0
+			elif note.has("fw1") and not note.has("fw2") and t > 1.6:
+				Input.action_release("ui_up")
+				var fo = F.follower
+				var d: float = Vector2(fo.pm.position.x - F.pos.x, fo.pm.position.z - F.pos.z).length()
+				var behind: bool = (fo.pm.position - F.pos).dot(Vector3(sin(F.heading), 0, cos(F.heading))) < 0.0
+				say(d > 0.5 and d < 3.5 and behind, "...on your trail behind you (%.1f m)" % d)
+				_shot("/tmp/lge/flw_walk.png")
+				note.fw2 = true
+				t = 0.0
+			elif note.has("fw2") and not note.has("fw3") and t > 1.0:
+				note.fw3 = true
+				F._talk(F.follower.person)
+				say(F._box != null and F._box.visible, "you can talk to it")
+				tap_through()
+				SV.data.party = [SV.make_pokemon(7, 12), SV.make_pokemon(131, 30)] + ([note.fpartner] if note.fpartner != null else [])
+				var scr = load("res://scripts/pk_field.gd")
+				scr.start_surf = true
+				scr.start = {"gender": "boy", "map": "world", "region": "world", "pos": [-655.0, 0.0, 181.0], "heading": 0.0}
+				reload_current_scene()
+				t = 0.0
+			elif note.has("fw3") and not note.has("fw4") and F.key == "world" and F._ready_done and t > 4.0:
+				var fo = F.follower
+				if fo.pm == null and t < 30.0:
+					return false
+				note.fw4 = true
+				say(F.surfing and fo.pm != null and fo.mode() == "swim" and fo.pm.visible, "Sea Skim: a Water-type lead (Squirtle) swims beside you (%s)" % (fo.mode() if fo.pm else "none"))
+				_shot("/tmp/lge/flw_surf.png")
+				SV.data.party = [SV.make_pokemon(1, 12), SV.make_pokemon(131, 30)] + ([note.fpartner] if note.fpartner != null else [])
+				t = 0.0
+			elif note.has("fw4") and not note.has("fw5") and t > 2.5:
+				var fo = F.follower
+				if fo.dex != 1 and t < 20.0:
+					return false
+				note.fw5 = true
+				say(fo.mode() == "ride" and fo.pm.visible, "...a small land Pokémon (Bulbasaur) rides behind you instead (%s)" % fo.mode())
+				_shot("/tmp/lge/flw_surf_ride.png")
+				SV.data.party = [SV.make_pokemon(16, 20), SV.make_pokemon(6, 40)] + ([note.fpartner] if note.fpartner != null else [])
+				var scr = load("res://scripts/pk_field.gd")
+				scr.start = {"gender": "boy", "map": "world", "region": "world", "pos": [20.5, 0.0, 20.0], "heading": PI}
+				reload_current_scene()
+				t = 0.0
+			elif note.has("fw5") and not note.has("fw6") and F.key == "world" and F._ready_done and t > 3.0 and F.follower.pm != null:
+				note.fw6 = true
+				F._mount(SV.data.party[1], "fly")
+				t = 0.0
+			elif note.has("fw6") and not note.has("fw7") and t > 3.0:
+				note.fw7 = true
+				var fo = F.follower
+				say(F.riding == "fly" and fo.mode() == "fly" and fo.pm.visible and fo.pm.position.y > F.height_at(fo.pm.position.x, fo.pm.position.z) + 0.2,
+					"flying: a Flying-type lead (Pidgey) flies beside you (%s)" % fo.mode())
+				_shot("/tmp/lge/flw_fly.png")
+				F._unmount()
+				SV.data.party = [SV.make_pokemon(6, 40)] + ([note.fpartner] if note.fpartner != null else [])
+				t = 0.0
+			elif note.has("fw7") and not note.has("fw8") and t > 1.5 and F.follower.dex == 6:
+				note.fw8 = true
+				F._mount(SV.data.party[0], "fly")
+				t = 0.0
+			elif note.has("fw8") and t > 3.0:
+				var fo = F.follower
+				say(not fo.pm.visible, "the follower doesn't show twice when it's your ride (Charizard)")
+				F._unmount()
+				SV.data.party = note.fparty
+				var scr = load("res://scripts/pk_field.gd")
+				scr.start = {"gender": "boy", "map": "world", "region": "world"}
+				reload_current_scene()
+				next_to(11)
+			elif t > 40.0:
+				Input.action_release("ui_up")
+				say(false, "follower step stuck (%s)" % str(note.keys()))
+				SV.data.party = note.fparty
 				next_to(11)
 		187:  # Johto (the region kit's first stretch): the world loads, a New Bark door leads into its room and back out
 			if not note.has("jo"):
@@ -1263,6 +1492,15 @@ func _process(dt: float) -> bool:
 
 ## Every door, gate, ladder and cave mouth in the converted world: its destination must be built (a room in the index's
 ## room list, or an outdoor area with chunks) and it must name Let's Go's arrival spot there.
+func _shot(path: String) -> void:
+	var img: Image = root.get_viewport().get_texture().get_image()
+	if img != null:
+		img.save_png(path)
+
+func _grid(m: Dictionary) -> PackedByteArray:
+	var w: Dictionary = m.walk
+	return Marshalls.base64_to_raw(String(w.walk)).decompress(int(w.w) * int(w.h), FileAccess.COMPRESSION_DEFLATE)
+
 func _check_all_doors() -> void:
 	var idx: Dictionary = F.index
 	var areas := {}
