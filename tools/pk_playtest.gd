@@ -806,7 +806,9 @@ func _process(dt: float) -> bool:
 				note.scenes = [["t001r03", Vector3(6, 0, 9)], ["world", Vector3(-39, 0, -61)], ["world", Vector3(8, 0, -273)],
 					["t006r0303", Vector3(6, 0, 8)], ["t011r04", Vector3(2, 0, 5)]]
 				note.si = 0
+				load("res://scripts/pk_events.gd").all_on = true
 			if note.si >= note.scenes.size():
+				load("res://scripts/pk_events.gd").all_on = false
 				next_to(183)
 			elif t > 0.5 and not note.has("going"):
 				note.going = true
@@ -823,7 +825,14 @@ func _process(dt: float) -> bool:
 					if n.data.has("trainer") and (String(n.data.trainer.id).contains("RIVAL") or String(n.data.trainer.id).contains("GREEN")):
 						var q: Vector3 = n.node.position
 						found += "%s%s " % [n.data.trainer.id, "" if F.walkable(q.x, q.z) else " (NOT WALKABLE)"]
-				say(found != "" and not found.contains("NOT"), "%s: %s" % [sc2[0] if sc2[0] != "world" else F.zone_here(), found])
+				var place: String = sc2[0] if sc2[0] != "world" else F.zone_here()
+				if found == "":                   # the lab, Route 22 and Pewter's rival scenes are story events now
+					for ev in F._story.get("events", []):
+						if String(ev.where) == place:
+							for c in ev.get("cast", []):
+								if String(c.role) == "rival":
+									found += "event %s%s " % [ev.id, "" if F.walkable(float(c.pos[0]), float(c.pos[2])) else " (NOT WALKABLE)"]
+				say(found != "" and not found.contains("NOT"), "%s: %s" % [place, found])
 				note.si += 1
 				note.erase("going")
 				next_to(180)
