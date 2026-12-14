@@ -1136,10 +1136,36 @@ func _process(dt: float) -> bool:
 				SV.data["story_marks"] = []
 				SV.data["beaten"] = []
 				var scr = load("res://scripts/pk_field.gd")
-				scr.start = {"gender": "boy", "map": "t001r03", "arrive": [6.0, 0.0, 10.0], "heading": PI}
+				scr.start = {"gender": "boy", "map": "t001r01", "arrive": [65.5, 0.0, 6.0], "heading": 0.0}
 				reload_current_scene()
 				t = 0.0
-			elif not note.has("ev_lab0") and F.key == "t001r03" and F._ready_done and t > 1.5:
+			elif not note.has("ev10") and F.key == "t001r01" and F._ready_done and t > 1.0:
+				# the morning (0010): the rival calls, comes up the stairs to you, talks, goes back down
+				if F.events.running:
+					var riv = F.events._cast.get("rival")
+					if riv != null and (riv.node as Node3D).visible:
+						note.saw_rival = true
+						var d: float = Vector2(riv.node.position.x - F.pos.x, riv.node.position.z - F.pos.z).length()
+						note.nearest = minf(float(note.get("nearest", 99.0)), d)
+						if d < 2.0 and not note.has("ev10shot"):
+							note.ev10shot = true
+							_shot("/tmp/lge/bedroom_0010.png")
+					if F._box != null and F._box.visible and t > 1.5:
+						tap_through(1)
+						t = 1.0
+				elif note.has("saw_rival") or t > 25.0:
+					note.ev10 = true
+					var rivals := 0
+					for n in F.people:
+						rivals += 1 if String(n.data.get("model", "")).ends_with("rival.glb") else 0
+					say(note.has("saw_rival") and float(note.get("nearest", 99.0)) < 2.0,
+						"the morning: the rival comes up the stairs to you (closest %.1f m)" % float(note.get("nearest", 99.0)))
+					say(SV.data.story_marks.has("ev_0010") and rivals == 0, "...talks, and goes back down (rivals left %d)" % rivals)
+					var scr = load("res://scripts/pk_field.gd")
+					scr.start = {"gender": "boy", "map": "t001r03", "arrive": [6.0, 0.0, 10.0], "heading": PI}
+					reload_current_scene()
+					t = 0.0
+			elif note.has("ev10") and not note.has("ev_lab0") and F.key == "t001r03" and F._ready_done and t > 1.5:
 				note.ev_lab0 = true
 				var rivals := 0
 				var oaks := 0
