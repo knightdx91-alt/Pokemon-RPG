@@ -156,10 +156,16 @@ def build(ext, hg, kit_dir, out, region, mname, man, beh, codes, spec, trainers,
     os.remove(tmp.name)
     os.makedirs(R.rdir, exist_ok=True)
     if style in ('cave', 'dark', 'tower'):
+        # solid rock more than 2 tiles from anything you can stand on isn't drawn: a dark void over the walls (as in Let's
+        # Go's caves), and the floors stay small enough for phones
+        import scipy.ndimage as nd
+        open_ = (R.cls != 'cliff') & ~np.isnan(R.h)
+        far = nd.distance_transform_edt(~open_) > 2.0
+        R.h[far & (R.cls == 'cliff')] = np.nan
         lm = json.load(open(os.path.join(out, CAVE_MATS, 'map.json')))['materials']
         for k in (CAVE_FLOOR, CAVE_CLIFF):
             R.kit['materials'][k] = lm[k]
-        R.matset = {'g': CAVE_FLOOR, 'c': CAVE_CLIFF, 'r': CAVE_CLIFF}
+        R.matset = {'g': CAVE_FLOOR, 'c': CAVE_CLIFF, 'r': CAVE_CLIFF, 'tile_classes': True}
     mats, pieces = {}, []
     for cell in L['cells']:
         rel = '%s/g_%d_%d.glb' % (key, cell['col'], cell['row'])

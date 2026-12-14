@@ -559,8 +559,13 @@ class Region:
                     wt = self.wmask[S * j:S * j + S + 1, S * k:S * k + S + 1]
                     fs = self.fsand[S * j:S * j + S + 1, S * k:S * k + S + 1]
                     fr = self.frock[S * j:S * j + S + 1, S * k:S * k + S + 1]
+                    if ms.get('tile_classes'):        # caves: the walls make the borders, one quad a tile by its class
+                        fs = np.full_like(fs, 1.0 if cl == 'sand' else 0.0)
+                        fr = np.full_like(fr, 1.0 if cl == 'cliff' else 0.0)
                     mixed = (fs.max() > 0.5) != (fs.min() > 0.5) or (fr.max() > 0.5) != (fr.min() > 0.5)
                     n = S if mixed or (wt.max() - wt.min()) > 0.02 or 0.03 < wt.min() < 0.97 else 1
+                    if ms.get('tile_classes'):
+                        n, wt = 1, np.zeros_like(wt)       # one quad, the floor's own ground
                     st = S // n
                     lo_v, hi_v = g_ramp
                     for sj in range(n):
