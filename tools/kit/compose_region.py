@@ -56,6 +56,9 @@ RULES = [
     (r'(_pc$|^poly:39$)', ['town002_bldg_pc_002']),
     (r'(_fs$|^poly:40$)', ['town002_bldg_shop_002']),
     (r'_gym$', ['town002_bldg_gym_002']),
+    # the Pokémon League Reception Gate's Johto fronts (Route 26's door, Route 28's west wing; tools/kit/land_link.py):
+    # Let's Go's own League gate, the room they lead into
+    (r'^kn_gate', ['road022_area02_road022_build01']),
     # gatehouses: Let's Go's Route 22 gatehouse (a closed building with its own door model; Saffron's gate pieces are
     # open shells whose doorways show the sky, owner's 0.1.15 shots)
     (r'(^gate_|_gate0\d$|^poke_c_gate$|_aquagate$)', ['road022_area02_road022_build01', 'town011_combldg_gate01']),
@@ -1271,7 +1274,16 @@ def main():
                 ch['decor'].append(dict({'file': drel, 'at': [round(ex, 2), round(y, 2), round(ez, 2)], 'rot': rot,
                                          'model': os.path.basename(p['door_glb'])[:-4]}, **dsc))
         # doors: every doorway whose interior exists (buildings, gates' far sides, cave mouths)
+        links = R.L.get('links', {})        # doorways into another region's room (tools/kit/land_link.py)
         for g in mine:
+            lk = links.get(g['dest'], {}).get(g['map'])
+            if lk:
+                y = R.height(*g['pos'])
+                ch['doors'].append({'pos': [round(g['pos'][0], 2), round(y, 2), round(g['pos'][1], 2)],
+                                    'rot': [0, math.degrees(math.atan2(g['out'][0], g['out'][1])), 0], 'dest': lk['room'],
+                                    'region': lk['region'], 'to': lk['to'], 'side': abs(g['out'][0]) > 0.5,
+                                    'link': g['map'], 'face': lk.get('face', 0.0)})
+                continue
             if g['dest'] in rooms and g.get('to'):
                 key, rm = rooms[g['dest']]
                 y = R.height(*g['pos'])

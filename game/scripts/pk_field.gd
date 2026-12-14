@@ -671,6 +671,25 @@ func _check_doors(moving: Vector3) -> void:
 		if dest == "":
 			continue
 		var to := _door_to(d)
+		var dreg := String(d.get("region", region))
+		if dreg != region:
+			# into another region (the League Reception Gate, tools/kit/land_link.py): a gate front outdoors leads into
+			# the other region's room; a side door of the room leads out into the other region's outdoors
+			var sx := absf(moving.x) > 0.3 and (dp.x - pos.x) * signf(moving.x) > -0.2
+			var inward := (dz != 0.0 and (dp.z - pos.z) * dz > -0.2) or (bool(d.get("side", false)) and sx)
+			if key != "world" and bool(d.get("side", false)):
+				inward = absf(moving.x) > 0.3 and (dp.x - _room_middle_x()) * signf(moving.x) > 0.0
+			if not inward or to == Vector3.INF:
+				continue
+			se("lge_door_open" if key == "world" else "lge_door_close")
+			region = dreg
+			var face := (PI if dz < 0.0 else 0.0) if key == "world" else _away(d)
+			if key == "world" and bool(d.get("side", false)):
+				face = -PI / 2 if moving.x < 0.0 else PI / 2
+			if d.has("face"):
+				face = float(d.face)
+			_go(dest if key == "world" else "world", to, face)
+			return
 		if key == "world":
 			# into a building: walking toward its door (north into town buildings; either way into a gate / cave)
 			var side := bool(d.get("side", false)) and absf(moving.x) > 0.3 and (dp.x - pos.x) * signf(moving.x) > -0.2
@@ -715,6 +734,8 @@ func _door_to(d: Dictionary) -> Vector3:
 	if t.size() < 3 or (float(t[0]) == 0.0 and float(t[2]) == 0.0):
 		return Vector3.INF
 	var p := Vector3(t[0], 0, t[2])
+	if String(d.get("region", region)) != region:
+		return p
 	var dest := String(d.get("dest", ""))
 	if _is_outside(dest):
 		var off: Array = (index.get("offsets", {}) as Dictionary).get(dest, [])
@@ -722,6 +743,19 @@ func _door_to(d: Dictionary) -> Vector3:
 			return Vector3.INF
 		p += Vector3(float(off[0]) * 0.01, 0, float(off[1]) * 0.01)
 	return p
+
+## A cross-region door's own target is already in the other region's coordinates.
+## (_door_to's offsets are this region's.)
+func _room_middle_x() -> float:
+	var fl: Array = map.get("floors", [])
+	if fl.is_empty():
+		return 0.0
+	return (float(fl[0].lo[0]) + float(fl[0].hi[0])) * 0.5
+
+## Facing on the far side of a door: the way its outdoor front points (rot y, degrees; 0 = +z, south).
+func _away(d: Dictionary) -> float:
+	var r: Array = d.get("to_rot", [])
+	return deg_to_rad(float(r[1])) if r.size() >= 2 else 0.0
 
 static func _is_outside(dest: String) -> bool:
 	return dest.begins_with("area") or dest == "forest"

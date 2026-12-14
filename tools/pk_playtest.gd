@@ -1000,11 +1000,46 @@ func _process(dt: float) -> bool:
 			elif note.has("mtback") and F.key == "world" and F._ready_done:
 				Input.action_release("ui_down")
 				say(F.pos.distance_to(Vector3(242.6, F.pos.y, -168.2)) < 3.0, "...and out onto Saffron's street by the station (%s)" % str(F.pos))
-				next_to(11)
+				next_to(191)
 			elif t > 40.0:
 				Input.action_release("ui_up")
 				Input.action_release("ui_down")
 				say(false, "Magnet Train: stuck (key %s, region %s, pos %s)" % [F.key, F.region_name(), str(F.pos)])
+				next_to(11)
+		191:  # the land link (tools/kit/land_link.py): Route 26's League gate front -> Kanto's League gate hall -> its west
+			# door out onto Route 28 (Johto)
+			if not note.has("ll"):
+				note.ll = true
+				var scr = load("res://scripts/pk_field.gd")
+				scr.start = {"gender": "boy", "map": "world", "region": "johto", "pos": [238.0, 8.0, -85.5], "heading": PI}
+				reload_current_scene()
+				t = 0.0
+			elif not note.has("lldoor") and F.key == "world" and F.region_name() == "johto" and F._ready_done and t > 1.5:
+				note.lldoor = true
+				put(238.0, -86.0, PI)
+				F._stream()
+				Input.action_press("ui_up")
+				t = 0.0
+			elif note.has("lldoor") and not note.has("llin") and F.key == "r022g01" and F._ready_done and t > 0.5:
+				Input.action_release("ui_up")
+				note.llin = true
+				say(F.region_name() == "world" and F.walkable(F.pos.x, F.pos.z),
+					"Land link: Route 26's gate front leads into Kanto's League gate hall (%s, region %s)" % [str(F.pos), F.region_name()])
+				put(1.9, 4.75, -PI / 2)
+				Input.action_press("ui_left")
+				t = 0.0
+			elif note.has("llin") and F.key == "world" and F._ready_done and t > 0.5:
+				Input.action_release("ui_left")
+				say(F.region_name() == "johto" and F.pos.distance_to(Vector3(214.2, F.pos.y, -117.0)) < 3.0 and F.walkable(F.pos.x, F.pos.z),
+					"...and its west door out onto Route 28 in Johto (%s, region %s)" % [str(F.pos), F.region_name()])
+				var scr = load("res://scripts/pk_field.gd")
+				scr.start = {"gender": "boy", "map": "world", "region": "world"}
+				reload_current_scene()
+				next_to(11)
+			elif t > 40.0:
+				Input.action_release("ui_up")
+				Input.action_release("ui_left")
+				say(false, "Land link: stuck (key %s, region %s, pos %s)" % [F.key, F.region_name(), str(F.pos)])
 				next_to(11)
 		187:  # Johto (the region kit's first stretch): the world loads, a New Bark door leads into its room and back out
 			if not note.has("jo"):

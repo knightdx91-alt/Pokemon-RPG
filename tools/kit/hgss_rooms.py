@@ -38,7 +38,12 @@ DUNGEONS = [
     (r'^MAP_MOUNT_SILVER_CAVE_(LOWER|UPPER|SUMMIT)', 'mountain'),
     (r'^MAP_ILEX_FOREST$', 'forest'),
     (r'^MAP_(SPROUT_TOWER|BELL_TOWER|BURNED_TOWER)', 'tower'),
+    (r'^MAP_TOHJO_FALLS', 'cave'),
 ]
+# The land link to Kanto (tools/kit/land_link.py): these maps are in the HGSS *Kanto* extraction (env LINK_EXT); built into
+# the region like Johto's own. The League Reception Gate is Kanto's own League gate room (r022g01), not built here.
+LINK_MAPS = ['MAP_TOHJO_FALLS', 'MAP_TOHJO_FALLS_HIDDEN_ROOM', 'MAP_ROUTE_26_NORTH_HOUSE', 'MAP_ROUTE_26_WEEK_SIBLINGS_HOUSE',
+             'MAP_ROUTE_27_HOUSE', 'MAP_ROUTE_28_HOUSE']
 WALL = 2.0                                   # m: under pk_field's 2.6 m camera pull-in, so the view stays over the rock
 CAVE_MATS = 'r004d01'                       # Let's Go's Mt. Moon: its ground + cliff materials
 CAVE_FLOOR = 'grd007_r004d01'
@@ -700,6 +705,23 @@ def main():
             if r:
                 built[n] = r
                 print(n, 'interior', r[1]['template'], len(r[1]['decor']), 'furniture', len(r[1]['people']), 'people')
+    lx = os.environ.get('LINK_EXT')
+    if lx:
+        lman = json.load(open(os.path.join(lx, 'MANIFEST.json')))['maps']
+        lkit = json.load(open(os.path.join(kit_dir, 'kit', 'index.json')))
+        lkit['pieces'] = {p['id']: p for p in lkit['pieces']}
+        lrm = {int(f[:4]): H.model_name(os.path.join(lx, 'rooms', f)) for f in os.listdir(os.path.join(lx, 'rooms'))}
+        for i, n in enumerate(LINK_MAPS):
+            if (only and n not in only) or n not in lman or n not in codes:
+                continue
+            if style_of(n):
+                r = build(lx, hg, kit_dir, out, region, n, lman, beh, codes, spec, trainers, charas)
+            else:
+                tpl = HOUSE_SHELLS[(i + 3) % len(HOUSE_SHELLS)]
+                r = build_shell_room(lx, hg, kit_dir, out, region, n, lman, beh, codes, trainers, charas, lkit, lrm, tpl, False)
+            if r:
+                built[n] = r
+                print(n, 'link', len(r[1]['doors']), 'warps', len(r[1]['people']), 'people')
     for n in names:
         r = build(ext, hg, kit_dir, out, region, n, man, beh, codes, spec, trainers, charas)
         if r:

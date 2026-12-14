@@ -2136,3 +2136,14 @@ git works).
   Vermilion's pier (VERMILION_DOCK) go to any other stop (FireRed's lines). Re-run order after a Kanto rebuild: lge_field ->
   frlg_sevii (it removes and re-adds its own chunks).
 
+- Land link to Kanto (`tools/kit/land_link.py`, steps in its docstring): HGSS's Routes 26 / 27 / 28 (Kanto extraction,
+  `hgss_layout.py` -> link.json, merged into Johto's layout by `land_link.py layout`; Route 22 left out, it's Let's Go's),
+  Tohjo Falls (+ hidden room) and the routes' four houses (hgss_rooms `LINK_EXT=<kanto extraction>`, LINK_MAPS). The
+  Reception Gate is Kanto's own League gate hall r022g01: `land_link.py rooms` (after compose_region + magnet_train) gives it
+  two west-wall doors (Let's Go's gatehouse door) out to Johto's Route 28 / Route 26; Johto's two fronts (HGSS kn_gate and
+  its unnamed west wing, model 308 -> kn_gate_w; RULES -> Let's Go's League gate front) lead in. Doors carry `region`:
+  compose_region writes layout `links` {HGSS dest: {map: {room, region, to, face}}}; pk_field switches region on such doors
+  (outdoors: walking into the front; in a room: a `side` door walking away from the room's middle x; `to` is already in the
+  other region's coordinates, `to_rot` = facing outside). route_check follows rooms another region's doors lead into.
+  Route 27 / Tohjo Falls and Route 28 need Sea Skim (Surf in HGSS). Re-run `land_link.py rooms` after any Kanto rebuild
+  (lge_field rewrites r022g01). Play test 191. pk_tour TOUR_REGION=johto renders a composed region.

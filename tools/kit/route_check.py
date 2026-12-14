@@ -53,6 +53,11 @@ GATED = [
     ('cianwood', 'olivine', 'Routes 41, 40 by Surf', True),
     ('violet', 'route_45', 'Dark Cave (Surf + Rock Smash / Flash in HGSS)', True),
     ('mount_silver', 'mount_silver', 'Mt. Silver from its Center', True),
+    # the land link to Kanto (tools/kit/land_link.py): Route 27 by Surf and up Tohjo Falls (Waterfall) in HGSS
+    ('new_bark', 'route_26', 'Route 27 + Tohjo Falls (Surf, Waterfall in HGSS)', True),
+    ('route_26', 'route_28', 'through the League Reception Gate (Kanto\'s League gate hall); Route 28 needs Surf', True),
+    ('route_28', 'route_26', 'back through the League Reception Gate', True),
+    ('route_28', 'mount_silver', 'Route 28 to Mt. Silver', False),
 ]
 
 
@@ -83,7 +88,10 @@ def load(assets, region):
     # rooms (caves, gatehouses, houses): each room's own walk grid is laid out below the outdoor grid, so a door is a
     # jump from its cells to the cell where it lets you out (its 'to'), outdoors or in another room
     place = {region and 'area_' + region: (x0, z0, 0, 0)}
-    rooms = [r for r in index.get('rooms', []) if os.path.exists(os.path.join(assets, r, 'map.json'))]
+    # + rooms of another region this one's doors lead into (Kanto's League gate, tools/kit/land_link.py): their doors back
+    # into this region count, the rest (into the other region) aren't followed
+    links = sorted({d['dest'] for _, d in doors if d.get('region')})
+    rooms = [r for r in index.get('rooms', []) + links if os.path.exists(os.path.join(assets, r, 'map.json'))]
     maps = {r: json.load(open(os.path.join(assets, r, 'map.json'))) for r in rooms}
     row_h, col, top = 0, 0, G.shape[0] + 8
     blocks = []

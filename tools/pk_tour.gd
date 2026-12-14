@@ -56,6 +56,9 @@ func _process(_dt: float) -> bool:
 		load("res://scripts/pk_assets.gd").offline = true      # the local conversion, not the published files
 		var scr = load("res://scripts/pk_field.gd")
 		scr.start = {"gender": "girl" if room != "" else "boy"}
+		if OS.get_environment("TOUR_REGION") != "":        # a composed region (johto ...) instead of Kanto
+			scr.region = OS.get_environment("TOUR_REGION")
+			scr.start["region"] = scr.region
 		if room != "":
 			scr.start["map"] = room
 			views = [["room_" + room.replace("/", "_"), "play", Vector3.ZERO]]
