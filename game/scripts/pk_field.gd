@@ -142,6 +142,7 @@ func _ready() -> void:
 		_label.text = "The world didn't load."
 		return
 	index = j
+	_loaded_region = region
 	if key != "world":
 		var m = JSON.parse_string(FileAccess.get_file_as_string(A.path(key + "/map.json")))
 		map = m if typeof(m) == TYPE_DICTIONARY else {}
@@ -173,6 +174,13 @@ func _ready() -> void:
 		_push_on.clear()                     # out of the cave: the next visit starts with the prompt again
 	if DARK_ROOMS.has(key) and not _lit_rooms.has(key):
 		_make_dark()
+	if start_surf:
+		start_surf = false
+		var sm := PkAbilities.who("surf")
+		if not sm.is_empty():
+			_skim_busy = true
+			await _mount(sm, "surf")
+			_skim_busy = false
 	_ready_done = true
 	var tw := create_tween()
 	tw.tween_property(_fade, "color:a", 0.0, 0.3)
@@ -447,9 +455,9 @@ func _see_through() -> void:
 	var seg := to - c
 	var sl := seg.length_squared()
 	for e in people:
-		var n := e["node"] as Node3D
-		if not is_instance_valid(n):
+		if not is_instance_valid(e["node"]):        # check before the cast: casting a freed object is an error
 			continue
+		var n := e["node"] as Node3D
 		var head := n.global_position + Vector3(0, 1.2, 0)
 		var t := clampf((head - c).dot(seg) / maxf(sl, 0.001), 0.0, 1.0)
 		var near := head.distance_to(c) < 1.8 or (t < 0.85 and head.distance_to(c + seg * t) < 0.55)
@@ -831,7 +839,7 @@ func _go(to: String, at: Vector3, face: float, say: Array = []) -> void:
 	var tw := create_tween()
 	tw.tween_property(_fade, "color:a", 1.0, 0.25)
 	await tw.finished
-	if to == key:
+	if to == key and region == _loaded_region:
 		pos = at
 		pos.y = height_at(at.x, at.z)
 		_arrived = pos
@@ -901,6 +909,8 @@ func _physics_process(dt: float) -> void:
 		else:
 			_play("run" if run else "walk", sp / (RUN_SPEED if run else WALK_SPEED))
 		_check_doors(dir)
+		if surfing and not _skim_busy and key == "world":
+			_check_sea_links()
 		_grass_steps(dt, "lge_run_grass" if run else "lge_walk_grass")
 	elif not _hopping and not piloting():          # while you move your Pokémon, RtBattle walks the trainer
 		if _ride != null:
@@ -1378,7 +1388,7 @@ func _talk(n: Dictionary) -> void:
 			var names: Array = dests.map(func(d): "Ride to %s" % String(d.get("city", "")))
 			names.append("Not now")
 			_busy = true
-			var m := ZaMenu.open_list(self, names, "Seagallop Ferry" if p.has("ferry") else "Magnet Train")
+			var m := ZaMenu.open_list(self, names, String(p.get("title", "Seagallop Ferry" if p.has("ferry") else "Magnet Train")))
 			await m.closed
 			_busy = false
 			if m.picked >= 0 and m.picked < dests.size() and not (dests[m.picked] as Dictionary).is_empty():
@@ -1395,6 +1405,23 @@ func _talk(n: Dictionary) -> void:
 			_busy = false
 	if not tr.is_empty() and not n.fought and not (Save.data.get("beaten", []) as Array).has(String(tr.id)) and _may_battle(p):
 		_trainer_battle(n)
+
+## The open sea between regions (tools/kit/sea_voyage.py): index "sea_links" [{rect [x0, z0, x1, z1], region, move
+## [dx, dz]}]: Sea Skim into the rect and you carry on in the other region's sea at pos + move, still on the water.
+func _check_sea_links() -> void:
+	if _fading:
+		return
+	for l in index.get("sea_links", []):
+		var r: Array = l.rect
+		if pos.x >= float(r[0]) and pos.x <= float(r[2]) and pos.z >= float(r[1]) and pos.z <= float(r[3]):
+			var mv: Array = l.move
+			region = String(l.region)
+			start_surf = true
+			_go("world", Vector3(pos.x + float(mv[0]), 0, pos.z + float(mv[1])), heading)
+			return
+
+static var start_surf := false
+var _loaded_region := ""          # the region this scene was built for (a sea link changes `region` before _go)    # back on the water after a sea link's region change
 
 ## Lines in Z-A's talk window; returns when they've been read.
 func _say(lines: Array) -> void:

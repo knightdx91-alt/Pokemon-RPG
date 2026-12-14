@@ -1032,14 +1032,64 @@ func _process(dt: float) -> bool:
 				Input.action_release("ui_left")
 				say(F.region_name() == "johto" and F.pos.distance_to(Vector3(214.2, F.pos.y, -117.0)) < 3.0 and F.walkable(F.pos.x, F.pos.z),
 					"...and its west door out onto Route 28 in Johto (%s, region %s)" % [str(F.pos), F.region_name()])
-				var scr = load("res://scripts/pk_field.gd")
-				scr.start = {"gender": "boy", "map": "world", "region": "world"}
-				reload_current_scene()
-				next_to(11)
+				next_to(192)
 			elif t > 40.0:
 				Input.action_release("ui_up")
 				Input.action_release("ui_left")
 				say(false, "Land link: stuck (key %s, region %s, pos %s)" % [F.key, F.region_name(), str(F.pos)])
+				next_to(11)
+		192:  # the sea voyage (tools/kit/sea_voyage.py): Olivine's port offers the S.S. Aqua + the Seagallop; Sea Skim south
+			# off Johto's Route 41 sea comes out in Kanto's lane to Six Island, still on the water, and back
+			var SV2 = root.get_node("Save")
+			if not note.has("sv"):
+				note.sv = true
+				note.party = SV2.data.party
+				SV2.data.party = [SV2.make_pokemon(131, 30)] + note.party
+				var scr = load("res://scripts/pk_field.gd")
+				scr.start = {"gender": "boy", "map": "johto/rooms/ss_aqua_olivine_port_interior", "region": "johto"}
+				reload_current_scene()
+				t = 0.0
+			elif not note.has("svport") and F.key.ends_with("olivine_port_interior") and F._ready_done and t > 1.0:
+				note.svport = true
+				var rec = null
+				for p in F.map.get("people", []):
+					if String(p.get("action", "")) == "train":
+						rec = p
+				var cities: Array = (rec.ferry as Array).map(func(d): return String(d.city)) if rec else []
+				say(rec != null and cities.has("Vermilion City") and cities.has("Seven Island"),
+					"Sea voyage: Olivine's port offers the S.S. Aqua to Vermilion and the Seagallop (%s)" % ", ".join(cities))
+				var scr = load("res://scripts/pk_field.gd")
+				scr.start_surf = true
+				scr.start = {"gender": "boy", "map": "world", "region": "johto", "pos": [-336.0, 0.0, 118.0], "heading": 0.0}
+				reload_current_scene()
+				t = 0.0
+			elif note.has("svport") and not note.has("svgo") and F.key == "world" and F.region_name() == "johto" and F._ready_done and t > 3.0:
+				note.svgo = true
+				say(F.surfing, "...Sea Skim on Johto's Route 41 sea by its south edge (%s)" % str(F.pos))
+				Input.action_press("ui_down")
+				t = 0.0
+			elif note.has("svgo") and not note.has("svk") and F.region_name() == "world" and F._ready_done and t > 3.0 and F.pos.z > 175.0:
+				Input.action_release("ui_down")
+				note.svk = true
+				say(F.surfing and F.pos.distance_to(Vector3(-655, F.pos.y, 180)) < 20.0,
+					"...skims on into Kanto's sea lane to Six Island, still on the water (%s, region %s)" % [str(F.pos), F.region_name()])
+				Input.action_press("ui_up")
+				t = 0.0
+			elif note.has("svk") and F.region_name() == "johto" and F._ready_done and t > 3.0 and F.pos.z < 130.0:
+				Input.action_release("ui_up")
+				say(F.surfing and F.pos.z < 125.0, "...and back north into Johto's sea (%s)" % str(F.pos))
+				SV2.data.party = note.party
+				var scr = load("res://scripts/pk_field.gd")
+				scr.start = {"gender": "boy", "map": "world", "region": "world"}
+				reload_current_scene()
+				next_to(11)
+			elif t > 60.0:
+				Input.action_release("ui_up")
+				Input.action_release("ui_down")
+				if note.has("party"):
+					SV2.data.party = note.party
+				say(false, "Sea voyage: stuck (key %s, region %s, pos %s, surfing %s, busy %s, fading %s, hop %s, stick %s, ahead %s)" % [F.key, F.region_name(), str(F.pos), str(F.surfing),
+					str(F._busy), str(F._fading), str(F._hopping), str(root.get_node("TouchControls").vector()), str(F.walkable(F.pos.x, F.pos.z - 0.5))] + " chunks %d idx %s loading %s" % [F.chunks.size(), str((F.index.get("chunks", {}) as Dictionary).has("sevii_sea_-21_5")), str(F._loading.keys())])
 				next_to(11)
 		187:  # Johto (the region kit's first stretch): the world loads, a New Bark door leads into its room and back out
 			if not note.has("jo"):

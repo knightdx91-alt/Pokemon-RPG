@@ -55,6 +55,8 @@ SQ = 24                                       # metres a FireRed region-map squa
 PAGES = {'123': (-260, 150), '45': (-840, 240), '67': (-900, 560)}     # page top-left in Kanto world metres (OURS)
 PAGE_OF = {'ONE_ISLAND': '123', 'TWO_ISLAND': '123', 'THREE_ISLAND': '123', 'FOUR_ISLAND': '45', 'FIVE_ISLAND': '45',
            'SIX_ISLAND': '67', 'SEVEN_ISLAND': '67'}
+JOHTO_SEA = (-655.0, 168.0)                   # the lane north to Johto's sea (tools/kit/sea_voyage.py: Johto's Route 41 sea
+#                                               meets it here, Kanto (x, z) = Johto (x + 319, z - 47) as on the sea plan)
 KANTO_SEA = (-12.0, 150.0)                    # a point in Kanto's Route 21 sea (world/sea chunk), south of Cinnabar
 WATER = ('POND_WATER', 'FAST_WATER', 'DEEP_WATER', 'WATERFALL', 'OCEAN_WATER', 'UNUSED_WATER', 'SEAWEED',
          'EASTWARD_CURRENT', 'WESTWARD_CURRENT', 'NORTHWARD_CURRENT', 'SOUTHWARD_CURRENT', 'CYCLING_ROAD_WATER')
@@ -595,7 +597,8 @@ def main():
         return x + w / 2, z + h / 2
     lanes = [KANTO_SEA, mid_of('ONE_ISLAND'), mid_of('TWO_ISLAND'), mid_of('THREE_ISLAND')]
     lanes2 = [mid_of('ONE_ISLAND'), mid_of('FOUR_ISLAND'), mid_of('FIVE_ISLAND'), mid_of('SIX_ISLAND'), mid_of('SEVEN_ISLAND')]
-    for path in (lanes, lanes2):
+    lanes3 = [mid_of('SIX_ISLAND'), JOHTO_SEA]
+    for path in (lanes, lanes2, lanes3):
         for (ax, az), (bx, bz) in zip(path, path[1:]):
             n = int(math.hypot(bx - ax, bz - az) / 16) + 1
             for t in range(n + 1):

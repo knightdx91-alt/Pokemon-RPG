@@ -2147,3 +2147,11 @@ git works).
   other region's coordinates, `to_rot` = facing outside). route_check follows rooms another region's doors lead into.
   Route 27 / Tohjo Falls and Route 28 need Sea Skim (Surf in HGSS). Re-run `land_link.py rooms` after any Kanto rebuild
   (lge_field rewrites r022g01). Play test 191. pk_tour TOUR_REGION=johto renders a composed region.
+- Sea voyage (`tools/kit/sea_voyage.py <pk/v1> <pokeheartgold>`, after compose_region + frlg_sevii + land_link): the S.S.
+  Aqua (Olivine's port receptionist + a new sailor on Vermilion's pier, HGSS msg P01R0101 / P01R0103 without the Ticket
+  lines), Olivine on every Seagallop list (the port offers Vermilion + the nine Seagallop stops; person `title` names the
+  list), and Sea Skim across: index `sea_links` [{rect, region, move}] in both regions (Johto's Route 41 sea at its south
+  edge x -352..-320 <-> frlg_sevii's lane from Six Island to JOHTO_SEA; Kanto (x, z) = Johto (x + 319, z - 47)). pk_field
+  `_check_sea_links` swaps region and you carry on on the water (`start_surf` remounts). ⚠️ `_go(to == key)` used to just
+  move you when only the REGION changed: it now reloads when region != `_loaded_region`. `_see_through` cast a freed person
+  node (an error every frame, movement froze): validity is checked before the cast. Play test 192.
