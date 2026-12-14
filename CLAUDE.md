@@ -2178,10 +2178,12 @@ git works).
   place's own people (one person per role: the lab's own rival until 0030, Oak after it; the rooms whose own rival / Blue /
   Archer the story's stand in for are off). Steps: say, sayg (boy / girl lines), choose, ask, if, walk, player, face, battle
   (soft = losable, Let's Go's first rival battle), give (id or key-item name), mark, leave, remove, go, wait, sound.
-  Event casts skip the rules. Done: 0030 0050(+0055) 0060 0057 0100 0110 0120 0150 0160 0170 0200 0320(+0330) 0820 0830 1210;
-  the rival / Rocket / Gym / Silph / League scenes from lge_story are now gated in story order (GATES). Not yet: the captain's
-  room (Chop Down scene), Brock's tea, the Saffron guards, Lapras man, GO Park Jessie & James, the warden, 0130, 0182-0190,
-  0310, 0340-0350, 0400-0410, 0475, 0520, 0600-0760, 0800-0805, 0890-0905, 0960, 1220, 1450, 2010.
+  Event casts skip the rules. All of Let's Go's Kanto events are in (71 with the partner copies; list + places + the
+  "text says it, screen doesn't show it" audit in the private stage pokemon/release/kanto_events/NOTES.md). Steps also:
+  take (item leaves the bag), any [marks], repeat (the tower ghost sends you back every time until Giovanni is beaten).
+  Gifts that are items go into the bag: story.json "items" = Let's Go's item names / descriptions, ids + 20000
+  (Save.extra_items, Save.item falls back to it); the give step also marks key:<name>. Gift sound = lge_item_get.
+  Playtest 196 plays every event to its end (marks given, battles won, menus answer 0: PkEvents.auto_pick).
 - Blackout with no Center visited: your house just inside the front door; `open_spot` only takes floor joined to a door
   (`_reachable`): Let's Go's grids leave a table's middle walkable inside its blocked outline.
 - Follower: `scripts/pk_follower.gd` (PkFollower). The partner rides whenever it's in the party and able; any other lead walks
