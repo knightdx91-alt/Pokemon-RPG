@@ -621,7 +621,7 @@ def main():
     # put the origin cell first so compose_region takes it
     L['cells'].remove(first)
     L['cells'].insert(0, first)
-    lp = os.path.join(out, 'sevii_layout.json')
+    lp = os.path.join(os.path.dirname(os.path.abspath(out)), 'sevii_layout.json')   # beside the assets, not in them
     # --- rooms, caves, mountains (hgss_rooms) ---
     shutil.rmtree(os.path.join(out, 'sevii'), ignore_errors=True)
     os.makedirs(os.path.join(out, 'sevii', 'rooms'), exist_ok=True)
