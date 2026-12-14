@@ -1284,7 +1284,10 @@ func _check_all_doors() -> void:
 			total += 1
 			var dest := String(d.get("dest", ""))
 			var ok: bool = dest != "" and (F.rooms().has(dest) or areas.has(dest))
-			if ok and F._door_to(d) == Vector3.INF:
+			var dreg := String(d.get("region", "world"))
+			if dreg != "world":            # into another region (land_link): its index must exist and the door carry a target
+				ok = FileAccess.file_exists(F.A.path(dreg + "/index.json")) and (d.get("to", []) as Array).size() >= 3
+			elif ok and F._door_to(d) == Vector3.INF:
 				ok = false
 			if not ok:
 				bad.append("%s -> %s" % [f[1], dest])
