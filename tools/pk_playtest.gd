@@ -1272,7 +1272,7 @@ func _process(dt: float) -> bool:
 				scr0.region = "world"
 				scr0.start = {"gender": "boy", "map": "world", "region": "world"}
 				reload_current_scene()
-				next_to(196)
+				next_to(198)
 				return false
 			var c: Array = note.cs[note.ci]
 			if not note.has("cgo"):
@@ -1308,6 +1308,46 @@ func _process(dt: float) -> bool:
 					note.ci += 1
 					note.erase("cgo")
 					note.erase("cwalk")
+		198:  # Z-A's party ribbon is on the field HUD all the time: its marks / slots change the lead (and the follower); it
+			# steps aside while you talk
+			if not note.has("rb"):
+				note.rb = true
+				note.rparty = SV.data.party
+				SV.data.party = [SV.make_pokemon(1, 12), SV.make_pokemon(7, 12), SV.make_pokemon(16, 12)]
+				var scr = load("res://scripts/pk_field.gd")
+				scr.start = {"gender": "boy", "map": "world", "region": "world", "pos": [20.5, 0.0, 20.0], "heading": PI}
+				reload_current_scene()
+				t = 0.0
+			elif not note.has("rb1") and F.key == "world" and F._ready_done and t > 4.0:
+				note.rb1 = true
+				var rib = null
+				for c2 in F.get_children():
+					if c2 is FieldPartyHud:
+						rib = c2
+				note.rib = rib
+				say(rib != null and rib._shown and rib.L.visible, "the party ribbon is on the field HUD")
+				_shot("/tmp/lge/field_hud.png")
+				rib.step(1)
+				t = 0.0
+			elif note.has("rb1") and not note.has("rb2") and t > 2.0:
+				note.rb2 = true
+				var lead_dex := int(SV.data.party[0].dex)
+				say(lead_dex == 7 and F.follower.dex == 7, "its ▶ mark makes the next Pokémon the lead, and it follows you (lead %d, follower %d)" % [lead_dex, F.follower.dex])
+				note.rib.lead(2)
+				t = 0.0
+			elif note.has("rb2") and not note.has("rb3") and t > 2.0:
+				note.rb3 = true
+				say(int(SV.data.party[0].dex) == 16 and F.follower.dex == 16, "tapping a slot makes that Pokémon the lead (lead %d, follower %d)" % [int(SV.data.party[0].dex), F.follower.dex])
+				F._say(["Test line."])
+				t = 0.0
+			elif note.has("rb3") and t > 1.0:
+				say(not note.rib._shown, "it steps aside while you talk")
+				tap_through()
+				SV.data.party = note.rparty
+				var scr = load("res://scripts/pk_field.gd")
+				scr.start = {"gender": "boy", "map": "world", "region": "world"}
+				reload_current_scene()
+				next_to(196)
 		196:  # every Kanto story event plays to its end: its marks given, you go there, it starts, its battles are won,
 			# its menus answer the first choice; checked by its done mark (pictures of some on the way)
 			var EV = load("res://scripts/pk_events.gd")
