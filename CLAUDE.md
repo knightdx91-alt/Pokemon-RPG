@@ -2213,5 +2213,12 @@ git works).
   floor disc, effect shader FxMulti01 not decoded); pk_intro rebuilds it from its ConstantColor values (DOME_SHADER /
   FLOOR_SHADER), lit like the field (no ambient). `_frame(ids, _free_rect(opts))` frames whole bodies above the talk
   window (and above a choice menu of `opts` rows). pk_intro_test.gd saves a picture of each choice.
+- Offline copy (offline_copy): `scripts/pk_transfer.gd` (PkTransfer) + `pk_transfer_ui.gd` (title: "Copy the game to another
+  device") write Download/PokemonTransfer/pokemon.apk + pokemon_game_partN.pkg (OURS: "PKGAME1\n" + records [u16 path,
+  path, u64 size, bytes]; "A/" = PkAssets.dir(), "U/" = user://; part 1 starts with index.json; parts < 1.5 GB), after
+  prefetching models 1-251, portraits and jingles. The download screen's "Load game files from a file" asks for All files
+  access (MANAGE_EXTERNAL_STORAGE in the Android Pokemon preset; Godot's picker returns a path, not the URI), imports and
+  checks sha1s; offline with files complete it goes straight to the title. Test: tools/pk_transfer_test.gd (export /
+  import / offline under `unshare -n`).
 - Playtest 193 (blackout, no Center), 194 (opening events + one rival / one Oak), 195 (follower). The test marks every
   event done at the start so the other steps aren't interrupted. pk_tour TOUR_MARKS="ev_0030,..." shows a story moment.
