@@ -26,6 +26,43 @@ var pname := ""
 var rival := ""
 var partner := 133
 
+const DOME_SHADER := """
+shader_type spatial;
+render_mode unshaded, cull_front, depth_draw_never, fog_disabled;
+varying vec3 dir;
+void vertex() { dir = normalize(VERTEX); }
+void fragment() {
+	vec3 navy = vec3(0.0, 0.062, 0.193);
+	vec3 teal = vec3(0.0, 0.354, 0.393);
+	vec3 blue = vec3(0.0, 0.174, 1.0);
+	float h = clamp(dir.y, -0.2, 1.0);
+	vec3 c = mix(teal, navy, smoothstep(-0.05, 0.75, h));
+	float a = atan(dir.x, dir.z);
+	float bands = pow(0.5 + 0.5 * sin(a * 7.0 + dir.y * 3.0), 6.0) * smoothstep(0.7, 0.05, abs(h - 0.18));
+	c += blue * bands * 0.12;
+	c += teal * 0.35 * smoothstep(0.25, 0.0, abs(h));        // a glow along the horizon
+	ALBEDO = c;
+}
+"""
+
+const FLOOR_SHADER := """
+shader_type spatial;
+render_mode cull_disabled, depth_draw_opaque, fog_disabled;
+varying vec3 wp;
+void vertex() { wp = VERTEX; }
+void fragment() {
+	vec3 navy = vec3(0.0, 0.062, 0.193);
+	vec3 teal = vec3(0.0, 0.354, 0.393);
+	vec3 mint = vec3(0.417, 1.0, 0.479);
+	float r = length(wp.xz);
+	vec3 pad = mix(teal * 0.9, mint, 0.5);                    // the disc: mint at Alpha_Multiply 0.5 over the teal
+	float fade = smoothstep(7.5, 2.5, r);
+	ALBEDO = mix(mix(teal, navy, 0.35), pad, fade);
+	ROUGHNESS = 1.0;
+	SPECULAR = 0.0;
+}
+"""
+
 func _ready() -> void:
 	A = PkAssets.new()
 	add_child(A)
@@ -54,31 +91,57 @@ func _ready() -> void:
 	_run()
 
 func _build() -> void:
+	# the set: Let's Go's own game-start backdrop (demo sd9030_gamestart, sd9030_BG01: a sky dome and a floor disc drawn
+	# by its effect shader FxMulti01, which isn't decoded). Rebuilt from that model's own colours: the dome runs from
+	# ConstantColor01 (deep navy) overhead to ConstantColor02 (teal) at the horizon with soft light bands in
+	# ConstantColor04, the floor disc is ConstantColor01 of its floor material (mint) at Alpha_Multiply 0.5, fading out at
+	# its rim. The colours are linear in the file. OURS: the bands' shape, the disc's size.
 	var env := WorldEnvironment.new()
 	var e := Environment.new()
 	e.background_mode = Environment.BG_COLOR
-	e.background_color = Color(0.93, 0.96, 0.99)
+	e.background_color = Color(0.0, 0.062, 0.193).linear_to_srgb()
+	# lit as the field is (pk_field): no ambient light, Let's Go's toon materials carry their own shadow colour; the old
+	# bright ambient + pale backdrop washed Oak and Pikachu out to white (owner's shots)
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	e.ambient_light_color = Color(1, 1, 1)
-	e.ambient_light_energy = 0.55
+	e.ambient_light_color = Color.BLACK
+	e.ambient_light_energy = 0.0
+	e.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	e.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	env.environment = e
 	add_child(env)
 	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-50, 25, 0)
-	sun.light_energy = 0.9
+	# from in front, up and to one side, so faces are lit and shadows fall behind (OURS: the field's own sun comes from
+	# behind this stage's camera)
+	sun.transform = Transform3D(Basis.looking_at(Vector3(0.45, -0.75, -0.55).normalized(), Vector3.UP), Vector3.ZERO)
+	sun.shadow_enabled = true
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	sun.directional_shadow_max_distance = 12.0
+	sun.shadow_blur = 2.0
 	add_child(sun)
+	var dome := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 60.0
+	sm.height = 120.0
+	sm.flip_faces = true
+	dome.mesh = sm
+	dome.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var dmat := ShaderMaterial.new()
+	dmat.shader = Shader.new()
+	dmat.shader.code = DOME_SHADER
+	dome.material_override = dmat
+	add_child(dome)
 	var floor_ := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
-	pm.size = Vector2(40, 40)
+	pm.size = Vector2(24, 24)
 	floor_.mesh = pm
-	var fm := StandardMaterial3D.new()
-	fm.albedo_color = Color(0.9, 0.94, 0.97)
-	floor_.material_override = fm
+	var fmat := ShaderMaterial.new()
+	fmat.shader = Shader.new()
+	fmat.shader.code = FLOOR_SHADER
+	floor_.material_override = fmat
 	add_child(floor_)
 	cam = Camera3D.new()
 	cam.fov = 30.0
-	cam.position = Vector3(0, 1.25, 4.6)
+	cam.position = Vector3(0, 1.25, 5.2)
 	add_child(cam)
 	cam.look_at(Vector3(0, 0.95, 0), Vector3.UP)
 	cam.make_current()
@@ -107,6 +170,16 @@ func _add_mon(id: String, dex: int, at: Vector3) -> void:
 	pm.scale = Vector3.ONE * sc
 	pm.position = at + Vector3(0, -pm.posed_floor() * sc, 0)
 	pm.rotation.y = -0.25 if at.x > 0.0 else 0.25        # turned a little toward each other / the camera
+	for mi in pm.find_children("*", "MeshInstance3D", true, false):    # as pk_field._lit: no ambient here either
+		var m: Mesh = (mi as MeshInstance3D).mesh
+		if m == null:
+			continue
+		for i in m.get_surface_count():
+			var mat = (mi as MeshInstance3D).get_active_material(i)
+			if mat is ShaderMaterial and (mat as ShaderMaterial).shader != null:
+				var spath: String = (mat as ShaderMaterial).shader.resource_path
+				if spath.ends_with("swsh_base.gdshader") or spath.ends_with("swsh_layer.gdshader"):
+					(mat as ShaderMaterial).set_shader_parameter("fill", 0.45)
 	pm.visible = _stage.has(id) and (_stage[id].node as Node3D).visible
 	_stage[id] = {"node": pm, "anim": null}
 
@@ -130,9 +203,25 @@ func _add(id: String, rel: String, at: Vector3) -> void:
 		ap.play("stand" if ap.has_animation("stand") else "idle")
 	_stage[id] = {"node": n, "anim": ap}
 
-## Frames the shown models in the part of the screen the talk window (bottom) and the choice list (right) leave free:
-## left of the screen's 62 % line and above its 64 % line (owner's shot: Eevee stood half behind both).
-func _frame(ids: Array) -> void:
+## The screen part the talk window (bottom) and a choice menu of `opts` rows (right, just above the window) leave free,
+## in pixels: the whole width above the menu, or above the window when there's no menu (owner's shots: Oak's feet
+## showed under the window, the partners sat up on the left).
+func _free_rect(opts := 0) -> Rect2:
+	var vp := get_viewport().get_visible_rect().size
+	var bottom := vp.y * 0.95
+	if _msg != null:
+		var wr := _msg.window_rect()
+		if wr.size.y > 0.0:
+			bottom = wr.position.y - vp.y * 0.03
+		if opts > 0:
+			var pt := _msg.context_point()
+			var top_y := pt.y - opts * ZaContextMenu.ROW - 74.0
+			bottom = minf(bottom, _msg.L.global_position.y + top_y * _msg.L.scale.y - vp.y * 0.03)
+	var top := vp.y * 0.05
+	return Rect2(vp.x * 0.05, top, vp.x * 0.9, maxf(bottom - top, vp.y * 0.25))
+
+## Frames the shown models (their whole bodies) in `rect` (screen pixels), centred in it.
+func _frame(ids: Array, rect := Rect2()) -> void:
 	var box := AABB()
 	var first := true
 	for id in ids:
@@ -145,22 +234,28 @@ func _frame(ids: Array) -> void:
 			first = false
 	if first:
 		return
-	var c := box.get_center()
-	var r := maxf(box.size.y * 0.5, box.size.x * 0.5) * 1.05
+	if box.size.y < 0.75:                     # a small Pokémon alone isn't blown up to fill the screen (OURS)
+		box.size.y = 0.75
 	var vp := get_viewport().get_visible_rect().size
+	if rect.size.x <= 0.0:
+		rect = _free_rect()
+	var c := box.get_center()
+	var hy := box.size.y * 0.5 * 1.15
+	var hx := maxf(box.size.x, box.size.z) * 0.5 * 1.15
 	var aspect := vp.x / maxf(vp.y, 1.0)
 	var t := tan(deg_to_rad(cam.fov * 0.5))
-	# free area: x 4 %..62 %, y 6 %..64 % -> its half sizes as fractions of the screen's half sizes
-	var fy := 0.58
-	var fx := 0.58
-	var d := maxf(r / (fy * t), r / (fx * t * aspect))
+	var fy := rect.size.y / vp.y
+	var fx := rect.size.x / vp.x
+	var d := maxf(hy / (fy * t), hx / (fx * t * aspect))
 	cam.h_offset = 0.0
 	cam.v_offset = 0.0
-	cam.transform = Transform3D(Basis(), c + Vector3(0, 0.15 * d, d))
+	cam.transform = Transform3D(Basis(), c + Vector3(0, 0.12 * d, d))
 	cam.look_at(c, Vector3.UP)
 	var hh := d * t
-	cam.h_offset = (0.5 - 0.33) * 2.0 * hh * aspect      # the group's middle at 33 % across ...
-	cam.v_offset = -(0.5 - 0.35) * 2.0 * hh               # ... and 35 % down
+	var cx := (rect.position.x + rect.size.x * 0.5) / vp.x
+	var cy := (rect.position.y + rect.size.y * 0.5) / vp.y
+	cam.h_offset = (0.5 - cx) * 2.0 * hh * aspect
+	cam.v_offset = -(0.5 - cy) * 2.0 * hh
 
 func _show(ids: Array) -> void:
 	for id in _stage:
@@ -302,15 +397,22 @@ func _fade_to(a: float, secs := 0.5) -> void:
 
 func _run() -> void:
 	Music.play("lge_labo")
+	_msg.visible = true                  # the window's place frames Oak above it
+	await get_tree().process_frame
+	_frame(["oak"])
+	_msg.visible = false
 	await _fade_to(0.0, 0.8)
 	for l in ["msg_opening_doctor_01", "msg_opening_doctor_02", "msg_opening_doctor_03", "msg_opening_doctor_12",
 			"msg_opening_doctor_13", "msg_opening_doctor_14", "msg_opening_doctor_04", "msg_opening_doctor_05"]:
 		await _say(_line(l))
 	_show(["boy", "girl"])
+	_frame(["boy", "girl"], _free_rect(2))
 	gender = "girl" if await _choose(["Boy", "Girl"]) == 1 else "boy"
 	_show([gender])
+	_frame([gender], _free_rect())
 	await get_tree().create_timer(0.6).timeout
 	_show(["oak"])
+	_frame(["oak"])
 	while true:
 		await _say(_line("msg_opening_doctor_06"))
 		pname = await _type_name(_line("msg_strinput_01_01"), "Chase" if gender == "boy" else "Elaine")
@@ -328,17 +430,14 @@ func _run() -> void:
 	await _say(_line("msg_opening_doctor_10", rival))
 	# OURS: Let's Go is one game per partner; here you pick
 	_show(["p25", "p133"])
-	var cam_was := [cam.transform, cam.h_offset, cam.v_offset]
-	_frame(["p25", "p133"])
+	_frame(["p25", "p133"], _free_rect(2))
 	await _say("And which Pokémon will be your partner on this journey?")
 	partner = 25 if await _choose(["Pikachu", "Eevee"]) == 0 else 133
 	_show(["p25" if partner == 25 else "p133"])
-	_frame(["p25" if partner == 25 else "p133"])
+	_frame(["p25" if partner == 25 else "p133"], _free_rect())
 	await get_tree().create_timer(0.9).timeout
-	cam.transform = cam_was[0]
-	cam.h_offset = cam_was[1]
-	cam.v_offset = cam_was[2]
 	_show(["oak"])
+	_frame(["oak"])
 	for l in ["msg_opening_doctor_11", "msg_opening_doctor_15", "msg_opening_doctor_16", "msg_opening_doctor_17"]:
 		await _say(_line(l))
 	_msg.visible = false

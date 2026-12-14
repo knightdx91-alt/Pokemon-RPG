@@ -67,10 +67,27 @@ func _process(dt: float) -> bool:
 		return false
 	if I == null or not is_instance_valid(I):
 		return false
-	if shots != "" and t - shot_t > 6.0 and shot_n < 4 and I._msg != null and I._msg.visible:
+	if shots != "" and t > 3.0 and shot_n < 1 and I._msg != null and I._msg.visible:
 		shot_t = t
 		root.get_viewport().get_texture().get_image().save_png(shots + "/intro_%d.png" % shot_n)
 		shot_n += 1
+	if shots != "" and picks.size() <= 2 and not has_meta("pshot"):
+		if not has_meta("pwait"):
+			set_meta("pwait", t)
+		elif t - float(get_meta("pwait")) > 0.5:
+			set_meta("pshot", true)
+			root.get_viewport().get_texture().get_image().save_png(shots + "/intro_partner_chosen.png")
+	if shots != "" and I._menu != null:          # a picture of each choice before it's made
+		if not has_meta("mwait"):
+			set_meta("mwait", t)
+			return false
+		if t - float(get_meta("mwait")) < 0.8:
+			return false
+		remove_meta("mwait")
+		root.get_viewport().get_texture().get_image().save_png(shots + "/intro_choice_%d.png" % (6 - picks.size()))
+		var c0: int = picks.pop_front() if not picks.is_empty() else 0
+		I._menu._pick(c0)
+		return false
 	if I._menu != null and frames % 10 == 0:
 		var c: int = picks.pop_front() if not picks.is_empty() else 0
 		I._menu._pick(c)
