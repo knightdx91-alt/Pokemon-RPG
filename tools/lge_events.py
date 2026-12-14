@@ -453,7 +453,10 @@ def more_events(T, story, assets, tr, both_, P):
     add({'id': '0182', 'where': 'r004d01', 'trigger': {'at': [m1[0][0], m1[0][2], 4.0]}, 'need': ['ev_0110'],
          'cast': [{'role': 'musashi', 'model': JESS, 'pos': m1[0], 'heading': 0.0},
                   {'role': 'kojiro', 'model': JAMES, 'pos': m1[1] if len(m1) > 1 else m1[0], 'heading': 0.0}],
-         'steps': [say('musashi', T('0182', 'musashi_01')), say('kojiro', T('0182', 'kojiro_01')),
+         'steps': [['poke', 'clefairy', 35, near(os.path.join(assets, 'r004d01/'), m1[0][0] + 3.0, m1[0][2] + 2.0, clear=1), 180.0,
+                    {'sleep': True}],
+                   say('', T('0182', 'system_01')),
+                   say('musashi', T('0182', 'musashi_01')), say('kojiro', T('0182', 'kojiro_01')),
                    say('musashi', T('0182', 'musashi_02')), say('kojiro', T('0182', 'kojiro_02')),
                    say('', T('0182', 'nyasu_01')), say('musashi', T('0182', 'musashi_03')),
                    say('kojiro', T('0182', 'kojiro_03')), say('musashi', T('0182', 'musashi_04')),
@@ -491,7 +494,9 @@ def more_events(T, story, assets, tr, both_, P):
     pol = [241.31, 0.0, -48.7]
     pair({'id': '0340', 'where': 'town006', 'trigger': {'at': [pol[0], pol[2], 4.0]}, 'need': ['ev_0330'],
           'cast': [{'role': 'policef', 'model': model('tr0074_00_policef'), 'pos': pol, 'reuse': True}]},
-         lambda dex: [say('policef', T('0340', 'policef_01')), say('', T('0340', 'poke_01')),
+         lambda dex: [['poke', 'squirtle', 7, [pol[0] + 1.6, 0.0, pol[2] + 1.0], 90.0],
+                      say('policef', T('0340', 'policef_01')), say('', T('0340', 'poke_01')),
+                      ['walk', 'squirtle', [pol[0] + 12.0, pol[2] + 2.0], 6.5], ['remove', 'squirtle'],
                       say('policef', T('0340', 'policef_02', 'policef_03')),
                       say('', T('0350', P(dex, 'partner_a_01', 'partner_b_01'), P(dex, 'partner_a_02', 'partner_b_02'),
                                 P(dex, 'partner_a_03', 'partner_b_03'), P(dex, 'partner_a_04', 'partner_b_04')))])
@@ -542,13 +547,16 @@ def more_events(T, story, assets, tr, both_, P):
     pair({'id': '0520', 'where': 't005r03', 'trigger': {'at': [t2[0] + 1.5, t2[1], 2.5]}, 'need': ['badges:3'],
           'gone': ['TRID_ROCKETBOSS_01'],
           'cast': [{'role': 'rival', 'model': RIVAL, 'pos': [t2[0] + 4.0, 0.0, t2[1]], 'heading': 270.0}]},
-         lambda dex: [say('rival', T('0520', 'rival_01', 'rival_02', 'rival_05', 'rival_03', 'rival_04')),
+         lambda dex: [say('rival', T('0520', 'rival_01', 'rival_02', 'rival_05')),
+                      ['poke', 'ghost', 105, [t2[0] + 7.0, 0.0, t2[1]], 270.0, {'ghost': True}],
+                      say('rival', T('0520', 'rival_03', 'rival_04')),
                       say('', T('0520', 'karakara_01', 'karakara_02', 'sys_02', 'ghost_01')),
                       say('', T('0520', P(dex, 'partner_a_01', 'partner_b_01'), 'system_01', 'sys_01')),
                       ['go', 't005r03', t0, 180.0]])
     pair({'id': '0520r', 'where': 't005r03', 'trigger': {'at': [t2[0] + 1.5, t2[1], 2.5]}, 'need': ['ev_0520'],
           'gone': ['TRID_ROCKETBOSS_01'], 'repeat': True, 'cast': []},
-         lambda dex: [say('', T('0520', 'garagara_01', P(dex, 'partner_a_01', 'partner_b_01'), 'system_01',
+         lambda dex: [['poke', 'ghost', 105, [t2[0] + 5.0, 0.0, t2[1]], 270.0, {'ghost': True}],
+                      say('', T('0520', 'garagara_01', P(dex, 'partner_a_01', 'partner_b_01'), 'system_01',
                                 'sys_01')),
                       ['go', 't005r03', t0, 180.0]])
     # 0600: Brock outside the Celadon Gym: Pewter Crunchies and Tea.
@@ -574,11 +582,13 @@ def more_events(T, story, assets, tr, both_, P):
          'cast': [{'role': 'musashi', 'model': JESS, 'pos': [lt[0] - 1.0, 0.0, lt[2] + 1.0], 'heading': 180.0},
                   {'role': 'kojiro', 'model': JAMES, 'pos': [lt[0] + 1.0, 0.0, lt[2] + 1.0], 'heading': 180.0},
                   {'role': 'young_m', 'model': model('tr0059_00_youngm'), 'pos': lav, 'heading': 90.0}],
-         'steps': [say('musashi', T('0690', 'musashi_01', 'musashi_02')), say('kojiro', T('0690', 'kojiro_01')),
+         'steps': [['poke', 'cubone', 104, [lt[0], 0.0, lt[2] + 2.0], 180.0],
+                   say('musashi', T('0690', 'musashi_01', 'musashi_02')), say('kojiro', T('0690', 'kojiro_01')),
                    say('musashi', T('0690', 'musashi_03')), say('kojiro', T('0690', 'kojiro_02')),
                    say('musashi', T('0690', 'musashi_04')), say('', T('0690', 'karakara_01')),
                    say('musashi', T('0690', 'musashi_08')), say('', T('0690', 'karakara_02')),
-                   say('musashi', T('0690', 'all_01')), ['leave', 'musashi'], ['leave', 'kojiro'],
+                   say('musashi', T('0690', 'all_01')),
+                   ['together', [['leave', 'musashi'], ['leave', 'kojiro'], ['leave', 'cubone']]],
                    say('young_m', T('0690', 'young_m_01', 'young_m_02', 'young_m_03', 'young_m_04'))]})
     add({'id': '0690b', 'where': 'town005', 'trigger': {'at': [lav[0], lav[2], 3.0]}, 'need': ['TRID_ROCKETBOSS_01'],
          'cast': [{'role': 'young_m', 'model': model('tr0059_00_youngm'), 'pos': lav, 'heading': 90.0}],
@@ -601,11 +611,16 @@ def more_events(T, story, assets, tr, both_, P):
          lambda dex: [say('rocketm', T('0715', 'rocketm_01', 'rocketm_02', 'rocketm_03', 'rocketm_04', 'rocketm_05',
                                        'rocketm_06')),
                       say('', T('0716', 'system_01', P(dex, 'partner_a_01', 'partner_b_01'), 'system_02', 'system_03',
-                                'system_04', 'system_05', P(dex, 'partner_a_02', 'partner_b_02'), 'system_06',
-                                'system_07', 'system_08')),
+                                'system_04', 'system_05')),
+                      ['partner', False], ['poke', 'buddy', dex, 'player', 0.0],
+                      say('', T('0716', P(dex, 'partner_a_02', 'partner_b_02'), 'system_06', 'system_07')),
+                      ['hop', 'buddy', [0.7, 0.5, 0.0]], ['hop', 'buddy', [0.6, 1.4, 0.2]],
+                      say('', T('0716', 'system_08')),
+                      ['hop', 'buddy', [1.4, 0.0, 0.0]], ['hop', 'buddy', [1.4, 0.0, 0.0]], ['vanish', 'buddy'],
                       say('', T('0716', 'aporo_03', 'karakara_01', 'sakaki_01', 'aporo_01', 'aporo_02', 'system_09',
-                                P(dex, 'partner_a_03', 'partner_b_03'))),
-                      say('', T('0716', 'system_11')),
+                                P(dex, 'partner_a_03', 'partner_b_03'), 'system_10')),
+                      ['poke', 'buddy', dex, 'player', 0.0, {'up': 1.9}], ['hop', 'buddy', [0.0, -1.9, -0.6]],
+                      say('', T('0716', 'system_11')), ['remove', 'buddy'], ['partner', True],
                       ['give', 'Lift Key', 1, T('0716', 'system_12')[0]]])
     # 0720: Jessie and James before the boss (Let's Go's teams WROCKETM_02 / WROCKETK_02).
     h2 = floor_spot(assets, 't007r08', 2, 2)
@@ -636,13 +651,16 @@ def more_events(T, story, assets, tr, both_, P):
     # 0800 + 0805: the Silph Scope shows the ghosts; Marowak's spirit at the top, calmed.
     pair({'id': '0800', 'where': 't005r03', 'trigger': {'at': [t2[0] + 1.5, t2[1], 2.5]}, 'need': ['ev_0760'],
           'cast': [{'role': 'rival', 'model': RIVAL, 'pos': [t2[0] + 1.0, 0.0, t2[1] + 1.2], 'heading': 90.0}]},
-         lambda dex: [say('rival', T('0800', 'rival_01', 'rival_02')), say('', T('0800', 'sys_01')),
+         lambda dex: [['poke', 'ghost', 92, [t2[0] + 6.0, 0.0, t2[1]], 270.0, {'ghost': True, 'up': 0.4}],
+                      say('rival', T('0800', 'rival_01', 'rival_02')), ['reveal', 'ghost'], say('', T('0800', 'sys_01')),
                       say('rival', T('0800', 'rival_03', 'rival_04')), ['leave', 'rival']])
     t5 = floor_spot(assets, 't005r03', 5, 2)
     add({'id': '0805', 'where': 't005r03', 'trigger': {'at': [t5[0][0], t5[0][2], 4.0]}, 'need': ['ev_0800'],
          'cast': [{'role': 'rival', 'model': RIVAL, 'pos': t5[1] if len(t5) > 1 else t5[0], 'heading': 0.0}],
-         'steps': [say('', T('0805', 'poke_01_01', 'poke_01_02')), say('rival', T('0805', 'rival_01', 'rival_10')),
-                   say('', T('0805', 'sys_01', 'sys_02')), say('rival', T('0805', 'rival_02')),
+         'steps': [['poke', 'ghost', 105, near(os.path.join(assets, 't005r03/'), t5[0][0], t5[0][2] - 3.5, clear=1), 0.0,
+                    {'ghost': True}],
+                   say('', T('0805', 'poke_01_01', 'poke_01_02')), say('rival', T('0805', 'rival_01', 'rival_10')),
+                   ['reveal', 'ghost'], say('', T('0805', 'sys_01', 'sys_02')), ['vanish', 'ghost'], say('rival', T('0805', 'rival_02')),
                    say('', T('0805', 'poke_02_01')), say('rival', T('0805', 'rival_03')), ['leave', 'rival']]})
     # 0890: Silph Co.'s door: Jessie and James get past the guard.
     sd = door_out(assets, 'town011', 't011r04')
@@ -652,8 +670,9 @@ def more_events(T, story, assets, tr, both_, P):
                   {'role': 'rocketm', 'model': GRUNT, 'pos': [sd[0], 0.0, sd[2] - 1.2], 'heading': 0.0}],
          'steps': [say('musashi', T('0890', 'musasi_01')), say('rocketm', T('0890', 'rocketm_01')),
                    say('kojiro', T('0890', 'kojiro_01')), say('musashi', T('0890', 'musasi_02', 'musasi_03')),
-                   ['remove', 'rocketm'], ['leave', 'musashi'], say('kojiro', T('0890', 'kojiro_02')),
-                   ['leave', 'kojiro'], say('', T('0890', 'stop_02', 'stop_03'))]})
+                   ['fall', 'rocketm'], say('', T('0890', 'stop_02')),
+                   ['leave', 'musashi'], say('kojiro', T('0890', 'kojiro_02')),
+                   ['leave', 'kojiro'], say('', T('0890', 'stop_03'))]})
     # 0910: Silph Co.: Archer meets you again; a Grunt drops the Card Key.
     s0 = floor_spot(assets, 't011r04', 0, 3)
     add({'id': '0910', 'where': 't011r04', 'trigger': {'at': [s0[0][0], s0[0][2], 5.0]}, 'need': ['TRID_GREEN_01'],
@@ -833,9 +852,17 @@ def main():
     for e in story['events']:                       # every cast spot on walkable floor (the place's own walk grid)
         f = os.path.join(assets, e['where'], 'map.json')
         f = f if os.path.isfile(f) else os.path.join(assets, 'world', e['where'], 'chunk.json')
+        at = e.get('trigger', {}).get('at')
         for c in e.get('cast', []):
             if not c.get('reuse') and not c.get('free'):     # free = off this place's grid (Route 1's grass)
-                x, _, z = near(f, c['pos'][0], c['pos'][2], clear=1)
+                cx, cz = c['pos'][0], c['pos'][2]
+                if at and math.hypot(cx - at[0], cz - at[1]) < 2.0:   # nobody starts where you walk in (on top of you)
+                    dx, dz = cx - at[0], cz - at[1]
+                    d = math.hypot(dx, dz) or 1.0
+                    if d < 0.3:
+                        dx, dz, d = 1.0, 0.0, 1.0
+                    cx, cz = at[0] + dx / d * 2.4, at[1] + dz / d * 2.4
+                x, _, z = near(f, cx, cz, clear=1)
                 c['pos'] = [x, c['pos'][1], z]
     story['rules'] = RULES
     dropped = 0

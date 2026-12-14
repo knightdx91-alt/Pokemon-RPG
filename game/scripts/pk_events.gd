@@ -16,7 +16,9 @@ extends Node
 ##   ["say", role, [lines]]  ["sayg", role, [boy lines], [girl lines]]  ["choose", [options]]
 ##   ["ask", question, [answers], [steps for answer 0], [steps for answer 1] ...]  ["if", mark, [steps], [else steps]]  ["walk", role, [x, z]]  ["player", [x, z]]  ["face", role, target]
 ##   ["battle", role, trainer]  ["give", item id | name, count, line]  ["mark", name]  ["leave", role]  ["remove", role]
-##   ["take", item id]  ["go", place, [x, y, z], heading]  ["wait", seconds]  ["sound", name]  ["hide", role]  ["show", role]
+##   ["take", item id]  ["go", place, [x, y, z], heading]  ["poke", role, dex, [x, y, z] | "player", heading, {sleep,
+##   ghost, up}]  ["hop", role, [dx, dy, dz]]  ["reveal", role]  ["fall", role]  ["vanish", role]  ["partner", on]
+##   ["together", [step, step ...]]  ["walk", role, [x, z], speed]  ["wait", seconds]  ["sound", name]  ["hide", role]  ["show", role]
 ## role "player" = you; target = a role, "player" or [x, z].
 
 var f                       # the field (pk_field.gd)
@@ -161,6 +163,11 @@ func run(ev: Dictionary) -> void:
 	await _steps(ev.get("steps", []))
 	add_mark("ev_" + String(ev.id))
 	Save.save_game()
+	for n in _cast.values():               # the event's Pokémon (and anyone fallen) go with it
+		if (n.get("poke", false) or n.node.rotation.x != 0.0) and is_instance_valid(n.node):
+			n.node.queue_free()
+	if f.partner != null:
+		f.partner.visible = true
 	_cast = {}
 	f._refresh_people(String(ev.where))
 	running = false
@@ -206,7 +213,7 @@ func _steps(steps: Array) -> void:
 			"if":                         # ["if", mark, steps when it's there, steps when not]
 				await _steps(s[2] if has_mark(String(s[1])) else s[3])
 			"walk":
-				await _walk(_cast.get(String(s[1])), Vector3(float(s[2][0]), 0, float(s[2][1])))
+				await _walk(_cast.get(String(s[1])), Vector3(float(s[2][0]), 0, float(s[2][1])), float(s[3]) if s.size() > 3 else 2.4)
 			"player":
 				await _walk_player(Vector3(float(s[1][0]), 0, float(s[1][1])))
 			"face":
@@ -244,12 +251,126 @@ func _steps(steps: Array) -> void:
 				return
 			"wait":
 				await f.get_tree().create_timer(float(s[1])).timeout
+			"poke":                       # a Pokémon on stage: ["poke", role, dex, [x, y, z] | "player", heading, {opts}]
+				await _poke(String(s[1]), int(s[2]), s[3], float(s[4]) if s.size() > 4 else 0.0,
+					s[5] if s.size() > 5 else {})
+			"hop":                        # ["hop", role, [dx, dy, dz]]: a jump by that much from where it is
+				await _hop(_cast.get(String(s[1])), Vector3(float(s[2][0]), float(s[2][1]), float(s[2][2])))
+			"reveal":                     # a ghost shows its true form: a white flash, its own colours back
+				await _reveal(String(s[1]))
+			"fall":                       # someone collapses: tips over onto their back
+				await _fall(_cast.get(String(s[1])))
+			"vanish":                     # fades / shrinks away
+				await _vanish(String(s[1]))
+			"partner":                    # your partner on / off your head or shoulder (it climbs down for a job)
+				if f.partner != null:
+					f.partner.visible = bool(s[1])
+			"together":                   # several steps at once (people leaving side by side)
+				var left := [0]
+				for sub in s[1]:
+					left[0] += 1
+					_one(sub, left)
+				while left[0] > 0 and f.is_inside_tree():
+					await f.get_tree().process_frame
 			"sound":
 				f.se(String(s[1]))
 			"hide", "show":                # off stage / on stage (someone calling from downstairs, then coming up)
 				var n5 = _cast.get(String(s[1]))
 				if n5 != null and is_instance_valid(n5.node):
 					(n5.node as Node3D).visible = op == "show"
+
+func _one(sub: Array, left: Array) -> void:
+	await _steps([sub])
+	left[0] -= 1
+
+func _poke(role: String, dex: int, at, heading: float, opts: Dictionary) -> void:
+	var path: String = await ModelCache.fetch(ModelCache.key_for(dex))
+	if path == "" or not f.is_inside_tree():
+		return
+	var pm := PokemonModel.new()
+	f.add_child(pm)
+	if not pm.load_model(path):
+		pm.queue_free()
+		return
+	f._lit(pm)
+	var b := pm.visible_aabb()
+	var sc := BattleRules.world_scale(pm, dex, 128, b)
+	sc *= f.display_boost(b.size.y * sc)
+	pm.scale = Vector3.ONE * sc
+	pm.play("field_00")
+	var floor_off := -pm.posed_floor() * sc
+	var p: Vector3 = f.pos if typeof(at) == TYPE_STRING else Vector3(float(at[0]), 0, float(at[2]))
+	p.y = f.height_at(p.x, p.z) + floor_off + float(opts.get("up", 0.0))
+	pm.position = p
+	pm.rotation.y = deg_to_rad(heading)
+	var n := {"node": pm, "data": {"role": role}, "anim": null, "poke": true, "off": floor_off}
+	if opts.get("sleep", false):           # Let's Go's models have no sleep motion: its idle, slowed, curled down (OURS)
+		for ap in pm.find_children("*", "AnimationPlayer", true, false):
+			(ap as AnimationPlayer).speed_scale = 0.15
+		pm.scale.y *= 0.85
+	if opts.get("ghost", false):           # unrevealed: a dark see-through shape (the gas shader), as Let's Go's ghosts
+		var gm := ShaderMaterial.new()
+		gm.shader = PokemonModel.GAS_SHADER
+		for mi in pm.find_children("*", "MeshInstance3D", true, false):
+			(mi as MeshInstance3D).material_override = gm
+		n["ghost"] = true
+	_cast[role] = n
+
+func _hop(n, by: Vector3) -> void:
+	if n == null:
+		return
+	var node: Node3D = n.node
+	var a := node.position
+	var b := a + by
+	var tw := f.create_tween()
+	tw.tween_method(func(k: float):
+		if is_instance_valid(node):
+			node.position = a.lerp(b, k) + Vector3(0, sin(k * PI) * (0.5 + maxf(0.0, by.y) * 0.3), 0), 0.0, 1.0, 0.35)
+	if Vector2(by.x, by.z).length() > 0.05:
+		node.rotation.y = atan2(by.x, by.z)
+	f.se("lge_jump")
+	await tw.finished
+
+func _reveal(role: String) -> void:
+	var n = _cast.get(role)
+	if n == null:
+		return
+	var fl := ColorRect.new()
+	fl.color = Color(1, 1, 1, 0)
+	fl.set_anchors_preset(Control.PRESET_FULL_RECT)
+	fl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var cl := CanvasLayer.new()
+	cl.layer = 3
+	f.add_child(cl)
+	cl.add_child(fl)
+	var tw := f.create_tween()
+	tw.tween_property(fl, "color:a", 1.0, 0.25)
+	await tw.finished
+	for mi in (n.node as Node).find_children("*", "MeshInstance3D", true, false):
+		(mi as MeshInstance3D).material_override = null
+	var tw2 := f.create_tween()
+	tw2.tween_property(fl, "color:a", 0.0, 0.6)
+	await tw2.finished
+	cl.queue_free()
+
+func _fall(n) -> void:
+	if n == null:
+		return
+	var node: Node3D = n.node
+	var tw := f.create_tween()
+	tw.tween_property(node, "rotation:x", -PI / 2.0, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(node, "position:y", node.position.y + 0.15, 0.45)
+	await tw.finished
+
+func _vanish(role: String) -> void:
+	var n = _cast.get(role)
+	if n == null:
+		return
+	var node: Node3D = n.node
+	var tw := f.create_tween()
+	tw.tween_property(node, "scale", node.scale * 0.01, 0.8)
+	await tw.finished
+	_drop(role)
 
 func _drop(role: String) -> void:
 	var n = _cast.get(role)
@@ -280,21 +401,25 @@ func _face_player_to(n: Dictionary) -> void:
 		f.heading = atan2(to.x, to.y)
 		f.player.rotation.y = f.heading
 
-func _walk(n, to: Vector3) -> void:
+func _walk(n, to: Vector3, speed := 2.4) -> void:
 	if n == null:
 		return
 	var node: Node3D = n.node
 	f._npc_anim(n, "walk")
+	if n.get("poke", false):
+		(node as PokemonModel).play("field_03" if speed > 3.0 else "field_02")
 	while is_instance_valid(node) and Vector2(node.position.x - to.x, node.position.z - to.z).length() > 0.08:
 		var dt: float = node.get_physics_process_delta_time()
 		var d := Vector2(to.x - node.position.x, to.z - node.position.z)
-		var step := minf(d.length(), 2.4 * dt)
+		var step := minf(d.length(), speed * dt)
 		var v := d.normalized() * step
 		node.rotation.y = atan2(d.x, d.y)
-		node.position = Vector3(node.position.x + v.x, f.height_at(node.position.x + v.x, node.position.z + v.y), node.position.z + v.y)
+		node.position = Vector3(node.position.x + v.x, f.height_at(node.position.x + v.x, node.position.z + v.y) + float(n.get("off", 0.0)), node.position.z + v.y)
 		await f.get_tree().physics_frame
 	if is_instance_valid(node):
 		f._npc_anim(n, "idle")
+		if n.get("poke", false):
+			(node as PokemonModel).play("field_00")
 
 func _walk_player(to: Vector3) -> void:
 	f._play("walk")
