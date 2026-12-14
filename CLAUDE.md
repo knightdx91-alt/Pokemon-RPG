@@ -2166,3 +2166,28 @@ git works).
 - Travel (owner): ships on every lane between port towns; planes: one airport per region, flying to every other region; Sky Dash
   to visited towns; and every lane is also a Sea Skim / flying route with rest islands every ~500 m. Region borders at sea work
   like sea_voyage's `sea_links` (each region keeps its own files and frame; the open sea between = generated water + islands).
+
+## 📜 Kanto story events, blackout spawn, the follower (Pokémon app, 14 Dec 2026, owner's three fixes)
+- Story events: `python3 tools/lge_events.py <Let's Go romfs> <pk/v1>` (after tools/lge_story.py; it keeps lge_story's output as
+  story_base.json and always starts from it) -> story.json "events" + "rules" and `after` gates on the story people. Lines =
+  Let's Go's main_event_NNNN banks with their tokens kept (0x100:0 player, 0x100:1 / 0x1CD rival, 0x101:2 / 0x102:3 partner,
+  0x101:4 the rival's Pokémon -> {PLAYER} {RIVAL} {PARTNER} {RIVALMON}). Let's Go runs each event from its own standalone AMX
+  script with no place in it, so each event's place / trigger / spots are OURS. `scripts/pk_events.gd` (PkEvents): progress =
+  Save.data.story_marks ("ev_<id>", "key:<item>") + beaten trainer ids + "badges:N" + "champion"; a person / event with `after`
+  waits for all its marks, `until` = gone once any is there; story.json "rules" {place: [{role, at?, after, until}]} gate a
+  place's own people (one person per role: the lab's own rival until 0030, Oak after it; the rooms whose own rival / Blue /
+  Archer the story's stand in for are off). Steps: say, sayg (boy / girl lines), choose, ask, if, walk, player, face, battle
+  (soft = losable, Let's Go's first rival battle), give (id or key-item name), mark, leave, remove, go, wait, sound.
+  Event casts skip the rules. Done: 0030 0050(+0055) 0060 0057 0100 0110 0120 0150 0160 0170 0200 0320(+0330) 0820 0830 1210;
+  the rival / Rocket / Gym / Silph / League scenes from lge_story are now gated in story order (GATES). Not yet: the captain's
+  room (Chop Down scene), Brock's tea, the Saffron guards, Lapras man, GO Park Jessie & James, the warden, 0130, 0182-0190,
+  0310, 0340-0350, 0400-0410, 0475, 0520, 0600-0760, 0800-0805, 0890-0905, 0960, 1220, 1450, 2010.
+- Blackout with no Center visited: your house just inside the front door; `open_spot` only takes floor joined to a door
+  (`_reachable`): Let's Go's grids leave a table's middle walkable inside its blocked outline.
+- Follower: `scripts/pk_follower.gd` (PkFollower). The partner rides whenever it's in the party and able; any other lead walks
+  your trail (gap 0.9 + 0.6 x height), field_00 / 02 / 03, turns to you, a "happy" now and then, talkable (person role
+  "follower"); land ride = alongside; Sea Skim: Water types / swimmers swim beside, others ride behind you (real height
+  <= 1 m) or float; flying: Flying / Levitate fly beside (their own walk / run motions), others ride behind; hidden in
+  battles and when it IS your ride (`_ride_dex`). Let's Go's follow code is in its exefs (not backed up): numbers OURS.
+- Playtest 193 (blackout, no Center), 194 (opening events + one rival / one Oak), 195 (follower). The test marks every
+  event done at the start so the other steps aren't interrupted. pk_tour TOUR_MARKS="ev_0030,..." shows a story moment.
