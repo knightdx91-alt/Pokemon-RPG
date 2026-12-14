@@ -2110,3 +2110,14 @@ git works).
   tiles or less dry. GATED links checked with Sea Skim where HGSS needs Surf (Route 42, Routes 40-41, Dark Cave, Mt. Silver);
   Cut trees, Strength boulders and Rock Smash rocks aren't placed, so Ilex Forest and the Ice Path are open on foot. ONE_WAY
   keeps its search to the listed places (the long way round through Mt. Mortar and the Ice Path is allowed).
+- Magnet Train (Kanto <-> Johto): `python3 tools/kit/magnet_train.py <pk/v1> <kit> /home/user/pokeheartgold`, run AFTER the Kanto
+  world (lge_field) and Johto (hgss_rooms + compose_region) are built; safe to run again. Let's Go's Saffron has no station: the
+  doorless office between t011r01 and the north gate (x 242.6, front z -169.1) gets Let's Go's Route 22 gatehouse door
+  (decor at world/town011/door_station.glb) into `saffron_station` (a copy of the gate room r002g02). Goldenrod's station 1F
+  is built in the same gate room (hgss_rooms TEMPLATE). Each has an attendant (staffm) with HGSS's own station lines (msg
+  T25R0501 / T11R0601: ticket gate, leaving, "Enjoy the attractive and magnetic journey!", the other station's arrival call);
+  talking gives pk_field action "train" {city, region, map, at, heading, depart, arrive}: Z-A list "Ride to X" / "Not now",
+  then `_go(map, at, heading, arrive)` with `region` switched (_go's new `say` argument plays lines on arrival). OURS: the
+  station's spot, its room, no Magnet Train Pass. Play test 190 (189 -> 190 -> 11). pk_tour TOUR_CAM outdoors now streams
+  the chunks round the point it looks at.
+

@@ -935,7 +935,7 @@ func _process(dt: float) -> bool:
 					scr.quiet = false
 					scr.start = {"gender": "boy", "map": "world", "region": "world"}
 					reload_current_scene()
-					next_to(11)
+					next_to(190)
 				else:
 					var v := d.normalized()
 					Input.action_press("ui_right", maxf(0.0, v.x))
@@ -944,6 +944,67 @@ func _process(dt: float) -> bool:
 					Input.action_press("ui_up", maxf(0.0, -v.y))
 			elif note.jw == null:
 				say(false, "Johto walk: tools/pokemon/johto_walk.json missing")
+				next_to(11)
+		190:  # the Magnet Train (tools/kit/magnet_train.py): Saffron's station door, the ride to Goldenrod and back, out
+			# onto Saffron's street again
+			var TR := "johto/rooms/goldenrod_magnet_train_station_1f"
+			if not note.has("mt"):
+				note.mt = true
+				var scr = load("res://scripts/pk_field.gd")
+				scr.start = {"gender": "boy", "map": "world", "region": "world"}
+				reload_current_scene()
+				t = 0.0
+			elif not note.has("mtdoor") and F.key == "world" and F.region_name() == "world" and t > 1.0:
+				note.mtdoor = true
+				put(242.6, -167.9, PI)
+				F._stream()
+				Input.action_press("ui_up")
+				t = 0.0
+			elif note.has("mtdoor") and not note.has("mtin") and F.key == "saffron_station" and F._ready_done and F.chunks.has(F.key):
+				Input.action_release("ui_up")
+				note.mtin = true
+				say(F.walkable(F.pos.x, F.pos.z), "Magnet Train: Saffron's station door goes into the station (%s)" % str(F.pos))
+				var att = null
+				for p in F.map.get("people", []):
+					if String(p.get("action", "")) == "train":
+						att = p
+				say(att != null and String(att.train.region) == "johto", "...where an attendant offers the ride to %s (%d people)" % [String(att.train.city) if att else "?", (F.map.get("people", []) as Array).size()])
+				if att == null:
+					next_to(11)
+				else:
+					F.region = String(att.train.region)
+					F._go(String(att.train.map), Vector3(att.train.at[0], 0, att.train.at[1]), float(att.train.heading), att.train.arrive)
+					t = 0.0
+			elif note.has("mtin") and not note.has("mtgold") and F.key == TR and F._ready_done and F.chunks.has(F.key) and t > 1.0:
+				note.mtgold = true
+				var att = null
+				for p in F.map.get("people", []):
+					if String(p.get("action", "")) == "train":
+						att = p
+				say(F.region_name() == "johto" and F.walkable(F.pos.x, F.pos.z) and att != null,
+					"...the train arrives in Goldenrod's station (%s, region %s) with its own attendant" % [str(F.pos), F.region_name()])
+				tap_through()
+				if att == null:
+					next_to(11)
+				else:
+					F.region = String(att.train.region)
+					F._go(String(att.train.map), Vector3(att.train.at[0], 0, att.train.at[1]), float(att.train.heading), att.train.arrive)
+					t = 0.0
+			elif note.has("mtgold") and not note.has("mtback") and F.key == "saffron_station" and F._ready_done and t > 1.0:
+				note.mtback = true
+				say(F.region_name() == "world", "...and back to Saffron (region %s)" % F.region_name())
+				tap_through()
+				put(6.0, 10.2, 0.0)
+				Input.action_press("ui_down")
+				t = 0.0
+			elif note.has("mtback") and F.key == "world" and F._ready_done:
+				Input.action_release("ui_down")
+				say(F.pos.distance_to(Vector3(242.6, F.pos.y, -168.2)) < 3.0, "...and out onto Saffron's street by the station (%s)" % str(F.pos))
+				next_to(11)
+			elif t > 40.0:
+				Input.action_release("ui_up")
+				Input.action_release("ui_down")
+				say(false, "Magnet Train: stuck (key %s, region %s, pos %s)" % [F.key, F.region_name(), str(F.pos)])
 				next_to(11)
 		187:  # Johto (the region kit's first stretch): the world loads, a New Bark door leads into its room and back out
 			if not note.has("jo"):

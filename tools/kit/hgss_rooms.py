@@ -268,7 +268,7 @@ def build(ext, hg, kit_dir, out, region, mname, man, beh, codes, spec, trainers,
 
 # interiors: HGSS's own room layout (its tiles + its furniture placements) in Let's Go's room materials and furniture
 TEMPLATE = [(r'POKECENTER', 't003pc01'), (r'(POKEMART|MART|DEPT_STORE)', 't003fs01'), (r'GYM', 't003gym'),
-            (r'(ELMS_LAB|_LAB)', 't001r03'), (r'GATEHOUSE', 'gate'), (r'.', 't001r01')]
+            (r'(ELMS_LAB|_LAB)', 't001r03'), (r'(GATEHOUSE|MAGNET_TRAIN_STATION_1F)', 'gate'), (r'.', 't001r01')]
 # gatehouses: Let's Go's own two-door gates, by the way HGSS's gate runs (doorways north / south or east / west)
 GATE_NS, GATE_EW = 'r002g02', 'r016g01'
 # HGSS furniture model (bm_room) -> Let's Go furniture pieces (kit_lge --furniture); first match, one of the list by place

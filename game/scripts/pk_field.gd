@@ -792,7 +792,7 @@ func _town_arrival(room: String, area := "", near := Vector3.INF, dz := 1.0) -> 
 		return _spawn()
 	return best + Vector3(0, 0, 1.3 * signf(dz))
 
-func _go(to: String, at: Vector3, face: float) -> void:
+func _go(to: String, at: Vector3, face: float, say: Array = []) -> void:
 	_fading = true
 	var tw := create_tween()
 	tw.tween_property(_fade, "color:a", 1.0, 0.25)
@@ -809,6 +809,8 @@ func _go(to: String, at: Vector3, face: float) -> void:
 		_fading = false
 		return
 	start = {"gender": gender, "map": to, "arrive": [at.x, 0, at.z], "heading": face, "region": region}
+	if not say.is_empty():
+		start["say"] = say
 	key = to
 	inside = "" if to == "world" else to
 	pos = at
@@ -1334,6 +1336,18 @@ func _talk(n: Dictionary) -> void:
 			await get_tree().create_timer(2.0).timeout
 			_busy = false
 			_go("world", _town_arrival("t001r01", "", Vector3.INF, 1.0), 0.0)
+		"train":      # the Magnet Train's attendant (tools/kit/magnet_train.py): ride to the other region's station
+			var t: Dictionary = p.get("train", {})
+			_busy = true
+			var m := ZaMenu.open_list(self, ["Ride to %s" % String(t.get("city", "")), "Not now"], "Magnet Train")
+			await m.closed
+			_busy = false
+			if m.picked == 0 and not t.is_empty():
+				await _say(t.get("depart", []))
+				se("lge_door_open")
+				var at: Array = t.get("at", [0, 0])
+				region = String(t.get("region", region))
+				_go(String(t.map), Vector3(float(at[0]), 0, float(at[1])), float(t.get("heading", 0.0)), t.get("arrive", []))
 		"shop":       # the Mart's clerk: Wayfarer's Z-A shop
 			_busy = true
 			var m := ZaMenu.open_shop(self, p.get("shop", [4, 17]))

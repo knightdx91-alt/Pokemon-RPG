@@ -96,6 +96,9 @@ func _process(_dt: float) -> bool:
 			F._place_camera(true)
 			F.cam.make_current()
 		else:
+			if F.key == "world":                    # outdoors: stand at the point looked at, so its chunks stream in
+				F.pos = Vector3(v[2].x, F.height_at(v[2].x, v[2].z), v[2].z)
+				F._stream()
 			cam.position = v[1]
 			cam.look_at(v[2], Vector3.UP)
 			cam.make_current()
