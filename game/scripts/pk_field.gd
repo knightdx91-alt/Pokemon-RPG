@@ -1371,7 +1371,7 @@ func _talk(n: Dictionary) -> void:
 		var bag: Dictionary = Save.data.get("bag", {})
 		bag[str(int(p.gift))] = int(bag.get(str(int(p.gift)), 0)) + 1
 		Save.data["bag"] = bag
-		se("lge_heal")
+		se("lge_item_get")
 		await _say(["You got a %s!" % String(Save.item(int(p.gift)).get("name", "Master Ball"))])
 		Save.save_game()
 	match String(p.get("action", "")):
@@ -2786,6 +2786,7 @@ func _load_story() -> void:
 		var j = JSON.parse_string(FileAccess.get_file_as_string(A.path("story.json")))
 		if typeof(j) == TYPE_DICTIONARY:
 			_story = j
+			Save.extra_items = j.get("items", {})     # Let's Go's key items the story hands over
 
 ## Let's Go's partner (the first Pokémon you had) decides which rival is the Champion.
 static func partner_dex() -> int:

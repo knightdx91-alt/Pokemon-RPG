@@ -142,8 +142,10 @@ func display_name(p: Dictionary) -> String:
 	var nick := String(p.get("nick", ""))
 	return nick if nick != "" else String(sp(int(p.dex)).get("name", "?"))
 
+var extra_items := {}      # the Pokémon app's story items (story.json "items", Let's Go's key items: pk_field loads them)
+
 func item(id) -> Dictionary:
-	return items.get(str(id), {})
+	return items.get(str(id), extra_items.get(str(id), {}))
 
 func add_item(id: int, n := 1) -> void:
 	var bag: Dictionary = data.get("bag", {})

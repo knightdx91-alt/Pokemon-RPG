@@ -167,7 +167,9 @@ func _step(dt: float) -> void:
 	var hero: Vector3 = f.player.global_position if f.player != null else f.pos
 	match md:
 		"ride":                  # behind you on your mount
-			pm.position = hero - fwd * 0.45 + Vector3(0, 0.15, 0)
+			# on the mount's back behind you, above its shell / spines (it sat inside Lapras' shell at 0.45 m back, 0.15 up)
+			var back := 0.75 if f.surfing else 0.55
+			pm.position = hero - fwd * back + Vector3(0, 0.38 if f.surfing else 0.2, 0)
 			pm.rotation.y = f.heading
 			_anim("field_00")
 			return

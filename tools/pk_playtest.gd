@@ -1259,6 +1259,73 @@ func _process(dt: float) -> bool:
 				elif t > 30.0:
 					say(false, "the rival's first battle ends and the story carries on")
 					next_to(195)
+		196:  # every Kanto story event plays to its end: its marks given, you go there, it starts, its battles are won,
+			# its menus answer the first choice; checked by its done mark (pictures of some on the way)
+			var EV = load("res://scripts/pk_events.gd")
+			if not note.has("evs"):
+				var sj = F._story if not F._story.is_empty() else JSON.parse_string(FileAccess.get_file_as_string(load("res://scripts/pk_assets.gd").dir() + "story.json"))
+				note.evs = (sj.events as Array).filter(func(e): return int(e.get("partner", 133)) == 133)
+				note.ei = 0
+				note.evok = 0
+				EV.auto_pick = 0
+			if note.ei >= note.evs.size():
+				EV.auto_pick = -1
+				say(note.evok == note.evs.size(), "every Kanto story event plays to its end (%d of %d)" % [note.evok, note.evs.size()])
+				SV.data["story_marks"] = note.all_marks
+				SV.data["beaten"] = []
+				var scr = load("res://scripts/pk_field.gd")
+				scr.start = {"gender": "boy", "map": "world", "region": "world"}
+				reload_current_scene()
+				next_to(11)
+				return false
+			var e: Dictionary = note.evs[note.ei]
+			if not note.has("ego"):
+				note.ego = true
+				note.eshot = false
+				var mk: Array = (e.get("need", []) as Array).duplicate()
+				if not (e.get("any", []) as Array).is_empty():
+					mk.append(e.any[0])
+				SV.data["story_marks"] = mk
+				SV.data["beaten"] = []
+				var tg: Dictionary = e.trigger
+				var w := String(e.where)
+				var is_room := FileAccess.file_exists(load("res://scripts/pk_assets.gd").dir() + w + "/map.json")
+				var at := Vector3.INF
+				if tg.has("at"):
+					at = Vector3(float(tg.at[0]), 0, float(tg.at[1]))
+				var scr = load("res://scripts/pk_field.gd")
+				scr.start = {"gender": "boy", "map": w if is_room else "world", "region": "world"}
+				if at != Vector3.INF:
+					scr.start["arrive"] = [at.x, 0.0, at.z]
+					scr.start["heading"] = 0.0
+				reload_current_scene()
+				t = 0.0
+			elif F._ready_done and t > 1.5:
+				var tg2: Dictionary = e.trigger
+				if tg2.has("talk") and not F.events.running and not note.has("etalk"):
+					for n in F.people:
+						if String(n.data.get("role", "")) == String(tg2.talk):
+							note.etalk = true
+							F._talk(n)
+							break
+				if F.battle != null and t > 2.0:
+					F.battle._end("win")
+				if F._box != null and F._box.visible:
+					if not note.eshot and (note.ei % 6 == 0) and F.events.running:
+						note.eshot = true
+						_shot("/tmp/lge/ev_%s.png" % String(e.id))
+					tap_through(1)
+				var done: bool = (SV.data.get("story_marks", []) as Array).has("ev_" + String(e.id))
+				if done and not F.events.running:
+					note.evok += 1
+					note.ei += 1
+					note.erase("ego")
+					note.erase("etalk")
+				elif t > 60.0:
+					say(false, "event %s in %s plays to its end (running %s, pos %s, key %s)" % [e.id, e.where, str(F.events.running), str(F.pos), F.key])
+					note.ei += 1
+					note.erase("ego")
+					note.erase("etalk")
 		195:  # the lead Pokémon follows you (Let's Go), the partner keeps riding; it surfs and flies with you too
 			if not note.has("fw"):
 				note.fw = true
@@ -1351,7 +1418,7 @@ func _process(dt: float) -> bool:
 				var scr = load("res://scripts/pk_field.gd")
 				scr.start = {"gender": "boy", "map": "world", "region": "world"}
 				reload_current_scene()
-				next_to(11)
+				next_to(196)
 			elif t > 40.0:
 				Input.action_release("ui_up")
 				say(false, "follower step stuck (%s)" % str(note.keys()))

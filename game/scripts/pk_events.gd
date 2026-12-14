@@ -11,16 +11,18 @@ extends Node
 ## and Oak stand aside while the story's are on stage).
 ##
 ## Event: {id, where (chunk id or room), trigger {"enter": true} | {"at": [x, z, r]} | {"talk": role}, need, gone,
-## partner (dex), cast [{role, model, pos, heading, reuse}], steps [...]}. Steps:
+## partner (dex), any [marks] (at least one), repeat (plays every time you step on it), cast [{role, model, pos, heading,
+## reuse}], steps [...]}. Steps:
 ##   ["say", role, [lines]]  ["sayg", role, [boy lines], [girl lines]]  ["choose", [options]]
 ##   ["ask", question, [answers], [steps for answer 0], [steps for answer 1] ...]  ["if", mark, [steps], [else steps]]  ["walk", role, [x, z]]  ["player", [x, z]]  ["face", role, target]
 ##   ["battle", role, trainer]  ["give", item id | name, count, line]  ["mark", name]  ["leave", role]  ["remove", role]
-##   ["go", place, [x, y, z], heading]  ["wait", seconds]  ["sound", name]  ["hide", role]  ["show", role]
+##   ["take", item id]  ["go", place, [x, y, z], heading]  ["wait", seconds]  ["sound", name]  ["hide", role]  ["show", role]
 ## role "player" = you; target = a role, "player" or [x, z].
 
 var f                       # the field (pk_field.gd)
 var running := false
 var _cast := {}             # role -> person dict (field.people entry)
+var _armed := {}            # repeating events: true once you've been off their trigger since they last played
 var _soft := false          # an event battle you may lose and carry on (Let's Go's first rival battle)
 
 ## Saves from before the story events (no "story_marks" at all) are past the opening: it doesn't replay for them.
@@ -49,6 +51,7 @@ static func add_mark(s: String) -> void:
 	Save.data["story_marks"] = m
 
 ## A person / event whose `need` / `gone` / partner rules say it's here now.
+static var auto_pick := -1        # tests only: menus answer this choice without opening (pk_playtest step 196)
 static var all_on := false        # tests only: every story person shows whatever the progress (pk_playtest step 160)
 
 static func ok(p: Dictionary) -> bool:
@@ -61,6 +64,9 @@ static func ok(p: Dictionary) -> bool:
 	for u in p.get("gone", []):
 		if m.has(String(u)):
 			return false
+	var anyl: Array = p.get("any", [])
+	if not anyl.is_empty() and not anyl.any(func(x): return m.has(String(x))):
+		return false
 	if p.has("partner") and int(p.partner) != f_partner():
 		return false
 	return true
@@ -90,13 +96,18 @@ func tick() -> void:
 		return
 	for ev in f._story.get("events", []):
 		var w := String(ev.get("where", ""))
-		if not f.chunks.has(w) or has_mark("ev_" + String(ev.id)) or not ok(ev):
+		if not f.chunks.has(w) or (has_mark("ev_" + String(ev.id)) and not ev.get("repeat", false)) or not ok(ev):
 			continue
 		var t: Dictionary = ev.get("trigger", {})
 		if t.has("at"):
 			var a: Array = t.at
+			var rid := "%s_%d" % [String(ev.id), int(ev.get("partner", 0))]
 			if Vector2(f.pos.x - float(a[0]), f.pos.z - float(a[1])).length() > float(a[2]):
+				_armed[rid] = true             # a repeating event plays again once you've stepped off and come back
 				continue
+			if ev.get("repeat", false) and not _armed.get(rid, true):
+				continue
+			_armed[rid] = false
 		elif t.get("enter", false):
 			if w != f.key and not f._in_chunk(w):
 				continue
@@ -178,15 +189,18 @@ func _steps(steps: Array) -> void:
 				var g := String(Save.data.get("gender", "boy"))
 				await _steps([["say", s[1], s[2] if g != "girl" else s[3]]])
 			"choose":
-				var m := ZaMenu.open_list(f, s[1], "")
-				await m.closed
+				if auto_pick < 0:
+					var m := ZaMenu.open_list(f, s[1], "")
+					await m.closed
 			"ask":                        # a question with answers, each with its own steps
 				f._busy = false
 				await f._say([s[1]])
 				f._busy = true
-				var m2 := ZaMenu.open_list(f, s[2], "")
-				await m2.closed
-				var pick: int = maxi(0, m2.picked)
+				var pick := auto_pick
+				if auto_pick < 0:
+					var m2 := ZaMenu.open_list(f, s[2], "")
+					await m2.closed
+					pick = maxi(0, m2.picked)
 				if pick + 3 < s.size():
 					await _steps(s[pick + 3])
 			"if":                         # ["if", mark, steps when it's there, steps when not]
@@ -207,8 +221,14 @@ func _steps(steps: Array) -> void:
 					await _battle(n3, s[2], s.size() > 3 and bool(s[3]))
 			"give":
 				await _give(s[1], int(s[2]), String(s[3]) if s.size() > 3 else "")
+				if s.size() > 4:
+					add_mark("key:" + String(s[4]))       # a story item in the bag also marks the story (key:Tea ...)
 			"mark":
 				add_mark(String(s[1]))
+			"take":                       # an item handed over leaves the bag (the Parcel to Oak, the Gold Teeth back)
+				var bag: Dictionary = Save.data.get("bag", {})
+				bag.erase(str(int(s[1])))
+				Save.data["bag"] = bag
 			"leave":
 				var n4 = _cast.get(String(s[1]))
 				if n4 != null:
@@ -325,7 +345,7 @@ func _give(item, count: int, line: String) -> void:
 		if not ki.has(String(item)):
 			ki.append(String(item))
 		Save.data["key_items"] = ki
-	f.se("lge_heal")
+	f.se("lge_item_get")                      # Let's Go's item fanfare
 	if line != "":
 		f._busy = false
 		await f._say([line])

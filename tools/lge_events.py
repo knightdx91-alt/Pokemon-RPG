@@ -108,6 +108,77 @@ class Text:
         return out
 
 
+def trainer(romfs, trid, music='trainer'):
+    """A Let's Go trainer's team and name (the same reading as tools/lge_story.py)."""
+    from lge_kanto_towns import read_text
+    from lge_kanto_people import ahtb
+    com = os.path.join(romfs, 'bin/message/English/common/')
+    names = dict(read_text(com + 'trname.dat', com + 'trname.tbl'))
+    types = [t for _, t in read_text(com + 'trtype.dat', com + 'trtype.tbl')]
+    ids = ahtb(os.path.join(romfs, 'bin/trainer/trainer_id_hash_table.tbl'))
+    k = {s_: i for i, (h, s_) in enumerate(ids)}[trid]
+    d = open(os.path.join(romfs, 'bin/trainer/trainer_data/trainer_data_%03d.bin' % k), 'rb').read()
+    pk = open(os.path.join(romfs, 'bin/trainer/trainer_poke/trainer_poke_%03d.bin' % k), 'rb').read()
+    cls, count = struct.unpack_from('<H', d, 0)[0], d[3]
+    team = [list(struct.unpack_from('<HH', pk, i * 0x28 + 0x16))[::-1] for i in range(count)]
+    cname = types[cls] if cls < len(types) else ''
+    nm = names.get('trname_%d' % k, '')
+    return {'id': trid, 'name': ('%s %s' % (cname, nm)).strip(), 'team': team,
+            'prize': int(d[0x11]) * max(1, team[-1][1] if team else 5), 'sight': -1.0, 'music': music}
+
+
+def floor_spot(assets, room, floor, n=1):
+    """Standing spots on one floor of a room: the walkable cell farthest from its doors, then beside it (lge_story)."""
+    from lge_story import spots
+    sp, _ = spots(os.path.join(assets, room) + '/', floor, n)
+    return sp
+
+
+# Gifts that are real items go into the bag (owner, 14 Dec 2026: no gift may miss the bag): Let's Go's own item names
+# and descriptions (bin/message/English/common/itemname / iteminfo), ids = Let's Go's + 20000 (clear of Scarlet's ids).
+# The rest (Sportswear, Sailor Set, Shalour Sable: clothing / food Let's Go keeps outside the bag) stay story marks.
+KEY_ITEMS = {'Pokédex': None, 'Town Map': (442, 'Key Items'), 'Parcel': (875, 'Key Items'),
+             'Razz Berry': (164, 'Berries'), 'S.S. Ticket': (873, 'Key Items'), 'Poké Flute': (651, 'Key Items'),
+             'Lift Key': (878, 'Key Items'), 'Card Key': (876, 'Key Items'), 'Silph Scope': (874, 'Key Items'),
+             'Tea': (113, 'Key Items'), 'Gold Teeth': (877, 'Key Items'), 'Dome Fossil': (102, 'Key Items'),
+             'Helix Fossil': (101, 'Key Items'), 'Key Stone': (773, 'Key Items'), 'Pewter Crunchies': (903, 'Medicine'),
+             'Venusaurite': (659, 'Key Items'), 'Charizardite X': (660, 'Key Items'), 'Charizardite Y': (678, 'Key Items'),
+             'Blastoisinite': (661, 'Key Items')}
+
+
+def item_table(romfs):
+    from lge_kanto_towns import read_text
+    c = os.path.join(romfs, 'bin/message/English/common/')
+    names = read_text(c + 'itemname.dat', c + 'itemname.tbl')
+    info = read_text(c + 'iteminfo.dat', c + 'iteminfo.tbl')
+    out = {}
+    for nm, v in KEY_ITEMS.items():
+        if v:
+            i, pocket = v
+            out[str(20000 + i)] = {'name': names[i][1], 'desc': info[i][1].replace('\n', ' '), 'pocket': pocket,
+                                   'price': 0, 'icon': -1, 'heal': 0, 'revive': 0, 'ball': False, 'field': 'FIELDFUNC_NONE'}
+    return out
+
+
+def item_gives(evs):
+    """["give", "Town Map", n, line] -> ["give", 20442, n, line, "Town Map"]: into the bag, and the story mark."""
+    def fix(steps):
+        for st in steps:
+            if not isinstance(st, list) or not st:
+                continue
+            if st[0] == 'give' and isinstance(st[1], str) and KEY_ITEMS.get(st[1]):
+                nm = st[1]
+                st[1] = 20000 + KEY_ITEMS[nm][0]
+                while len(st) < 4:
+                    st.append('')
+                st.append(nm)
+            for sub in st[1:]:
+                if isinstance(sub, list) and sub and isinstance(sub[0], list):
+                    fix(sub)
+    for e in evs:
+        fix(e.get('steps', []))
+
+
 def model(pack):
     return 'chara/npc_%s.glb' % pack
 
@@ -214,14 +285,16 @@ def events(T, story, assets):
                'steps': [['player', [4.0, 4.6]],
                          say('clerk', T('0100', 'clerkm_01', 'clerkm_02')),
                          ['give', 'Parcel', 1, T('0100', 'sys_01')[0]],
-                         say('clerk', T('0100', 'clerkm_03'))]})
+                         say('clerk', T('0100', 'clerkm_03')),
+                         ['ask', T('0100', 'sys_02')[0], ['Yes', 'No'],
+                          [['go', 't001r03', [6.0, 0.0, 9.5], 180.0]], []]]})
     # 0110: Oak gets his parcel; the rival comes in; Razz Berries for both.
     both({'id': '0110', 'where': 't001r03', 'trigger': {'enter': True}, 'need': ['ev_0100'],
           'cast': [{'role': 'doctor', 'model': OAK, 'pos': [6.35, 0.0, 3.66], 'heading': 0.0, 'reuse': True},
                    {'role': 'rival', 'model': RIVAL, 'pos': [6.0, 0.0, 11.2], 'heading': 180.0}]},
          lambda dex: [['player', [5.6, 5.6]],
                       say('doctor', T('0110', 'doctor_01', 'doctor_14', 'doctor_02', 'doctor_03')),
-                      say('', T('0110', 'sys_01')),
+                      say('', T('0110', 'sys_01')), ['take', 20875],
                       ['mark', 'parcel_delivered'],
                       say('doctor', T('0110', 'doctor_04')),
                       ['walk', 'rival', [7.0, 6.2]],
@@ -333,11 +406,349 @@ def events(T, story, assets):
                          say('doctor', T('1210', 'doctor_04')),
                          say('rival', T('1210', 'rival_04')),
                          say('doctor', T('1210', 'doctor_05', 'doctor_10', 'doctor_06')),
+                         say('green', T('1210', 'green_08')),
+                         ['give', 'Venusaurite', 1, ''], ['give', 'Charizardite X', 1, ''],
+                         ['give', 'Charizardite Y', 1, ''], ['give', 'Blastoisinite', 1, T('1210', 'sys_02')[0]],
                          say('green', T('1210', 'green_09', 'green_10')),
                          say('doctor', T('1210', 'doctor_07')),
                          say('rival', T('1210', 'rival_05')),
                          ['leave', 'green'], ['leave', 'rival']]})
+    ev += more_events(T, story, assets, tr, both, P)
     return [e for e in ev if e.get('where')]
+
+
+ROMFS = None
+JESS = model('tr0016_00_musashi')
+GRUNT = model('tr0055_00_rocketm')
+
+
+def more_events(T, story, assets, tr, both_, P):
+    """The rest of Let's Go's Kanto events (owner, 14 Dec 2026: "all of Kanto's events running"). Places OURS."""
+    ev = []
+    both = lambda base, steps: both_(base, steps) or []
+    out = []
+
+    def add(e):
+        out.append(e)
+
+    def pair(base, steps_for):
+        for dex in (25, 133):
+            e = dict(base)
+            e['partner'] = dex
+            e['steps'] = steps_for(dex)
+            out.append(e)
+
+    rv = lambda n, dex: tr.get('TRID_%sRIVAL_%s' % (P(dex, 'P', 'E'), n), {}).get('trainer') or trainer(ROMFS, 'TRID_%sRIVAL_%s' % (P(dex, 'P', 'E'), n))
+    early = []
+    for ch in ('road001', 'road002_1', 'road002_2', 'forest001', 'road022'):
+        c = json.load(open(os.path.join(assets, 'world', ch, 'chunk.json')))
+        early += [p['trainer']['id'] for p in c.get('people', []) if p.get('trainer')]
+    # 0130: Viridian, by the Pokémon Center, once you've beaten your first Trainer: heal up after battles.
+    pc2 = door_out(assets, 'town002', 't002pc01')
+    add({'id': '0130', 'where': 'town002', 'trigger': {'at': [pc2[0], pc2[2], 5.0]}, 'need': ['ev_0110'], 'any': early,
+         'cast': [{'role': 'rival', 'model': RIVAL, 'pos': [pc2[0] + 2.0, 0.0, pc2[2] + 1.0], 'heading': 270.0}],
+         'steps': [say('rival', T('0130', 'rival_01', 'rival_02', 'rival_03', 'rival_04')), ['leave', 'rival']]})
+    # 0182: Mt. Moon's first floor: Jessie and James look for Fossils and catch you listening.
+    m1 = floor_spot(assets, 'r004d01', 0, 2)
+    add({'id': '0182', 'where': 'r004d01', 'trigger': {'at': [m1[0][0], m1[0][2], 4.0]}, 'need': ['ev_0110'],
+         'cast': [{'role': 'musashi', 'model': JESS, 'pos': m1[0], 'heading': 0.0},
+                  {'role': 'kojiro', 'model': JAMES, 'pos': m1[1] if len(m1) > 1 else m1[0], 'heading': 0.0}],
+         'steps': [say('musashi', T('0182', 'musashi_01')), say('kojiro', T('0182', 'kojiro_01')),
+                   say('musashi', T('0182', 'musashi_02')), say('kojiro', T('0182', 'kojiro_02')),
+                   say('', T('0182', 'nyasu_01')), say('musashi', T('0182', 'musashi_03')),
+                   say('kojiro', T('0182', 'kojiro_03')), say('musashi', T('0182', 'musashi_04')),
+                   ['leave', 'musashi'], ['leave', 'kojiro']]})
+    # 0190 + 0210: at the Fossils deep in Mt. Moon: Meowth digs, then Jessie and James' battles (Let's Go's teams).
+    jm = tr['TRID_WROCKETM_01']['pos']
+    jk = tr['TRID_WROCKETK_01']['pos']
+    add({'id': '0190', 'where': 'r004d01', 'trigger': {'at': [jm[0], jm[2], 4.5]}, 'need': ['ev_0182'],
+         'cast': [{'role': 'musashi', 'model': JESS, 'pos': jm, 'heading': 270.0},
+                  {'role': 'kojiro', 'model': JAMES, 'pos': jk, 'heading': 270.0}],
+         'steps': [say('musashi', T('0190', 'musashi_01')), say('kojiro', T('0190', 'kojiro_01')),
+                   say('', T('0190', 'nyasu_01')), say('musashi', T('0190', 'musashi_02')),
+                   say('kojiro', T('0190', 'kojiro_02')), say('', T('0190', 'nyasu_02')),
+                   say('musashi', T('0210', 'musashi_01', 'musashi_02')), say('kojiro', T('0210', 'kojiro_01')),
+                   say('musashi', T('0210', 'musashi_04')), say('kojiro', T('0210', 'kojiro_02')),
+                   say('musashi', T('0210', 'musashi_05') + T('0184', 'musashi_01')),
+                   ['battle', 'musashi', tr['TRID_WROCKETM_01']['trainer']],
+                   say('kojiro', T('0186', 'kojiro_01')),
+                   ['battle', 'kojiro', tr['TRID_WROCKETK_01']['trainer']],
+                   say('musashi', T('0210', 'musashi_03')),
+                   ['leave', 'musashi'], ['leave', 'kojiro']]})
+    # 0310: Nugget Bridge's far end, after its five Trainers: a Nugget, Team Rocket's offer, his battle.
+    five = ['TRID_BOY_02', 'TRID_MINI_08', 'TRID_TANPAN_04', 'TRID_MINI_07', 'TRID_INSECT_09']
+    nb = near(os.path.join(assets, 'world/road024/chunk.json'), 257.5, -324.0, clear=1)
+    add({'id': '0310', 'where': 'road024', 'trigger': {'at': [257.5, -320.5, 3.0]}, 'need': five,
+         'cast': [{'role': 'rocketm', 'model': GRUNT, 'pos': nb, 'heading': 180.0}],
+         'steps': [say('rocketm', T('0310', 'rocketm_01')), ['give', 92, 1, T('0310', 'sys_01')[0]],
+                   say('rocketm', T('0310', 'rocketm_02', 'rocketm_04', 'rocketm_05', 'rocketm_06')),
+                   ['choose', ['Yes', 'No']],
+                   say('rocketm', T('0310', 'rocketm_07', 'rocketm_08', 'rocketm_09', 'rocketm_10', 'rocketm_11',
+                                    'rocketm_03')),
+                   ['battle', 'rocketm', trainer(ROMFS, 'TRID_ROCKETM_01')],
+                   ['leave', 'rocketm']]})
+    # 0340 + 0350: Vermilion: the policewoman's Poké Ball and the Squirtle that ran off with it; your partner reacts.
+    pol = [241.31, 0.0, -48.7]
+    pair({'id': '0340', 'where': 'town006', 'trigger': {'at': [pol[0], pol[2], 4.0]}, 'need': ['ev_0330'],
+          'cast': [{'role': 'policef', 'model': model('tr0074_00_policef'), 'pos': pol, 'reuse': True}]},
+         lambda dex: [say('policef', T('0340', 'policef_01')), say('', T('0340', 'poke_01')),
+                      say('policef', T('0340', 'policef_02', 'policef_03')),
+                      say('', T('0350', P(dex, 'partner_a_01', 'partner_b_01'), P(dex, 'partner_a_02', 'partner_b_02'),
+                                P(dex, 'partner_a_03', 'partner_b_03'), P(dex, 'partner_a_04', 'partner_b_04')))])
+    # 0400: the S.S. Anne's gangway: the sailor checks your ticket; the Sailor Set.
+    add({'id': '0400', 'where': 'town006', 'trigger': {'at': [246.5, -1.8, 2.0]}, 'need': ['ev_0330'],
+         'cast': [{'role': 'sailor', 'model': model('tr0045_00_sailor'), 'pos': [247.6, 0.0, -3.4], 'heading': 270.0}],
+         'steps': [say('sailor', T('0400', 'sailor_02')), say('', T('0400', 'sys_01')),
+                   say('sailor', T('0400', 'sailor_03')), ['give', 'Sailor Set', 1, T('0400', 'sys_02')[0]]]})
+    # 0410: aboard: the rival and Blue (Shalour Sable), Team Rocket's rumours.
+    a1 = floor_spot(assets, 't006r0302', 0, 3)
+    add({'id': '0410', 'where': 't006r0302', 'trigger': {'enter': True}, 'need': ['ev_0330'],
+         'cast': [{'role': 'rival', 'model': RIVAL, 'pos': a1[0], 'heading': 180.0},
+                  {'role': 'green', 'model': BLUE, 'pos': a1[1] if len(a1) > 1 else a1[0], 'heading': 180.0}],
+         'steps': [['hide', 'green'],
+                   say('rival', T('0410', 'rival_01', 'rival_02')), ['show', 'green'],
+                   say('green', T('0410', 'green_01')), say('rival', T('0410', 'rival_03', 'rival_04')),
+                   say('green', T('0410', 'green_02')), ['give', 'Shalour Sable', 1, T('0410', 'system_01')[0]],
+                   say('green', T('0410', 'green_03')),
+                   ['ask', T('0410', 'green_03')[-1], T('0410', 'select_01') + T('0410', 'select_02'),
+                    [say('green', T('0410', 'green_04'))], [say('green', T('0410', 'green_05'))]],
+                   say('green', T('0410', 'green_06')), ['leave', 'green'],
+                   say('rival', T('0410', 'rival_05', 'rival_06')), ['leave', 'rival']]})
+    # 0430: the captain's cabin (Let's Go's cabin isn't one of our rooms: the empty cabin t006r0305 stands in).
+    cp = floor_spot(assets, 't006r0305', 0, 1)
+    pair({'id': '0430', 'where': 't006r0305', 'trigger': {'enter': True}, 'need': ['ev_0330'],
+          'cast': [{'role': 'captain', 'model': model('tr0082_00_captain'), 'pos': cp[0], 'heading': 180.0}]},
+         lambda dex: [say('captain', T('0430', 'captain_01')), say('', T('0430', 'sys_01', 'sys_03')),
+                      say('captain', T('0430', 'captain_02', 'captain_13')),
+                      say('', T('0430', P(dex, 'partner_a_01', 'partner_b_01'))),
+                      say('captain', T('0430', 'captain_07', 'captain_08', 'captain_14', 'captain_12', 'captain_03',
+                                       'captain_04', 'captain_09', 'captain_11')),
+                      ['sound', 'lge_hiden_cut_in'], say('', T('0430', 'sys_02')),
+                      say('captain', T('0430', 'captain_05', 'captain_15', 'captain_06')),
+                      ['mark', 'technique:chop']])
+    # 0475: Cerulean's east edge: the rival offers to show you Rock Tunnel (Light Up).
+    ce = near(os.path.join(assets, 'world/town004/chunk.json'), 280.0, -275.0, clear=1)
+    pair({'id': '0475', 'where': 'town004', 'trigger': {'at': [ce[0], ce[2], 4.0]}, 'need': ['ev_0430'],
+          'cast': [{'role': 'rival', 'model': RIVAL, 'pos': [ce[0] - 2.0, 0.0, ce[2]], 'heading': 90.0}]},
+         lambda dex: [say('rival', T('0475', 'rival_01', 'rival_02', 'rival_03', 'rival_10')),
+                      ['ask', T('0475', 'rival_10')[-1], T('0475', 'select_01') + T('0475', 'select_02'),
+                       [say('rival', T('0475', 'rival_04', 'rival_05', 'rival_06', 'rival_07'))],
+                       [say('rival', T('0475', 'rival_08', 'rival_09'))]],
+                      ['leave', 'rival']])
+    # 0520: the Pokémon Tower's upper floor before the Silph Scope: the rival, Cubone, the ghost -> back to 1F (it
+    # stops you every time until Giovanni drops the Silph Scope: 0520r).
+    t2 = [144.2, 9.5]
+    t0 = floor_spot(assets, 't005r03', 0, 1)[0]
+    pair({'id': '0520', 'where': 't005r03', 'trigger': {'at': [t2[0] + 1.5, t2[1], 2.5]}, 'need': ['badges:3'],
+          'gone': ['TRID_ROCKETBOSS_01'],
+          'cast': [{'role': 'rival', 'model': RIVAL, 'pos': [t2[0] + 4.0, 0.0, t2[1]], 'heading': 270.0}]},
+         lambda dex: [say('rival', T('0520', 'rival_01', 'rival_02', 'rival_05', 'rival_03', 'rival_04')),
+                      say('', T('0520', 'karakara_01', 'karakara_02', 'sys_02', 'ghost_01')),
+                      say('', T('0520', P(dex, 'partner_a_01', 'partner_b_01'), 'system_01', 'sys_01')),
+                      ['go', 't005r03', t0, 180.0]])
+    pair({'id': '0520r', 'where': 't005r03', 'trigger': {'at': [t2[0] + 1.5, t2[1], 2.5]}, 'need': ['ev_0520'],
+          'gone': ['TRID_ROCKETBOSS_01'], 'repeat': True, 'cast': []},
+         lambda dex: [say('', T('0520', 'garagara_01', P(dex, 'partner_a_01', 'partner_b_01'), 'system_01',
+                                'sys_01')),
+                      ['go', 't005r03', t0, 180.0]])
+    # 0600: Brock outside the Celadon Gym: Pewter Crunchies and Tea.
+    gc = door_out(assets, 'town007', 't007gym')
+    add({'id': '0600', 'where': 'town007', 'trigger': {'at': [gc[0], gc[2], 4.0]}, 'need': ['TRID_GYM04_01'],
+         'cast': [{'role': 'rock', 'model': model('tr0008_00_rock'), 'pos': [gc[0] + 2.5, 0.0, gc[2] + 1.0],
+                   'heading': 270.0}],
+         'steps': [say('rock', T('0600', 'rock_01', 'rock_02', 'rock_03', 'rock_04')),
+                   ['give', 'Pewter Crunchies', 1, T('0600', 'sys_01')[0]],
+                   say('rock', T('0600', 'rock_05')), ['give', 'Tea', 1, T('0600', 'sys_02')[0]],
+                   say('rock', T('0600', 'rock_07', 'rock_06')), ['leave', 'rock']]})
+    # 0610: Saffron's gate guards share your Tea (all four gates).
+    for g in ('t011g01', 't011g02', 't011g03', 't011g04'):
+        add({'id': '0610_' + g, 'where': g, 'trigger': {'talk': 'guard'}, 'need': ['key:Tea'],
+             'cast': [],
+             'steps': [say('guard', T('0610', 'guard_01', 'guard_02', 'guard_03', 'guard_06', 'guard_07'))]})
+    # 0690: Lavender: Jessie and James take a Cubone for the Rocket Game Corner; a witness; (after the hideout) his
+    # thanks; at the Game Corner they look for the poster (0690c) and the switch behind it opens the way (0710).
+    lt = door_out(assets, 'town005', 't005r03')
+    lav = near(os.path.join(assets, 'world/town005/chunk.json'), lt[0] - 4.0, lt[2] + 3.0, clear=1)
+    add({'id': '0690', 'where': 'town005', 'trigger': {'at': [lt[0], lt[2], 6.0]},
+         'any': ['TRID_PRIVAL_05', 'TRID_ERIVAL_05'],
+         'cast': [{'role': 'musashi', 'model': JESS, 'pos': [lt[0] - 1.0, 0.0, lt[2] + 1.0], 'heading': 180.0},
+                  {'role': 'kojiro', 'model': JAMES, 'pos': [lt[0] + 1.0, 0.0, lt[2] + 1.0], 'heading': 180.0},
+                  {'role': 'young_m', 'model': model('tr0059_00_youngm'), 'pos': lav, 'heading': 90.0}],
+         'steps': [say('musashi', T('0690', 'musashi_01', 'musashi_02')), say('kojiro', T('0690', 'kojiro_01')),
+                   say('musashi', T('0690', 'musashi_03')), say('kojiro', T('0690', 'kojiro_02')),
+                   say('musashi', T('0690', 'musashi_04')), say('', T('0690', 'karakara_01')),
+                   say('musashi', T('0690', 'musashi_08')), say('', T('0690', 'karakara_02')),
+                   say('musashi', T('0690', 'all_01')), ['leave', 'musashi'], ['leave', 'kojiro'],
+                   say('young_m', T('0690', 'young_m_01', 'young_m_02', 'young_m_03', 'young_m_04'))]})
+    add({'id': '0690b', 'where': 'town005', 'trigger': {'at': [lav[0], lav[2], 3.0]}, 'need': ['TRID_ROCKETBOSS_01'],
+         'cast': [{'role': 'young_m', 'model': model('tr0059_00_youngm'), 'pos': lav, 'heading': 90.0}],
+         'steps': [say('young_m', T('0690', 'young_m_05', 'young_m_06')), ['give', 3, 20, T('0690', 'system_01')[0]],
+                   say('young_m', T('0690', 'young_m_07'))]})
+    gcr = floor_spot(assets, 't007r06', 0, 2)
+    add({'id': '0690c', 'where': 't007r06', 'trigger': {'enter': True}, 'need': ['ev_0690'],
+         'cast': [{'role': 'musashi', 'model': JESS, 'pos': gcr[0], 'heading': 0.0},
+                  {'role': 'kojiro', 'model': JAMES, 'pos': gcr[1] if len(gcr) > 1 else gcr[0], 'heading': 0.0}],
+         'steps': [say('musashi', T('0690', 'musashi_05')), say('kojiro', T('0690', 'kojiro_03')),
+                   say('musashi', T('0690', 'musashi_06')), say('kojiro', T('0690', 'kojiro_04')),
+                   say('musashi', T('0690', 'musashi_07')), say('kojiro', T('0690', 'kojiro_05')),
+                   say('', T('0690', 'nyasu_01')), ['leave', 'musashi'], ['leave', 'kojiro']]})
+    add({'id': '0710', 'where': 't007r06', 'trigger': {'at': [4.0, 3.2, 1.6]}, 'need': ['ev_0690c'], 'cast': [],
+         'steps': [say('', T('0710', 'sys_01')), ['sound', 'lge_door_auto_open'], say('', T('0710', 'sys_02'))]})
+    # 0715 + 0716: the hideout's Lift Key: the Grunt throws it up into the pipes, your partner climbs and fetches it,
+    # overhearing Giovanni and Archer.
+    pair({'id': '0715', 'where': 't007r08', 'trigger': {'talk': 'rocketm'}, 'need': [],
+          'cast': []},
+         lambda dex: [say('rocketm', T('0715', 'rocketm_01', 'rocketm_02', 'rocketm_03', 'rocketm_04', 'rocketm_05',
+                                       'rocketm_06')),
+                      say('', T('0716', 'system_01', P(dex, 'partner_a_01', 'partner_b_01'), 'system_02', 'system_03',
+                                'system_04', 'system_05', P(dex, 'partner_a_02', 'partner_b_02'), 'system_06',
+                                'system_07', 'system_08')),
+                      say('', T('0716', 'aporo_03', 'karakara_01', 'sakaki_01', 'aporo_01', 'aporo_02', 'system_09',
+                                P(dex, 'partner_a_03', 'partner_b_03'))),
+                      say('', T('0716', 'system_11')),
+                      ['give', 'Lift Key', 1, T('0716', 'system_12')[0]]])
+    # 0720: Jessie and James before the boss (Let's Go's teams WROCKETM_02 / WROCKETK_02).
+    h2 = floor_spot(assets, 't007r08', 2, 2)
+    pair({'id': '0720', 'where': 't007r08', 'trigger': {'at': [h2[0][0], h2[0][2], 4.0]}, 'need': ['ev_0715'],
+          'cast': [{'role': 'musashi', 'model': JESS, 'pos': h2[0], 'heading': 180.0},
+                   {'role': 'kojiro', 'model': JAMES, 'pos': h2[1] if len(h2) > 1 else h2[0], 'heading': 180.0}]},
+         lambda dex: [say('musashi', T('0720', 'musashi_01', 'musashi_04')),
+                      ['ask', T('0720', 'musashi_04')[-1], T('0720', 'select_01') + T('0720', 'select_02'),
+                       [say('musashi', T('0720', 'musashi_05'))], [say('musashi', T('0720', 'musashi_06'))]],
+                      say('musashi', T('0720', 'musashi_07')), say('kojiro', T('0720', 'kojiro_01')),
+                      ['battle', 'musashi', trainer(ROMFS, 'TRID_WROCKETM_02')],
+                      ['battle', 'kojiro', trainer(ROMFS, 'TRID_WROCKETK_02')],
+                      say('musashi', T('0720', 'musashi_02')), say('kojiro', T('0720', 'kojiro_02')),
+                      say('', T('0720', P(dex, 'poke_01_01', 'poke_02_01'))), say('kojiro', T('0720', 'kojiro_03')),
+                      say('musashi', T('0720', 'musashi_03')), ['leave', 'musashi'], ['leave', 'kojiro']])
+    # 0750 + 0760: Lavender after the hideout: Cubone's mother; the rival goes to the tower and asks you along.
+    add({'id': '0750', 'where': 'town005', 'trigger': {'at': [lt[0], lt[2], 6.0]}, 'need': ['TRID_ROCKETBOSS_01'],
+         'cast': [{'role': 'rival', 'model': RIVAL, 'pos': [lt[0] - 1.2, 0.0, lt[2] + 1.0], 'heading': 0.0},
+                  {'role': 'youngf', 'model': model('tr0060_00_youngf'), 'pos': [lt[0] + 1.2, 0.0, lt[2] + 1.0],
+                   'heading': 0.0}],
+         'steps': [say('rival', T('0750', 'rival_01')), say('youngf', T('0750', 'youngf_01')),
+                   say('rival', T('0750', 'rival_02')), say('youngf', T('0750', 'youngf_02')),
+                   say('rival', T('0750', 'rival_03')), ['leave', 'rival'], ['leave', 'youngf']]})
+    add({'id': '0760', 'where': 't005r03', 'trigger': {'enter': True}, 'need': ['ev_0750'],
+         'cast': [{'role': 'rival', 'model': RIVAL, 'pos': t0, 'heading': 180.0}],
+         'steps': [say('rival', T('0760', 'rival_01')), ['choose', ['Yes', 'Not yet']],
+                   say('rival', T('0760', 'rival_02', 'rival_04')), ['leave', 'rival']]})
+    # 0800 + 0805: the Silph Scope shows the ghosts; Marowak's spirit at the top, calmed.
+    pair({'id': '0800', 'where': 't005r03', 'trigger': {'at': [t2[0] + 1.5, t2[1], 2.5]}, 'need': ['ev_0760'],
+          'cast': [{'role': 'rival', 'model': RIVAL, 'pos': [t2[0] + 1.0, 0.0, t2[1] + 1.2], 'heading': 90.0}]},
+         lambda dex: [say('rival', T('0800', 'rival_01', 'rival_02')), say('', T('0800', 'sys_01')),
+                      say('rival', T('0800', 'rival_03', 'rival_04')), ['leave', 'rival']])
+    t5 = floor_spot(assets, 't005r03', 5, 2)
+    add({'id': '0805', 'where': 't005r03', 'trigger': {'at': [t5[0][0], t5[0][2], 4.0]}, 'need': ['ev_0800'],
+         'cast': [{'role': 'rival', 'model': RIVAL, 'pos': t5[1] if len(t5) > 1 else t5[0], 'heading': 0.0}],
+         'steps': [say('', T('0805', 'poke_01_01', 'poke_01_02')), say('rival', T('0805', 'rival_01', 'rival_10')),
+                   say('', T('0805', 'sys_01', 'sys_02')), say('rival', T('0805', 'rival_02')),
+                   say('', T('0805', 'poke_02_01')), say('rival', T('0805', 'rival_03')), ['leave', 'rival']]})
+    # 0890: Silph Co.'s door: Jessie and James get past the guard.
+    sd = door_out(assets, 'town011', 't011r04')
+    add({'id': '0890', 'where': 'town011', 'trigger': {'at': [sd[0], sd[2], 6.0]}, 'need': ['TRID_WROCKETM_03'],
+         'cast': [{'role': 'musashi', 'model': JESS, 'pos': [sd[0] - 1.2, 0.0, sd[2]], 'heading': 180.0},
+                  {'role': 'kojiro', 'model': JAMES, 'pos': [sd[0] + 1.2, 0.0, sd[2]], 'heading': 180.0},
+                  {'role': 'rocketm', 'model': GRUNT, 'pos': [sd[0], 0.0, sd[2] - 1.2], 'heading': 0.0}],
+         'steps': [say('musashi', T('0890', 'musasi_01')), say('rocketm', T('0890', 'rocketm_01')),
+                   say('kojiro', T('0890', 'kojiro_01')), say('musashi', T('0890', 'musasi_02', 'musasi_03')),
+                   ['remove', 'rocketm'], ['leave', 'musashi'], say('kojiro', T('0890', 'kojiro_02')),
+                   ['leave', 'kojiro'], say('', T('0890', 'stop_02', 'stop_03'))]})
+    # 0910: Silph Co.: Archer meets you again; a Grunt drops the Card Key.
+    s0 = floor_spot(assets, 't011r04', 0, 3)
+    add({'id': '0910', 'where': 't011r04', 'trigger': {'at': [s0[0][0], s0[0][2], 5.0]}, 'need': ['TRID_GREEN_01'],
+         'cast': [{'role': 'rocketcheif', 'model': model('tr0085_00_rocketcheif'), 'pos': s0[0], 'heading': 180.0},
+                  {'role': 'rocketf', 'model': model('tr0056_00_rocketf'), 'pos': s0[1] if len(s0) > 1 else s0[0]},
+                  {'role': 'rival', 'model': RIVAL, 'pos': s0[2] if len(s0) > 2 else s0[0]}],
+         'steps': [say('rocketcheif', T('0910', 'rocketchief_01')), say('rocketf', T('0910', 'rocketf_01')),
+                   say('rival', T('0910', 'rival_01')), say('rocketcheif', T('0910', 'rocketchief_02')),
+                   say('rival', T('0910', 'rival_03')), say('rocketf', T('0910', 'rocketf_03')),
+                   say('rocketcheif', T('0910', 'rocketchief_03', 'rocketchief_04')), ['leave', 'rocketcheif'],
+                   say('rocketf', T('0910', 'rocketf_04')), ['leave', 'rocketf'],
+                   say('rival', T('0910', 'rival_04', 'rival_05')),
+                   ['give', 'Card Key', 1, T('0910', 'sys_01')[0]], say('rival', T('0910', 'rival_06')),
+                   ['leave', 'rival']]})
+    # 0960: outside Silph after Giovanni: the rival.
+    add({'id': '0960', 'where': 'town011', 'trigger': {'at': [sd[0], sd[2], 6.0]}, 'need': ['TRID_ROCKETBOSS_02'],
+         'cast': [{'role': 'rival', 'model': RIVAL, 'pos': [sd[0] + 1.5, 0.0, sd[2] + 1.0], 'heading': 270.0}],
+         'steps': [say('rival', T('0960', 'rival_01', 'rival_02', 'rival_03', 'rival_07', 'rival_08', 'rival_04',
+                                  'rival_05', 'rival_06')), ['leave', 'rival']]})
+    # 1010: the Lapras man teaches Sea Skim (OURS: in the empty Fuchsia house t008r02).
+    lp = floor_spot(assets, 't008r02', 0, 1)
+    pair({'id': '1010', 'where': 't008r02', 'trigger': {'enter': True}, 'need': ['badges:4'],
+          'cast': [{'role': 'muscle', 'model': model('tr0062_00_muscle'), 'pos': lp[0], 'heading': 180.0}]},
+         lambda dex: [say('muscle', T('1010', 'muscle_n_01', 'muscle_n_09')), say('', T('1010', 'poke_n_01')),
+                      say('muscle', T('1010', 'muscle_n_02', 'muscle_n_03', 'muscle_n_10', 'muscle_n_04',
+                                      'muscle_n_11')),
+                      say('', T('1010', P(dex, 'partner_a_01', 'partner_b_01'))),
+                      say('muscle', T('1010', 'muscle_n_05', 'muscle_n_12')),
+                      say('', T('1010', P(dex, 'partner_a_02', 'partner_b_02'))),
+                      say('muscle', T('1010', 'muscle_n_06')), ['sound', 'lge_hiden_cut_in'],
+                      say('', T('1010', 'sys_n_01')), say('muscle', T('1010', 'muscle_n_07', 'muscle_n_13',
+                                                                       'muscle_n_08')),
+                      ['mark', 'technique:surf']])
+    # 1020: outside GO Park: Jessie and James dig up the warden's Gold Teeth and push them on you.
+    gp = door_out(assets, 'town008', 's001r01')
+    add({'id': '1020', 'where': 'town008', 'trigger': {'at': [gp[0], gp[2], 5.0]}, 'need': ['badges:4'],
+         'cast': [{'role': 'musashi', 'model': JESS, 'pos': [gp[0] - 1.2, 0.0, gp[2] + 1.5], 'heading': 0.0},
+                  {'role': 'kojiro', 'model': JAMES, 'pos': [gp[0] + 1.2, 0.0, gp[2] + 1.5], 'heading': 0.0}],
+         'steps': [say('musashi', T('1020', 'musashi_01')), say('kojiro', T('1020', 'kojiro_01')),
+                   say('', T('1020', 'nyasu_01')), say('musashi', T('1020', 'musashi_02', 'musashi_09')),
+                   say('kojiro', T('1020', 'kojiro_03')), say('musashi', T('1020', 'musashi_03', 'musashi_04',
+                                                                            'musashi_05')),
+                   say('kojiro', T('1020', 'kojiro_05')), say('musashi', T('1020', 'musashi_07')),
+                   ['give', 'Gold Teeth', 1, T('1020', 'sys_02')[0]], say('kojiro', T('1020', 'kojiro_06')),
+                   say('musashi', T('1020', 'musashi_08')), ['leave', 'musashi'], ['leave', 'kojiro']]})
+    # 1025: the warden's house (OURS: t008r05): his teeth back, Strong Push.
+    wp = floor_spot(assets, 't008r05', 0, 1)
+    add({'id': '1025', 'where': 't008r05', 'trigger': {'enter': True}, 'need': ['key:Gold Teeth'],
+         'cast': [{'role': 'safari', 'model': model('tr0081_00_safari'), 'pos': wp[0], 'heading': 180.0}],
+         'steps': [say('safari', T('1025', 'safari_08', 'safari_09', 'safari_10')),
+                   say('', T('1025', 'sys_01', 'sys_02')), ['take', 20877],
+                   ['sayg', 'safari', T('1025', 'safari_01', 'safari_07', 'safari_11', 'safari_13'),
+                    T('1025', 'safari_02', 'safari_07', 'safari_12', 'safari_13')],
+                   say('safari', T('1025', 'safari_03', 'safari_14', 'safari_15')), ['sound', 'lge_hiden_cut_in'],
+                   ['sayg', 'safari', T('1025', 'safari_04', 'safari_06'), T('1025', 'safari_05', 'safari_06')],
+                   ['mark', 'technique:push']]})
+    # 1220: Viridian: the girl picking flowers (after the seventh Badge).
+    vf = near(os.path.join(assets, 'world/town002/chunk.json'), 20.0, -60.0, clear=1)
+    pair({'id': '1220', 'where': 'town002', 'trigger': {'at': [vf[0], vf[2], 3.5]}, 'need': ['badges:7'],
+          'cast': [{'role': 'young_f', 'model': model('tr0058_00_childf'), 'pos': vf, 'heading': 0.0}]},
+         lambda dex: [say('', T('1220', P(dex, 'partner_a_01', 'partner_b_01'))),
+                      say('young_f', T('1220', 'young_f_01', 'young_f_02', 'young_f_03', 'young_f_04', 'young_f_05',
+                                       'young_f_06'))])
+    # 1450: the Pokémon League's door: you and your partner look up at it.
+    ld = door_out(assets, 'town010', 't010champ')
+    pair({'id': '1450', 'where': 'town010', 'trigger': {'at': [ld[0], ld[2], 3.0]}, 'need': ['badges:8'], 'cast': []},
+         lambda dex: [say('', T('1450', 'sys_01', P(dex, 'partner_a_01', 'partner_b_01'))),
+                      ['choose', T('1450', 'select_01') + T('1450', 'select_02') + T('1450', 'select_03')],
+                      say('', T('1450', P(dex, 'partner_a_02', 'partner_b_02')))])
+    # 2000: after the League, the rival calls at your house and comes up (as in the morning), then the rematch.
+    pair({'id': '2000', 'where': 't001r01', 'trigger': {'enter': True}, 'need': ['champion'],
+          'cast': [{'role': 'rival', 'model': RIVAL, 'pos': [67.5, 0.0, 2.3], 'heading': 180.0}]},
+         lambda dex: [['hide', 'rival'], say('', T('2000', 'rival_01', 'rival_02')), ['sound', 'lge_stairs'],
+                      ['show', 'rival'], ['walk', 'rival', [66.3, 4.6]], ['face', 'player', 'rival'],
+                      say('rival', T('2000', 'rival_03', 'rival_09')),
+                      ['battle', 'rival', rv('09', dex)],
+                      say('rival', T('2000', 'rival_04')),
+                      ['ask', T('2000', 'rival_04')[-1], T('2000', 'sel_01') + T('2000', 'sel_02'),
+                       [say('rival', T('2000', 'rival_05'))], [say('rival', T('2000', 'rival_06'))]],
+                      say('rival', T('2000', 'rival_07', 'rival_10', 'rival_08', 'rival_11')),
+                      ['walk', 'rival', [67.5, 2.3]], ['sound', 'lge_stairs'], ['remove', 'rival']])
+    # 2010: Ronny from Route 1 brings news of the Master Trainers (outside your house, once you're Champion).
+    hd = door_out(assets, 'town001', 't001r01')
+    pair({'id': '2010', 'where': 'town001', 'trigger': {'at': [hd[0], hd[2], 3.0]}, 'need': ['ev_2000'],
+          'cast': [{'role': 'shortpants', 'model': model('tr0027_00_shortpants'), 'pos': [hd[0] + 1.5, 0.0, hd[2] + 1.5],
+                    'heading': 270.0}]},
+         lambda dex: [say('', T('2010', 'system_01', 'system_02')),
+                      say('shortpants', T('2010', 'shortpants_01', 'shortpants_02', 'shortpants_03', 'shortpants_04',
+                                          P(dex, 'shortpants_11', 'shortpants_12'), 'shortpants_05', 'shortpants_06')),
+                      ['ask', T('2010', 'shortpants_06')[-1],
+                       T('2010', 'select_01') + T('2010', 'select_02') + T('2010', 'select_03') + T('2010', 'select_04'),
+                       [say('shortpants', T('2010', 'shortpants_07'))], [say('shortpants', T('2010', 'shortpants_08'))],
+                       [say('shortpants', T('2010', 'shortpants_09'))], []],
+                      say('shortpants', T('2010', 'shortpants_10')), ['leave', 'shortpants']])
+    return out
 
 
 def door_out(assets, chunk, dest):
@@ -387,23 +798,26 @@ GATES = {
     'TRID_PRIVAL_02': None, 'TRID_ERIVAL_02': None,                    # now events 0150 / 0160 / 0060
     'TRID_PRIVAL_03': None, 'TRID_ERIVAL_03': None,
     'TRID_PRIVAL_01': None, 'TRID_ERIVAL_01': None,
-    'TRID_WROCKETM_01': ['badges:1'], 'TRID_WROCKETK_01': ['badges:1'],
-    'rival_0300': ['TRID_WROCKETM_01'],
+    'TRID_WROCKETM_01': None, 'TRID_WROCKETK_01': None,                # event 0190
+
+    'rival_0300': ['ev_0190'],
     'TRID_PRIVAL_04': ['ev_0320'], 'TRID_ERIVAL_04': ['ev_0320'],
     'rival_0355': ['badges:2'],
     'TRID_PRIVAL_05': ['badges:3'], 'TRID_ERIVAL_05': ['badges:3'],
     'TRID_ROCKETLEADER_01': ['badges:3'],
-    'TRID_WROCKETM_03': ['TRID_ROCKETBOSS_01'], 'TRID_WROCKETK_03': ['TRID_ROCKETBOSS_01'],
+    'TRID_WROCKETM_03': ['ev_0805'], 'TRID_WROCKETK_03': ['ev_0805'],
     'TRID_PRIVAL_06': ['TRID_WROCKETM_03'], 'TRID_ERIVAL_06': ['TRID_WROCKETM_03'], 'TRID_GREEN_01': ['TRID_WROCKETM_03'],
     'TRID_ROCKETLEADER_02': ['TRID_WROCKETM_03'], 'TRID_WROCKETM_04': ['TRID_WROCKETM_03'],
     'TRID_WROCKETK_04': ['TRID_WROCKETM_03'], 'TRID_ROCKETBOSS_02': ['TRID_WROCKETM_03'],
     'TRID_PRIVAL_07': ['badges:8'], 'TRID_ERIVAL_07': ['badges:8'],
-    'TRID_PRIVAL_09': ['champion'], 'TRID_ERIVAL_09': ['champion'],
+    'TRID_PRIVAL_09': None, 'TRID_ERIVAL_09': None,                    # event 2000
 }
 
 
 def main():
+    global ROMFS
     romfs, assets = sys.argv[1], sys.argv[2]
+    ROMFS = romfs
     sp = os.path.join(assets, 'story.json')
     story = json.load(open(sp))
     # lge_story.py's own output, kept beside the assets folder (not shipped): this tool always starts from it
@@ -414,6 +828,8 @@ def main():
         story = json.load(open(base))
     T = Text(romfs)
     story['events'] = events(T, story, assets)
+    story['items'] = item_table(romfs)
+    item_gives(story['events'])
     for e in story['events']:                       # every cast spot on walkable floor (the place's own walk grid)
         f = os.path.join(assets, e['where'], 'map.json')
         f = f if os.path.isfile(f) else os.path.join(assets, 'world', e['where'], 'chunk.json')
