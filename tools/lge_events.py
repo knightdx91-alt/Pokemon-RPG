@@ -166,7 +166,7 @@ def events(T, story, assets):
     # 0030: Route 1's edge. Oak comes out of the grass with his Pidgey and notices your partner. OURS: at Pallet's north
     # exit (Let's Go: he stops you there), then you go to the lab together.
     ev.append({'id': '0030', 'where': 'town001', 'trigger': {'at': [20.5, 1.2, 2.2]}, 'need': [],
-               'cast': [{'role': 'doctor', 'model': OAK, 'pos': [20.5, 0.0, -7.0], 'heading': 0.0}],
+               'cast': [{'role': 'doctor', 'model': OAK, 'pos': [20.5, 0.0, -7.0], 'heading': 0.0, 'free': True}],
                'steps': [say('doctor', T('0030', 'new_doctor_01', 'new_doctor_09')),
                          ['walk', 'doctor', [20.5, -0.6]],
                          say('doctor', T('0030', 'new_doctor_02', 'new_doctor_10', 'new_doctor_03', 'new_doctor_04',
@@ -414,6 +414,13 @@ def main():
         story = json.load(open(base))
     T = Text(romfs)
     story['events'] = events(T, story, assets)
+    for e in story['events']:                       # every cast spot on walkable floor (the place's own walk grid)
+        f = os.path.join(assets, e['where'], 'map.json')
+        f = f if os.path.isfile(f) else os.path.join(assets, 'world', e['where'], 'chunk.json')
+        for c in e.get('cast', []):
+            if not c.get('reuse') and not c.get('free'):     # free = off this place's grid (Route 1's grass)
+                x, _, z = near(f, c['pos'][0], c['pos'][2], clear=1)
+                c['pos'] = [x, c['pos'][1], z]
     story['rules'] = RULES
     dropped = 0
     for place in ('rooms', 'world'):
