@@ -3,8 +3,8 @@
   python3 tools/kit/route_check.py <assets (pk/v1)> <region> [report.txt]
 
 A directed search over the region's merged walk grids: ground (1) is walked, a one-way ledge (5-8, compose_region
-LEDGE_DIR) is hopped only its own way to the ground beyond, rooms (gatehouses, caves) join every door with the same
-destination (as compose_region's door check assumes). Each town's start = the walkable spot nearest the middle of its
+LEDGE_DIR) is hopped only its own way to the ground beyond, doors jump to where they let you out, and rooms (gatehouses, caves,
+every floor of a dungeon) are walked on their own grids. Each town's start = the walkable spot nearest the middle of its
 doors. Pairs are HGSS's on-foot links (Surf, Cut, Strength, Rock Smash, Whirlpool and story blocks excluded, listed
 separately). Prints PASS / FAIL per pair; the walked route for each pass goes into the report."""
 import base64
@@ -36,16 +36,23 @@ PAIRS = [
     ('blackthorn', 'route_29', 'Routes 45, 46 (one way down the ledges)', ''),
 ]
 # walks HGSS doesn't allow on foot because its ledges only go down (they must FAIL here)
+# (the search keeps to the listed places, so the long way round through Mt. Mortar and the Ice Path doesn't count)
 ONE_WAY = [
-    ('route_46', 'blackthorn', 'up the Route 45 / 46 ledges'),
+    ('route_46', 'blackthorn', 'up the Route 45 / 46 ledges', ('route_46', 'route_45', 'blackthorn')),
 ]
+# HGSS's field-move links, checked with the moves our field has (PkAbilities): Sea Skim crosses water (walk 3 / 4); Cut trees,
+# Strength boulders and Rock Smash rocks are HGSS objects our rooms don't place, so those stretches are open on foot
 GATED = [
-    ('azalea', 'goldenrod', 'Ilex Forest needs Cut'),
-    ('ecruteak', 'mahogany', 'Route 42 needs Surf (or Mt. Mortar)'),
-    ('mahogany', 'blackthorn', 'Route 44 + Ice Path (Strength)'),
-    ('olivine', 'cianwood', 'Routes 40, 41 by Surf'),
-    ('new_bark', 'mount_silver', 'Route 27 by Surf / Waterfall, Kanto'),
-    ('violet', 'route_45', 'Dark Cave needs Rock Smash / Flash'),
+    ('azalea', 'goldenrod', 'Ilex Forest (Cut in HGSS)', False),
+    ('goldenrod', 'azalea', 'Ilex Forest (Cut in HGSS)', False),
+    ('ecruteak', 'mahogany', 'Route 42 (Surf, or through Mt. Mortar)', True),
+    ('mahogany', 'ecruteak', 'Route 42 (Surf, or through Mt. Mortar)', True),
+    ('mahogany', 'blackthorn', 'Route 44 + Ice Path (Strength in HGSS)', False),
+    ('blackthorn', 'mahogany', 'Ice Path + Route 44', False),
+    ('olivine', 'cianwood', 'Routes 40, 41 by Surf (Whirl Islands on the way)', True),
+    ('cianwood', 'olivine', 'Routes 41, 40 by Surf', True),
+    ('violet', 'route_45', 'Dark Cave (Surf + Rock Smash / Flash in HGSS)', True),
+    ('mount_silver', 'mount_silver', 'Mt. Silver from its Center', True),
 ]
 
 
@@ -73,13 +80,49 @@ def load(assets, region):
         owner[oz:oz + w['h'], ox:ox + w['w']] = town
         doors += [(town, d) for d in c['doors']]
         people.extend((town, q['pos']) for q in c.get('people', []))
-    return G, owner, doors, x0, z0, n
+    # rooms (caves, gatehouses, houses): each room's own walk grid is laid out below the outdoor grid, so a door is a
+    # jump from its cells to the cell where it lets you out (its 'to'), outdoors or in another room
+    place = {region and 'area_' + region: (x0, z0, 0, 0)}
+    rooms = [r for r in index.get('rooms', []) if os.path.exists(os.path.join(assets, r, 'map.json'))]
+    maps = {r: json.load(open(os.path.join(assets, r, 'map.json'))) for r in rooms}
+    row_h, col, top = 0, 0, G.shape[0] + 8
+    blocks = []
+    for r in rooms:
+        w = maps[r]['walk']
+        if w.get('cell', 0.25) != 1 / n:
+            continue
+        if col + w['w'] > 4096:
+            col, top, row_h = 0, top + row_h + 8, 0
+        blocks.append((r, w, top, col))
+        place[r] = (w['origin'][0] - col / n, w['origin'][1] - top / n, top, col)
+        col += w['w'] + 8
+        row_h = max(row_h, w['h'])
+    H = max(G.shape[0], top + row_h)
+    W = max(G.shape[1], 4096)
+    G2 = np.zeros((H, W), np.uint8)
+    G2[:G.shape[0], :G.shape[1]] = G
+    o2 = np.full(G2.shape, '', object)
+    o2[:G.shape[0], :G.shape[1]] = owner
+    for r, w, t, c in blocks:
+        g = np.frombuffer(zlib.decompress(base64.b64decode(w['walk'])), np.uint8).reshape(w['h'], w['w'])
+        G2[t:t + w['h'], c:c + w['w']] = g
+        o2[t:t + w['h'], c:c + w['w']] = r.rsplit('/', 1)[-1]
+        ox, oz = place[r][:2]
+        for d in maps[r].get('doors', []):
+            doors.append((r, dict(d, pos=[d['pos'][0] - ox + x0, d['pos'][1], d['pos'][2] - oz + z0])))
+    # door targets in the merged grid's metres
+    for _, d in doors:
+        tgt = d.get('dest')
+        if 'to' in d and tgt in place:
+            ox, oz = place[tgt][:2]
+            d['to_g'] = [d['to'][0] - ox + x0, d['to'][2] - oz + z0]
+    return G2, o2, doors, x0, z0, n
 
 
 WAY = {5: (1, 0), 6: (-1, 0), 7: (0, 1), 8: (0, -1)}      # (dj, dk)
 
 
-def search(G, starts, door_at, door_cells):
+def search(G, starts, door_at, door_cells, surf=False):
     """Directed flood from starts; returns the reached mask and parents (for the walked route)."""
     H, W = G.shape
     seen = np.zeros(G.shape, bool)
@@ -92,7 +135,7 @@ def search(G, starts, door_at, door_cells):
     while q:
         j, k = q.popleft()
         dest = door_at.get((j, k))
-        if dest and dest not in used:
+        if dest is not None and dest not in used:
             used.add(dest)
             for c in door_cells[dest]:
                 if not seen[c]:
@@ -109,9 +152,9 @@ def search(G, starts, door_at, door_cells):
                     continue
                 while 0 <= jj < H and 0 <= kk < W and G[jj, kk] in WAY and WAY[G[jj, kk]] == (dj, dk):
                     jj, kk = jj + dj, kk + dk
-                if not (0 <= jj < H and 0 <= kk < W) or G[jj, kk] != 1:
+                if not (0 <= jj < H and 0 <= kk < W) or (G[jj, kk] != 1 and not (surf and G[jj, kk] in (3, 4))):
                     continue
-            elif v != 1:
+            elif v != 1 and not (surf and v in (3, 4)):
                 continue
             if not seen[jj, kk]:
                 seen[jj, kk] = True
@@ -128,18 +171,23 @@ def main():
     # doors: the walkable cells within 1.5 m of each door; any of them reached = every door to that room reached
     door_cells = collections.defaultdict(list)
     door_at = {}
-    for town, d in doors:
+    # a door: its walkable cells within 1.5 m jump to the walkable cells within 1 m of where it lets you out
+    for i, (town, d) in enumerate(doors):
+        if 'to_g' not in d:
+            continue
+        j, k = int((d['to_g'][1] - z0) * n), int((d['to_g'][0] - x0) * n)
+        r = 4
+        w = walk[max(0, j - r):j + r + 1, max(0, k - r):k + r + 1]
+        door_cells[i] = [(max(0, j - r) + a, max(0, k - r) + b) for a, b in zip(*np.nonzero(w))]
         j, k = int((d['pos'][2] - z0) * n), int((d['pos'][0] - x0) * n)
         r = 6
         w = walk[max(0, j - r):j + r + 1, max(0, k - r):k + r + 1]
         for a, b in zip(*np.nonzero(w)):
-            c = (max(0, j - r) + a, max(0, k - r) + b)
-            door_cells[d['dest']].append(c)
-            door_at[c] = d['dest']
+            door_at[(max(0, j - r) + a, max(0, k - r) + b)] = i
     # a place's start: its walkable cell nearest the middle of its doors (or of its ground)
     import scipy.ndimage as nd
     starts = {}
-    for t in set(owner.ravel()) - {''}:
+    for t in set(owner.ravel()) - {''} - {os.path.basename(r) for r, _ in doors if '/' in r}:
         m = (owner == t) & walk
         if not m.any():
             continue
@@ -198,19 +246,29 @@ def main():
             reached = sorted({owner[c] for c in zip(*np.nonzero(seen))} - {''})
             lines.append('FAIL  %s -> %s (%s)%s; reached: %s' % (a, b, via, ' [' + note + ']' if note else '',
                                                                 ', '.join(reached)))
-    for a, b, why in ONE_WAY:
+    for a, b, why, keep in ONE_WAY:
         if a not in starts or b not in starts:
             continue
-        if a not in cache:
-            cache[a] = search(G, [starts[a]], door_at, door_cells)
+        Gk = np.where(np.isin(owner, keep), G, 0).astype(np.uint8)
         sj, sk = starts[b]
-        if cache[a][0][max(0, sj - 12):sj + 13, max(0, sk - 12):sk + 13].any():
+        if search(Gk, [starts[a]], door_at, door_cells)[0][max(0, sj - 12):sj + 13, max(0, sk - 12):sk + 13].any():
             bad += 1
             lines.append('FAIL  %s -> %s should be blocked (%s) but can be walked' % (a, b, why))
         else:
             lines.append('PASS  %s -> %s is blocked, as in HGSS (%s)' % (a, b, why))
-    for a, b, why in GATED:
-        lines.append('GATED %s -> %s: %s (not checked on foot)' % (a, b, why))
+    surf_cache = {}
+    for a, b, why, surf in GATED:
+        if a not in starts or b not in starts:
+            lines.append('SKIP  %s -> %s (%s): not in this build' % (a, b, why))
+            continue
+        cc = surf_cache if surf else cache
+        if a not in cc:
+            cc[a] = search(G, [starts[a]], door_at, door_cells, surf=surf)
+        sj, sk = starts[b]
+        ok = cc[a][0][max(0, sj - 12):sj + 13, max(0, sk - 12):sk + 13].any()
+        if not ok:
+            bad += 1
+        lines.append('%s  %s -> %s (%s)%s' % ('PASS' if ok else 'FAIL', a, b, why, ' with Sea Skim' if surf else ' on foot'))
     txt = '\n'.join(lines)
     print(txt)
     if rep:

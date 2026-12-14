@@ -195,7 +195,8 @@ def tile_class(top, floor, beh):
     if t.startswith('bridge'):
         return 'path'       # a bridge drawn into the land model over a river (Blackthorn's south exit): walked on
     if 'WATER' in b or 'SEA' in b or 'POND' in b or 'RIVER' in b or 'WATERFALL' in b \
-            or re.match(r'(sea|pond|river|swave|water)', f):
+            or (re.match(r'(sea|pond|river|swave|water)', f) and not re.match(r'(road|grass|tree)', t)):
+        # (a road / grass / tree top over a pond floor texture is land: Route 44's road off its bridge)
         return 'water'
     if t.startswith('tree'):
         return 'tree'
@@ -447,6 +448,13 @@ class Region:
         nz = nd.gaussian_filter(rng.standard_normal(up.shape), 2.0 * S)
         f = f + nz / (np.abs(nz).max() + 1e-9) * 0.22
         m = f > 0.5
+        # walked land the blur must not drown: bridges and the ground at their ends, and land strips too narrow to keep
+        # (3 tiles or less between waters: a crossing such as Route 44's bridge)
+        brg = np.vectorize(lambda t: bool(t) and t.startswith('bridge'))(self.tex_top) & ~water
+        lb = land.astype(bool)
+        narrow = lb & ~nd.binary_opening(lb, np.ones((4, 4), bool))
+        keep = (nd.binary_dilation(brg, np.ones((3, 3), bool)) | narrow) & lb & (self.block == 0)
+        m |= np.pad(np.kron(keep, np.ones((S, S), bool)), ((0, 1), (0, 1)), mode='edge')
         sd = (nd.distance_transform_edt(m) - nd.distance_transform_edt(~m)) / S      # metres, + inland
         sd = nd.gaussian_filter(sd, 0.7 * S)            # smooth: the 0.25 m distance steps drew a staircase waterline
         # each vertex's tile-corner height (bilinear) and water level

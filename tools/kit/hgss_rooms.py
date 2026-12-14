@@ -268,7 +268,9 @@ def build(ext, hg, kit_dir, out, region, mname, man, beh, codes, spec, trainers,
 
 # interiors: HGSS's own room layout (its tiles + its furniture placements) in Let's Go's room materials and furniture
 TEMPLATE = [(r'POKECENTER', 't003pc01'), (r'(POKEMART|MART|DEPT_STORE)', 't003fs01'), (r'GYM', 't003gym'),
-            (r'(ELMS_LAB|_LAB)', 't001r03'), (r'.', 't001r01')]
+            (r'(ELMS_LAB|_LAB)', 't001r03'), (r'GATEHOUSE', 'gate'), (r'.', 't001r01')]
+# gatehouses: Let's Go's own two-door gates, by the way HGSS's gate runs (doorways north / south or east / west)
+GATE_NS, GATE_EW = 'r002g02', 'r016g01'
 # HGSS furniture model (bm_room) -> Let's Go furniture pieces (kit_lge --furniture); first match, one of the list by place
 FURN = [(r'^bed', ['furn_bed01']), (r'^tv', ['furn_tv01']), (r'^(pc0|bf_pc)', ['furn_pc01']), (r'^ref', ['furn_icebox02']),
         (r'^(sink|kitchen)', ['furn_kitchen01']), (r'^(table_l|desk)', ['furn_desk01']), (r'^table', ['furn_table02', 'furn_table05']),
@@ -481,6 +483,10 @@ def build_shell_room(ext, hg, kit_dir, out, region, mname, man, beh, codes, trai
         return None
     key = '%s/rooms/%s' % (region, mname.lower().replace('map_', ''))
     os.makedirs(os.path.join(out, key), exist_ok=True)
+    if tpl == 'gate':
+        ow = [w_ for w_ in L['maps'][mname]['warps'] if w_.get('header', '') in man and man[w_['header']].get('matrix') == 0]
+        xs, zs = [w_['x'] for w_ in ow] or [0], [w_['z'] for w_ in ow] or [0]
+        tpl = GATE_EW if max(xs) - min(xs) > max(zs) - min(zs) else GATE_NS
     tm = json.load(open(os.path.join(out, tpl, 'map.json')))
     fl = tm['floors'][0]
     lo, hi = fl['lo'], fl['hi']
@@ -606,12 +612,40 @@ def build_shell_room(ext, hg, kit_dir, out, region, mname, man, beh, codes, trai
             pp['after'] = tr['after']
         people.append(pp)
     # doors: a warp out of the building = the shell's own front door; stairs / ladders at HGSS's spot in the shell
-    out_door = next((d for d in tm['doors'] if d.get('floor', 0) == 0 and str(d.get('dest', '')).startswith(('area', 'forest'))), None)
+    # A building with doorways on several sides (gatehouses) uses as many of the shell's own outer doors: HGSS's outdoor
+    # warps are grouped by neighbouring tiles and each group takes the shell door nearest its spot (best overall match)
+    outs = sorted((d for d in tm['doors'] if d.get('floor', 0) == 0 and str(d.get('dest', '')).startswith(('area', 'forest'))),
+                  key=lambda d: (round(d['pos'][2], 1), d['pos'][0]))
+    grp = []
+    for i, w_ in enumerate(m['warps']):
+        dest = w_.get('header', '')
+        if not (dest in man and man[dest].get('matrix') == 0):
+            continue
+        g = next((g for g in grp if any(abs(w_['x'] - a) + abs(w_['z'] - b) <= 1 for a, b in g['t'])), None)
+        if g is None:
+            grp.append({'t': [(w_['x'], w_['z'])], 'w': [i]})
+        else:
+            g['t'].append((w_['x'], w_['z']))
+            g['w'].append(i)
+    for g in grp:
+        g['at'] = mp(sum(a for a, _ in g['t']) / len(g['t']) - c0 * 32 + 0.5, sum(b for _, b in g['t']) / len(g['t']) - r0 * 32 + 0.5)
+    grp.sort(key=lambda g: (round(g['at'][2], 1), g['at'][0]))
+    door_of = {}
+    if outs and grp:
+        import itertools
+        k_ = min(len(outs), len(grp))
+        best = min(itertools.permutations(range(len(outs)), k_),
+                   key=lambda pm: sum(math.hypot(grp[a]['at'][0] - outs[b]['pos'][0], grp[a]['at'][2] - outs[b]['pos'][2])
+                                      for a, b in enumerate(pm)) + 1e-3 * sum(abs(a - b) for a, b in enumerate(pm)))
+        for a, g in enumerate(grp):
+            d = outs[best[a]] if a < k_ else min(outs, key=lambda d: math.hypot(g['at'][0] - d['pos'][0], g['at'][2] - d['pos'][2]))
+            for i in g['w']:
+                door_of[i] = d
     doors = []
     for i, w_ in enumerate(m['warps']):
         dest = w_.get('header', '')
-        outdoor = dest in man and man[dest].get('matrix') == 0
-        if outdoor and out_door:
+        out_door = door_of.get(i)
+        if out_door:
             pos = list(out_door['pos'])
             mid = [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2]
             dx, dz = mid[0] - pos[0], mid[1] - pos[2]
@@ -660,7 +694,7 @@ def main():
             if (only and n not in only) or n not in codes or re.search(r'GYM', n):
                 continue                     # Gyms: the Kanto gym copies until HGSS's walkways / puzzles are rebuilt
             tpl = next(t for pat, t in TEMPLATE if re.search(pat, n))
-            keep = tpl in ('t003pc01', 't003fs01')
+            keep = tpl in ('t003pc01', 't003fs01', 'gate')
             if tpl == 't001r01' and not re.search(r'PLAYER_HOUSE', n):
                 tpl = HOUSE_SHELLS[house_i % len(HOUSE_SHELLS)]
                 house_i += 1

@@ -2101,3 +2101,12 @@ git works).
   left out (`strip_glb`, one stripped copy per template in <region>/shells/), and HGSS's furniture + people + stairs mapped from
   HGSS's room rectangle onto the shell's floor rectangle; outdoor warps = the shell's own front door; Mom / Prof. Elm added as
   people with lines. Gyms keep the Kanto gym copies until HGSS's walkways / puzzles are rebuilt (own task).
+- Gated routes pass (johto_gated): `route_check.py` now walks every room on its own grid (doors jump to where they let you
+  out, a dungeon's floors are walked one by one), which showed that every Johto gatehouse was a dead end: the shell rooms
+  sent all outdoor warps to one door. hgss_rooms: gatehouses use Let's Go's two-door gates (GATE_NS r002g02 / GATE_EW r016g01,
+  by the way HGSS's doorways run, whole model kept), and each group of HGSS outdoor warps takes its own shell door (best
+  match by position). compose_region: `tile_class` lets a road / grass / tree top beat a pond FLOOR texture (Route 44's road
+  off its bridge was water, so Mahogany -> Ice Path was cut); the shore band keeps bridges, their ends and land strips of 3
+  tiles or less dry. GATED links checked with Sea Skim where HGSS needs Surf (Route 42, Routes 40-41, Dark Cave, Mt. Silver);
+  Cut trees, Strength boulders and Rock Smash rocks aren't placed, so Ilex Forest and the Ice Path are open on foot. ONE_WAY
+  keeps its search to the listed places (the long way round through Mt. Mortar and the Ice Path is allowed).
