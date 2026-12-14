@@ -99,7 +99,7 @@ func _process(dt: float) -> bool:
 			done = true
 			say(true, "A sees B (%d player in the area)" % r.players.size())
 			var tg := String((pl.tag as Label3D).text)
-			say(tg.begins_with("Trainer "), "Open hides the name: the tag says '%s'" % tg)
+			say(tg == "Misty", "the tag shows B's name (owner: names on both servers): '%s'" % tg)
 			say(pl.hero != null, "B's trainer model is drawn")
 			var has_partner := false
 			if pl.hero != null:
