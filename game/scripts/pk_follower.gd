@@ -150,7 +150,7 @@ func react() -> void:
 
 func mode() -> String:
 	if f.surfing:
-		return "swim" if swims() else ("ride" if h <= PASSENGER_MAX else "float")
+		return "swim" if swims() else ("ride" if PkAbilities.height(dex) <= PASSENGER_MAX else "float")
 	if f.riding == "fly" or f._airborne:
 		return "fly" if flies() else "ride"
 	if f.riding == "land":
@@ -178,7 +178,7 @@ func _step(dt: float) -> void:
 			_anim("field_02" if f._ride_moving else "field_00")
 			return
 		"fly":
-			var target2: Vector3 = hero + right * (1.4 + 0.5 * h) - fwd * 0.6 + Vector3(0, 0.4, 0)
+			var target2: Vector3 = hero + right * (0.9 + 0.4 * h) - fwd * 0.3 + Vector3(0, 0.5, 0)
 			_glide(target2, dt, 14.0)
 			_anim("field_03" if TouchControls.running() else "field_02")
 			return
