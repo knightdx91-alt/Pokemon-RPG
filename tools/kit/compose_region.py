@@ -500,10 +500,11 @@ class Region:
         """The cell's ground as one glb: per tile a quad (own corners), cliff walls where a neighbour is lower."""
         tex = os.path.join(self.out, 'tex')
         mats = self.kit['materials']
-        gname = 'grass01_com_soil01_com'
-        sname = 'grass01_com_sand02_com'
-        cname = 'cliff01_com_grass01_com'
-        wname = 'sea_com'
+        ms = getattr(self, 'matset', {})                 # a style's materials (hgss_rooms: caves / towers)
+        gname = ms.get('g', 'grass01_com_soil01_com')
+        sname = ms.get('s', 'grass01_com_sand02_com')
+        cname = ms.get('c', 'cliff01_com_grass01_com')
+        wname = ms.get('w', 'sea_com')
         g_full, g_empty = blend_rows(tex, mats[gname]['tex']['BlendTex'])
         s_full, s_empty = blend_rows(tex, mats[sname]['tex']['BlendTex'])
         c_full, c_empty = blend_rows(tex, mats[cname]['tex'].get('BorderTex') or mats[cname]['tex']['BlendTex'])
@@ -513,8 +514,10 @@ class Region:
             self.wmask = self._weights()
             self.fsand, self.frock = self._class_fields()
         bname = 'bridge01_area02'                 # Let's Go's wooden bridge planks
-        rname = 'cliff04_com_soil09_com'
-        r_full, _ = blend_rows(tex, mats[rname]['tex'].get('BorderTex') or mats[rname]['tex']['BlendTex'])
+        rname = ms.get('r', 'cliff04_com_soil09_com')
+        r_full, r_face = blend_rows(tex, mats[rname]['tex'].get('BorderTex') or mats[rname]['tex']['BlendTex'])
+        if ms.get('rock_face'):
+            r_full = r_face                      # caves: the rock masses' tops in the cliff's own rock, not floor
         sh_name = 'sea_com_shore'                 # Johto's copy of sea_com that shows its shallows (PkMaterial "shore")
         if sh_name not in self.kit['materials']:
             self.kit['materials'][sh_name] = dict(self.kit['materials'][wname], shore=True)
@@ -532,7 +535,9 @@ class Region:
                     # a bridge drawn into HGSS's land model: Let's Go's plank deck at the walking height, the river
                     # under it at the nearest water's level, no cliff walls dropping from the deck
                     y = float(self.h[j, k])
-                    buckets[bname].append(([(p[0], y, p[2]) for p in P], 0.5, (0, 1, 0)))
+                    # one plank panel a tile: the texture's planks are its lower half (v 0.45..0.98, u 0.02..0.83)
+                    buckets[bname].append(([(p[0], y, p[2]) for p in P], 0.5, (0, 1, 0), None,
+                                           [(0.02, 0.45), (0.83, 0.45), (0.83, 0.98), (0.02, 0.98)]))
                     win = self.h[max(0, j - 3):j + 4, max(0, k - 3):k + 4]
                     wc = self.cls[max(0, j - 3):j + 4, max(0, k - 3):k + 4] == 'water'
                     if wc.any():
@@ -631,10 +636,11 @@ class Region:
             for n, qd in enumerate(quads):
                 Q, v3, nrm = qd[:3]
                 u1 = qd[3] if len(qd) > 3 else None          # per-vertex UV set 1 (the shore water's depth)
+                u0 = qd[4] if len(qd) > 4 else None          # per-vertex UV set 0 (a bridge plank panel)
                 for vi, p in enumerate(Q):
                     Pv.append(p)
                     if nrm == (0, 1, 0):
-                        U0.append((p[0] / 3.0, p[2] / 3.0))
+                        U0.append(u0[vi] if u0 else (p[0] / 3.0, p[2] / 3.0))
                         U1.append(u1[vi] if u1 else (p[0] / 10.0, p[2] / 10.0))
                     else:          # walls: along the edge, by height (continuous over the face's rows and columns)
                         U0.append(((p[0] + p[2]) / 3.0, -p[1] / 3.0))
@@ -953,10 +959,22 @@ def main():
             index['songs'][key] = 'lge_gym'
         elif tpl == 'r010d01':
             index['songs'][key] = 'lge_otsukimi'
+    # HGSS's own caves / forest / towers built by tools/kit/hgss_rooms.py (run first): they replace the Kanto copies
+    bp = os.path.join(out, name, 'rooms', 'built.json')
+    built = json.load(open(bp)) if os.path.isfile(bp) else {}
+    for dest, b in built.items():
+        m = json.load(open(os.path.join(out, b['key'], 'map.json')))
+        m['_exits'] = b['exits']
+        m['_built'] = True
+        rooms[dest] = (b['key'], m)
+        index['songs'][b['key']] = b['song']
+    for dest, b in built.items():
+        if b['key'] not in index['rooms']:
+            index['rooms'].append(b['key'])      # inner floors (reached from other built floors)
     # warp groups: neighbouring warp tiles of one map into one interior = one doorway (a gate's two tiles)
     groups = []
     for mname, m in maps.items():
-        for w in m['warps']:
+        for wi, w in enumerate(m['warps']):
             dest = w.get('header', '')
             if not isinstance(dest, str) or re.search(SKIP_ROOMS, dest) or dest in maps:
                 continue
@@ -966,9 +984,10 @@ def main():
             g = next((g for g in groups if g['dest'] == dest and g['map'] == mname
                       and any(abs(gx - a) + abs(gz - b) <= 1 for a, b in g['tiles'])), None)
             if g is None:
-                groups.append({'dest': dest, 'map': mname, 'tiles': [(gx, gz)]})
+                groups.append({'dest': dest, 'map': mname, 'tiles': [(gx, gz)], 'warps': [wi]})
             else:
                 g['tiles'].append((gx, gz))
+                g['warps'].append(wi)
     for g in groups:
         tx = sum(t[0] for t in g['tiles']) / len(g['tiles']) + 0.5
         tz = sum(t[1] for t in g['tiles']) / len(g['tiles']) + 0.5
@@ -991,6 +1010,16 @@ def main():
             continue
         key, rm = rooms[dest]
         ex = rm['_exits']
+        if rm.get('_built'):
+            # HGSS's own room: each doorway pairs with the exit whose warp leads to it (warp anchor = this map's warp)
+            for g in gs:
+                e = next((e for e in ex if e['map'] == g['map'] and e['anchor'] in g['warps']), None)
+                if e is None:
+                    continue
+                g['to'] = e['arrive']
+                rm['doors'].append({'pos': e['pos'], 'rot': [0.0, 0.0, 0.0], 'floor': 0, 'dest': 'area_' + name,
+                                    'to': [round(g['pos'][0] + 1.3 * g['out'][0], 2), 0.0, round(g['pos'][1] + 1.3 * g['out'][1], 2)]})
+            continue
         for i, g in enumerate(gs):
             if not ex:
                 break
@@ -1402,9 +1431,11 @@ def main():
             len(ch['people']), len(ch['signs'])))
     for dest, (key, rm) in rooms.items():
         rm.pop('_exits', None)
+        rm.pop('_built', None)
         os.makedirs(os.path.join(out, key), exist_ok=True)
         json.dump(rm, open(os.path.join(out, key, 'map.json'), 'w'), separators=(',', ':'))
-        index['rooms'].append(key)
+        if key not in index['rooms']:
+            index['rooms'].append(key)
     # spawn: in front of the player's house in New Bark (else the first door)
     sp = None
     for c in index['chunks']:

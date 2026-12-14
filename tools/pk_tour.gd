@@ -58,7 +58,11 @@ func _process(_dt: float) -> bool:
 		scr.start = {"gender": "girl" if room != "" else "boy"}
 		if room != "":
 			scr.start["map"] = room
-			views = [["room_" + room, "play", Vector3.ZERO]]
+			views = [["room_" + room.replace("/", "_"), "play", Vector3.ZERO]]
+			var tp := OS.get_environment("TOUR_POS")         # "x,z": where to stand (else where the room starts you)
+			if tp != "":
+				var q := tp.split(",")
+				views[0][2] = Vector3(float(q[0]), 0, float(q[1]))
 			if room == "r004d01":          # Mt. Moon: each floor
 				views = [["cave_f1", "play", Vector3(18.9, 0, 30.0)], ["cave_f2", "play", Vector3(104.65, 0, 22.3)], ["cave_f2b", "play", Vector3(75.0, 0, 10.0)],
 					["cave_f3", "play", Vector3(140.0, 0, 20.0)]]

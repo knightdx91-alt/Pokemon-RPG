@@ -2071,3 +2071,22 @@ git works).
   cell, ephemeral) + `tools/kit/hgss_top.gd`; ours: `tools/kit/region_top.gd`; side by side per 96 m window:
   `tools/kit/route_sheets.py <pk/v1> johto /tmp/lge/hgss_glb/cells.json <out> [route_29 ...]` (xvfb screen 1400x1100: at
   1280x720 the 1024 px pictures are squashed).
+- Johto shores + ground borders (0.1.19 + after): compose_region `_shelve` = a shore band (land within SHORE_BAND 4 tiles of water,
+  <= SHELF_MAX 1.3 m above it, + the water beside it) drawn from a 0.25 m height grid (`fine`, `fwl`): the waterline is the 0.5 line
+  of a blurred, noise-stirred land mask (signed distance, itself blurred), land eases down over SHELF 2.5 m and keeps sloping under
+  the water to 0.6 m; the water over the band (`sea_com_shore`, material key `shore`) carries its shallowness in UV set 1 and
+  lge_field.gdshader mode 8 tints it toward sand + foam (`shore` uniform). Walk grid / heights / people placement follow the band
+  (`fine_height`, `under_water`, `nearest_land` checks dryness); non-swimmers on water tiles are moved (report `off_water`). Sand /
+  rock / grass borders: `_class_fields` (blurred noisy class masks) and each 0.25 m sub-quad is CUT along the 0.5 lines (`_split`,
+  `_fan`), so borders are smooth curves, lone tiles melt away.
+- Johto's caves / forest / towers from HGSS's own maps: `python3 tools/kit/hgss_rooms.py <HGSS johto extraction> <pokeheartgold>
+  <kit> <pk/v1> johto [MAP_...]` BEFORE compose_region (which reads <region>/rooms/built.json). Each dungeon map (DUNGEONS: Union
+  Cave, Dark Cave, Slowpoke Well, Ilex Forest, Mt. Mortar, Ice Path, Whirl Islands, Dragon's Den, Mt. Silver, Burned / Bell / Sprout
+  Tower; 48 maps) is read from its own map matrix (pokeheartgold map_matrix_NNNN, NNNN = MANIFEST `matrix`; cells = MANIFEST
+  `cells`) with hgss_layout's per-tile data, then Region draws it with a style: cave = blocked tiles raised WALL 2 m as Let's Go
+  Mt. Moon rock (r004d01's own materials via Region.matset {g, c, r}), tower = plank deck floors (bridge tiles), forest / mountain =
+  the overworld look with trees. Rooms = map.json in pk_field's room format (pieces g_<col>_<row>.glb, walk, floors + HGSS wild
+  table, people / trainers with HGSS text, cave / dark flags); doors between built floors joined by HGSS warp anchors; compose_region
+  pairs each outdoor doorway with the room exit whose anchor is that map's warp (groups carry `warps`). Not yet: Ilex Forest /
+  Bell Tower / Dragon's Den Shrine links that go through other rooms (gatehouses, corridor, shrine), surf tables in caves, ice
+  floors, HGSS's own interiors (houses, Centers, Gyms) — those are still Let's Go room copies. `tools/pk_tour.gd` takes TOUR_POS.
