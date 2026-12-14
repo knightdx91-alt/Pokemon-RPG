@@ -2120,4 +2120,19 @@ git works).
   then `_go(map, at, heading, arrive)` with `region` switched (_go's new `say` argument plays lines on arrival). OURS: the
   station's spot, its room, no Magnet Train Pass. Play test 190 (189 -> 190 -> 11). pk_tour TOUR_CAM outdoors now streams
   the chunks round the point it looks at.
+- Sevii Islands (14 Dec 2026, owner: all seven + Navel Rock, Birth Island, Trainer Tower; no passes): `python3 tools/kit/frlg_sevii.py
+  <pokefirered> /home/user/pokeheartgold <kit> <pk/v1> [--preview=out.png]` (pokefirered = pret's decomp, sparse: data/maps,
+  data/layouts, data/tilesets, data/scripts, data/text, src/data, include/constants/metatile_behaviors.h). FireRed's maps ->
+  the HGSS-shaped layout: map.bin u16 = metatile 10 bits / collision 2 / elevation 4, behaviours from metatile_attributes.bin
+  (bits 0-8), tile colour from metatiles.bin + tiles.png + palettes (blocked green = tree, blocked other = rock 1.2 m over its
+  neighbours, blocked behind a door warp = a kit building; walkable tan = path, sandy / MB_SAND = sand), heights 1 m a FireRed
+  level above 3 (OURS). An island's town + routes join by FireRed's connections; islands sit at FireRed's region-map squares
+  (24 m each) on three pages placed in Kanto's sea (PAGES, OURS) with open-sea lanes from Kanto's Route 21 sea (Sea Skim).
+  Caves / mountains / forests and every room go through hgss_rooms (`LAYOUTS` / `STYLES` overrides, `finish()`); people,
+  signs, trainers (trainers.h + trainer_parties.h) and wild tables are FireRed's own, given pre-resolved on the objects
+  (compose_region `object_words`, `o['model']`). compose_region builds region "sevii", then `merge()` moves its chunks into
+  world/ (area "area_sevii", offsets, rooms, songs): Sevii is part of Kanto's one world. compose_region takes `origin_map` /
+  `origin` from a layout. Seagallop ferry = pk_field action "train" with a `ferry` list: every harbour sailor + one on
+  Vermilion's pier (VERMILION_DOCK) go to any other stop (FireRed's lines). Re-run order after a Kanto rebuild: lge_field ->
+  frlg_sevii (it removes and re-adds its own chunks).
 

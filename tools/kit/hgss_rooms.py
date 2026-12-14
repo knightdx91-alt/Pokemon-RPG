@@ -47,7 +47,14 @@ SONG_ROOM = {'t003pc01': 'lge_pokecen', 't003fs01': 'lge_pokecen', 't003gym': 'l
 SONG = {'cave': 'lge_otsukimi', 'dark': 'lge_otsukimi', 'mountain': 'lge_road4', 'forest': 'lge_road2', 'tower': 'lge_shion'}
 
 
+# layouts and styles given by another game's reader (tools/kit/frlg_sevii.py) in place of HGSS's
+LAYOUTS = {}
+STYLES = {}
+
+
 def style_of(mname):
+    if mname in STYLES:
+        return STYLES[mname]
     return next((s for pat, s in DUNGEONS if re.search(pat, mname)), None)
 
 
@@ -145,7 +152,7 @@ def arrival(R, gx, gz):
 def build(ext, hg, kit_dir, out, region, mname, man, beh, codes, spec, trainers, charas):
     style = style_of(mname)
     code = codes[mname]
-    L = map_layout(ext, hg, mname, man, beh, code)
+    L = LAYOUTS.get(mname) or map_layout(ext, hg, mname, man, beh, code)
     if not L['cells']:
         return None
     restyle(L, style)
@@ -217,10 +224,7 @@ def build(ext, hg, kit_dir, out, region, mname, man, beh, codes, spec, trainers,
         gx, gz = R.wtile(o['x'], o['z'])
         if not (0 <= gx < R.W and 0 <= gz < R.H):
             continue
-        sid = C.script_no(o.get('scriptId'))
-        lines = texts.get(sid, [])
-        tm = re.match(r'std_trainer\((TRAINER_\w+)\)', str(o.get('scriptId', '')))
-        tr = trainers.get(tm.group(1)) if (tm and o.get('type') == 1) else None
+        lines, tr = C.object_words(o, texts, trainers)
         if tr:
             lines = tr['lines'] or ['...']
         if not lines or o.get('spriteId', '').startswith(C.STORY_SPRITES):
@@ -231,7 +235,7 @@ def build(ext, hg, kit_dir, out, region, mname, man, beh, codes, spec, trainers,
                 mdl = next((ch for s_ in subs for ch in charas if s_ in ch), None)
                 if mdl:
                     break
-        mdl = mdl or next((ch for ch in charas if 'man' in ch), charas[0])
+        mdl = o.get('model') or mdl or next((ch for ch in charas if 'man' in ch), charas[0])
         x, z = R.tpos(gx + 0.5, gz + 0.5)
         if R.cls[gz, gx] in ('cliff', 'water') and 'SWIM' not in o['spriteId']:
             lj, lk = R.nearest_land(gz, gx)
@@ -243,7 +247,7 @@ def build(ext, hg, kit_dir, out, region, mname, man, beh, codes, spec, trainers,
             pp['role'] = 'trainer'
             pp['trainer'] = {'id': tr['id'], 'name': tr['name'], 'team': tr['team'],
                              'prize': 20 * max(lv for _, lv in tr['team']), 'sight': float(o.get('param0') or 0),
-                             'source': 'pokeheartgold %s object %s' % (code, o.get('id'))}
+                             'source': o.get('source') or 'pokeheartgold %s object %s' % (code, o.get('id'))}
             pp['champion_only'] = False
             pp['lose'] = tr['lose']
             pp['after'] = tr['after']
@@ -314,7 +318,7 @@ def _glb(path, quads):
 
 def build_interior(ext, hg, kit_dir, out, region, mname, man, beh, codes, spec, trainers, charas, kit, rm_names):
     code = codes[mname]
-    L = map_layout(ext, hg, mname, man, beh, code)
+    L = LAYOUTS.get(mname) or map_layout(ext, hg, mname, man, beh, code)
     if not L['cells']:
         return None
     key = '%s/rooms/%s' % (region, mname.lower().replace('map_', ''))
@@ -340,7 +344,7 @@ def build_interior(ext, hg, kit_dir, out, region, mname, man, beh, codes, spec, 
             hh[oz + i // 32, ox + i % 32] = c['h'][i]
             behg[oz + i // 32, ox + i % 32] = c['beh'][i]
             geom[oz + i // 32, ox + i % 32] = bool(c['tex_top'][i])
-        attrs, pr, plates = H.land(ext, c['land'])
+        attrs, pr, plates = H.land(ext, c['land']) if c.get('land') is not None else ([], [], [])
         for mid, pos, rot in pr:
             props.append((rm_names.get(mid, ''), ox + pos[0] / H.TILE_UNITS + 16.0, oz + pos[2] / H.TILE_UNITS + 16.0, rot[1]))
     open_ = (~block & geom) | np.vectorize(lambda b: 'WARP' in b or 'DOOR' in b)(behg)
@@ -391,10 +395,7 @@ def build_interior(ext, hg, kit_dir, out, region, mname, man, beh, codes, spec, 
     staff = {p.get('action'): p for p in tm.get('people', []) if p.get('action')}
     people = []
     for o in m.get('objects', []):
-        sid = C.script_no(o.get('scriptId'))
-        lines = texts.get(sid, [])
-        tmm = re.match(r'std_trainer\((TRAINER_\w+)\)', str(o.get('scriptId', '')))
-        tr = trainers.get(tmm.group(1)) if (tmm and o.get('type') == 1) else None
+        lines, tr = C.object_words(o, texts, trainers)
         if tr:
             lines = tr['lines'] or ['...']
         sp = o.get('spriteId', '')
@@ -417,14 +418,14 @@ def build_interior(ext, hg, kit_dir, out, region, mname, man, beh, codes, spec, 
                 mdl = next((ch for s_ in subs for ch in charas if s_ in ch), None)
                 if mdl:
                     break
-        mdl = mdl or next((ch for ch in charas if 'man' in ch), charas[0])
+        mdl = o.get('model') or mdl or next((ch for ch in charas if 'man' in ch), charas[0])
         pp = {'pos': [round(x, 2), y0, round(z, 2)], 'heading': heading, 'model': 'chara/%s.glb' % mdl,
               'role': sp.replace('SPRITE_', '').lower(), 'lines': lines}
         if tr:
             pp['role'] = 'trainer'
             pp['trainer'] = {'id': tr['id'], 'name': tr['name'], 'team': tr['team'],
                              'prize': 20 * max(lv for _, lv in tr['team']), 'sight': float(o.get('param0') or 0),
-                             'source': 'pokeheartgold %s object %s' % (code, o.get('id'))}
+                             'source': o.get('source') or 'pokeheartgold %s object %s' % (code, o.get('id'))}
             pp['champion_only'] = False
             pp['lose'] = tr['lose']
             pp['after'] = tr['after']
@@ -478,7 +479,7 @@ def build_shell_room(ext, hg, kit_dir, out, region, mname, man, beh, codes, trai
     room rectangle onto the shell's floor rectangle."""
     import shutil
     code = codes[mname]
-    L = map_layout(ext, hg, mname, man, beh, code)
+    L = LAYOUTS.get(mname) or map_layout(ext, hg, mname, man, beh, code)
     if not L['cells']:
         return None
     key = '%s/rooms/%s' % (region, mname.lower().replace('map_', ''))
@@ -499,7 +500,7 @@ def build_shell_room(ext, hg, kit_dir, out, region, mname, man, beh, codes, trai
         for i in range(1024):
             if c['tex_top'][i] and not c['block'][i]:
                 pts.append((ox + i % 32, oz + i // 32))
-        attrs, pr, plates = H.land(ext, c['land'])
+        attrs, pr, plates = H.land(ext, c['land']) if c.get('land') is not None else ([], [], [])
         for mid, pos, rot in pr:
             props.append((rm_names.get(mid, ''), ox + pos[0] / H.TILE_UNITS + 16.0, oz + pos[2] / H.TILE_UNITS + 16.0, rot[1]))
     if not pts:
@@ -571,10 +572,7 @@ def build_shell_room(ext, hg, kit_dir, out, region, mname, man, beh, codes, trai
     staff = {p.get('action'): p for p in tm.get('people', []) if p.get('action')}
     people = [] if not keep_furniture else []
     for o in m.get('objects', []):
-        sid = C.script_no(o.get('scriptId'))
-        lines = texts.get(sid, [])
-        tmm = re.match(r'std_trainer\((TRAINER_\w+)\)', str(o.get('scriptId', '')))
-        tr = trainers.get(tmm.group(1)) if (tmm and o.get('type') == 1) else None
+        lines, tr = C.object_words(o, texts, trainers)
         if tr:
             lines = tr['lines'] or ['...']
         sp = o.get('spriteId', '')
@@ -600,13 +598,13 @@ def build_shell_room(ext, hg, kit_dir, out, region, mname, man, beh, codes, trai
                 mdl = next((ch for s_ in subs for ch in charas if s_ in ch), None)
                 if mdl:
                     break
-        mdl = mdl or next((ch for ch in charas if 'man' in ch), charas[0])
+        mdl = o.get('model') or mdl or next((ch for ch in charas if 'man' in ch), charas[0])
         pp = {'pos': at, 'heading': heading, 'model': 'chara/%s.glb' % mdl, 'role': sp.replace('SPRITE_', '').lower(), 'lines': lines}
         if tr:
             pp['role'] = 'trainer'
             pp['trainer'] = {'id': tr['id'], 'name': tr['name'], 'team': tr['team'],
                              'prize': 20 * max(lv for _, lv in tr['team']), 'sight': float(o.get('param0') or 0),
-                             'source': 'pokeheartgold %s object %s' % (code, o.get('id'))}
+                             'source': o.get('source') or 'pokeheartgold %s object %s' % (code, o.get('id'))}
             pp['champion_only'] = False
             pp['lose'] = tr['lose']
             pp['after'] = tr['after']
@@ -708,7 +706,12 @@ def main():
             built[n] = r
             print(n, style_of(n), len(r[1]['doors']), 'warps', len(r[1]['people']), 'people',
                   len(r[1]['floors'][0]['wild']), 'wild species')
-    # doors between two built maps: to = the arrival beside the destination's warp (HGSS's anchor)
+    finish(built, out, region)
+
+
+def finish(built, out, region):
+    """Doors between two built maps (to = the arrival beside the destination's warp, HGSS's anchor), each map.json written,
+    and <region>/rooms/built.json (the rooms' keys, songs and their exits to the outdoor maps) for compose_region."""
     exits = {}
     light = json.load(open(os.path.join(out, 'world', 'index.json'))).get('light', {})
     arrive = {(n, d['warp']): d['arrive'] for n, (_, rm) in built.items() for d in rm['doors']}

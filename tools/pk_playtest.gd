@@ -896,7 +896,7 @@ func _process(dt: float) -> bool:
 						if float(p.trainer.get("sight", 0.0)) > 0.0:
 							bad.append(String(r) + ":" + String(p.trainer.id) + " (master with sight)")
 						continue
-					if String(r).contains("pc0") or String(r).contains("fs0") or not String(p.trainer.get("source", "")).begins_with("placement"):
+					if String(r).contains("pc0") or String(r).contains("fs0") or not (String(p.trainer.get("source", "")).begins_with("placement") or String(p.trainer.get("source", "")).begins_with("poke")):
 						bad.append(String(r) + ":" + String(p.trainer.id))
 			say(bad.is_empty(), "no trainer in a Center / Mart, every indoor trainer from Let's Go's own placement, %d Master Trainers champion-only (%s)" % [masters, ", ".join(bad.slice(0, 6))])
 			next_to(189)

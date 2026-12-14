@@ -304,9 +304,10 @@ class Region:
                     ok = False
             if not ok:
                 sl[j, k] = 0.0
-        first = next((c for c in cells if c['map'] == 'MAP_NEW_BARK'), cells[0])
-        self.ox = (first['col'] - self.c0) * CELL
-        self.oz = (first['row'] - self.r0) * CELL
+        first = next((c for c in cells if c['map'] == self.L.get('origin_map', 'MAP_NEW_BARK')), cells[0])
+        org = self.L.get('origin', [0, 0])        # where that cell's corner lies in the world (a region placed in another)
+        self.ox = (first['col'] - self.c0) * CELL - org[0]
+        self.oz = (first['row'] - self.r0) * CELL - org[1]
         self.corners = self._corners()
         self.shelved = self._shelve()
         # what the ground mesh draws: HGSS's ledges are flat tiles with a painted step, so each ledge tile's drop edge is
@@ -891,6 +892,17 @@ def hgss_trainers(hg):
     return out
 
 
+def object_words(o, texts, trainers):
+    """A person's lines and trainer record: given with the object (a layout from another game, tools/kit/frlg_sevii.py),
+    else HGSS's own from its script and trainers.json."""
+    if 'lines' in o or 'trainer' in o:
+        return o.get('lines', []), o.get('trainer')
+    lines = texts.get(script_no(o.get('scriptId')), [])
+    tm = re.match(r'std_trainer\((TRAINER_\w+)\)', str(o.get('scriptId', '')))
+    tr = trainers.get(tm.group(1)) if (tm and o.get('type') == 1) else None
+    return lines, tr
+
+
 def script_no(s):
     """'_EV_scr_seq_R29_006 + 1' -> 6 (the script's number in the map's scr_seq file); -1 when it names none."""
     m = re.search(r'scr_seq_\w+?_(\d+)\b', str(s or ''))
@@ -1276,9 +1288,7 @@ def main():
             if not (gx0 <= gx_ < gx0 + CELL and gz0 <= gz_ < gz0 + CELL):
                 continue
             sid = script_no(o.get('scriptId'))
-            lines = texts.get(sid, [])
-            tm = re.match(r'std_trainer\((TRAINER_\w+)\)', str(o.get('scriptId', '')))
-            tr = trainers.get(tm.group(1)) if (tm and o.get('type') == 1) else None
+            lines, tr = object_words(o, texts, trainers)
             if tr:
                 lines = tr['lines'] or ['...']
             if not lines or o.get('spriteId', '').startswith(STORY_SPRITES) or re.match(r'(Lyra|Ethan|Prof\. Elm|Mom):', lines[0]):
@@ -1292,7 +1302,7 @@ def main():
                             break
                 if mdl:
                     break
-            mdl = mdl or next((c for c in charas if 'woman' in c), charas[0])
+            mdl = o.get('model') or mdl or next((c for c in charas if 'woman' in c), charas[0])
             x, z = R.tpos(gx_ + 0.5, gz_ + 0.5)
             pp = {'pos': [round(x, 2), round(R.height(x, z), 2), round(z, 2)],
                   'heading': {0: 180.0, 1: 0.0, 2: -90.0, 3: 90.0}.get(o.get('facingDirection', 1), 0.0),
@@ -1311,7 +1321,7 @@ def main():
                 pp['role'] = 'trainer'
                 pp['trainer'] = {'id': tr['id'], 'name': tr['name'], 'team': tr['team'],
                                  'prize': 20 * max(lv for _, lv in tr['team']), 'sight': float(o.get('param0') or 0),
-                                 'source': 'pokeheartgold %s object %s' % (m.get('code', mname), o.get('id'))}
+                                 'source': o.get('source') or 'pokeheartgold %s object %s' % (m.get('code', mname), o.get('id'))}
                 pp['champion_only'] = False
                 pp['lose'] = tr['lose']
                 pp['after'] = tr['after']
@@ -1321,10 +1331,10 @@ def main():
             gx_, gz_ = R.wtile(bg['x'], bg['z'])
             if not (gx0 <= gx_ < gx0 + CELL and gz0 <= gz_ < gz0 + CELL):
                 continue
-            sid = script_no(bg.get('scriptId'))
-            if texts.get(sid):
+            sl = bg.get('lines') or texts.get(script_no(bg.get('scriptId')))
+            if sl:
                 x, z = R.tpos(gx_ + 0.5, gz_ + 0.5)
-                ch['signs'].append({'pos': [round(x, 2), round(R.height(x, z), 2), round(z, 2)], 'lines': texts[sid]})
+                ch['signs'].append({'pos': [round(x, 2), round(R.height(x, z), 2), round(z, 2)], 'lines': sl})
         # wild Pokémon (HGSS's land slots, day species; weights = HGSS's slot odds)
         land = m.get('wild', {}).get('land', {})
         odds = [20, 20, 10, 10, 10, 10, 5, 5, 4, 4, 1, 1]

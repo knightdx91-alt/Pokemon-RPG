@@ -1336,14 +1336,20 @@ func _talk(n: Dictionary) -> void:
 			await get_tree().create_timer(2.0).timeout
 			_busy = false
 			_go("world", _town_arrival("t001r01", "", Vector3.INF, 1.0), 0.0)
-		"train":      # the Magnet Train's attendant (tools/kit/magnet_train.py): ride to the other region's station
-			var t: Dictionary = p.get("train", {})
+		"train":      # the Magnet Train's attendant (tools/kit/magnet_train.py): ride to the other region's station; a
+			# Seagallop sailor (tools/kit/frlg_sevii.py) carries a `ferry` list of harbours instead
+			var dests: Array = p.get("ferry", [])
+			if dests.is_empty():
+				dests = [p.get("train", {})]
+			var names: Array = dests.map(func(d): "Ride to %s" % String(d.get("city", "")))
+			names.append("Not now")
 			_busy = true
-			var m := ZaMenu.open_list(self, ["Ride to %s" % String(t.get("city", "")), "Not now"], "Magnet Train")
+			var m := ZaMenu.open_list(self, names, "Seagallop Ferry" if p.has("ferry") else "Magnet Train")
 			await m.closed
 			_busy = false
-			if m.picked == 0 and not t.is_empty():
-				await _say(t.get("depart", []))
+			if m.picked >= 0 and m.picked < dests.size() and not (dests[m.picked] as Dictionary).is_empty():
+				var t: Dictionary = dests[m.picked]
+				await _say(t.get("depart", p.get("depart", [])))
 				se("lge_door_open")
 				var at: Array = t.get("at", [0, 0])
 				region = String(t.get("region", region))
