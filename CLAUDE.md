@@ -2220,5 +2220,14 @@ git works).
   access (MANAGE_EXTERNAL_STORAGE in the Android Pokemon preset; Godot's picker returns a path, not the URI), imports and
   checks sha1s; offline with files complete it goes straight to the title. Test: tools/pk_transfer_test.gd (export /
   import / offline under `unshare -n`).
+- Multiplayer (owner, 14 Dec 2026; design tools/pokemon/multiplayer.md): server/pokemon-mp = Worker + Durable Object "World"
+  per "<server>:<region>" (servers family / open), hibernating WebSockets, protocol v1 JSON (hello / st / block; welcome /
+  join / st / leave / error), family code checked against secret FAMILY_CODE_SHA256, Open never sends names (tag only).
+  Deploy ONLY from server/pokemon-mp (`npx wrangler deploy`; auto mode refuses it from a lane: the parent deploys).
+  Client: PkNet (pk_net.gd: static mode / code / url_override, env PK_NET_URL / PK_NET_PID for tests), PkRemote
+  (pk_remote.gd: avatars, partner via pk_field.attach_partner, follower, mount, Label3D tag, 100 ms interpolation),
+  pk_field `_net_state()`. Title: Play offline / Play online (the option list has only 3 rows: extras go under More…).
+  Tests: `node server/pokemon-mp/test/presence.mjs [url]` and tools/pk_mp_test.gd (two clients; kill old test clients
+  first, a leftover one with the same PK_NET_PID gets the new one closed 4009).
 - Playtest 193 (blackout, no Center), 194 (opening events + one rival / one Oak), 195 (follower). The test marks every
   event done at the start so the other steps aren't interrupted. pk_tour TOUR_MARKS="ev_0030,..." shows a story moment.
