@@ -6,6 +6,8 @@ set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; GAME="$ROOT/game"; GODOT="${GODOT:-$HOME/tools/godot}"
 "$GODOT" --headless --path "$GAME" --import >/dev/null 2>&1 || true
 CHECK="$("$GODOT" --headless --path "$GAME" --quit-after 30 2>&1 || true)"
+CHECK="$CHECK
+$("$GODOT" --headless --path "$GAME" -s ../tools/check_scripts.gd 2>&1 || true)"
 for SCN in "$GAME"/scenes/*.tscn; do
   CHECK="$CHECK
 $("$GODOT" --headless --path "$GAME" "res://scenes/$(basename "$SCN")" --quit-after 10 2>&1 || true)"

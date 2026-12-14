@@ -441,10 +441,16 @@ func _partner_ride(hero: Node3D) -> void:
 			ap.get_animation("idle").loop_mode = Animation.LOOP_LINEAR
 			ap.play("idle")
 
+static var SOLID_RE := RegEx.create_from_string("(^|_)(floor|tile|bridge|roof|cliff)")
 func _material(scope: String, name: String, mats: Dictionary) -> ShaderMaterial:
 	var k := scope + "|" + name
 	if not _mats.has(k):
-		_mats[k] = PkMaterial.build(mats.get(name, {}), A) if mats.has(name) else null
+		var md: Dictionary = mats.get(name, {})
+		if md.get("cutout", false) and SOLID_RE.search(name) != null:
+			md = md.duplicate()
+			md["cutout"] = false      # floors / tiles / bridges / roofs / cliffs: their alpha is a wear / blend mask, not
+			# holes (Bill's cottage floor drew black streaks where it was cut out; owner's report, 14 Dec 2026)
+		_mats[k] = PkMaterial.build(md, A) if mats.has(name) else null
 		if _mats[k]:
 			(_mats[k] as ShaderMaterial).set_shader_parameter("time_of_day", 0.0 if evening else 1.0)
 			if int((_mats[k] as ShaderMaterial).get_shader_parameter("mode")) == 3:
