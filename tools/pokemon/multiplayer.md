@@ -79,6 +79,25 @@ numbers finite and inside the map's range, strings short, enums known.
 - App rules (pk_trade.gd): the partner Pokémon and Key / story items can't go on the table; you always keep one Pokémon
   able to battle; a received Pokémon keeps its trainer ("ot") and is marked "traded"; a full party sends it to the box.
 
+## Part (d) protocol: PvP battles
+- `paired` kind "battle" -> the DO stores `battle:<sid>`; each client starts PkPvp (game/scripts/pk_pvp.gd, extends RtBattle)
+  where both players stand. The fight is RtBattle's own real-time rules on each side for its own Pokémon.
+- `bt_team {sid, team}`: the party (save records + `max` = full HP), each checked with cleanMonFull; `bt_start {sid, foe,
+  foe_name, team}` to both once both are in. `bt_bad` = a team that can't battle.
+- `bt_out {sid, i}`: who you send out (must have HP; no swap within 1 s); relayed to both with its HP.
+- `bt_hit {sid, mv, dmg, crit, eff, miss, status, stages, flinch}`: your move as your side worked it out (BattleRules.use_move).
+  The DO checks the move is your active Pokémon's (or Struggle), at least 450 ms since your last hit, damage 0..the target's
+  max HP; applies it to the HP IT keeps, relays the hit to the target's side (shown with the attacker's motion) and sends
+  `bt_hp {sid, id, i, hp, down}` to both. The attacker's client never lowers the foe's HP itself: it waits for bt_hp.
+- `bt_self {sid, d}`: a change to your own active Pokémon's HP (recoil, poison, Leftovers, drain), as a difference; drops any
+  time, heals at most half its HP every 1.5 s.
+- `bt_end {sid, winner, why}`: why = won (the other side has no HP left), forfeit (`bt_quit`), gone (disconnected).
+- Your battling Pokémon goes out in your field state as `b` {dex, shiny, size, p, h, a (motion), status, stg (stat stages),
+  sid}; the opponent's client moves its copy of your Pokémon there (no AI on either side).
+- A PvP battle costs nothing: the party is put back as it was at the start (no EXP, money or fainting left behind).
+- OURS / not yet: the target's dodge roll can't save it from a hit (the attacker's side decides hits); confusion / binding
+  aren't sent; spectators don't see the battling Pokémon yet; no double battles (that's part e).
+
 ## Client (Godot)
 - `scripts/pk_net.gd` (PkNet): WebSocketPeer, hello, sending own state, signals `joined / moved / left / welcome / failed`.
   Static `mode` ("" offline, "family", "open"), `code` (kept only in memory unless the user ticks "remember on this

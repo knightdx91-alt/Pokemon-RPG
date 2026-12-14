@@ -204,7 +204,7 @@ func _send_out(i: int) -> void:
 	me["index"] = i
 	_refresh_me()
 	_refresh_moves()
-	var to_foe := _flat(foe_node.position - f.pos).normalized()
+	var to_foe := _flat(_foe_spot() - f.pos).normalized()
 	var spot: Vector3 = f.pos + to_foe * FOLLOW + Vector3(-to_foe.z, 0, to_foe.x) * 0.6
 	spot.y = f.height_at(spot.x, spot.z)
 	_say("Go! %s!" % Save.display_name(mon))
@@ -759,7 +759,7 @@ func _act(a: Dictionary, an: PokemonModel, aoff: float, d: Dictionary, dn: Pokem
 			bk.tween_property(an, "position", start, 0.22)
 			await bk.finished
 		return
-	var r := BattleRules.use_move(a, d, id)
+	var r := _apply_hit(a, d, id)
 	if r.hit and int(r.dmg) > 0:
 		var was := plus
 		plus = minf(100.0, plus + (14.0 if a == me else 9.0))
@@ -794,6 +794,14 @@ func _act(a: Dictionary, an: PokemonModel, aoff: float, d: Dictionary, dn: Pokem
 		_foe_fainted()
 	elif BattleRules.fainted(me):
 		_my_fainted()
+
+## What a move does (PkPvp: your hits go to the server, the other player's come from it).
+func _apply_hit(a: Dictionary, d: Dictionary, id: int) -> Dictionary:
+	return BattleRules.use_move(a, d, id)
+
+## Where the foe is (to throw your Pokémon out toward it).
+func _foe_spot() -> Vector3:
+	return foe_node.position
 
 # --- endings ------------------------------------------------------------------------------------------------------
 

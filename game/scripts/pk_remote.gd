@@ -196,7 +196,8 @@ func _on_paired(d: Dictionary) -> void:
 		team_with = String(d.get("with", ""))
 		f._show_toast("You and %s are a team!" % nm)
 	elif kind == "battle":
-		f._show_toast("%s accepted: battle!" % nm)
+		f._show_toast("Battle with %s!" % nm)
+		f.start_pvp(d)                           # part (d): pk_pvp.gd
 	else:
 		var tr := PkTrade.new()                  # part (c): the trade table (pk_trade.gd)
 		tr.setup(f, net, String(d.get("sid", "")), nm)

@@ -2959,10 +2959,33 @@ func _net_state(full := false) -> Dictionary:
 		fd = follower.dex
 		fs = bool(follower.mon.get("shiny", false))
 	d["follower"] = {"dex": fd, "shiny": fs} if fd > 0 else null
+	d["b"] = (battle as PkPvp).net_b() if battle is PkPvp else null       # part (d): your Pokémon in a PvP battle
 	if full:
 		d["name"] = String(Save.data.get("name", "Trainer"))
 		d["gender"] = gender
 	return d
+
+## Part (d): a battle request was accepted: fight the other player where you both stand (pk_pvp.gd).
+func start_pvp(d: Dictionary) -> void:
+	var sid := String(d.get("sid", ""))
+	var t := 0.0
+	while (_busy or _fading) and t < 2.0:           # the Accept list closing, a talk window
+		await get_tree().process_frame
+		t += get_process_delta_time()
+	if battle != null or _busy or _fading or riding == "fly" or remote == null:
+		net.bt({"t": "bt_quit", "sid": sid})
+		push_warning("PkPvp: can't start (battle %s, busy %s, fading %s, riding %s)" % [battle != null, _busy, _fading, riding])
+		_show_toast("You can't battle right now.")
+		return
+	if riding != "":
+		_unmount()
+	_play("idle")
+	var id := String(d.get("with", ""))
+	var av: Node3D = remote.players[id].node if remote.players.has(id) else null
+	battle = PkPvp.begin_pvp(self, net, d, av)
+	battle.finished.connect(func(_r: String):
+		battle = null
+		update_music())
 
 func _net_note(tx: String) -> void:
 	push_warning("PkNet: " + tx)

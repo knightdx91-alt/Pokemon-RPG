@@ -541,6 +541,8 @@ func party_at(p: Vector2) -> int:
 
 ## "throw", "prev", "next" or "" for the ball picker.
 func ball_at(p: Vector2) -> String:
+	if not ballui.visible:
+		return ""
 	for k in [["L_key_l_00", "prev"], ["L_key_r_00", "next"]]:
 		var pl := ballui.part(k[0])
 		if pl and pl.root_pane and _grow(_part_rect(pl), 20.0 * s).has_point(p):

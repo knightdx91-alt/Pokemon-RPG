@@ -2229,5 +2229,10 @@ git works).
   pk_field `_net_state()`. Title: Play offline / Play online (the option list has only 3 rows: extras go under More…).
   Tests: `node server/pokemon-mp/test/presence.mjs [url]` and tools/pk_mp_test.gd (two clients; kill old test clients
   first, a leftover one with the same PK_NET_PID gets the new one closed 4009).
+- Multiplayer (b)-(d): requests (battle / trade / team, Accept list on the other side), chat bubbles, team stars; trades
+  (pk_trade.gd, DO keeps both offers, both Ready on the same rev); PvP (pk_pvp.gd: PkPvp extends RtBattle through two hooks,
+  `_apply_hit` and `_foe_spot`; the DO keeps HP and checks hits; protocol in tools/pokemon/multiplayer.md). Server tests
+  test/{presence,interact,trade,battle}.mjs; two-client Godot tests tools/pk_mp_test{,2,3,4}.gd (test 4 = a whole PvP battle).
+  In SceneTree test scripts never name a class whose script uses autoloads (`b is PkPvp` fails to compile there).
 - Playtest 193 (blackout, no Center), 194 (opening events + one rival / one Oak), 195 (follower). The test marks every
   event done at the start so the other steps aren't interrupted. pk_tour TOUR_MARKS="ev_0030,..." shows a story moment.

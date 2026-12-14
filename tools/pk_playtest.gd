@@ -709,7 +709,8 @@ func _process(dt: float) -> bool:
 			if not note.has("rooms"):
 				SV.data["beaten"] = []       # earlier steps beat everyone in Mt. Moon / Victory Road; story people leave once beaten
 				load("res://scripts/pk_events.gd").all_on = true     # every story person, whatever the story's progress
-				note.rooms = ["t003gym", "t004gym", "t006gym", "t007gym", "t008gym", "t011gym", "t009gym", "t002gym", "r004d01",
+				# (Mt. Moon r004d01 left out: its Rocket scene is a story event now, story.json "events" 0182 / 0190 / 0200)
+				note.rooms = ["t003gym", "t004gym", "t006gym", "t007gym", "t008gym", "t011gym", "t009gym", "t002gym",
 					"t007r08", "t005r03", "t011r04", "r023d01", "t010champ"]
 				note.ri = 0
 			if note.ri >= note.rooms.size():

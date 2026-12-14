@@ -113,6 +113,19 @@ function cleanOffer(o) {
 	return out;
 }
 
+// the Pokémon you have out in a battle (part d): where it is, which way it faces, what it's doing; everyone in the area sees it
+function cleanBattler(b) {
+	if (!b || typeof b !== "object" || !int(b.dex, 1, 1025) || !vec3(b.p) || !num(b.h ?? 0, -100, 100)) return null;
+	return { dex: b.dex, shiny: b.shiny === true, p: b.p, h: b.h ?? 0, a: typeof b.a === "string" && /^[a-z_0-9]{1,16}$/.test(b.a) ? b.a : "battle_00",
+		size: int(b.size ?? 128, 0, 255) ? b.size ?? 128 : 128, sid: typeof b.sid === "string" ? b.sid.slice(0, 8) : "",
+		status: ["par", "psn", "tox", "brn", "slp", "frz"].includes(b.status) ? b.status : "", stg: cleanStages(b.stg) };
+}
+function cleanStages(o) {
+	const st = {};
+	if (o && typeof o === "object") for (const k of ["atk", "def", "spa", "spd", "spe", "acc", "eva"]) if (int(o[k], -6, 6) && o[k] !== 0) st[k] = o[k];
+	return st;
+}
+
 function cleanArea(a) {
 	return typeof a === "string" && /^[a-z0-9_\/]{1,48}$/.test(a) ? a : null;
 }
@@ -188,6 +201,7 @@ export class World {
 		if (m.t === "trade") return this.trade(ws, a, m);
 		if (m.t === "trade_ok") return this.tradeOk(ws, a, m);
 		if (m.t === "trade_cancel") return this.tradeEnd(m.sid, "cancelled", a.id);
+		if (typeof m.t === "string" && m.t.startsWith("bt_")) return this.battle(ws, a, m);
 		ws.serializeAttachment(a);
 	}
 
@@ -241,11 +255,13 @@ export class World {
 		if (m.mount !== undefined) a.mount = cleanMount(m.mount);
 		if (m.follower !== undefined) a.follower = cleanMon(m.follower);
 		if (m.partner !== undefined && Number.isInteger(m.partner)) a.partner = m.partner;
+		if (m.b !== undefined) a.b = cleanBattler(m.b);
 		ws.serializeAttachment(a);
 		const out = { t: "st", id: a.id, p: a.p, h: a.h, s: a.s };
 		if (m.mount !== undefined) out.mount = a.mount;
 		if (m.follower !== undefined) out.follower = a.follower;
 		if (m.partner !== undefined) out.partner = a.partner;
+		if (m.b !== undefined) out.b = a.b;
 		for (const [w2, b] of this.players()) {
 			if (w2 === ws || this.blocked(a, b)) continue;
 			if (old !== a.area) {
@@ -309,6 +325,10 @@ export class World {
 				const sid = crypto.randomUUID().slice(0, 8);      // the session the pair shares (trade / battle, parts c-e)
 				if (kind === "trade") {
 					await this.state.storage.put("trade:" + sid, { ids: [a.id, b.id], offers: {}, ok: {}, at: Date.now() });
+				}
+				if (kind === "battle") {
+					await this.state.storage.put("battle:" + sid, { ids: [a.id, b.id], names: { [a.id]: a.name, [b.id]: b.name },
+						teams: {}, hp: {}, max: {}, out: {}, last: {}, healAt: {}, outAt: {}, at: Date.now() });
 				}
 				this.send(w2, { t: "paired", rid: m.rid, kind, with: a.id, name: a.name, sid, first: true });
 				this.send(ws, { t: "paired", rid: m.rid, kind, with: b.id, name: b.name, sid, first: false });
@@ -421,8 +441,119 @@ export class World {
 		}
 	}
 
-	async webSocketClose(ws) { await this.goneTrades(ws); this.gone(ws); }
-	async webSocketError(ws) { await this.goneTrades(ws); this.gone(ws); }
+	// --- part (d): PvP battles. Each side's client runs the real-time fight (rt_battle.gd rules) for its own Pokémon and
+	// reports what its moves did; the DO keeps both teams' HP, checks every hit (the move is the attacker's, its timing,
+	// the damage within the target's HP, statuses / stat stages in range), applies it and decides who won.
+	async battle(ws, a, m) {
+		ws.serializeAttachment(a);
+		if (typeof m.sid !== "string") return;
+		const key = "battle:" + m.sid;
+		const bt = await this.state.storage.get(key);
+		if (!bt || !bt.ids.includes(a.id)) return;
+		const me = a.id, them = bt.ids.find((i) => i !== me);
+		const now = Date.now();
+		if (m.t === "bt_quit") return this.battleEnd(key, m.sid, bt, them, "forfeit");
+		if (m.t === "bt_team") {
+			if (bt.teams[me]) return;
+			const team = Array.isArray(m.team) ? m.team : [];
+			if (team.length < 1 || team.length > 6) { this.send(ws, { t: "bt_bad", sid: m.sid, text: "That team can't battle." }); return; }
+			const mons = [], hp = [], max = [];
+			for (const p of team) {
+				const c = cleanMonFull(p);
+				if (!c || !int(p.max, 1, 999) || c.hp > p.max) { this.send(ws, { t: "bt_bad", sid: m.sid, text: "That team can't battle." }); return; }
+				if (p.status && ["par", "psn", "tox", "brn", "slp", "frz"].includes(p.status)) c.status = p.status;
+				c.max = p.max;
+				if (int(p.item, 1, 19999)) c.item = p.item;           // held item (the save's own key)
+				mons.push(c); hp.push(c.hp); max.push(p.max);
+			}
+			if (!hp.some((h) => h > 0)) { this.send(ws, { t: "bt_bad", sid: m.sid, text: "None of your Pokémon can battle." }); return; }
+			bt.teams[me] = mons; bt.hp[me] = hp; bt.max[me] = max;
+			await this.state.storage.put(key, bt);
+			if (bt.teams[them]) {
+				for (const id of bt.ids) {
+					const other = bt.ids.find((i) => i !== id);
+					const [w] = this.find(id);
+					if (w) this.send(w, { t: "bt_start", sid: m.sid, foe: other, foe_name: bt.names[other] || "", team: bt.teams[other] });
+				}
+			}
+			return;
+		}
+		if (!bt.teams[me] || !bt.teams[them]) return;
+		if (m.t === "bt_out") {
+			const i = m.i;
+			if (!int(i, 0, bt.teams[me].length - 1) || bt.hp[me][i] <= 0) return;
+			const cur = bt.out[me];
+			if (cur !== undefined && bt.hp[me][cur] > 0 && now - (bt.outAt[me] || 0) < 1000) return;      // no instant swapping
+			bt.out[me] = i; bt.outAt[me] = now;
+			await this.state.storage.put(key, bt);
+			this.battleSend(bt, { t: "bt_out", sid: m.sid, id: me, i, hp: bt.hp[me][i] });
+			return;
+		}
+		if (m.t === "bt_hit") {
+			const ai = bt.out[me], di = bt.out[them];
+			if (ai === undefined || di === undefined || bt.hp[me][ai] <= 0 || bt.hp[them][di] <= 0) return;
+			const moves = bt.teams[me][ai].moves.map((x) => x.id);
+			if (!(moves.includes(m.mv) || m.mv === 165)) return;
+			if (now - (bt.last[me] || 0) < 450) return;                              // the shortest cooldown is ~1 s
+			const dmax = bt.max[them][di];
+			if (!int(m.dmg, 0, dmax)) return;
+			bt.last[me] = now;
+			const out = { t: "bt_hit", sid: m.sid, id: me, mv: m.mv, dmg: Math.min(m.dmg, bt.hp[them][di]), crit: m.crit === true,
+				eff: num(m.eff, 0, 4) ? m.eff : 1, miss: m.miss === true, hits: int(m.hits, 1, 5) ? m.hits : 1 };
+			if (typeof m.status === "string" && ["", "par", "psn", "tox", "brn", "slp", "frz"].includes(m.status)) out.status = m.status;
+			if (m.stages && typeof m.stages === "object") out.stages = cleanStages(m.stages);
+			if (m.flinch === true) out.flinch = true;
+			bt.hp[them][di] -= out.dmg;
+			await this.state.storage.put(key, bt);
+			this.battleSend(bt, out);
+			this.battleSend(bt, { t: "bt_hp", sid: m.sid, id: them, i: di, hp: bt.hp[them][di], down: bt.hp[them][di] <= 0 });
+			if (bt.hp[them].every((h) => h <= 0)) return this.battleEnd(key, m.sid, bt, me, "won");
+			return;
+		}
+		if (m.t === "bt_self") {
+			// a change to your own Pokémon's HP (recoil, poison, Leftovers, drain...), as a difference so it can't undo a hit
+			// that crossed it: lower any time, higher by at most half its HP every 1.5 s
+			const i = bt.out[me];
+			if (i === undefined || !int(m.d, -999, 999) || m.d === 0 || bt.hp[me][i] <= 0) return;
+			let d = m.d;
+			if (d > 0) {
+				if (now - (bt.healAt[me] || 0) < 1500) return;
+				d = Math.min(d, Math.ceil(bt.max[me][i] / 2));
+				bt.healAt[me] = now;
+			}
+			const hp = Math.max(0, Math.min(bt.max[me][i], bt.hp[me][i] + d));
+			if (hp === bt.hp[me][i]) return;
+			bt.hp[me][i] = hp;
+			await this.state.storage.put(key, bt);
+			this.battleSend(bt, { t: "bt_hp", sid: m.sid, id: me, i, hp, down: hp <= 0 });
+			if (bt.hp[me].every((h) => h <= 0)) return this.battleEnd(key, m.sid, bt, them, "won");
+		}
+	}
+
+	battleSend(bt, msg) {
+		for (const id of bt.ids) {
+			const [w] = this.find(id);
+			if (w) this.send(w, msg);
+		}
+	}
+
+	async battleEnd(key, sid, bt, winner, why) {
+		await this.state.storage.delete(key);
+		this.battleSend(bt, { t: "bt_end", sid, winner, why });
+	}
+
+	async webSocketClose(ws) { await this.goneTrades(ws); await this.goneBattles(ws); this.gone(ws); }
+	async webSocketError(ws) { await this.goneTrades(ws); await this.goneBattles(ws); this.gone(ws); }
+
+	async goneBattles(ws) {
+		const a = ws.deserializeAttachment();
+		if (!a || !a.id) return;
+		const all = await this.state.storage.list({ prefix: "battle:" });
+		for (const [key, bt] of all) {
+			if (bt.ids.includes(a.id)) await this.battleEnd(key, key.slice(7), bt, bt.ids.find((i) => i !== a.id), "gone");
+			else if (Date.now() - bt.at > 3600000) await this.state.storage.delete(key);
+		}
+	}
 
 	async goneTrades(ws) {
 		const a = ws.deserializeAttachment();
