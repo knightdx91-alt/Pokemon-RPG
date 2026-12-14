@@ -1,8 +1,9 @@
 class_name PkRemote
 extends Node3D
 ## Other players in your area (multiplayer part a, tools/pokemon/multiplayer.md): their trainer model (hero / heroine) with
-## their partner on the head / shoulder, their follower walking their trail, their mount when they ride, and a name tag
-## (Family: their name; Open: "Trainer" + tag). Positions and headings are drawn 100 ms behind the newest update and
+## their partner on the head / shoulder, their follower walking their trail, their mount when they ride, and a name tag.
+## Part (b): walk up to one and Talk = Battle / Trade / Team up / Block; their requests arrive as a question you answer with a
+## tap (never automatically); team-mates get a star on their tags; chat shows as a bubble over the speaker and a line on screen. Positions and headings are drawn 100 ms behind the newest update and
 ## interpolated between updates, so movement looks smooth at 10 updates a second. Made and removed with no loading screen.
 
 const DELAY := 0.1                 # seconds behind the newest update
@@ -12,6 +13,11 @@ var f                               # pk_field
 var net: PkNet
 var players := {}                   # id -> {d, node, hero, anim, buf, follower, fdex, mount, mdex, tag, state}
 var _clock := 0.0
+var team_with := ""                 # the id of your team-mate
+var _asks: Array = []               # requests waiting for your answer
+var _asking := false
+var _my_rid := ""                   # your own request waiting for an answer
+signal paired(d: Dictionary)        # an accepted battle / trade / team (parts c-e take it from here)
 
 func setup(field, n: PkNet) -> void:
 	f = field
@@ -20,6 +26,17 @@ func setup(field, n: PkNet) -> void:
 	net.moved.connect(_on_move)
 	net.left.connect(_on_leave)
 	net.welcome.connect(func(_d): _clear_all())
+	net.request.connect(func(d): _asks.append([d, _clock]))
+	net.sent.connect(func(d): _my_rid = String(d.get("rid", "")))
+	net.declined.connect(_on_declined)
+	net.cancelled.connect(func(rid):
+		for q in _asks.duplicate():
+			if String((q[0] as Dictionary).get("rid", "")) == rid:
+				_asks.erase(q))
+	net.paired.connect(_on_paired)
+	net.team.connect(_on_team)
+	net.unteam.connect(_on_unteam)
+	net.chat.connect(_on_chat)
 
 func _clear_all() -> void:
 	for id in players.keys():
@@ -57,7 +74,7 @@ func _on_join(d: Dictionary) -> void:
 		if pd > 0:
 			f.attach_partner(hero, pd)
 	var tag := Label3D.new()
-	tag.text = String(d.get("name", "")) if d.has("name") else "Trainer %s" % String(d.get("tag", ""))
+	tag.text = String(d.get("name", "")) if String(d.get("name", "")) != "" else "Trainer %s" % String(d.get("tag", ""))
 	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	tag.no_depth_test = true
 	tag.fixed_size = true
@@ -71,8 +88,14 @@ func _on_join(d: Dictionary) -> void:
 	var p := _v(d.get("p", [0, 0, 0]))
 	root.position = p
 	root.rotation.y = float(d.get("h", 0.0))
+	var person := {"node": root, "data": {"role": "online", "online_id": id, "lines": []}, "anim": null, "home": p,
+		"fought": false}
+	f.people.append(person)                 # walk up to them: the field's Talk prompt opens the menu (interact)
 	players[id] = {"d": d, "node": root, "hero": hero, "anim": ap, "buf": [[_clock, p, float(d.get("h", 0.0))]],
-		"follower": null, "fdex": 0, "mount": null, "mdex": 0, "tag": tag, "state": "", "trail": []}
+		"follower": null, "fdex": 0, "mount": null, "mdex": 0, "tag": tag, "state": "", "trail": [], "person": person,
+		"name": tag.text, "bubble": null}
+	if String(d.get("team", "")) != "":
+		_set_star(id, true)
 	_apply_state(id, String(d.get("s", "idle")))
 	_want_follower(id, d.get("follower"))
 	_want_mount(id, d.get("mount"))
@@ -101,10 +124,153 @@ func _on_leave(id: String) -> void:
 	if not players.has(id):
 		return
 	var pl: Dictionary = players[id]
+	f.people.erase(pl.person)
+	if id == team_with:
+		team_with = ""
 	for k in ["node", "follower", "mount"]:
 		if pl[k] != null and is_instance_valid(pl[k]):
 			(pl[k] as Node).queue_free()
 	players.erase(id)
+
+# --- part (b): interactions -----------------------------------------------------------------------------------------------
+
+## The menu for a player you walk up to (pk_field._talk sends "online" people here).
+func interact(id: String) -> void:
+	if not players.has(id) or f._busy:
+		return
+	var nm := String(players[id].name)
+	var team_label := "Leave team" if team_with == id else "Team up"
+	f._busy = true
+	var m := ZaMenu.open_list(f, ["Battle", "Trade", team_label, "Block", "Cancel"], nm)
+	await m.closed
+	f._busy = false
+	if not players.has(id):
+		return
+	match m.picked:
+		0:
+			_ask(id, "battle", "Asked %s to battle…" % nm)
+		1:
+			_ask(id, "trade", "Asked %s to trade…" % nm)
+		2:
+			if team_with == id:
+				net.leave_team()
+			else:
+				_ask(id, "team", "Asked %s to team up…" % nm)
+		3:
+			block(id)
+
+func _ask(id: String, kind: String, note: String) -> void:
+	net.ask(id, kind)
+	f._show_toast(note)
+
+## Hide a player from yourself (and you from them); kept on this device. Restricts nobody else.
+func block(id: String) -> void:
+	if not players.has(id):
+		return
+	var bid := String((players[id].d as Dictionary).get("bid", ""))
+	var nm := String(players[id].name)
+	net.block(bid, true)
+	_on_leave(id)
+	f._show_toast("%s is blocked. (Settings can unblock.)" % nm)
+
+const KIND_WORDS := {"battle": "battle", "trade": "trade", "team": "team up"}
+
+func _on_declined(d: Dictionary) -> void:
+	_my_rid = ""
+	var who := String(players[String(d.get("to", ""))].name) if players.has(String(d.get("to", ""))) else "They"
+	match String(d.get("why", "")):
+		"no":
+			f._show_toast("%s said no." % who)
+		"late":
+			f._show_toast("%s didn't answer in time." % who)
+		"busy":
+			f._show_toast("Wait for your last request to be answered.")
+		_:
+			f._show_toast("%s isn't here any more." % who)
+
+func _on_paired(d: Dictionary) -> void:
+	_my_rid = ""
+	var kind := String(d.get("kind", ""))
+	var nm := String(d.get("name", "They"))
+	if kind == "team":
+		team_with = String(d.get("with", ""))
+		f._show_toast("You and %s are a team!" % nm)
+	elif kind == "battle":
+		f._show_toast("%s accepted: battle!" % nm)
+	else:
+		f._show_toast("%s accepted: trade!" % nm)
+	paired.emit(d)
+
+func _on_team(ids: Array) -> void:
+	for i in ids:
+		_set_star(String(i), true)
+	if ids.has(net.me):
+		for i in ids:
+			if String(i) != net.me:
+				team_with = String(i)
+
+func _on_unteam(ids: Array) -> void:
+	for i in ids:
+		_set_star(String(i), false)
+	if ids.has(net.me) or ids.has(team_with):
+		if team_with != "":
+			f._show_toast("The team split up.")
+		team_with = ""
+
+func _set_star(id: String, on: bool) -> void:
+	if not players.has(id):
+		return
+	var pl: Dictionary = players[id]
+	(pl.tag as Label3D).text = ("★ " if on else "") + String(pl.name)
+	(pl.tag as Label3D).modulate = Color(1.0, 0.86, 0.3) if on else Color(1, 1, 1)
+
+## Chat (owner, 14 Dec 2026: free text on both servers): a bubble over the speaker for 6 s and a line on screen.
+func _on_chat(d: Dictionary) -> void:
+	var id := String(d.get("id", ""))
+	var text := String(d.get("text", ""))
+	var who: Node3D = f.player if id == net.me else (players[id].node if players.has(id) else null)
+	if who == null:
+		return
+	var old = who.get_meta("bubble", null)
+	if old != null and is_instance_valid(old):
+		(old as Node).queue_free()
+	var b := Label3D.new()
+	b.text = text
+	b.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	b.no_depth_test = true
+	b.fixed_size = true
+	b.pixel_size = 0.0011
+	b.font_size = 28
+	b.outline_size = 10
+	b.width = 520.0
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	b.outline_modulate = Color(0.05, 0.08, 0.2)
+	b.position = Vector3(0, 2.75, 0)
+	who.add_child(b)
+	who.set_meta("bubble", b)
+	var tw := b.create_tween()
+	tw.tween_interval(6.0)
+	tw.tween_property(b, "modulate:a", 0.0, 0.6)
+	tw.tween_callback(b.queue_free)
+	f._show_toast("%s: %s" % [String(d.get("name", "")), text])
+
+func _ask_next() -> void:
+	if _asking or _asks.is_empty() or f._busy or f.battle != null or f._fading:
+		return
+	var q: Array = _asks.pop_front()
+	var d: Dictionary = q[0]
+	if _clock - float(q[1]) > 28.0:
+		return                                  # too late to answer (the server waits 30 s)
+	_asking = true
+	var rid := String(d.get("rid", ""))
+	var nm := String(d.get("name", "Someone"))
+	await f._say(["%s wants to %s." % [nm, KIND_WORDS.get(String(d.get("kind", "")), "play")]])
+	f._busy = true
+	var m := ZaMenu.open_list(f, ["Accept", "Decline"], "")
+	await m.closed
+	f._busy = false
+	net.answer(rid, m.picked == 0)
+	_asking = false
 
 func _v(a) -> Vector3:
 	if a is Array and (a as Array).size() == 3:
@@ -186,6 +352,7 @@ func _mon_anim(pm: PokemonModel, n: String) -> void:
 
 func _process(dt: float) -> void:
 	_clock += dt
+	_ask_next()
 	var t := _clock - DELAY
 	for id in players:
 		var pl: Dictionary = players[id]
@@ -203,6 +370,7 @@ func _process(dt: float) -> void:
 				break
 		var moved := node.position.distance_to(p) / maxf(dt, 0.001)
 		node.position = p
+		(pl.person as Dictionary)["home"] = p
 		node.rotation.y = h
 		var mount: PokemonModel = pl.mount
 		if mount != null and is_instance_valid(mount):

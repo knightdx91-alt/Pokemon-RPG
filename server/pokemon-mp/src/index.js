@@ -8,7 +8,8 @@ const SERVERS = ["family", "open"];
 const REGIONS = ["world", "johto"];
 const MAX_MSG = 2048;            // bytes
 const RATE = 20;                 // messages a second, averaged over 2 s
-const LIMIT = 6000;              // |coordinate| sanity bound (metres)
+const LIMIT = 6000;
+const REQ_TTL = 30000;           // a request waits 30 s for an answer              // |coordinate| sanity bound (metres)
 const STATES = /^(idle|walk|run|hop_start|hop_end|ride_\d+|ridew_\d+|float|cut|surf|fly|sit|[a-z_0-9]{1,24})$/;
 
 export default {
@@ -102,7 +103,8 @@ export class World {
 	pub(a) {                 // what others may see of a player
 		const o = { id: a.id, bid: a.bid, tag: a.tag, gender: a.gender, partner: a.partner, follower: a.follower, area: a.area,
 			p: a.p, h: a.h, s: a.s, mount: a.mount };
-		if (a.server === "family") o.name = a.name;
+		o.name = a.name;            // owner, 14 Dec 2026: names on both servers (Open is for adults)
+		if (a.team) o.team = a.team;
 		return o;
 	}
 
@@ -135,6 +137,11 @@ export class World {
 		}
 		if (m.t === "st") return this.st(ws, a, m);
 		if (m.t === "block" || m.t === "unblock") return this.block(ws, a, m);
+		if (m.t === "req") return this.req(ws, a, m);
+		if (m.t === "ans") return this.ans(ws, a, m);
+		if (m.t === "cancel") return this.cancel(ws, a, m);
+		if (m.t === "unteam") return this.unteam(ws, a);
+		if (m.t === "chat") return this.chat(ws, a, m);
 		ws.serializeAttachment(a);
 	}
 
@@ -221,6 +228,89 @@ export class World {
 		}
 	}
 
+	find(id) {
+		for (const [w, b] of this.players()) if (b.id === id) return [w, b];
+		return [null, null];
+	}
+
+	// a request (battle / trade / team) to someone in your area; only a tap on their side accepts it
+	req(ws, a, m) {
+		ws.serializeAttachment(a);
+		if (!["battle", "trade", "team"].includes(m.kind) || typeof m.to !== "string") return;
+		const [w2, b] = this.find(m.to);
+		if (!w2 || b.area !== a.area || this.blocked(a, b)) { this.send(ws, { t: "declined", to: m.to, why: "gone" }); return; }
+		if (a.req && Date.now() - a.req.at < REQ_TTL) { this.send(ws, { t: "declined", to: m.to, why: "busy" }); return; }
+		const rid = crypto.randomUUID().slice(0, 8);
+		a.req = { rid, to: b.id, kind: m.kind, at: Date.now() };
+		ws.serializeAttachment(a);
+		this.send(w2, { t: "req", rid, from: a.id, name: a.name, kind: m.kind });
+		this.send(ws, { t: "sent", rid, to: b.id, kind: m.kind });
+	}
+
+	ans(ws, a, m) {
+		ws.serializeAttachment(a);
+		if (typeof m.rid !== "string") return;
+		for (const [w2, b] of this.players()) {
+			if (!b.req || b.req.rid !== m.rid || b.req.to !== a.id) continue;
+			const kind = b.req.kind;
+			const fresh = Date.now() - b.req.at < REQ_TTL;
+			b.req = null;
+			if (m.yes === true && fresh && b.area === a.area && !this.blocked(a, b)) {
+				if (kind === "team") { a.team = b.id; b.team = a.id; }
+				ws.serializeAttachment(a);
+				w2.serializeAttachment(b);
+				const sid = crypto.randomUUID().slice(0, 8);      // the session the pair shares (trade / battle, parts c-e)
+				this.send(w2, { t: "paired", rid: m.rid, kind, with: a.id, name: a.name, sid, first: true });
+				this.send(ws, { t: "paired", rid: m.rid, kind, with: b.id, name: b.name, sid, first: false });
+				if (kind === "team") this.teamNote(a, b);
+			} else {
+				w2.serializeAttachment(b);
+				this.send(w2, { t: "declined", rid: m.rid, to: a.id, why: fresh ? "no" : "late" });
+			}
+			return;
+		}
+	}
+
+	cancel(ws, a, m) {
+		if (!a.req || a.req.rid !== m.rid) return;
+		const [w2] = this.find(a.req.to);
+		if (w2) this.send(w2, { t: "cancelled", rid: a.req.rid });
+		a.req = null;
+		ws.serializeAttachment(a);
+	}
+
+	teamNote(a, b) {           // everyone in the area sees the pair as a team (their tags)
+		for (const [w, c] of this.players()) {
+			if (c.area === a.area) this.send(w, { t: "team", ids: [a.id, b.id] });
+		}
+	}
+
+	unteam(ws, a) {
+		if (!a.team) return;
+		const [w2, b] = this.find(a.team);
+		a.team = null;
+		ws.serializeAttachment(a);
+		if (w2) { b.team = null; w2.serializeAttachment(b); }
+		for (const [w, c] of this.players()) {
+			if (c.area === a.area) this.send(w, { t: "unteam", ids: [a.id, b ? b.id : ""] });
+		}
+	}
+
+	// chat: free text on both servers (owner, 14 Dec 2026); to everyone in your area who hasn't blocked you
+	chat(ws, a, m) {
+		ws.serializeAttachment(a);
+		if (typeof m.text !== "string") return;
+		const text = m.text.replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 140);
+		if (!text) return;
+		const now = Date.now();
+		if (a.chatAt && now - a.chatAt < 700) return;
+		a.chatAt = now;
+		ws.serializeAttachment(a);
+		for (const [w, b] of this.players()) {
+			if (b.area === a.area && !this.blocked(a, b)) this.send(w, { t: "chat", id: a.id, name: a.name, text });
+		}
+	}
+
 	async webSocketClose(ws) { this.gone(ws); }
 	async webSocketError(ws) { this.gone(ws); }
 
@@ -228,7 +318,10 @@ export class World {
 		const a = ws.deserializeAttachment();
 		if (!a || !a.id) return;
 		for (const [w2, b] of this.players()) {
-			if (w2 !== ws && b.area === a.area) this.send(w2, { t: "leave", id: a.id });
+			if (w2 === ws) continue;
+			if (b.area === a.area) this.send(w2, { t: "leave", id: a.id });
+			if (b.team === a.id) { b.team = null; w2.serializeAttachment(b); this.send(w2, { t: "unteam", ids: [a.id, b.id] }); }
+			if (a.req && a.req.to === b.id) this.send(w2, { t: "cancelled", rid: a.req.rid });
 		}
 	}
 }

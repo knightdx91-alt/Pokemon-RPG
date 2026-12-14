@@ -27,7 +27,7 @@ ok(wa && wb && wa.id !== wb.id, "both get a welcome with their own id");
 ok(wb.players.length === 1 && wb.players[0].id === wa.id, "the second sees the first in the welcome");
 const ja = A.last("join");
 ok(ja && ja.id === wb.id && ja.follower && ja.follower.dex === 7, "the first gets a join for the second (with follower)");
-ok(ja && ja.name === undefined && /^\d{4}$/.test(ja.tag), "Open hides names (tag only)");
+ok(ja && ja.name === "Misty" && /^\d{4}$/.test(ja.tag), "names show on Open too (owner: Open is for adults)");
 B.send({ t: "st", p: [10, 0, 5], h: 2, s: "walk" }); await sleep(300);
 const sa = A.last("st");
 ok(sa && sa.id === wb.id && sa.p[0] === 10 && sa.s === "walk", "a move is relayed");

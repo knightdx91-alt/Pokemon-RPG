@@ -6,10 +6,10 @@ and trainers together. Offline stays as it is today; Online lists servers.
 ## Modes and servers
 - Title: **Offline** (today's game: Continue / New Game / copy) and **Online** (needs a save made offline first).
 - Online lists two servers:
-  - **Family**: joined only with the family code. Names are shown. (Free text, if ever, only here.)
-  - **Open**: anyone with the app. Names are NOT shown to others: everyone appears as "Trainer" + a 4-digit tag. No free
-    text: emotes and fixed phrases only. Block / hide any player. Requests (battle, trade, team up) are only ever
-    accepted by a tap, never automatically.
+  - **Family**: joined only with the family code (the kids play here). Names shown, chat, requests.
+  - **Open** (owner's correction, 14 Dec 2026: it's for adults): anyone with the app; names, free-text chat, open
+    trades and battle requests, nothing restricted, except a personal "block / hide this player" that restricts nobody
+    else. On both servers a request is answered by the other player's tap (it never starts by itself).
 - Everyone plays their OWN save (party, bag, progress) online; what happens online is saved in that same save.
 
 ## Server (server/pokemon-mp/, its own wrangler.toml; deploy from that folder only)
@@ -26,7 +26,7 @@ and trainers together. Offline stays as it is today; Online lists servers.
 ## Protocol (JSON text frames, version 1)
 Client -> server
 - `hello {v, pid, name, gender, partner, follower, area, p, h, s, mount, code?}`: first message. pid = a random id the app
-  keeps in user://pk_net.cfg (not secret, only used for blocks). name max 12 chars (dropped on Open).
+  keeps in user://pk_net.cfg (not secret, only used for blocks). name max 12 chars.
 - `st {area?, p, h, s, mount?, follower?, partner?}`: own state, at most 10 a second, only when changed (plus every 2 s).
   p = [x, y, z] (world / room coordinates), h = heading (radians), s = animation state ("idle", "walk", "run", "ride_6"...),
   mount = {dex, kind} or null, follower = {dex, shiny} or null, partner = dex or 0.
@@ -53,18 +53,29 @@ numbers finite and inside the map's range, strings short, enums known.
 - PvP: the DO keeps both sides' HP and status; clients send "I used move X at T"; the DO applies the damage from the same
   BattleRules numbers (ported to the Worker) and broadcasts results. Practical limit: positions / dodges stay client-side.
 
-## Safety (Open server)
-- No free text: names hidden (tags), only emotes / fixed phrases.
-- Block / hide a player (kept on the device by pid, also sent to the server).
-- Requests need a tap to accept; at most one pending request per pair; requests from blocked players never arrive.
-- Rate limits per socket; the server never sends anyone's pid, only session ids.
+## Safety
+- Open is for adults (owner): no restrictions beyond a personal block / hide.
+- Family is joined only with the family code (stored hashed as a Worker secret).
+- Requests need the other side's tap; one pending request at a time per asker (30 s); requests and chat from blocked
+  players never arrive. Rate limits per socket (messages, chat 1 every 0.7 s, 140 characters); the server never sends
+  device ids, only session ids and a derived block id.
+
+## Part (b) protocol
+- `req {to, kind}` (battle / trade / team) -> the other gets `req {rid, from, name, kind}`, you get `sent {rid}`.
+- `ans {rid, yes}` -> both get `paired {rid, kind, with, name, sid, first}` (sid = the pair's session for parts c-e), or
+  the asker gets `declined {why: no / late / busy / gone}`. `cancel {rid}` -> `cancelled {rid}`.
+- Team: both get `paired kind team`, everyone in the area `team {ids}`; `unteam` / a teammate leaving -> `unteam {ids}`.
+- `chat {text}` -> everyone in the area (incl. you) `chat {id, name, text}`.
 
 ## Client (Godot)
 - `scripts/pk_net.gd` (PkNet): WebSocketPeer, hello, sending own state, signals `joined / moved / left / welcome / failed`.
   Static `mode` ("" offline, "family", "open"), `code` (kept only in memory unless the user ticks "remember on this
-  device", then in user://pk_net.cfg).
+  device", then in user://pk_net.cfg). Part (b): `ask`, `answer`, `cancel`, `leave_team`, `say`, `block`.
 - `scripts/pk_remote.gd` (PkRemote): one avatar per remote player: the hero / heroine model, the partner on the head /
   shoulder, a follower walking the trail, the mount when riding, a name tag; position and heading interpolated (100 ms
-  behind, like a buffer of snapshots), animation from `s`. Created and removed without any loading screen.
+  behind, like a buffer of snapshots), animation from `s`. Created and removed without any loading screen. Each avatar is
+  in the field's people list (role "online"), so walking up shows Talk -> Battle / Trade / Team up / Block; incoming
+  requests are asked in the talk window with Accept / Decline; chat = a bubble + a line on screen; a Chat button (top
+  right) opens the phone's keyboard.
 - pk_field: makes a PkNet when `PkNet.mode != ""`, sends its state every frame (PkNet throttles), shows remote players.
 - Offline copy / no internet: Online simply fails to connect; Offline is unchanged.

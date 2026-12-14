@@ -175,6 +175,7 @@ func _ready() -> void:
 		remote.setup(self, net)
 		net.failed.connect(func(tx: String): _net_note(tx))
 		net.start(region, _net_state(true))
+		_chat_button()
 	if key == "world":
 		await _stream(true)
 	else:
@@ -913,6 +914,8 @@ func _physics_process(dt: float) -> void:
 	_spin_step(dt)
 	if net != null:
 		net.send_state(_net_state())
+		if _chat_ui != null:
+			_chat_ui.visible = not hud_hidden()
 	if events != null and not _hopping:
 		events.tick()
 	if not _after_battle.is_empty() and battle == null and not _fading:
@@ -1371,6 +1374,9 @@ func _talk(n: Dictionary) -> void:
 		return
 	if events != null and events.talked(n):
 		return                    # this talk starts a story event (pk_events.gd)
+	if String(n.data.get("role", "")) == "online" and remote != null:
+		remote.interact(String(n.data.get("online_id", "")))       # another player (pk_remote.gd)
+		return
 	var p: Dictionary = n.data
 	var tr: Dictionary = p.get("trainer", {})
 	var lines: Array = p.get("lines", [])
@@ -2982,3 +2988,51 @@ func _show_toast(tx: String) -> void:
 	var tw := create_tween()
 	tw.tween_interval(3.0)
 	tw.tween_property(_toast, "modulate:a", 0.0, 0.6)
+
+## Online: a Chat button (top right) -> the phone's keyboard -> everyone in your area (pk_remote.gd shows it).
+func _chat_button() -> void:
+	var cl := CanvasLayer.new()
+	cl.layer = 5
+	add_child(cl)
+	var b := Button.new()
+	b.text = "Chat"
+	b.add_theme_font_size_override("font_size", 28)
+	b.custom_minimum_size = Vector2(130, 64)
+	b.anchor_left = 1.0
+	b.anchor_right = 1.0
+	b.offset_left = -150
+	b.offset_right = -20
+	b.offset_top = 20
+	b.offset_bottom = 84
+	cl.add_child(b)
+	var le := LineEdit.new()
+	le.max_length = 140
+	le.placeholder_text = "Say something"
+	le.add_theme_font_size_override("font_size", 30)
+	le.anchor_left = 0.08
+	le.anchor_right = 0.92
+	le.offset_top = 100
+	le.offset_bottom = 170
+	le.visible = false
+	cl.add_child(le)
+	b.pressed.connect(func():
+		if _busy or battle != null:
+			return
+		le.visible = true
+		le.text = ""
+		le.grab_focus()
+		_busy = true
+		if DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD):
+			DisplayServer.virtual_keyboard_show("", Rect2(), DisplayServer.KEYBOARD_TYPE_DEFAULT, 140))
+	var close := func(send: bool):
+		if send and le.text.strip_edges() != "" and net != null:
+			net.say(le.text.strip_edges())
+		le.visible = false
+		_busy = false
+		if DisplayServer.has_feature(DisplayServer.FEATURE_VIRTUAL_KEYBOARD):
+			DisplayServer.virtual_keyboard_hide()
+	le.text_submitted.connect(func(_x): close.call(true))
+	le.focus_exited.connect(func(): if le.visible: close.call(false))
+	_chat_ui = b
+
+var _chat_ui: Button = null

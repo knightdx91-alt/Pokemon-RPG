@@ -19,6 +19,14 @@ signal joined(d: Dictionary)
 signal moved(d: Dictionary)
 signal left(id: String)
 signal failed(text: String)
+signal request(d: Dictionary)          # someone asks you: {rid, from, name, kind}
+signal sent(d: Dictionary)
+signal declined(d: Dictionary)         # {rid?, to, why: no / late / busy / gone}
+signal cancelled(rid: String)
+signal paired(d: Dictionary)           # {rid, kind, with, name, sid, first}
+signal team(ids: Array)
+signal unteam(ids: Array)
+signal chat(d: Dictionary)             # {id, name, text}
 
 var ws := WebSocketPeer.new()
 var me := ""                       # my session id
@@ -141,6 +149,22 @@ func _on_msg(s: String) -> void:
 			left.emit(String(m.get("id", "")))
 		"error":
 			failed.emit(String(m.get("text", "Server error.")))
+		"req":
+			request.emit(m)
+		"sent":
+			sent.emit(m)
+		"declined":
+			declined.emit(m)
+		"cancelled":
+			cancelled.emit(String(m.get("rid", "")))
+		"paired":
+			paired.emit(m)
+		"team":
+			team.emit(m.get("ids", []))
+		"unteam":
+			unteam.emit(m.get("ids", []))
+		"chat":
+			chat.emit(m)
 
 ## Your own state; sent when it changed (at most 10 a second) and every 2 s.
 func send_state(d: Dictionary) -> void:
@@ -159,6 +183,26 @@ func send_state(d: Dictionary) -> void:
 	out["t"] = "st"
 	_last = d.duplicate(true)
 	ws.send_text(JSON.stringify(out))
+
+func _send(m: Dictionary) -> void:
+	if connected:
+		ws.send_text(JSON.stringify(m))
+
+## Part (b): ask someone in your area (battle / trade / team), answer a request, cancel yours, leave a team, chat.
+func ask(to: String, kind: String) -> void:
+	_send({"t": "req", "to": to, "kind": kind})
+
+func answer(rid: String, yes: bool) -> void:
+	_send({"t": "ans", "rid": rid, "yes": yes})
+
+func cancel(rid: String) -> void:
+	_send({"t": "cancel", "rid": rid})
+
+func leave_team() -> void:
+	_send({"t": "unteam"})
+
+func say(text: String) -> void:
+	_send({"t": "chat", "text": text.left(140)})
 
 func block(bid: String, on := true) -> void:
 	var c := cfg()
