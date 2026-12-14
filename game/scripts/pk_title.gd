@@ -30,6 +30,8 @@ func _start() -> void:
 			var here := String((Save.data.get("location", {}) as Dictionary).get("region", "world"))
 			items.append(["Back to Kanto" if here == "johto" else "Visit Johto (preview)", _travel, 0])
 	items.append(["New Game", _new_game, 0])
+	if FileAccess.file_exists(PkAssets.dir() + "manifest.json"):
+		items.append(["Copy the game to another device", _copy, 0])
 	_show_list(items)
 
 func _continue() -> void:
@@ -42,6 +44,13 @@ func _travel() -> void:
 	var f = load("res://scripts/pk_field.gd")
 	f.start = {"gender": String(Save.data.get("gender", "boy")), "map": "world", "region": "world" if here == "johto" else "johto"}
 	get_tree().change_scene_to_file("res://scenes/pk_field.tscn")
+
+## For a device with no internet (owner, 14 Dec 2026): the app + every game file into Download (pk_transfer_ui.gd).
+func _copy() -> void:
+	var ui = load("res://scripts/pk_transfer_ui.gd").new()
+	add_child(ui)
+	await ui.closed
+	_start()
 
 func _new_game() -> void:
 	# Let's Go's own opening: Professor Oak, your look, your name, your rival's (scenes/pk_intro.tscn)

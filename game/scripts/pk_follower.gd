@@ -92,6 +92,8 @@ func _load(m: Dictionary) -> void:
 	_loading = true
 	var d := int(m.get("dex", 0))
 	var path: String = await ModelCache.fetch(ModelCache.key_for(d, 0, bool(m.get("shiny", false))))
+	if path == "" and bool(m.get("shiny", false)):      # offline and never downloaded: the normal model
+		path = await ModelCache.fetch(ModelCache.key_for(d))
 	_loading = false
 	if path == "" or not is_inside_tree():
 		return

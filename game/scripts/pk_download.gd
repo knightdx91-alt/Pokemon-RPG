@@ -25,6 +25,8 @@ var _need_bytes := 0
 var _got_bytes := 0
 var _t0 := 0.0
 var _running := false
+var _load: Button
+var _T: PkTransfer
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -52,6 +54,9 @@ func _ready() -> void:
 	box.add_child(row)
 	_go = _button(row, "Download", _start)
 	_pause = _button(row, "Pause", _toggle_pause)
+	# a device with no internet: the copy another device made ("Copy the game to another device", PkTransfer)
+	_load = _button(box, "Load game files from a file", _load_copy)
+	_load.visible = false
 	_wifi = CheckButton.new()
 	_wifi.text = "Wi-Fi only"
 	_wifi.add_theme_font_size_override("font_size", 28)
@@ -109,9 +114,11 @@ func _check() -> void:
 	_info.text = "Checking for updates…"
 	var online := await A.load_manifest()
 	if not online:
-		_info.text = "Couldn't reach the game's files. Connect to the internet and try again."
+		_info.text = "Couldn't reach the game's files. Connect to the internet and try again, or load them from a copy " + \
+			"another device made (Copy the game to another device)."
 		_go.text = "Try again"
 		_go.visible = true
+		_load.visible = true
 		return
 	_need = await A.plan(true, func(d, t):
 		_info.text = "Checking the game's files…"
@@ -132,6 +139,13 @@ func _check() -> void:
 		return
 	_bar.max_value = _need_bytes
 	_bar.value = 0
+	_load.visible = true
+	if not PkAssets.offline and not await _reachable():
+		# no internet but a manifest from before: don't sit on a download that can't run
+		_status.text = "No internet. Load the game files from a copy, or connect and tap Download."
+		_go.text = "Download"
+		_go.visible = true
+		return
 	_start()
 
 func _start() -> void:
@@ -158,6 +172,71 @@ func _start() -> void:
 	_need = await A.plan(false)
 	_go.text = "Try again"
 	_go.visible = true
+
+## Is the bucket reachable now? (load_manifest falls back to the cached manifest without saying.)
+func _reachable() -> bool:
+	var http := HTTPRequest.new()
+	http.timeout = 8
+	add_child(http)
+	if http.request(PkAssets.BASE + "manifest.json", [], HTTPClient.METHOD_HEAD) != OK:
+		http.queue_free()
+		return false
+	var r: Array = await http.request_completed
+	http.queue_free()
+	return r[0] == HTTPRequest.RESULT_SUCCESS and int(r[1]) == 200
+
+func _load_copy() -> void:
+	if _running or (_T != null and is_instance_valid(_T)):
+		return
+	_T = PkTransfer.new()
+	add_child(_T)
+	_T.status.connect(func(tx: String, d: float, tot: float):
+		_status.text = tx + ("   %s of %s" % [_mb(int(d)), _mb(int(tot))] if tot > 0 else "")
+		_bar.max_value = maxf(tot, 1.0)
+		_bar.value = d)
+	_status.text = "Allow \"All files access\" for this app, so it can read the copy."
+	if not await _T.ensure_storage():
+		_status.text = "Without \"All files access\" the app can't read the copy. Tap the button again to allow it."
+		_T.queue_free()
+		return
+	var picked := await _pick()
+	if picked == "":
+		picked = PkTransfer.find_copy()
+	if picked == "":
+		_status.text = "No copy picked. Put the PokemonTransfer folder in Download and pick pokemon_game_part1.pkg."
+		_T.queue_free()
+		return
+	_go.visible = false
+	_load.visible = false
+	DisplayServer.screen_set_keep_on(true)
+	var err := await _T.import_from(picked)
+	DisplayServer.screen_set_keep_on(false)
+	_T.queue_free()
+	if err != "":
+		_status.text = err
+		_load.visible = true
+		return
+	_status.text = "The game files are in."
+	_check()
+
+## The system file picker (Android's own, through Godot); "" when cancelled or not available.
+func _pick() -> String:
+	if not DisplayServer.has_feature(DisplayServer.FEATURE_NATIVE_DIALOG_FILE):
+		return ""
+	var res := {"done": false, "path": ""}
+	var cb := func(ok: bool, paths: PackedStringArray, _f: int):
+		if ok and paths.size() > 0:
+			res.path = paths[0]
+		res.done = true
+	if DisplayServer.file_dialog_show("Pick pokemon_game_part1.pkg", OS.get_system_dir(OS.SYSTEM_DIR_DOWNLOADS), "", false,
+			DisplayServer.FILE_DIALOG_MODE_OPEN_FILE, PackedStringArray(["*.pkg"]), cb) != OK:
+		return ""
+	while not res.done and is_inside_tree():
+		await get_tree().process_frame
+	var p := String(res.path)
+	if p != "" and not FileAccess.file_exists(p):
+		return ""            # a place Godot couldn't turn into a path (an SD card): find_copy() looks in Download
+	return p
 
 func _toggle_pause() -> void:
 	A.paused = not A.paused
