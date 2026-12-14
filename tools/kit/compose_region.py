@@ -657,12 +657,20 @@ class Region:
                 continue
             Pv, Nv, U0, U1, U2, Cv, I = [], [], [], [], [], [], []
             for qi, (Q, v3, nr) in enumerate(quads):
+                # faces: along the face's own run (its normal's minor axis), by height; ONE axis per triangle (chosen
+                # per vertex, a triangle mixed two projections and the rounded walls drew stretched streaks)
+                snx = sum(abs(x_[0]) for x_ in nr)
+                sny = sum(abs(x_[1]) for x_ in nr)
+                snz = sum(abs(x_[2]) for x_ in nr)
+                flat = sny > max(snx, snz)          # a shallow face: projected from above (no stretch down a slope)
                 for vi, p in enumerate(Q):
                     Pv.append(p)
                     Nv.append(nr[vi])
-                    if m == cname:            # faces: along the face's own run (its normal's minor axis), by height
-                        nr_ = nr[vi]
-                        u_ = p[0] if abs(nr_[2]) >= abs(nr_[0]) else p[2]
+                    if m == cname and flat:
+                        U0.append((p[0] / 3.0, p[2] / 3.0))
+                        U1.append((p[0] / 3.0, p[2] / 3.0))
+                    elif m == cname:
+                        u_ = p[0] if snz >= snx else p[2]
                         U0.append((u_ / 3.0, -p[1] / 3.0))
                         U1.append((u_ / 3.0, -p[1] / 3.0))
                     else:
