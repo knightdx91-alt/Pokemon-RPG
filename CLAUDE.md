@@ -2155,3 +2155,14 @@ git works).
   `_check_sea_links` swaps region and you carry on on the water (`start_surf` remounts). ⚠️ `_go(to == key)` used to just
   move you when only the REGION changed: it now reloads when region != `_loaded_region`. `_see_through` cast a freed person
   node (an error every frame, movement froze): validity is checked before the cast. Play test 192.
+
+## 🌐 WORLD_PLAN for the Pokémon app (owner's answers, 14 Dec 2026: LOCKED; nothing built yet)
+- `tools/pokemon/world_plan.json` (numbers + decisions) and `tools/kit/world_plan_map.py <pk/v1> <out.png> [<json>]` (the map).
+  Frame: metres, x east, z south, origin = the middle of Kanto (Let's Go world); wraps east-west at 19.2 km, 12 km north-south.
+  It is Wayfarer's WORLD_PLAN.md planet at 300 m per Wayfarer km (the two games share one geography; move a region in both).
+- Built: Kanto (0, 0), Johto (-621, 16; its own frame = Kanto + (319, -47)), Sevii (-430, 625). Planned centres: Hoenn (-1800, 1200),
+  Sinnoh (450, -1800; Hisui = Sinnoh's time layer), Alola (3600, 900), Unova (6600, -600), Kalos (-6600, -1200), Galar (-6750, -2700),
+  Paldea (-7800, 150; land border with Kalos).
+- Travel (owner): ships on every lane between port towns; planes: one airport per region, flying to every other region; Sky Dash
+  to visited towns; and every lane is also a Sea Skim / flying route with rest islands every ~500 m. Region borders at sea work
+  like sea_voyage's `sea_links` (each region keeps its own files and frame; the open sea between = generated water + islands).
