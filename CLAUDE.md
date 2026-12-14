@@ -2203,5 +2203,11 @@ git works).
   in the field; ▲ / ▼ marks, L / R, Q / E or a tap on a slot change the lead (and the follower); hidden while the field's
   `hud_hidden()` is true (menus, talk, scenes, battles, fades). Playtest 198. `tools/check_scripts.gd` (run by
   check_scenes.sh) compiles every script: scripts loaded late (PkEvents) slipped past the scene check once.
+- Johto looks (johto_looks, 14 Dec 2026): compose_region relief (caves, Ice Path, towers, rock-only border cells) =
+  `_relief_fields` / `relief_ground` on a fine vertex grid; cliff UVs pick ONE projection per triangle (top-down on
+  shallow faces), or rounded walls draw stretched streaks. Johto grew 375 -> 525 MB with it. Ground masks: Let's Go's
+  rock pebble decals (FieldGrassShader02 with green_hikari rockmask*) are blended by the shapes' alpha on UV set 2, V
+  flipped (deco_set2); a rock BlendTex with an opaque border (rockmask03) is read inverted (blend_invert). The lge
+  shader writes ALPHA only when a cut value is set, soft() just drops the scissor.
 - Playtest 193 (blackout, no Center), 194 (opening events + one rival / one Oak), 195 (follower). The test marks every
   event done at the start so the other steps aren't interrupted. pk_tour TOUR_MARKS="ev_0030,..." shows a story moment.
