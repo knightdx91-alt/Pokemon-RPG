@@ -391,7 +391,8 @@ def main():
     romfs, assets = sys.argv[1], sys.argv[2]
     sp = os.path.join(assets, 'story.json')
     story = json.load(open(sp))
-    base = os.path.join(assets, 'story_base.json')      # lge_story.py's own output: this tool always starts from it
+    # lge_story.py's own output, kept beside the assets folder (not shipped): this tool always starts from it
+    base = os.path.join(os.path.dirname(os.path.abspath(assets)), 'story_base.json')
     if 'events' not in story:
         json.dump(story, open(base, 'w'), ensure_ascii=False)
     else:
