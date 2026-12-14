@@ -1359,6 +1359,33 @@ func _process(dt: float) -> bool:
 							break
 				if F.battle != null and t > 2.0:
 					F.battle._end("win")
+				if note.has("pshot_wait"):        # a picture of the Pokémon on stage, from the test's own camera
+					note.pshot_wait = int(note.pshot_wait) - 1
+					if int(note.pshot_wait) <= 0:
+						_shot("/tmp/lge/act_%s_%s.png" % [String(e.id), String(note.pshot_role)])
+						note.erase("pshot_wait")
+						if is_instance_valid(note.get("pcam")):
+							note.pcam.queue_free()
+						F.cam.make_current()
+					return false
+				for role in F.events._cast:
+					var cn: Dictionary = F.events._cast[role]
+					var key2 := "%s_%s" % [String(e.id), String(role)]
+					if cn.get("poke", false) and is_instance_valid(cn.node) and not (note.get("pshots", []) as Array).has(key2):
+						var ps: Array = note.get("pshots", [])
+						ps.append(key2)
+						note.pshots = ps
+						var cam := Camera3D.new()
+						cam.fov = 45
+						F.add_child(cam)
+						var q: Vector3 = (cn.node as Node3D).global_position
+						cam.global_position = q + Vector3(0.0, 2.0, 3.6)
+						cam.look_at(q + Vector3(0, 0.4, 0), Vector3.UP)
+						cam.make_current()
+						note.pcam = cam
+						note.pshot_role = role
+						note.pshot_wait = 3
+						return false
 				if F._box != null and F._box.visible:
 					note.epage = int(note.get("epage", 0)) + 1
 					var want := ["0182", "0340", "0520", "0690", "0715", "0800", "0805", "0890", "0010", "0110"]

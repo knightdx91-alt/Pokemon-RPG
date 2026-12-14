@@ -164,6 +164,9 @@ func _ready() -> void:
 	follower = PkFollower.new()
 	follower.f = self
 	add_child(follower)
+	var ribbon := FieldPartyHud.new()      # Z-A's party ribbon, always on the field HUD (field_party_hud.gd)
+	ribbon.f = self
+	add_child(ribbon)
 	if key == "world":
 		await _stream(true)
 	else:
@@ -2385,6 +2388,11 @@ func _technique_actor(mon: Dictionary, spot: Vector3, face: float, motion: Strin
 ## the battle to close (it frees its nodes), see _physics_process.
 var _after_battle := []
 const COUNTER_REACH := 2.9
+
+## The field HUD (Z-A's party ribbon) steps aside under menus, talk, story scenes, battles and fades.
+func hud_hidden() -> bool:
+	return _busy or battle != null or _fading or not _ready_done or TouchControls.covered() \
+		or (events != null and events.running) or (_box != null and _box.visible) or _hopping
 
 ## A Pokémon Center room: Let's Go's (tNNNpc01, the route Centers) and the region kit's (Johto / Sevii *_pokecenter_1f).
 static func is_center(k: String) -> bool:

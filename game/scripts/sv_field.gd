@@ -53,6 +53,9 @@ var layout_file := "twinleaf.json"      # sv_paldea.gd uses paldea/cabo.json
 var pad := 0
 
 func _ready() -> void:
+	var ribbon := FieldPartyHud.new()      # Z-A's party ribbon, always on the field HUD (field_party_hud.gd)
+	ribbon.f = self
+	add_child(ribbon)
 	L = JSON.parse_string(FileAccess.get_file_as_string(DIR + layout_file))
 	heights = L.get("heights", [])
 	pad = int(L.get("pad", 0))
@@ -158,6 +161,11 @@ func _leave() -> void:
 
 ## The field menu in Legends Z-A's layout (scripts/za_menu.gd); the Menu / Back button closes it again.
 var _menu: ZaMenu
+
+## The field HUD (Z-A's party ribbon) steps aside under menus, talk, battles and while you're inside a ride / flying.
+func hud_hidden() -> bool:
+	return _busy or get("battle") != null or TouchControls.covered() or (_box != null and _box.visible) \
+		or get("flying") == true
 func _open_menu() -> void:
 	if _menu != null and is_instance_valid(_menu):
 		if _menu.visible and _menu._sub == null:
