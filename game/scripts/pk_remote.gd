@@ -37,6 +37,9 @@ func setup(field, n: PkNet) -> void:
 	net.team.connect(_on_team)
 	net.unteam.connect(_on_unteam)
 	net.chat.connect(_on_chat)
+	net.co_msg.connect(func(m):                  # part (e): your teammate's battle near you
+		if String(m.get("t", "")) == "co_start" and String(m.get("from", "")) == team_with and team_with != "":
+			f.start_coop(m))
 
 func _clear_all() -> void:
 	for id in players.keys():
@@ -93,7 +96,7 @@ func _on_join(d: Dictionary) -> void:
 	f.people.append(person)                 # walk up to them: the field's Talk prompt opens the menu (interact)
 	players[id] = {"d": d, "node": root, "hero": hero, "anim": ap, "buf": [[_clock, p, float(d.get("h", 0.0))]],
 		"follower": null, "fdex": 0, "mount": null, "mdex": 0, "tag": tag, "state": "", "trail": [], "person": person,
-		"name": tag.text, "bubble": null}
+		"name": tag.text, "bubble": null, "b": null, "bmon": null, "bmdex": 0, "bfoe": null, "bfdex": 0}
 	if String(d.get("team", "")) != "":
 		_set_star(id, true)
 	_apply_state(id, String(d.get("s", "idle")))
@@ -119,6 +122,9 @@ func _on_move(d: Dictionary) -> void:
 	for k in ["follower", "mount", "partner", "s"]:
 		if d.has(k):
 			(pl.d as Dictionary)[k] = d[k]
+	if d.has("b"):
+		pl.b = d.b if d.b is Dictionary else null
+		_want_battle(id)
 
 func _on_leave(id: String) -> void:
 	if not players.has(id):
@@ -127,7 +133,7 @@ func _on_leave(id: String) -> void:
 	f.people.erase(pl.person)
 	if id == team_with:
 		team_with = ""
-	for k in ["node", "follower", "mount"]:
+	for k in ["node", "follower", "mount", "bmon", "bfoe"]:
 		if pl[k] != null and is_instance_valid(pl[k]):
 			(pl[k] as Node).queue_free()
 	players.erase(id)
@@ -325,6 +331,80 @@ func _want_follower(id: String, fo) -> void:
 	pm.position = (pl.node as Node3D).position
 	pl.follower = pm
 
+# --- parts (d)-(e): the Pokémon a player is battling with and its foe (their "b" state), seen by everyone nearby ---------
+
+func _want_battle(id: String) -> void:
+	var pl: Dictionary = players[id]
+	var b = pl.b
+	var md := int(b.get("dex", 0)) if b is Dictionary else 0
+	var fo = b.get("f") if b is Dictionary else null
+	var fd := int(fo.get("dex", 0)) if fo is Dictionary else 0
+	if md != int(pl.bmdex):
+		_battle_model(id, "bmon", "bmdex", md, b)
+	if fd != int(pl.bfdex):
+		_battle_model(id, "bfoe", "bfdex", fd, fo)
+
+func _battle_model(id: String, slot: String, key: String, dex: int, d) -> void:
+	var pl: Dictionary = players[id]
+	if pl[slot] != null and is_instance_valid(pl[slot]):
+		(pl[slot] as Node).queue_free()
+	pl[slot] = null
+	pl[key] = dex
+	if dex <= 0:
+		return
+	var shiny := bool(d.get("shiny", false)) if d is Dictionary else false
+	var path: String = await ModelCache.fetch(ModelCache.key_for(dex, 0, shiny))
+	if path == "":
+		path = await ModelCache.fetch(ModelCache.key_for(dex))
+	if path == "" or not players.has(id) or int(players[id][key]) != dex:
+		return
+	var pm := PokemonModel.new()
+	add_child(pm)
+	if not pm.load_model(path):
+		pm.queue_free()
+		return
+	f._lit(pm)
+	var bb := pm.visible_aabb()
+	var sc := BattleRules.world_scale(pm, dex, int(d.get("size", 128)) if d is Dictionary else 128, bb)
+	sc *= f.display_boost(bb.size.y * sc)
+	pm.scale = Vector3.ONE * sc
+	if pm.motions().has("battle_00"):
+		pm.play("battle_00")
+	pm.set_meta("floor", -pm.posed_floor() * sc)
+	pm.set_meta("h", bb.size.y * sc)
+	if d is Dictionary and d.get("p") is Array:
+		pm.position = _v(d.p) + Vector3(0, float(pm.get_meta("floor")), 0)
+	pm.visible = false
+	pl[slot] = pm
+
+## Each frame: their battling Pokémon and its foe go where their side says, unless this player's own battle already
+## draws that one (PvP: their Pokémon is your foe; co-op: their foe is yours).
+func _step_battle(id: String, pl: Dictionary, dt: float) -> void:
+	var b = pl.b
+	for x in [["bmon", "mon", b], ["bfoe", "foe", b.get("f") if b is Dictionary else null]]:
+		var pm: PokemonModel = pl[x[0]]
+		if pm == null or not is_instance_valid(pm):
+			continue
+		var d = x[2]
+		var mine = f.get("battle")
+		var hidden: bool = mine != null and is_instance_valid(mine) and mine.hides_remote(id, x[1])
+		pm.visible = d is Dictionary and not hidden
+		if not pm.visible:
+			continue
+		var to := _v(d.get("p", [0, 0, 0])) + Vector3(0, float(pm.get_meta("floor", 0.0)), 0)
+		pm.position = pm.position.lerp(to, 1.0 - exp(-12.0 * dt)) if pm.position.distance_to(to) < 8.0 else to
+		pm.rotation.y = lerp_angle(pm.rotation.y, float(d.get("h", 0.0)), 1.0 - exp(-12.0 * dt))
+		var a := String(d.get("a", "battle_00"))
+		if pm.motions().has(a) and pm.motion != a:
+			pm.play(a)
+
+## Where a remote player's battling Pokémon stands now (co-op: the host's foe aims at it), or null.
+func battler_node(id: String) -> PokemonModel:
+	if not players.has(id):
+		return null
+	var pm = players[id].bmon
+	return pm if pm != null and is_instance_valid(pm) else null
+
 func _want_mount(id: String, mo) -> void:
 	var pl: Dictionary = players[id]
 	var dex := int(mo.get("dex", 0)) if mo is Dictionary else 0
@@ -384,6 +464,7 @@ func _process(dt: float) -> void:
 			if mount.motions().has(want):
 				mount.play(want)
 		_step_follower(pl, dt, moved)
+		_step_battle(id, pl, dt)
 
 func _step_follower(pl: Dictionary, dt: float, speed: float) -> void:
 	var pm: PokemonModel = pl.follower

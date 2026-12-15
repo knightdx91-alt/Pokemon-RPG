@@ -287,19 +287,17 @@ func _process(dt: float) -> void:
 		_base_hp = hp
 		_self_t = 0.25
 
-## What goes out with your field state: your Pokémon in this battle.
+## What goes out with your field state: your Pokémon in this battle (no foe: the other player sends their own).
 func net_b():
-	if over or me.is_empty() or me_node == null or not is_instance_valid(me_node):
-		return null
-	var at := me_node.position - Vector3(0, me_off, 0)
-	var stg := {}
-	for k in me.stages:
-		if int(me.stages[k]) != 0:
-			stg[k] = int(me.stages[k])
-	return {"dex": int(me.mon.dex), "shiny": bool(me.mon.get("shiny", false)), "size": int(me.mon.get("size", 128)),
-		"p": [snappedf(at.x, 0.01), snappedf(at.y, 0.01), snappedf(at.z, 0.01)], "h": snappedf(me_node.rotation.y, 0.01),
-		"a": String(me_node.motion) if String(me_node.motion) != "" else "battle_00", "sid": sid,
-		"status": String(me.mon.status), "stg": stg}
+	var d = super.net_b()
+	if d is Dictionary:
+		d.erase("f")
+		d["sid"] = sid
+	return d
+
+## The other player's battling Pokémon is this battle's foe: their own copy in pk_remote.gd stays hidden.
+func hides_remote(id: String, what: String) -> bool:
+	return id == foe_id and what == "mon"
 
 # --- hits -------------------------------------------------------------------------------------------------------------
 

@@ -2234,5 +2234,10 @@ git works).
   `_apply_hit` and `_foe_spot`; the DO keeps HP and checks hits; protocol in tools/pokemon/multiplayer.md). Server tests
   test/{presence,interact,trade,battle}.mjs; two-client Godot tests tools/pk_mp_test{,2,3,4}.gd (test 4 = a whole PvP battle).
   In SceneTree test scripts never name a class whose script uses autoloads (`b is PkPvp` fails to compile there).
+- Multiplayer (e) co-op (pk_coop.gd PkCoop extends RtBattle; protocol in tools/pokemon/multiplayer.md): wild = host keeps
+  the foe, teammate joins; trainers = the team split into a double battle. Every battle streams `b` (RtBattle.net_b: your
+  Pokémon + `f` its foe) and pk_remote draws others' battles (`hides_remote` skips what your own battle draws). Server test
+  test/coop.mjs; two-client test tools/pk_mp_test5.gd. Battle Pokémon slide along obstacles (RtBattle `_slide`): before,
+  a contact move could stall for good on a fence between it and the foe.
 - Playtest 193 (blackout, no Center), 194 (opening events + one rival / one Oak), 195 (follower). The test marks every
   event done at the start so the other steps aren't interrupted. pk_tour TOUR_MARKS="ev_0030,..." shows a story moment.

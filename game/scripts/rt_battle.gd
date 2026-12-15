@@ -330,6 +330,16 @@ const HOLD_NEAR := 1.6              # it backs off a little if the foe is closer
 const HOLD_FAR := 5.0               # it closes in to HOLD_FAR - 1 when the foe is farther than this
 const LEASH := 14.0                 # you this far from it: it comes back beside you
 
+## One step from `here` by `mv`, sliding along whatever blocks the straight way (as the player walks), else no step.
+func _slide(here: Vector3, mv: Vector3) -> Vector3:
+	for d: Vector3 in [mv, Vector3(mv.x, 0, 0), Vector3(0, 0, mv.z)]:
+		if d.length() < 0.001:
+			continue
+		var n: Vector3 = here + d
+		if not f.blocked_at(n.x, n.z):
+			return n
+	return here
+
 func _move_mine(dt: float) -> void:
 	if acting:
 		return
@@ -357,8 +367,8 @@ func _move_mine(dt: float) -> void:
 	var step := _flat(want - here)
 	if step.length() > 0.15:
 		var v := minf(step.length(), (SPEED if queued >= 0 or step.length() > 3.0 else 2.2) * dt)
-		var n := here + step.normalized() * v
-		if not f.blocked_at(n.x, n.z):
+		var n := _slide(here, step.normalized() * v)
+		if n != here:
 			n.y = f.height_at(n.x, n.z)
 			me_node.position = n + Vector3(0, me_off, 0)
 		if f.get("face_foe_always") == true and _flat(foe_at - here).length() < 14.0:
@@ -798,6 +808,35 @@ func _act(a: Dictionary, an: PokemonModel, aoff: float, d: Dictionary, dn: Pokem
 ## What a move does (PkPvp: your hits go to the server, the other player's come from it).
 func _apply_hit(a: Dictionary, d: Dictionary, id: int) -> Dictionary:
 	return BattleRules.use_move(a, d, id)
+
+## Multiplayer: what goes out with your field state while you battle (pk_field._net_state "b"): your Pokémon and the
+## foe it's fighting, so teammates and anyone nearby see the fight (pk_remote.gd).
+func net_b():
+	if over or me.is_empty() or me_node == null or not is_instance_valid(me_node):
+		return null
+	var at := me_node.position - Vector3(0, me_off, 0)
+	var stg := {}
+	for k in me.stages:
+		if int(me.stages[k]) != 0:
+			stg[k] = int(me.stages[k])
+	var d := {"dex": int(me.mon.dex), "shiny": bool(me.mon.get("shiny", false)), "size": int(me.mon.get("size", 128)),
+		"p": _v3(at), "h": snappedf(me_node.rotation.y, 0.01),
+		"a": String(me_node.motion) if String(me_node.motion) != "" else "battle_00",
+		"status": String(me.mon.status), "stg": stg, "hp": maxi(0, int(me.mon.hp)), "max": BattleRules.max_hp(me)}
+	if foe_node != null and is_instance_valid(foe_node) and not foe.is_empty():
+		d["f"] = {"dex": int(foe.mon.dex), "shiny": bool(foe.mon.get("shiny", false)), "size": int(foe.mon.get("size", 128)),
+			"p": _v3(foe_node.position - Vector3(0, foe_off, 0)), "h": snappedf(foe_node.rotation.y, 0.01),
+			"a": String(foe_node.motion) if String(foe_node.motion) != "" else "battle_00", "hp": maxi(0, int(foe.mon.hp)),
+			"max": BattleRules.max_hp(foe), "lv": int(foe.mon.level), "status": String(foe.mon.status)}
+	return d
+
+static func _v3(v: Vector3) -> Array:
+	return [snappedf(v.x, 0.01), snappedf(v.y, 0.01), snappedf(v.z, 0.01)]
+
+## Multiplayer: whether a remote player's battling Pokémon ("mon") / its foe ("foe") is drawn by this battle already, so
+## pk_remote.gd leaves its own copy hidden.
+func hides_remote(_id: String, _what: String) -> bool:
+	return false
 
 ## How far in front of you your Pokémon lands when thrown out.
 func _follow_dist() -> float:
@@ -1248,6 +1287,7 @@ func _item_use(id: int, mon: Dictionary, dry: bool) -> String:
 func _build_hud() -> void:
 	hud = ZaBattleHud.new(self)
 	add_child(hud)
+	hud.show_party(-1)                    # the party row as it is before anyone's sent out (no blank slots / tabs)
 	sheet_layer = CanvasLayer.new()
 	sheet_layer.layer = 7
 	add_child(sheet_layer)

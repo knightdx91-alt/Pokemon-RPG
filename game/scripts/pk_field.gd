@@ -1562,7 +1562,31 @@ func _trainer_battle(n: Dictionary) -> void:
 	if riding == "land":
 		_unmount()
 	_play("idle")
-	battle = RtBattle.begin_trainer(self, tr, n.node)
+	var mate := _coop_mate()
+	var team: Array = tr.get("team", [])
+	if mate != "" and team.size() >= 2:
+		# part (e): a double battle with your teammate: the trainer's team is split, each of you fights half at once
+		var theirs: Array = []
+		var mine: Array = []
+		for i in team.size():
+			(mine if i % 2 == 0 else theirs).append(team[i])
+		tr.team = mine
+		var sid := "ct" + str(randi() % 1000000)
+		net.co({"t": "co_start", "sid": sid, "kind": "trainer", "at": RtBattle._v3(n.node.position),
+			"tr": {"name": String(tr.get("name", "Trainer")), "team": theirs, "prize": int(tr.get("prize", 0)) / 2,
+				"id": String(tr.get("id", "")), "music": String(tr.get("music", ""))}})
+		var back := func(m: Dictionary):              # they couldn't join: the whole team is yours again
+			if String(m.get("sid", "")) == sid and String(m.get("t", "")) in ["co_no", "co_gone"] and battle != null \
+					and is_instance_valid(battle):
+				(battle.trainer.team as Array).append_array(theirs)
+				_show_toast("%s couldn't join the battle." % String(remote.players.get(mate, {}).get("name", "Your partner")))
+		net.co_msg.connect(back)
+		battle = RtBattle.begin_trainer(self, tr, n.node)
+		battle.finished.connect(func(_r: String):
+			if net.co_msg.is_connected(back):
+				net.co_msg.disconnect(back))
+	else:
+		battle = RtBattle.begin_trainer(self, tr, n.node)
 	battle.finished.connect(func(result: String):
 		battle = null
 		if result == "win":
@@ -2797,7 +2821,12 @@ func _wild_meet(w: Dictionary) -> void:
 	if riding == "land":
 		_unmount()
 	_play("idle")
-	battle = RtBattle.begin(self, w, randi_range(int(w.sp.min), int(w.sp.max)))
+	var lv := randi_range(int(w.sp.min), int(w.sp.max))
+	var mate := _coop_mate()
+	if mate != "":                               # part (e): your teammate is near: fight it together (pk_coop.gd)
+		battle = PkCoop.begin_host(self, w, lv, net, mate, String(remote.players[mate].get("name", "Your partner")))
+	else:
+		battle = RtBattle.begin(self, w, lv)
 	battle.finished.connect(func(result: String):
 		battle = null
 		var pm: Node3D = w.node
@@ -2959,11 +2988,74 @@ func _net_state(full := false) -> Dictionary:
 		fd = follower.dex
 		fs = bool(follower.mon.get("shiny", false))
 	d["follower"] = {"dex": fd, "shiny": fs} if fd > 0 else null
-	d["b"] = (battle as PkPvp).net_b() if battle is PkPvp else null       # part (d): your Pokémon in a PvP battle
+	d["b"] = battle.net_b() if battle != null and is_instance_valid(battle) else null   # parts (d)-(e): your fight
 	if full:
 		d["name"] = String(Save.data.get("name", "Trainer"))
 		d["gender"] = gender
 	return d
+
+const COOP_RANGE := 40.0      # part (e): a teammate this near joins your battles
+
+## Your teammate, if they're online, near you and not in a battle of their own ("" otherwise).
+func _coop_mate() -> String:
+	if remote == null or net == null or not net.connected or remote.team_with == "":
+		return ""
+	var id: String = remote.team_with
+	if not remote.players.has(id):
+		return ""
+	var pl: Dictionary = remote.players[id]
+	if pl.b != null or (pl.node as Node3D).position.distance_to(pos) > COOP_RANGE:
+		return ""
+	return id
+
+## Part (e): your teammate started a battle near you ("co_start"): join it.
+func start_coop(m: Dictionary) -> void:
+	var sid := String(m.get("sid", ""))
+	var t := 0.0
+	while (_busy or _fading) and t < 2.0:
+		await get_tree().process_frame
+		t += get_process_delta_time()
+	if battle != null or _busy or _fading or riding == "fly":
+		net.co({"t": "co_no", "sid": sid})
+		return
+	if riding != "":
+		_unmount()
+	_play("idle")
+	if String(m.get("kind", "")) == "wild":
+		_show_toast("Helping %s!" % String(remote.players.get(String(m.get("from", "")), {}).get("name", "your partner")))
+		var b := PkCoop.begin_guest(self, net, m)
+		battle = b
+		b.finished.connect(func(_r: String):
+			battle = null
+			var fn = b.guest_foe()
+			if fn != null and is_instance_valid(fn):
+				var tw := create_tween()
+				tw.tween_property(fn, "scale", Vector3.ONE * 0.001, 0.4)
+				tw.tween_callback(fn.queue_free)
+			update_music())
+		return
+	# a trainer: your half of their team, thrown out by the trainer as you see them here
+	var tr: Dictionary = PkPvp._ints(m.get("tr", {}))
+	var node: Node3D = null
+	for n in people:
+		var td = (n.data as Dictionary).get("trainer")
+		if td is Dictionary and String(td.get("id", "")) == String(tr.get("id", "-")) and is_instance_valid(n.node):
+			node = n.node
+			break
+	var temp: Node3D = null
+	if node == null:
+		temp = Node3D.new()
+		add_child(temp)
+		var a: Array = m.get("at", [0, 0, 0])
+		temp.position = Vector3(float(a[0]), float(a[1]), float(a[2]))
+		node = temp
+	net.co({"t": "co_join", "sid": sid})
+	battle = RtBattle.begin_trainer(self, tr, node)
+	battle.finished.connect(func(_r: String):
+		battle = null
+		if temp != null and is_instance_valid(temp):
+			temp.queue_free()
+		update_music())
 
 ## Part (d): a battle request was accepted: fight the other player where you both stand (pk_pvp.gd).
 func start_pvp(d: Dictionary) -> void:

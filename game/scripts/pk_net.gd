@@ -23,6 +23,7 @@ signal request(d: Dictionary)          # someone asks you: {rid, from, name, kin
 signal sent(d: Dictionary)
 signal declined(d: Dictionary)         # {rid?, to, why: no / late / busy / gone}
 signal cancelled(rid: String)
+signal co_msg(m: Dictionary)          # part (e): co_start / co_join / co_no / co_hit / co_out / co_end / co_leave / co_gone
 signal battle_msg(m: Dictionary)      # part (d): bt_start / bt_out / bt_hit / bt_hp / bt_end / bt_bad (pk_pvp.gd)
 signal paired(d: Dictionary)           # {rid, kind, with, name, sid, first}
 signal team(ids: Array)
@@ -181,6 +182,8 @@ func _on_msg(s: String) -> void:
 		_:
 			if String(m.get("t", "")).begins_with("bt_"):
 				battle_msg.emit(m)
+			elif String(m.get("t", "")).begins_with("co_"):
+				co_msg.emit(m)
 
 ## Your own state; sent when it changed (at most 10 a second) and every 2 s.
 func send_state(d: Dictionary) -> void:
@@ -229,6 +232,10 @@ func trade_ok(sid: String, rev: int, yes: bool) -> void:
 
 func trade_cancel(sid: String) -> void:
 	_send({"t": "trade_cancel", "sid": sid})
+
+## Part (e): a co-op message to your teammate (pk_coop.gd).
+func co(m: Dictionary) -> void:
+	_send(m)
 
 ## Part (d): a PvP battle message (pk_pvp.gd).
 func bt(m: Dictionary) -> void:

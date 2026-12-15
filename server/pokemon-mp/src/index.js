@@ -71,6 +71,7 @@ function cleanMount(m) {
 }
 
 // A Pokémon offered in a trade: the save's own record, checked for sane values (the clients trust only what passes here).
+const CO_KINDS = ["co_start", "co_join", "co_no", "co_hit", "co_out", "co_end", "co_leave"];
 const STAT_KEYS = ["hp", "atk", "def", "spa", "spd", "spe"];
 function int(v, lo, hi) { return Number.isInteger(v) && v >= lo && v <= hi; }
 function cleanMonFull(p) {
@@ -118,7 +119,16 @@ function cleanBattler(b) {
 	if (!b || typeof b !== "object" || !int(b.dex, 1, 1025) || !vec3(b.p) || !num(b.h ?? 0, -100, 100)) return null;
 	return { dex: b.dex, shiny: b.shiny === true, p: b.p, h: b.h ?? 0, a: typeof b.a === "string" && /^[a-z_0-9]{1,16}$/.test(b.a) ? b.a : "battle_00",
 		size: int(b.size ?? 128, 0, 255) ? b.size ?? 128 : 128, sid: typeof b.sid === "string" ? b.sid.slice(0, 8) : "",
-		status: ["par", "psn", "tox", "brn", "slp", "frz"].includes(b.status) ? b.status : "", stg: cleanStages(b.stg) };
+		status: ["par", "psn", "tox", "brn", "slp", "frz"].includes(b.status) ? b.status : "", stg: cleanStages(b.stg),
+		hp: int(b.hp, 0, 999) ? b.hp : 0, max: int(b.max, 1, 999) ? b.max : 1, f: cleanFoe(b.f) };
+}
+// the foe it's fighting (part e: a co-op partner and anyone watching see it), wild or a trainer's
+function cleanFoe(f) {
+	if (!f || typeof f !== "object" || !int(f.dex, 1, 1025) || !vec3(f.p)) return null;
+	return { dex: f.dex, shiny: f.shiny === true, p: f.p, h: num(f.h ?? 0, -100, 100) ? f.h ?? 0 : 0,
+		a: typeof f.a === "string" && /^[a-z_0-9]{1,16}$/.test(f.a) ? f.a : "battle_00", size: int(f.size ?? 128, 0, 255) ? f.size ?? 128 : 128,
+		hp: int(f.hp, 0, 999) ? f.hp : 0, max: int(f.max, 1, 999) ? f.max : 1, lv: int(f.lv, 1, 100) ? f.lv : 1,
+		status: ["par", "psn", "tox", "brn", "slp", "frz"].includes(f.status) ? f.status : "" };
 }
 function cleanStages(o) {
 	const st = {};
@@ -202,6 +212,7 @@ export class World {
 		if (m.t === "trade_ok") return this.tradeOk(ws, a, m);
 		if (m.t === "trade_cancel") return this.tradeEnd(m.sid, "cancelled", a.id);
 		if (typeof m.t === "string" && m.t.startsWith("bt_")) return this.battle(ws, a, m);
+		if (typeof m.t === "string" && m.t.startsWith("co_")) return this.coop(ws, a, m);
 		ws.serializeAttachment(a);
 	}
 
@@ -528,6 +539,34 @@ export class World {
 			this.battleSend(bt, { t: "bt_hp", sid: m.sid, id: me, i, hp, down: hp <= 0 });
 			if (bt.hp[me].every((h) => h <= 0)) return this.battleEnd(key, m.sid, bt, them, "won");
 		}
+	}
+
+	// --- part (e): co-op. Teammates only: the one who met the wild Pokémon / trainer hosts it (its HP and moves), the
+	// other joins; these messages go from one to the other unchanged apart from the checks here.
+	coop(ws, a, m) {
+		ws.serializeAttachment(a);
+		if (!CO_KINDS.includes(m.t) || typeof m.sid !== "string" || m.sid.length > 16) return;
+		if (!a.team) { this.send(ws, { t: "co_gone", sid: m.sid }); return; }
+		const [w2, b] = this.find(a.team);
+		if (!w2 || b.team !== a.id || b.area !== a.area) { this.send(ws, { t: "co_gone", sid: m.sid }); return; }
+		if (m.t === "co_hit" && (!int(m.dmg, 0, 999) || !int(m.mv, 1, 1000))) return;
+		if ((m.t === "co_start" || m.t === "co_join" || m.t === "co_out") && m.mon !== undefined && m.mon !== null) {
+			const c = cleanMonFull(m.mon);
+			if (!c) return;
+			if (int(m.mon.max, 1, 999)) c.max = m.mon.max;
+			m.mon = c;
+		}
+		if (m.t === "co_start" && m.tr !== undefined) {
+			const tr = m.tr;
+			if (!tr || typeof tr !== "object" || !Array.isArray(tr.team) || tr.team.length > 6) return;
+			for (const e of tr.team) if (!Array.isArray(e) || !int(e[0], 1, 1025) || !int(e[1], 1, 100)) return;
+			m.tr = { name: String(tr.name || "").replace(/[^\p{L}\p{N} .'\-{}]/gu, "").slice(0, 32).trim() || "Trainer", team: tr.team.map((e) => [e[0], e[1]]),
+				prize: int(tr.prize, 0, 99999) ? tr.prize : 0, id: typeof tr.id === "string" ? tr.id.slice(0, 64) : "",
+				music: typeof tr.music === "string" ? tr.music.slice(0, 24) : "" };
+		}
+		if (m.at !== undefined && !vec3(m.at)) return;
+		m.from = a.id;
+		this.send(w2, m);
 	}
 
 	battleSend(bt, msg) {

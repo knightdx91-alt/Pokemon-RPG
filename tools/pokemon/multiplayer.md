@@ -98,6 +98,24 @@ numbers finite and inside the map's range, strings short, enums known.
 - OURS / not yet: the target's dodge roll can't save it from a hit (the attacker's side decides hits); confusion / binding
   aren't sent; spectators don't see the battling Pokémon yet; no double battles (that's part e).
 
+## Part (e) protocol: co-op (teammates only)
+- A teammate within 40 m (pk_field `_coop_mate`, not in a battle of their own) joins your battles. The server only passes
+  `co_*` between two players who are each other's team and in the same area (else `co_gone`), and checks Pokémon records
+  (cleanMonFull), trainer halves and hit sizes.
+- Wild: the one who met it HOSTS (PkCoop, game/scripts/pk_coop.gd): its HP, AI and whom it attacks stay there.
+  `co_start {sid, kind wild, mon, at}` -> the teammate's client makes the same Pokémon there and joins (`co_join`; `co_no`
+  if they can't); `co_out {mon}` = the guest's Pokémon now out (the host's foe can target it, 45 %, through the guest's
+  streamed model); `co_hit` both ways (guest's hits on the foe -> host applies; the foe's hits on the guest -> guest
+  applies to its own Pokémon); `co_end {result}` from the host (win -> the guest gets EXP too; caught / run / lose / fled);
+  `co_leave` from the guest. Only the host can catch. The guest's foe follows the host's stream (`b.f`).
+- Trainers: a double battle by splitting the team: the host keeps the even members, `co_start {kind trainer, tr: odd
+  members, prize / 2, at}` gives the guest the rest; each fights its half at once against the same trainer (the guest's own
+  copy of that NPC if it has one). If the guest can't join, the host gets the whole team back. Beaten flags stay the host's.
+- Everyone nearby sees each player's battling Pokémon and its foe (pk_remote `_want_battle`, from `b` / `b.f`); a battle
+  hides the copies it draws itself (`hides_remote`: PvP the opponent's Pokémon, co-op the shared foe).
+- OURS / not yet: the 45 % target pick, the 40 m range, the even / odd team split; trainer Pokémon in a co-op double battle
+  only attack the player they were given to.
+
 ## Client (Godot)
 - `scripts/pk_net.gd` (PkNet): WebSocketPeer, hello, sending own state, signals `joined / moved / left / welcome / failed`.
   Static `mode` ("" offline, "family", "open"), `code` (kept only in memory unless the user ticks "remember on this
