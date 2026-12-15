@@ -2052,6 +2052,36 @@ func _rock_smash(r: Dictionary) -> void:
 	n.visible = false
 	r.broken = true
 	_busy = false
+	_smash_encounter(r.pos)
+
+## HGSS: a smashed rock sometimes hides a Pokémon (the map's Rock Smash rate in %, its own two-slot table).
+static var smash_always := false    # tests only
+func _smash_encounter(at: Vector3) -> void:
+	var sw: Dictionary = {}
+	if key == "world":
+		for id in chunks:
+			var c: Dictionary = chunks[id]
+			if _cell(c, at.x, at.z) >= 0 and (c.data as Dictionary).has("smash_wild"):
+				sw = (c.data as Dictionary).smash_wild
+				break
+	else:
+		sw = _floor_at(at).get("smash_wild", {})
+	if sw.is_empty() or battle != null:
+		return
+	if not smash_always and randf() * 100.0 >= float(sw.get("rate", 0)):
+		return
+	var e := _weighted(sw.get("mons", []))
+	if e.is_empty():
+		return
+	var spot := at
+	spot.y = height_at(at.x, at.z) if walkable(at.x, at.z) else pos.y
+	var w: Dictionary = await _wild_put(e, spot)
+	if w.is_empty() or battle != null:
+		return
+	smash_hits += 1
+	_wild_meet(w)
+
+var smash_hits := 0                 # tests: Pokémon met in smashed rocks
 
 # --- Light Up (Rock Tunnel): Let's Go's dark caves show only a small circle round you until a Pokémon lights them. The
 # circle's size and the darkness are OURS (Let's Go's dungeon darkness isn't decoded). Lit stays lit for this session. ---
@@ -2733,7 +2763,7 @@ func _wild_tick(dt: float) -> void:
 			_wild.erase(w)
 			continue
 		var here: Vector3 = w.node.position
-		if Vector2(here.x - pos.x, here.z - pos.z).length() > WILD_FAR + 12.0:
+		if Vector2(here.x - pos.x, here.z - pos.z).length() > WILD_FAR + 12.0 or (bool(w.get("water", false)) and not surfing and battle == null):
 			w.node.queue_free()
 			_wild.erase(w)
 			continue
@@ -2743,12 +2773,15 @@ func _wild_tick(dt: float) -> void:
 	if _wild_t > 0.0 or _wild_loading or _wild.size() >= WILD_MAX or battle != null:
 		return
 	_wild_t = 1.2
+	if surfing:
+		_swimmer_spawn()
+		return
 	var cells := _grass_cells_near(WILD_FAR)
 	var table: Array = []
 	var spot := Vector3.INF
 	if not cells.is_empty():
 		var pick: Array = cells[randi() % cells.size()]
-		table = ((chunks[pick[1]].data as Dictionary).get("wild", []) as Array)
+		table = wild_table(chunks[pick[1]].data as Dictionary)
 		spot = pick[0]
 	elif key != "world":
 		# a cave: Let's Go's Pokémon walk about anywhere on the floor you're on
@@ -2765,11 +2798,16 @@ func _wild_tick(dt: float) -> void:
 						and walkable(q.x, q.z):
 					q.y = height_at(q.x, q.z)
 					spot = q
-					table = f.wild
+					table = wild_table(f)
 					break
 			break
 	if spot == Vector3.INF:
 		return
+	var e := _weighted(table)
+	if not e.is_empty():
+		_wild_put(e, spot)
+
+func _weighted(table: Array) -> Dictionary:
 	var tot := 0.0
 	for e in table:
 		tot += float(e.weight)
@@ -2777,21 +2815,75 @@ func _wild_tick(dt: float) -> void:
 	for e in table:
 		r -= float(e.weight)
 		if r <= 0.0:
-			_wild_put(e, spot)
-			break
+			return e
+	return {}
 
-func _wild_put(e: Dictionary, spot: Vector3) -> void:
+## HGSS's time of day (Johto, tools/kit/hgss_wild.py): morning 4:00-9:59, day 10:00-19:59, night 20:00-3:59 on the
+## phone's clock. A chunk / floor with `wild_time` uses that time's table, else its plain `wild` (Kanto: Let's Go's).
+static var force_hour := -1        # tests only
+static func time_bucket() -> String:
+	var h := force_hour if force_hour >= 0 else int(Time.get_datetime_dict_from_system().hour)
+	if h >= 4 and h < 10:
+		return "morn"
+	if h >= 10 and h < 20:
+		return "day"
+	return "nite"
+
+static func wild_table(d: Dictionary) -> Array:
+	var wt: Dictionary = d.get("wild_time", {})
+	var t: Array = wt.get(time_bucket(), [])
+	if not t.is_empty():
+		return t
+	return d.get("wild", []) as Array
+
+## Swimmers (Johto's Surf tables): while you Sea Skim, Pokémon from the water's `surf` table (the chunk's, or the cave
+## floor's) surface on open water near you; skimming into one starts the battle on the water. How many and where is OURS.
+func _swimmer_spawn() -> void:
+	for _i in 10:
+		var a := randf() * TAU
+		var r := randf_range(WILD_NEAR, WILD_FAR * 0.7)
+		var q := Vector3(pos.x + cos(a) * r, 0, pos.z + sin(a) * r)
+		if _cell_val(q.x, q.z) != 3:
+			continue
+		var table := _surf_table(q)
+		if table.is_empty():
+			continue
+		q.y = _ground_h(q.x, q.z, true)
+		var e := _weighted(table)
+		if not e.is_empty():
+			_wild_put(e, q, true)
+		return
+
+func _surf_table(q: Vector3) -> Array:
+	if key == "world":
+		for id in chunks:
+			var c: Dictionary = chunks[id]
+			if _cell(c, q.x, q.z) >= 0:
+				var t: Array = (c.data as Dictionary).get("surf", [])
+				if not t.is_empty():
+					return t
+		return []
+	var f := _floor_at(q)
+	return f.get("surf", []) as Array
+
+func _floor_at(q: Vector3) -> Dictionary:
+	for f in map.get("floors", []):
+		if q.x >= float(f.lo[0]) - 1.0 and q.x <= float(f.hi[0]) + 1.0 and q.z >= float(f.lo[1]) - 1.0 and q.z <= float(f.hi[1]) + 1.0:
+			return f
+	return {}
+
+func _wild_put(e: Dictionary, spot: Vector3, water := false) -> Dictionary:
 	_wild_loading = true
 	var dex := int(e.dex)
 	var path: String = await ModelCache.fetch(ModelCache.key_for(dex))
 	_wild_loading = false
 	if path == "" or not is_inside_tree():
-		return
+		return {}
 	var pm := PokemonModel.new()
 	add_child(pm)
 	if not pm.load_model(path):
 		pm.queue_free()
-		return
+		return {}
 	_lit(pm)
 	var b := pm.visible_aabb()
 	var roll := randi() % 256
@@ -2799,13 +2891,18 @@ func _wild_put(e: Dictionary, spot: Vector3) -> void:
 	sc *= display_boost(b.size.y * sc)
 	var sp := {"dex": dex, "min": int(e.min), "max": int(e.max), "speed": 1.2}
 	var w := {"node": pm, "sp": sp, "target": spot, "wait": randf_range(0.5, 3.0), "walking": false,
-		"offset": 0.0, "scale": sc, "grow": 0.0, "roll": roll, "h": b.size.y * sc, "home": Vector2(spot.x, spot.z), "home_r": 4.0}
+		"offset": 0.0, "scale": sc, "grow": 0.0, "roll": roll, "h": b.size.y * sc, "home": Vector2(spot.x, spot.z), "home_r": 4.0,
+		"water": water}
 	pm.scale = Vector3.ONE * 0.001
 	pm.rotation.y = randf() * TAU
 	_wild_anim(w, "field_00")
 	w.offset = -pm.posed_floor() * sc
+	if water:
+		w.sink = minf(float(w.h) * 0.2, 0.4)   # swimmers sit low in the water (OURS); back up for the battle
+		w.offset -= float(w.sink)
 	pm.position = spot + Vector3(0, w.offset, 0)
 	_wild.append(w)
+	return w
 
 func _wild_anim(w: Dictionary, name: String) -> void:
 	var pm: PokemonModel = w.node
@@ -2833,7 +2930,7 @@ func _wild_step(w: Dictionary, dt: float) -> void:
 			var a := randf() * TAU
 			var r := randf_range(1.0, 3.5)
 			var t := here + Vector3(cos(a) * r, 0, sin(a) * r)
-			if Vector2(t.x, t.z).distance_to(w.home) > float(w.home_r) or not _wild_line_ok(here, t):
+			if Vector2(t.x, t.z).distance_to(w.home) > float(w.home_r) or not _wild_line_ok(here, t, bool(w.get("water", false))):
 				continue
 			w.target = t
 			w.walking = true
@@ -2850,43 +2947,46 @@ func _wild_step(w: Dictionary, dt: float) -> void:
 	var step := d.normalized() * minf(float(w.sp.speed) * dt, d.length())
 	var nx := here.x + step.x
 	var nz := here.z + step.y
-	if not _ground_ok(nx, nz) or absf(_ground_h(nx, nz) - here.y) > 0.35:
+	var wet := bool(w.get("water", false))
+	if not _ground_ok(nx, nz, wet) or absf(_ground_h(nx, nz, wet) - here.y) > 0.35:
 		w.walking = false                   # never over a wall, ledge or cliff (owner, 12 Dec 2026)
 		w.wait = randf_range(0.5, 2.0)
 		_wild_anim(w, "field_00")
 		return
-	pm.position = Vector3(nx, _ground_h(nx, nz) + w.offset, nz)
+	pm.position = Vector3(nx, _ground_h(nx, nz, wet) + w.offset, nz)
 	pm.rotation.y = lerp_angle(pm.rotation.y, atan2(d.x, d.y), 1.0 - exp(-8.0 * dt))
 
 ## Wild Pokémon stay on plain ground (walk grid 1: never walls, ledges, water or trees) and never change height by
 ## more than a step between two points 0.25 m apart (so no walking up or down terraces).
-func _ground_ok(x: float, z: float) -> bool:
+func _ground_ok(x: float, z: float, water := false) -> bool:
+	var want := 3 if water else 1
 	for tr in _trees:
 		if not tr.cut and Vector2(x - tr.pos.x, z - tr.pos.z).length() < TREE_R:
 			return false
 	for id in chunks:
 		var c: Dictionary = chunks[id]
 		var k := _cell(c, x, z)
-		if k >= 0 and int((c.walk as PackedByteArray)[k]) == 1:
+		if k >= 0 and int((c.walk as PackedByteArray)[k]) == want:
 			return true
 	return false
 
-func _ground_h(x: float, z: float) -> float:
+func _ground_h(x: float, z: float, water := false) -> float:
+	var want := 3 if water else 1
 	for id in chunks:
 		var c: Dictionary = chunks[id]
 		var k := _cell(c, x, z)
-		if k >= 0 and int((c.walk as PackedByteArray)[k]) == 1:
+		if k >= 0 and int((c.walk as PackedByteArray)[k]) == want:
 			return (c.hb as PackedByteArray).decode_half(k * 2)
 	return 0.0
 
-func _wild_line_ok(a: Vector3, b: Vector3) -> bool:
+func _wild_line_ok(a: Vector3, b: Vector3, water := false) -> bool:
 	var n := maxi(1, int(Vector2(b.x - a.x, b.z - a.z).length() / 0.25))
-	var last := _ground_h(a.x, a.z)
+	var last := _ground_h(a.x, a.z, water)
 	for i in range(1, n + 1):
 		var q := a.lerp(b, float(i) / n)
-		if not _ground_ok(q.x, q.z):
+		if not _ground_ok(q.x, q.z, water):
 			return false
-		var hq := _ground_h(q.x, q.z)
+		var hq := _ground_h(q.x, q.z, water)
 		if absf(hq - last) > 0.35:
 			return false
 		last = hq
@@ -2929,6 +3029,9 @@ func _wild_meet(w: Dictionary) -> void:
 		return
 	_wild.erase(w)
 	w.node.scale = Vector3.ONE * float(w.scale)
+	if w.has("sink"):
+		w.offset += float(w.sink)
+		w.erase("sink")
 	if riding == "land":
 		_unmount()
 	_play("idle")

@@ -2247,5 +2247,15 @@ git works).
   and items we don't have are left out (report.json items_left_out). Picked items: Save.data.pk_items. Interiors left out
   (HGSS rooms are drawn onto Let's Go shells). The patch writes only files it changes (a release = those files).
   Test: tools/pk_objects_test.gd.
+- Johto part 3, wild tables (`tools/kit/hgss_wild.py`, patched onto a built Johto by `tools/kit/johto_wild.py <pk/v1>
+  <layout.json> <HGSS johto extraction> <pokeheartgold>`; compose_region / hgss_rooms write the same on a rebuild; hgss_layout
+  now keeps `rock_smash`): from gs_enc_data.json, version splits = HeartGold's (levels too: `{min: {HEARTGOLD, SOULSILVER}}`).
+  Chunk / dungeon floor keys: `wild_time` {morn, day, nite} (land slots 20 20 10 10 10 10 5 5 4 4 1 1; only where `wild`
+  exists), `surf` (60 30 5 4 1), `smash_wild` {rate %, mons} (90 10). pk_field: `wild_table(d)` picks by `time_bucket()`
+  (HGSS: morning 4-9, day 10-19, night 20-3, phone clock; static `force_hour` for tests), else `wild` (Kanto unchanged);
+  while you Sea Skim, swimmers from the water's `surf` table come up on open water (walk 3) 6-18 m off (`_swimmer_spawn`,
+  sunk 0.2 x height, up again for the battle; gone when you land) and skimming into one fights it on the water; a smashed
+  rock rolls the map's rate (`_smash_encounter`, static `smash_always` for tests). Fishing, Headbutt, swarms and the radio
+  slots aren't used. Test: tools/pk_wild_test.gd (7 checks).
 - Playtest 193 (blackout, no Center), 194 (opening events + one rival / one Oak), 195 (follower). The test marks every
   event done at the start so the other steps aren't interrupted. pk_tour TOUR_MARKS="ev_0030,..." shows a story moment.

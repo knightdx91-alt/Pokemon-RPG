@@ -139,6 +139,15 @@ def restyle(L, style):
                 c['tex_top'][i] = 'road_floor' if style != 'tower' else 'bridge_floor'
 
 
+def floor_wild(m, spec):
+    """hgss_wild's time-of-day / Surf / Rock Smash tables for a dungeon floor (wild_time only where there's a land table)."""
+    import hgss_wild
+    t = hgss_wild.tables(m.get('wild'), spec)
+    if not wild_table(m, spec):
+        t.pop('wild_time', None)
+    return t
+
+
 def wild_table(m, spec):
     land = m.get('wild', {}).get('land', {})
     odds = [20, 20, 10, 10, 10, 10, 5, 5, 4, 4, 1, 1]
@@ -298,7 +307,8 @@ def build(ext, hg, kit_dir, out, region, mname, man, beh, codes, spec, trainers,
     rm = {'name': key.split('/')[-1], 'interior': True, 'pieces': pieces, 'doors': doors, 'decor': fo.get('decor', []),
           'items': fo.get('items', []), 'rocks': fo.get('rocks', []), 'smash': fo.get('smash', []), 'people': people,
           'spots': [], 'signs': [], 'instances': inst, 'cave': style in ('cave', 'dark'), 'dark': style == 'dark',
-          'floors': [{'stem': key.split('/')[-1], 'lo': lo, 'hi': hi, 'wild': wild_table(m, spec)}],
+          'floors': [dict({'stem': key.split('/')[-1], 'lo': lo, 'hi': hi, 'wild': wild_table(m, spec)},
+                     **floor_wild(m, spec))],
           'walk': {'origin': lo, 'cell': C.WALK_CELL, 'w': R.W * S, 'h': R.H * S, 'walk': C.b64z(walk),
                    'height': C.b64z(hgt)},
           'light': {}, 'materials': mats, 'hgss': mname, 'style': style}

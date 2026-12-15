@@ -457,7 +457,11 @@ func _step_back() -> void:
 			break
 		n.y = f.height_at(n.x, n.z)
 		f.pos = n
+		if not is_inside_tree():
+			return
 		await get_tree().process_frame
+		if not is_inside_tree() or not is_instance_valid(f):
+			return                           # the battle ended (or the field left) mid-step
 	if f.has_method("_play"):
 		f._play("idle")
 	if foe_node and is_instance_valid(foe_node):

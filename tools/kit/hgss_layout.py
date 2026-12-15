@@ -253,7 +253,7 @@ def main():
         e = enc.get(code, {})
         maps[mname] = {'code': code, 'id': hid, 'warps': ev.get('warps', []), 'objects': ev.get('objects', []),
                        'bgs': ev.get('bgs', []), 'coords': ev.get('coords', []),
-                       'wild': {k: e[k] for k in ('land', 'surf', 'morning', 'day', 'night') if k in e} if e else {}}
+                       'wild': {k: e[k] for k in ('land', 'surf', 'rock_smash', 'morning', 'day', 'night') if k in e} if e else {}}
     os.makedirs(os.path.dirname(os.path.abspath(outp)), exist_ok=True)
     json.dump({'tile_m': 1.0, 'cells': cells, 'maps': maps}, open(outp, 'w'), separators=(',', ':'))
     print(len(cells), 'cells,', len(maps), 'maps ->', outp)

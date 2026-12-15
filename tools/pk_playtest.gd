@@ -1701,6 +1701,7 @@ func _process(dt: float) -> bool:
 		16:
 			if t > 2.0:
 				note.title._start()
+				note.title._offline()             # the title asks Play offline / Play online first (multiplayer)
 				next()
 		17:
 			if t > 1.0:

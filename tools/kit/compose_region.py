@@ -43,6 +43,7 @@ sys.path.insert(0, os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 from sv_model import Glb     # noqa: E402
 import field_objects as FO   # noqa: E402  (Johto part 2: item balls, hidden items, Cut trees, boulders)
+import hgss_wild  # noqa: E402  (Johto part 3: time-of-day, Surf and Rock Smash tables)
 
 CELL = 32                     # tiles a layout cell
 STEP = 0.6                    # height difference (m) up to which neighbouring tiles share a corner (else a wall)
@@ -1581,6 +1582,10 @@ def main():
             e['min'], e['max'] = min(e['min'], s['level']), max(e['max'], s['level'])
         if tab and gr:
             ch['wild'] = sorted(tab.values(), key=lambda e: -e['weight'])
+        # time-of-day land tables, Surf and Rock Smash (hgss_wild.py; same as the johto_wild.py patch)
+        for k_, v_ in hgss_wild.tables(m.get('wild') if m else None, spec).items():
+            if k_ != 'wild_time' or ch.get('wild'):
+                ch[k_] = v_
         ox_, oz_ = R.tpos(gx0, gz0)
         # signs / small decor / flower patches / people / sign spots that ended up inside one of our buildings (our pieces
         # are fitted to HGSS's, not identical: New Bark's mailbox post stood in the player's house wall, owner 0.1.17) move
