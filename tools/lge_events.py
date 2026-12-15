@@ -559,6 +559,31 @@ def more_events(T, story, assets, tr, both_, P):
                       say('', T('0520', 'garagara_01', P(dex, 'partner_a_01', 'partner_b_01'), 'system_01',
                                 'sys_01')),
                       ['go', 't005r03', t0, 180.0]])
+    # 0480: Celadon City: four Rocket Grunts corner you, Lorelei of the Elite Four steps in, takes three and leaves you
+    # one. OURS: the place (in front of the Celadon Pokémon Center, on arrival after Rock Tunnel's 0475) and your grunt's
+    # team (TRID_ROCKETM_02, the Lv. 29 grunt no other scene uses; Let's Go's own pick for this battle isn't decoded).
+    cp = door_out(assets, 'town007', 't007pc01')
+    if cp:
+        gr = lambda k, dx, dz, h: {'role': k, 'model': GRUNT if k != 'rocketf' else model('tr0056_00_rocketf'),
+                                   'pos': [cp[0] + dx, 0.0, cp[2] + dz], 'heading': h}
+        add({'id': '0480', 'where': 'town007', 'trigger': {'at': [cp[0], cp[2], 5.0]}, 'need': ['ev_0475'],
+             'cast': [gr('rocketm1', -2.2, 2.6, 160.0), gr('rocketm2', 0.0, 3.2, 180.0), gr('rocketm3', 2.2, 2.6, 200.0),
+                      gr('rocketf', 0.0, -2.8, 0.0),
+                      {'role': 'ice', 'model': model('tr0018_00_ice'), 'pos': [cp[0] - 4.5, 0.0, cp[2] + 0.5],
+                       'heading': 90.0}],
+             'steps': [say('rocketm1', T('0480', 'msg_main_0480_rocket_m1_01')), say('rocketm2', T('0480', 'msg_main_0480_rocket_m2_01')),
+                       say('rocketm3', T('0480', 'msg_main_0480_rocket_m3_01')), say('rocketf', T('0480', 'msg_main_0480_rocket_f1_01')),
+                       say('ice', T('0480', 'msg_main_0480_kanna_01', 'msg_main_0480_kanna_02')), say('rocketm1', T('0480', 'msg_main_0480_rocket_m1_02')),
+                       say('ice', T('0480', 'msg_main_0480_kanna_03')),
+                       ['ask', T('0480', 'msg_main_0480_kanna_11')[-1], T('0480', 'msg_main_0480_select_01') + T('0480', 'msg_main_0480_select_02'),
+                        [say('ice', T('0480', 'msg_main_0480_kanna_04'))], [say('ice', T('0480', 'msg_main_0480_kanna_05'))]],
+                       ['battle', 'rocketf', trainer(ROMFS, 'TRID_ROCKETM_02')],
+                       say('rocketm1', T('0480', 'msg_main_0480_rocket_m1_03')), say('rocketf', T('0480', 'msg_main_0480_rocket_f1_02', 'msg_main_0480_rocket_f1_03')),
+                       say('ice', T('0480', 'msg_main_0480_kanna_06', 'msg_main_0480_kanna_12')), say('rocketm1', T('0480', 'msg_main_0480_rocket_m1_04')),
+                       ['together', [['leave', 'rocketm1'], ['leave', 'rocketm2'], ['leave', 'rocketm3'],
+                                     ['leave', 'rocketf']]],
+                       say('ice', T('0480', 'msg_main_0480_kanna_07', 'msg_main_0480_kanna_08', 'msg_main_0480_kanna_09', 'msg_main_0480_kanna_10')),
+                       ['leave', 'ice']]})
     # 0600: Brock outside the Celadon Gym: Pewter Crunchies and Tea.
     gc = door_out(assets, 'town007', 't007gym')
     add({'id': '0600', 'where': 'town007', 'trigger': {'at': [gc[0], gc[2], 4.0]}, 'need': ['TRID_GYM04_01'],

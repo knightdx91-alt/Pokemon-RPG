@@ -417,6 +417,13 @@ func _add_chunk(id: String, data: Dictionary) -> void:
 		c.walk = Marshalls.base64_to_raw(String(w.walk)).decompress(c.w * c.h, FileAccess.COMPRESSION_DEFLATE)
 		var hb := Marshalls.base64_to_raw(String(w.height)).decompress(c.w * c.h * 2, FileAccess.COMPRESSION_DEFLATE)
 		c.hb = hb
+	var rf: Dictionary = data.get("roof", {}) if data.get("roof") != null else {}
+	if not rf.is_empty():                       # tools/lge_roofs.py: the top of everything solid, 1 m cells
+		c.ro = Vector2(rf.origin[0], rf.origin[1])
+		c.rcell = float(rf.cell)
+		c.rw = int(rf.w)
+		c.rh = int(rf.h)
+		c.rtop = Marshalls.base64_to_raw(String(rf.top)).decompress(c.rw * c.rh * 2, FileAccess.COMPRESSION_DEFLATE)
 	chunks[id] = c
 
 ## Let's Go's partner rides on you: Eevee on your head (the hero's loc_bd_02 point), Pikachu on your left shoulder
@@ -1071,9 +1078,24 @@ func _place_camera(snap: bool, dt := 0.0) -> void:
 		_c_tilt = lerpf(_c_tilt, cam_tilt, e)
 		_c_zoom = lerpf(_c_zoom, cam_zoom, e)
 		_c_target = target if _airborne else _c_target.lerp(target, 1.0 - exp(-ZA_FOLLOW * dt))
-	var p := deg_to_rad((CAM_PITCH_IN if inside else CAM_PITCH) + _c_tilt)
-	var back := Vector3(sin(_c_yaw) * cos(p), sin(p), cos(_c_yaw) * cos(p))
 	var dist := (CAM_DIST_IN if inside else CAM_DIST) * _c_zoom
+	var base_p := (CAM_PITCH_IN if inside else CAM_PITCH) + _c_tilt
+	# a roof or a cliff between you and the camera: rather than ending up in your face, the camera rises over it (the
+	# lowest extra tilt, 6 degree steps up to 80 degrees, that keeps most of the distance), eased (OURS)
+	var lift := 0.0
+	if not _airborne and not inside:
+		var b0 := deg_to_rad(base_p)
+		if _cam_room(_c_target, Vector3(sin(_c_yaw) * cos(b0), sin(b0), cos(_c_yaw) * cos(b0)), dist) < dist * 0.7:
+			var a := base_p + 6.0
+			while a <= 80.0:
+				var ar := deg_to_rad(a)
+				if _cam_room(_c_target, Vector3(sin(_c_yaw) * cos(ar), sin(ar), cos(_c_yaw) * cos(ar)), dist) >= dist * 0.7:
+					lift = a - base_p
+					break
+				a += 6.0
+	_c_lift = lift if snap else lerpf(_c_lift, lift, 1.0 - exp(-ZA_RESOLVE * 0.5 * dt))
+	var p := deg_to_rad(minf(base_p + _c_lift, 82.0))
+	var back := Vector3(sin(_c_yaw) * cos(p), sin(p), cos(_c_yaw) * cos(p))
 	var want_d := dist if _airborne else _cam_room(_c_target, back, dist)     # Sky Dash: nothing up there to pull in for
 	if snap or _c_dist < 0.0:
 		_c_dist = want_d
@@ -1105,6 +1127,7 @@ var _c_tilt := 0.0
 var _c_zoom := 1.0
 var _cam_blend := 1.0
 var _c_dist := -1.0
+var _c_lift := 0.0                 # extra tilt the camera takes to clear a roof (degrees)
 var _c_target := Vector3.INF
 var _moved := 0.0
 var _cam_last := Vector3.INF
@@ -1192,8 +1215,27 @@ func _cam_room(target: Vector3, back: Vector3, dist: float) -> float:
 			return maxf(0.6, d - 0.3)
 		if q.y < g + 1.2 and _cell_any(q.x, q.z) == 0:
 			return maxf(0.6, d - 0.3)
+		if d * Vector2(back.x, back.z).length() > 1.2 and q.y < roof_at(q.x, q.z) + 0.4:
+			# inside a roof or a cliff (battles turn the camera over houses); not right round you (an eave over your cell)
+			return maxf(0.6, d - 0.3)
 		d += 0.25
 	return dist
+
+## The highest solid surface over a point (houses' roofs, cliffs; tools/lge_roofs.py), -INF where no chunk says.
+func roof_at(x: float, z: float) -> float:
+	var best := -INF
+	for id in chunks:
+		var c: Dictionary = chunks[id]
+		if not c.has("rtop"):
+			continue
+		var i := int(floor((x - c.ro.x) / c.rcell))
+		var j := int(floor((z - c.ro.y) / c.rcell))
+		if i < 0 or j < 0 or i >= c.rw or j >= c.rh:
+			continue
+		var v := (c.rtop as PackedByteArray).decode_u16((j * c.rw + i) * 2)
+		if v > 0:
+			best = maxf(best, (float(v) - 1000.0) / 10.0)
+	return best
 
 ## The walk grid's value under a point: -1 off every grid, else 0 blocked / 1 walkable / 2 ledge.
 func _cell_any(x: float, z: float) -> int:
@@ -1504,6 +1546,33 @@ func _talk(n: Dictionary) -> void:
 			_busy = false
 	if not tr.is_empty() and not n.fought and not (Save.data.get("beaten", []) as Array).has(String(tr.id)) and _may_battle(p):
 		_trainer_battle(n)
+	elif not tr.is_empty() and p.has("rematch") and bool(Save.data.get("champion", false)) \
+			and (Save.data.get("beaten", []) as Array).has(String(tr.id)):
+		_busy = true
+		var rm := ZaMenu.open_list(self, ["Battle again", "Not now"], String(tr.get("name", "")))
+		await rm.closed
+		_busy = false
+		if rm.picked == 0:
+			_rematch(n)
+
+## Rematches (tools/lge_story.py): once you're Champion, a beaten Gym Leader or Elite Four member battles again with
+## Let's Go's second team (TRID_..._02), as often as you like. No Badge, no story step; the prize as usual.
+func _rematch(n: Dictionary) -> void:
+	var tr: Dictionary = (n.data.rematch as Dictionary).duplicate(true)
+	if riding == "land":
+		_unmount()
+	_play("idle")
+	battle = RtBattle.begin_trainer(self, tr, n.node)
+	battle.finished.connect(func(result: String):
+		battle = null
+		if result == "win":
+			var b: Array = Save.data.get("beaten", [])
+			if not b.has(String(tr.id)):
+				b.append(String(tr.id))
+			Save.data["beaten"] = b
+			await _say(n.data.get("rematch_lose", []))
+			Save.save_game()
+		update_music())
 
 ## The open sea between regions (tools/kit/sea_voyage.py): index "sea_links" [{rect [x0, z0, x1, z1], region, move
 ## [dx, dz]}]: Sea Skim into the rect and you carry on in the other region's sea at pos + move, still on the water.
@@ -1753,6 +1822,9 @@ func _music_here() -> void:
 		if z.ends_with(k) and z != "":
 			Music.play(KIND_SONGS[k])
 			return
+	if z.begins_with("t006r03") and z != "t006r0301":    # the S.S. Anne's decks and cabins: Let's Go's state st_anne
+		Music.play("lge_st_anne")
+		return
 	if z.length() >= 4 and z.begins_with("t0"):          # a house: its town's song (t003r01 -> town003)
 		var town := "town" + z.substr(1, 3)
 		if ZONE_SONGS.has(town):
@@ -2007,7 +2079,7 @@ func _add_item(parent: Node3D, it: Dictionary) -> void:
 	if id == "" or (Save.data.get("pk_items", []) as Array).has(id):
 		return
 	var p := Vector3(it.pos[0], it.pos[1], it.pos[2])
-	var e := {"id": id, "pos": p, "item": int(it.get("item", 0)), "hidden": bool(it.get("hidden", false)), "node": null}
+	var e := {"id": id, "pos": p, "item": int(it.get("item", 0)), "count": int(it.get("count", 1)), "hidden": bool(it.get("hidden", false)), "node": null}
 	if not e.hidden and it.has("model"):
 		var n := _add_own(parent, String(it.model))
 		if n != null:
@@ -2038,12 +2110,14 @@ func _pick_up(e: Dictionary) -> void:
 	var got: Array = Save.data.get("pk_items", [])
 	got.append(String(e.id))
 	Save.data["pk_items"] = got
-	Save.add_item(int(e.item), 1)
+	var cnt := int(e.get("count", 1))
+	Save.add_item(int(e.item), cnt)
 	if e.node != null and is_instance_valid(e.node):
 		(e.node as Node).queue_free()
 	se("lge_item_get")
 	var nm := String(Save.item(int(e.item)).get("name", "item"))
-	await _say(["You found %s %s!" % ["an" if "AEIOU".contains(nm.left(1)) else "a", nm], "You put the %s in the Bag." % nm])
+	var what := "%d %s" % [cnt, nm] if cnt > 1 else "%s %s" % ["an" if "AEIOU".contains(nm.left(1)) else "a", nm]
+	await _say(["You found %s!" % what, "You put the %s in the Bag." % nm])
 	Save.save_game()
 
 func _rock_smash(r: Dictionary) -> void:

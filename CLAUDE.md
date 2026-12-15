@@ -2325,3 +2325,19 @@ git works).
   through field_objects.py in HGSS's form (FIELD_OBJECTS); hidden items aren't read yet.
 - Playtest 193 (blackout, no Center), 194 (opening events + one rival / one Oak), 195 (follower). The test marks every
   event done at the start so the other steps aren't interrupted. pk_tour TOUR_MARKS="ev_0030,..." shows a story moment.
+- Final Kanto check (15 Dec 2026): (1) items on the ground = Let's Go's own (`python3 tools/lge_items.py <romfs> <pk/v1>`,
+  after lge_events.py: it adds to story.json "items"): placement section 13 = item spots (field 1 = a ball model hash,
+  empty = hidden; 6 = up to 8 item hashes, 7 = counts), hashes -> numbers through bin/pokelib/item/item_hash_to_index.dat
+  (not in the old /tmp romfs: `r2_private.py get`); 258 balls + 134 hidden; a spot listing several items gives one, picked
+  by the spot (OURS); each item goes in the chunk whose walk grid holds it (Route 12's zone spans pieces); TMs left out;
+  items the game lacks get Let's Go number + 20000 with its own name; `count` = several of one item. (2) Lorelei's Celadon
+  scene = event 0480 (main_event_0480; labels there are msg_main_0480_*, so T() takes full labels), place / your grunt's
+  team (TRID_ROCKETM_02) OURS. (3) Rematches: lge_story gives Gym Leaders / Elite Four `rematch` (their TRID_..._02 team) +
+  `rematch_lose`; pk_field `_rematch`: once Champion, talking to one you've beaten asks "Battle again"; no rematch text
+  exists in Let's Go (prompt OURS); GREEN_03 is a Lv. 5 Rattata, not Blue's. lge_events reads lge_story's output from
+  <assets>/../story_base.json: copy it next to a scratch tree. (4) S.S. Anne = Wwise state st_anne (cracked):
+  `ONLY=st_anne python3 tools/lge_music.py ...` renders just that song; rooms t006r0302..26 play lge_st_anne.
+  (5) Camera vs roofs: `python3 tools/lge_roofs.py <pk/v1>` writes chunk.json "roof" (1 m cells, highest solid surface of
+  ground.glb, trees / grass / water / shadow cards left out, uint16 dm + 1000); pk_field `roof_at`, `_cam_room` stops short of
+  it (not within 1.2 m of you: eaves), and `_place_camera` tilts up (`_c_lift`, 6 degree steps to 80) when a roof would pull
+  it in past 70 %. Only Let's Go's own chunks (area01..10, forest). Test: tools/pk_kanto_check_test.gd.

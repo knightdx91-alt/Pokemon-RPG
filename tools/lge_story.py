@@ -17,7 +17,7 @@ What comes from Let's Go:
 - the locks: the Pokémon League lets you in with eight Badges (Let's Go's Route 23 guards, main_event_1400 guard_16),
   each Elite Four room's far door opens once its Trainer is beaten (Let's Go walks you through by script).
 OURS: the Viridian Gym opens at seven Badges (Let's Go keeps it shut until the story reaches it; the line is ours),
-Blaine skips his quiz, the Hall of Fame sends you home to Pallet, no rematch teams yet (TRID_GYM0N_02 are there).
+Blaine skips his quiz, the Hall of Fame sends you home to Pallet; rematches (Let's Go's _02 teams) once you're Champion.
 """
 import json
 import os
@@ -359,6 +359,18 @@ def main():
                         'lines': say(n, 'president', labs), 'after': say(n, 'president', after), 'needs': [needs],
                         'gift': 1})
     models.add(mdl)
+    # rematches: Let's Go's second teams (TRID_GYM0N_02 for seven Leaders: Viridian's has none, Blue takes that Gym;
+    # TRID_BIGFOUR0N_02; TRID_GREEN_03 is a Lv. 5 Rattata, not Blue's rematch). OURS: when (once you're Champion, talking to someone you've beaten,
+    # as often as you like) and the question; the lose line is Let's Go's (trmsg _TRMSG_FIGHT_LOSE of the second team).
+    for ps in rooms.values():
+        for p in ps:
+            tid = p.get('trainer', {}).get('id', '')
+            nxt = tid[:-3] + '_02' if tid.endswith('_01') else ''
+            if (tid.startswith('TRID_GYM') or tid.startswith('TRID_BIGFOUR')) and nxt in by_id:
+                r = trainer(nxt, p['trainer'].get('music', 'gym'))
+                r['name'] = p['trainer']['name']
+                p['rematch'] = r
+                p['rematch_lose'] = lose(nxt) or p.get('lose', [])
     rooms['t010champ'].append({
         'pos': m(HALL_SPOT), 'heading': 180, 'model': 'chara/npc_tr0004_00_doctor.glb', 'role': 'doctor',
         'lines': say('1510', 'doctor', ['01', '02', '03', '04', '05']), 'action': 'hall'})

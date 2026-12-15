@@ -7,7 +7,8 @@ Let's Go's sound is Wwise (bank version 128, bin/sound/NX64/wwise/bank/). Its fi
 BGM_Common.bnk on the state group "bgm_field", whose state values are Let's Go's own place names (FNV-1 32 of the lower-
 cased name, as Wwise hashes names; cracked against guesses): masara (Pallet Town), road1, road2, road4, tokiwa, nibi,
 hanada, kuchiba, tamamushi, shion, silent, annai, ajito, naminori, pokecen, gym, labo (Oak's lab), cycling, game_corner,
-+ 14 not yet named. The battle switch ("bgm_battle") has vs_wild, vs_trainer, vs_gymleader, vs_champ, eye_shisen01, eye_rocket, win_win1..3, none.
+st_anne (the S.S. Anne), + more not yet named. ONLY=<state,...> renders just those (vorbis output isn't byte-stable, so
+re-rendering every song changes every file). The battle switch ("bgm_battle") has vs_wild, vs_trainer, vs_gymleader, vs_champ, eye_shisen01, eye_rocket, win_win1..3, none.
 Each state leads to a Music Random/Sequence container -> segments -> tracks -> streamed .wem files (Wwise Opus, fmt 0x3039,
 decoded by vgmstream with FFmpeg). A song = its segments in playlist order, written as one ogg; the loop point in the json
 is after the first segment when that is a short intro (< 6 s), else the whole file loops. The playlist's own loop rules
@@ -24,7 +25,7 @@ import wave
 SONGS = {'masara': 'lge_masara', 'road1': 'lge_road1', 'labo': 'lge_labo', 'pokecen': 'lge_pokecen',
          'road2': 'lge_road2', 'road4': 'lge_road4', 'tokiwa': 'lge_tokiwa', 'nibi': 'lge_nibi', 'gym': 'lge_gym',
          'otukimi': 'lge_otsukimi', 'hanada': 'lge_hanada', 'kuchiba': 'lge_kuchiba', 'shion': 'lge_shion', 'tamamushi': 'lge_tamamushi', 'game_corner': 'lge_game_corner',
-         'ajito': 'lge_ajito', 'cycling': 'lge_cycling', 'go_park': 'lge_go_park',
+         'ajito': 'lge_ajito', 'st_anne': 'lge_st_anne', 'cycling': 'lge_cycling', 'go_park': 'lge_go_park',
          'vs_wild': 'lge_vs_wild', 'vs_trainer': 'lge_vs_trainer', 'eye_shisen01': 'lge_eye_trainer',
          'vs_gymleader': 'lge_vs_gymleader', 'vs_champ': 'lge_vs_champ', 'win_win1': 'lge_win_wild', 'win_win2': 'lge_win_trainer', 'win_win3': 'lge_win_gym'}
 
@@ -116,8 +117,12 @@ def main():
     vgm = sys.argv[3] if len(sys.argv) > 3 else 'vgmstream-cli'
     objs = hirc(os.path.join(src, 'BGM_Common.bnk'))
     have = {int(f[:-4]) for f in os.listdir(src) if f.endswith('.wem')}
-    jingles(src, out, vgm, objs, have)
+    if not os.environ.get('ONLY'):
+        jingles(src, out, vgm, objs, have)
     targets = state_targets(objs, list(SONGS))
+    only = [x for x in os.environ.get('ONLY', '').split(',') if x]
+    if only:
+        targets = {k: v for k, v in targets.items() if k in only}
     os.makedirs(os.path.join(out, 'music'), exist_ok=True)
     for state, node in targets.items():
         ids = wems_of(objs, node, have)
