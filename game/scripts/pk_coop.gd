@@ -29,7 +29,7 @@ static func begin_host(field, w: Dictionary, level: int, n: PkNet, mate_id: Stri
 	b.net = n
 	b.mate = mate_id
 	b.mate_name = name
-	b.sid = "co" + str(randi() % 1000000)
+	b.sid = "co%08x" % randi()                 # 32 random bits: a catch claim is kept for 10 minutes
 	field.add_child(b)
 	n.co_msg.connect(b._on_co)
 	b._begin(field, w, level, "", {})          # returns at its first wait; the foe is made by then

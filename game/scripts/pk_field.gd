@@ -1571,7 +1571,7 @@ func _trainer_battle(n: Dictionary) -> void:
 		for i in team.size():
 			(mine if i % 2 == 0 else theirs).append(team[i])
 		tr.team = mine
-		var sid := "ct" + str(randi() % 1000000)
+		var sid := "ct%08x" % randi()
 		net.co({"t": "co_start", "sid": sid, "kind": "trainer", "at": RtBattle._v3(n.node.position),
 			"tr": {"name": String(tr.get("name", "Trainer")), "team": theirs, "prize": int(tr.get("prize", 0)) / 2,
 				"id": String(tr.get("id", "")), "music": String(tr.get("music", ""))}})
