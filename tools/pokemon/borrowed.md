@@ -22,6 +22,13 @@ New Bark / Route 29 / Cherrygrove (first proof, 13 Dec 2026). Left out for now, 
 | `wind` (New Bark) | HGSS's spinning-blade overlay for those turbines | not needed (the borrowed turbine spins) |
 | `yo_sp2` (Cherrygrove) | small yard flower boxes | left out (Let's Go's flower beds are whole-street pieces) |
 | house doors | HGSS draws door models apart | DONE with Let's Go's own door models (kit_lge.py --doors: kit/door_*.glb at each building's door spot) |
-| Johto's town decoration (lamps `ko_light` / `en_light`, lanterns `kk_tourou`, flags, Ruins of Alph shrines, the S.S. Aqua, fountains, benches) | street furniture | left out for now (report.json "missing") |
+| `ko_light` (Goldenrod, 19) | street lights | BORROWED (Johto part 7): Scarlet `objects_un_t01lamp01` (Cabo Poco's lamp post), fitted to HGSS's 3.1 m; Let's Go's lamps are one merged mesh per town |
+| `kk_tourou` (Violet, 19), `en_light` (Ecruteak, 14) | stone lanterns / lamps | BORROWED: Scarlet `objects_un_dlc1_sllantern01` (Kitakami's stone lantern), fitted to HGSS's ~2 m |
+| `ko_flag` (Goldenrod, 8) | flags | BORROWED: Scarlet `objects_un_base_flag01` (plain white cloth) |
+| `as_hata` (Olivine, 3) | lines of flags | BORROWED: Scarlet `objects_a_w09_colorfulflag01` (bunting) |
+| `hw_maki` (Azalea, 4) | firewood piles | BORROWED: Scarlet `objects_un_dlc1_t10firewoodset01` |
+| `as_yacht` (Olivine, 2) | yachts | BORROWED: Scarlet `objects_un_far_yacht01` |
+| `as_bench` (Olivine, 3) | benches | DONE with Let's Go's own bench `town004_bench01` |
+| still left out | Azalea's well `hw_ido`, the Ruins of Alph shrines `ar_shrine*`, Cianwood's drying racks `tn_dried`, smoke, Ecruteak's bridges `kk_bridge` (the deck is drawn from the bridge tiles), Mahogany's lookout `ch_mihari` | (report.json "missing") |
 | `SPRITE_BREAKROCK` (Johto, 27 placed) | Rock Smash rocks | BORROWED: Scarlet `field_graphic/terrain_model/objects_un_plan_rolling_rock01/objects_un_plan_rolling_rock01.trmdl` (a loose round boulder, 2 m) at 0.45 (tools/kit/kit_borrow.py `sv_rolling_rock01`, field_objects.py); Let's Go has no breakable rock (its only field rock is the Strength block) |
 | `SPRITE_MONSTARBALL` (Johto, 117) | item balls | DONE with Let's Go's own ball object `chara/data/ob/ob0204_00_monsterball` (tools/kit/field_objects.py main), drawn 4x its real 8.5 cm (OURS) |
