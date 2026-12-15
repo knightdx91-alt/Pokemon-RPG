@@ -72,6 +72,13 @@ func _process(dt: float) -> bool:
 	var SV = root.get_node("Save")
 	if role == "b" and not r.has_meta("auto"):
 		r.set_meta("auto", true)
+		for d in [Vector3(0, 0, -7), Vector3(7, 0, 0), Vector3(-7, 0, 0), Vector3(0, 0, 7), Vector3(0, 0, -5), Vector3(5, 0, 0)]:
+			var q: Vector3 = F.pos + d          # stand a few metres off, facing A
+			if F.walkable(q.x, q.z):
+				q.y = F.height_at(q.x, q.z)
+				F.pos = q
+				F.heading = atan2(-d.x, -d.z)
+				break
 		r._asking = true                       # no Accept list: B answers at once
 		F.net.request.connect(func(d): F.net.answer(String(d.rid), true))     # B taps Accept
 	var b = F.battle

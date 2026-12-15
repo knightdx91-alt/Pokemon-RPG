@@ -51,6 +51,7 @@ func _start_pvp(field, n: PkNet, d: Dictionary, avatar: Node3D) -> void:
 	TouchControls.clear_chips()
 	_build_hud()
 	TouchControls.show_chip("forfeit", "Forfeit", forfeit)
+	_tag(false)
 	Music.play(_song("trainer", "seq_ba_train"))
 	_say("You are challenged by %s!" % foe_name, 1)
 	net.bt({"t": "bt_team", "sid": sid, "team": _team()})
@@ -178,6 +179,20 @@ func _foe_left() -> int:
 
 # --- the other player's Pokémon ---------------------------------------------------------------------------------------
 
+## Both trainers throw toward the middle (a third of the way over), so neither Pokémon stands on top of its trainer.
+func _follow_dist() -> float:
+	if trainer_node != null and is_instance_valid(trainer_node):
+		return clampf(_flat(trainer_node.position - f.pos).length() * 0.33, FOLLOW, 6.0)
+	return FOLLOW
+
+## The other trainer's name tag stays off during the battle (it hid the fight).
+func _tag(on: bool) -> void:
+	var r = f.get("remote")
+	if r != null and r.players.has(foe_id):
+		var t = r.players[foe_id].get("tag")
+		if t != null and is_instance_valid(t):
+			t.visible = on
+
 func _foe_spot() -> Vector3:
 	if foe_node != null and is_instance_valid(foe_node):
 		return foe_node.position
@@ -202,7 +217,7 @@ func _foe_send(i: int, hp: int) -> void:
 	if hud:
 		hud.show_trainer_balls(_foe_left(), foe_team.size())
 	var from: Vector3 = trainer_node.position if trainer_node != null and is_instance_valid(trainer_node) else f.pos + Vector3(0, 0, 6)
-	var spot: Vector3 = from + _flat(f.pos - from).normalized() * 2.4
+	var spot: Vector3 = from + _flat(f.pos - from).normalized() * clampf(_flat(f.pos - from).length() * 0.33, 2.4, 6.0)
 	if _target.has("p") and int(_target.get("dex", 0)) == int(mon.dex):
 		var p: Array = _target.p
 		spot = Vector3(float(p[0]), float(p[1]), float(p[2]))
@@ -446,6 +461,7 @@ func _end(result: String) -> void:
 	_server_end = true
 	Save.data["party"] = _snap                 # a PvP battle leaves your party as it was
 	TouchControls.hide_chip("forfeit")
+	_tag(true)
 	for c in [[net.battle_msg, _on_msg], [net.moved, _on_moved], [net.left, _on_left]]:
 		if (c[0] as Signal).is_connected(c[1]):
 			(c[0] as Signal).disconnect(c[1])

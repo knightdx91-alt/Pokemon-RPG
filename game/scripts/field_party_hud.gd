@@ -110,6 +110,7 @@ func _draw() -> void:
 		btn.play("hinshi_on" if int(p.hp) <= 0 else "hinshi_off", false, -1.0, true)
 		btn.play("select" if i == 0 else "unselect", false, -1.0, true)
 		btn.play("active", false, -1.0, true)
+		btn.play("change_sent_out" if i == 0 else "change_come_back", false, -1.0, true)     # HP tab on the lead only
 		var ic := btn.pane("P_icon_00")
 		if ic:
 			ic.tex = ZaMenu.poke_icon(int(p.dex))

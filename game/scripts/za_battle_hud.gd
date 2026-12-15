@@ -297,6 +297,8 @@ func show_party(active: int) -> void:
 		btn.play("hinshi_on" if int(p.hp) <= 0 else "hinshi_off", false, -1.0, true)
 		btn.play("select" if i == active else "unselect", false, -1.0, true)
 		btn.play("active", false, -1.0, true)
+		# the HP tab is in Z-A's sent-out group: only the Pokémon that's out shows it (side by side they cut each other off)
+		btn.play("change_sent_out" if i == active else "change_come_back", false, -1.0, true)
 		_icon(btn.pane("P_icon_00"), int(p.dex))
 
 func show_foe(foe: Dictionary) -> void:
@@ -499,9 +501,11 @@ func log_line(text: String, side: int, dex := 0) -> void:
 func _drop_row(r: Dictionary) -> void:
 	_rows.erase(r)
 	var L: Ui2d = r.L
-	var tw := L.create_tween()
-	tw.tween_property(L, "modulate:a", 0.0, 0.25)
-	tw.tween_callback(L.queue_free)
+	# slide out to the right as it fades: the next row takes its place at once, and the two lines must not overlap
+	var tw := L.create_tween().set_parallel()
+	tw.tween_property(L, "modulate:a", 0.0, 0.15)
+	tw.tween_property(L, "position:x", L.position.x + W * s * 0.6, 0.15)
+	tw.chain().tween_callback(L.queue_free)
 	_place_rows()
 
 func _place_rows() -> void:

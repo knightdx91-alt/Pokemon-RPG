@@ -205,7 +205,7 @@ func _send_out(i: int) -> void:
 	_refresh_me()
 	_refresh_moves()
 	var to_foe := _flat(_foe_spot() - f.pos).normalized()
-	var spot: Vector3 = f.pos + to_foe * FOLLOW + Vector3(-to_foe.z, 0, to_foe.x) * 0.6
+	var spot: Vector3 = f.pos + to_foe * _follow_dist() + Vector3(-to_foe.z, 0, to_foe.x) * 0.6
 	spot.y = f.height_at(spot.x, spot.z)
 	_say("Go! %s!" % Save.display_name(mon))
 	f.se("seq_se_dp_nageru")
@@ -798,6 +798,10 @@ func _act(a: Dictionary, an: PokemonModel, aoff: float, d: Dictionary, dn: Pokem
 ## What a move does (PkPvp: your hits go to the server, the other player's come from it).
 func _apply_hit(a: Dictionary, d: Dictionary, id: int) -> Dictionary:
 	return BattleRules.use_move(a, d, id)
+
+## How far in front of you your Pokémon lands when thrown out.
+func _follow_dist() -> float:
+	return FOLLOW
 
 ## Where the foe is (to throw your Pokémon out toward it).
 func _foe_spot() -> Vector3:
