@@ -2272,5 +2272,15 @@ git works).
   shrine (HGSS's shrine model isn't in the extraction); `tools/kit/johto_den.py` rebuilds one built floor in place keeping
   its doors. Test: tools/pk_ice_test.gd (6 checks). Not reachable yet (part 6 / events): Ruins of Alph hidden rooms, the
   Radio Tower, Frontier, Pokéathlon, Safari Zone, Embedded Tower, Sinjoh; Elm's lab 2F / Goldenrod station 2F (unused warps).
+- Johto part 5, the eight Gyms from HGSS's own maps (`tools/kit/hgss_gyms.py`, used by hgss_rooms: DUNGEONS style 'gym', Let's
+  Go's t003gym floor / rock materials, ice look for Mahogany): each Gym's tiles, heights (from the door's floor, clamped +-3, x0.5)
+  and trainers are HGSS's; `prepare()` keeps only what you can reach from the door (ice slides, panel jumps) plus the walls round
+  it. Per Gym (OURS where HGSS uses a mechanism we don't have): Azalea's rope rails = plank walkways, + one at z 20 to the right
+  platform (HGSS switches cart tracks); Blackthorn's warp panels chain island to island (same-room doors); Mahogany's ice blocks
+  are fixed stoppers drawn as Let's Go's push block, and room 2's second block stands at (7, 6) (`ICE_MOVED`: HGSS lets you push them, with both fixed the leader
+  room can't be reached); every ICE tile stays drawn; people on / beside ice block. Leaders (LEADERS: TRAINER_LEADER_* teams +
+  lines from trainers.json, stand-in models, sight 0 = talk to battle, gym theme) give their Badge (`_story_win`). Cianwood's
+  shallow water is floor. Dragon's Den shrine: the whole island rect is flattened + unblocked, the house footprint blocks walking.
+  Test: tools/pk_gym_test.gd (all 8 Leaders + Falkner's battle -> Zephyr Badge).
 - Playtest 193 (blackout, no Center), 194 (opening events + one rival / one Oak), 195 (follower). The test marks every
   event done at the start so the other steps aren't interrupted. pk_tour TOUR_MARKS="ev_0030,..." shows a story moment.

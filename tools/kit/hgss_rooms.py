@@ -31,6 +31,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import hgss_layout as H  # noqa: E402
 import compose_region as C
 import field_objects as FO  # noqa: E402
+import hgss_gyms  # noqa: E402
 
 DUNGEONS = [
     (r'^MAP_(UNION_CAVE|SLOWPOKE_WELL|MOUNT_MORTAR|ICE_PATH|WHIRL_ISLANDS|DRAGONS_DEN(_ENTRANCE)?$|'
@@ -40,11 +41,13 @@ DUNGEONS = [
     (r'^MAP_ILEX_FOREST$', 'forest'),
     (r'^MAP_(SPROUT_TOWER|BELL_TOWER|BURNED_TOWER)', 'tower'),
     (r'^MAP_TOHJO_FALLS', 'cave'),
+    (r'^MAP_(VIOLET|AZALEA|GOLDENROD|ECRUTEAK|CIANWOOD|OLIVINE|MAHOGANY|BLACKTHORN)_GYM', 'gym'),   # hgss_gyms.py
 ]
 # The land link to Kanto (tools/kit/land_link.py): these maps are in the HGSS *Kanto* extraction (env LINK_EXT); built into
 # the region like Johto's own. The League Reception Gate is Kanto's own League gate room (r022g01), not built here.
 LINK_MAPS = ['MAP_TOHJO_FALLS', 'MAP_TOHJO_FALLS_HIDDEN_ROOM', 'MAP_ROUTE_26_NORTH_HOUSE', 'MAP_ROUTE_26_WEEK_SIBLINGS_HOUSE',
              'MAP_ROUTE_27_HOUSE', 'MAP_ROUTE_28_HOUSE']
+GYM_WALL = 1.5                               # m: a Gym's walls / rails between its walkways (OURS)
 WALL = 2.0                                   # m: under pk_field's 2.6 m camera pull-in, so the view stays over the rock
 CAVE_MATS = 'r004d01'                       # Let's Go's Mt. Moon: its ground + cliff materials
 CAVE_FLOOR = 'grd007_r004d01'
@@ -60,13 +63,16 @@ LOOKS = {
     'ice': ('r020d01', {'g': ('greenblend01_com', 'ice_floor_r020d01'), 'c': ('cliff001_01_r020d01_grd004_01', 'ice_cliff_r020d01'),
                         'r': ('cliff001_01_r020d01_grd004_01', 'ice_cliff_r020d01')},
             {'rise': 2.0, 'top': 0.6, 'reach': 1.1, 'rough': 0.25}),
+    'gym': ('t003gym', {'g': ('floor02_02_t003gym', 'gym_floor_t003gym'), 'c': ('rock01_t003gym', 'gym_wall_t003gym'),
+                        'r': ('rock01_t003gym', 'gym_wall_t003gym')},
+            {'rise': 1.5, 'top': 0.0, 'reach': 0.35, 'rough': 0.04}),
     'tower': ('t008r04', {'g': ('floor01_t008r04', 'tower_floor_t008r04'), 'c': ('wood01_t008r04_2', 'tower_wall_t008r04'),
                           'r': ('wood01_t008r04_2', 'tower_wall_t008r04')},
               {'rise': 2.6, 'top': 0.0, 'reach': 0.35, 'rough': 0.04}),
 }
 CAVE_CLIFF = 'cliff001_01_r004d01_grd004_01'
 SONG_ROOM = {'t003pc01': 'lge_pokecen', 't003fs01': 'lge_pokecen', 't003gym': 'lge_gym', 't001r03': 'lge_labo'}
-SONG = {'cave': 'lge_otsukimi', 'dark': 'lge_otsukimi', 'mountain': 'lge_road4', 'forest': 'lge_road2', 'tower': 'lge_shion'}
+SONG = {'gym': 'lge_gym', 'cave': 'lge_otsukimi', 'dark': 'lge_otsukimi', 'mountain': 'lge_road4', 'forest': 'lge_road2', 'tower': 'lge_shion'}
 
 
 # layouts and styles given by another game's reader (tools/kit/frlg_sevii.py) in place of HGSS's
@@ -125,24 +131,29 @@ def map_layout(ext, hg, mname, man, beh, code):
 
 
 def restyle(L, style):
-    """Cave / tower: blocked tiles become raised rock walls, walkable ones the style's floor."""
-    if style not in ('cave', 'dark', 'tower'):
+    """Cave / tower / gym: blocked tiles become raised rock walls, walkable ones the style's floor."""
+    if style not in ('cave', 'dark', 'tower', 'gym'):
         return
     for c in L['cells']:
         for i in range(1024):
             b = c['beh'][i]
+            if style == 'gym' and not c['tex_top'][i]:
+                continue                     # not drawn (hgss_gyms.prepare)
             if 'WATER' in b or 'SEA' in b or 'POND' in b or 'RIVER' in b or 'WATERFALL' in b:
                 continue
             if c['block'][i] and not b.startswith('JUMP') and 'WARP' not in b and 'LADDER' not in b:
                 c['tex_top'][i] = 'cliff_wall'
-                c['h'][i] += WALL
+                c['h'][i] += WALL if style != 'gym' else GYM_WALL
                 c['slope'][i] = [0.0, 0.0]
             else:
-                c['tex_top'][i] = 'road_floor' if style != 'tower' else 'bridge_floor'
+                c['tex_top'][i] = 'bridge_floor' if style in ('tower', 'gym') else 'road_floor'
 
 
 ISLAND_PIECE = 'town003_bldg_nibi_minka01'     # Pewter's old house: the stand-in for HGSS's shrine (its model isn't
                                               # in the extraction)
+
+
+WATER_B = ('WATER', 'SEA', 'POND', 'RIVER')
 
 
 def water_islands(L):
@@ -193,12 +204,20 @@ def water_islands(L):
                 if n in at and not at[n][0]['block'][at[n][1]] and \
                         not any(w in at[n][0]['beh'][at[n][1]] for w in ('WATER', 'SEA', 'POND', 'RIVER')):
                     land_t.add(n)
+        fx0, fx1 = min(t[0] for t in foot), max(t[0] for t in foot)
+        fz0, fz1 = min(t[1] for t in foot), max(t[1] for t in foot)
+        for t in [(x, z) for x in range(fx0, fx1 + 1) for z in range(fz0, fz1 + 1)]:   # the whole plot: no rock pokes
+            if t in at and not any(w in at[t][0]['beh'][at[t][1]] for w in WATER_B):  # through the building
+                foot.add(t)
         for t in foot:
-            land(t, False)                   # still blocked (HGSS's block bit): the building stands there
+            land(t, False)
+            c_, i_ = at[t]
+            c_['block'][i_] = 0              # drawn as flat floor (blocked rock rose through the house); the walk grid
+                                             # blocks the house itself (build: `island_walls`)
         for t in land_t:
             land(t, True)
         xs, zs = [t[0] for t in foot], [t[1] for t in foot]
-        out.append({'rect': (min(xs), min(zs), max(xs), max(zs)), 'door': (gx, gz), 'out': d})
+        out.append({'rect': (min(xs), min(zs), max(xs), max(zs)), 'door': (gx, gz), 'out': d, 'foot': sorted(foot)})
     return out
 
 
@@ -247,6 +266,9 @@ def build(ext, hg, kit_dir, out, region, mname, man, beh, codes, spec, trainers,
     L = LAYOUTS.get(mname) or map_layout(ext, hg, mname, man, beh, code)
     if not L['cells']:
         return None
+    panels, gym_block = [], []
+    if style == 'gym':
+        panels, gym_block = hgss_gyms.prepare(mname, L)
     restyle(L, style)
     islands = water_islands(L)
     key = '%s/rooms/%s' % (region, mname.lower().replace('map_', ''))
@@ -256,7 +278,7 @@ def build(ext, hg, kit_dir, out, region, mname, man, beh, codes, spec, trainers,
     R = C.Region(tmp.name, kit_dir, out, key)
     os.remove(tmp.name)
     os.makedirs(R.rdir, exist_ok=True)
-    if style in ('cave', 'dark', 'tower'):
+    if style in ('cave', 'dark', 'tower', 'gym'):
         # solid rock more than 2 tiles from anything you can stand on isn't drawn: a dark void over the walls (as in Let's
         # Go's caves), and the floors stay small enough for phones
         import scipy.ndimage as nd
@@ -264,7 +286,8 @@ def build(ext, hg, kit_dir, out, region, mname, man, beh, codes, spec, trainers,
         open_ = ((R.cls != 'cliff') | climb_) & ~np.isnan(R.h)
         far = nd.distance_transform_edt(~open_) > 2.0
         R.h[far & (R.cls == 'cliff')] = np.nan
-        look = 'tower' if style == 'tower' else 'ice' if re.search(ICE_RE, mname) else 'cave'
+        look = 'tower' if style == 'tower' else 'ice' if re.search(ICE_RE + '|^MAP_MAHOGANY_GYM', mname) else \
+            'gym' if style == 'gym' else 'cave'
         src, mset, shape = LOOKS[look]
         lm = json.load(open(os.path.join(out, src, 'map.json')))['materials']
         names = {}
@@ -298,7 +321,9 @@ def build(ext, hg, kit_dir, out, region, mname, man, beh, codes, spec, trainers,
                 continue
             b, cl = R.beh[J, K], R.cls[J, K]
             v = 1
-            if cl == 'water' or 'WATER' in b or 'SEA' in b or 'POND' in b:
+            if 'SHALLOW' in b:
+                v = 1                            # HGSS's shallow water is walked through (Cianwood Gym's pool)
+            elif cl == 'water' or 'WATER' in b or 'SEA' in b or 'POND' in b:
                 v = 3
             elif b in C.LEDGE_DIR:
                 v = C.LEDGE_DIR[b]
@@ -313,8 +338,17 @@ def build(ext, hg, kit_dir, out, region, mname, man, beh, codes, spec, trainers,
                 for c in range(S):
                     px, pz = x0 + K + (c + 0.5) / S, z0 + J + (a + 0.5) / S
                     hgt[J * S + a, K * S + c] = R.height(px, pz)
-                    if v == 1 and R.band[J, K] and R.under_water(px, pz):
+                    if v == 1 and 'SHALLOW' not in b and R.band[J, K] and R.under_water(px, pz):
                         walk[J * S + a, K * S + c] = 3
+    if style == 'gym':                           # people on the ice stand in the way and stop slides (hgss_gyms)
+        for ox_, oz_ in gym_block:
+            gx, gz = R.wtile(ox_, oz_)
+            if 0 <= gx < R.W and 0 <= gz < R.H:
+                walk[gz * S:(gz + 1) * S, gx * S:(gx + 1) * S] = 0
+    for isl in islands:                          # the island building's footprint (its door tile stays the way in)
+        for fx, fz in isl['foot']:
+            if (fx, fz) != tuple(isl['door']):
+                walk[fz * S:(fz + 1) * S, fx * S:(fx + 1) * S] = 0
     for pid, x, z, yaw, sc in R.trees:          # trunks block
         j, k = int((z - z0) * S), int((x - x0) * S)
         walk[max(0, j - 2):j + 3, max(0, k - 2):k + 3] = 0
@@ -327,7 +361,11 @@ def build(ext, hg, kit_dir, out, region, mname, man, beh, codes, spec, trainers,
         if not (0 <= gx < R.W and 0 <= gz < R.H):
             continue
         lines, tr = C.object_words(o, texts, trainers)
-        if tr:
+        ld = hgss_gyms.leader(o, trainers, charas) if style == 'gym' else None
+        if ld:
+            tr = ld['trainer']
+            lines = lines or ['...']
+        elif tr:
             lines = tr['lines'] or ['...']
         if not lines or o.get('spriteId', '').startswith(C.STORY_SPRITES):
             continue
@@ -337,7 +375,7 @@ def build(ext, hg, kit_dir, out, region, mname, man, beh, codes, spec, trainers,
                 mdl = next((ch for s_ in subs for ch in charas if s_ in ch), None)
                 if mdl:
                     break
-        mdl = o.get('model') or mdl or next((ch for ch in charas if 'man' in ch), charas[0])
+        mdl = (ld or {}).get('model') or o.get('model') or mdl or next((ch for ch in charas if 'man' in ch), charas[0])
         x, z = R.tpos(gx + 0.5, gz + 0.5)
         if R.cls[gz, gx] in ('cliff', 'water') and 'SWIM' not in o['spriteId']:
             lj, lk = R.nearest_land(gz, gx)
@@ -353,6 +391,11 @@ def build(ext, hg, kit_dir, out, region, mname, man, beh, codes, spec, trainers,
             pp['champion_only'] = False
             pp['lose'] = tr['lose']
             pp['after'] = tr['after']
+            if ld:
+                pp['trainer']['music'] = 'gym'
+                pp['trainer']['sight'] = 0.0            # Leaders wait to be talked to
+                pp['badge'] = ld['badge']
+                pp['role'] = 'leader'
         people.append(pp)
     # warps: doors (their `to` filled in by the caller once every map is built)
     doors = []
@@ -361,6 +404,12 @@ def build(ext, hg, kit_dir, out, region, mname, man, beh, codes, spec, trainers,
         x, z = R.tpos(gx + 0.5, gz + 0.5)
         doors.append({'pos': [round(x, 2), round(R.height(x, z), 2), round(z, 2)], 'rot': [0.0, 0.0, 0.0], 'floor': 0,
                       'warp': i, 'hgss_dest': w.get('header'), 'anchor': w.get('anchor', 0), 'arrive': arrival(R, gx, gz)})
+    for i, (px, pz) in enumerate(panels):         # Blackthorn's warp panels: each takes you to the next island's
+        gx, gz = R.wtile(px, pz)
+        x, z = R.tpos(gx + 0.5, gz + 0.5)
+        doors.append({'pos': [round(x, 2), round(R.height(x, z), 2), round(z, 2)], 'rot': [0.0, 0.0, 0.0], 'floor': 0,
+                      'warp': 100 + i, 'hgss_dest': mname, 'anchor': 100 + (i + 1) % len(panels),
+                      'arrive': arrival(R, gx, gz)})
     lo = [round(x0, 2), round(z0, 2)]
     hi = [round(x0 + R.W, 2), round(z0 + R.H, 2)]
     # field objects: item balls, hidden items, Cut trees, boulders (field_objects.py)
@@ -369,6 +418,13 @@ def build(ext, hg, kit_dir, out, region, mname, man, beh, codes, spec, trainers,
     FO.place(m.get('objects', []), m.get('bgs', []),
              lambda x_, z_: (lambda t_: t_ if 0 <= t_[0] < R.W and 0 <= t_[1] < R.H else None)(R.wtile(x_, z_)),
              R.tpos, R.height, region, fo, skipped)
+    if style == 'gym':                           # Mahogany's ice blocks: Let's Go's boulder, standing (hgss_gyms makes them stoppers)
+        for o in m.get('objects', []):
+            gx, gz = R.wtile(o['x'], o['z'])
+            if o.get('spriteId') == 'SPRITE_ICE' and 0 <= gx < R.W and 0 <= gz < R.H:
+                x, z = R.tpos(gx + 0.5, gz + 0.5)
+                p_ = [round(x, 2), round(R.height(x, z), 2), round(z, 2)]
+                fo.setdefault('decor', []).append({'file': '%s/shared/kairiki_rock.glb' % region, 'pos': p_, 'at': p_})
     if fo:
         mats.update(FO.shared(out, region, os.path.join(kit_dir, 'kit', 'item_ball.glb')))
     if skipped:

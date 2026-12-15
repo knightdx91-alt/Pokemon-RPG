@@ -1096,7 +1096,7 @@ def hgss_trainers(hg):
             continue
         t = data[n]
         cls = t.get('class', '').replace('TRAINERCLASS_', '').replace('_', ' ').title()
-        cls = re.sub(r'\b(M|F)$', '', cls).strip()
+        cls = re.sub(r'\b(M|F|Gs)$', '', cls).strip()          # BIRD_KEEPER_GS -> Bird Keeper
         nm = re.sub(r'\{[^}]*\}', '', t.get('name', '')).strip()
         msgs = {}
         for m in t.get('messages', []):
