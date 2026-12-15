@@ -1045,7 +1045,7 @@ func _process(dt: float) -> bool:
 				F._stream()
 				Input.action_press("ui_up")
 				t = 0.0
-			elif note.has("lldoor") and not note.has("llin") and F.key == "r022g01" and F._ready_done and t > 0.5:
+			elif note.has("lldoor") and not note.has("llin") and F.key == "r022g01" and F._ready_done and t > 1.5:
 				Input.action_release("ui_up")
 				note.llin = true
 				say(F.region_name() == "world" and F.walkable(F.pos.x, F.pos.z),
