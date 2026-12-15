@@ -2314,6 +2314,5 @@ git works).
   Still missing: Azalea's well, the Ruins' shrines, Cianwood's drying racks, smoke, Ecruteak's bridges as models.
   (3) The blue triangle by Cianwood's rocks: overworld relief tiles (ground_r.glb) now have a flat underlay in the flat
   ground mesh, 8 cm below the lowest relief point round the tile and 15 cm wider, so a seam shows rock, not the sea plane.
-  Leaning cliff-wall columns also get end caps.
 - Playtest 193 (blackout, no Center), 194 (opening events + one rival / one Oak), 195 (follower). The test marks every
   event done at the start so the other steps aren't interrupted. pk_tour TOUR_MARKS="ev_0030,..." shows a story moment.

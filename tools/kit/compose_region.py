@@ -870,14 +870,6 @@ class Region:
                         for r in (0, 1):
                             Q = [pts[0][r], pts[1][r], pts[1][r + 1], pts[0][r + 1]]
                             buckets[cname].append((Q, c_empty, nrm))
-                        # the run's ends: a triangle closing the side of the leaning face down to the ground under its
-                        # top corner (an open end showed the sea plane through the gap, Cianwood's rocks, owner 0.1.37)
-                        ex, ez = P[b][0] - P[a][0], P[b][2] - P[a][2]
-                        el = math.hypot(ex, ez) or 1.0
-                        for end, sg in ((0, -1.0) if col == 0 else (1, 1.0),):
-                            top, mid_, foot = pts[end]
-                            ground = (top[0], foot[1], top[2])
-                            buckets[cname].append(([top, mid_, foot, ground], c_empty, (sg * ex / el, 0, sg * ez / el)))
                 # outer corners between two leaning faces: a wedge closing the gap
                 for n1, n2, ci in (((0, 0, -1), (1, 0, 0), 1), ((1, 0, 0), (0, 0, 1), 2), ((0, 0, 1), (-1, 0, 0), 3),
                                    ((-1, 0, 0), (0, 0, -1), 0)):
