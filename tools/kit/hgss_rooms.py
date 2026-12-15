@@ -469,7 +469,7 @@ def build(ext, hg, kit_dir, out, region, mname, man, beh, codes, spec, trainers,
 TEMPLATE = [(r'POKECENTER', 't003pc01'), (r'(POKEMART|MART|DEPT_STORE)', 't003fs01'), (r'GYM', 't003gym'),
             (r'(ELMS_LAB|_LAB)', 't001r03'), (r'(GATEHOUSE|MAGNET_TRAIN_STATION_1F|SAFARI_ZONE_ENTRANCE_INTERIOR)', 'gate'),
             # big halls (Johto part 6; OURS): the lab's open floor
-            (r'(RADIO_TOWER|BATTLE_TOWER$|BATTLE_FRONTIER_BATTLE_|POKEATHLON_DOME_INTERIOR)', 't001r03'), (r'.', 't001r01')]
+            (r'(RADIO_TOWER_[2-5]|BATTLE_TOWER$|BATTLE_FRONTIER_BATTLE_|POKEATHLON_DOME_INTERIOR)', 't001r03'), (r'.', 't001r01')]
 # gatehouses: Let's Go's own two-door gates, by the way HGSS's gate runs (doorways north / south or east / west)
 GATE_NS, GATE_EW = 'r002g02', 'r016g01'
 # HGSS furniture model (bm_room) -> Let's Go furniture pieces (kit_lge --furniture); first match, one of the list by place
@@ -867,9 +867,11 @@ def interior_maps(man):
                   and not re.search(OUTSIDE_RE, n))
 
 
+# interiors added in Johto part 6 (built after the rest: see main)
+PART6_RE = r'(BATTLE_|POKEATHLON|RADIO_TOWER_[2-5]|SAFARI_ZONE_ENTRANCE)'
 # not interiors: event-only places (Sinjoh, the Arceus event), the lift and spare Battle Tower / Park rooms, and the outdoor
 # maps johto_outskirts.py puts into the world (the Frontier, its Access, the Pokéathlon Dome's grounds, the Safari Zone)
-OUTSIDE_RE = (r'(SINJOH|EMBEDDED_TOWER_(KYOGRE|RAYQUAZA)|UNION$|WIFI_(MULTI|SINGLE)|RADIO_TOWER_ELEVATOR|BATTLE_TOWER_(ELEVATOR|PARTNER|UNUSED)|BATTLE_PARK|_BATTLE_TOWER_UNUSED|'
+OUTSIDE_RE = (r'(SINJOH|EMBEDDED_TOWER_(KYOGRE|RAYQUAZA)|UNION$|WIFI_(MULTI|SINGLE)|BATTLE_TOWER_(ELEVATOR|PARTNER|UNUSED)|BATTLE_PARK|_BATTLE_TOWER_UNUSED|'
               r'^MAP_BATTLE_FRONTIER$|FRONTIER_ACCESS$|POKEATHLON_DOME$|SAFARI_ZONE_(\d|ENTRANCE_EXTERIOR))')
 
 
@@ -891,10 +893,14 @@ def main():
         for f in os.listdir(os.path.join(ext, 'rooms')):
             rm_names[int(f[:4])] = H.model_name(os.path.join(ext, 'rooms', f))
         house_i = 0
-        for n in interior_maps(man):
+        # Johto part 6's interiors take their turn last, so the house shells handed out in turn to the older houses stay theirs
+        for n in sorted(interior_maps(man), key=lambda n: (bool(re.search(PART6_RE, n)), n)):
             if (only and n not in only) or n not in codes or re.search(r'GYM', n):
                 continue                     # Gyms: the Kanto gym copies until HGSS's walkways / puzzles are rebuilt
             tpl = next(t for pat, t in TEMPLATE if re.search(pat, n))
+            if re.search(r'RADIO_TOWER_ELEVATOR', n):    # left out (WARP_FIX), but keeps its turn of the house shells
+                house_i += 1
+                continue
             keep = tpl in ('t003pc01', 't003fs01', 'gate')
             if tpl == 't001r01' and not re.search(r'PLAYER_HOUSE', n):
                 tpl = HOUSE_SHELLS[house_i % len(HOUSE_SHELLS)]

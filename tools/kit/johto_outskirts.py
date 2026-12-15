@@ -7,15 +7,19 @@ Run after land_link.py layout (its output is the input here); then hgss_rooms / 
 
   Battle Frontier (3 x 3) + Frontier Access (1 x 2)  west of Route 40, the Frontier north of the Access (HGSS's
                                                      geography: Route 40's gatehouse leads west into the Access)
-  Pokéathlon Dome grounds (2 x 2)                    north-west, away from the towns (reached only through the Route 35 /
-                                                     National Park gatehouse, as in HGSS)
-  Safari Zone (5 x 4)                                south of Route 47, one cell clear of it. HGSS's entrance map is a
-                                                     border ring round six empty slots that the game fills with the area
-                                                     blocks you arrange; here the six slots hold areas 01-06 for good
+  Pokéathlon Dome grounds (2 x 2)                    north of Routes 38 / 39, away from the towns (reached only through
+                                                     the Route 35 / National Park gatehouse, as in HGSS)
+  Safari Zone (5 x 4)                                north-west, above the Frontier (its gate is on Route 48, to the
+                                                     west; reached through the gate's entrance hall). HGSS's entrance map
+                                                     is a border ring round six empty slots that the game fills with the
+                                                     area blocks you arrange; here the six slots hold areas 01-06 for good
                                                      (SAFARI_SLOTS), joined as one piece of land (no warps between them).
 
 The Embedded Tower (Route 47): HGSS's one door tile opens on Groudon's, Kyogre's or Rayquaza's chamber by event; only
 HeartGold's (Groudon's) is kept (OFF_WARPS). Sinjoh Ruins (reached only by the Arceus event) are left out.
+
+All of it stays inside the grid's old bounds (columns 1-29, rows 0-15, filler neighbours included): a bigger grid moves
+the region-wide ground noise and re-draws all of Johto's ground.
 
 Where each sits on the grid is OURS (free spots of matrix 0, near where HGSS puts its gatehouse). A cell placed here
 replaces any filler cell (MAP_EVERYWHERE) at that spot.
@@ -32,8 +36,8 @@ import hgss_rooms as HR  # noqa: E402
 PLACE = {
     'MAP_BATTLE_FRONTIER': (4, 4),
     'MAP_BATTLE_FRONTIER_FRONTIER_ACCESS': (5, 7),
-    'MAP_POKEATHLON_DOME': (1, 0),
-    'MAP_SAFARI_ZONE_ENTRANCE_EXTERIOR': (2, 14),
+    'MAP_POKEATHLON_DOME': (8, 1),
+    'MAP_SAFARI_ZONE_ENTRANCE_EXTERIOR': (2, 0),
 }
 # the Safari entrance's six inner slots (its matrix column, row) -> the area standing there (OURS: HGSS lets you choose)
 SAFARI_SLOTS = {(1, 1): 'MAP_SAFARI_ZONE_01', (2, 1): 'MAP_SAFARI_ZONE_02', (3, 1): 'MAP_SAFARI_ZONE_03',

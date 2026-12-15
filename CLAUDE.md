@@ -2285,7 +2285,9 @@ git works).
 - Johto part 6, the places HGSS keeps on their own map matrices (`tools/kit/johto_outskirts.py <HGSS johto> <pokeheartgold>
   johto_link.json johto_full.json`, run after land_link.py layout; compose_region / johto_wild / johto_ice then take
   johto_full.json): the Battle Frontier (3 x 3) + Frontier Access (1 x 2) west of Route 40, the Pokéathlon Dome's grounds
-  (2 x 2) in the north-west, the Safari Zone (its 5 x 4 entrance frame) south of Route 47, as ordinary cells (PLACE, OURS).
+  (2 x 2) north of Routes 38 / 39, the Safari Zone (its 5 x 4 entrance frame) north-west above the Frontier, as ordinary
+  cells (PLACE, OURS), all inside the grid's old bounds (columns 1-29, rows 0-15): a bigger grid moves the region-wide
+  ground noise and re-draws all of Johto's ground.
   Their events are moved from their own matrix's frame to world tiles. The Safari frame's six inner slots hold areas 01-06
   for good (SAFARI_SLOTS: Plains, Meadow, Savannah, Peak, Rocky Beach, Wetland; HGSS lets you arrange them), with HGSS's
   own Safari tables (files/arc/safari_enc.json, 10 slots a time of day, equal odds OURS; hgss_wild handles the shape); the
@@ -2295,5 +2297,9 @@ git works).
   the Radio Tower's lift is left out (WARP_FIX: 5F <-> the Observation Deck). Embedded Tower: HeartGold's chamber (Groudon)
   only, a cave off Route 47 (OFF_WARPS switches off the other two). Not built: Sinjoh Ruins (the Arceus event), the
   Frontier's / Pokéathlon's games, Safari rules (balls, bait, steps), the bonus Safari slots from placed objects.
+  Keeping old places unchanged when new ones are added: compose_region's trees are seeded per world tile (plant_trees: one
+  region-wide random stream re-shuffled every tree whenever a tree tile was added; re-planted once in this release), and
+  hgss_rooms builds part 6's interiors after the older ones (PART6_RE) and gives the left-out Radio Tower lift its turn, so
+  the house shells handed out in turn keep going to the same houses. Check a rebuild against the published manifest.
 - Playtest 193 (blackout, no Center), 194 (opening events + one rival / one Oak), 195 (follower). The test marks every
   event done at the start so the other steps aren't interrupted. pk_tour TOUR_MARKS="ev_0030,..." shows a story moment.

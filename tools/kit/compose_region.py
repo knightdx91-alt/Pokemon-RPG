@@ -959,14 +959,20 @@ class Region:
         # ground that isn't tree: a canopy may hang at most OVERHANG over it, so narrow tree strips get smaller trees
         ok = tree.copy()
         room = nd.distance_transform_edt(np.pad(tree, 1, constant_values=True))[1:-1, 1:-1]
-        rng = np.random.default_rng(29)
+        # each tile's own random draws, seeded by its world tile, and the tiles visited in an order hashed from the same:
+        # adding land elsewhere (Johto part 6) leaves every other tree where it was (one region-wide stream re-shuffled
+        # them all)
+        def seed(j, k):
+            wx, wz = int(round(k - self.ox)), int(round(j - self.oz))
+            return ((wx * 73856093) ^ (wz * 19349663) ^ 29) & 0xFFFFFFFF
         cells = {}
         out = []
         G = 2.0
         jj, kk = np.nonzero(ok)
-        order = rng.permutation(len(jj))
+        order = sorted(range(len(jj)), key=lambda i: (seed(jj[i], kk[i]) * 2654435761) & 0xFFFFFFFF)
         boxes = np.array(keep_out, np.float32).reshape(-1, 4)
         for i in order:
+            rng = np.random.default_rng(seed(jj[i], kk[i]))
             for _ in range(2):
                 gx, gz = kk[i] + rng.random(), jj[i] + rng.random()
                 p = kinds[int(rng.integers(len(kinds)))]
