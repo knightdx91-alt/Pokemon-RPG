@@ -19,6 +19,10 @@ BORROWED = {
     # model's first surface, turning about the hub (0, 37.54, 2.05) (the circle through the three blade tips) on z.
     'sv_windmill04': ('scarlet', 'field_graphic/terrain_model/objects_un_a_w09_windmill04/objects_un_a_w09_windmill04.trmdl',
                       {'scale': 0.13, 'spin': {'surface': 0, 'pivot': [0.0, 37.54, 2.05], 'axis': [0, 0, 1], 'speed': 50.0}}),
+    # Johto's Rock Smash rocks (HGSS breakrock): Let's Go has no breakable rock; a loose round boulder from Paldea (scale set
+    # by field_objects.py so it stands ~0.9 m)
+    'sv_rolling_rock01': ('scarlet', 'field_graphic/terrain_model/objects_un_plan_rolling_rock01/'
+                                     'objects_un_plan_rolling_rock01.trmdl', {}),
 }
 
 

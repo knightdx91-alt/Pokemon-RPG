@@ -42,6 +42,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 from sv_model import Glb     # noqa: E402
+import field_objects as FO   # noqa: E402  (Johto part 2: item balls, hidden items, Cut trees, boulders)
 
 CELL = 32                     # tiles a layout cell
 STEP = 0.6                    # height difference (m) up to which neighbouring tiles share a corner (else a wall)
@@ -1300,6 +1301,8 @@ def main():
     R.trees = R.plant_trees(keep)
     R.moved = []
     R.off_water, R.swim_land = [], []
+    R.fo_skipped = []
+    R.fo_mats = FO.shared(out, name, os.path.join(kit_dir, 'item_ball.glb'))
     print('trees planted:', len(R.trees))
     for cell in R.L['cells']:
         mname = cell['map']
@@ -1553,6 +1556,13 @@ def main():
             if sl:
                 x, z = R.tpos(gx_ + 0.5, gz_ + 0.5)
                 ch['signs'].append({'pos': [round(x, 2), round(R.height(x, z), 2), round(z, 2)], 'lines': sl})
+        # field objects: item balls, hidden items, Cut trees, Strength / Rock Smash rocks (field_objects.py)
+        def _tile_ok(x_, z_, gx0=gx0, gz0=gz0):
+            t_ = R.wtile(x_, z_)
+            return t_ if (gx0 <= t_[0] < gx0 + CELL and gz0 <= t_[1] < gz0 + CELL) else None
+        if FO.place(m.get('objects', []) if m else [], m.get('bgs', []) if m else [], _tile_ok, R.tpos, R.height, name, ch,
+                    R.fo_skipped):
+            mats.update(R.fo_mats)
         # wild Pokémon (HGSS's land slots, day species; weights = HGSS's slot odds)
         land = m.get('wild', {}).get('land', {})
         odds = [20, 20, 10, 10, 10, 10, 5, 5, 4, 4, 1, 1]
@@ -1692,6 +1702,7 @@ def main():
     rep['moved_out_of_buildings'] = [[m[0], m[1], [round(m[2], 2), round(m[3], 2)],
                                       'removed' if m[4][0] == 'removed' else [round(m[4][0], 2), round(m[4][1], 2)]]
                                      for m in R.moved]
+    rep['items_left_out'] = sorted(set(R.fo_skipped))   # HGSS items the game has no copy of (TMs, Repel...)
     rep['off_water'] = R.off_water          # non-swimmers HGSS had on water tiles, moved to the nearest land
     rep['swimmers_on_land'] = R.swim_land
     rep['shelving_tiles'] = int(R.shelved)

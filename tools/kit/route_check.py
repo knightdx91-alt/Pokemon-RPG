@@ -53,12 +53,30 @@ GATED = [
     ('cianwood', 'olivine', 'Routes 41, 40 by Surf', True),
     ('violet', 'route_45', 'Dark Cave (Surf + Rock Smash / Flash in HGSS)', True),
     ('mount_silver', 'mount_silver', 'Mt. Silver from its Center', True),
+    # with OBJECTS=1 (field_objects.py placed): Route 28 -> Mt. Silver has HGSS's Cut tree in the way (route_28 pair below)
     # the land link to Kanto (tools/kit/land_link.py): Route 27 by Surf and up Tohjo Falls (Waterfall) in HGSS
     ('new_bark', 'route_26', 'Route 27 + Tohjo Falls (Surf, Waterfall in HGSS)', True),
     ('route_26', 'route_28', 'through the League Reception Gate (Kanto\'s League gate hall); Route 28 needs Surf', True),
     ('route_28', 'route_26', 'back through the League Reception Gate', True),
     ('route_28', 'mount_silver', 'Route 28 to Mt. Silver', False),
 ]
+
+
+# OBJECTS=1: Cut trees, Strength boulders and Rock Smash rocks (tools/kit/field_objects.py) block their spot, as before
+# the technique is used (what you can reach with no techniques at all)
+OBJECTS = os.environ.get('OBJECTS', '') == '1'
+
+
+def _block_objects(G, d, x0, z0, n, top, col):
+    spots = [(x['pos'], 0.75) for x in d.get('decor', []) if str(x.get('model', '')).startswith('iaigiri_tree')]
+    spots += [(x['pos'], 0.72) for x in d.get('rocks', [])] + [(x['pos'], 0.6) for x in d.get('smash', [])]
+    for p, r in spots:
+        j0, i0 = int((p[2] - z0) * n) + top, int((p[0] - x0) * n) + col
+        k = int(r * n) + 1
+        for j in range(j0 - k, j0 + k + 1):
+            for i in range(i0 - k, i0 + k + 1):
+                if 0 <= j < G.shape[0] and 0 <= i < G.shape[1] and ((j - j0) ** 2 + (i - i0) ** 2) <= (r * n) ** 2:
+                    G[j, i] = 0
 
 
 def load(assets, region):
@@ -81,6 +99,8 @@ def load(assets, region):
         g = np.frombuffer(zlib.decompress(base64.b64decode(w['walk'])), np.uint8).reshape(w['h'], w['w'])
         ox, oz = int(round((w['origin'][0] - x0) * n)), int(round((w['origin'][1] - z0) * n))
         G[oz:oz + w['h'], ox:ox + w['w']] = g
+        if OBJECTS:
+            _block_objects(G, c, x0, z0, n, 0, 0)
         town = cid.rsplit('_', 2)[0]
         owner[oz:oz + w['h'], ox:ox + w['w']] = town
         doors += [(town, d) for d in c['doors']]
@@ -114,6 +134,8 @@ def load(assets, region):
     for r, w, t, c in blocks:
         g = np.frombuffer(zlib.decompress(base64.b64decode(w['walk'])), np.uint8).reshape(w['h'], w['w'])
         G2[t:t + w['h'], c:c + w['w']] = g
+        if OBJECTS:
+            _block_objects(G2, maps[r], w['origin'][0], w['origin'][1], n, t, c)
         o2[t:t + w['h'], c:c + w['w']] = r.rsplit('/', 1)[-1]
         ox, oz = place[r][:2]
         for d in maps[r].get('doors', []):

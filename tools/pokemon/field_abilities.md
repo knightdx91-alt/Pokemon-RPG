@@ -35,6 +35,7 @@ Wayfarer's size code uses; the individual's size roll is ignored so a species ei
 |---|---|---|
 | Chop Down (cut a small tree) | Grass, Bug, Steel or Dark type, or a bladed species: Sandshrew / Sandslash (27, 28), Paras / Parasect (46, 47), Farfetch'd (83), Krabby / Kingler (98, 99), Scyther (123), Pinsir (127), Kabutops (141) | any |
 | Strong Push (shift / smash a boulder) | Fighting, Rock or Ground type | 0.5 m or more |
+| Rock Smash (break a small rock; Johto: HGSS's breakrocks) | Fighting, Rock, Ground or Steel type (or the partner) | any |
 | Light Up (light a dark cave) | Electric, Fire or Fairy type | any |
 | Sea Skim (ride on water) | Water type | 1.0 m or more |
 | Sky Dash (fly) | Flying type, 1.2 m or more; or a Dragon type 2.0 m or more (Dragonite, Gyarados' line isn't Dragon) | as stated |

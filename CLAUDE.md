@@ -2239,5 +2239,13 @@ git works).
   Pokémon + `f` its foe) and pk_remote draws others' battles (`hides_remote` skips what your own battle draws). Server test
   test/coop.mjs; two-client test tools/pk_mp_test5.gd. Battle Pokémon slide along obstacles (RtBattle `_slide`): before,
   a contact move could stall for good on a fence between it and the foe.
+- Johto part 2, field objects (`tools/kit/field_objects.py`, patched onto a built Johto by `tools/kit/johto_objects.py
+  <pk/v1> <layout.json> <HGSS johto extraction> <pokeheartgold> <kit dir>`; compose_region / hgss_rooms place the same on a
+  rebuild): HGSS's item balls (Let's Go's ob0204 ball at 4x), hidden items (nothing to see: Investigate), Cut trees (Kanto's
+  cut tree, Chop Down), Strength boulders (Let's Go's block, Strong Push), Rock Smash rocks (Scarlet's rolling_rock01, new
+  technique "smash" in PkAbilities). Item = the script name std_itemball_<map>_<item> matched to our items by letters; TMs
+  and items we don't have are left out (report.json items_left_out). Picked items: Save.data.pk_items. Interiors left out
+  (HGSS rooms are drawn onto Let's Go shells). The patch writes only files it changes (a release = those files).
+  Test: tools/pk_objects_test.gd.
 - Playtest 193 (blackout, no Center), 194 (opening events + one rival / one Oak), 195 (follower). The test marks every
   event done at the start so the other steps aren't interrupted. pk_tour TOUR_MARKS="ev_0030,..." shows a story moment.

@@ -11,6 +11,7 @@ const BLADED := [27, 28, 46, 47, 83, 98, 99, 123, 127, 141]
 const RULES := {
 	"chop": {"types": ["Grass", "Bug", "Steel", "Dark"], "species": BLADED, "size": 0.0},
 	"push": {"types": ["Fighting", "Rock", "Ground"], "size": 0.5},
+	"smash": {"types": ["Fighting", "Rock", "Ground", "Steel"], "size": 0.0},     # Johto's Rock Smash rocks (OURS)
 	"light": {"types": ["Electric", "Fire", "Fairy"], "size": 0.0},
 	"surf": {"types": ["Water"], "size": 1.0},
 	"fly": {"types": ["Flying"], "size": 1.2, "or_types": ["Dragon"], "or_size": 2.0},

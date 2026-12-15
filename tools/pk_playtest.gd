@@ -935,6 +935,10 @@ func _process(dt: float) -> bool:
 					note.jwput = true
 					put(float(pts[0][0]), float(pts[0][1]), 0.0)
 					note.jwlast = t
+				for tr in F._trees:                   # this walk is about the land: Cut trees / Rock Smash rocks are
+					tr.cut = true                     # cleared (they have their own test, tools/pk_objects_test.gd)
+				for rk in F._smash:
+					rk.broken = true
 				var wp := Vector2(float(pts[note.jwi][0]), float(pts[note.jwi][1]))
 				var d := wp - Vector2(F.pos.x, F.pos.z)
 				for c in F.chunks:

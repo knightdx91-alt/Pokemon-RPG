@@ -23,3 +23,5 @@ New Bark / Route 29 / Cherrygrove (first proof, 13 Dec 2026). Left out for now, 
 | `yo_sp2` (Cherrygrove) | small yard flower boxes | left out (Let's Go's flower beds are whole-street pieces) |
 | house doors | HGSS draws door models apart | DONE with Let's Go's own door models (kit_lge.py --doors: kit/door_*.glb at each building's door spot) |
 | Johto's town decoration (lamps `ko_light` / `en_light`, lanterns `kk_tourou`, flags, Ruins of Alph shrines, the S.S. Aqua, fountains, benches) | street furniture | left out for now (report.json "missing") |
+| `SPRITE_BREAKROCK` (Johto, 27 placed) | Rock Smash rocks | BORROWED: Scarlet `field_graphic/terrain_model/objects_un_plan_rolling_rock01/objects_un_plan_rolling_rock01.trmdl` (a loose round boulder, 2 m) at 0.45 (tools/kit/kit_borrow.py `sv_rolling_rock01`, field_objects.py); Let's Go has no breakable rock (its only field rock is the Strength block) |
+| `SPRITE_MONSTARBALL` (Johto, 117) | item balls | DONE with Let's Go's own ball object `chara/data/ob/ob0204_00_monsterball` (tools/kit/field_objects.py main), drawn 4x its real 8.5 cm (OURS) |

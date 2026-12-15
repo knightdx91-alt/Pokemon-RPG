@@ -29,7 +29,8 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import hgss_layout as H  # noqa: E402
-import compose_region as C  # noqa: E402
+import compose_region as C
+import field_objects as FO  # noqa: E402
 
 DUNGEONS = [
     (r'^MAP_(UNION_CAVE|SLOWPOKE_WELL|MOUNT_MORTAR|ICE_PATH|WHIRL_ISLANDS|DRAGONS_DEN(_ENTRANCE)?$|'
@@ -284,7 +285,18 @@ def build(ext, hg, kit_dir, out, region, mname, man, beh, codes, spec, trainers,
                       'warp': i, 'hgss_dest': w.get('header'), 'anchor': w.get('anchor', 0), 'arrive': arrival(R, gx, gz)})
     lo = [round(x0, 2), round(z0, 2)]
     hi = [round(x0 + R.W, 2), round(z0 + R.H, 2)]
-    rm = {'name': key.split('/')[-1], 'interior': True, 'pieces': pieces, 'doors': doors, 'decor': [], 'people': people,
+    # field objects: item balls, hidden items, Cut trees, boulders (field_objects.py)
+    fo = {}
+    skipped = []
+    FO.place(m.get('objects', []), m.get('bgs', []),
+             lambda x_, z_: (lambda t_: t_ if 0 <= t_[0] < R.W and 0 <= t_[1] < R.H else None)(R.wtile(x_, z_)),
+             R.tpos, R.height, region, fo, skipped)
+    if fo:
+        mats.update(FO.shared(out, region, os.path.join(kit_dir, 'item_ball.glb')))
+    if skipped:
+        print('  %s: items left out (not in the game): %s' % (mname, ', '.join(skipped)))
+    rm = {'name': key.split('/')[-1], 'interior': True, 'pieces': pieces, 'doors': doors, 'decor': fo.get('decor', []),
+          'items': fo.get('items', []), 'rocks': fo.get('rocks', []), 'smash': fo.get('smash', []), 'people': people,
           'spots': [], 'signs': [], 'instances': inst, 'cave': style in ('cave', 'dark'), 'dark': style == 'dark',
           'floors': [{'stem': key.split('/')[-1], 'lo': lo, 'hi': hi, 'wild': wild_table(m, spec)}],
           'walk': {'origin': lo, 'cell': C.WALK_CELL, 'w': R.W * S, 'h': R.H * S, 'walk': C.b64z(walk),

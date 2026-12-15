@@ -384,6 +384,17 @@ func _add_chunk(id: String, data: Dictionary) -> void:
 			rn.position = rp
 			rn.rotation.y = deg_to_rad(float(rk.get("rot", 0.0)))
 			_rocks.append({"node": rn, "pos": rp, "busy": false})
+	for it in data.get("items", []):              # Johto part 2: HGSS's item balls + hidden items (field_objects.py)
+		_add_item(node, it)
+	_smash = _smash.filter(func(r): return is_instance_valid(r.node))       # a reloaded place brings its own again
+	for sm in data.get("smash", []):              # Rock Smash rocks
+		var sn := _add_own(node, String(sm.model)) if sm.get("own", false) else _add_model(node, String(sm.model), mats, id)
+		if sn != null:
+			var spp := Vector3(sm.pos[0], sm.pos[1], sm.pos[2])
+			sn.position = spp + Vector3(0, float(sm.get("lift", 0.0)), 0)
+			sn.scale = Vector3.ONE * float(sm.get("scale", 0.72))
+			sn.rotation.y = randf() * TAU
+			_smash.append({"node": sn, "pos": spp, "broken": false})
 	var grass: Dictionary = data.get("grass", {})
 	for rel in grass:
 		_add_grass(node, String(rel), grass[rel], mats, id)
@@ -665,6 +676,9 @@ func walkable(x: float, z: float) -> bool:
 			return false
 	for r in _rocks:
 		if absf(x - r.pos.x) < ROCK_HALF and absf(z - r.pos.z) < ROCK_HALF:
+			return false
+	for r in _smash:
+		if not r.broken and Vector2(x - r.pos.x, z - r.pos.z).length() < SMASH_R:
 			return false
 	for id in chunks:
 		var c: Dictionary = chunks[id]
@@ -1355,6 +1369,13 @@ func _people_tick(dt: float) -> void:
 			bd = d
 			best = n
 	if best == null:
+		var it := _item_ahead(fwd)
+		if not it.is_empty():
+			action_help_off("tech")
+			var ip: Vector3 = it.pos
+			action_help("talk", "Investigate" if it.hidden else "Pick Up", ip + Vector3(0, 0.9, 0), func(): _pick_up(it))
+			_ah_place()
+			return
 		var sg := _sign_ahead(fwd)
 		if not sg.is_empty():
 			action_help_off("tech")
@@ -1902,6 +1923,17 @@ func _technique_prompt() -> void:
 		_ah_place()
 		return
 	var fwd := Vector2(sin(heading), cos(heading))
+	for r in _smash:
+		if r.broken or not is_instance_valid(r.node):
+			continue
+		var to := Vector2(r.pos.x - pos.x, r.pos.z - pos.z)
+		if to.length() < 1.6 and fwd.dot(to.normalized()) > 0.5:
+			if PkAbilities.who("smash").is_empty():
+				break
+			var rock: Dictionary = r
+			action_help("tech", "Rock Smash", r.pos + Vector3(0, 1.3, 0), func(): _rock_smash(rock))
+			_ah_place()
+			return
 	for t in _trees:
 		if t.cut or not is_instance_valid(t.node):
 			continue
@@ -1940,6 +1972,85 @@ func _chop(tree: Dictionary) -> void:
 	await tw.finished
 	n.visible = false
 	tree.cut = true
+	_busy = false
+
+# --- Johto part 2: items on the ground and Rock Smash (tools/kit/field_objects.py). Item balls stand where HGSS put
+# them (Let's Go's own ball object); hidden items have nothing to see (as in HGSS): walk up to the spot and Investigate.
+# Picked items stay picked (Save.data.pk_items). Rock Smash rocks: HGSS's breakable rocks as a smaller Let's Go boulder
+# (OURS: Let's Go has none); Fighting / Rock / Ground / Steel Pokémon (or the partner) break them; they're back next
+# time the place loads (as in HGSS). HGSS's Rock Smash encounters aren't in yet. ---------------------------------------
+
+const SMASH_R := 0.6
+var _items := {}                   # id -> {pos, item, hidden, node}
+var _smash: Array = []             # [{node, pos, broken}]
+
+func _add_item(parent: Node3D, it: Dictionary) -> void:
+	var id := String(it.get("id", ""))
+	if id == "" or (Save.data.get("pk_items", []) as Array).has(id):
+		return
+	var p := Vector3(it.pos[0], it.pos[1], it.pos[2])
+	var e := {"id": id, "pos": p, "item": int(it.get("item", 0)), "hidden": bool(it.get("hidden", false)), "node": null}
+	if not e.hidden and it.has("model"):
+		var n := _add_own(parent, String(it.model))
+		if n != null:
+			n.position = p + Vector3(0, float(it.get("lift", 0.02)), 0)
+			n.scale = Vector3.ONE * float(it.get("scale", 1.0))
+			n.rotation.y = randf() * TAU
+			e.node = n
+	_items[id] = e
+
+func _item_ahead(fwd: Vector2) -> Dictionary:
+	var best := {}
+	var bd := 9.0
+	for id in _items:
+		var e: Dictionary = _items[id]
+		var to := Vector2(e.pos.x - pos.x, e.pos.z - pos.z)
+		var reach := 1.3 if e.hidden else 1.4
+		if to.length() < reach and absf(e.pos.y - pos.y) < 1.2 and (to.length() < 0.35 or fwd.dot(to.normalized()) > 0.4) \
+				and to.length() < bd:
+			bd = to.length()
+			best = e
+	return best
+
+func _pick_up(e: Dictionary) -> void:
+	if _busy or not _items.has(String(e.id)):
+		return
+	_items.erase(String(e.id))
+	action_help_off("talk")
+	var got: Array = Save.data.get("pk_items", [])
+	got.append(String(e.id))
+	Save.data["pk_items"] = got
+	Save.add_item(int(e.item), 1)
+	if e.node != null and is_instance_valid(e.node):
+		(e.node as Node).queue_free()
+	se("lge_item_get")
+	var nm := String(Save.item(int(e.item)).get("name", "item"))
+	await _say(["You found %s %s!" % ["an" if "AEIOU".contains(nm.left(1)) else "a", nm], "You put the %s in the Bag." % nm])
+	Save.save_game()
+
+func _rock_smash(r: Dictionary) -> void:
+	if _busy or r.broken:
+		return
+	var mon := PkAbilities.who("smash")
+	if mon.is_empty():
+		return
+	_busy = true
+	action_help_off("tech")
+	_play("idle")
+	var to := Vector2(r.pos.x - pos.x, r.pos.z - pos.z).normalized()
+	heading = atan2(to.x, to.y)
+	player.rotation.y = heading
+	var spot := Vector3(r.pos.x - to.x * 1.0, 0, r.pos.z - to.y * 1.0)
+	spot.y = height_at(spot.x, spot.z)
+	await _technique_actor(mon, spot, heading, "cut")
+	se("lge_rock_fall")
+	var n: Node3D = r.node
+	var tw := create_tween()
+	tw.tween_property(n, "scale", n.scale * Vector3(1.25, 0.25, 1.25), 0.18)
+	tw.tween_property(n, "scale", Vector3.ONE * 0.01, 0.2)
+	await tw.finished
+	n.visible = false
+	r.broken = true
 	_busy = false
 
 # --- Light Up (Rock Tunnel): Let's Go's dark caves show only a small circle round you until a Pokémon lights them. The
