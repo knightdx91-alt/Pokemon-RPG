@@ -1567,7 +1567,7 @@ func _process(dt: float) -> bool:
 						if String(d.dest).ends_with("player_house_1f"):
 							door = d
 				say(door != null and F.chunks.size() > 0, "Johto loads (%d chunks around New Bark) with its doors" % F.chunks.size())
-				say(root.get_node("Music").current == "lge_masara", "New Bark plays the region's song (%s)" % root.get_node("Music").current)
+				say(root.get_node("Music").current == "gs_t_wakaba", "New Bark plays HeartGold's own New Bark song (%s)" % root.get_node("Music").current)
 				if door == null:
 					next_to(11)
 				else:
