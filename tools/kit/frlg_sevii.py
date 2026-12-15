@@ -27,8 +27,8 @@ How it is built (the same kit as Johto from HGSS):
   world/index.json: area "area_sevii"), so Sevii is part of the one open world. The Seagallop ferry: each island harbour's
   sailor and a sailor on Vermilion's dock carry pk_field action "train" with a `ferry` list of harbours.
 Navel Rock and Birth Island are in (owner, 14 Dec 2026: no tickets; reached by the ferry), Trainer Tower with its floors.
-Left out: Pokémon Center 2F (the
-link rooms), item balls, Strength boulders, Rock Smash rocks, Cut trees, story people (Bill, Blue, Celio's ruby / sapphire
+Item balls, Strength boulders, Rock Smash rocks and Cut trees are placed like Johto's (tools/kit/field_objects.py). Left out:
+Pokémon Center 2F (the link rooms), story people (Bill, Blue, Celio's ruby / sapphire
 quests' sprites), Pokémon sprites."""
 import json
 import math
@@ -417,12 +417,39 @@ def classify(fr, mid, doors_in):
     hh = np.where(np.isfinite(hh) & (hh > -1e8), hh, 0.0)
     return w, h, top, floor, bh, block, hh.astype(np.float32), buildings
 
+# FireRed object graphics -> HGSS sprites field_objects.py places (item ball, Rock Smash rock, Strength boulder, Cut tree)
+FIELD_OBJECTS = {'ITEM_BALL': 'SPRITE_MONSTARBALL', 'ROCK_SMASH_ROCK': 'SPRITE_BREAKROCK', 'PUSHABLE_BOULDER': 'SPRITE_ROCK',
+                 'CUT_TREE': 'SPRITE_TREE'}
+_balls = {}
+
+
+def item_balls(fr):
+    """FireRed's item-ball scripts: label -> ITEM_X (data/scripts/item_ball_scripts.inc, `finditem`)."""
+    if not _balls:
+        t = open(os.path.join(fr.fr, 'data/scripts/item_ball_scripts.inc')).read()
+        for lab, it in re.findall(r'(\w+)::\s*\n\s*finditem (ITEM_\w+)', t):
+            _balls[lab] = it
+    return _balls
+
 
 def people(fr, m, ox, oz, charas):
     """FireRed's people and signs of one map, in tile coordinates offset by (ox, oz), with their own words."""
     objs, bgs = [], []
     for i, o in enumerate(m.get('object_events', [])):
         gid = str(o.get('graphics_id', ''))
+        fo = FIELD_OBJECTS.get(gid.replace('OBJ_EVENT_GFX_', ''))
+        if fo and o.get('type') == 'object':
+            # field objects in HGSS's form for tools/kit/field_objects.py (compose_region / hgss_rooms place them):
+            # item balls carry their item as std_itemball_<item> (the script's finditem), the flag as their id
+            ob = {'id': '%s_%d' % (m['id'], i), 'spriteId': fo, 'x': ox + o['x'], 'z': oz + o['y'],
+                  'eventFlag': o.get('flag') or '%s_%d' % (m['id'], i)}
+            if fo == 'SPRITE_MONSTARBALL':
+                it = item_balls(fr).get(o.get('script', ''))
+                if not it:
+                    continue
+                ob['scriptId'] = 'std_itemball_' + it[len('ITEM_'):].lower()
+            objs.append(ob)
+            continue
         if re.search(NOT_PEOPLE, gid.replace('OBJ_EVENT_GFX_', '')) or o.get('type') != 'object':
             continue
         lines, tr = words(o.get('script', ''), fr.scr, fr.txt, fr.trs)
@@ -512,6 +539,61 @@ def groups(fr, outdoor):
     return out
 
 
+COAST_MAX = 3                                 # tiles a sea-facing map edge may give up to the sea (OURS)
+
+
+def rough_coasts(cells, world, maps):
+    """FireRed fills an island map with land to its edge and draws border water beyond, so our coasts came out as dead
+    straight lines along the map rectangles. Along every map edge that faces open sea (no other overworld map there), a
+    band 0..COAST_MAX tiles deep, varied smoothly along the edge, becomes sea; compose_region's shore band then makes a
+    beach of it. Tiles within 2 of a warp, person or sign, and buildings with a tile round them, stay land. (OURS)"""
+    rects = list(world.values())
+
+    def inside(x, z):
+        return any(ox <= x < ox + w and oz <= z < oz + h for (ox, oz, w, h) in rects)
+
+    keep = set()
+    for m in maps.values():
+        for e in m['warps'] + m['objects'] + m['bgs']:
+            for a in range(-2, 3):
+                for b in range(-2, 3):
+                    keep.add((e['x'] + a, e['z'] + b))
+    for c in cells.values():
+        for bd in c['buildings']:
+            X, Z = c['col'] * 32 + bd['x'], c['row'] * 32 + bd['z']
+            for a in range(int(X - bd['size'][0] / 2) - 1, int(X + bd['size'][0] / 2) + 2):
+                for b in range(int(Z - bd['size'][2] / 2) - 1, int(Z + bd['size'][2] / 2) + 2):
+                    keep.add((a, b))
+
+    def tile(x, z):
+        c = cells.get((x // 32, z // 32))
+        return (c, (z % 32) * 32 + x % 32) if c else (None, 0)
+
+    def depth(name, t):
+        sd = sum(map(ord, name))
+        v = 0.5 + 0.22 * math.sin(t * 0.21 + sd) + 0.18 * math.sin(t * 0.53 + sd * 0.7) + 0.1 * math.sin(t * 1.3 + sd * 1.9)
+        return int(round(max(0.0, min(1.0, v)) * COAST_MAX))
+
+    n = 0
+    for name, (ox, oz, w, h) in world.items():
+        edges = [((ox + k, oz), (0, 1), (ox + k, oz - 1), k) for k in range(w)] + \
+                [((ox + k, oz + h - 1), (0, -1), (ox + k, oz + h), k) for k in range(w)] + \
+                [((ox, oz + j), (1, 0), (ox - 1, oz + j), j) for j in range(h)] + \
+                [((ox + w - 1, oz + j), (-1, 0), (ox + w, oz + j), j) for j in range(h)]
+        for (x, z), (dx, dz), out_, t in edges:
+            if inside(*out_):
+                continue
+            for d in range(depth(name + str(dx) + str(dz), t)):
+                X, Z = x + dx * d, z + dz * d
+                c, i = tile(X, Z)
+                if c is None or (X, Z) in keep or c['beh'][i] == 'OCEAN_WATER':
+                    break
+                c['tex_top'][i], c['tex_floor'][i], c['beh'][i] = 'sea01', 'sea01', 'OCEAN_WATER'
+                c['block'][i], c['h'][i] = 0, 0.0
+                n += 1
+    print('rough coasts: %d tiles given to the sea' % n)
+
+
 def main():
     fr_dir, hg, kit_dir, out = sys.argv[1:5]
     preview = next((a.split('=', 1)[1] for a in sys.argv[5:] if a.startswith('--preview=')), None)
@@ -585,6 +667,7 @@ def main():
         maps[hname(mid)] = {'code': '', 'id': mid, 'warps': warps, 'objects': objs, 'bgs': bgs, 'coords': [],
                             'wild': fr.wild.get(mid, {})}
         world[hname(mid)] = (ox, oz, w, h)
+    rough_coasts(cells, world, maps)
     # open sea round each island (one cell) and lanes between them and Kanto's Route 21 sea (OURS)
     land = list(cells)
     for (c, r) in land:
@@ -707,9 +790,27 @@ def merge(out, fr):
     for k in [k for k in songs if k.startswith('sevii/') or k in six['chunks']]:
         songs.pop(k)
     songs.update(six.get('songs', {}))
+    # music (OURS: FireRed's own Sevii songs are GBA tracks our renderer can't play, so HeartGold's Kanto renditions stand
+    # in, rendered by tools/kit/hgss_music.py <rom> <pokeheartgold> <assets> world): island towns and their houses =
+    # Cinnabar's theme, the islands' routes = Route 12's, open sea = the surf theme; Centers / Marts / caves keep theirs
+    lower = {m.lower().replace('map_', ''): m for m in fr.maps}
+    for cid in six['chunks']:
+        mid = lower.get(cid.rsplit('_', 2)[0])
+        if cid.startswith('sevii_sea'):
+            songs[cid] = SEVII_SONGS['sea']
+        elif mid and fr.maps[mid].get('map_type') == 'MAP_TYPE_TOWN':
+            songs[cid] = SEVII_SONGS['town']
+        else:
+            songs[cid] = SEVII_SONGS['route']
+    for k, v in list(songs.items()):
+        if k.startswith('sevii/rooms/') and v == 'lge_masara':
+            songs[k] = SEVII_SONGS['town']
     json.dump(w, open(wp, 'w'), separators=(',', ':'))
     print('merged', len(six['chunks']), 'chunks,', len(six.get('rooms', [])), 'rooms into world/index.json')
     ferry(out, fr)
+
+
+SEVII_SONGS = {'town': 'gs_t_guren', 'route': 'gs_r_12_03', 'sea': 'gs_naminori'}
 
 
 VERMILION_DOCK = ('t006r0301', (246.0, 4.0))      # on the pier, 6 m south of the S.S. Anne's gangway (lge_field EXTRA_WORLD_DOORS; OURS)

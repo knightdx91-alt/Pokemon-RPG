@@ -2314,5 +2314,14 @@ git works).
   Still missing: Azalea's well, the Ruins' shrines, Cianwood's drying racks, smoke, Ecruteak's bridges as models.
   (3) The blue triangle by Cianwood's rocks: overworld relief tiles (ground_r.glb) now have a flat underlay in the flat
   ground mesh, 8 cm below the lowest relief point round the tile and 15 cm wider, so a seam shows rock, not the sea plane.
+- Sevii audit (15 Dec 2026, frlg_sevii.py): (1) coasts: FireRed fills an island map with land to its edge (border water
+  beyond), so coasts were ruler-straight along the map rectangles; `rough_coasts` gives a 0..COAST_MAX (3) tile band,
+  varied smoothly along each edge that faces open sea, back to the sea (tiles within 2 of a warp / person / sign and
+  buildings + 1 stay), and the shore band makes beaches of it (OURS). (2) music (OURS, SEVII_SONGS): FireRed's Sevii songs
+  are GBA tracks our renderer can't play, so HeartGold's Kanto renditions stand in: towns + their houses gs_t_guren
+  (Cinnabar), routes gs_r_12_03, open sea gs_naminori; `hgss_music.py <rom> <pokeheartgold> <assets> world` renders them.
+  Outdoor Sevii had no song at all before (the last one kept playing), every room Pallet's. (3) field objects: FireRed's item
+  balls (item from data/scripts/item_ball_scripts.inc `finditem`), Rock Smash rocks, Strength boulders and Cut trees go
+  through field_objects.py in HGSS's form (FIELD_OBJECTS); hidden items aren't read yet.
 - Playtest 193 (blackout, no Center), 194 (opening events + one rival / one Oak), 195 (follower). The test marks every
   event done at the start so the other steps aren't interrupted. pk_tour TOUR_MARKS="ev_0030,..." shows a story moment.
