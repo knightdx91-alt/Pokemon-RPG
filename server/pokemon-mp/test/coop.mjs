@@ -40,6 +40,11 @@ B.send({ t: "co_hit", sid: "s1", mv: 33, dmg: 5, crit: false }); await sleep(300
 ok(A.last("co_hit") && A.last("co_hit").dmg === 5, "the teammate's hit reaches the host");
 B.send({ t: "co_hit", sid: "s1", mv: 33, dmg: 5000 }); await sleep(300);
 ok(A.all("co_hit").length === 1, "an impossible hit isn't");
+B.send({ t: "co_catch", sid: "s1" }); A.send({ t: "co_catch", sid: "s1" }); await sleep(400);
+ok(B.last("co_catch_ok") && A.last("co_catch_no") && A.last("co_caught") && A.last("co_caught").name === "Brock",
+	"both throw at once: the first catch wins (Brock), the other is told who caught it");
+A.send({ t: "co_catch", sid: "s1" }); await sleep(300);
+ok(!A.last("co_catch_ok") && !B.last("co_caught"), "the same Pokémon can't be caught twice");
 A.send({ t: "co_end", sid: "s1", result: "win" }); await sleep(300);
 ok(B.last("co_end") && B.last("co_end").result === "win", "the end is passed on");
 A.send({ t: "st", b: { dex: 4, p: [0, 0, 1], h: 0, a: "battle_00", hp: 20, max: 22, f: { dex: 16, p: [0, 0, 4], hp: 9, max: 13, lv: 3 } } }); await sleep(300);

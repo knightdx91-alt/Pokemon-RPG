@@ -71,7 +71,7 @@ function cleanMount(m) {
 }
 
 // A Pokémon offered in a trade: the save's own record, checked for sane values (the clients trust only what passes here).
-const CO_KINDS = ["co_start", "co_join", "co_no", "co_hit", "co_out", "co_end", "co_leave"];
+const CO_KINDS = ["co_start", "co_join", "co_no", "co_hit", "co_out", "co_end", "co_leave", "co_catch"];
 const STAT_KEYS = ["hp", "atk", "def", "spa", "spd", "spe"];
 function int(v, lo, hi) { return Number.isInteger(v) && v >= lo && v <= hi; }
 function cleanMonFull(p) {
@@ -543,12 +543,22 @@ export class World {
 
 	// --- part (e): co-op. Teammates only: the one who met the wild Pokémon / trainer hosts it (its HP and moves), the
 	// other joins; these messages go from one to the other unchanged apart from the checks here.
-	coop(ws, a, m) {
+	async coop(ws, a, m) {
 		ws.serializeAttachment(a);
 		if (!CO_KINDS.includes(m.t) || typeof m.sid !== "string" || m.sid.length > 16) return;
 		if (!a.team) { this.send(ws, { t: "co_gone", sid: m.sid }); return; }
 		const [w2, b] = this.find(a.team);
 		if (!w2 || b.team !== a.id || b.area !== a.area) { this.send(ws, { t: "co_gone", sid: m.sid }); return; }
+		if (m.t === "co_catch") {
+			// either player's ball can catch the shared wild Pokémon: the first successful one wins, here, once
+			const key = "catch:" + m.sid;
+			const had = await this.state.storage.get(key);
+			if (had) { this.send(ws, { t: "co_catch_no", sid: m.sid, by: had.by }); return; }
+			await this.state.storage.put(key, { by: a.id, ids: [a.id, b.id], at: Date.now() });
+			this.send(ws, { t: "co_catch_ok", sid: m.sid });
+			this.send(w2, { t: "co_caught", sid: m.sid, by: a.id, name: a.name });
+			return;
+		}
 		if (m.t === "co_hit" && (!int(m.dmg, 0, 999) || !int(m.mv, 1, 1000))) return;
 		if ((m.t === "co_start" || m.t === "co_join" || m.t === "co_out") && m.mon !== undefined && m.mon !== null) {
 			const c = cleanMonFull(m.mon);
@@ -592,6 +602,8 @@ export class World {
 			if (bt.ids.includes(a.id)) await this.battleEnd(key, key.slice(7), bt, bt.ids.find((i) => i !== a.id), "gone");
 			else if (Date.now() - bt.at > 3600000) await this.state.storage.delete(key);
 		}
+		const claims = await this.state.storage.list({ prefix: "catch:" });          // part (e): old catch claims
+		for (const [key, c] of claims) if (Date.now() - c.at > 600000) await this.state.storage.delete(key);
 	}
 
 	async goneTrades(ws) {

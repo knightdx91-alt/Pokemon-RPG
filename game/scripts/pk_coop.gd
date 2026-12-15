@@ -5,7 +5,7 @@ extends RtBattle
 ## live there (as in a normal wild battle). The teammate is the GUEST: its client shows the same foe where the host's
 ## battle stream ("b".f, pk_remote.gd) puts it and sends each hit its own Pokémon lands to the host ("co_hit"); the host
 ## applies it, and the foe's attacks on the guest's Pokémon go the other way. Each side keeps its own party's HP. Both
-## get EXP when the foe faints; only the host can catch it. Trainer battles are split instead (pk_field._trainer_battle:
+## get EXP when the foe faints or is caught; either can catch it (the server takes the first ball that holds). Trainer battles are split instead (pk_field._trainer_battle:
 ## each teammate fights half of the trainer's team at once, a double battle), so they need nothing here.
 
 var net: PkNet
@@ -94,6 +94,9 @@ func _on_co(m: Dictionary) -> void:
 			else:
 				_remote_hit(PkPvp._ints(m))
 		"co_leave", "co_no", "co_gone":
+			if _claim == "wait" and String(m.t) == "co_gone":
+				_claim = "gone"
+				return
 			if host:
 				if not ally.is_empty() or String(m.t) == "co_leave":
 					_say("%s left the battle." % mate_name, 2)
@@ -101,8 +104,14 @@ func _on_co(m: Dictionary) -> void:
 			else:
 				_host_finish("gone")
 		"co_end":
-			if not host:
+			if not host and String(m.get("result", "")) != "caught":
 				_host_finish(String(m.get("result", "")))
+		"co_catch_ok":
+			_claim = "ok"
+		"co_catch_no":
+			_claim = "no"
+		"co_caught":
+			_mate_caught(String(m.get("name", mate_name)))
 
 ## Host: the teammate's Pokémon hit the foe (worked out on their side, as your own hits are on yours).
 func _ally_hit(m: Dictionary) -> void:
@@ -331,18 +340,67 @@ func _foe_fainted() -> void:
 		return                                 # the host says when (co_end)
 	await super._foe_fainted()
 
-## Only the host can catch it.
-func throw_ball() -> void:
-	if not host:
-		_say("%s's Pokémon to catch: help them weaken it!" % mate_name, 2)
-		return
-	super.throw_ball()
+## Either of you can catch it (owner, 15 Dec 2026): a ball that works is claimed with the server first, and the first
+## claim wins; the other player is told who caught it and still gets EXP. A ball that fails carries the battle on.
+var _claim := ""                   # "", "wait", "ok", "no"
 
-func _refresh_ball() -> void:
-	if host:
-		super._refresh_ball()
-	elif hud:
-		hud.ballui.visible = false
+func throw_ball() -> void:
+	if paused or over:
+		return
+	var n := int(Save.data.get("bag", {}).get(str(ball), 0))
+	if n <= 0:
+		_next_ball()
+		if int(Save.data.get("bag", {}).get(str(ball), 0)) <= 0:
+			_say("You don't have any Poké Balls!")
+			return
+	if _flat(foe_node.position - f.pos).length() > 18.0:
+		_say("It's too far away to throw a ball!")
+		return
+	paused = true
+	queued = -1
+	paused_catch = true
+	var sc0 := foe_node.scale
+	var got := await throw_at(f, foe_node, foe_off, foe_h, foe, ball, 1.0, self)
+	if over or _host_end:
+		return
+	if got:
+		_claim = "wait"
+		net.co({"t": "co_catch", "sid": sid})
+		var t := 0.0
+		while _claim == "wait" and t < 5.0 and not over:
+			await get_tree().process_frame
+			t += get_process_delta_time()
+		if _claim == "ok" or (_claim == "gone" and host):
+			_caught()
+			return
+		if _claim == "no" or over or _host_end:
+			return                         # they caught it first: their co_caught ends this battle
+		got = false                        # no answer: the ball didn't hold
+		if foe_node != null and is_instance_valid(foe_node):
+			foe_node.visible = true
+			foe_node.scale = sc0
+	paused_catch = false
+	paused = false
+	foe_cd = 1.0
+
+## The teammate's ball held: they have it; the battle ends for you too, with EXP.
+func _mate_caught(name: String) -> void:
+	if over or _host_end:
+		return
+	_host_end = true
+	paused = true
+	queued = -1
+	if foe_node != null and is_instance_valid(foe_node):
+		var tw := create_tween()
+		tw.tween_property(foe_node, "scale", foe_node.scale * 0.02, 0.3)
+	f.se("seq_se_dp_getting")
+	_say("%s caught %s!" % [name, BattleRules.cap(Save.display_name(foe.mon))], 2)
+	await _wait(1.4)
+	await _give_exp()
+	await _wait(0.6)
+	await _recall()
+	await _evolutions()
+	_end("caught_by")
 
 ## Guest: the host's battle ended.
 func _host_finish(result: String) -> void:
@@ -394,7 +452,7 @@ func _end(result: String) -> void:
 		_sent_end = true
 		if host:
 			net.co({"t": "co_end", "sid": sid, "result": result})
-		elif not _host_end:
+		elif not _host_end and result != "caught":
 			net.co({"t": "co_leave", "sid": sid})
 	if net.co_msg.is_connected(_on_co):
 		net.co_msg.disconnect(_on_co)

@@ -2,7 +2,8 @@ extends SceneTree
 ## Multiplayer part (e), co-op between two clients (tools/pokemon/multiplayer.md): A (Pikachu) asks B (Squirtle + Eevee) to
 ## team up; B accepts. (1) A meets a wild Pidgey Lv. 12: B joins, both keep using their first move; checks: B's hits reach
 ## the host, the foe's go both ways, both win, both gain EXP. (2) A meets a trainer with two Pokémon: the team is split, each
-## fights one at once (a double battle), each sees the other's foe, both win. Same commands as pk_mp_test.gd with
+## fights one at once (a double battle), each sees the other's foe, both win. (3) A meets a wild Rattata: B catches it;
+## it's B's, A's battle ends with "caught_by" and A still gets EXP. Same commands as pk_mp_test.gd with
 ## pk_mp_test5.gd.
 ##   server:  cd server/pokemon-mp && npx wrangler dev --port 8787 --ip 127.0.0.1
 ##   B (headless, walks in front of A):  PK_NET_PID=test-b xvfb-run -a ~/tools/godot --headless --path game -s ../tools/pk_mp_test.gd -- b <report> [url]
@@ -96,9 +97,11 @@ func _process(dt: float) -> bool:
 			if not b.trainer.is_empty():
 				say((b.trainer.team as Array).size() == 1, "%s fights half of the trainer's team (%d of 2)" % [role, (b.trainer.team as Array).size()])
 		if b.has_method("guest_foe"):
-			hits = [int(b.ally_hits), int(b.sent_hits), int(b.foe_hits_ally)]
-		if role == "a" and b.has_method("guest_foe") and t - float(had_t.get(b, t)) < 6.0:
+			hits = [maxi(hits[0], int(b.ally_hits)), maxi(hits[1], int(b.sent_hits)), maxi(hits[2], int(b.foe_hits_ally))]
+		if role == "a" and b.has_method("guest_foe") and (t - float(had_t.get(b, t)) < 6.0 or kinds.size() >= 3):
 			pass                                         # A holds off a moment so B's hits get in first
+		elif role == "b" and kinds.size() >= 3:
+			pass                                         # B throws a ball instead
 		elif not b.me.is_empty() and b.queued < 0 and not b.acting:
 			var best := 0                               # the strongest move it has (Tail Whip never ends a fight)
 			var bp := -1
@@ -148,18 +151,58 @@ func _process(dt: float) -> bool:
 		nd.position = F.pos + Vector3(sin(F.heading), 0, cos(F.heading)) * 7.0
 		F._trainer_battle({"node": nd, "data": {"trainer": {"name": "Youngster Tim", "id": "test:tim", "team": [[19, 4], [16, 4]],
 			"prize": 100}, "lose": []}, "fought": false})
-	if role == "a" and phase == 4 and results.size() >= 2 and F.battle == null and not done:
+	# (3) another wild Pokémon: B catches it (a Master Ball holds every time); A only gets the EXP
+	if role == "a" and phase == 4 and results.size() == 2 and F.battle == null:
+		phase = 5
+		phase_t = t
+		exp_before_catch = int(SV.data.party[0].exp)
+	if role == "a" and phase == 5 and t - phase_t > 4.0:
+		phase = 6
+		var q: Vector3 = F.pos + Vector3(sin(F.heading), 0, cos(F.heading)) * 4.0
+		q.y = F.height_at(q.x, q.z)
+		F._wild_put({"dex": 19, "min": 3, "max": 3, "weight": 1}, q)
+	if role == "a" and phase == 6 and F.battle == null and F._wild.size() > 0:
+		phase = 7
+		F._wild_meet(F._wild[F._wild.size() - 1])
+	if role == "b" and b != null and is_instance_valid(b) and b.has_method("guest_foe") and kinds.size() >= 3 and not thrown \
+			and not b.me.is_empty() and not b.paused and b.foe_node != null and is_instance_valid(b.foe_node):
+		thrown = true
+		rattata0 = _count(SV, 19)
+		SV.add_item(1, 1)
+		b.ball = 1
+		b.throw_ball()
+	if role == "a" and phase == 7 and results.size() >= 3 and F.battle == null and not done:
+		done = true
+		_report(SV)
+		say(results[2] == "caught_by", "a: B caught it, the battle ended for me too (%s)" % results[2])
+		say(_count(SV, 19) == 0, "a: the caught Pokémon isn't mine")
+		say(int(SV.data.party[0].exp) > exp_before_catch, "a: I still got EXP for it (%d -> %d)" % [exp_before_catch, int(SV.data.party[0].exp)])
+		return _end(fails == 0, "")
+	if role == "b" and results.size() >= 3 and F.battle == null and not done:
+		done = true
+		_report(SV)
+		say(results[2] == "caught", "b: my ball caught the shared Pokémon (%s)" % results[2])
+		say(_count(SV, 19) == rattata0 + 1, "b: Rattata is mine now (%d -> %d)" % [rattata0, _count(SV, 19)])
+		return _end(fails == 0, "")
+	if false and role == "b" and results.size() >= 2 and F.battle == null and not done:
 		done = true
 		_report(SV)
 		return _end(fails == 0, "")
-	if role == "b" and results.size() >= 2 and F.battle == null and not done:
-		done = true
-		_report(SV)
-		return _end(fails == 0, "")
-	return t > 260.0 and _end(false, "finished (results %s, kinds %s)" % [str(results), str(kinds)])
+	return t > 380.0 and _end(false, "finished (results %s, kinds %s)" % [str(results), str(kinds)])
 
 func BattleRules_mv(id: int) -> Dictionary:
 	return load("res://scripts/battle_rules.gd").mv(id)
+
+func _count(SV, dex: int) -> int:
+	var c := 0
+	for p in SV.data.get("party", []):
+		if int(p.dex) == dex:
+			c += 1
+	for bx in SV.data.get("boxes", []):
+		for p in bx:
+			if p is Dictionary and int(p.get("dex", 0)) == dex:
+				c += 1
+	return c
 
 func _report(SV) -> void:
 	say(kinds.size() >= 2 and kinds[0] == ("coop_host" if role == "a" else "coop_guest"), "%s: the wild battle was co-op (%s)" % [role, str(kinds)])
@@ -188,6 +231,9 @@ var shot_done := false
 var exp0 := 0
 var hits := [0, 0, 0]
 var had_t := {}
+var thrown := false
+var rattata0 := 0
+var exp_before_catch := 0
 
 func _end(ok: bool, what: String) -> bool:
 	if what != "":

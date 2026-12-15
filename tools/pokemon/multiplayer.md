@@ -107,7 +107,10 @@ numbers finite and inside the map's range, strings short, enums known.
   if they can't); `co_out {mon}` = the guest's Pokémon now out (the host's foe can target it, 45 %, through the guest's
   streamed model); `co_hit` both ways (guest's hits on the foe -> host applies; the foe's hits on the guest -> guest
   applies to its own Pokémon); `co_end {result}` from the host (win -> the guest gets EXP too; caught / run / lose / fled);
-  `co_leave` from the guest. Only the host can catch. The guest's foe follows the host's stream (`b.f`).
+  `co_leave` from the guest. EITHER player can catch it (owner, 15 Dec 2026): a ball that holds sends `co_catch`; the
+  server keeps `catch:<sid>` and the first claim wins (`co_catch_ok` to the catcher, `co_caught {by, name}` to the
+  teammate, `co_catch_no` to a later claim); the teammate's battle ends ("Misty caught Rattata!") and both get EXP; a ball
+  that doesn't hold carries the battle on. The guest's foe follows the host's stream (`b.f`).
 - Trainers: a double battle by splitting the team: the host keeps the even members, `co_start {kind trainer, tr: odd
   members, prize / 2, at}` gives the guest the rest; each fights its half at once against the same trainer (the guest's own
   copy of that NPC if it has one). If the guest can't join, the host gets the whole team back. Beaten flags stay the host's.
