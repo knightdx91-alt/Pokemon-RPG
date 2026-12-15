@@ -2341,3 +2341,7 @@ git works).
   ground.glb, trees / grass / water / shadow cards left out, uint16 dm + 1000); pk_field `roof_at`, `_cam_room` stops short of
   it (not within 1.2 m of you: eaves), and `_place_camera` tilts up (`_c_lift`, 6 degree steps to 80) when a roof would pull
   it in past 70 %. Only Let's Go's own chunks (area01..10, forest). Test: tools/pk_kanto_check_test.gd.
+- Handoff (15 Dec 2026): the owner's list (Johto parts 1-7, Sevii audit, final Kanto check) is done and published as 0.1.40
+  (APK from 63fc5f5). Still open, none started: Sevii hidden items + Trainer Tower floors + Sevii story people; the roof grid
+  for Johto / Sevii chunks (kit-built, needs the kit pieces' heights); Johto's Sinjoh Ruins, Frontier / Pokéathlon games,
+  Safari rules; lge_st_anne and the gs_* songs not checked by ear; the regions after Johto (tools/pokemon/world_plan.json).
