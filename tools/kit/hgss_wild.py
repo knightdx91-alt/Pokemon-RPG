@@ -7,6 +7,8 @@
 
 Version-split slots take HeartGold's. Fishing / headbutt / swarms / Hoenn + Sinnoh radio slots aren't used (no rods,
 no Headbutt, no radio yet). Patch: tools/kit/johto_wild.py.
+Safari Zone areas: files/arc/safari_enc.json (land / surf per time of day; bonus slots from placed objects not used),
+attached by johto_outskirts.py.
 """
 import json
 import os
@@ -14,6 +16,7 @@ import os
 LAND_ODDS = [20, 20, 10, 10, 10, 10, 5, 5, 4, 4, 1, 1]
 SURF_ODDS = [60, 30, 5, 4, 1]
 SMASH_ODDS = [90, 10]
+SAFARI_ODDS = [10] * 10            # the Safari Zone's ten slots, equal odds (OURS: the odds aren't in its file)
 TIMES = ('morn', 'day', 'nite')
 
 
@@ -59,12 +62,19 @@ def tables(enc, spec):
     """One map's encounter entry -> the keys a chunk / floor takes (empty ones left out)."""
     out = {}
     land = (enc or {}).get('land', {}).get('mons', [])
+    if isinstance(land, dict):       # the Safari Zone's own tables (files/arc/safari_enc.json): 10 slots per time of day
+        wt = {t: table(land.get(t, []), SAFARI_ODDS, spec, t) for t in TIMES}
+        if any(wt.values()):
+            out['wild_time'] = wt
+        land = []
     if land:
         wt = {t: table(land, LAND_ODDS, spec, t) for t in TIMES}
         if any(wt.values()):
             out['wild_time'] = wt
     surf = (enc or {}).get('surf', {})
-    if surf.get('mons'):
+    if isinstance(surf.get('mons'), dict):
+        out['surf'] = table(surf['mons'].get('day', []), SAFARI_ODDS, spec)
+    elif surf.get('mons'):
         out['surf'] = table(surf['mons'], SURF_ODDS, spec)
     rs = (enc or {}).get('rock_smash', {})
     if rs.get('mons'):

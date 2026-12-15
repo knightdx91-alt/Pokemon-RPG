@@ -34,6 +34,10 @@ PAIRS = [
     ('mahogany', 'lake_of_rage', 'Route 43', 'the Rocket toll gate in HGSS'),
     ('lake_of_rage', 'mahogany', 'Route 43', ''),
     ('blackthorn', 'route_29', 'Routes 45, 46 (one way down the ledges)', ''),
+    # Johto part 6 (tools/kit/johto_outskirts.py): HGSS's places on their own matrices, reached through their gatehouses
+    ('olivine', 'battle_frontier', 'Route 40 gatehouse, Frontier Access, its gatehouse', ''),
+    ('battle_frontier', 'olivine', 'back through the gatehouses and Route 40', ''),
+    ('goldenrod', 'pokeathlon_dome', 'Route 35, the National Park / Pokéathlon gatehouse', ''),
 ]
 # walks HGSS doesn't allow on foot because its ledges only go down (they must FAIL here)
 # (the search keeps to the listed places, so the long way round through Mt. Mortar and the Ice Path doesn't count)
@@ -58,6 +62,7 @@ GATED = [
     ('new_bark', 'route_26', 'Route 27 + Tohjo Falls (Surf, Waterfall in HGSS)', True),
     ('route_26', 'route_28', 'through the League Reception Gate (Kanto\'s League gate hall); Route 28 needs Surf', True),
     ('route_28', 'route_26', 'back through the League Reception Gate', True),
+    ('cianwood', 'safari_zone_05', 'Route 47 / Cliff Cave (Surf in HGSS), Route 48, the Safari gate and entrance hall', True),
     ('route_28', 'mount_silver', 'Route 28 to Mt. Silver', False),
 ]
 

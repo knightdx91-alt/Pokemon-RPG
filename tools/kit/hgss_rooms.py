@@ -41,6 +41,7 @@ DUNGEONS = [
     (r'^MAP_ILEX_FOREST$', 'forest'),
     (r'^MAP_(SPROUT_TOWER|BELL_TOWER|BURNED_TOWER)', 'tower'),
     (r'^MAP_TOHJO_FALLS', 'cave'),
+    (r'^MAP_EMBEDDED_TOWER_GROUDON', 'cave'),     # Route 47's chamber (Johto part 6; HeartGold's: johto_outskirts.py)
     (r'^MAP_(VIOLET|AZALEA|GOLDENROD|ECRUTEAK|CIANWOOD|OLIVINE|MAHOGANY|BLACKTHORN)_GYM', 'gym'),   # hgss_gyms.py
 ]
 # The land link to Kanto (tools/kit/land_link.py): these maps are in the HGSS *Kanto* extraction (env LINK_EXT); built into
@@ -98,6 +99,12 @@ def matrix_n(hg, n):
     return w, h, alt, struct.unpack_from('<%dH' % n_, d, o)
 
 
+# warps rewritten (map, warp number) -> (destination, its warp number). OURS: the Radio Tower's elevator is a lift whose one
+# door goes wherever you ride it (HGSS warp 4095); it's left out, 5F's lift door goes straight to the Observation Deck and back
+WARP_FIX = {('MAP_GOLDENROD_RADIO_TOWER_5F', 1): ('MAP_GOLDENROD_RADIO_TOWER_OBSERVATION_DECK', 0),
+            ('MAP_GOLDENROD_RADIO_TOWER_OBSERVATION_DECK', 0): ('MAP_GOLDENROD_RADIO_TOWER_5F', 1)}
+
+
 def map_layout(ext, hg, mname, man, beh, code):
     """One HGSS map's cells (its own matrix) + events + wild, in hgss_layout's layout format."""
     info = man[mname]
@@ -123,6 +130,9 @@ def map_layout(ext, hg, mname, man, beh, code):
     for f in os.listdir(os.path.join(hg, 'files/fielddata/eventdata/zone_event')):
         if f.endswith('_%s.json' % code):
             ev = json.load(open(os.path.join(hg, 'files/fielddata/eventdata/zone_event', f)))
+    for (wm, wi), (dest, anchor) in WARP_FIX.items():
+        if wm == mname and wi < len(ev.get('warps', [])):
+            ev['warps'][wi] = dict(ev['warps'][wi], header=dest, anchor=anchor)
     enc = {e['map']: e for e in json.load(open(os.path.join(hg, 'files/fielddata/encountdata/gs_enc_data.json')))['encounters']}
     e = enc.get(code, {})
     return {'tile_m': 1.0, 'cells': cells,
@@ -457,7 +467,9 @@ def build(ext, hg, kit_dir, out, region, mname, man, beh, codes, spec, trainers,
 
 # interiors: HGSS's own room layout (its tiles + its furniture placements) in Let's Go's room materials and furniture
 TEMPLATE = [(r'POKECENTER', 't003pc01'), (r'(POKEMART|MART|DEPT_STORE)', 't003fs01'), (r'GYM', 't003gym'),
-            (r'(ELMS_LAB|_LAB)', 't001r03'), (r'(GATEHOUSE|MAGNET_TRAIN_STATION_1F)', 'gate'), (r'.', 't001r01')]
+            (r'(ELMS_LAB|_LAB)', 't001r03'), (r'(GATEHOUSE|MAGNET_TRAIN_STATION_1F|SAFARI_ZONE_ENTRANCE_INTERIOR)', 'gate'),
+            # big halls (Johto part 6; OURS): the lab's open floor
+            (r'(RADIO_TOWER|BATTLE_TOWER$|BATTLE_FRONTIER_BATTLE_|POKEATHLON_DOME_INTERIOR)', 't001r03'), (r'.', 't001r01')]
 # gatehouses: Let's Go's own two-door gates, by the way HGSS's gate runs (doorways north / south or east / west)
 GATE_NS, GATE_EW = 'r002g02', 'r016g01'
 # HGSS furniture model (bm_room) -> Let's Go furniture pieces (kit_lge --furniture); first match, one of the list by place
@@ -852,7 +864,13 @@ def build_shell_room(ext, hg, kit_dir, out, region, mname, man, beh, codes, trai
 def interior_maps(man):
     """HGSS interiors: maps on their own matrix that aren't dungeons (houses, Centers, Marts, Gyms, labs, gatehouses)."""
     return sorted(n for n, v in man.items() if v.get('matrix') not in (0, None) and not style_of(n)
-                  and not re.search(r'(EMBEDDED_TOWER|SINJOH|UNION$|BATTLE_|SAFARI_ZONE_(?!GATE)|POKEATHLON|RADIO_TOWER_[2-5])', n))
+                  and not re.search(OUTSIDE_RE, n))
+
+
+# not interiors: event-only places (Sinjoh, the Arceus event), the lift and spare Battle Tower / Park rooms, and the outdoor
+# maps johto_outskirts.py puts into the world (the Frontier, its Access, the Pokéathlon Dome's grounds, the Safari Zone)
+OUTSIDE_RE = (r'(SINJOH|EMBEDDED_TOWER_(KYOGRE|RAYQUAZA)|UNION$|WIFI_(MULTI|SINGLE)|RADIO_TOWER_ELEVATOR|BATTLE_TOWER_(ELEVATOR|PARTNER|UNUSED)|BATTLE_PARK|_BATTLE_TOWER_UNUSED|'
+              r'^MAP_BATTLE_FRONTIER$|FRONTIER_ACCESS$|POKEATHLON_DOME$|SAFARI_ZONE_(\d|ENTRANCE_EXTERIOR))')
 
 
 def main():

@@ -43,7 +43,7 @@ def main():
             continue
         ch = json.load(open(p))
         orig = json.dumps(ch, sort_keys=True)
-        t = W.tables(enc.get(names.get(mname, '')), spec)
+        t = W.tables(enc.get(names.get(mname, '')) or L['maps'].get(mname, {}).get('wild'), spec)   # Safari: the layout's own
         apply(ch, t, land_ok=bool(ch.get('wild')))
         if json.dumps(ch, sort_keys=True) != orig:
             json.dump(ch, open(p, 'w'), separators=(',', ':'))

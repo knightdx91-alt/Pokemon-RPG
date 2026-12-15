@@ -2282,5 +2282,18 @@ git works).
   lines from trainers.json, stand-in models, sight 0 = talk to battle, gym theme) give their Badge (`_story_win`). Cianwood's
   shallow water is floor. Dragon's Den shrine: the whole island rect is flattened + unblocked, the house footprint blocks walking.
   Test: tools/pk_gym_test.gd (all 8 Leaders + Falkner's battle -> Zephyr Badge).
+- Johto part 6, the places HGSS keeps on their own map matrices (`tools/kit/johto_outskirts.py <HGSS johto> <pokeheartgold>
+  johto_link.json johto_full.json`, run after land_link.py layout; compose_region / johto_wild / johto_ice then take
+  johto_full.json): the Battle Frontier (3 x 3) + Frontier Access (1 x 2) west of Route 40, the Pokéathlon Dome's grounds
+  (2 x 2) in the north-west, the Safari Zone (its 5 x 4 entrance frame) south of Route 47, as ordinary cells (PLACE, OURS).
+  Their events are moved from their own matrix's frame to world tiles. The Safari frame's six inner slots hold areas 01-06
+  for good (SAFARI_SLOTS: Plains, Meadow, Savannah, Peak, Rocky Beach, Wetland; HGSS lets you arrange them), with HGSS's
+  own Safari tables (files/arc/safari_enc.json, 10 slots a time of day, equal odds OURS; hgss_wild handles the shape); the
+  exterior's dynamic warps go back to the entrance hall. Unnamed models (not in the extraction) are named by what stands
+  there (NAMES): the Frontier's five halls and the Dome = the lab piece for now. Interiors (hgss_rooms: OUTSIDE_RE lists what
+  isn't one): the halls, Battle Tower, Pokéathlon rooms and Radio Tower floors in the lab shell, the Safari hall as a gate;
+  the Radio Tower's lift is left out (WARP_FIX: 5F <-> the Observation Deck). Embedded Tower: HeartGold's chamber (Groudon)
+  only, a cave off Route 47 (OFF_WARPS switches off the other two). Not built: Sinjoh Ruins (the Arceus event), the
+  Frontier's / Pokéathlon's games, Safari rules (balls, bait, steps), the bonus Safari slots from placed objects.
 - Playtest 193 (blackout, no Center), 194 (opening events + one rival / one Oak), 195 (follower). The test marks every
   event done at the start so the other steps aren't interrupted. pk_tour TOUR_MARKS="ev_0030,..." shows a story moment.

@@ -200,6 +200,46 @@ def height(plates, x, z, slope=False):
     return (y, sl) if slope else y
 
 
+_bnames, _bsizes = {}, {}
+
+
+def read_cell(ext, lid, col, row, mname, alt, beh, ts):
+    """One land cell in the layout format: per-tile behaviours / blocked / heights / slopes / textures + its buildings."""
+    attrs, props, plates = land(ext, lid)
+    hs, sls = [], []
+    for j in range(32):
+        for k in range(32):
+            x, z = (k - 15.5) * TILE_UNITS, (j - 15.5) * TILE_UNITS
+            y, sl = height(plates, x, z, slope=True)
+            hs.append(round(y / TILE_UNITS, 3))     # metres (1 tile = 1 m)
+            sls.append([round(sl[0], 3), round(sl[1], 3)])
+    bl = []
+    for mid, pos, rot in props:
+        if mid not in _bnames:
+            p = os.path.join(ext, 'buildings', '%04d.nsbmd' % mid)
+            _bnames[mid] = model_name(p) if os.path.isfile(p) else ''
+            _bsizes[mid] = model_size(p) if os.path.isfile(p) else None
+        bl.append({'model': mid, 'name': _bnames[mid], 'size': _bsizes[mid], 'x': round(pos[0] / TILE_UNITS + 16.0, 3),
+                   'z': round(pos[2] / TILE_UNITS + 16.0, 3), 'y': round(pos[1] / TILE_UNITS, 3), 'rot': round(rot[1], 1)})
+    top, floor = tile_textures(ext, lid, ts) if ts is not None else ([''] * 1024, [''] * 1024)
+    return {'col': col, 'row': row, 'map': mname, 'land': lid, 'alt': alt, 'tex_top': top, 'tex_floor': floor,
+            'beh': [beh.get(a & 0xFF, str(a & 0xFF)) for a in attrs], 'block': [1 if a & 0x8000 else 0 for a in attrs],
+            'h': hs, 'slope': sls, 'buildings': bl}
+
+
+def read_map(hg, mname, code, hid=None, enc=None):
+    """One map's events + wild tables in the layout format."""
+    if enc is None:
+        enc = {e['map']: e for e in json.load(open(os.path.join(hg, 'files/fielddata/encountdata/gs_enc_data.json')))['encounters']}
+    ev = {}
+    for f in glob.glob(os.path.join(hg, 'files/fielddata/eventdata/zone_event/*_%s.json' % code)):
+        ev = json.load(open(f))
+    e = enc.get(code, {})
+    return {'code': code, 'id': hid, 'warps': ev.get('warps', []), 'objects': ev.get('objects', []),
+            'bgs': ev.get('bgs', []), 'coords': ev.get('coords', []),
+            'wild': {k: e[k] for k in ('land', 'surf', 'rock_smash', 'morning', 'day', 'night') if k in e} if e else {}}
+
+
 def main():
     ext, hg, outp = sys.argv[1:4]
     want = set(sys.argv[4:])
@@ -208,7 +248,6 @@ def main():
     w, h, hdr, alt, landids = matrix(hg)
     global TEXSET
     TEXSET = {k: v.get('texset') for k, v in json.load(open(os.path.join(ext, 'MANIFEST.json')))['maps'].items()}
-    bnames, bsizes = {}, {}
     cells, maps_used = [], set()
     for i in range(w * h):
         if landids[i] == 0xFFFF:
@@ -219,41 +258,13 @@ def main():
         lid = landids[i]
         if not os.path.isfile(os.path.join(ext, 'land', '%04d.bin' % lid)):
             continue
-        attrs, props, plates = land(ext, lid)
-        col, row = i % w, i // w
-        hs, sls = [], []
-        for j in range(32):
-            for k in range(32):
-                x, z = (k - 15.5) * TILE_UNITS, (j - 15.5) * TILE_UNITS
-                y, sl = height(plates, x, z, slope=True)
-                hs.append(round(y / TILE_UNITS, 3))     # metres (1 tile = 1 m)
-                sls.append([round(sl[0], 3), round(sl[1], 3)])
-        bl = []
-        for mid, pos, rot in props:
-            if mid not in bnames:
-                p = os.path.join(ext, 'buildings', '%04d.nsbmd' % mid)
-                bnames[mid] = model_name(p) if os.path.isfile(p) else ''
-                bsizes[mid] = model_size(p) if os.path.isfile(p) else None
-            bl.append({'model': mid, 'name': bnames[mid], 'size': bsizes[mid], 'x': round(pos[0] / TILE_UNITS + 16.0, 3),
-                       'z': round(pos[2] / TILE_UNITS + 16.0, 3), 'y': round(pos[1] / TILE_UNITS, 3),
-                       'rot': round(rot[1], 1)})
-        ts = TEXSET.get(mname)
-        top, floor = tile_textures(ext, lid, ts) if ts is not None else ([''] * 1024, [''] * 1024)
-        cells.append({'col': col, 'row': row, 'map': mname, 'land': lid, 'alt': alt[i], 'tex_top': top, 'tex_floor': floor,
-                      'beh': [beh.get(a & 0xFF, str(a & 0xFF)) for a in attrs], 'block': [1 if a & 0x8000 else 0 for a in attrs],
-                      'h': hs, 'slope': sls, 'buildings': bl})
+        cells.append(read_cell(ext, lid, i % w, i // w, mname, alt[i], beh, TEXSET.get(mname)))
         maps_used.add(hdr[i])
     enc = {e['map']: e for e in json.load(open(os.path.join(hg, 'files/fielddata/encountdata/gs_enc_data.json')))['encounters']}
     maps = {}
     for hid in sorted(maps_used):
         mname, code = names.get(hid, ('?', '?'))
-        ev = {}
-        for f in glob.glob(os.path.join(hg, 'files/fielddata/eventdata/zone_event/*_%s.json' % code)):
-            ev = json.load(open(f))
-        e = enc.get(code, {})
-        maps[mname] = {'code': code, 'id': hid, 'warps': ev.get('warps', []), 'objects': ev.get('objects', []),
-                       'bgs': ev.get('bgs', []), 'coords': ev.get('coords', []),
-                       'wild': {k: e[k] for k in ('land', 'surf', 'rock_smash', 'morning', 'day', 'night') if k in e} if e else {}}
+        maps[mname] = read_map(hg, mname, code, hid, enc)
     os.makedirs(os.path.dirname(os.path.abspath(outp)), exist_ok=True)
     json.dump({'tile_m': 1.0, 'cells': cells, 'maps': maps}, open(outp, 'w'), separators=(',', ':'))
     print(len(cells), 'cells,', len(maps), 'maps ->', outp)

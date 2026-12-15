@@ -1576,8 +1576,11 @@ def main():
         # wild Pokémon (HGSS's land slots, day species; weights = HGSS's slot odds)
         land = m.get('wild', {}).get('land', {})
         odds = [20, 20, 10, 10, 10, 10, 5, 5, 4, 4, 1, 1]
+        lm = land.get('mons', [])
+        if isinstance(lm, dict):                  # the Safari Zone's tables (per time of day, 10 equal slots)
+            lm, odds = lm.get('day', []), hgss_wild.SAFARI_ODDS
         tab = {}
-        for i, s in enumerate(land.get('mons', [])):
+        for i, s in enumerate(lm):
             sp = s['species'].get('day') if isinstance(s['species'], dict) else s['species']
             if isinstance(sp, dict):
                 sp = sp.get('HEARTGOLD')              # version slots: HeartGold's
