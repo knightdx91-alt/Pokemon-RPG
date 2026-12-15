@@ -51,6 +51,8 @@ CAVE_FLOOR = 'grd007_r004d01'
 # the relief look per kind of dungeon: Let's Go room whose materials it borrows, {role: (its material, our name)}, the
 # relief's shape (compose_region Region._relief_fields). OURS: which Let's Go place stands in for each.
 ICE_RE = r'^MAP_(ICE_PATH|.*ICEFALL)'
+ICE = 9                                  # walk value of HGSS's TILE_BEHAVIOR_ICE (pk_field.gd ICE)
+CLIMB = 10                               # walk value of HGSS's ROCK_CLIMB_* walls (pk_field.gd CLIMB)
 LOOKS = {
     'cave': ('r004d01', {'g': ('grd007_r004d01', 'grd007_r004d01'), 'c': ('cliff001_01_r004d01_grd004_01', 'cliff001_01_r004d01_grd004_01'),
                          'r': ('cliff001_01_r004d01_grd004_01', 'cliff001_01_r004d01_grd004_01')},
@@ -119,7 +121,7 @@ def map_layout(ext, hg, mname, man, beh, code):
     e = enc.get(code, {})
     return {'tile_m': 1.0, 'cells': cells,
             'maps': {mname: {'code': code, 'warps': ev.get('warps', []), 'objects': ev.get('objects', []),
-                             'bgs': ev.get('bgs', []), 'wild': {k: e[k] for k in ('land', 'surf') if k in e} if e else {}}}}
+                             'bgs': ev.get('bgs', []), 'wild': {k: e[k] for k in ('land', 'surf', 'rock_smash') if k in e} if e else {}}}}
 
 
 def restyle(L, style):
@@ -137,6 +139,67 @@ def restyle(L, style):
                 c['slope'][i] = [0.0, 0.0]
             else:
                 c['tex_top'][i] = 'road_floor' if style != 'tower' else 'bridge_floor'
+
+
+ISLAND_PIECE = 'town003_bldg_nibi_minka01'     # Pewter's old house: the stand-in for HGSS's shrine (its model isn't
+                                              # in the extraction)
+
+
+def water_islands(L):
+    """HGSS stands some doors on a building in the water (Dragon's Den's shrine): the door tile and the blocked tiles joined
+    to it are drawn over river textures, so they'd come out as water. Those become an island: the building's footprint
+    (blocked, ground) + the open tiles in front of the door (walked on). Returns [{rect (gx0, gz0, gx1, gz1), door (gx, gz),
+    out (dx, dz)}] in the region grid's tiles; L's textures are changed in place."""
+    c0 = min(c['col'] for c in L['cells'])
+    r0 = min(c['row'] for c in L['cells'])
+    at = {}
+    for c in L['cells']:
+        for i in range(1024):
+            at[((c['col'] - c0) * 32 + i % 32, (c['row'] - r0) * 32 + i // 32)] = (c, i)
+
+    def wet(c, i):                               # drawn over water (its floor texture), whatever stands on it
+        return bool(re.match(r'(sea|pond|river|swave|water)', c['tex_floor'][i] or ''))
+
+    def land(t, road):
+        c, i = at[t]
+        c['tex_top'][i] = c['tex_floor'][i] = 'road01'      # flat ground (a rock texture would raise a cave wall)
+    out = []
+    for (gx, gz), (c, i) in list(at.items()):
+        if 'DOOR' not in c['beh'][i] or not wet(c, i):
+            continue
+        foot, q = {(gx, gz)}, [(gx, gz)]
+        while q:
+            x, z = q.pop()
+            for n in ((x + 1, z), (x - 1, z), (x, z + 1), (x, z - 1)):
+                if n in at and n not in foot and abs(n[0] - gx) <= 4 and abs(n[1] - gz) <= 6:
+                    cc, ii = at[n]
+                    if cc['block'][ii] and wet(cc, ii) and \
+                            not any(w in cc['beh'][ii] for w in ('WATER', 'SEA', 'POND', 'RIVER')):
+                        foot.add(n)
+                        q.append(n)
+        front = []
+        for d in ((0, 1), (0, -1), (1, 0), (-1, 0)):
+            n = (gx + d[0], gz + d[1])
+            if n in at and not at[n][0]['block'][at[n][1]] and \
+                    not any(w in at[n][0]['beh'][at[n][1]] for w in ('WATER', 'SEA', 'POND', 'RIVER')):
+                front.append(d)
+        if not front:
+            continue
+        d = front[0]
+        land_t = set()
+        for (x, z) in [(gx + d[0], gz + d[1])]:
+            for k in range(-3, 4):
+                n = (x + k * abs(d[1]), z + k * abs(d[0]))
+                if n in at and not at[n][0]['block'][at[n][1]] and \
+                        not any(w in at[n][0]['beh'][at[n][1]] for w in ('WATER', 'SEA', 'POND', 'RIVER')):
+                    land_t.add(n)
+        for t in foot:
+            land(t, False)                   # still blocked (HGSS's block bit): the building stands there
+        for t in land_t:
+            land(t, True)
+        xs, zs = [t[0] for t in foot], [t[1] for t in foot]
+        out.append({'rect': (min(xs), min(zs), max(xs), max(zs)), 'door': (gx, gz), 'out': d})
+    return out
 
 
 def floor_wild(m, spec):
@@ -185,6 +248,7 @@ def build(ext, hg, kit_dir, out, region, mname, man, beh, codes, spec, trainers,
     if not L['cells']:
         return None
     restyle(L, style)
+    islands = water_islands(L)
     key = '%s/rooms/%s' % (region, mname.lower().replace('map_', ''))
     tmp = tempfile.NamedTemporaryFile('w', suffix='.json', delete=False)
     json.dump(L, tmp)
@@ -196,7 +260,8 @@ def build(ext, hg, kit_dir, out, region, mname, man, beh, codes, spec, trainers,
         # solid rock more than 2 tiles from anything you can stand on isn't drawn: a dark void over the walls (as in Let's
         # Go's caves), and the floors stay small enough for phones
         import scipy.ndimage as nd
-        open_ = (R.cls != 'cliff') & ~np.isnan(R.h)
+        climb_ = np.vectorize(lambda b: 'ROCK_CLIMB' in b)(R.beh)     # Rock Climb walls stay drawn
+        open_ = ((R.cls != 'cliff') | climb_) & ~np.isnan(R.h)
         far = nd.distance_transform_edt(~open_) > 2.0
         R.h[far & (R.cls == 'cliff')] = np.nan
         look = 'tower' if style == 'tower' else 'ice' if re.search(ICE_RE, mname) else 'cave'
@@ -237,6 +302,10 @@ def build(ext, hg, kit_dir, out, region, mname, man, beh, codes, spec, trainers,
                 v = 3
             elif b in C.LEDGE_DIR:
                 v = C.LEDGE_DIR[b]
+            elif b == 'ICE' and not R.block[J, K]:
+                v = ICE                          # Ice Path's ice: you slide (pk_field.gd)
+            elif 'ROCK_CLIMB' in b:
+                v = CLIMB                        # Rock Climb walls: walked by a party Pokémon that can climb (pk_field.gd)
             elif cl in ('cliff', 'tree') or (R.block[J, K] and 'WARP' not in b and 'LADDER' not in b):
                 v = 0
             walk[J * S:(J + 1) * S, K * S:(K + 1) * S] = v
@@ -301,9 +370,24 @@ def build(ext, hg, kit_dir, out, region, mname, man, beh, codes, spec, trainers,
              lambda x_, z_: (lambda t_: t_ if 0 <= t_[0] < R.W and 0 <= t_[1] < R.H else None)(R.wtile(x_, z_)),
              R.tpos, R.height, region, fo, skipped)
     if fo:
-        mats.update(FO.shared(out, region, os.path.join(kit_dir, 'item_ball.glb')))
+        mats.update(FO.shared(out, region, os.path.join(kit_dir, 'kit', 'item_ball.glb')))
     if skipped:
         print('  %s: items left out (not in the game): %s' % (mname, ', '.join(skipped)))
+    for isl in islands:                          # a stand-in building on each door island (Dragon's Den's shrine)
+        rel, tm = R.use_piece(ISLAND_PIECE)
+        mats.update(tm)
+        pc = R.pieces[ISLAND_PIECE]
+        (fx0, fz0, fx1, fz1), (dx, dz), (ox_, oz_) = isl['rect'], isl['door'], isl['out']
+        rot = math.degrees(math.atan2(ox_, oz_)) % 360.0           # Let's Go fronts face +z
+        kw, kdp = (pc['size'][2], pc['size'][0]) if round(rot / 90) % 2 else (pc['size'][0], pc['size'][2])
+        sc = max(0.6, min(1.3, (fx1 - fx0 + 1) / kw, (fz1 - fz0 + 1) / kdp))
+        kd = pc.get('door') or [0.0, pc['size'][2] / 2]
+        c_, s_ = math.cos(math.radians(rot)), math.sin(math.radians(rot))
+        rdx, rdz = kd[0] * sc * c_ + kd[1] * sc * s_, -kd[0] * sc * s_ + kd[1] * sc * c_
+        ex, ez = R.tpos(dx + 0.5 + 0.5 * ox_, dz + 0.5 + 0.5 * oz_)
+        px, pz = ex - rdx, ez - rdz
+        fo.setdefault('decor', []).append({'file': rel, 'at': [round(px, 2), round(R.height(ex, ez), 2), round(pz, 2)],
+                                           'rot': round(rot, 1), 'model': ISLAND_PIECE, 'scale': round(sc, 3)})
     rm = {'name': key.split('/')[-1], 'interior': True, 'pieces': pieces, 'doors': doors, 'decor': fo.get('decor', []),
           'items': fo.get('items', []), 'rocks': fo.get('rocks', []), 'smash': fo.get('smash', []), 'people': people,
           'spots': [], 'signs': [], 'instances': inst, 'cave': style in ('cave', 'dark'), 'dark': style == 'dark',

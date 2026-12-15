@@ -37,6 +37,7 @@ Wayfarer's size code uses; the individual's size roll is ignored so a species ei
 | Strong Push (shift / smash a boulder) | Fighting, Rock or Ground type | 0.5 m or more |
 | Rock Smash (break a small rock; Johto: HGSS's breakrocks) | Fighting, Rock, Ground or Steel type (or the partner) | any |
 | Light Up (light a dark cave) | Electric, Fire or Fairy type | any |
+| Climb (Johto: HGSS's Rock Climb walls, walked up and down; not a Let's Go technique, so not the partner) | Rock, Ground or Fighting type | 1.0 m or more |
 | Sea Skim (ride on water) | Water type | 1.0 m or more |
 | Sky Dash (fly) | Flying type, 1.2 m or more; or a Dragon type 2.0 m or more (Dragonite, Gyarados' line isn't Dragon) | as stated |
 | Ride on land | any type that isn't only at home in water | 1.2 m or more |

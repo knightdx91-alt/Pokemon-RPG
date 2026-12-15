@@ -689,7 +689,15 @@ func walkable(x: float, z: float) -> bool:
 
 ## Walk-grid values: 1 ground, 2 ledge, 3 water, 4 shore (tools/lge_field.py walk_grid). On foot only 1; on Sea Skim 3 / 4.
 func _can_stand(v: int) -> bool:
-	return v == 1 if not surfing else (v == 3 or v == 4)
+	if surfing:
+		return v == 3 or v == 4
+	return v == 1 or v == ICE or (v == CLIMB and _climb_ok)
+
+## HGSS's Rock Climb walls (walk value 10, tools/kit/hgss_rooms.py / compose_region.py): walked up and down while a party
+## Pokémon can climb (PkAbilities "climb"; checked twice a second, walkable() runs too often to ask each time).
+const CLIMB := 10
+var _climb_ok := false
+var _climb_t := 0.0
 
 func height_at(x: float, z: float) -> float:
 	for id in chunks:
@@ -938,8 +946,14 @@ func _physics_process(dt: float) -> void:
 		_go(String(ab[0]), ab[1], 0.0)
 		return
 	_push_cd = maxf(0.0, _push_cd - dt)
+	_climb_t -= dt
+	if _climb_t <= 0.0:
+		_climb_t = 0.5
+		_climb_ok = not PkAbilities.who("climb").is_empty()
 	var v := TouchControls.vector() if not _busy and not _hopping and not piloting() else Vector2.ZERO
-	if _hopping:
+	if _slide_to != Vector3.INF:
+		_slide_step(dt)
+	elif _hopping:
 		pass
 	elif v.length() > 0.1 and not _fading:
 		var run := TouchControls.running()
@@ -950,12 +964,16 @@ func _physics_process(dt: float) -> void:
 		if surfing and not _skim_busy and _cell_val(pos.x + dir.x * 0.6, pos.z + dir.z * 0.6) == 1:
 			_skim_off(dir)
 		var moved := false
-		if walkable(pos.x + step.x, pos.z):
+		if not surfing and _ice_start(dir):
+			step = Vector3.ZERO
+		elif walkable(pos.x + step.x, pos.z):
 			pos.x += step.x
 			moved = true
-		if walkable(pos.x, pos.z + step.z):
+		if step != Vector3.ZERO and walkable(pos.x, pos.z + step.z):
 			pos.z += step.z
 			moved = moved or absf(step.z) > 0.0
+		if _slide_to != Vector3.INF:
+			moved = true
 		if _push_on.has(key) and not walkable(pos.x + dir.x * 0.25, pos.z + dir.z * 0.25):
 			var rk := _rock_ahead()
 			if not rk.is_empty():
@@ -3023,6 +3041,73 @@ func roll_motion(dir: Vector3, dist: float) -> void:
 	_play("idle")
 
 const ROLL_TIME := 0.7
+
+# --- ice (HGSS's Ice Path: TILE_BEHAVIOR_ICE = walk value 9, written by tools/kit/hgss_rooms.py / johto_ice.py): stepping
+# onto ice sends you sliding straight on, one HGSS tile (1 m) at a time on the tile line, until the next tile is ground
+# (you stop on it) or a wall / rock (you stop before it). The way is the stick's main direction; the speed is OURS. ------
+
+const ICE := 9
+const SLIDE_SPEED := 5.0
+var _slide_to := Vector3.INF
+var _slide_dir := Vector3.ZERO
+var slides := 0                     # tests: slides started
+var slide_ends: Array = []          # tests: where each slide stopped
+
+func _tile_mid(x: float, z: float) -> Vector2:
+	for id in chunks:
+		var c: Dictionary = chunks[id]
+		if _cell(c, x, z) >= 0:
+			var o: Vector2 = c.wo
+			return Vector2(o.x + floor(x - o.x) + 0.5, o.y + floor(z - o.y) + 0.5)
+	return Vector2(floor(x) + 0.5, floor(z) + 0.5)
+
+## Called when you push `dir` on foot: starts a slide when the tile you're on or the next one is ice. True = sliding.
+func _ice_start(dir: Vector3) -> bool:
+	var ax := Vector3(signf(dir.x), 0, 0) if absf(dir.x) >= absf(dir.z) else Vector3(0, 0, signf(dir.z))
+	var here := _tile_mid(pos.x, pos.z)
+	var on_ice := _cell_val(here.x, here.y) == ICE
+	var nxt := here + Vector2(ax.x, ax.z)
+	if not on_ice and _cell_val(nxt.x, nxt.y) != ICE:
+		return false
+	if not on_ice:
+		# step onto the ice only once you're at the edge of your tile, so you don't jump a tile ahead
+		var edge := (Vector2(pos.x, pos.z) - here).dot(Vector2(ax.x, ax.z))
+		if edge < 0.3 or not walkable(nxt.x, nxt.y):
+			return false
+	var t := here
+	while true:
+		var n2 := t + Vector2(ax.x, ax.z)
+		if not walkable(n2.x, n2.y):
+			break                                # a wall: stop before it
+		t = n2
+		if _cell_val(t.x, t.y) != ICE:
+			break                                # ground: stop on it
+		if t.distance_to(here) > 64.0:
+			break
+	if t == here:
+		return false
+	_slide_dir = ax
+	_slide_to = Vector3(t.x, 0, t.y)
+	pos.x = here.x if ax.x == 0.0 else pos.x     # onto the tile line
+	pos.z = here.y if ax.z == 0.0 else pos.z
+	heading = atan2(ax.x, ax.z)
+	slides += 1
+	_play("idle")
+	return true
+
+func _slide_step(dt: float) -> void:
+	var to := Vector2(_slide_to.x - pos.x, _slide_to.z - pos.z)
+	var d := minf(SLIDE_SPEED * dt, to.length())
+	if to.length() > 0.001:
+		var m := to.normalized() * d
+		pos.x += m.x
+		pos.z += m.y
+	if to.length() - d < 0.001:
+		pos.x = _slide_to.x
+		pos.z = _slide_to.z
+		slide_ends.append(Vector3(pos.x, 0, pos.z))
+		_slide_to = Vector3.INF
+		_slide_dir = Vector3.ZERO
 
 func _wild_meet(w: Dictionary) -> void:
 	if battle != null:

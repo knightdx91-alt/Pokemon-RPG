@@ -113,17 +113,17 @@ def load(assets, region):
     links = sorted({d['dest'] for _, d in doors if d.get('region')})
     rooms = [r for r in index.get('rooms', []) + links if os.path.exists(os.path.join(assets, r, 'map.json'))]
     maps = {r: json.load(open(os.path.join(assets, r, 'map.json'))) for r in rooms}
-    row_h, col, top = 0, 0, G.shape[0] + 8
+    row_h, col, top = 0, 0, (G.shape[0] + 8 + 3) // 4 * 4    # rooms on 4-cell (1 m tile) lines: ice slides
     blocks = []
     for r in rooms:
         w = maps[r]['walk']
         if w.get('cell', 0.25) != 1 / n:
             continue
         if col + w['w'] > 4096:
-            col, top, row_h = 0, top + row_h + 8, 0
+            col, top, row_h = 0, (top + row_h + 8 + 3) // 4 * 4, 0
         blocks.append((r, w, top, col))
         place[r] = (w['origin'][0] - col / n, w['origin'][1] - top / n, top, col)
-        col += w['w'] + 8
+        col += (w['w'] + 8 + 3) // 4 * 4
         row_h = max(row_h, w['h'])
     H = max(G.shape[0], top + row_h)
     W = max(G.shape[1], 4096)
@@ -184,13 +184,31 @@ def search(G, starts, door_at, door_cells, surf=False):
                     jj, kk = jj + dj, kk + dk
                 if not (0 <= jj < H and 0 <= kk < W) or (G[jj, kk] != 1 and not (surf and G[jj, kk] in (3, 4))):
                     continue
-            elif v != 1 and not (surf and v in (3, 4)):
+            elif v == ICE:
+                # Ice Path: slide on until ground (stop on it) or a wall (stop before it), on the 1 m tile's middle
+                # line as pk_field does (rooms sit on 4-cell lines in this grid)
+                if dk:
+                    jj = jj // 4 * 4 + 2
+                else:
+                    kk = kk // 4 * 4 + 2
+                if G[jj, kk] not in (1, ICE):
+                    continue
+                while G[jj, kk] == ICE:
+                    nj, nk = jj + dj, kk + dk
+                    if not (0 <= nj < H and 0 <= nk < W) or G[nj, nk] not in (1, ICE):
+                        break
+                    jj, kk = nj, nk
+            elif v != 1 and v != CLIMB and not (surf and v in (3, 4)):
                 continue
             if not seen[jj, kk]:
                 seen[jj, kk] = True
                 par[(jj, kk)] = (j, k)
                 q.append((jj, kk))
     return seen, par
+
+
+ICE = 9                                  # walk value of ice (hgss_rooms.py)
+CLIMB = 10                               # Rock Climb walls: counted as climbable (a Rock / Ground / Fighting Pokémon)
 
 
 def main():

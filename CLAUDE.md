@@ -2257,5 +2257,20 @@ git works).
   sunk 0.2 x height, up again for the battle; gone when you land) and skimming into one fights it on the water; a smashed
   rock rolls the map's rate (`_smash_encounter`, static `smash_always` for tests). Fishing, Headbutt, swarms and the radio
   slots aren't used. Test: tools/pk_wild_test.gd (7 checks).
+- Johto part 4, ice / climbing / links: walk value 9 = HGSS's ice (Ice Path), 10 = Rock Climb walls (Mt. Silver's cave, Mt.
+  Mortar, 29 outdoor tiles); hgss_rooms / compose_region write them, `tools/kit/johto_ice.py <pk/v1> <HGSS johto> <pokeheartgold>
+  <kit> [<layout.json>]` patches a built Johto. pk_field: pushing onto ice slides you on the 1 m tile line until ground (you
+  stop on it) or a wall / rock (you stop before it), steering ignored (`_ice_start`, `_slide_step`, SLIDE_SPEED OURS); Ice
+  Path B2F's boulders (always placed) are the stoppers HGSS drops through B1F's holes. Climb walls are walkable while a
+  party Pokémon qualifies for "climb" (Rock / Ground / Fighting, 1 m+, not the partner; `_climb_ok` twice a second).
+  route_check slides on tile lines (rooms sit on 4-cell lines in its grid) and counts climb walls as walkable; run it with
+  OBJECTS=1 for Ice Path (the boulders). compose_region `tile_class`: rock walls / cave mouths / beaches over a sea floor
+  texture are land (Route 41's Whirl Islands were drawn as sea, their doors in open water; 47 cells change), and HGSS's
+  WHIRLPOOL tiles are open water for Sea Skim (Dragon's Den's shrine basin is behind one). Rock Climb walls stay drawn in
+  caves (the "solid rock far from open ground" cut skips them: long climb walls run through it). hgss_rooms
+  `water_islands`: a dungeon door over river textures (Dragon's Den's shrine) gets an island + Pewter's old house as the
+  shrine (HGSS's shrine model isn't in the extraction); `tools/kit/johto_den.py` rebuilds one built floor in place keeping
+  its doors. Test: tools/pk_ice_test.gd (6 checks). Not reachable yet (part 6 / events): Ruins of Alph hidden rooms, the
+  Radio Tower, Frontier, Pokéathlon, Safari Zone, Embedded Tower, Sinjoh; Elm's lab 2F / Goldenrod station 2F (unused warps).
 - Playtest 193 (blackout, no Center), 194 (opening events + one rival / one Oak), 195 (follower). The test marks every
   event done at the start so the other steps aren't interrupted. pk_tour TOUR_MARKS="ev_0030,..." shows a story moment.

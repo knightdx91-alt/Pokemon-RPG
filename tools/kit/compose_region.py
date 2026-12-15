@@ -197,8 +197,15 @@ def _fan(poly):
 
 def tile_class(top, floor, beh):
     t, f, b = top or '', floor or '', beh or ''
+    if 'WHIRLPOOL' in b:
+        return 'water'      # HGSS's whirlpools (Whirlpool move): open water for Sea Skim here (no move gates)
     if t.startswith('bridge'):
         return 'path'       # a bridge drawn into the land model over a river (Blackthorn's south exit): walked on
+    if not any(w in b for w in ('WATER', 'SEA', 'POND', 'RIVER', 'WATERFALL')) and \
+            re.match(r'(sea|pond|river|swave|water)', f) and re.match(r'(wall|cliff|rock|cave|beach|sand)', t):
+        # rock walls / cave mouths / beaches HGSS draws over a sea floor texture are land: the Whirl Islands on Route 41
+        # (their cave doors stood in open water), sea rocks off Route 27, Blackthorn's cliffs
+        f = t
     if 'WATER' in b or 'SEA' in b or 'POND' in b or 'RIVER' in b or 'WATERFALL' in b \
             or (re.match(r'(sea|pond|river|swave|water)', f) and not re.match(r'(road|grass|tree)', t)):
         # (a road / grass / tree top over a pond floor texture is land: Route 44's road off its bridge)
@@ -1303,7 +1310,7 @@ def main():
     R.moved = []
     R.off_water, R.swim_land = [], []
     R.fo_skipped = []
-    R.fo_mats = FO.shared(out, name, os.path.join(kit_dir, 'item_ball.glb'))
+    R.fo_mats = FO.shared(out, name, os.path.join(kit_dir, 'kit', 'item_ball.glb'))
     print('trees planted:', len(R.trees))
     for cell in R.L['cells']:
         mname = cell['map']
@@ -1341,6 +1348,8 @@ def main():
                     v = 3
                 elif b in LEDGE_DIR:
                     v = LEDGE_DIR[b]         # a one-way ledge (5-8 = the way it hops)
+                elif 'ROCK_CLIMB' in b:
+                    v = 10                   # HGSS's Rock Climb wall (pk_field.gd CLIMB)
                 elif 'JUMP' in b:
                     v = 2
                 elif cl == 'tree':
