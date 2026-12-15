@@ -954,6 +954,9 @@ func _process(dt: float) -> bool:
 						Input.action_release(a)
 					var done: bool = note.jwi >= pts.size()
 					say(done and String(note.jwseen[-1]).begins_with("route_30"), "Johto on foot: New Bark -> Route 29 -> Cherrygrove -> Route 30 (%d of %d waypoints, through %s; stopped at %s)" % [note.jwi, pts.size(), " > ".join(note.jwseen), str(F.pos)])
+					F.update_music()
+					var mus: String = String(root.get_node("Music").current)
+					say(mus == "gs_r_1_30", "...and Route 30 plays HeartGold's own Route 30 song (%s)" % mus)
 					scr.quiet = false
 					scr.start = {"gender": "boy", "map": "world", "region": "world"}
 					reload_current_scene()

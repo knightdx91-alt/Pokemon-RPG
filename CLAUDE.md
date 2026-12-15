@@ -2301,5 +2301,19 @@ git works).
   region-wide random stream re-shuffled every tree whenever a tree tile was added; re-planted once in this release), and
   hgss_rooms builds part 6's interiors after the older ones (PART6_RE) and gives the left-out Radio Tower lift its turn, so
   the house shells handed out in turn keep going to the same houses. Check a rebuild against the published manifest.
+- Johto part 7: (1) music = HGSS's own: each map header's song (pokeheartgold src/data/map_headers.h, `tools/kit/hgss_music.py`
+  song_of: SEQ_GS_T_WAKABA -> "gs_t_wakaba"; no Johto map has a different night song) is what compose_region gives chunks,
+  Let's Go room copies and HGSS-built rooms; `python3 tools/kit/hgss_music.py <HeartGold rom> <pokeheartgold> <assets> johto`
+  (after compose) renders the gs_* songs the index uses with tools/sdat_render.py into <assets>/music/ (52 songs, 35 MB; ROM
+  from Drive 1hvHYAXor7UuDIXEUIt55j4FLNEc7rWuP into /tmp, `pip install ndspy`); Music.gd fetches "gs_*" from the app's
+  assets like "lge_*". Headers with SEQ_DUMMY / silence keep the Let's Go fallback (SONGS). Not checked by ear.
+  (2) Town decor Let's Go has no single piece for, borrowed from Scarlet (kit_borrow.py, fitted to the HGSS model's height by
+  `fit` + borrowed.json `size`): Goldenrod's street lights = Cabo Poco's lamp post, Violet's / Ecruteak's stone lanterns =
+  Kitakami's sllantern01, Goldenrod's flags = base_flag01 (plain white cloth), Olivine's flag lines = bunting
+  (a_w09_colorfulflag01), Azalea's firewood, Olivine's yachts (far_yacht01); Olivine's benches = Let's Go's town004 bench.
+  Still missing: Azalea's well, the Ruins' shrines, Cianwood's drying racks, smoke, Ecruteak's bridges as models.
+  (3) The blue triangle by Cianwood's rocks: overworld relief tiles (ground_r.glb) now have a flat underlay in the flat
+  ground mesh, 8 cm below the lowest relief point round the tile and 15 cm wider, so a seam shows rock, not the sea plane.
+  Leaning cliff-wall columns also get end caps.
 - Playtest 193 (blackout, no Center), 194 (opening events + one rival / one Oak), 195 (follower). The test marks every
   event done at the start so the other steps aren't interrupted. pk_tour TOUR_MARKS="ev_0030,..." shows a story moment.

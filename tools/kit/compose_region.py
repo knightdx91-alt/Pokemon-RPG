@@ -44,6 +44,7 @@ sys.path.insert(0, HERE)
 from sv_model import Glb     # noqa: E402
 import field_objects as FO   # noqa: E402  (Johto part 2: item balls, hidden items, Cut trees, boulders)
 import hgss_wild  # noqa: E402  (Johto part 3: time-of-day, Surf and Rock Smash tables)
+import hgss_music  # noqa: E402  (Johto part 7: each map's own HGSS song)
 
 CELL = 32                     # tiles a layout cell
 STEP = 0.6                    # height difference (m) up to which neighbouring tiles share a corner (else a wall)
@@ -70,13 +71,21 @@ RULES = [
      ['town001_masaratown_house_labo']),
     # HGSS's sign models at its sign spots: board_a = a town's name board, board_b (and the rest) = a post sign; Let's Go's
     # own town / post signs, at their own size, facing the way HGSS's face (south, where they are read from)
+    (r'^as_bench$', ['town004_bench01']),            # Olivine's benches: Let's Go's own (Johto part 7)
     (r'^board_a', ['town002_signboard_town']),
     (r'^board_', ['town002_signboard02', 'town002_signboard04']),
 ]
 DECOR_SKIP = r'(kokage$|^msg_|^msp_|^wind$)'      # tree-shadow planes, editor markers, New Bark's 47 m wind overlay
 SKIP = r'(_door\d*_?$|^p_door$|_door$)'          # HGSS door models: the kit buildings carry their own doors
 # HGSS model -> a borrowed piece (tools/kit/kit_borrow.py, <kit>/kit/borrowed.json)
-BORROW_RULES = [(r'^wk_sp1$', 'sv_windmill04')]        # New Bark's wind turbines: Scarlet's
+BORROW_RULES = [(r'^wk_sp1$', 'sv_windmill04'),        # New Bark's wind turbines: Scarlet's
+                # Johto part 7: town decor (tools/kit/kit_borrow.py; fitted to the HGSS model's height, turned as HGSS turns it)
+                (r'^ko_light$', 'sv_lamp01'),            # Goldenrod's street lights: Cabo Poco's lamp post
+                (r'^(kk_tourou|en_light)$', 'sv_stonelantern01'),   # Violet's / Ecruteak's stone lanterns: Kitakami's
+                (r'^ko_flag$', 'sv_flag01'),             # Goldenrod's flags
+                (r'^as_hata$', 'sv_bunting01'),          # Olivine's lines of flags: a string of bunting
+                (r'^hw_maki$', 'sv_firewood01'),         # Azalea's firewood piles
+                (r'^as_yacht$', 'sv_yacht01')]           # Olivine's yachts
 BORROW_SCALE = {'sv_windmill04': 0.105}   # 5.4 m with the hub at 3.9 m: above a 4.2 m house's eaves, not towering (OURS)
 TREE = 'road009_tree006'
 TREE_SCALE = 1.1              # Let's Go's round 2.2 m tree on an HGSS 2 x 2 tile tree (only when no single trees are in the kit)
@@ -119,7 +128,7 @@ PEOPLE = [
 ]
 STORY_SPRITES = ('SPRITE_POKE', 'SPRITE_BALL', 'SPRITE_TSURE', 'SPRITE_OBJ', 'SPRITE_VAR', 'SPRITE_FOLLOWER', 'SPRITE_GSRIVEL',
                  'SPRITE_DOCTOR', 'SPRITE_GSMAMA', 'SPRITE_TREE', 'SPRITE_MONSTARBALL', 'SPRITE_BONGURI')
-# Let's Go songs for HGSS's places (OURS: by feel, the town's size and mood): towns, then routes by stretch
+# Let's Go songs for HGSS's places whose header has no song of its own (hgss_music.song_of first; OURS: by feel)
 SONGS = {'NEW_BARK': 'lge_masara', 'CHERRYGROVE': 'lge_tokiwa', 'VIOLET': 'lge_nibi', 'AZALEA': 'lge_shion',
          'GOLDENROD': 'lge_tamamushi', 'ECRUTEAK': 'lge_shion', 'OLIVINE': 'lge_kuchiba', 'CIANWOOD': 'lge_kuchiba',
          'MAHOGANY': 'lge_tokiwa', 'BLACKTHORN': 'lge_nibi', 'LAKE_OF_RAGE': 'lge_road4', 'RUINS_OF_ALPH': 'lge_road2',
@@ -751,7 +760,24 @@ class Region:
         gx0, gz0 = (cell['col'] - self.c0) * CELL, (cell['row'] - self.r0) * CELL
         for j in range(gz0, gz0 + CELL):
             for k in range(gx0, gx0 + CELL):
-                if np.isnan(self.h[j, k]) or (skip_t is not None and skip_t[j, k]):
+                if np.isnan(self.h[j, k]):
+                    continue
+                if skip_t is not None and skip_t[j, k]:
+                    # drawn by the relief (ground_r.glb); underneath it, a flat floor below the lowest relief point round
+                    # this tile, so a seam in the relief shows ground, not the sea plane far below (the blue triangle
+                    # by Cianwood's rocks, owner 0.1.37)
+                    rv = self._reliefs.get(self.MOUNTAIN.get('look', 'room')) if hasattr(self, '_reliefs') else None
+                    if rv is not None:
+                        f_ = int(round(1 / self.RELIEF))
+                        with np.errstate(all='ignore'):
+                            lo = np.nanmin(rv[0][max(0, j - 1) * f_:(j + 2) * f_ + 1, max(0, k - 1) * f_:(k + 2) * f_ + 1])
+                        if not np.isnan(lo):
+                            x0, z0 = self.tpos(k, j)
+                            y_ = float(lo) - 0.08   # lowest relief / floor point of this tile and its neighbours
+                            e_ = 0.15        # reaching a little under the neighbours: no slit at the tile's edge
+                            buckets[rname].append(([(x0 - e_, y_, z0 - e_), (x0 + 1 + e_, y_, z0 - e_), (x0 + 1 + e_, y_, z0 + 1 + e_),
+                                                    (x0 - e_, y_, z0 + 1 + e_)],
+                                                   r_full, (0, 1, 0)))
                     continue
                 c = self.vcorners[j, k]
                 x0, z0 = self.tpos(k, j)
@@ -844,6 +870,14 @@ class Region:
                         for r in (0, 1):
                             Q = [pts[0][r], pts[1][r], pts[1][r + 1], pts[0][r + 1]]
                             buckets[cname].append((Q, c_empty, nrm))
+                        # the run's ends: a triangle closing the side of the leaning face down to the ground under its
+                        # top corner (an open end showed the sea plane through the gap, Cianwood's rocks, owner 0.1.37)
+                        ex, ez = P[b][0] - P[a][0], P[b][2] - P[a][2]
+                        el = math.hypot(ex, ez) or 1.0
+                        for end, sg in ((0, -1.0) if col == 0 else (1, 1.0),):
+                            top, mid_, foot = pts[end]
+                            ground = (top[0], foot[1], top[2])
+                            buckets[cname].append(([top, mid_, foot, ground], c_empty, (sg * ex / el, 0, sg * ez / el)))
                 # outer corners between two leaning faces: a wedge closing the gap
                 for n1, n2, ci in (((0, 0, -1), (1, 0, 0), 1), ((1, 0, 0), (0, 0, 1), 2), ((0, 0, 1), (-1, 0, 0), 3),
                                    ((-1, 0, 0), (0, 0, -1), 0)):
@@ -1199,7 +1233,9 @@ def main():
         m['people'] = [p for p in m.get('people', []) if p.get('action')]          # the staff stay (nurse, clerk)
         m['template'] = tpl
         rooms[dest] = (key, m)
-        if 'pc0' in tpl:
+        if hgss_music.song_of(hg, dest):
+            index['songs'][key] = hgss_music.song_of(hg, dest)     # HGSS's own song for that room
+        elif 'pc0' in tpl:
             index['songs'][key] = 'lge_pokecen'
         elif tpl == 't001r03':
             index['songs'][key] = 'lge_labo'
@@ -1215,7 +1251,7 @@ def main():
         m['_exits'] = b['exits']
         m['_built'] = True
         rooms[dest] = (b['key'], m)
-        index['songs'][b['key']] = b['song']
+        index['songs'][b['key']] = hgss_music.song_of(hg, dest) or b['song']
     for dest, b in built.items():
         if b['key'] not in index['rooms']:
             index['rooms'].append(b['key'])      # inner floors (reached from other built floors)
@@ -1430,9 +1466,12 @@ def main():
                 brel = '%s/%s' % (name, bo['glb'])
                 os.makedirs(os.path.dirname(os.path.join(out, brel)), exist_ok=True)
                 shutil.copy(os.path.join(R.kit_dir, bo['glb']), os.path.join(out, brel))
+                sc_ = BORROW_SCALE.get(bw, bo.get('scale', 1.0))
+                if bo.get('fit') and bo.get('size') and b.get('size'):
+                    sc_ = round(b['size'][1] / max(bo['size'][1], 0.01), 3)     # HGSS's own height
                 d = {'file': brel, 'at': [round(bx, 2), round(R.height(bx, bz), 2), round(bz, 2)],
-                     'rot': 0.0, 'model': bw, 'own': True,
-                     'scale': BORROW_SCALE.get(bw, bo.get('scale', 1.0))}
+                     'rot': round(-float(b.get('rot', 0.0)), 1) if bo.get('fit') else 0.0, 'model': bw, 'own': True,
+                     'scale': sc_}
                 if bo.get('spin'):
                     d['spin'] = bo['spin']
                 ch['decor'].append(d)
@@ -1697,7 +1736,7 @@ def main():
         json.dump(ch, open(os.path.join(cdir, 'chunk.json'), 'w'), separators=(',', ':'))
         index['chunks'][cid] = {'area': 'area_' + name, 'bounds': ch['bounds'], 'walk': ch['bounds'],
                                 'doors': [d['dest'] for d in ch['doors']]}
-        song = next((v for k, v in SONGS.items() if k in mname), None)
+        song = hgss_music.song_of(hg, mname) or next((v for k, v in SONGS.items() if k in mname), None)
         if song:
             index['songs'][cid] = song
         print('%s: %d trees, %d grass, %d buildings, %d doors, %d people, %d signs' % (
