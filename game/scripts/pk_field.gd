@@ -694,6 +694,34 @@ func walkable(x: float, z: float) -> bool:
 			return true
 	return false
 
+## The points a scripted walk goes through from `from` to `to` on the loaded walk grids (PkPath: AStar, never through a
+## wall, ending on open floor joined to where you stand). Placed things (uncut trees, boulders, unbroken rocks) block too.
+func walk_path(from: Vector3, to: Vector3) -> PackedVector3Array:
+	var grids: Array = []
+	for id in chunks:
+		if (chunks[id] as Dictionary).has("walk"):
+			grids.append(chunks[id])
+	return PkPath.find(grids, from, to, pos, _placed_block)
+
+func snap_spot(p: Vector3) -> Vector3:
+	var grids: Array = []
+	for id in chunks:
+		if (chunks[id] as Dictionary).has("walk"):
+			grids.append(chunks[id])
+	return PkPath.snap(grids, p, pos)
+
+func _placed_block(x: float, z: float) -> bool:
+	for t in _trees:
+		if not t.cut and Vector2(x - t.pos.x, z - t.pos.z).length() < TREE_R:
+			return true
+	for r in _rocks:
+		if absf(x - r.pos.x) < ROCK_HALF and absf(z - r.pos.z) < ROCK_HALF:
+			return true
+	for r in _smash:
+		if not r.broken and Vector2(x - r.pos.x, z - r.pos.z).length() < SMASH_R:
+			return true
+	return false
+
 ## Walk-grid values: 1 ground, 2 ledge, 3 water, 4 shore (tools/lge_field.py walk_grid). On foot only 1; on Sea Skim 3 / 4.
 func _can_stand(v: int) -> bool:
 	if surfing:
@@ -1690,11 +1718,21 @@ func _watch_trainers(dt: float) -> void:
 		var q: Vector3 = n.node.position
 		var to := Vector2(pos.x - q.x, pos.z - q.z)
 		if to.length() > 1.2:
-			var step := to.normalized() * 2.4 * dt
+			if not n.has("path"):              # round furniture / fences, not straight through (PkPath)
+				n["path"] = walk_path(q, pos)
+			var pts: PackedVector3Array = n.path
+			while pts.size() > 1 and Vector2(pts[0].x - q.x, pts[0].z - q.z).length() < 0.08:
+				pts.remove_at(0)
+			n.path = pts
+			var tgt := Vector2(pts[0].x - q.x, pts[0].z - q.z) if not pts.is_empty() else to
+			if tgt.length() < 0.08:
+				tgt = to
+			var step := tgt.normalized() * minf(2.4 * dt, tgt.length())
 			n.node.position = Vector3(q.x + step.x, height_at(q.x + step.x, q.z + step.y), q.z + step.y)
-			n.node.rotation.y = atan2(to.x, to.y)
+			n.node.rotation.y = atan2(tgt.x, tgt.y)
 			_npc_anim(n, "walk")
 			return
+		n.erase("path")
 		_watching = {}
 		_npc_anim(n, "idle")
 		_talk(n)

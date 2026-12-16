@@ -1363,7 +1363,17 @@ func _process(dt: float) -> bool:
 				var scr = load("res://scripts/pk_field.gd")
 				scr.start = {"gender": "boy", "map": "world", "region": "world"}
 				reload_current_scene()
-				next_to(196)
+				next_to(199)
+		199:  # every scripted walk in Kanto's events goes round walls and furniture (PkPath on the walk grid): no step
+			# crosses a blocked cell (tools/pk_walk_check.gd)
+			var wc = load(ProjectSettings.globalize_path("res://").path_join("../tools/pk_walk_check.gd")).new()
+			var r: Dictionary = wc.run(load("res://scripts/pk_assets.gd").dir())
+			say(int(r.fails) == 0 and int(r.walks) > 0, "every story walk stays on open floor (%d walks, %d failed; %d went through something before)" % [r.walks, r.fails, r.straight])
+			if int(r.fails) > 0:
+				for line in r.report:
+					if String(line).begins_with("FAIL"):
+						print(line)
+			next_to(196)
 		196:  # every Kanto story event plays to its end: its marks given, you go there, it starts, its battles are won,
 			# its menus answer the first choice; checked by its done mark (pictures of some on the way)
 			var EV = load("res://scripts/pk_events.gd")

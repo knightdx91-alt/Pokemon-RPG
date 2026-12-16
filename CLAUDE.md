@@ -2354,3 +2354,13 @@ git works).
   (3) Partner riders: CharaBuddyShader = lit Col0Tex + shadow ColSdw0Tex switched by LightTblTex (row 0 r/g/b = shadow /
   mid / highlight weights over N.L); swsh_models puts ColSdw0Tex in the glTF emissive slot (factor 0) + extras lge.sdw and
   lge.lt (lit weight = b + 0.5 g, the half is OURS); PkMaterial.chara -> shader t2 / has_t2 / chara_lt. Eevee was cream.
+- Scripted walks (walk_fix, 16 Dec 2026; owner: the rival walked through the stairwell / a bookshelf): `scripts/pk_path.gd`
+  (PkPath.find / snap / line_open) = AStarGrid2D over the loaded walk grids (1 ground, 9 ice open), box cells on the finest
+  grid's own lines, only floor joined to where you stand (`anchor`; a table's open middle or a fenced pen never counts), keeps
+  CLEAR 0.35 m off walls where there's room (weighted cells + string-pulling that keeps the clearance), retries with a 4x box
+  when the way round leaves the small one. A blocked start / end = the nearest open cell (stairs: the landing first).
+  pk_field `walk_path` / `snap_spot` (+ uncut trees, boulders, rocks); used by PkEvents walk / player / leave, event cast spots
+  (snapped when added) and trainers walking up to you. `tools/pk_walk_check.gd` checks every Kanto event walk (all branches):
+  no step through a blocked cell, start <= 2 m off floor, end <= 2.5 m from its target (3.5 m for leave); run alone with
+  tools/pk_walk_check_test.gd, play test step 199. Before: 64 of 74 walks went straight through something. lge_story `near()`
+  now only picks cells joined to a door or in an open area >= 40 m2 (`joined`): Cerulean's 0475 spot was in a fenced pen.

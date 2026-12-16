@@ -184,10 +184,11 @@ def near(path, x, z, clear=2):
     import math
     m, w, g = walk_grid(path) if path.endswith('/') else walk_grid_file(path)
     ox, oz, c, W, H = w['origin'][0], w['origin'][1], w['cell'], w['w'], w['h']
+    ok = joined(m, w, g)
     best = None
     for j in range(clear, H - clear):
         for i in range(clear, W - clear):
-            if g[j * W + i] != 1:
+            if g[j * W + i] != 1 or not ok[j * W + i]:
                 continue
             if not all(g[(j + b) * W + i + a] == 1 for a in range(-clear, clear + 1) for b in range(-clear, clear + 1)):
                 continue
@@ -196,6 +197,50 @@ def near(path, x, z, clear=2):
             if best is None or d < best[0]:
                 best = (d, px, pz)
     return [round(best[1], 2), 0.0, round(best[2], 2)] if best else [x, 0.0, z]
+
+
+def joined(m, w, g, min_area=40.0):
+    """Cells someone can actually walk to: joined (4 ways) to a door of the map, or part of an open area of at least
+    `min_area` m2. Leaves out pockets the grid draws inside furniture outlines or fenced pens (a story spot there could
+    never be reached: Cerulean's 0475 stood in a pen)."""
+    W, H, c = w['w'], w['h'], w['cell']
+    comp = [0] * (W * H)
+    sizes = [0]
+    for start in range(W * H):
+        if g[start] != 1 or comp[start]:
+            continue
+        cid = len(sizes)
+        sizes.append(0)
+        stack = [start]
+        comp[start] = cid
+        while stack:
+            k = stack.pop()
+            sizes[cid] += 1
+            i, j = k % W, k // W
+            for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                ni, nj = i + a, j + b
+                if 0 <= ni < W and 0 <= nj < H:
+                    n = nj * W + ni
+                    if g[n] == 1 and not comp[n]:
+                        comp[n] = cid
+                        stack.append(n)
+    keep = {cid for cid, n in enumerate(sizes) if cid and n * c * c >= min_area}
+    for d in m.get('doors', []):
+        p = d.get('pos') or []
+        if len(p) < 3:
+            continue
+        ci, cj = int((p[0] - w['origin'][0]) / c), int((p[2] - w['origin'][1]) / c)
+        r = int(2.0 / c) + 1
+        best = None
+        for j in range(max(cj - r, 0), min(cj + r + 1, H)):
+            for i in range(max(ci - r, 0), min(ci + r + 1, W)):
+                if comp[j * W + i]:
+                    dd = (i - ci) ** 2 + (j - cj) ** 2
+                    if best is None or dd < best[0]:
+                        best = (dd, comp[j * W + i])
+        if best:
+            keep.add(best[1])
+    return [comp[k] in keep for k in range(W * H)]
 
 
 def walk_grid_file(fp):

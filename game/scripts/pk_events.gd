@@ -158,6 +158,10 @@ func run(ev: Dictionary) -> void:
 			f._add_person(place, p)
 			if f.people.size() > before:
 				found = f.people[f.people.size() - 1]
+				var hn: Node3D = found.node        # a story spot inside furniture / a counter: the nearest open floor (PkPath)
+				var q: Vector3 = f.snap_spot(hn.position)
+				if Vector2(q.x - hn.position.x, q.z - hn.position.z).length() > 0.01:
+					hn.position = Vector3(q.x, f.height_at(q.x, q.z), q.z)
 		if found != null:
 			_cast[role] = found
 	await _steps(ev.get("steps", []))
@@ -408,14 +412,14 @@ func _walk(n, to: Vector3, speed := 2.4) -> void:
 	f._npc_anim(n, "walk")
 	if n.get("poke", false):
 		(node as PokemonModel).play("field_03" if speed > 3.0 else "field_02")
-	while is_instance_valid(node) and Vector2(node.position.x - to.x, node.position.z - to.z).length() > 0.08:
-		var dt: float = node.get_physics_process_delta_time()
-		var d := Vector2(to.x - node.position.x, to.z - node.position.z)
-		var step := minf(d.length(), speed * dt)
-		var v := d.normalized() * step
-		node.rotation.y = atan2(d.x, d.y)
-		node.position = Vector3(node.position.x + v.x, f.height_at(node.position.x + v.x, node.position.z + v.y) + float(n.get("off", 0.0)), node.position.z + v.y)
-		await f.get_tree().physics_frame
+	for p in f.walk_path(node.position, to):     # round walls and furniture on the walk grid (PkPath), never through
+		while is_instance_valid(node) and Vector2(node.position.x - p.x, node.position.z - p.z).length() > 0.08:
+			var dt: float = node.get_physics_process_delta_time()
+			var d := Vector2(p.x - node.position.x, p.z - node.position.z)
+			var v := d.normalized() * minf(d.length(), speed * dt)
+			node.rotation.y = atan2(d.x, d.y)
+			node.position = Vector3(node.position.x + v.x, f.height_at(node.position.x + v.x, node.position.z + v.y) + float(n.get("off", 0.0)), node.position.z + v.y)
+			await f.get_tree().physics_frame
 	if is_instance_valid(node):
 		f._npc_anim(n, "idle")
 		if n.get("poke", false):
@@ -423,14 +427,15 @@ func _walk(n, to: Vector3, speed := 2.4) -> void:
 
 func _walk_player(to: Vector3) -> void:
 	f._play("walk")
-	while Vector2(f.pos.x - to.x, f.pos.z - to.z).length() > 0.08:
-		var dt: float = f.get_physics_process_delta_time()
-		var d := Vector2(to.x - f.pos.x, to.z - f.pos.z)
-		var v := d.normalized() * minf(d.length(), 2.6 * dt)
-		f.heading = atan2(d.x, d.y)
-		f.pos = Vector3(f.pos.x + v.x, f.height_at(f.pos.x + v.x, f.pos.z + v.y), f.pos.z + v.y)
-		f._arrived = f.pos
-		await f.get_tree().physics_frame
+	for p in f.walk_path(f.pos, to):
+		while Vector2(f.pos.x - p.x, f.pos.z - p.z).length() > 0.08:
+			var dt: float = f.get_physics_process_delta_time()
+			var d := Vector2(p.x - f.pos.x, p.z - f.pos.z)
+			var v := d.normalized() * minf(d.length(), 2.6 * dt)
+			f.heading = atan2(d.x, d.y)
+			f.pos = Vector3(f.pos.x + v.x, f.height_at(f.pos.x + v.x, f.pos.z + v.y), f.pos.z + v.y)
+			f._arrived = f.pos
+			await f.get_tree().physics_frame
 	f._play("idle")
 
 func _battle(n: Dictionary, tr: Dictionary, soft: bool) -> void:
