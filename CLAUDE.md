@@ -2345,3 +2345,12 @@ git works).
   (APK from 63fc5f5). Still open, none started: Sevii hidden items + Trainer Tower floors + Sevii story people; the roof grid
   for Johto / Sevii chunks (kit-built, needs the kit pieces' heights); Johto's Sinjoh Ruins, Frontier / Pokéathlon games,
   Safari rules; lge_st_anne and the gs_* songs not checked by ear; the regions after Johto (tools/pokemon/world_plan.json).
+- Owner fixes (16 Dec 2026, staged owner_fixes): (1) Settings "Wild Pokémon target you" (Save.settings.wild_target, OFF by
+  default): RtBattle.targets_trainer() gates the trainer aiming, the hurt edges and Dodge (Command style: hidden, inert).
+  Test tools/pk_wild_target_test.gd. (2) Cameras: tools/lge_roofs.py also writes every top-level room's map.json "roof";
+  pk_field `_cam_solid` (ground, blocked cell, roof grid past 1.2 m, both battle Pokémon) is used by `_cam_room` and by
+  `_clear_spot` / `_clear_line`, which pick the talk / event camera's spot once per conversation (side, swing +-75, tilt
+  22..65, closer). The indoor field camera tilts over furniture too. Play test 194 now watches the cameras (`_cam_watch`).
+  (3) Partner riders: CharaBuddyShader = lit Col0Tex + shadow ColSdw0Tex switched by LightTblTex (row 0 r/g/b = shadow /
+  mid / highlight weights over N.L); swsh_models puts ColSdw0Tex in the glTF emissive slot (factor 0) + extras lge.sdw and
+  lge.lt (lit weight = b + 0.5 g, the half is OURS); PkMaterial.chara -> shader t2 / has_t2 / chara_lt. Eevee was cream.
