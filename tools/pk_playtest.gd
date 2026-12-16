@@ -1150,6 +1150,7 @@ func _process(dt: float) -> bool:
 				next_to(194)
 		194:  # Let's Go's opening events: Oak on Route 1's edge, the lab (your partner, the rival's, the Pokédex), the rival's
 			# first battle on the way out; one rival and one Oak in the lab at every point
+			_cam_watch(dt)
 			if not note.has("ev0"):
 				note.ev0 = true
 				SV.data["story_marks"] = []
@@ -1240,11 +1241,15 @@ func _process(dt: float) -> bool:
 				if F.events.running:
 					Input.action_release("ui_down")
 					tap_through()
-					if F.battle != null:
+					if F.battle != null and not note.has("ev60b"):
+						note.ev60b = true
+						t = 0.0
+					if F.battle != null and t > 6.0:     # the camera is watched for 6 s of the battle (_cam_watch)
 						note.ev60 = true
 						say(true, "on the way out the rival challenges you (Let's Go's first rival battle)")
+						_shot("/tmp/lge/cam_battle_lab.png")
 						F.battle._end("lose")
-				elif t > 8.0:
+				elif t > 8.0 and not note.has("ev60b"):
 					Input.action_release("ui_down")
 					say(false, "the rival's first battle starts on the way out (pos %s, marks %s, busy %s, fading %s, partner %d)" % [str(F.pos), str(SV.data.story_marks), str(F._busy), str(F._fading), 0])
 					next_to(11)
@@ -1258,6 +1263,9 @@ func _process(dt: float) -> bool:
 					for n in F.people:
 						rivals += 1 if String(n.data.get("model", "")).ends_with("rival.glb") else 0
 					say(rivals == 0, "...and the rival has left (%d in the lab)" % rivals)
+					say(int(note.get("cam_bad", 0)) == 0 and int(note.get("cam_seen", 0)) > 30,
+						"the talk / event / battle cameras never sit inside a wall, furniture or a Pokémon (%d of %d frames bad%s)" %
+						[int(note.get("cam_bad", 0)), int(note.get("cam_seen", 0)), str(note.get("cam_where", ""))])
 					SV.data["story_marks"] = note.all_marks
 					SV.data["beaten"] = []
 					var scr = load("res://scripts/pk_field.gd")
@@ -1723,6 +1731,40 @@ func _process(dt: float) -> bool:
 
 ## Every door, gate, ladder and cave mouth in the converted world: its destination must be built (a room in the index's
 ## room list, or an outdoor area with chunks) and it must name Let's Go's arrival spot there.
+## Owner's recording (16 Dec 2026): in the opening the talk / event camera sat behind the bedroom wardrobe, inside the lab's
+## walls and a pillar, and the battle camera inside the player's Eevee. Every frame of step 194: once a conversation's
+## camera has settled (0.8 s), and all through a battle, the camera must not be inside anything (pk_field._cam_solid).
+func _cam_watch(dt: float) -> void:
+	if F == null or not is_instance_valid(F) or not F._ready_done or F.cam == null:
+		return
+	var c: Vector3 = F.cam.global_position
+	if F._talk_with != null and is_instance_valid(F._talk_with) and F.battle == null:
+		note.talk_t = float(note.get("talk_t", 0.0)) + dt
+		if float(note.talk_t) > 0.8:
+			var mid: Vector3 = F._talk_spot_mid
+			note.cam_seen = int(note.get("cam_seen", 0)) + 1
+			if F._cam_solid(c, Vector2(c.x - mid.x, c.z - mid.z).length()):
+				note.cam_bad = int(note.get("cam_bad", 0)) + 1
+				note.cam_where = " (last: talk in %s at %s)" % [F.key, str(c)]
+				if not note.has("cam_shot"):
+					note.cam_shot = true
+					_shot("/tmp/lge/cam_bad_talk.png")
+			if int(note.cam_seen) % 40 == 1:
+				_shot("/tmp/lge/cam_talk_%s_%03d.png" % [F.key, int(note.cam_seen)])
+	else:
+		note.talk_t = 0.0
+	if F.battle != null and is_instance_valid(F.battle):
+		note.cam_seen = int(note.get("cam_seen", 0)) + 1
+		var b = F.battle
+		for side in [["me_node", "me_h", "me_off"], ["foe_node", "foe_h", "foe_off"]]:
+			var nd = b.get(side[0])
+			if nd != null and is_instance_valid(nd):
+				var h := float(b.get(side[1]))
+				var ctr: Vector3 = (nd as Node3D).global_position - Vector3(0, float(b.get(side[2])), 0) + Vector3(0, h * 0.5, 0)
+				if c.distance_to(ctr) < maxf(0.6, h * 0.75):
+					note.cam_bad = int(note.get("cam_bad", 0)) + 1
+					note.cam_where = " (last: inside the battle's %s)" % side[0]
+
 func _shot(path: String) -> void:
 	var img: Image = root.get_viewport().get_texture().get_image()
 	if img != null:

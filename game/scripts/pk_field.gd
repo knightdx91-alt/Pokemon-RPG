@@ -1083,7 +1083,7 @@ func _place_camera(snap: bool, dt := 0.0) -> void:
 	# a roof or a cliff between you and the camera: rather than ending up in your face, the camera rises over it (the
 	# lowest extra tilt, 6 degree steps up to 80 degrees, that keeps most of the distance), eased (OURS)
 	var lift := 0.0
-	if not _airborne and not inside:
+	if not _airborne:
 		var b0 := deg_to_rad(base_p)
 		if _cam_room(_c_target, Vector3(sin(_c_yaw) * cos(b0), sin(b0), cos(_c_yaw) * cos(b0)), dist) < dist * 0.7:
 			var a := base_p + 6.0
@@ -1210,14 +1210,8 @@ func _cam_room(target: Vector3, back: Vector3, dist: float) -> float:
 	var d := 0.6
 	while d <= dist:
 		var q := target + back * d
-		var g := height_at(q.x, q.z)
-		if q.y < g + 0.35:
-			return maxf(0.6, d - 0.3)
-		if q.y < g + 1.2 and _cell_any(q.x, q.z) == 0:
-			return maxf(0.6, d - 0.3)
-		if d * Vector2(back.x, back.z).length() > 1.2 and q.y < roof_at(q.x, q.z) + 0.4:
-			# inside a roof or a cliff (battles turn the camera over houses); not right round you (an eave over your cell)
-			return maxf(0.6, d - 0.3)
+		if _cam_solid(q, d * Vector2(back.x, back.z).length()):
+			return maxf(0.6, d - 0.3)       # the ground, a wall, a roof / cliff, furniture, or a battling Pokémon
 		d += 0.25
 	return dist
 
@@ -1309,12 +1303,66 @@ func _talk_camera(dt: float) -> void:
 	if n.y < 0.0:
 		n = -n                                   # the south side, where the field camera is
 	var mid := (pos + o) * 0.5 + Vector3(0, 1.0, 0)
-	var p := deg_to_rad(22.0)
 	var dist := maxf(3.6, d.length() * 1.4 + 2.6)
-	var back := Vector3(n.x * cos(p), sin(p), n.y * cos(p))
-	var want := mid + back * dist
+	# a clear spot (owner's recording, 16 Dec 2026: the bedroom / lab talks put the camera behind a wardrobe, inside a
+	# wall or a pillar): picked once per conversation and again when either of you moves, OURS
+	if _talk_spot_key != _talk_with or _talk_spot_mid.distance_to(mid) > 0.5:
+		_talk_spot_key = _talk_with
+		_talk_spot_mid = mid
+		_talk_spot = _clear_spot(mid, n, dist)
+	var want := _talk_spot
 	cam.position = cam.position.lerp(want, minf(1.0, dt * 5.0)) if dt > 0.0 else want
 	cam.look_at(mid, Vector3.UP)
+
+var _talk_spot_key: Node3D = null
+var _talk_spot_mid := Vector3.INF
+var _talk_spot := Vector3.ZERO
+
+## A camera spot looking at `mid` with nothing solid in between (the roof grids, tools/lge_roofs.py; both battle Pokémon):
+## first the asked side at 22 degrees, then swinging round (up to 75 degrees either way, then the far side), tilting up,
+## and coming closer; the last resort is straight above.
+func _clear_spot(mid: Vector3, n: Vector2, dist: float) -> Vector3:
+	var base := atan2(n.x, n.y)
+	for dd in [dist, dist * 0.8, 2.6, 2.0]:
+		for pitch in [22.0, 35.0, 50.0, 65.0]:
+			for side in [0.0, PI]:
+				for off in [0.0, 25.0, -25.0, 50.0, -50.0, 75.0, -75.0]:
+					var a: float = base + side + deg_to_rad(off)
+					var p := deg_to_rad(pitch)
+					var back := Vector3(sin(a) * cos(p), sin(p), cos(a) * cos(p))
+					if _clear_line(mid, back, dd):
+						return mid + back * dd
+	return mid + Vector3(0, 1, 0.15).normalized() * 2.0
+
+func _clear_line(from: Vector3, dir: Vector3, dist: float) -> bool:
+	var d := 0.6
+	while d <= dist + 0.3:
+		var q := from + dir * d
+		if _cam_solid(q, d * Vector2(dir.x, dir.z).length()):
+			return false
+		d += 0.2
+	return true
+
+## A camera point inside something: under the ground, low over a blocked cell, inside a roof / wall / piece of furniture
+## (not within 1.2 m of the look-at point: an eave or a shelf over you), or inside a battling Pokémon.
+func _cam_solid(q: Vector3, flat: float) -> bool:
+	var g := height_at(q.x, q.z)
+	if q.y < g + 0.35:
+		return true
+	if q.y < g + 1.2 and _cell_any(q.x, q.z) == 0:
+		return true
+	if flat > 1.2 and q.y < roof_at(q.x, q.z) + 0.4:
+		return true
+	var b = battle
+	if b != null and is_instance_valid(b):
+		for side in [["me_node", "me_h", "me_off"], ["foe_node", "foe_h", "foe_off"]]:
+			var nd = b.get(side[0])
+			if nd != null and is_instance_valid(nd):
+				var h := float(b.get(side[1]))
+				var c: Vector3 = (nd as Node3D).global_position - Vector3(0, float(b.get(side[2])), 0) + Vector3(0, h * 0.5, 0)
+				if q.distance_to(c) < maxf(0.6, h * 0.75):
+					return true
+	return false
 
 # --- people (tools/lge_people.py: Let's Go's spots, models and lines) ------------------------------------------------
 

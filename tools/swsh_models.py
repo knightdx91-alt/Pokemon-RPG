@@ -381,6 +381,24 @@ def convert(pack_path, out_glb, shiny=False, pack=None, stem=None, motions=None,
                 key += '_%08x' % (hash(tuple(sorted(cols.items()))) & 0xffffffff)
             img = mirrored(src, mu, mv)
             gm['pbrMetallicRoughness']['baseColorTexture'] = {'index': g.texture(key, img)}
+            sdw = maps.get('ColSdw0Tex')
+            if shader == 'CharaBuddyShader' and sdw in texs:
+                # Let's Go's partners (Pikachu / Eevee on your head): the shadow side shows its own colour texture
+                # (ColSdw0Tex: Eevee's fur is brown there, its lit texture a light tan), switched by the light table
+                # (LightTblTex row 0: red / green / blue = shadow / mid / highlight weights across N.L). The shadow texture rides in the emissive slot
+                # (factor 0: no glow) and the table's red ramp in extras; PkMaterial.chara reads both.
+                gm['emissiveTexture'] = {'index': g.texture('%s_%d%d' % (sdw, mu, mv), mirrored(texs[sdw], mu, mv))}
+                gm['emissiveFactor'] = [0.0, 0.0, 0.0]
+                ex = gm.setdefault('extras', {}).setdefault('lge', {})
+                ex['sdw'] = True
+                lt = texs.get(maps.get('LightTblTex'))
+                if lt is not None:
+                    row = lt.convert('RGBA')
+                    # lit weight per N.L step: the table's blue band (highlight) + half its green band (mid tones);
+                    # red = the shadow texture. Halving the mid band is OURS (the BNSH code isn't decoded): with the mid
+                    # band lit, Eevee stayed the tan of its lit texture, not the brown it is in Let's Go.
+                    px = [row.getpixel((int(i * (row.size[0] - 1) / 31), 0)) for i in range(32)]
+                    ex['lt'] = [round(min(1.0, (c[2] + 0.5 * c[1]) / 255.0), 3) for c in px]
             if lay in texs:
                 lu, lv = (x == 2 for x in col_wrap(m, 'LyCol0Tex'))
                 fl = mat_floats(m)

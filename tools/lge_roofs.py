@@ -8,8 +8,9 @@ _cam_room) let it sit inside house roofs, above all in battles, which turn it to
 of each piece's own model (ground.glb), so this rasterises that model from above: per 1 m cell, the highest point of any
 triangle over it, leaving out the surfaces you see through or that the game fades (trees, grass cards, tall grass,
 water, shadow-only cards). Written into chunk.json as "roof" {origin, cell, w, h, top: base64(zlib(uint16 decimetres +
-1000))}, 0 = nothing. Only Let's Go's own chunks (areas area01..area10 + forest; composed regions are left alone).
-Safe to run again.
+1000))}, 0 = nothing. Only Let's Go's own chunks (areas area01..area10 + forest; composed regions are left alone),
+and every room at the assets' top level (<room>/map.json: the same grid, so the talk / event cameras and the field camera
+stop short of walls and furniture indoors too; light cones and drop shadows left out). Safe to run again.
 """
 import base64
 import glob
@@ -22,6 +23,7 @@ import zlib
 import numpy as np
 
 SKIP = ('Tree', 'Grass', 'Water', 'ShadowOnly', 'ForestShadow')
+SKIP_NAMES = ('comlight', 'shadow', 'glow')     # rooms: light cones, drop shadows
 CELL = 1.0
 CT = {5126: np.float32, 5125: np.uint32, 5123: np.uint16, 5121: np.uint8}
 NC = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4}
@@ -57,15 +59,15 @@ def glb(path):
                 acc(pr['indices']).reshape(-1, 3)
 
 
-def roof(chunk_dir, d):
+def roof(root, d):
     shaders = {k: v.get('shader', '') for k, v in d.get('materials', {}).items()}
     tris = []
     for pc in d.get('pieces', []):
-        p = os.path.join(chunk_dir, '..', '..', pc['file'])
+        p = os.path.join(root, pc['file'])
         if not os.path.isfile(p):
             continue
         for mat, pos, idx in glb(p):
-            if any(s in shaders.get(mat, '') for s in SKIP):
+            if any(s in shaders.get(mat, '') for s in SKIP) or any(k in mat.lower() for k in SKIP_NAMES):
                 continue
             tris.append(pos[idx])
     if not tris:
@@ -111,13 +113,22 @@ def main():
         a = str(d.get('area', ''))
         if not (a.startswith('area') and a[4:].isdigit()) and a != 'forest':
             continue
-        r = roof(os.path.dirname(f), d)
+        r = roof(out, d)
         if r is None or d.get('roof') == r:
             continue
         d['roof'] = r
         json.dump(d, open(f, 'w'), separators=(',', ':'))
         n += 1
-    print('roof grids written:', n)
+    m = 0
+    for f in sorted(glob.glob(os.path.join(out, '*', 'map.json'))):
+        d = json.load(open(f))
+        r = roof(out, d)
+        if r is None or d.get('roof') == r:
+            continue
+        d['roof'] = r
+        json.dump(d, open(f, 'w'), separators=(',', ':'))
+        m += 1
+    print('roof grids written:', n, 'chunks,', m, 'rooms')
 
 
 if __name__ == '__main__':

@@ -238,4 +238,16 @@ static func chara(std: BaseMaterial3D, A: PkAssets) -> ShaderMaterial:
 		if lc.has("RimColor"):
 			var r: Array = lc.RimColor
 			sm.set_shader_parameter("rim_color", Vector3(r[0], r[1], r[2]) * 0.5)
+		# Let's Go's partners (CharaBuddyShader, tools/swsh_models.py): the shadow side shows their own shadow texture
+		# (in the emissive slot), switched by their own light table (its red ramp)
+		if lc.get("sdw", false) and std.emission_texture:
+			sm.set_shader_parameter("t2", std.emission_texture)
+			sm.set_shader_parameter("has_t2", true)
+		if lc.has("lt"):
+			var img := Image.create(32, 1, false, Image.FORMAT_RF)
+			var lt: Array = lc.lt
+			for i in mini(32, lt.size()):
+				img.set_pixel(i, 0, Color(float(lt[i]), 0, 0))
+			sm.set_shader_parameter("toon", ImageTexture.create_from_image(img))
+			sm.set_shader_parameter("chara_lt", true)
 	return sm

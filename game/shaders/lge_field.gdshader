@@ -27,6 +27,7 @@ uniform sampler2D cloud : hint_default_white, filter_linear_mipmap, repeat_enabl
 uniform bool has_t1 = false;
 uniform bool has_t2 = false;
 uniform bool has_light_toon = false;
+uniform bool chara_lt = false;   // mode 10: `toon` holds a Let's Go partner's light table as a lit weight across N.L
 uniform bool use_vcol = true;
 uniform bool tree_colour = false;   // FieldTreeShader02: colour in Texture01
 uniform bool up_normal = false;
@@ -62,6 +63,7 @@ varying vec3 v_world;
 varying vec2 v_uv3;    // Let's Go's third UV set (glTF TEXCOORD_2 -> CUSTOM0)
 varying vec3 v_hi;       // highlight albedo (lit-top colour) - base albedo
 varying float v_lit_mul;
+varying vec3 v_sdw;      // mode 10 with has_t2: the shadow texture / the lit one (Let's Go's ColSdw0Tex)
 
 void vertex() {
 	v_world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -80,6 +82,7 @@ void fragment() {
 	float alpha = 1.0;
 	v_hi = vec3(0.0);
 	v_lit_mul = 1.0;
+	v_sdw = vec3(1.0);
 	vec4 vc = use_vcol ? COLOR : vec4(1.0);
 	if (mode == 0 || mode == 10) {
 		vec4 a = texture(t0, u0 * uv_a.xy + uv_a.zw);
@@ -87,6 +90,9 @@ void fragment() {
 		alpha = a.a;
 		if (has_t1) {
 			v_hi = texture(t1, u0 * uv_b.xy + uv_b.zw).rgb - col;
+		}
+		if (mode == 10 && has_t2) {
+			v_sdw = texture(t2, u0 * uv_a.xy + uv_a.zw).rgb / max(col, vec3(0.03));
 		}
 	} else if (mode == 1) {
 		float g = texture(m1, u1).r;                       // GrassBlendTex on UV set 2: large soft patches
@@ -206,12 +212,18 @@ void light() {
 	float ndl = dot(NORMAL, LIGHT);
 	float t = texture(toon, vec2(clamp(ndl * 0.5 + 0.5, 0.01, 0.99), 0.5)).r;
 	if (mode == 10) {
-		t = smoothstep(-0.45, -0.1, ndl);   // characters: lit except the far side (OURS; Let's Go's chara light table isn't used yet)
+		if (chara_lt) {
+			t = texture(toon, vec2(clamp(ndl * 0.5 + 0.5, 0.01, 0.99), 0.5)).r;   // Let's Go's own light table (lit weight)
+		} else {
+			t = smoothstep(-0.45, -0.1, ndl);   // characters: lit except the far side (OURS)
+		}
 	}
 	float lit = t * ATTENUATION * v_lit_mul;
 	vec3 tint = mix(evening, vec3(1.0), time_of_day);
 	vec3 sh = mix(shadow_color * vec3(0.72, 0.62, 0.95), shadow_color, time_of_day);
-	if (mode == 10) {
+	if (mode == 10 && has_t2) {
+		sh = v_sdw * mix(vec3(0.72, 0.62, 0.95), vec3(1.0), time_of_day);   // the shadow side = the shadow texture
+	} else if (mode == 10) {
 		sh = mix(vec3(1.0), sh, 0.5);       // characters: half the material's ShadowColor (full strength turned skin salmon; OURS)
 	}
 	vec3 c = mix(sh, tint, lit);
