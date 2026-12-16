@@ -1572,7 +1572,8 @@ const SETTINGS_TABS := [
 	[["option:msg_ui_option_01", "text_speed", ["option:msg_ui_option_01_01", "option:msg_ui_option_01_02", "option:msg_ui_option_01_03"], "option:msg_ui_option_01_info"],
 	 ["Always Run", "auto_run", ["option:msg_ui_option_common_02", "option:msg_ui_option_common_01"], "Run without holding the run button."],
 	 ["Button Hints", "hints", ["option:msg_ui_option_common_02", "option:msg_ui_option_common_01"], "Show the button hints at the edges of the screen."],
-	 ["Battle Style", "battle_pilot", ["Command", "Control"], "Command your Pokémon from where you stand, or move it yourself."]],
+	 ["Battle Style", "battle_pilot", ["Command", "Control"], "Command your Pokémon from where you stand, or move it yourself."],
+	 ["Wild Pokémon target you", "wild_target", ["Off", "On"], "Wild Pokémon can also attack you, not only your Pokémon."]],
 	[["option:msg_ui_option_15", "invert_camera", ["option:msg_ui_option_15_01", "option:msg_ui_option_15_02"], "option:msg_ui_option_15_info"],
 	 ["option:msg_ui_option_27", "camera", [], "option:msg_ui_option_27_info"]],
 	[["option:msg_ui_option_10", "music", [], "option:msg_ui_option_10_info"],
@@ -1580,7 +1581,7 @@ const SETTINGS_TABS := [
 	 ["option:msg_ui_option_12", "cries", [], "option:msg_ui_option_12_info"]],
 ]
 const SETTINGS_DEFAULTS := {"text_speed": 1, "music": 80, "sfx": 80, "cries": 80, "camera": 50, "invert_camera": false,
-	"auto_run": false, "hints": true, "battle_pilot": true}
+	"auto_run": false, "hints": true, "battle_pilot": true, "wild_target": false}
 var SETTINGS: Array = SETTINGS_TABS[0]
 var _set_tab := 0
 var _set_rows: Array = []          # every row button made (the longest tab's count)

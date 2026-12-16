@@ -298,7 +298,8 @@ func _process(dt: float) -> void:
 		trainer_hp = minf(100.0, trainer_hp + 12.0 * dt)
 	_hurt_flash = maxf(0.0, _hurt_flash - dt * 2.0)
 	if hud:
-		hud.hurt_amount((1.0 - trainer_hp / 100.0) * 0.8 + _hurt_flash)
+		hud.hurt_amount((1.0 - trainer_hp / 100.0) * 0.8 + _hurt_flash if targets_trainer() else 0.0)
+		hud.dodge_btn.visible = targets_trainer() or pilot     # with nobody aiming at you, Dodge only rolls your Pokémon
 	_ticks(dt)
 	if over:
 		return
@@ -504,7 +505,7 @@ func _move_foe(dt: float) -> void:
 	if foe_next < 0:
 		foe_next = _foe_pick()
 		var pw := int(BattleRules.mv(_foe_move_id()).get("power", 0))
-		_aim_trainer = pw > 0 and randf() < 0.3
+		_aim_trainer = pw > 0 and randf() < 0.3 and targets_trainer()
 	var target: Vector3 = f.pos if _aim_trainer else me_node.position - Vector3(0, me_off, 0)
 	var mid := _foe_move_id()
 	var reach := _reach(mid, foe_h, 1.6 if _aim_trainer else me_h)
@@ -678,10 +679,17 @@ func _foe_at_trainer() -> void:
 		await _wait(1.2)
 		await _blackout()
 
+## Settings "Wild Pokémon target you" (Save.settings.wild_target, OFF by default, owner 15 Dec 2026): when off, the foe never
+## aims at the trainer (no red eye / ring, no trainer HP, no hurt edges) and Dodge only rolls your Pokémon.
+static func targets_trainer() -> bool:
+	return bool(Save.settings.get("wild_target", false))
+
 ## Dodge: a quick roll the way the stick points (sideways from the foe when it's centred); attacks miss you during it.
 func dodge() -> void:
 	if over or paused or _roll_cd > 0.0:
 		return
+	if not targets_trainer() and not pilot:
+		return                   # nothing aims at you, and in Command style there's no Pokémon of yours to roll
 	if pilot and not _incoming and me_node != null and is_instance_valid(me_node) and not acting:
 		await _pokemon_roll()
 		return
