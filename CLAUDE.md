@@ -2364,3 +2364,15 @@ git works).
   no step through a blocked cell, start <= 2 m off floor, end <= 2.5 m from its target (3.5 m for leave); run alone with
   tools/pk_walk_check_test.gd, play test step 199. Before: 64 of 74 walks went straight through something. lge_story `near()`
   now only picks cells joined to a door or in an open area >= 40 m2 (`joined`): Cerulean's 0475 spot was in a fenced pen.
+- Battle spots (battle_spots, 17 Dec 2026; owner: your Pokémon appeared inside a wall / bookcase in Oak's lab): RtBattle
+  `_open_spot(p, h)` asks the field's `battle_spot(p, room)` (pk_field: PkPath.snap_room = open floor joined to you with
+  `room` m clear round it); used for both send-outs (`_clear_of_foe`: spots round you, 1.8 / 2.8 / 3.8 m, until one is >=
+  1.2 m from the foe, again with the model's real size), `_unstick_foe` for wild / story Pokémon. Movement keeps a body
+  radius off walls (`_free`, `_body_r` 0.15-0.3 m; centre only when already against a wall), `_slide` everywhere (mine,
+  pilot, foe, co-op foe), rolls stop at walls, lunges stop where the floor ends (`_lunge_end`). A trainer on top of you
+  sends out the way it faces; scene walkers stop 1.1 m short of you (PkEvents `_short_of_you`: the rival had walked onto
+  the player, stacking both Pokémon on one spot). Trainer names are filled ({RIVAL}) in begin_trainer when the field has
+  `_fill`. Play test: step 196 watches every story battle (`_battle_watch`: start on open floor + not stacked, every frame
+  on floor, 4 s), step 200 = a trainer sample (Gyms, Centres' Master Trainers, routes); EV_ONLY / TR_ONLY / BW_DEBUG env.
+- Scripted walks turn on the spot first and play walk / run at the pace moved (PkEvents `_turn_to`, `_moving_anim`);
+  pk_field `scripted_walk` stops the field's idle from overriding the player's walk motion (the player slid).

@@ -90,6 +90,8 @@ static func begin(field, w: Dictionary, level: int, first_line := "", mon := {})
 
 ## Start a battle with a trainer (Gym Leaders): `tr` = {name, team [[dex, level]...], prize}, `node` = the trainer.
 static func begin_trainer(field, tr: Dictionary, node: Node3D) -> RtBattle:
+	if field.has_method("_fill") and tr.has("name"):     # "Pokémon Trainer {RIVAL}": the names filled in (Pokémon app)
+		tr["name"] = field._fill(String(tr.name))
 	var b := RtBattle.new()
 	field.add_child(b)
 	b._begin_trainer(field, tr, node)
@@ -248,7 +250,12 @@ func _send_out(i: int) -> void:
 	if me_node.motions().has("battle_00"):
 		me_node.play("battle_00")
 	me_off = -me_node.posed_floor() * s       # feet in the standing pose (some bind poses are mid-flight)
-	spot = _open_spot(spot, me_h)                # room for its real size
+	if is_instance_valid(foe_node):              # room for its real size, still clear of the foe
+		var fp := _flat(foe_node.position)
+		var tf := _flat(fp - f.pos)
+		spot = _clear_of_foe(spot, fp, tf.normalized() if tf.length() > 0.3 else Vector3(0, 0, 1), me_h)
+	else:
+		spot = _open_spot(spot, me_h)
 	me_node.position = spot + Vector3(0, me_off, 0)
 	me_node.scale = Vector3.ONE * s * 0.02
 	if is_instance_valid(foe_node):          # the wild Pokémon can be gone by the time the model has loaded
@@ -393,14 +400,18 @@ func _lunge_end(a: Vector3, b: Vector3) -> Vector3:
 
 ## An open spot near `want` at least 1.2 m from the foe at `fsp`: the first of the spots round you (in front, then
 ## turning out to both sides) that snaps clear of it, else the one farthest from it.
-func _clear_of_foe(want: Vector3, fsp: Vector3, to_foe: Vector3) -> Vector3:
-	var best := _open_spot(want, 0.5)
+func _clear_of_foe(want: Vector3, fsp: Vector3, to_foe: Vector3, h := 0.5) -> Vector3:
+	var best := _open_spot(want, h)
 	if _flat(best - fsp).length() >= 1.2:
 		return best
 	var bd := _flat(best - fsp).length()
-	for deg in [40, -40, 80, -80, 120, -120, 160, -160, 180]:
-		var dir := to_foe.rotated(Vector3.UP, deg_to_rad(float(deg)))
-		var q := _open_spot(f.pos + dir * _follow_dist(), 0.5)
+	var tries := []
+	for r in [_follow_dist(), _follow_dist() + 1.0, _follow_dist() + 2.0]:
+		for deg in [0, 40, -40, 80, -80, 120, -120, 160, -160, 180]:
+			tries.append([r, deg])
+	for tr2 in tries:
+		var dir := to_foe.rotated(Vector3.UP, deg_to_rad(float(tr2[1])))
+		var q := _open_spot(f.pos + dir * float(tr2[0]), h)
 		var d := _flat(q - fsp).length()
 		if d >= 1.2:
 			return q

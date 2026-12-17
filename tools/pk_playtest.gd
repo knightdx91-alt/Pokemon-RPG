@@ -1379,6 +1379,9 @@ func _process(dt: float) -> bool:
 			if not note.has("tsample"):
 				note.tsample = [["t003gym", ""], ["t002pc01", ""], ["t006gym", ""], ["t003pc01", ""], ["t007gym", ""],
 					["world", "road001"], ["world", "road002_1"], ["world", "road024"], ["world", "road003"]]
+				var tonly := OS.get_environment("TR_ONLY")      # e.g. TR_ONLY=t003pc01: just those places
+				if tonly != "":
+					note.tsample = (note.tsample as Array).filter(func(x): return tonly.split(",").has(String(x[0])) or tonly.split(",").has(String(x[1])))
 				note.ti = 0
 				note.bw_list = []
 				note.rparty2 = SV.data.party
