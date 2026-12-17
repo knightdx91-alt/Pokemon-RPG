@@ -405,38 +405,80 @@ func _face_player_to(n: Dictionary) -> void:
 		f.heading = atan2(to.x, to.y)
 		f.player.rotation.y = f.heading
 
+## Someone walks there: turns to face the way first, then walks with the walk (or run) motion played at the pace it
+## moves (Let's Go's people never glide), round walls and furniture on the walk grid (PkPath).
+const STRIDE := 2.4                    # m/s the walk motion is made for (pk_field WALK_SPEED); faster = the run
+const TURN_RATE := 9.0                 # rad/s turning on the spot before a step off
+
 func _walk(n, to: Vector3, speed := 2.4) -> void:
 	if n == null:
 		return
 	var node: Node3D = n.node
-	f._npc_anim(n, "walk")
-	if n.get("poke", false):
-		(node as PokemonModel).play("field_03" if speed > 3.0 else "field_02")
-	for p in f.walk_path(node.position, to):     # round walls and furniture on the walk grid (PkPath), never through
+	var poke: bool = n.get("poke", false)
+	for p in f.walk_path(node.position, to):
+		var d0 := Vector2(p.x - node.position.x, p.z - node.position.z)
+		if d0.length() < 0.08:
+			continue
+		await _turn_to(func(): return node.rotation.y, func(a: float): node.rotation.y = a, atan2(d0.x, d0.y), node)
+		_moving_anim(n, speed)
 		while is_instance_valid(node) and Vector2(node.position.x - p.x, node.position.z - p.z).length() > 0.08:
 			var dt: float = node.get_physics_process_delta_time()
 			var d := Vector2(p.x - node.position.x, p.z - node.position.z)
 			var v := d.normalized() * minf(d.length(), speed * dt)
-			node.rotation.y = atan2(d.x, d.y)
+			node.rotation.y = lerp_angle(node.rotation.y, atan2(d.x, d.y), minf(1.0, dt * 12.0))
 			node.position = Vector3(node.position.x + v.x, f.height_at(node.position.x + v.x, node.position.z + v.y) + float(n.get("off", 0.0)), node.position.z + v.y)
 			await f.get_tree().physics_frame
 	if is_instance_valid(node):
 		f._npc_anim(n, "idle")
-		if n.get("poke", false):
+		if n.anim:
+			(n.anim as AnimationPlayer).speed_scale = 1.0
+		if poke:
 			(node as PokemonModel).play("field_00")
 
+## The walk / run motion at the pace `speed` (m/s): the run past 3.2, each sped so its feet keep to the ground.
+func _moving_anim(n: Dictionary, speed: float) -> void:
+	if n.get("poke", false):
+		(n.node as PokemonModel).play("field_03" if speed > 3.2 else "field_02")
+		return
+	var ap: AnimationPlayer = n.anim
+	var run := speed > 3.2 and ap != null and ap.has_animation("run")
+	f._npc_anim(n, "run" if run else "walk")
+	if ap:
+		ap.speed_scale = clampf(speed / (5.2 if run else STRIDE), 0.6, 1.6)
+
+## Turn on the spot to `want` before setting off (a quick turn, no sliding round a corner).
+func _turn_to(get_a: Callable, set_a: Callable, want: float, alive: Node) -> void:
+	var t := 0.0
+	while is_instance_valid(alive) and absf(angle_difference(float(get_a.call()), want)) > 0.05 and t < 0.6:
+		var dt: float = f.get_physics_process_delta_time()
+		var a: float = get_a.call()
+		var step := clampf(angle_difference(a, want), -TURN_RATE * dt, TURN_RATE * dt)
+		set_a.call(a + step)
+		t += dt
+		await f.get_tree().physics_frame
+	if is_instance_valid(alive):
+		set_a.call(want)
+
 func _walk_player(to: Vector3) -> void:
-	f._play("walk")
+	f.scripted_walk = true                       # the field's own idle doesn't override the walk motion meanwhile
+	var speed := 2.4
 	for p in f.walk_path(f.pos, to):
+		var d0 := Vector2(p.x - f.pos.x, p.z - f.pos.z)
+		if d0.length() < 0.08:
+			continue
+		f._play("idle")
+		await _turn_to(func(): return float(f.heading), func(a: float): f.heading = a, atan2(d0.x, d0.y), f)
+		f._play("walk", speed / STRIDE)
 		while Vector2(f.pos.x - p.x, f.pos.z - p.z).length() > 0.08:
 			var dt: float = f.get_physics_process_delta_time()
 			var d := Vector2(p.x - f.pos.x, p.z - f.pos.z)
-			var v := d.normalized() * minf(d.length(), 2.6 * dt)
-			f.heading = atan2(d.x, d.y)
+			var v := d.normalized() * minf(d.length(), speed * dt)
+			f.heading = lerp_angle(float(f.heading), atan2(d.x, d.y), minf(1.0, dt * 12.0))
 			f.pos = Vector3(f.pos.x + v.x, f.height_at(f.pos.x + v.x, f.pos.z + v.y), f.pos.z + v.y)
 			f._arrived = f.pos
 			await f.get_tree().physics_frame
 	f._play("idle")
+	f.scripted_walk = false
 
 func _battle(n: Dictionary, tr: Dictionary, soft: bool) -> void:
 	_soft = soft

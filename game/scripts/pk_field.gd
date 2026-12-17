@@ -7,6 +7,7 @@ extends Node3D
 ## Buildings are rooms (<room>/map.json), entered by walking into their doors. Step 1 = Pallet Town + Route 1.
 
 const WALK_SPEED := 2.4        # m/s
+var scripted_walk := false     # PkEvents is walking you (its walk motion stays on)
 const RUN_SPEED := 5.2
 ## The camera: Let's Go's own field camera numbers aren't in the data we have (they're in its program, which isn't in the
 ## private backup), so these are FITTED to a real Let's Go Pallet Town screenshot (Serebii's): a fixed angle looking down
@@ -1033,7 +1034,7 @@ func _physics_process(dt: float) -> void:
 		if surfing and not _skim_busy and key == "world":
 			_check_sea_links()
 		_grass_steps(dt, "lge_run_grass" if run else "lge_walk_grass")
-	elif not _hopping and not piloting():          # while you move your Pokémon, RtBattle walks the trainer
+	elif not _hopping and not piloting() and not scripted_walk:   # RtBattle / PkEvents walk you themselves
 		if _ride != null:
 			if not _airborne:
 				_ride_anim(false)
