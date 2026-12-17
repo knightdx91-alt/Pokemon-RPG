@@ -2388,3 +2388,7 @@ git works).
   above the talk box at 70 %), clear lines to each person (`_seg_clear`), scene rule in `_cam_solid` (roof grid; low cover
   under 1 m passes; a room's void outside its floor / walls is solid); trees thin out over the whole group (`_see_through`).
   The cast never steps out of the picture. Play test: SHOT_EVERY=1 saves /tmp/lge/beat_<event>_<page>.png.
+- lab_scene2 published as 0.1.44 (17 Dec 2026). Scene camera now 28-40 degrees down, you + the speaker when the group won't
+  fit, the shot showing most faces; trees vanish over a cast; a story battle's display goes when it ends. TODO next time the
+  camera is touched (parent's note): beat 17 (after the lab battle) shows the black void outside the lab's floor in a corner;
+  frame shots so the void stays out (e.g. test the screen corners' floor points against the walk / roof grids).
