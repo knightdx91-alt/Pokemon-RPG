@@ -57,7 +57,8 @@ uniform vec3 evening = vec3(1.0, 0.62, 0.4);
 // OURS: Let's Go's own occlusion handling isn't decoded.
 uniform vec3 see_from = vec3(0.0);
 uniform vec3 see_to = vec3(0.0);
-uniform float see_r = 0.0;   // ours: Let's Go has no evening (no clock); asked for as a check
+uniform float see_r = 0.0;
+uniform bool see_full = false;   // a story scene: trees between the lens and the cast vanish, not dither (cast stays solid)   // ours: Let's Go has no evening (no clock); asked for as a check
 
 varying vec3 v_world;
 varying vec2 v_uv3;    // Let's Go's third UV set (glTF TEXCOORD_2 -> CUSTOM0)
@@ -131,7 +132,7 @@ void fragment() {
 			float k = (1.0 - smoothstep(see_r * 0.6, see_r, d)) * step(t, 0.92);
 			ivec2 f = ivec2(FRAGCOORD.xy) % 4;
 			float bayer = float((f.x * 4 + f.y * 7) % 16) / 16.0;   // a fixed 4 x 4 screen pattern
-			if (k * 0.8 > bayer) {
+			if (k * (see_full ? 1.01 : 0.8) > bayer) {
 				discard;
 			}
 		}

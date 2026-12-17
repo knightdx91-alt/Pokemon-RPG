@@ -1478,6 +1478,10 @@ func _process(dt: float) -> bool:
 				var mk: Array = (e.get("need", []) as Array).duplicate()
 				if not (e.get("any", []) as Array).is_empty():
 					mk.append(e.any[0])
+				if OS.get_environment("SHOT_EVERY") != "":       # pictures: the story as played up to here (earlier events done)
+					for e0 in note.evs:
+						if String(e0.id) < String(e.id) and not mk.has("ev_" + String(e0.id)):
+							mk.append("ev_" + String(e0.id))
 				SV.data["story_marks"] = mk
 				SV.data["beaten"] = []
 				var tg: Dictionary = e.trigger

@@ -509,7 +509,9 @@ func _see_through() -> void:
 	if events != null and events.running and battle == null and _scene_key != Vector4.INF:
 		to = _scene_mid                      # a scene: trees thin out over the whole group (its width + a margin)
 		r = clampf(_scene_key.z * 0.6 + 1.6, 1.6, 4.0)
+	var full := events != null and events.running and battle == null and _scene_key != Vector4.INF
 	for m in _tree_mats:
+		(m as ShaderMaterial).set_shader_parameter("see_full", full)    # a scene: trees in front go away entirely
 		(m as ShaderMaterial).set_shader_parameter("see_from", cam.global_position)
 		(m as ShaderMaterial).set_shader_parameter("see_to", to)
 		(m as ShaderMaterial).set_shader_parameter("see_r", r if key == "world" else 0.0)
@@ -1368,6 +1370,20 @@ func _talk_camera(dt: float) -> void:
 	cam.look_at(mid, Vector3.UP)
 
 ## Everyone on stage in a story scene (PkEvents' cast that's visible and within 9 m of you), as standing points.
+## The way someone in a scene faces (you: your heading; the cast: their model's front, +z), flat.
+func _facing_at(q: Vector3) -> Vector3:
+	if Vector2(q.x - pos.x, q.z - pos.z).length() < 0.05:
+		return Vector3(sin(heading), 0, cos(heading))
+	if events != null:
+		for n in events._cast.values():
+			var nd = n.get("node")
+			if nd != null and is_instance_valid(nd):
+				var p2: Vector3 = (nd as Node3D).global_position
+				if Vector2(p2.x - q.x, p2.z - q.z).length() < 0.05:
+					var r := (nd as Node3D).global_rotation.y
+					return Vector3(sin(r), 0, cos(r))
+	return Vector3.ZERO
+
 func _scene_members() -> Array:
 	var out: Array = []
 	for n in events._cast.values():
@@ -1419,7 +1435,31 @@ func _scene_camera(dt: float) -> void:
 		var n := Vector2(-ax.y, ax.x).normalized() if ax.length() > 0.05 else Vector2(0, 1)
 		if n.y < 0.0:
 			n = -n
-		_scene_spot = _group_spot(_scene_mid, n, maxf(3.6, spread * 1.3 + 2.4), pts)
+		_scene_spot = _group_spot(_scene_mid, n, maxf(3.6, spread * 1.3 + 2.4), pts, true)
+		if _scene_spot == Vector3.INF and pts.size() > 2:
+			# the group won't fit at a talking angle: you and whoever is speaking (else the nearest of them)
+			var other: Vector3 = pts[1]
+			if _talk_with != null and is_instance_valid(_talk_with):
+				other = _talk_with.global_position
+			else:
+				for q in pts.slice(1):
+					if Vector2(q.x - pos.x, q.z - pos.z).length() < Vector2(other.x - pos.x, other.z - pos.z).length():
+						other = q
+			var two: Array = [pos, other]
+			_scene_mid = (pos + other) * 0.5 + Vector3(0, 0.9, 0)
+			var ax2 := Vector2(other.x - pos.x, other.z - pos.z)
+			var n2 := Vector2(-ax2.y, ax2.x).normalized() if ax2.length() > 0.05 else Vector2(0, 1)
+			if n2.y < 0.0:
+				n2 = -n2
+			_scene_spot = _group_spot(_scene_mid, n2, maxf(3.6, ax2.length() * 1.3 + 2.4), two, true)
+			if _scene_spot == Vector3.INF:     # too far apart for one shot: the speaker first, you if you fit
+				_scene_mid = other + Vector3(0, 0.9, 0)
+				_scene_spot = _group_spot(_scene_mid, n2, 4.2, [other, pos], false, [2.0, 1.0])
+		elif _scene_spot == Vector3.INF:          # only you and one other, too far apart: them first, you if you fit
+			var wts: Array = [1.0]
+			for q in pts.slice(1):
+				wts.append(2.0)
+			_scene_spot = _group_spot(_scene_mid, n, maxf(3.6, spread * 1.3 + 2.4), pts, false, wts)
 		if dt <= 0.0:
 			cam.position = _scene_spot
 	cam.position = cam.position.lerp(_scene_spot, minf(1.0, dt * 3.0)) if dt > 0.0 else _scene_spot
@@ -1427,15 +1467,21 @@ func _scene_camera(dt: float) -> void:
 
 ## Like _clear_spot, but every person is checked: in the frame (within 80 % of the half field of view, feet to head)
 ## and with a clear line from the lens to their chest; farther back first when the group doesn't fit.
-func _group_spot(mid: Vector3, n: Vector2, dist: float, pts: Array) -> Vector3:
+func _group_spot(mid: Vector3, n: Vector2, dist: float, pts: Array, strict := false, weights := []) -> Vector3:
 	var base := atan2(n.x, n.y)
 	var vs := get_viewport().get_visible_rect().size
 	var keep := cam.global_transform
-	var pitches := [32.0, 24.0, 42.0, 55.0, 68.0] if key == "world" else [40.0, 30.0, 50.0, 62.0, 72.0]
+	# a conversation's angle, as Let's Go stages its scenes: 28-40 degrees down, faces visible (owner via parent,
+	# 17 Dec 2026: the lab shots looked straight down on the tops of heads)
+	var pitches := [34.0, 28.0, 40.0]
 	var best := Vector3.INF
 	var best_score := -INF
 	var found := false
+	var faces: Array = []                        # which way each person faces (to prefer shots that show faces)
+	for q in pts:
+		faces.append(_facing_at(q))
 	for dd in [dist, dist * 1.25, dist * 1.5, dist * 1.9, dist * 2.4, dist * 0.8]:
+		var fits: Array = []
 		for pitch in pitches:
 			for side in [0.0, PI]:
 				for off in [0.0, 20.0, -20.0, 40.0, -40.0, 60.0, -60.0]:
@@ -1459,22 +1505,34 @@ func _group_spot(mid: Vector3, n: Vector2, dist: float, pts: Array) -> Vector3:
 							if sp.x < vs.x * 0.05 or sp.x > vs.x * 0.95 or sp.y < vs.y * 0.05 or sp.y > vs.y * 0.70:
 								ok = false
 						if ok and _seg_clear(spot, q + Vector3(0, 1.1, 0)):
-							score += 1.0
-					if score >= float(pts.size()):
-						best = spot
-						found = true
-						break
+							score += float(weights[pts.find(q)]) if weights.size() == pts.size() else 1.0
+					var whole := 0.0
+					for wv in (weights if weights.size() == pts.size() else pts.map(func(_x): return 1.0)):
+						whole += float(wv)
+					if score >= whole - 0.001:
+						fits.append([spot, pitch])
+						continue
 					score -= dd * 0.01 + pitch * 0.001         # of equal fits: nearer, lower
 					if score > best_score:
 						best_score = score
 						best = spot
-				if found:
-					break
-			if found:
-				break
-		if found:
+		if not fits.is_empty():                 # of the shots that fit everyone: the one that shows the most faces
+			var fb := -INF
+			for fit in fits:
+				var sp2: Vector3 = fit[0]
+				var fs := -absf(float(fit[1]) - 34.0) * 0.004       # a little in favour of the middle angle
+				for k in pts.size():
+					var to_cam: Vector3 = sp2 - (pts[k] as Vector3)
+					to_cam.y = 0.0
+					fs += maxf(0.0, (faces[k] as Vector3).dot(to_cam.normalized()))
+				if fs > fb:
+					fb = fs
+					best = sp2
+			found = true
 			break
 	cam.global_transform = keep
+	if strict and not found:
+		return Vector3.INF
 	return best if best != Vector3.INF else _clear_spot(mid, n, dist)
 
 ## Nothing solid between the lens at `a` and the point `b` (sampled every 0.2 m, the last 0.5 m before b not checked).

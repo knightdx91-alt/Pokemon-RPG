@@ -1088,10 +1088,16 @@ func _end(result: String) -> void:
 		hud.hurt_amount(0.0)
 	if me_node != null and is_instance_valid(me_node):
 		me_node.queue_free()
+	if not trainer.is_empty() and foe_node != null and is_instance_valid(foe_node):
+		foe_node.queue_free()                 # a trainer's Pokémon goes back to its ball (a story scene carries on round it)
 	if hud:
-		var tw := create_tween()
-		tw.tween_interval(2.0)
-		tw.tween_callback(hud.queue_free)
+		if f.get("events") != null and f.events.running:
+			hud.visible = false               # a story scene goes on talking: no battle display over it
+			hud.queue_free()
+		else:
+			var tw := create_tween()
+			tw.tween_interval(2.0)
+			tw.tween_callback(hud.queue_free)
 	Save.save_game()
 	finished.emit(result)
 	if f.has_method("update_music"):
