@@ -1298,6 +1298,9 @@ func _process(dt: float) -> bool:
 				var scr = load("res://scripts/pk_field.gd")
 				scr.region = String(c[1])
 				scr.start = {"gender": "boy", "map": String(c[0]), "region": String(c[1]), "arrive": [8.0, 0.0, 8.6], "heading": PI}
+				scr.cam_yaw = 0.0                      # "up" = toward the counter: earlier battles may have turned the camera
+				scr.cam_tilt = 0.0
+				scr.cam_zoom = 1.0
 				reload_current_scene()
 				t = 0.0
 			elif F._ready_done and F.key == String(c[0]) and t > 1.0 and not note.has("cwalk"):

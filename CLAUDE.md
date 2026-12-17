@@ -2376,3 +2376,15 @@ git works).
   on floor, 4 s), step 200 = a trainer sample (Gyms, Centres' Master Trainers, routes); EV_ONLY / TR_ONLY / BW_DEBUG env.
 - Scripted walks turn on the spot first and play walk / run at the pace moved (PkEvents `_turn_to`, `_moving_anim`);
   pk_field `scripted_walk` stops the field's idle from overriding the player's walk motion (the player slid).
+- Lab scene (lab_scene, 17 Dec 2026): tools/lge_events.py 0030 / 0050 follow Let's Go's banks in order: 0030 outside (Pidgey,
+  Oak walks up, "Wh-what's this?!", your partner appears (`poke`), caught (throw / click sounds: the catch mini-game isn't in),
+  "fine performance", the ball pops ("What in the--?!"), it runs off ("Hey! Wait! Come back!") -> the lab); 0050 = 0040's
+  lines (rival: three Poké Balls, "You caught it yourself?", "Take that Poké Ball") + "{PARTNER} became your Pokémon!" (the
+  rider appears: `partner` step) + 0050 / 0055 (rival takes the other, Oak's "Even I've never seen such a thing!", Pokédex).
+  Left out: 0040 doctor_03 (you try to leave), new_rival_04 / 05 (wrong ball), the nickname yes / no. The rider is hidden
+  until ev_0050 (pk_field._partner_ride, PkEvents.run's end). Scene camera (pk_field `_scene_camera`, `_group_spot`): during
+  an event one steady shot of you + the cast within 6 m (the speaker up to 14 m), re-picked only when the group moved 0.8 m;
+  candidates tested with the real camera (unproject_position: every body, +-0.4 m wide, feet to head, inside the screen and
+  above the talk box at 70 %), clear lines to each person (`_seg_clear`), scene rule in `_cam_solid` (roof grid; low cover
+  under 1 m passes; a room's void outside its floor / walls is solid); trees thin out over the whole group (`_see_through`).
+  The cast never steps out of the picture. Play test: SHOT_EVERY=1 saves /tmp/lge/beat_<event>_<page>.png.
