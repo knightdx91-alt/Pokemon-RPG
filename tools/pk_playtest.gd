@@ -1485,6 +1485,8 @@ func _process(dt: float) -> bool:
 					at = Vector3(float(tg.at[0]), 0, float(tg.at[1]))
 				var scr = load("res://scripts/pk_field.gd")
 				scr.start = {"gender": "boy", "map": w if is_room else "world", "region": "world"}
+				if String(e.id) == "0010":
+					at = Vector3(65.5, 0, 6.0)          # the morning: you wake beside your bed upstairs (pk_intro BED)
 				if at != Vector3.INF:
 					scr.start["arrive"] = [at.x, 0.0, at.z]
 					scr.start["heading"] = 0.0
@@ -1533,6 +1535,8 @@ func _process(dt: float) -> bool:
 					var want := ["0182", "0340", "0520", "0690", "0715", "0800", "0805", "0890", "0010", "0110"]
 					if want.has(String(e.id)) and F.events.running and note.epage in [2, 5, 9, 14]:
 						_shot("/tmp/lge/ev_%s_%d.png" % [String(e.id), int(note.epage)])
+					if OS.get_environment("SHOT_EVERY") != "" and F.events.running:   # a picture of every page
+						_shot("/tmp/lge/beat_%s_%02d.png" % [String(e.id), int(note.epage)])
 					tap_through(1)
 				var done: bool = (SV.data.get("story_marks", []) as Array).has("ev_" + String(e.id))
 				if done and not F.events.running:

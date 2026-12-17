@@ -171,7 +171,7 @@ func run(ev: Dictionary) -> void:
 		if (n.get("poke", false) or n.node.rotation.x != 0.0) and is_instance_valid(n.node):
 			n.node.queue_free()
 	if f.partner != null:
-		f.partner.visible = true
+		f.partner.visible = has_mark("ev_0050")     # it's yours from the lab scene on (Let's Go's story)
 	_cast = {}
 	f._refresh_people(String(ev.where))
 	running = false

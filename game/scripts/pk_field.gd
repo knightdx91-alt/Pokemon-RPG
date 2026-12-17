@@ -447,6 +447,10 @@ func _partner_ride(hero: Node3D) -> void:
 	var m := attach_partner(hero, dex)
 	if m != null:
 		partner = m
+		# Let's Go's story: you meet your partner outside the lab (event 0030) and it's yours in the lab (0050):
+		# nobody rides you before that (an old save that's past it keeps its partner)
+		if not (Save.data.get("story_marks", []) as Array).has("ev_0050"):
+			partner.visible = false
 
 ## The partner (Pikachu / Eevee) on a trainer model's head / shoulder; also used for other players (pk_remote.gd).
 func attach_partner(hero: Node3D, dex: int) -> Node3D:
@@ -501,10 +505,14 @@ var _tree_mats: Array = []
 ## Trees between the camera and you thin out (lge_field.gdshader see_*).
 func _see_through() -> void:
 	var to := pos + Vector3(0, 0.8, 0)
+	var r := 1.3
+	if events != null and events.running and battle == null and _scene_key != Vector4.INF:
+		to = _scene_mid                      # a scene: trees thin out over the whole group (its width + a margin)
+		r = clampf(_scene_key.z * 0.6 + 1.6, 1.6, 4.0)
 	for m in _tree_mats:
 		(m as ShaderMaterial).set_shader_parameter("see_from", cam.global_position)
 		(m as ShaderMaterial).set_shader_parameter("see_to", to)
-		(m as ShaderMaterial).set_shader_parameter("see_r", 1.3 if key == "world" else 0.0)
+		(m as ShaderMaterial).set_shader_parameter("see_r", r if key == "world" else 0.0)
 	# people between the camera and you, or right in front of the lens, step out of the picture (OURS)
 	var c := cam.global_position
 	var seg := to - c
@@ -513,6 +521,8 @@ func _see_through() -> void:
 		if not is_instance_valid(e["node"]):        # check before the cast: casting a freed object is an error
 			continue
 		var n := e["node"] as Node3D
+		if events != null and events.running and events._cast.values().has(e):
+			continue                                  # a scene's cast stays on stage (the scene camera frames them)
 		var head := n.global_position + Vector3(0, 1.2, 0)
 		var t := clampf((head - c).dot(seg) / maxf(sl, 0.001), 0.0, 1.0)
 		var near := head.distance_to(c) < 1.8 or (t < 0.85 and head.distance_to(c + seg * t) < 0.55)
@@ -1088,7 +1098,12 @@ func _physics_process(dt: float) -> void:
 var _talk_with: Node3D = null      # while talking: the camera frames you and them side by side
 
 func _place_camera(snap: bool, dt := 0.0) -> void:
-	if _talk_with != null and is_instance_valid(_talk_with):
+	if events != null and events.running and battle == null and not _scene_members().is_empty():
+		_scene_camera(dt)                    # a story scene: one steady shot of everyone in it
+		_cam_blend = 0.0
+		return
+	_scene_key = Vector4.INF
+	if _talk_with != null and is_instance_valid(_talk_with) and _talk_with.global_position.distance_to(pos) < 14.0:
 		_talk_camera(dt)
 		_cam_blend = 0.0
 		return
@@ -1352,6 +1367,128 @@ func _talk_camera(dt: float) -> void:
 	cam.position = cam.position.lerp(want, minf(1.0, dt * 5.0)) if dt > 0.0 else want
 	cam.look_at(mid, Vector3.UP)
 
+## Everyone on stage in a story scene (PkEvents' cast that's visible and within 9 m of you), as standing points.
+func _scene_members() -> Array:
+	var out: Array = []
+	for n in events._cast.values():
+		var nd = n.get("node")
+		if nd == null or not is_instance_valid(nd) or not (nd as Node3D).is_visible_in_tree():
+			continue
+		var q: Vector3 = (nd as Node3D).global_position - Vector3(0, float(n.get("off", 0.0)), 0)
+		var d := Vector2(q.x - pos.x, q.z - pos.z).length()
+		if d < 6.0 or (nd == _talk_with and d < 14.0):   # someone running off leaves the shot; the speaker never does
+			out.append(q)
+	return out
+
+## The scene's shot (lab_scene, owner 17 Dec 2026: "frame each shot so both speakers are fully in view, nothing between,
+## steady"): you and the cast in one frame, picked once and again only when someone has walked (the group's middle or
+## width moved 0.8 m), eased there; every person must be in the frame with a margin and in clear view of the lens. OURS.
+var _scene_key := Vector4.INF
+var _scene_spot := Vector3.ZERO
+var _scene_mid := Vector3.ZERO
+
+func _scene_camera(dt: float) -> void:
+	var pts: Array = [pos]
+	pts.append_array(_scene_members())
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	var c := Vector3.ZERO
+	for q in pts:
+		c += q
+		lo = Vector2(minf(lo.x, q.x), minf(lo.y, q.z))
+		hi = Vector2(maxf(hi.x, q.x), maxf(hi.y, q.z))
+	c /= float(pts.size())
+	var spread := (hi - lo).length()
+	var key := Vector4(c.x, c.z, spread, float(pts.size()))
+	if _scene_key == Vector4.INF or Vector2(key.x - _scene_key.x, key.y - _scene_key.y).length() > 0.8 \
+			or absf(key.z - _scene_key.z) > 0.8 or key.w != _scene_key.w:
+		_scene_key = key
+		_scene_mid = c + Vector3(0, 0.9, 0)
+		# the side square to the line through the group's two farthest-apart people, south first (the field's side)
+		var a: Vector3 = pts[0]
+		var b: Vector3 = pts[0]
+		var far := -1.0
+		for p1 in pts:
+			for p2 in pts:
+				var dd := Vector2(p1.x - p2.x, p1.z - p2.z).length()
+				if dd > far:
+					far = dd
+					a = p1
+					b = p2
+		var ax := Vector2(b.x - a.x, b.z - a.z)
+		var n := Vector2(-ax.y, ax.x).normalized() if ax.length() > 0.05 else Vector2(0, 1)
+		if n.y < 0.0:
+			n = -n
+		_scene_spot = _group_spot(_scene_mid, n, maxf(3.6, spread * 1.3 + 2.4), pts)
+		if dt <= 0.0:
+			cam.position = _scene_spot
+	cam.position = cam.position.lerp(_scene_spot, minf(1.0, dt * 3.0)) if dt > 0.0 else _scene_spot
+	cam.look_at(_scene_mid, Vector3.UP)
+
+## Like _clear_spot, but every person is checked: in the frame (within 80 % of the half field of view, feet to head)
+## and with a clear line from the lens to their chest; farther back first when the group doesn't fit.
+func _group_spot(mid: Vector3, n: Vector2, dist: float, pts: Array) -> Vector3:
+	var base := atan2(n.x, n.y)
+	var vs := get_viewport().get_visible_rect().size
+	var keep := cam.global_transform
+	var pitches := [32.0, 24.0, 42.0, 55.0, 68.0] if key == "world" else [40.0, 30.0, 50.0, 62.0, 72.0]
+	var best := Vector3.INF
+	var best_score := -INF
+	var found := false
+	for dd in [dist, dist * 1.25, dist * 1.5, dist * 1.9, dist * 2.4, dist * 0.8]:
+		for pitch in pitches:
+			for side in [0.0, PI]:
+				for off in [0.0, 20.0, -20.0, 40.0, -40.0, 60.0, -60.0]:
+					var ang: float = base + side + deg_to_rad(off)
+					var pr := deg_to_rad(pitch)
+					var back := Vector3(sin(ang) * cos(pr), sin(pr), cos(ang) * cos(pr))
+					var spot: Vector3 = mid + back * dd
+					if not _clear_line(mid, back, dd, true):
+						continue
+					cam.global_transform = Transform3D(Basis(), spot).looking_at(mid, Vector3.UP)
+					var score := 0.0                     # people wholly on screen, above the talk box, in clear view
+					for q in pts:
+						var ok := true
+						var rt: Vector3 = cam.global_transform.basis.x * 0.4      # a body's width either side
+						for w3 in [q + Vector3(0, 0.05, 0) - rt, q + Vector3(0, 0.05, 0) + rt, q + Vector3(0, 1.75, 0) - rt,
+								q + Vector3(0, 1.75, 0) + rt]:
+							if cam.is_position_behind(w3):
+								ok = false
+								break
+							var sp := cam.unproject_position(w3)
+							if sp.x < vs.x * 0.05 or sp.x > vs.x * 0.95 or sp.y < vs.y * 0.05 or sp.y > vs.y * 0.70:
+								ok = false
+						if ok and _seg_clear(spot, q + Vector3(0, 1.1, 0)):
+							score += 1.0
+					if score >= float(pts.size()):
+						best = spot
+						found = true
+						break
+					score -= dd * 0.01 + pitch * 0.001         # of equal fits: nearer, lower
+					if score > best_score:
+						best_score = score
+						best = spot
+				if found:
+					break
+			if found:
+				break
+		if found:
+			break
+	cam.global_transform = keep
+	return best if best != Vector3.INF else _clear_spot(mid, n, dist)
+
+## Nothing solid between the lens at `a` and the point `b` (sampled every 0.2 m, the last 0.5 m before b not checked).
+func _seg_clear(a: Vector3, b: Vector3) -> bool:
+	var d := b - a
+	var L := d.length()
+	var t := 0.0
+	while t < L - 0.5:
+		var q := a + d * (t / L)
+		if _cam_solid(q, Vector2(q.x - b.x, q.z - b.z).length(), true):
+			return false
+		t += 0.2
+	return true
+
 var _talk_spot_key: Node3D = null
 var _talk_spot_mid := Vector3.INF
 var _talk_spot := Vector3.ZERO
@@ -1372,22 +1509,31 @@ func _clear_spot(mid: Vector3, n: Vector2, dist: float) -> Vector3:
 						return mid + back * dd
 	return mid + Vector3(0, 1, 0.15).normalized() * 2.0
 
-func _clear_line(from: Vector3, dir: Vector3, dist: float) -> bool:
+func _clear_line(from: Vector3, dir: Vector3, dist: float, scene := false) -> bool:
 	var d := 0.6
 	while d <= dist + 0.3:
 		var q := from + dir * d
-		if _cam_solid(q, d * Vector2(dir.x, dir.z).length()):
+		if _cam_solid(q, d * Vector2(dir.x, dir.z).length(), scene):
 			return false
 		d += 0.2
 	return true
 
 ## A camera point inside something: under the ground, low over a blocked cell, inside a roof / wall / piece of furniture
 ## (not within 1.2 m of the look-at point: an eave or a shelf over you), or inside a battling Pokémon.
-func _cam_solid(q: Vector3, flat: float) -> bool:
+func _cam_solid(q: Vector3, flat: float, scene := false) -> bool:
 	var g := height_at(q.x, q.z)
 	if q.y < g + 0.35:
 		return true
-	if q.y < g + 1.2 and _cell_any(q.x, q.z) == 0:
+	var rf := roof_at(q.x, q.z) if scene else -INF
+	if scene:                                  # a scene shot may pass over a hedge / counter, not through a wall / bush
+		if rf > -INF and q.y < rf + 0.3:
+			return true
+		var cv := _cell_any(q.x, q.z)
+		if q.y < g + 1.0 and cv == 0:
+			return true
+		if key != "world" and cv <= 0 and rf == -INF:
+			return true                          # a room: outside its floor and walls is the void (black)
+	elif q.y < g + 1.2 and _cell_any(q.x, q.z) == 0:
 		return true
 	if flat > 1.2 and q.y < roof_at(q.x, q.z) + 0.4:
 		return true

@@ -236,20 +236,59 @@ def events(T, story, assets):
                          ['remove', 'rival']]})
     # 0030: Route 1's edge. Oak comes out of the grass with his Pidgey and notices your partner. OURS: at Pallet's north
     # exit (Let's Go: he stops you there), then you go to the lab together.
-    ev.append({'id': '0030', 'where': 'town001', 'trigger': {'at': [20.5, 1.2, 2.2]}, 'need': [],
-               'cast': [{'role': 'doctor', 'model': OAK, 'pos': [20.5, 0.0, -7.0], 'heading': 0.0, 'free': True}],
-               'steps': [say('doctor', T('0030', 'new_doctor_01', 'new_doctor_09')),
-                         ['walk', 'doctor', [20.5, -0.6]],
-                         say('doctor', T('0030', 'new_doctor_02', 'new_doctor_10', 'new_doctor_03', 'new_doctor_04',
-                                         'new_doctor_06', 'new_doctor_07')),
-                         ['go', 't001r03', [6.0, 0.0, 9.0], 180.0]]})
-    # 0050 + 0055: in the lab, the rival takes the other Pokémon; Oak gives you both a Pokédex.
+    # 0030 (lab_scene, 17 Dec 2026: Let's Go's own beats, in its bank order): Oak thanks his Pidgey on Route 1's edge,
+    # walks up to you; "Hmm? Wh-what's this?!": your partner jumps out of the grass, you catch it (Let's Go's catch
+    # mini-game isn't in: a throw and a click), "That was a pretty fine performance..."; the ball pops open ("What in
+    # the--?!", "Now, that's a lively Pokémon..."), it runs off toward the lab ("Hey! Wait! Come back!") and you follow
+    # into the lab. Spots OURS: it appears on open ground beside you, runs south toward the lab.
+    pm = near(os.path.join(assets, 'world/town001/chunk.json'), 22.6, 1.4, clear=1)
+    both({'id': '0030', 'where': 'town001', 'trigger': {'at': [20.5, 1.2, 2.2]}, 'need': [],
+          'cast': [{'role': 'doctor', 'model': OAK, 'pos': [20.5, 0.0, -7.0], 'heading': 0.0, 'free': True}]},
+         lambda dex: [['partner', False],              # not yours yet: nobody on your cap until the lab
+                      say('doctor', T('0030', 'new_doctor_01', 'new_doctor_09')),
+                      ['walk', 'doctor', [20.5, -0.6]],
+                      say('doctor', T('0030', 'new_doctor_02', 'new_doctor_10', 'new_doctor_03', 'new_doctor_04')),
+                      ['poke', 'partnermon', dex, pm, 270.0],
+                      ['face', 'player', 'partnermon'],
+                      ['wait', 0.6],
+                      ['sound', 'seq_se_dp_nageru'],
+                      ['wait', 0.4],
+                      ['vanish', 'partnermon'],
+                      ['sound', 'seq_se_dp_kon'],
+                      ['wait', 0.8],
+                      ['sound', 'seq_se_dp_getting'],
+                      ['face', 'player', 'doctor'],
+                      say('doctor', T('0030', 'new_doctor_05', 'new_doctor_11')),
+                      ['sound', 'seq_se_dp_bowa4'],
+                      ['poke', 'partnermon2', dex, pm, 270.0],
+                      ['hop', 'partnermon2', [0.0, 0.4, 0.0]],
+                      say('doctor', T('0030', 'new_doctor_06', 'new_doctor_07')),
+                      ['walk', 'partnermon2', [pm[0], pm[2] + 6.0], 4.5],
+                      ['vanish', 'partnermon2'],
+                      say('doctor', T('0030', 'new_doctor_08')),
+                      ['go', 't001r03', [6.0, 0.0, 9.0], 180.0]])
+    # 0040 + 0050 + 0055 in the lab, Let's Go's beats in order: the rival is at the Poké Ball table ("Those Poké Balls
+    # there... now there are three!"), Oak explains, "You caught it yourself?", "Take that Poké Ball-- and keep good hold
+    # of it this time!" -> your partner is yours (it climbs onto you), Oak's "strange Pokémon", the rival takes the other
+    # Pokémon, Oak's "Even I've never seen such a thing!", then the Pokédex. Left out (they need choices we don't have):
+    # 0040 doctor_03 (you try to leave), new_rival_04 / 05 (you pick the wrong ball), 0050's nickname yes / no.
     both({'id': '0050', 'where': 't001r03', 'trigger': {'enter': True}, 'need': ['ev_0030'],
           'cast': [{'role': 'doctor', 'model': OAK, 'pos': [6.35, 0.0, 3.66], 'heading': 0.0, 'reuse': True},
                    {'role': 'rival', 'model': RIVAL, 'pos': [7.8, 0.0, 5.4], 'heading': 270.0}]},
-         lambda dex: [['player', [5.6, 6.2]],
+         lambda dex: [['partner', False],
+                      ['player', [5.6, 6.2]],
+                      ['face', 'player', 'doctor'],
+                      say('rival', T('0040', 'new_rival_01')),
+                      say('doctor', T('0040', 'new_doctor_01')),
+                      ['face', 'rival', 'player'],
+                      say('rival', T('0040', 'new_rival_02', 'new_rival_03')),
+                      say('doctor', T('0040', 'new_doctor_02', 'new_doctor_04', 'new_doctor_03')),
+                      ['sound', 'seq_se_dp_bowa4'],
+                      ['partner', True],
+                      say('', T('0050', 'new_sys_01')),
                       say('doctor', T('0050', 'new_doctor_01')),
                       say('rival', T('0050', 'rival_02', 'sys_03', 'rival_03')),
+                      say('doctor', T('0050', 'doctor_04')),
                       say('doctor', T('0055', 'doctor_01', 'doctor_02')),
                       say('rival', T('0055', 'rival_01')),
                       say('doctor', T('0055', 'doctor_03', 'doctor_04')),
