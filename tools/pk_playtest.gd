@@ -1447,6 +1447,9 @@ func _process(dt: float) -> bool:
 			if not note.has("evs"):
 				var sj = F._story if not F._story.is_empty() else JSON.parse_string(FileAccess.get_file_as_string(load("res://scripts/pk_assets.gd").dir() + "story.json"))
 				note.evs = (sj.events as Array).filter(func(e): return int(e.get("partner", 133)) == 133)
+				var only := OS.get_environment("EV_ONLY")       # e.g. EV_ONLY=0150,0720: just those events
+				if only != "":
+					note.evs = (note.evs as Array).filter(func(e): return only.split(",").has(String(e.id)))
 				note.ei = 0
 				note.evok = 0
 				EV.auto_pick = 0
@@ -1842,6 +1845,8 @@ func _battle_watch(tag: String) -> bool:
 			var q: Vector3 = F.battle_spot(p, b._body_r(float(pair[2])))
 			if Vector2(q.x - p.x, q.z - p.z).length() > 0.05:
 				why.append("%s at (%.1f, %.1f) not on open floor (nearest (%.1f, %.1f))" % [pair[0], p.x, p.z, q.x, q.z])
+		if Vector2(me.x - fo.x, me.z - fo.z).length() < 0.8:
+			why.append("both Pokémon on one spot (%.1f, %.1f)" % [me.x, me.z])
 		w.start = "; ".join(why)
 		w.me = [me.x, me.z]
 		w.foe = [fo.x, fo.z]
@@ -1854,6 +1859,8 @@ func _battle_watch(tag: String) -> bool:
 			note.lab_shot = true
 			_shot("/tmp/lge/battle_lab_after.png")
 	w.frames = int(w.frames) + 1
+	if OS.get_environment("BW_DEBUG") != "" and int(w.frames) % 10 == 1:
+		print("bw %s t %.1f me %s foe %s pl %s" % [tag, t, str(me), str(fo), str(F.pos)])
 	if not F.walkable(me.x, me.z) or not F.walkable(fo.x, fo.z):
 		w.bad = int(w.bad) + 1
 	if t - float(w.t0) > 4.0:

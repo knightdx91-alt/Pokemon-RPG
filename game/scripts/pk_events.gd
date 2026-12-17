@@ -415,7 +415,9 @@ func _walk(n, to: Vector3, speed := 2.4) -> void:
 		return
 	var node: Node3D = n.node
 	var poke: bool = n.get("poke", false)
-	for p in f.walk_path(node.position, to):
+	var pts: PackedVector3Array = f.walk_path(node.position, to)
+	pts = _short_of_you(pts, node.position)      # someone walking up to you stops in front of you, not on you
+	for p in pts:
 		var d0 := Vector2(p.x - node.position.x, p.z - node.position.z)
 		if d0.length() < 0.08:
 			continue
@@ -434,6 +436,30 @@ func _walk(n, to: Vector3, speed := 2.4) -> void:
 			(n.anim as AnimationPlayer).speed_scale = 1.0
 		if poke:
 			(node as PokemonModel).play("field_00")
+
+## A walk ends 1.1 m short of you when its last stretch would reach you.
+const SHORT := 1.1
+func _short_of_you(pts: PackedVector3Array, start: Vector3) -> PackedVector3Array:
+	if pts.is_empty():
+		return pts
+	var me := Vector2(f.pos.x, f.pos.z)
+	var end := pts[pts.size() - 1]
+	if Vector2(end.x, end.z).distance_to(me) >= SHORT:
+		return pts
+	var prev: Vector3 = pts[pts.size() - 2] if pts.size() > 1 else start
+	var a := Vector2(prev.x, prev.z)
+	var d := Vector2(end.x, end.z) - a
+	var keep := a
+	var n := maxi(1, int(ceil(d.length() / 0.05)))
+	for k in range(n + 1):                       # the last point of that stretch still SHORT from you
+		var q := a + d * float(k) / n
+		if q.distance_to(me) < SHORT:
+			break
+		keep = q
+	var out := pts.slice(0, pts.size() - 1)
+	if keep.distance_to(a) > 0.05:
+		out.append(Vector3(keep.x, end.y, keep.y))
+	return out
 
 ## The walk / run motion at the pace `speed` (m/s): the run past 3.2, each sped so its feet keep to the ground.
 func _moving_anim(n: Dictionary, speed: float) -> void:

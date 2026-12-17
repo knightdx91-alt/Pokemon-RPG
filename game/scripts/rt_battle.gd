@@ -130,8 +130,11 @@ func _trainer_send() -> void:
 	if hud:
 		hud.show_trainer_balls(team.size() - int(trainer.left) + 1, team.size())
 	var from: Vector3 = trainer_node.position if is_instance_valid(trainer_node) else f.pos + Vector3(0, 0, 6)
-	var to_me := _flat(f.pos - from).normalized()
-	var spot: Vector3 = _open_spot(from + to_me * 2.4, 0.5)
+	var to_me := _flat(f.pos - from)
+	if to_me.length() < 0.5:                     # standing on top of each other: out the way the trainer faces
+		to_me = Vector3(sin(trainer_node.rotation.y), 0, cos(trainer_node.rotation.y)) if is_instance_valid(trainer_node) else Vector3(0, 0, 1)
+	to_me = to_me.normalized()
+	var spot: Vector3 = _open_spot(from + to_me * minf(2.4, maxf(1.2, _flat(f.pos - from).length() * 0.5)), 0.5)
 	_say("%s sent out %s!" % [String(trainer.name), Save.display_name(mon)], 1)
 	f.se("seq_se_dp_nageru")
 	await _ball_arc(from + Vector3(0, 1.4, 0), spot + Vector3(0, 0.3, 0), 0.5)
@@ -207,9 +210,15 @@ func _send_out(i: int) -> void:
 	me["index"] = i
 	_refresh_me()
 	_refresh_moves()
-	var to_foe := _flat(_foe_spot() - f.pos).normalized()
+	var to_foe := _flat(_foe_spot() - f.pos)
+	if to_foe.length() < 0.3:
+		to_foe = Vector3(sin(float(f.heading)), 0, cos(float(f.heading))) if "heading" in f else Vector3(0, 0, 1)
+	to_foe = to_foe.normalized()
 	var spot: Vector3 = f.pos + to_foe * _follow_dist() + Vector3(-to_foe.z, 0, to_foe.x) * 0.6
-	spot = _open_spot(spot, 0.5)                 # never inside a wall or a bookcase
+	var fsp := _flat(_foe_spot())
+	if _flat(spot - fsp).length() < 1.2:          # never on top of the foe: step to your side of it
+		spot = fsp - to_foe * 1.4 + Vector3(-to_foe.z, 0, to_foe.x) * 0.6 + Vector3(0, spot.y, 0)
+	spot = _clear_of_foe(spot, fsp, to_foe)     # never inside a wall or a bookcase, never on the foe
 	_say("Go! %s!" % Save.display_name(mon))
 	f.se("seq_se_dp_nageru")
 	await _ball_arc(f.pos + Vector3(0, 1.4, 0), spot + Vector3(0, 0.3, 0), 0.5)
@@ -381,6 +390,24 @@ func _lunge_end(a: Vector3, b: Vector3) -> Vector3:
 			return last
 		last = q
 	return b
+
+## An open spot near `want` at least 1.2 m from the foe at `fsp`: the first of the spots round you (in front, then
+## turning out to both sides) that snaps clear of it, else the one farthest from it.
+func _clear_of_foe(want: Vector3, fsp: Vector3, to_foe: Vector3) -> Vector3:
+	var best := _open_spot(want, 0.5)
+	if _flat(best - fsp).length() >= 1.2:
+		return best
+	var bd := _flat(best - fsp).length()
+	for deg in [40, -40, 80, -80, 120, -120, 160, -160, 180]:
+		var dir := to_foe.rotated(Vector3.UP, deg_to_rad(float(deg)))
+		var q := _open_spot(f.pos + dir * _follow_dist(), 0.5)
+		var d := _flat(q - fsp).length()
+		if d >= 1.2:
+			return q
+		if d > bd:
+			bd = d
+			best = q
+	return best
 
 ## A wild / story Pokémon that starts in a wall or furniture steps out onto open floor.
 func _unstick_foe() -> void:
