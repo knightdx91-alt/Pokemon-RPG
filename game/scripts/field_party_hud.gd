@@ -11,6 +11,10 @@ extends CanvasLayer
 ## Z-A's ball picker (hud_ball_00) is also a field HUD page, but what decides when it shows isn't in its view file (only its
 ## two ball-select shortcuts), so it stays in battles only (ours).
 ## Keys: Q / E or a pad's L / R step the lead. Used by pk_field.gd (the Pokémon app) and sv_field.gd (Wayfarer).
+## The Pokémon app (owner, 17 Dec 2026): the end marks are drawn ◀ / ▶ (Z-A's arrow glyph turned) and step the lead; the
+## lead's own ▲ (tap the lead slot, F, or a pad's left-stick press) sends it out to walk as it and brings it back
+## (pk_out.gd, through the field's toggle_out()); while it's out its slot plays Z-A's "sent_out". A lead change while
+## it's out brings it back first.
 
 const W := 1920.0
 const H := 1080.0
@@ -47,6 +51,7 @@ func _process(_dt: float) -> void:
 			L.visible = false
 		return
 	_layout()
+	_arrows()
 	var fp := _fingerprint()
 	if fp != _seen:
 		_seen = fp
@@ -54,7 +59,7 @@ func _process(_dt: float) -> void:
 		_vs = Vector2.ZERO
 
 func _fingerprint() -> String:
-	var s := ""
+	var s := "out|" if _out() else ""
 	for p in Save.data.get("party", []):
 		s += "%d:%d:%d|" % [int(p.get("dex", 0)), int(p.get("hp", 0)), int(Save.stats(p).hp)]
 	return s
@@ -111,6 +116,8 @@ func _draw() -> void:
 		btn.play("select" if i == 0 else "unselect", false, -1.0, true)
 		btn.play("active", false, -1.0, true)
 		btn.play("change_sent_out" if i == 0 else "change_come_back", false, -1.0, true)     # HP tab on the lead only
+		if f.has_method("toggle_out"):
+			btn.play("sent_out" if i == 0 and _out() else "come_back", false, -1.0, true)
 		var ic := btn.pane("P_icon_00")
 		if ic:
 			ic.tex = ZaMenu.poke_icon(int(p.dex))
@@ -124,11 +131,37 @@ func _draw() -> void:
 				sm.set_shader_parameter("tex2_mode", 0)
 			ic.apply_material()
 
+## The end marks as ◀ / ▶ in the Pokémon app (the layout draws ▲ / ▼: Z-A's d-pad up / down).
+func _arrows() -> void:
+	if not f.has_method("toggle_out"):
+		return
+	for k in [["L_key_l_00", 90.0], ["L_key_r_00", -90.0]]:
+		var pt := L.part(k[0])
+		var b := pt.pane("P_btn_00") if pt != null else null
+		if b != null and b.p_rot.z != k[1]:
+			b.p_rot.z = k[1]
+			b.apply()
+
+func _out() -> bool:
+	return f != null and f.has_method("out_on") and bool(f.out_on())
+
+## ▲: your lead goes out / comes back (pk_out.gd).
+func send_out() -> void:
+	if f == null or not f.has_method("toggle_out"):
+		return
+	if bool(f.toggle_out()):
+		ZaMenu.sfx_or("PLAY_UI_COMMON_DECIDE_POKE", "PLAY_UI_COMMON_DECIDE")
+		_seen = ""
+	else:
+		ZaMenu.sfx("PLAY_UI_COMMON_BEEP")
+
 ## Make party slot k the lead: the party turns round (k first, the rest in their cyclic order). Fainted ones can't lead.
 func lead(k: int) -> bool:
 	var party: Array = Save.data.get("party", [])
 	if k <= 0 or k >= party.size() or int(party[k].get("hp", 0)) <= 0:
 		return false
+	if f != null and f.has_method("out_back"):
+		f.out_back()
 	Save.data["party"] = party.slice(k) + party.slice(0, k)
 	_seen = ""
 	return true
@@ -156,11 +189,15 @@ func _input(e: InputEvent) -> void:
 			step(-1)
 		elif e.keycode == KEY_E:
 			step(1)
+		elif e.keycode == KEY_F:
+			send_out()
 	elif e is InputEventJoypadButton and e.pressed:
 		if e.button_index == JOY_BUTTON_LEFT_SHOULDER:
 			step(-1)
 		elif e.button_index == JOY_BUTTON_RIGHT_SHOULDER:
 			step(1)
+		elif e.button_index == JOY_BUTTON_LEFT_STICK:
+			send_out()
 	var at := Vector2.INF
 	if e is InputEventScreenTouch and e.pressed:
 		at = e.position
@@ -177,7 +214,9 @@ func _input(e: InputEvent) -> void:
 		for i in 6:
 			if _hit("L_btn_%02d" % i, at):
 				hit = true
-				if i > 0 and lead(i):
+				if i == 0 and f.has_method("toggle_out"):
+					send_out()
+				elif i > 0 and lead(i):
 					ZaMenu.sfx("PLAY_UI_COMMON_DECIDE_POKE")
 				elif i > 0:
 					ZaMenu.sfx("PLAY_UI_COMMON_BEEP")

@@ -70,6 +70,8 @@ func _physics_process(dt: float) -> void:
 				_load(w)
 	if pm == null:
 		return
+	if f.out != null and f.out.active and f.out.body == pm:
+		return                      # it's out and you're walking as it (pk_out.gd)
 	var hide: bool = f.battle != null or (f._ride != null and f.riding != "" and int(f._ride_dex) == dex)
 	pm.visible = not hide
 	if hide:

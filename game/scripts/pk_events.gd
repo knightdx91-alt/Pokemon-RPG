@@ -135,6 +135,7 @@ func talked(n: Dictionary) -> bool:
 	return false
 
 func run(ev: Dictionary) -> void:
+	f.out_back(true)                # your Pokémon was out: the scene starts from the trainer (pk_out.gd)
 	running = true
 	f._busy = true
 	f._play("idle")

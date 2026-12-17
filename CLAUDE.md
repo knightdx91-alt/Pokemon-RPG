@@ -2392,3 +2392,19 @@ git works).
   fit, the shot showing most faces; trees vanish over a cast; a story battle's display goes when it ends. TODO next time the
   camera is touched (parent's note): beat 17 (after the lab battle) shows the black void outside the lab's floor in a corner;
   frame shots so the void stays out (e.g. test the screen corners' floor points against the walk / roof grids).
+- Partner size + walking as your Pokémon (partner_walk, 17 Dec 2026; owner via parent): (1) the riding partner is drawn
+  PARTNER_SCALE 1.7x (pk_field; OURS, from renders), the model grows about its own origin (the ride motion keeps that on the
+  hero's point) and PARTNER_NUDGE grows with it (Pikachu now (0, 0, 0.06): forward onto the shoulder). Close-ups: scratchpad
+  rider.gd pattern (camera round the hero's head, idle / walk). (2) `scripts/pk_out.gd` (PkOut, pk_field.out): the party
+  ribbon's ▲ (tap the lead slot, F, pad left-stick press) sends the lead out; while out, pk_field.pos / heading ARE the
+  Pokémon, so talk prompts, doors, wild Pokémon, trainers' sight and the camera work from it unchanged; the trainer model
+  walks PkFollower's trail the other way (GAP 1.5 m, steps ASIDE 1.2 m to the camera's side once it stops). The partner
+  hops off (the rider model's fi0250_bdoff01) and where it lands its standing Let's Go model (ModelCache "lge", loaded
+  hidden ahead by `out.prepare()`) takes over, field_00 / 02 / 03; coming back the rider hops up from there (the rider
+  model's own ground motions put Pikachu under the ground); another lead is the follower's PokemonModel (the follower code waits; its talk entry leaves f.people meanwhile). `out_back()` (pos = the trainer again)
+  runs on talk, door (_go), menu, trainer spotting it, wild battle, trainer battle, technique, story scene (PkEvents.run),
+  plus a per-frame guard (battle / busy / fade / cover / mount / scene); `_play` does nothing for the hero while out
+  (PkOut uses `_play_hero`). No Ride / Sky Dash / Sea Skim prompts while out. Ribbon (field_party_hud.gd): the end marks are
+  Z-A's arrow glyph turned to ◀ / ▶ and step the lead (Q / E, L / R as before; a lead change brings the Pokémon back
+  first); the lead slot plays Z-A's "sent_out" while it's out. Wayfarer's sv_field has no toggle_out, so its ribbon is
+  unchanged. Test: tools/pk_out_test.gd -- <report> [133|25] [<shots>] (29 checks); play test step 201 (200 -> 201 -> 196).

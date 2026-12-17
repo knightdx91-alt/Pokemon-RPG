@@ -165,6 +165,8 @@ func _ready() -> void:
 	follower = PkFollower.new()
 	follower.f = self
 	add_child(follower)
+	out = PkOut.new(self)
+	out.prepare()                          # the partner's standing model, for when ▲ sends it out
 	var ribbon := FieldPartyHud.new()      # Z-A's party ribbon, always on the field HUD (field_party_hud.gd)
 	ribbon.f = self
 	add_child(ribbon)
@@ -238,6 +240,7 @@ func _open_menu() -> void:
 		return
 	if not _ready_done or _busy or _fading:
 		return
+	out_back()
 	_play("idle")
 	save()
 	se("lge_menu_open")
@@ -431,7 +434,11 @@ func _add_chunk(id: String, data: Dictionary) -> void:
 ## (loc_bd_01), playing its own gg0050_shoulderwait01_loop (tools/lge_chara.py). Only the lead Pokémon, when it's
 ## one of the two and has HP; otherwise nothing rides.
 static var PARTNER_POINT := {133: "loc_bd_02", 25: "loc_bd_01"}
-static var PARTNER_NUDGE := {133: Vector3(0.11, 0.05, 0.13), 25: Vector3.ZERO}
+static var PARTNER_NUDGE := {133: Vector3(0.11, 0.05, 0.13), 25: Vector3(0, 0, 0.06)}
+## Drawn bigger than Let's Go's own size (owner, 17 Dec 2026: "much bigger"): the model grows about its own origin, which
+## the ride motion keeps at the hero's point, so it stays seated; the nudge grows with it. OUR scale, set from renders.
+static var PARTNER_SCALE := {133: 1.7, 25: 1.7}
+static var PARTNER_LIFT := {133: 0.0, 25: 0.0}      # extra rise (m, in the point's space) once scaled
 var partner: Node3D
 
 func _partner_ride(hero: Node3D) -> void:
@@ -475,7 +482,9 @@ func attach_partner(hero: Node3D, dex: int) -> Node3D:
 	at.add_child(m)
 	# Let's Go's attachment code isn't decoded: with its motion as-is the partner hangs ~11 cm to the side and 5 cm behind
 	# the point (the motion's Waist offset), so the model is moved back over the head. OUR offset, set from renders.
-	m.position = PARTNER_NUDGE.get(dex, Vector3.ZERO)
+	var sc: float = PARTNER_SCALE.get(dex, 1.0)
+	m.scale = Vector3.ONE * sc
+	m.position = PARTNER_NUDGE.get(dex, Vector3.ZERO) * sc + Vector3(0, PARTNER_LIFT.get(dex, 0.0), 0)
 	var aps := m.find_children("*", "AnimationPlayer", true, false)
 	if aps.size() > 0:
 		var ap: AnimationPlayer = aps[0]
@@ -953,6 +962,7 @@ func _town_arrival(room: String, area := "", near := Vector3.INF, dz := 1.0) -> 
 	return best + Vector3(0, 0, 1.3 * signf(dz))
 
 func _go(to: String, at: Vector3, face: float, say: Array = []) -> void:
+	out_back(true)
 	_fading = true
 	var tw := create_tween()
 	tw.tween_property(_fade, "color:a", 1.0, 0.25)
@@ -980,6 +990,11 @@ func _go(to: String, at: Vector3, face: float, say: Array = []) -> void:
 # --- per frame ----------------------------------------------------------------------------------------------------------
 
 func _play(n: String, speed := 1.0) -> void:
+	if out != null and out.active:
+		return                     # your Pokémon is out: PkOut walks the trainer (_play_hero)
+	_play_hero(n, speed)
+
+func _play_hero(n: String, speed := 1.0) -> void:
 	if anim == null or not anim.has_animation(n):
 		return
 	if _state != n:
@@ -997,6 +1012,9 @@ func _physics_process(dt: float) -> void:
 			_chat_ui.visible = not hud_hidden()
 	if events != null and not _hopping:
 		events.tick()
+	if out != null and out.active and (battle != null or _busy or _fading or TouchControls.covered() or riding != "" \
+			or surfing or (events != null and events.running)):
+		out.back()                    # a menu, talk, battle, scene or mount: your Pokémon comes back (pk_out.gd)
 	if not _after_battle.is_empty() and battle == null and not _fading:
 		var ab: Array = _after_battle
 		_after_battle = []
@@ -1057,6 +1075,8 @@ func _physics_process(dt: float) -> void:
 		pos.y = lerpf(pos.y, height_at(pos.x, pos.z), minf(1.0, dt * 12.0))
 	player.position = pos
 	player.rotation.y = heading
+	if out != null and out.active:
+		out.step(dt)                  # pos is your Pokémon: it's drawn there, the trainer on its trail
 	if _ride != null:
 		_ride.position = pos + Vector3(0, _ride_float, 0)
 		if _ride_tilt != 0.0:
@@ -1743,6 +1763,7 @@ func _people_tick(dt: float) -> void:
 func _talk(n: Dictionary) -> void:
 	if _busy:
 		return
+	out_back()
 	if events != null and events.talked(n):
 		return                    # this talk starts a story event (pk_events.gd)
 	if String(n.data.get("role", "")) == "online" and remote != null:
@@ -1959,12 +1980,14 @@ func _watch_trainers(dt: float) -> void:
 		var to := Vector2(pos.x - q.x, pos.z - q.z)
 		var face := Vector2(sin(n.node.rotation.y), cos(n.node.rotation.y))
 		if to.length() < float(p.trainer.get("sight", 4.0)) + 0.5 and face.dot(to.normalized()) > 0.85:
+			out_back()                 # it saw your Pokémon: the trainer comes back to answer
 			_watching = n
 			_play("idle")
 			Music.play("lge_eye_trainer")
 			return
 
 func _trainer_battle(n: Dictionary) -> void:
+	out_back()
 	n.fought = true
 	var tr: Dictionary = (n.data.trainer as Dictionary).duplicate(true)
 	if riding == "land":
@@ -2271,7 +2294,7 @@ func _hop(land: Vector3, face: float, arc := 0.45) -> void:
 	_grass_steps(0.0, "")
 	se("lge_jump")
 	if _ride == null:
-		_play("hop_start")
+		_play("hop_start")         # (nothing while your Pokémon is out: it hops, the trainer follows)
 	var from := pos
 	var t := 0.0
 	var dur := 0.45
@@ -2296,7 +2319,7 @@ const TREE_R := 0.75
 var _trees: Array = []           # [{node, pos, cut}]
 
 func _technique_prompt() -> void:
-	if not surfing and not _skim_busy and battle == null:
+	if not surfing and not _skim_busy and battle == null and not out_on():
 		var f := Vector3(sin(heading), 0, cos(heading))
 		var ahead := _cell_val(pos.x + f.x * 1.0, pos.z + f.z * 1.0)
 		if (ahead == 3 or ahead == 4) and not PkAbilities.who("surf").is_empty():
@@ -2819,7 +2842,7 @@ func fly_to(town: String) -> void:
 var _guides := {}
 func _mount_guides() -> void:
 	var want := {}
-	if key == "world" and battle == null and not _busy and not _fading and not surfing:
+	if key == "world" and battle == null and not _busy and not _fading and not surfing and not out_on():
 		if riding == "land":
 			want["ride"] = "Get off"
 		elif not PkAbilities.who("ride").is_empty():
@@ -2908,6 +2931,7 @@ static func _cardinal(v: Vector3) -> Vector3:
 ## The Pokémon doing a technique: the partner hops off your head and plays Let's Go's technique motion (cut / push), then
 ## hops back; anyone else comes out of its ball and plays its own attack motion (owner's rule).
 func _technique_actor(mon: Dictionary, spot: Vector3, face: float, motion: String) -> void:
+	out_back(true)
 	var dex := int(mon.get("dex", 0))
 	if partner != null and PkAbilities.PARTNERS.has(dex) and is_same(mon, (Save.data.get("party", []) as Array)[0]):
 		var holder: Node = partner.get_parent()
@@ -3486,6 +3510,7 @@ func _slide_step(dt: float) -> void:
 func _wild_meet(w: Dictionary) -> void:
 	if battle != null:
 		return
+	out_back()
 	_wild.erase(w)
 	w.node.scale = Vector3.ONE * float(w.scale)
 	if w.has("sink"):
@@ -3520,6 +3545,19 @@ func _notification(what: int) -> void:
 var _story := {}
 var events: PkEvents          # Let's Go's Kanto story events (pk_events.gd)
 var follower: PkFollower      # the lead Pokémon walking with you (pk_follower.gd)
+var out: PkOut                # your lead out on the field, you walking as it (pk_out.gd)
+
+func out_on() -> bool:
+	return out != null and out.active
+
+## Bring your Pokémon back if it's out (the trainer is where you act from again).
+func out_back(instant := false) -> void:
+	if out != null and out.active:
+		out.back(instant)
+
+## The party ribbon's ▲: send your lead out / bring it back. False = it can't go out now.
+func toggle_out() -> bool:
+	return out != null and out.toggle()
 
 ## Whether you stand inside an outdoor chunk's bounds (world/index.json).
 func _in_chunk(id: String) -> bool:
@@ -3651,8 +3689,9 @@ var remote: PkRemote = null
 
 ## What other players see of you (sent through PkNet, which only sends changes).
 func _net_state(full := false) -> Dictionary:
-	var d := {"area": key, "p": [snappedf(pos.x, 0.01), snappedf(pos.y, 0.01), snappedf(pos.z, 0.01)],
-		"h": snappedf(heading, 0.01), "s": _state if _state != "" else "idle",
+	var me: Vector3 = player.position if out != null and out.active else pos      # others see the trainer
+	var d := {"area": key, "p": [snappedf(me.x, 0.01), snappedf(me.y, 0.01), snappedf(me.z, 0.01)],
+		"h": snappedf(player.rotation.y if out_on() else heading, 0.01), "s": _state if _state != "" else "idle",
 		"mount": {"dex": _ride_dex, "kind": riding} if riding != "" and _ride_dex > 0 else null,
 		"partner": partner_dex() if partner != null and partner.visible else 0}
 	var fd := 0

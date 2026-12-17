@@ -1398,7 +1398,7 @@ func _process(dt: float) -> bool:
 				var scr0 = load("res://scripts/pk_field.gd")
 				scr0.start = {"gender": "boy", "map": "world", "region": "world"}
 				reload_current_scene()
-				next_to(196)
+				next_to(201)
 				return false
 			var smp: Array = note.tsample[note.ti]
 			if not note.has("tgo"):
@@ -1447,6 +1447,41 @@ func _process(dt: float) -> bool:
 					note.erase("tgo")
 					note.erase("tfight")
 					note.erase("bw_obj")
+		201:  # the party ribbon's ▲ sends the partner out: you walk as it and the trainer follows; ▲ again brings it back
+			# (pk_out.gd; the whole of it is tools/pk_out_test.gd)
+			if not note.has("o0"):
+				note.o0 = true                    # the story done (earlier steps leave it part way), so the partner rides
+				SV.data["story_marks"] = note.all_marks
+				var scr1 = load("res://scripts/pk_field.gd")
+				scr1.start = {"gender": "boy", "map": "world", "region": "world", "pos": [20.0, 0.0, 8.0], "heading": PI / 2}
+				reload_current_scene()
+				t = 0.0
+			elif not note.has("o1") and t > 4.0 and F._ready_done:
+				note.o1 = true
+				put(20.0, 8.0, PI / 2)            # open street in front of the lab
+				var rib = null
+				for c2 in F.get_children():
+					if c2.get_script() != null and String(c2.get_script().resource_path).ends_with("field_party_hud.gd"):
+						rib = c2
+				note.rib = rib
+				t = 0.0
+			elif note.has("o1") and not note.has("o2") and t > 1.0:
+				note.o2 = true
+				note.rib.send_out()
+				say(F.out.active and F.out.partner, "▲ on the party ribbon sends the partner out (%s)" % F.out.why_not())
+				Input.action_press("ui_right")
+				t = 0.0
+			elif note.has("o2") and not note.has("o3") and t > 1.5:
+				note.o3 = true
+				Input.action_release("ui_right")
+				var gap := Vector2(F.player.position.x - F.pos.x, F.player.position.z - F.pos.z).length()
+				say(F.out.active and gap > 0.5 and gap < 2.5 and F.walkable(F.pos.x, F.pos.z),
+					"you walk as it and the trainer follows (%.2f m behind)" % gap)
+				note.rib.send_out()
+				t = 0.0
+			elif note.has("o3") and t > 1.0:
+				say(not F.out.active and F.partner.get_parent() is BoneAttachment3D, "▲ again: it hops back on")
+				next_to(196)
 		196:  # every Kanto story event plays to its end: its marks given, you go there, it starts, its battles are won,
 			# its menus answer the first choice; checked by its done mark (pictures of some on the way)
 			var EV = load("res://scripts/pk_events.gd")
