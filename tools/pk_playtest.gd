@@ -1373,7 +1373,74 @@ func _process(dt: float) -> bool:
 				for line in r.report:
 					if String(line).begins_with("FAIL"):
 						print(line)
-			next_to(196)
+			next_to(200)
+		200:  # a sample of trainer battles (rooms, a Gym, the lab's Centre neighbours, routes): both Pokémon start and stay
+			# on open floor
+			if not note.has("tsample"):
+				note.tsample = [["t003gym", ""], ["t002pc01", ""], ["t006gym", ""], ["t003pc01", ""], ["t007gym", ""],
+					["world", "road001"], ["world", "road002_1"], ["world", "road024"], ["world", "road003"]]
+				note.ti = 0
+				note.bw_list = []
+				note.rparty2 = SV.data.party
+				SV.data["badges"] = []
+				SV.data["champion"] = true                  # Centers' Master Trainers battle only then
+			if note.ti >= note.tsample.size():
+				_battle_report("a sample of trainer battles")
+				note.bw_list = []
+				SV.data.party = note.rparty2
+				SV.data.erase("champion")
+				var scr0 = load("res://scripts/pk_field.gd")
+				scr0.start = {"gender": "boy", "map": "world", "region": "world"}
+				reload_current_scene()
+				next_to(196)
+				return false
+			var smp: Array = note.tsample[note.ti]
+			if not note.has("tgo"):
+				note.tgo = true
+				SV.data["beaten"] = []
+				SV.data["story_marks"] = ["champion"]
+				SV.data.party = [SV.make_pokemon(149, 90)]   # strong enough to last the 4 s watched
+				var scr = load("res://scripts/pk_field.gd")
+				scr.start = {"gender": "boy", "map": String(smp[0]), "region": "world"}
+				if String(smp[0]) == "world":
+					var ci = JSON.parse_string(FileAccess.get_file_as_string(load("res://scripts/pk_assets.gd").dir() + "world/" + String(smp[1]) + "/chunk.json"))
+					for p0 in ci.get("people", []):
+						if p0.has("trainer"):
+							scr.start["arrive"] = [float(p0.pos[0]), 0.0, float(p0.pos[2]) + 2.0]
+							break
+				reload_current_scene()
+				t = 0.0
+			elif F._ready_done and t > 1.5 and not note.has("tfight"):
+				var pick = null
+				for n in F.people:
+					if n.data.has("trainer") and F.pos.distance_to(n.node.position) < 60.0:
+						pick = n
+						break
+				if pick == null:
+					say(false, "a trainer to battle in %s %s" % smp)
+					note.ti += 1
+					note.erase("tgo")
+					return false
+				note.tfight = true
+				var q: Vector3 = (pick.node as Node3D).position
+				var fwd := Vector3(sin(pick.node.rotation.y), 0, cos(pick.node.rotation.y))
+				var st: Vector3 = F.snap_spot(q + fwd * 2.5)
+				F.pos = Vector3(st.x, F.height_at(st.x, st.z), st.z)
+				F._trainer_battle(pick)
+				t = 0.0
+			elif note.has("tfight"):
+				if F.battle != null and _battle_watch("trainer %s %s" % smp):
+					F.battle._end("win")
+				if (F.battle == null and t > 3.0) or t > 40.0:
+					if note.get("bw_obj") == null:
+						say(false, "a trainer battle starts in %s %s" % smp)
+					_battle_flush()
+					note.erase("bw_obj")
+					note.erase("bw")
+					note.ti += 1
+					note.erase("tgo")
+					note.erase("tfight")
+					note.erase("bw_obj")
 		196:  # every Kanto story event plays to its end: its marks given, you go there, it starts, its battles are won,
 			# its menus answer the first choice; checked by its done mark (pictures of some on the way)
 			var EV = load("res://scripts/pk_events.gd")
@@ -1383,9 +1450,11 @@ func _process(dt: float) -> bool:
 				note.ei = 0
 				note.evok = 0
 				EV.auto_pick = 0
+				note.bw_list = []
 			if note.ei >= note.evs.size():
 				EV.auto_pick = -1
 				say(note.evok == note.evs.size(), "every Kanto story event plays to its end (%d of %d)" % [note.evok, note.evs.size()])
+				_battle_report("every story battle")
 				SV.data["story_marks"] = note.all_marks
 				SV.data["beaten"] = []
 				var scr = load("res://scripts/pk_field.gd")
@@ -1423,8 +1492,9 @@ func _process(dt: float) -> bool:
 							note.etalk = true
 							F._talk(n)
 							break
-				if F.battle != null and t > 2.0:
-					F.battle._end("win")
+				if F.battle != null:
+					if _battle_watch(String(e.id) + " " + String(e.where)):
+						F.battle._end("win")
 				if note.has("pshot_wait"):        # a picture of the Pokémon on stage, from the test's own camera
 					note.pshot_wait = int(note.pshot_wait) - 1
 					if int(note.pshot_wait) <= 0:
@@ -1744,6 +1814,76 @@ func _process(dt: float) -> bool:
 ## Owner's recording (16 Dec 2026): in the opening the talk / event camera sat behind the bedroom wardrobe, inside the lab's
 ## walls and a pillar, and the battle camera inside the player's Eevee. Every frame of step 194: once a conversation's
 ## camera has settled (0.8 s), and all through a battle, the camera must not be inside anything (pk_field._cam_solid).
+## While a battle runs: both Pokémon must start on open floor joined to you with room round them (the field's
+## battle_spot leaves them where they are) and stay on open floor every frame. True once 4 s of the fight are watched.
+func _battle_watch(tag: String) -> bool:
+	var b = F.battle
+	if note.get("bw_obj") != b:
+		_battle_flush()
+		note.bw_obj = b
+		note.bw = {"tag": tag, "t0": -1.0, "bad": 0, "frames": 0, "start": "", "pl": F.pos}
+	var w: Dictionary = note.bw
+	var ok_me: bool = b.me_node != null and is_instance_valid(b.me_node) and not b.paused
+	var ok_foe: bool = b.foe_node != null and is_instance_valid(b.foe_node)
+	if not (ok_me and ok_foe):
+		if t > 25.0 and float(w.t0) < 0.0:
+			w.start = "no Pokémon out"
+			w.done = true
+			(note.bw_list as Array).append(w)
+			return true
+		return false
+	var me: Vector3 = b.me_node.position - Vector3(0, float(b.me_off), 0)
+	var fo: Vector3 = b.foe_node.position - Vector3(0, float(b.foe_off), 0)
+	if float(w.t0) < 0.0:
+		w.t0 = t
+		var why := []
+		for pair in [["yours", me, float(b.me_h)], ["foe", fo, float(b.foe_h)]]:
+			var p: Vector3 = pair[1]
+			var q: Vector3 = F.battle_spot(p, b._body_r(float(pair[2])))
+			if Vector2(q.x - p.x, q.z - p.z).length() > 0.05:
+				why.append("%s at (%.1f, %.1f) not on open floor (nearest (%.1f, %.1f))" % [pair[0], p.x, p.z, q.x, q.z])
+		w.start = "; ".join(why)
+		w.me = [me.x, me.z]
+		w.foe = [fo.x, fo.z]
+		w.pl = [F.pos.x, F.pos.z]
+		w.key = String(F.key)
+		var tn = b.get("trainer_node")
+		if tn != null and is_instance_valid(tn):
+			w.tr = [(tn as Node3D).position.x, (tn as Node3D).position.z]
+		if F.key == "t001r03" and not note.has("lab_shot"):
+			note.lab_shot = true
+			_shot("/tmp/lge/battle_lab_after.png")
+	w.frames = int(w.frames) + 1
+	if not F.walkable(me.x, me.z) or not F.walkable(fo.x, fo.z):
+		w.bad = int(w.bad) + 1
+	if t - float(w.t0) > 4.0:
+		w.done = true
+		(note.bw_list as Array).append(w)
+		return true
+	return false
+
+## A watched battle that ended early (a faint, a blackout) still counts for what was seen of it.
+func _battle_flush() -> void:
+	var w0 = note.get("bw")
+	if w0 is Dictionary and float(w0.get("t0", -1.0)) >= 0.0 and not w0.get("done", false):
+		w0.done = true
+		(note.bw_list as Array).append(w0)
+
+func _battle_report(what: String) -> void:
+	_battle_flush()
+	note.erase("bw")
+	note.erase("bw_obj")
+	var bad := []
+	for w in note.get("bw_list", []):
+		if String(w.start) != "" or int(w.bad) > 0:
+			bad.append("%s: %s%s" % [w.tag, w.start, (" %d frames off floor" % int(w.bad)) if int(w.bad) > 0 else ""])
+	for line in bad:
+		print("  battle spot: ", line)
+	var fo := FileAccess.open("/tmp/lge/battle_spots_%s.json" % what.replace(" ", "_"), FileAccess.WRITE)
+	fo.store_string(JSON.stringify(note.get("bw_list", []), " "))
+	fo.close()
+	say(bad.is_empty() and not (note.get("bw_list", []) as Array).is_empty(), "%s: both Pokémon start and stay on open floor (%d battles, %d bad)" % [what, (note.get("bw_list", []) as Array).size(), bad.size()])
+
 func _cam_watch(dt: float) -> void:
 	if F == null or not is_instance_valid(F) or not F._ready_done or F.cam == null:
 		return

@@ -131,8 +131,7 @@ func _trainer_send() -> void:
 		hud.show_trainer_balls(team.size() - int(trainer.left) + 1, team.size())
 	var from: Vector3 = trainer_node.position if is_instance_valid(trainer_node) else f.pos + Vector3(0, 0, 6)
 	var to_me := _flat(f.pos - from).normalized()
-	var spot: Vector3 = from + to_me * 2.4
-	spot.y = f.height_at(spot.x, spot.z)
+	var spot: Vector3 = _open_spot(from + to_me * 2.4, 0.5)
 	_say("%s sent out %s!" % [String(trainer.name), Save.display_name(mon)], 1)
 	f.se("seq_se_dp_nageru")
 	await _ball_arc(from + Vector3(0, 1.4, 0), spot + Vector3(0, 0.3, 0), 0.5)
@@ -144,8 +143,12 @@ func _trainer_send() -> void:
 	_lock_left = 1.5
 	foe_h = float(foe_node.get_meta("h"))
 	foe_off = foe_node.position.y - spot.y
+	var fs := _open_spot(spot, foe_h)            # room for its real size
+	if _flat(fs - spot).length() > 0.01:
+		foe_node.position = fs + Vector3(0, foe_off, 0)
 	var sc: Vector3 = foe_node.get_meta("s")
 	foe_node.scale = sc * 0.02
+	_unstick_foe()
 	_face(foe_node, f.pos)
 	_anim(foe_node, "battle_00")
 	var tw := create_tween()
@@ -206,7 +209,7 @@ func _send_out(i: int) -> void:
 	_refresh_moves()
 	var to_foe := _flat(_foe_spot() - f.pos).normalized()
 	var spot: Vector3 = f.pos + to_foe * _follow_dist() + Vector3(-to_foe.z, 0, to_foe.x) * 0.6
-	spot.y = f.height_at(spot.x, spot.z)
+	spot = _open_spot(spot, 0.5)                 # never inside a wall or a bookcase
 	_say("Go! %s!" % Save.display_name(mon))
 	f.se("seq_se_dp_nageru")
 	await _ball_arc(f.pos + Vector3(0, 1.4, 0), spot + Vector3(0, 0.3, 0), 0.5)
@@ -236,6 +239,7 @@ func _send_out(i: int) -> void:
 	if me_node.motions().has("battle_00"):
 		me_node.play("battle_00")
 	me_off = -me_node.posed_floor() * s       # feet in the standing pose (some bind poses are mid-flight)
+	spot = _open_spot(spot, me_h)                # room for its real size
 	me_node.position = spot + Vector3(0, me_off, 0)
 	me_node.scale = Vector3.ONE * s * 0.02
 	if is_instance_valid(foe_node):          # the wild Pokémon can be gone by the time the model has loaded
@@ -332,14 +336,61 @@ const HOLD_FAR := 5.0               # it closes in to HOLD_FAR - 1 when the foe 
 const LEASH := 14.0                 # you this far from it: it comes back beside you
 
 ## One step from `here` by `mv`, sliding along whatever blocks the straight way (as the player walks), else no step.
-func _slide(here: Vector3, mv: Vector3) -> Vector3:
+func _slide(here: Vector3, mv: Vector3, h := 0.0) -> Vector3:
+	var r := _body_r(h) if _free(here, _body_r(h)) else 0.0     # already against a wall: centre only, to get out
 	for d: Vector3 in [mv, Vector3(mv.x, 0, 0), Vector3(0, 0, mv.z)]:
 		if d.length() < 0.001:
 			continue
 		var n: Vector3 = here + d
-		if not f.blocked_at(n.x, n.z):
+		if _free(n, r):
 			return n
 	return here
+
+## A battle Pokémon's body radius for walls (kept small so doorways still let it through).
+func _body_r(h: float) -> float:
+	return clampf(h * 0.25, 0.15, 0.3) if h > 0.0 else 0.0
+
+## Open floor under `n` and `r` metres round it.
+func _free(n: Vector3, r: float) -> bool:
+	if f.blocked_at(n.x, n.z):
+		return false
+	if r <= 0.0:
+		return true
+	for o: Vector2 in [Vector2(r, 0), Vector2(-r, 0), Vector2(0, r), Vector2(0, -r)]:
+		if f.blocked_at(n.x + o.x, n.z + o.y):
+			return false
+	return true
+
+## `p` moved to open floor joined to you with room for a Pokémon `h` tall (fields that know their walk grid: the Pokémon
+## app's battle_spot); its height set to the ground there.
+func _open_spot(p: Vector3, h: float) -> Vector3:
+	var q := p
+	if f.has_method("battle_spot"):
+		q = f.battle_spot(p, _body_r(h) + 0.1)
+	q.y = f.height_at(q.x, q.z)
+	return q
+
+## A lunge from `a` toward `b` stops where the floor between them ends (a contact move never reaches through a wall).
+func _lunge_end(a: Vector3, b: Vector3) -> Vector3:
+	var d := _flat(b - a)
+	var n := maxi(1, int(ceil(d.length() / 0.1)))
+	var last := a
+	for k in range(1, n + 1):
+		var q := a + (b - a) * float(k) / n
+		if f.blocked_at(q.x, q.z):
+			return last
+		last = q
+	return b
+
+## A wild / story Pokémon that starts in a wall or furniture steps out onto open floor.
+func _unstick_foe() -> void:
+	if foe_node == null or not is_instance_valid(foe_node) or not f.has_method("battle_spot"):
+		return
+	var at := foe_node.position - Vector3(0, foe_off, 0)
+	if _free(at, _body_r(foe_h)):
+		return
+	var q := _open_spot(at, foe_h)
+	foe_node.position = q + Vector3(0, foe_off, 0)
 
 func _move_mine(dt: float) -> void:
 	if acting:
@@ -368,7 +419,7 @@ func _move_mine(dt: float) -> void:
 	var step := _flat(want - here)
 	if step.length() > 0.15:
 		var v := minf(step.length(), (SPEED if queued >= 0 or step.length() > 3.0 else 2.2) * dt)
-		var n := _slide(here, step.normalized() * v)
+		var n := _slide(here, step.normalized() * v, me_h)
 		if n != here:
 			n.y = f.height_at(n.x, n.z)
 			me_node.position = n + Vector3(0, me_off, 0)
@@ -405,7 +456,8 @@ func _pilot_mine(dt: float) -> void:
 		_anim(me_node, "battle_00")
 		return
 	var n := here + dir.normalized() * speed * dt
-	if not f.blocked_at(n.x, n.z):
+	n = _slide(here, n - here, me_h)
+	if n != here:
 		n.y = f.height_at(n.x, n.z)
 		me_node.position = n + Vector3(0, me_off, 0)
 	_face(me_node, here + dir, dt, 12.0)
@@ -511,8 +563,8 @@ func _move_foe(dt: float) -> void:
 	var reach := _reach(mid, foe_h, 1.6 if _aim_trainer else me_h)
 	var gap := _flat(target - here)
 	if gap.length() > reach * 0.85:
-		var n := here + gap.normalized() * minf(gap.length() - reach * 0.7, FOE_SPEED * dt)
-		if not f.blocked_at(n.x, n.z):
+		var n := _slide(here, gap.normalized() * minf(gap.length() - reach * 0.7, FOE_SPEED * dt), foe_h)
+		if n != here:
 			n.y = f.height_at(n.x, n.z)
 			foe_node.position = n + Vector3(0, foe_off, 0)
 		_anim(foe_node, "field_02")
@@ -647,7 +699,7 @@ func _foe_at_trainer() -> void:
 	if BattleRules.melee(id):
 		var to := _flat(spot - foe_node.position)
 		tw = create_tween()
-		tw.tween_property(foe_node, "position", start + to.normalized() * maxf(0.0, to.length() - 0.3), 0.18)
+		tw.tween_property(foe_node, "position", _lunge_end(start, start + to.normalized() * maxf(0.0, to.length() - 0.3)), 0.18)
 		await tw.finished
 	else:
 		await _shot(foe_node.position + Vector3(0, foe_h * 0.5 - foe_off, 0), spot + Vector3(0, 0.9, 0), col, false)
@@ -738,7 +790,7 @@ func _pokemon_roll() -> void:
 	var steps := 8
 	for i in steps:
 		var n := here + dir * 2.6 * float(i + 1) / steps
-		if f.blocked_at(n.x, n.z) or not is_instance_valid(me_node):
+		if not is_instance_valid(me_node) or not _free(n, _body_r(me_h)):
 			break
 		n.y = f.height_at(n.x, n.z)
 		me_node.position = n + Vector3(0, me_off, 0)
@@ -764,7 +816,7 @@ func _act(a: Dictionary, an: PokemonModel, aoff: float, d: Dictionary, dn: Pokem
 	if BattleRules.melee(id):
 		var to := _flat(dn.position - an.position)
 		var tw := create_tween()
-		tw.tween_property(an, "position", start + to.normalized() * maxf(0.0, to.length() - 0.35 * dh - 0.2), 0.16)
+		tw.tween_property(an, "position", _lunge_end(start, start + to.normalized() * maxf(0.0, to.length() - 0.35 * dh - 0.2)), 0.16)
 		await tw.finished
 	elif cat == "Status" and m.get("self", false):
 		_ring(an.position - Vector3(0, aoff, 0), col)

@@ -710,6 +710,15 @@ func snap_spot(p: Vector3) -> Vector3:
 			grids.append(chunks[id])
 	return PkPath.snap(grids, p, pos)
 
+## Where a battle Pokémon can stand: open floor joined to you with `room` metres clear round it (RtBattle asks this for
+## send-out spots and anyone stuck at the start).
+func battle_spot(p: Vector3, room: float) -> Vector3:
+	var grids: Array = []
+	for id in chunks:
+		if (chunks[id] as Dictionary).has("walk"):
+			grids.append(chunks[id])
+	return PkPath.snap(grids, p, pos, room, _placed_block)
+
 func _placed_block(x: float, z: float) -> bool:
 	for t in _trees:
 		if not t.cut and Vector2(x - t.pos.x, z - t.pos.z).length() < TREE_R:

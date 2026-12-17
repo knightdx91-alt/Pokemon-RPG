@@ -197,8 +197,8 @@ func _move_foe(dt: float) -> void:
 	var reach := _reach(mid, foe_h, float(an.get_meta("h", 0.5)))
 	var gap := _flat(target - here)
 	if gap.length() > reach * 0.85:
-		var nx := here + gap.normalized() * minf(gap.length() - reach * 0.7, FOE_SPEED * dt)
-		if not f.blocked_at(nx.x, nx.z):
+		var nx := _slide(here, gap.normalized() * minf(gap.length() - reach * 0.7, FOE_SPEED * dt), foe_h)
+		if nx != here:
 			nx.y = f.height_at(nx.x, nx.z)
 			foe_node.position = nx + Vector3(0, foe_off, 0)
 		_anim(foe_node, "field_02")

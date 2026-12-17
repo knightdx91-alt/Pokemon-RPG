@@ -146,10 +146,89 @@ static func _find(grids: Array, from: Vector3, to: Vector3, anchor: Vector3, ext
 	return out
 
 ## `p`, or the nearest open floor joined to `anchor` when p is blocked or cut off (a story spot inside a counter).
-static func snap(grids: Array, p: Vector3, anchor := Vector3.INF) -> Vector3:
-	var r := find(grids, p, p, anchor)
-	var q: Vector3 = r[r.size() - 1]
-	return Vector3(q.x, p.y, q.z)
+static func snap(grids: Array, p: Vector3, anchor := Vector3.INF, room := 0.0, extra := Callable()) -> Vector3:
+	if room <= 0.0:
+		var r := find(grids, p, p, anchor, extra)
+		var q: Vector3 = r[r.size() - 1]
+		return Vector3(q.x, p.y, q.z)
+	return snap_room(grids, p, anchor, room, extra)
+
+## `p` when it stands on floor joined to `anchor` with `room` metres clear all round (a battle Pokémon's body), else the
+## nearest such cell; asks for less room only when no cell within 10 m has it.
+static func snap_room(grids: Array, p: Vector3, anchor: Vector3, room: float, extra := Callable()) -> Vector3:
+	var b := _box(grids, p, p, anchor, extra, 10.0)
+	if b.is_empty():
+		return p
+	var w: int = b.w
+	var h: int = b.h
+	var s: float = b.s
+	var lo: Vector2 = b.lo
+	var comp: PackedByteArray = b.comp
+	var dist := _clearance(comp, w, h)
+	var ci := clampi(int((p.x - lo.x) / s), 0, w - 1)
+	var cj := clampi(int((p.z - lo.y) / s), 0, h - 1)
+	var need := int(ceil(room / s))
+	while need >= 0:
+		if comp[cj * w + ci] == 1 and dist[cj * w + ci] >= need:
+			return p
+		var best := Vector2i(-1, -1)
+		var bd := INF
+		for j in h:
+			for i in w:
+				var k := j * w + i
+				if comp[k] == 1 and dist[k] >= need:
+					var d := float((i - ci) * (i - ci) + (j - cj) * (j - cj))
+					if d < bd:
+						bd = d
+						best = Vector2i(i, j)
+		if best.x >= 0:
+			var q := _centre(best, lo, s)
+			return Vector3(q.x, p.y, q.z)
+		need -= 1
+	return p
+
+## The open floor joined to `anchor` (else to `from`) in a box round from / to: {w, h, s, lo, comp}; {} when nothing.
+static func _box(grids: Array, from: Vector3, to: Vector3, anchor: Vector3, extra: Callable, margin: float) -> Dictionary:
+	var s := INF
+	for c in grids:
+		s = minf(s, float(c.cell))
+	var lo := Vector2(minf(from.x, to.x), minf(from.z, to.z)) - Vector2.ONE * margin
+	var hi := Vector2(maxf(from.x, to.x), maxf(from.z, to.z)) + Vector2.ONE * margin
+	if anchor != Vector3.INF and Vector2(anchor.x, anchor.z).distance_to((lo + hi) * 0.5) < 40.0:
+		lo = Vector2(minf(lo.x, anchor.x - 2.0), minf(lo.y, anchor.z - 2.0))
+		hi = Vector2(maxf(hi.x, anchor.x + 2.0), maxf(hi.y, anchor.z + 2.0))
+	else:
+		anchor = Vector3.INF
+	var near: Array = []
+	for c in grids:
+		if c.wo.x < hi.x and c.wo.y < hi.y and c.wo.x + c.w * c.cell > lo.x and c.wo.y + c.h * c.cell > lo.y:
+			near.append(c)
+	if near.is_empty():
+		return {}
+	s = maxf(s, maxf(hi.x - lo.x, hi.y - lo.y) / MAX_SIDE)
+	var g0: Dictionary = near[0]
+	for c in near:
+		if float(c.cell) < float(g0.cell):
+			g0 = c
+	s = float(g0.cell) * ceil(s / float(g0.cell) - 0.001)
+	lo = g0.wo + ((lo - g0.wo) / s).floor() * s
+	var w := int(ceil((hi.x - lo.x) / s))
+	var h := int(ceil((hi.y - lo.y) / s))
+	var solid := PackedByteArray()
+	solid.resize(w * h)
+	for j in h:
+		for i in w:
+			var x := lo.x + (i + 0.5) * s
+			var z := lo.y + (j + 0.5) * s
+			solid[j * w + i] = 0 if open_at(near, x, z) and not (extra.is_valid() and extra.call(x, z)) else 1
+	var cof := func(q: Vector3) -> Vector2i:
+		return Vector2i(clampi(int((q.x - lo.x) / s), 0, w - 1), clampi(int((q.z - lo.y) / s), 0, h - 1))
+	var seed := _nearest(solid, w, h, cof.call(anchor if anchor != Vector3.INF else from), PackedByteArray(), 2.5 / s)
+	if seed.x < 0:
+		seed = _nearest(solid, w, h, cof.call(from), PackedByteArray(), 4.0 / s)
+	if seed.x < 0:
+		return {}
+	return {"w": w, "h": h, "s": s, "lo": lo, "comp": _flood(solid, w, h, seed)}
 
 ## Cells (Chebyshev) from each cell to the nearest cell off the floor.
 static func _clearance(comp: PackedByteArray, w: int, h: int) -> PackedInt32Array:
