@@ -126,6 +126,23 @@ func _process(dt: float) -> bool:
 				Input.action_press("ui_right")
 				next()
 		2:
+			if OS.get_environment("NOSEE") != "":
+				for m in F._tree_mats:
+					m.set_shader_parameter("see_r", 0.0)
+			if OS.get_environment("DUMP") != "" and t > 1.0 and not note.has("dump"):
+				note.dump = true
+				var c0: Vector3 = F.pos
+				for mi in F.find_children("*", "MeshInstance3D", true, false):
+					var m3 := mi as MeshInstance3D
+					if m3.mesh == null or not m3.is_visible_in_tree():
+						continue
+					var bb: AABB = m3.global_transform * m3.get_aabb()
+					if bb.grow(0.2).has_point(Vector3(c0.x, bb.get_center().y, c0.z + 1.0)) and bb.size.length() < 30.0:
+						var names := []
+						for si in m3.mesh.get_surface_count():
+							var sm = m3.get_active_material(si)
+							names.append("%s mode %s" % [m3.mesh.surface_get_name(si), str(sm.get_shader_parameter("mode")) if sm is ShaderMaterial else "-"])
+						log_line("  MESH %s %s %s" % [m3.get_path(), str(bb), str(names)])
 			if t > 1.1 and not note.has("s2"):
 				note.s2 = true
 				shot("out_walk_side")
