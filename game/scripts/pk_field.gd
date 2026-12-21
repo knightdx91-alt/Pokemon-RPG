@@ -1158,7 +1158,8 @@ func _place_camera(snap: bool, dt := 0.0) -> void:
 		_c_tilt = lerpf(_c_tilt, cam_tilt, e)
 		_c_zoom = lerpf(_c_zoom, cam_zoom, e)
 		_c_target = target if _airborne else _c_target.lerp(target, 1.0 - exp(-ZA_FOLLOW * dt))
-	var dist := (CAM_DIST_IN if inside else CAM_DIST) * _c_zoom
+	_out_k = move_toward(_out_k, 1.0 if out_on() else 0.0, dt * 2.0 if not snap else 1.0)
+	var dist := (CAM_DIST_IN if inside else CAM_DIST) * _c_zoom * lerpf(1.0, out.cam_zoom() if out != null else 1.0, _out_k)
 	var base_p := (CAM_PITCH_IN if inside else CAM_PITCH) + _c_tilt
 	# a roof or a cliff between you and the camera: rather than ending up in your face, the camera rises over it (the
 	# lowest extra tilt, 6 degree steps up to 80 degrees, that keeps most of the distance), eased (OURS)
@@ -2139,6 +2140,8 @@ func blocked_at(x: float, z: float) -> bool:
 	return not walkable(x, z)
 
 func cam_point() -> Vector3:
+	if out_on():
+		return out.cam_target()              # your Pokémon is out (pk_out.gd)
 	if piloting():
 		var b = battle
 		var h := float(b.get("me_h"))
@@ -3582,6 +3585,7 @@ var _story := {}
 var events: PkEvents          # Let's Go's Kanto story events (pk_events.gd)
 var follower: PkFollower      # the lead Pokémon walking with you (pk_follower.gd)
 var out: PkOut                # your lead out on the field, you walking as it (pk_out.gd)
+var _out_k := 0.0             # 0..1: the camera easing in while your Pokémon is out
 
 func out_on() -> bool:
 	return out != null and out.active

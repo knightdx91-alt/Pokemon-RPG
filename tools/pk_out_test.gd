@@ -166,7 +166,7 @@ func _process(dt: float) -> bool:
 				say(F._state in ["walk", "run"], "the trainer walks after it (%s)" % F._state)
 				say(String(F.out.body.get("motion")) in ["field_02", "field_03"], "it walks on its Let's Go field motions (%s)" % str(F.out.body.get("motion")))
 				var cp: Vector3 = F.cam_point()
-				say(Vector2(cp.x - F.pos.x, cp.z - F.pos.z).length() < 0.05, "the camera follows the Pokémon")
+				say(Vector2(cp.x - F.pos.x, cp.z - F.pos.z).length() < 0.8 and cp.y - F.pos.y < 1.4, "the camera follows the Pokémon, at its height (%.2f m off, %.2f up)" % [Vector2(cp.x - F.pos.x, cp.z - F.pos.z).length(), cp.y - F.pos.y])
 				Input.action_press("ui_up")
 				next()
 		3:
@@ -182,6 +182,7 @@ func _process(dt: float) -> bool:
 		4:
 			if t > 1.2:
 				shot("out_standing")
+				both_in_view("outdoors, standing")
 				# a person: stand the Pokémon in front of them and look for the Talk prompt
 				var who = null
 				for n in F.people:
@@ -431,8 +432,14 @@ func _process(dt: float) -> bool:
 			if t > 0.7 and not note.has("s21"):
 				note.s21 = true
 				shot("out_indoors")
-			if t > 1.2:
+			if t > 1.15 and not note.has("s21b"):
+				note.s21b = true
 				Input.action_release("ui_left")
+			if t > 2.6 and not note.has("s21c"):
+				note.s21c = true
+				shot("out_indoors_standing")
+				both_in_view("indoors, standing")
+			if t > 2.8:
 				say(int(note.bad) == 0, "indoors it stays on the floor")
 				var gap := Vector2(hero().x - F.pos.x, hero().z - F.pos.z).length()
 				say(gap < 2.5, "the trainer follows indoors (%.2f m)" % gap)
@@ -443,6 +450,18 @@ func _process(dt: float) -> bool:
 			if t > 1.0:
 				return finish()
 	return false
+
+## The Pokémon and the trainer both inside the picture (feet to head, 3 % margin) and the Pokémon a fair size.
+func both_in_view(where: String) -> void:
+	var vs: Vector2 = root.get_visible_rect().size
+	var box := Rect2(vs * 0.03, vs * 0.94)
+	var pts := [F.pos + Vector3(0, 0.05, 0), F.pos + Vector3(0, F.out.body_h, 0), hero() + Vector3(0, 0.05, 0), hero() + Vector3(0, 1.6, 0)]
+	var ok := true
+	for q in pts:
+		if F.cam.is_position_behind(q) or not box.has_point(F.cam.unproject_position(q)):
+			ok = false
+	var tall: float = absf(F.cam.unproject_position(pts[1]).y - F.cam.unproject_position(pts[0]).y) / vs.y
+	say(ok and tall > 0.06, "%s: the Pokémon and the trainer are both in the picture (Pokémon %.0f %% of the screen's height)" % [where, tall * 100.0])
 
 func finish() -> bool:
 	for a in ["ui_left", "ui_right", "ui_up", "ui_down"]:

@@ -13,7 +13,11 @@ extends RefCounted
 ## Let's Go has no such mode (the partner only hops off for techniques): the gap, speeds and hops are OURS.
 
 const GAP := 1.5                  # the trainer walks this far behind on the trail (m)
-const ASIDE := 1.2                # once it stops, the trainer steps this far to the camera's side of it (m)
+const ASIDE := 0.9                # once it stops, the trainer comes up beside it on the camera's side: this far aside
+const ASIDE_BACK := 0.7           # ... and this far toward the camera (both in view; partner_walk2)
+const ZOOM_OUT := 0.82            # the camera comes in this much while it's out (small Pokémon; indoors ZOOM_IN)
+const ZOOM_IN := 0.9
+const TOWARD_TRAINER := 0.3       # the camera looks this far from the Pokémon toward the trainer
 const HOP := 0.4                  # the partner's hop off / on (s)
 
 var f                             # the field (pk_field.gd)
@@ -34,6 +38,8 @@ var _still := 0.0
 var _ground: PokemonModel = null   # the partner's standing model (prepare())
 var _ground_dex := 0
 var _ground_off := 0.0
+var _ground_h := 0.5                # the standing model's height (m)
+var body_h := 0.5                   # what you control's height (m), for the camera
 var _loading := false
 
 ## Load the partner's standing model ahead of time (hidden), so ▲ doesn't wait for it.
@@ -66,6 +72,7 @@ func prepare() -> void:
 	if p.motions().has("field_00"):
 		p.play("field_00")
 	_ground_off = -p.posed_floor() * sc
+	_ground_h = b.size.y * sc
 	p.visible = false
 	_ground = p
 	_ground_dex = dex
@@ -139,13 +146,15 @@ func send() -> bool:
 				body.visible = false
 				_play_rider("idle")
 				body = _ground
-				floor_off = _ground_off)
+				floor_off = _ground_off
+				body_h = _ground_h)
 		floor_off = 0.0
 		f.se("lge_jump")
 	else:
 		var fl = f.follower
 		body = fl.pm
 		floor_off = fl.floor_off
+		body_h = float(fl.h)
 		spot = body.position - Vector3(0, floor_off, 0)
 		if Vector2(spot.x - f.pos.x, spot.z - f.pos.z).length() > 3.0 or not f.walkable(spot.x, spot.z):
 			spot = f.battle_spot(f.pos + fwd * 1.1, 0.2)       # it hadn't caught up (a door, a hop): in front of you
@@ -210,6 +219,15 @@ func back(instant := false) -> void:
 				f.people.append(fl.person)
 	trail.clear()
 
+## Where the camera looks while it's out: at the Pokémon's own height (it's small), a little toward the trainer so the
+## two of you stay in the picture (OURS).
+func cam_target() -> Vector3:
+	var p: Vector3 = f.pos.lerp(Vector3(hero.x, f.pos.y, hero.z), TOWARD_TRAINER)
+	return p + Vector3(0, clampf(body_h * 0.6 + 0.35, 0.55, 1.3), 0)
+
+func cam_zoom() -> float:
+	return ZOOM_IN if f.key != "world" else ZOOM_OUT
+
 ## Called by the field each physics frame after it has moved f.pos (= the Pokémon).
 func step(dt: float) -> void:
 	if not active:
@@ -253,7 +271,7 @@ func step(dt: float) -> void:
 		var right := Vector3(1, 0, 0).rotated(Vector3.UP, f.cam_yaw)
 		var back := Vector3(0, 0, 1).rotated(Vector3.UP, f.cam_yaw)
 		for side in [1.0, -1.0]:
-			var c: Vector3 = f.pos + right * ASIDE * side + back * 0.3
+			var c: Vector3 = f.pos + right * ASIDE * side + back * ASIDE_BACK
 			var mid: Vector3 = (c + hero) * 0.5
 			if f.walkable(c.x, c.z) and f.walkable(mid.x, mid.z):
 				target = c

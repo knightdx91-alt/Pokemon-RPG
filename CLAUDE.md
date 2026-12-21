@@ -2423,3 +2423,10 @@ git works).
   checks free space first and `_breathe()` yields a frame + status at least every 60 ms. Test: tools/pk_transfer_test.gd
   `export <dir> <part MB>` then `find <report> <fresh> <user> <root>...` (scattered parts, renamed part, missing part 2,
   no part 1, nothing, picking any part, the import + progress gaps). Not run on a phone (no device here).
+- partner_walk2 (21 Dec 2026, parent's review): the "teal shards" over the hedge were tree06_01 (FieldTreeShader01) drawn
+  without its V flip, already fixed on main by a05c60a (0.1.45; pk_material's flip list), not the see-through dither. The
+  "invisible" indoor Eevee was the rider model on the ground (fixed by the standing model). Framing while out (OURS):
+  pk_field `cam_point()` = PkOut.cam_target() (0.3 of the way toward the trainer, at the Pokémon's height:
+  0.6 x body_h + 0.35, 0.55..1.3 m), camera distance eased (`_out_k`) to ZOOM_OUT 0.82 outdoors / ZOOM_IN 0.9 indoors;
+  once it stops the trainer stands ASIDE 0.9 m to the camera's side and ASIDE_BACK 0.7 m toward the camera.
+  pk_out_test `both_in_view()` checks both are in the picture (outdoors / indoors standing).
