@@ -122,17 +122,23 @@ void fragment() {
 			// padding); Texture03's leaf shading picks the row (bright leaves at the top). The old lookup (1 - lift x
 			// vertex red) landed in the padding where vertex red is 0 and drew grey-teal canopies (OURS: the mapping)
 			col = texture(t1, vec2(0.5, clamp(0.04 + (1.0 - lift) * 0.42, 0.02, 0.48))).rgb;
-			col = mix(col, a.rgb * 2.0, 0.1);
+			col = mix(col, a.rgb * 1.75, 0.22);
 		}
 		vc = vec4(1.0);
 		if (see_r > 0.0) {
 			vec3 seg = see_to - see_from;
 			float t = clamp(dot(v_world - see_from, seg) / dot(seg, seg), 0.0, 1.0);
 			float d = length(v_world - (see_from + seg * t));
-			float k = (1.0 - smoothstep(see_r * 0.6, see_r, d)) * step(t, 0.92);
+			float k = (1.0 - smoothstep(see_r * 0.55, see_r, d)) * step(t, 0.90);
 			ivec2 f = ivec2(FRAGCOORD.xy) % 4;
-			float bayer = float((f.x * 4 + f.y * 7) % 16) / 16.0;   // a fixed 4 x 4 screen pattern
-			if (k * (see_full ? 1.01 : 0.8) > bayer) {
+			int x0 = f.x % 2;
+			int y0 = f.y % 2;
+			int x1 = f.x / 2;
+			int y1 = f.y / 2;
+			int b2 = ((x0 + y0) % 2) * 2 + y0;
+			int b1 = ((x1 + y1) % 2) * 2 + y1;
+			float bayer = (float(b2 * 4 + b1) + 0.5) / 16.0;
+			if (k * (see_full ? 1.02 : 0.72) > bayer) {
 				discard;
 			}
 		}

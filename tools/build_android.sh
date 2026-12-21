@@ -95,7 +95,7 @@ fi
 "$GODOT" --headless --path "$GAME" --export-release "$PRESET" "$ROOT/build/$APKNAME"
 APK="$ROOT/build/$APKNAME"
 [ -s "$APK" ] || { echo "Export produced no APK" >&2; exit 1; }
-"$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs "$APK" | grep -E "SHA-256|SHA-1" | head -2
+"$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)" verify --print-certs "$APK" | grep -E "SHA-256|SHA-1" | head -2
 echo "Built $VN ($VC): $(du -h "$APK" | cut -f1)"
 
 # 5. Publish: APK first, then version.json (so a phone never sees a version before its APK exists).

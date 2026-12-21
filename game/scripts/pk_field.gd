@@ -1505,11 +1505,13 @@ func _group_spot(mid: Vector3, n: Vector2, dist: float, pts: Array, strict := fa
 	var faces: Array = []                        # which way each person faces (to prefer shots that show faces)
 	for q in pts:
 		faces.append(_facing_at(q))
+	var best_fit_score := -INF
 	for dd in [dist, dist * 1.25, dist * 1.5, dist * 1.9, dist * 2.4, dist * 0.8]:
 		var fits: Array = []
+		var offs := [0.0, 20.0, -20.0, 40.0, -40.0, 60.0, -60.0, 80.0, -80.0] if key != "world" else [0.0, 20.0, -20.0, 40.0, -40.0, 60.0, -60.0]
 		for pitch in pitches:
 			for side in [0.0, PI]:
-				for off in [0.0, 20.0, -20.0, 40.0, -40.0, 60.0, -60.0]:
+				for off in offs:
 					var ang: float = base + side + deg_to_rad(off)
 					var pr := deg_to_rad(pitch)
 					var back := Vector3(sin(ang) * cos(pr), sin(pr), cos(ang) * cos(pr))
@@ -1534,31 +1536,60 @@ func _group_spot(mid: Vector3, n: Vector2, dist: float, pts: Array, strict := fa
 					var whole := 0.0
 					for wv in (weights if weights.size() == pts.size() else pts.map(func(_x): return 1.0)):
 						whole += float(wv)
+					var vc := _void_corners(mid.y - 0.9, vs)
 					if score >= whole - 0.001:
-						fits.append([spot, pitch])
+						fits.append([spot, pitch, vc])
 						continue
-					score -= dd * 0.01 + pitch * 0.001         # of equal fits: nearer, lower
+					score -= dd * 0.01 + pitch * 0.001 + float(vc) * 0.25         # of equal fits: nearer, lower, no void
 					if score > best_score:
 						best_score = score
 						best = spot
-		if not fits.is_empty():                 # of the shots that fit everyone: the one that shows the most faces
-			var fb := -INF
+		if not fits.is_empty():                 # of the shots that fit everyone: keep void out of frame, then most faces
+			var best_vc := 99
 			for fit in fits:
 				var sp2: Vector3 = fit[0]
-				var fs := -absf(float(fit[1]) - 34.0) * 0.004       # a little in favour of the middle angle
+				var vc2 := int(fit[2])
+				var fs: float = -absf(float(fit[1]) - 34.0) * 0.004 - float(vc2) * 4.0 - float(dd) * 0.02
+				if key != "world" and (sp2.z - mid.z) > 0.2:
+					fs += 3.0
 				for k in pts.size():
 					var to_cam: Vector3 = sp2 - (pts[k] as Vector3)
 					to_cam.y = 0.0
 					fs += maxf(0.0, (faces[k] as Vector3).dot(to_cam.normalized()))
-				if fs > fb:
-					fb = fs
+				if fs > best_fit_score:
+					best_fit_score = fs
 					best = sp2
+				if vc2 < best_vc:
+					best_vc = vc2
 			found = true
-			break
+			if best_vc == 0:
+				break
 	cam.global_transform = keep
 	if strict and not found:
 		return Vector3.INF
 	return best if best != Vector3.INF else _clear_spot(mid, n, dist)
+
+## Counts how many screen-edge rays land in the black void outside an indoor room's floor and walls.
+func _void_corners(floor_y: float, vs: Vector2) -> int:
+	if key == "world":
+		return 0
+	var bad := 0
+	for uv in [Vector2(0.02, 0.02), Vector2(0.50, 0.02), Vector2(0.98, 0.02), Vector2(0.02, 0.72), Vector2(0.98, 0.72)]:
+		var sp := Vector2(vs.x * uv.x, vs.y * uv.y)
+		var orig := cam.project_ray_origin(sp)
+		var dir := cam.project_ray_normal(sp)
+		if dir.y >= -0.02:
+			bad += 1
+			continue
+		var t_floor := (floor_y - orig.y) / dir.y
+		var hit_f := orig + dir * t_floor
+		if t_floor <= 0.0 or _cell_any(hit_f.x, hit_f.z) <= 0:
+			# Also check mid-wall height: a wall rising above the floor still fills the top edge cleanly.
+			var t_wall := (floor_y + 1.5 - orig.y) / dir.y
+			var hit_w := orig + dir * t_wall
+			if t_wall <= 0.0 or (_cell_any(hit_w.x, hit_w.z) <= 0 and roof_at(hit_w.x, hit_w.z) == -INF):
+				bad += 1
+	return bad
 
 ## Nothing solid between the lens at `a` and the point `b` (sampled every 0.2 m, the last 0.5 m before b not checked).
 func _seg_clear(a: Vector3, b: Vector3) -> bool:
@@ -1614,8 +1645,8 @@ func _cam_solid(q: Vector3, flat: float, scene := false) -> bool:
 		var cv := _cell_any(q.x, q.z)
 		if q.y < g + 1.0 and cv == 0:
 			return true
-		if key != "world" and cv <= 0 and rf == -INF:
-			return true                          # a room: outside its floor and walls is the void (black)
+		if key != "world" and cv <= 0 and rf == -INF and q.z <= pos.z:
+			return true                          # a room: stay inside the north/side walls, allow the south cutaway side
 	elif q.y < g + 1.2 and _cell_any(q.x, q.z) == 0:
 		return true
 	if flat > 1.2 and q.y < roof_at(q.x, q.z) + 0.4:

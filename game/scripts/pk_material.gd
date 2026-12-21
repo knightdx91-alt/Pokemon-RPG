@@ -165,9 +165,9 @@ static func build(m: Dictionary, A: PkAssets) -> ShaderMaterial:
 	sm.set_shader_parameter("rim", Vector4(fl.get("RimLight_Min", 1.0), fl.get("RimLight_Max", 1.0), fl.get("RimLight_Strength", 0.0), 0))
 	if fl.has("Tex01_Scale_U") and float(fl.get("Tex01_Scale_U", 0.0)) != 0.0:
 		sm.set_shader_parameter("uv_a", Vector4(fl.get("Tex01_Scale_U", 1.0), fl.get("Tex01_Scale_V", 1.0), fl.get("Tex01_Translate_U", 0.0), fl.get("Tex01_Translate_V", 0.0)))
-	if String(tex.get("Texture01", "")).begins_with("bm_signboard03") or String(tex.get("Texture01", "")) == "tree06_01":
-		# bm_signboard03 and tree06_01 (Pallet hedge) have UVs running the other way in V: without flipping V,
-		# tree06_01's leaf cards sample the solid scalloped band and draw as teal rectangular shards.
+	if String(tex.get("Texture01", "")).begins_with("bm_signboard03") or String(tex.get("Texture01", "")) in ["tree06_01", "tree07_01"]:
+		# bm_signboard03, tree06_01 (Pallet hedge), and tree07_01 (Viridian bush) have UVs running the other way in V:
+		# without flipping V, their leaf cards sample the solid scalloped band and draw as teal rectangular shards.
 		sm.set_shader_parameter("uv_a", Vector4(1.0, -1.0, 0.0, 1.0))
 	var cut := 0.0
 	if mode == 4 and String(tex.get("green_hikari", "")).begins_with("grassdecoration") \
@@ -206,7 +206,8 @@ static func build(m: Dictionary, A: PkAssets) -> ShaderMaterial:
 		sm.set_shader_parameter("glow_gain", 0.22)
 		sm.render_priority = 2
 	if mode == 9:
-		sm.set_shader_parameter("alpha_cut", 0.0)
+		sm.shader = soft()
+		sm.set_shader_parameter("alpha_cut", 0.01)
 		sm.render_priority = 1
 	return sm
 
