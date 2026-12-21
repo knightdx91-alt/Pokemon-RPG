@@ -194,32 +194,52 @@ func _load_copy() -> void:
 		_status.text = tx + ("   %s of %s" % [_mb(int(d)), _mb(int(tot))] if tot > 0 else "")
 		_bar.max_value = maxf(tot, 1.0)
 		_bar.value = d)
-	_status.text = "Allow \"All files access\" for this app, so it can read the copy."
+	_load.disabled = true
+	if not PkTransfer.has_storage():
+		_status.text = "Allow access to files for this app, so it can read the copy."
 	if not await _T.ensure_storage():
-		_status.text = "Without \"All files access\" the app can't read the copy. Tap the button again to allow it."
-		_T.queue_free()
+		_status.text = PkTransfer.storage_help()
+		_done_loading()
 		return
-	var picked := await _pick()
-	if picked == "":
-		picked = PkTransfer.find_copy()
-	if picked == "":
-		_status.text = "No copy picked. Put the PokemonTransfer folder in Download and pick pokemon_game_part1.pkg."
-		_T.queue_free()
+	_status.text = "Looking for the game copy on this device…"
+	var c: Dictionary = await _T.find_copy_all()
+	if not c.has("part1"):
+		# not found by itself (or only stray parts): the system file picker
+		_status.text = "Couldn't find it by itself: pick pokemon_game_part1.pkg."
+		var picked := await _pick()
+		if picked != "":
+			_status.text = "Looking for the other parts…"
+			var c2: Dictionary = await _T.copy_at(picked)
+			if c2.has("part1") or c.is_empty():
+				c = c2
+	var problem := PkTransfer.copy_problem(c)
+	if problem != "":
+		_status.text = problem
+		_done_loading()
 		return
+	_info.text = "Found the copy in %s (%d part%s, %s)." % [PkTransfer._short(String(c.dir)), int(c.count),
+		"" if int(c.count) == 1 else "s", _mb(int(c.bytes))]
 	_go.visible = false
-	_load.visible = false
 	DisplayServer.screen_set_keep_on(true)
-	var err := await _T.import_from(picked)
+	var err := await _T.import_from(String(c.part1), c.parts)
 	DisplayServer.screen_set_keep_on(false)
-	_T.queue_free()
 	if err != "":
 		_status.text = err
-		_load.visible = true
+		_done_loading()
 		return
+	_T.queue_free()
+	_load.disabled = false
 	_status.text = "The game files are in."
 	_check()
 
-## The system file picker (Android's own, through Godot); "" when cancelled or not available.
+func _done_loading() -> void:
+	if _T != null and is_instance_valid(_T):
+		_T.queue_free()
+	_load.disabled = false
+	_load.visible = true
+
+## The system file picker (Android's own, through Godot); "" when cancelled or not available. No type filter: Godot turns
+## "*.pkg" into one MIME type, and the copied parts may carry another (or none), which greys them out in the picker.
 func _pick() -> String:
 	if not DisplayServer.has_feature(DisplayServer.FEATURE_NATIVE_DIALOG_FILE):
 		return ""
@@ -229,13 +249,13 @@ func _pick() -> String:
 			res.path = paths[0]
 		res.done = true
 	if DisplayServer.file_dialog_show("Pick pokemon_game_part1.pkg", OS.get_system_dir(OS.SYSTEM_DIR_DOWNLOADS), "", false,
-			DisplayServer.FILE_DIALOG_MODE_OPEN_FILE, PackedStringArray(["*.pkg"]), cb) != OK:
+			DisplayServer.FILE_DIALOG_MODE_OPEN_FILE, PackedStringArray(), cb) != OK:
 		return ""
 	while not res.done and is_inside_tree():
 		await get_tree().process_frame
 	var p := String(res.path)
 	if p != "" and not FileAccess.file_exists(p):
-		return ""            # a place Godot couldn't turn into a path (an SD card): find_copy() looks in Download
+		return ""            # a place Godot couldn't turn into a readable path
 	return p
 
 func _toggle_pause() -> void:

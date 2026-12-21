@@ -65,8 +65,8 @@ func _start() -> void:
 	_busy = true
 	_go.visible = false
 	_close.text = "Stop"
-	if not await T.ensure_storage():
-		_status.text = "The copy needs \"All files access\" for this app (Android asks on its settings page). Try again."
+	if not await T.ensure_storage(true):
+		_status.text = "The copy needs access to files for this app (Android 11+: \"All files access\" on its settings page). Try again."
 		_done()
 		return
 	await T.prefetch()

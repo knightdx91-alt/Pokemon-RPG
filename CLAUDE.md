@@ -2408,3 +2408,18 @@ git works).
   Z-A's arrow glyph turned to ◀ / ▶ and step the lead (Q / E, L / R as before; a lead change brings the Pokémon back
   first); the lead slot plays Z-A's "sent_out" while it's out. Wayfarer's sv_field has no toggle_out, so its ribbon is
   unchanged. Test: tools/pk_out_test.gd -- <report> [133|25] [<shots>] (29 checks); play test step 201 (200 -> 201 -> 196).
+- Loading the offline copy (pkg_import, 21 Dec 2026; owner: "Load game files from a file" loaded nothing on 0.1.47). Read
+  from Godot 4.5.1's Android code (scratchpad gd/: FilePicker.kt, MediaStoreData.kt, PermissionsUtil.java, StorageScope.kt):
+  the picker turns a picked document into a path only for MediaStore ids / primary-storage ids (an SD card or a "raw:"
+  Downloads id came back as nothing), a "*.pkg" filter becomes ONE MIME type (MimeTypeMap) the files may not carry, Android
+  10 and older can't grant MANAGE_EXTERNAL_STORAGE (the old wait ran 2 min and failed), and import progress was only
+  emitted when a byte count landed on a 32 MB boundary, so thousands of small files ran without a frame (ANR). Now
+  PkTransfer: `storage_perm()` per API level (`sdk()` parses OS.get_version_alias "SDK N"; READ / WRITE_EXTERNAL_STORAGE on
+  <= 29, now in the Android Pokemon preset), `ensure_storage` stops waiting 2 s after the app comes back without it,
+  `storage_help()` says where to switch it on; `find_copy_all()` scans Download, /storage/emulated/0, every /storage/<vol>
+  and getExternalFilesDirs' volumes (depth 4, skipping Android/ and hidden folders, a frame every 60 ms) for
+  pokemon_game_partN[ (k)].pkg, picks the copy whose parts are together (else the newest part 1) and finds each part on its
+  own; `copy_problem()` names what's missing; the picker (no filter) is only the fallback; `import_from(part1, parts)`
+  checks free space first and `_breathe()` yields a frame + status at least every 60 ms. Test: tools/pk_transfer_test.gd
+  `export <dir> <part MB>` then `find <report> <fresh> <user> <root>...` (scattered parts, renamed part, missing part 2,
+  no part 1, nothing, picking any part, the import + progress gaps). Not run on a phone (no device here).
