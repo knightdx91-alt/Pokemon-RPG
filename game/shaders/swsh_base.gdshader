@@ -16,5 +16,15 @@ void fragment() {
 	if (alpha_cut > 0.0 && c.a < alpha_cut) { discard; }
 	ALBEDO = c.rgb;
 	ROUGHNESS = roughness;
-	EMISSION = ALBEDO * fill;
+}
+void light() {
+	float ndl = dot(NORMAL, LIGHT);
+	if (fill > 0.0) {
+		float t = smoothstep(-0.45, 0.15, ndl);
+		float lit = t * ATTENUATION;
+		vec3 sh = vec3(0.64, 0.62, 0.68);
+		DIFFUSE_LIGHT += mix(sh, vec3(1.0), lit) * LIGHT_COLOR / PI;
+	} else {
+		DIFFUSE_LIGHT += max(ndl, 0.0) * ATTENUATION * LIGHT_COLOR / PI;
+	}
 }

@@ -161,13 +161,14 @@ void fragment() {
 	} else if (mode == 7) {
 		float w = texture(t0, u0).r;
 		col = mix(color_b, color_a, w);
+		col *= mix(1.08, 0.88, clamp(u0.y, 0.0, 1.0));
 	} else if (mode == 8) {
 		vec2 p = v_world.xz * 0.12;
 		float n1 = texture(t0, p + scroll.xy * TIME * 0.02).r;
 		float n2 = texture(t1, p * 0.8 + scroll.zw * TIME * 0.02).r;
 		float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
 		col = mix(color_a, color_b, clamp(fres + 0.25, 0.0, 1.0));
-		col += vec3(max(n1, n2)) * 0.35;
+		col += vec3(max(n1, n2)) * 0.35 + vec3(pow(max(n1 * n2, 0.0), 2.5) * 0.45);
 		if (shore) {
 			float sh = clamp(u1.x, 0.0, 1.0);
 			col = mix(col, vec3(0.42, 0.86, 0.84), sh * 0.75);

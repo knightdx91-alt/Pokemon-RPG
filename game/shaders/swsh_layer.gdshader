@@ -15,5 +15,15 @@ void fragment() {
 	vec3 l = texture(layer_tex, UV * layer_scale + layer_offset).rgb;
 	ALBEDO = mix(l, b.rgb, b.a);
 	ROUGHNESS = 0.8;
-	EMISSION = ALBEDO * fill;
+}
+void light() {
+	float ndl = dot(NORMAL, LIGHT);
+	if (fill > 0.0) {
+		float t = smoothstep(-0.45, 0.15, ndl);
+		float lit = t * ATTENUATION;
+		vec3 sh = vec3(0.64, 0.62, 0.68);
+		DIFFUSE_LIGHT += mix(sh, vec3(1.0), lit) * LIGHT_COLOR / PI;
+	} else {
+		DIFFUSE_LIGHT += max(ndl, 0.0) * ATTENUATION * LIGHT_COLOR / PI;
+	}
 }

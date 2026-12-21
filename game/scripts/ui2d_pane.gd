@@ -502,9 +502,17 @@ func _draw() -> void:
 			bw = maxf(bw, f.width(line, h))
 		var bx := r.position.x + (r.size.x - bw) * hx
 		var la: float = hx if text_align <= 0 or text_align > 3 else [0.0, 0.5, 1.0][text_align - 1]
+		var col: Color = colors[0]
+		var lum := col.r * 0.299 + col.g * 0.587 + col.b * 0.114
+		var use_sh := lum > 0.72 and col.a > 0.2
+		var sh_col := Color(0.04, 0.07, 0.13, col.a * 0.78)
+		var sh_off := maxf(1.2, h * 0.055)
 		for line in lines:
 			var w := f.width(line, h)
-			f.draw(self, Vector2(bx + (bw - w) * la, y), line, h, colors[0])
+			var pt := Vector2(bx + (bw - w) * la, y)
+			if use_sh:
+				f.draw(self, pt + Vector2(sh_off, sh_off), line, h, sh_col)
+			f.draw(self, pt, line, h, col)
 			y += lh
 
 ## A procedural shape's outline: a circle / pill inside the box, `ps_stroke` wide, in the pane's colour.

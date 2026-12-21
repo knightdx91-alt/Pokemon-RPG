@@ -272,7 +272,12 @@ func _build() -> void:
 	e.ambient_light_color = Color.BLACK
 	e.ambient_light_energy = 0.0
 	e.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
-	e.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+	if inside:
+		e.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+	else:
+		e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+		e.tonemap_exposure = 0.94
+		e.tonemap_white = 1.25
 	env.environment = e
 	add_child(env)
 	sun = DirectionalLight3D.new()

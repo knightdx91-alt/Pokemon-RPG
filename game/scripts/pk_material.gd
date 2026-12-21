@@ -108,7 +108,8 @@ static func build(m: Dictionary, A: PkAssets) -> ShaderMaterial:
 	match mode:
 		0:
 			set_t.call("t0", _first(tex, ["Texture01", "TextureMap01", "Texture"]))
-			sm.set_shader_parameter("has_t1", set_t.call("t1", _first(tex, ["Texture02", "HighlightMap"])))
+			if sh != "FieldTreeShader01":
+				sm.set_shader_parameter("has_t1", set_t.call("t1", _first(tex, ["Texture02", "HighlightMap"])))
 		1:
 			set_t.call("t0", _first(tex, ["GrassTex01"]))
 			set_t.call("t1", _first(tex, ["GrassTex02", "GrassTex01"]))
@@ -164,9 +165,9 @@ static func build(m: Dictionary, A: PkAssets) -> ShaderMaterial:
 	sm.set_shader_parameter("rim", Vector4(fl.get("RimLight_Min", 1.0), fl.get("RimLight_Max", 1.0), fl.get("RimLight_Strength", 0.0), 0))
 	if fl.has("Tex01_Scale_U") and float(fl.get("Tex01_Scale_U", 0.0)) != 0.0:
 		sm.set_shader_parameter("uv_a", Vector4(fl.get("Tex01_Scale_U", 1.0), fl.get("Tex01_Scale_V", 1.0), fl.get("Tex01_Translate_U", 0.0), fl.get("Tex01_Translate_V", 0.0)))
-	if String(tex.get("Texture01", "")).begins_with("bm_signboard03"):
-		# the town boards' UVs run the other way in V (their front face sampled the frame strips at the top of the atlas
-		# instead of the picture below them: checked on the model's UVs)
+	if String(tex.get("Texture01", "")).begins_with("bm_signboard03") or String(tex.get("Texture01", "")) == "tree06_01":
+		# bm_signboard03 and tree06_01 (Pallet hedge) have UVs running the other way in V: without flipping V,
+		# tree06_01's leaf cards sample the solid scalloped band and draw as teal rectangular shards.
 		sm.set_shader_parameter("uv_a", Vector4(1.0, -1.0, 0.0, 1.0))
 	var cut := 0.0
 	if mode == 4 and String(tex.get("green_hikari", "")).begins_with("grassdecoration") \
@@ -185,7 +186,7 @@ static func build(m: Dictionary, A: PkAssets) -> ShaderMaterial:
 		cut = 0.5                       # (the soft shader drops the scissor; a cut value makes the shader write ALPHA)
 		sm.shader = soft()
 	if mode in [3, 5, 6, 11] or sh == "FieldTreeShader01":
-		cut = 0.5
+		cut = clampf(float(fl.get("DiscardValuie", 0.5)), 0.35, 0.9) if sh == "FieldTreeShader01" else 0.5
 		sm.shader = two_sided()
 	if mode in [4, 5, 6, 11]:
 		sm.set_shader_parameter("up_normal", true)
