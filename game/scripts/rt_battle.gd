@@ -147,7 +147,9 @@ func _trainer_send() -> void:
 	foe_node = await _evo_model(int(e[0]), spot)
 	_lock_left = 1.5
 	foe_h = float(foe_node.get_meta("h"))
-	foe_off = foe_node.position.y - spot.y
+	var _foe_hover := BattleRules.hover_height(int(e[0]), foe.types, foe_h)
+	foe_off = foe_node.position.y - spot.y + _foe_hover
+	foe_node.position.y += _foe_hover
 	var fs := _open_spot(spot, foe_h)            # room for its real size
 	if _flat(fs - spot).length() > 0.01:
 		foe_node.position = fs + Vector3(0, foe_off, 0)
@@ -249,7 +251,7 @@ func _send_out(i: int) -> void:
 	me_h = bb.size.y * s
 	if me_node.motions().has("battle_00"):
 		me_node.play("battle_00")
-	me_off = -me_node.posed_floor() * s       # feet in the standing pose (some bind poses are mid-flight)
+	me_off = -me_node.posed_floor() * s + BattleRules.hover_height(int(mon.dex), me.types, me_h)
 	if is_instance_valid(foe_node):              # room for its real size, still clear of the foe
 		var fp := _flat(foe_node.position)
 		var tf := _flat(fp - f.pos)
@@ -844,24 +846,48 @@ func _act(a: Dictionary, an: PokemonModel, aoff: float, d: Dictionary, dn: Pokem
 	var start := an.position
 	if hud:
 		hud.banner(an, me_h if a == me else foe_h, String(m.get("name", "?")), a == me)
-	var hit_at := dn.position + Vector3(0, dh * 0.5 - doff, 0)
-	# Scarlet's own attack motion (attack01 physical, attack02 special / status); the move lands ~40 % into it
-	var al := _once(an, "attack_00" if cat == "Physical" else "attack_01")
-	if al > 0.0 and not BattleRules.melee(id):
-		await get_tree().create_timer(minf(al * 0.4, 0.6)).timeout
-		if not is_instance_valid(an) or not is_instance_valid(dn) or over:
+	var ah := me_h if a == me else foe_h
+	var hit_at := dn.position + Vector3(0, dh * 0.5, 0)
+	var is_air_move := BattleRules.is_airborne_move(id)
+	# Two-turn airborne moves (Fly / Bounce): soar high into the sky (dodging normal attacks), then dive onto the target
+	if is_air_move:
+		a["airborne"] = true
+		var mnm := String(m.get("name", "Fly"))
+		_say("%s %s!" % [BattleRules.cap(a.name), "sprang up" if mnm == "Bounce" else "flew up high"], 0)
+		var up := create_tween()
+		up.tween_property(an, "position", start + Vector3(0, 3.2, 0), 0.38).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		await up.finished
+		await get_tree().create_timer(0.85).timeout
+		a["airborne"] = false
+		if not is_inside_tree() or over or not is_instance_valid(an) or not is_instance_valid(dn):
 			return
-	if BattleRules.melee(id):
-		var to := _flat(dn.position - an.position)
-		var tw := create_tween()
-		tw.tween_property(an, "position", _lunge_end(start, start + to.normalized() * maxf(0.0, to.length() - 0.35 * dh - 0.2)), 0.16)
-		await tw.finished
-	elif cat == "Status" and m.get("self", false):
-		_ring(an.position - Vector3(0, aoff, 0), col)
-		await get_tree().create_timer(0.3).timeout
+		hit_at = dn.position + Vector3(0, dh * 0.5, 0)
+		var to_air := _flat(dn.position - start)
+		var dive_end := _lunge_end(start, start + to_air.normalized() * maxf(0.0, to_air.length() - 0.35 * dh - 0.2))
+		dive_end.y = dn.position.y
+		var dive := create_tween()
+		dive.tween_property(an, "position", dive_end, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		await dive.finished
 	else:
-		await _shot(an.position + Vector3(0, 0.5 * me_h if a == me else 0.5 * foe_h, 0) - Vector3(0, aoff, 0), hit_at, col,
-			cat == "Status")
+		# Scarlet's own attack motion (attack01 physical, attack02 special / status); the move lands ~40 % into it
+		var al := _once(an, "attack_00" if cat == "Physical" else "attack_01")
+		if al > 0.0 and not BattleRules.melee(id):
+			await get_tree().create_timer(minf(al * 0.4, 0.6)).timeout
+			if not is_instance_valid(an) or not is_instance_valid(dn) or over:
+				return
+		if BattleRules.melee(id):
+			var to := _flat(dn.position - an.position)
+			var end_p := _lunge_end(start, start + to.normalized() * maxf(0.0, to.length() - 0.35 * dh - 0.2))
+			# Swoop down (for hovering flyers) or leap slightly up (when striking a hovering flyer)
+			end_p.y = lerpf(start.y, dn.position.y, 0.75)
+			var tw := create_tween()
+			tw.tween_property(an, "position", end_p, 0.16)
+			await tw.finished
+		elif cat == "Status" and m.get("self", false):
+			_ring(an.position - Vector3(0, aoff, 0), col)
+			await get_tree().create_timer(0.3).timeout
+		else:
+			await _shot(an.position + Vector3(0, 0.5 * ah, 0), hit_at, col, cat == "Status")
 	if not is_inside_tree() or over or not is_instance_valid(an) or not is_instance_valid(dn):
 		return
 	if d == me and _me_iframes > 0.0:
@@ -898,9 +924,9 @@ func _act(a: Dictionary, an: PokemonModel, aoff: float, d: Dictionary, dn: Pokem
 		_say(l)
 	_refresh_me()
 	_refresh_foe()
-	if BattleRules.melee(id) and is_instance_valid(an):
+	if (BattleRules.melee(id) or is_air_move) and is_instance_valid(an):
 		var back := create_tween()
-		back.tween_property(an, "position", start, 0.22)
+		back.tween_property(an, "position", start, 0.24).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		await back.finished
 	if BattleRules.fainted(foe):
 		_foe_fainted()
@@ -1619,13 +1645,37 @@ func _glow(col: Color, radius: float) -> MeshInstance3D:
 	return mi
 
 func _flash(at: Vector3, col: Color) -> void:
-	var g := _glow(col.lightened(0.3), 0.25)
-	g.position = at
+	# Bright white-hot inner core + colored outer energy burst + expanding shockwave ring + radial sparks
+	var core := _glow(Color(1.0, 1.0, 1.0), 0.16)
+	core.position = at
+	var outer := _glow(col.lightened(0.25), 0.28)
+	outer.position = at
+	var ring := _glow(col.lightened(0.35), 0.35)
+	ring.position = at
+	ring.scale = Vector3(0.6, 0.08, 0.6)
 	var tw := create_tween()
 	tw.set_parallel(true)
-	tw.tween_property(g, "scale", Vector3.ONE * 3.0, 0.25)
-	tw.tween_property(g.material_override, "albedo_color:a", 0.0, 0.25)
-	tw.chain().tween_callback(g.queue_free)
+	tw.tween_property(core, "scale", Vector3.ONE * 2.2, 0.18)
+	tw.tween_property(core.material_override, "albedo_color:a", 0.0, 0.18)
+	tw.tween_property(outer, "scale", Vector3.ONE * 3.4, 0.28)
+	tw.tween_property(outer.material_override, "albedo_color:a", 0.0, 0.28)
+	tw.tween_property(ring, "scale", Vector3(3.2, 0.08, 3.2), 0.3)
+	tw.tween_property(ring.material_override, "albedo_color:a", 0.0, 0.3)
+	tw.chain().tween_callback(func():
+		if is_instance_valid(core): core.queue_free()
+		if is_instance_valid(outer): outer.queue_free()
+		if is_instance_valid(ring): ring.queue_free())
+	for i in 6:
+		var ang := float(i) * TAU / 6.0 + randf_range(-0.25, 0.25)
+		var dir := Vector3(cos(ang), randf_range(-0.35, 0.55), sin(ang)).normalized()
+		var sp := _glow(col.lightened(0.4), 0.07)
+		sp.position = at
+		var stw := create_tween()
+		stw.set_parallel(true)
+		stw.tween_property(sp, "position", at + dir * randf_range(0.6, 1.15), 0.26).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		stw.tween_property(sp, "scale", Vector3.ONE * 0.2, 0.26)
+		stw.tween_property(sp.material_override, "albedo_color:a", 0.0, 0.26)
+		stw.chain().tween_callback(sp.queue_free)
 
 func _ring(at: Vector3, col: Color) -> void:
 	var g := _glow(col, 0.5)
@@ -1638,13 +1688,30 @@ func _ring(at: Vector3, col: Color) -> void:
 	tw.chain().tween_callback(g.queue_free)
 
 func _shot(from: Vector3, to: Vector3, col: Color, soft: bool) -> void:
-	var g := _glow(col, 0.12 if soft else 0.18)
+	var r := 0.13 if soft else 0.19
+	var g := _glow(col, r)
+	var core := _glow(Color(1.0, 1.0, 1.0), r * 0.52)
 	g.position = from
-	var t := clampf(from.distance_to(to) / 18.0, 0.12, 0.45)
+	core.position = from
+	var t := clampf(from.distance_to(to) / 18.0, 0.14, 0.45)
+	var steps := 5
 	var tw := create_tween()
-	tw.tween_property(g, "position", to, t)
+	tw.tween_method(func(k: float):
+		var p := from.lerp(to, k)
+		if is_instance_valid(g): g.position = p
+		if is_instance_valid(core): core.position = p
+		var idx := int(k * float(steps))
+		if idx > 0 and absf(k - float(idx) / float(steps)) < 0.08:
+			var tr := _glow(col.lightened(0.2), r * 0.6)
+			tr.position = p
+			var ttw := create_tween()
+			ttw.set_parallel(true)
+			ttw.tween_property(tr, "scale", Vector3.ONE * 0.15, 0.18)
+			ttw.tween_property(tr.material_override, "albedo_color:a", 0.0, 0.18)
+			ttw.chain().tween_callback(tr.queue_free), 0.0, 1.0, t)
 	await tw.finished
-	g.queue_free()
+	if is_instance_valid(g): g.queue_free()
+	if is_instance_valid(core): core.queue_free()
 
 static func _ball_node(field) -> Node3D:
 	var root := Node3D.new()

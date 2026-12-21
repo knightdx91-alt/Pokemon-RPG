@@ -153,6 +153,43 @@ static func stat(b: Dictionary, k: String, crit := false, attacking := true) -> 
 		v *= 0.5
 	return v
 
+const LEVITATE_DEX := [92, 93, 94, 109, 110, 200, 201, 329, 330, 337, 338, 343, 344, 355, 358, 380, 381, 429, 436, 437, 455, 479, 480, 481, 482, 488]
+const GROUNDED_FLYERS := [83, 84, 85, 225]  # Farfetch'd, Doduo, Dodrio, Delibird stand on the ground
+
+static func has_levitate(dex: int) -> bool:
+	return LEVITATE_DEX.has(dex)
+
+static func is_hovering(dex: int, mon_types: Array) -> bool:
+	if GROUNDED_FLYERS.has(dex):
+		return false
+	return "Flying" in mon_types or LEVITATE_DEX.has(dex)
+
+static func hover_height(dex: int, mon_types: Array, h: float) -> float:
+	if not is_hovering(dex, mon_types):
+		return 0.0
+	return clampf(0.45 + h * 0.25, 0.55, 1.1)
+
+static func is_airborne_move(id: int) -> bool:
+	var nm := String(mv(id).get("name", ""))
+	return nm == "Fly" or nm == "Bounce" or nm == "Sky Drop"
+
+static func hits_airborne(id: int) -> float:
+	var nm := String(mv(id).get("name", ""))
+	if nm == "Gust" or nm == "Twister":
+		return 2.0
+	if nm == "Thunder" or nm == "Hurricane" or nm == "Sky Uppercut" or nm == "Smack Down" or nm == "Whirlwind":
+		return 1.0
+	return 0.0
+
+static func effective_types(b: Dictionary) -> Array:
+	if float(b.get("roosted", 0.0)) <= 0.0:
+		return b.types
+	var out: Array = []
+	for t in b.types:
+		if String(t) != "Flying":
+			out.append(t)
+	return out if not out.is_empty() else ["Normal"]
+
 static func effectiveness(move_type: String, def_types: Array) -> float:
 	var a := types.find(move_type)
 	if a < 0:
@@ -209,8 +246,16 @@ static func use_move(a: Dictionary, d: Dictionary, id: int) -> Dictionary:
 		out.self = true
 		return out
 	var cat := String(m.get("cat", "Physical"))
+	var mname := String(m.get("name", ""))
 	var self_move := bool(m.get("self", false))
 	if not self_move:
+		# Airborne targets (Fly / Bounce) dodge normal attacks unless the move can hit the sky
+		var air_mul := 1.0
+		if bool(d.get("airborne", false)):
+			air_mul = hits_airborne(id)
+			if air_mul <= 0.0:
+				lines.append("%s avoided the attack high in the sky!" % cap(d.name))
+				return out
 		# accuracy (101 = never misses)
 		var acc := int(m.get("acc", 100))
 		if acc <= 100:
@@ -219,13 +264,28 @@ static func use_move(a: Dictionary, d: Dictionary, id: int) -> Dictionary:
 			if randf() * 100.0 >= acc * mod:
 				lines.append("%s avoided the attack!" % cap(d.name))
 				return out
+		out["_air_mul"] = air_mul
 	out.hit = true
+	if mname == "Roost":
+		a["roosted"] = 4.0
+		if not m.has("heal"):
+			out.heal = _heal(a, maxi(1, max_hp(a) / 2))
+			lines.append("%s landed and restored its health!" % cap(a.name))
 	if cat != "Status":
-		var eff := effectiveness(String(m.get("type", "")), d.types)
+		var mtype := String(m.get("type", ""))
+		if mtype == "Ground" and has_levitate(int(d.mon.dex)) and float(d.get("roosted", 0.0)) <= 0.0:
+			out.eff = 0.0
+			lines.append("It doesn't affect %s (Levitate)!" % d.name)
+			return out
+		var eff := effectiveness(mtype, effective_types(d)) * float(out.get("_air_mul", 1.0))
 		out.eff = eff
 		if eff == 0.0:
 			lines.append("It doesn't affect %s..." % d.name)
 			return out
+		if mname == "Smack Down" and (bool(d.get("airborne", false)) or is_hovering(int(d.mon.dex), d.types)):
+			d["airborne"] = false
+			d["roosted"] = 8.0
+			lines.append("%s fell straight down!" % cap(d.name))
 		var hits := 1
 		if m.has("hits"):
 			var h: Array = m.hits
@@ -412,6 +472,8 @@ static func change_stage(b: Dictionary, k: String, n: int, said: bool) -> String
 static func step(b: Dictionary, other: Dictionary, dt: float) -> Dictionary:
 	var out := {"lines": [], "hurt": 0}
 	b.stun = maxf(0.0, b.stun - dt)
+	if float(b.get("roosted", 0.0)) > 0.0:
+		b["roosted"] = maxf(0.0, float(b["roosted"]) - dt)
 	if b.confuse > 0.0:
 		b.confuse = maxf(0.0, b.confuse - dt)
 		if b.confuse == 0.0:

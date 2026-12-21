@@ -169,10 +169,113 @@ def collect_keep_out(pk_dir, cids):
     return boxes
 
 
+def rebuild_walk_grid(R, cell, ch, pk_dir, size_cache):
+    """Rebuild a chunk's walk grid from actual terrain + actual placed decor (no phantom HGSS invisible walls)."""
+    import base64
+    import math
+    import zlib
+    gx0, gz0 = (cell['col'] - R.c0) * CR.CELL, (cell['row'] - R.r0) * CR.CELL
+    ox_, oz_ = R.tpos(gx0, gz0)
+    n = int(CR.CELL / CR.WALK_CELL)
+    sub = int(1 / CR.WALK_CELL)
+    walk = np.zeros((n, n), np.uint8)
+    hgt = np.zeros((n, n), np.float16)
+
+    for j in range(CR.CELL):
+        for k in range(CR.CELL):
+            J, K = gz0 + j, gx0 + k
+            if np.isnan(R.h[J, K]):
+                continue
+            b, cl = R.beh[J, K], R.cls[J, K]
+            v = 1
+            if 'SHALLOW' in b:
+                v = 1
+            elif cl == 'water' or 'WATER' in b or 'SEA' in b or 'POND' in b:
+                v = 3
+            elif b in CR.LEDGE_DIR:
+                v = CR.LEDGE_DIR[b]
+            elif 'ROCK_CLIMB' in b:
+                v = 10
+            elif 'JUMP' in b:
+                v = 2
+            elif cl == 'tree' or cl == 'cliff':
+                v = 0
+            elif R.block[J, K] and cl not in ('path', 'grass', 'sand'):
+                v = 0
+            walk[j * sub:(j + 1) * sub, k * sub:(k + 1) * sub] = v
+            x0, z0 = R.tpos(K, J)
+            for a2 in range(sub):
+                for b2 in range(sub):
+                    px_, pz_ = x0 + (b2 + 0.5) * CR.WALK_CELL, z0 + (a2 + 0.5) * CR.WALK_CELL
+                    hgt[j * sub + a2, k * sub + b2] = R.height(px_, pz_)
+                    if v == 1 and R.band[J, K] and R.under_water(px_, pz_):
+                        walk[j * sub + a2, k * sub + b2] = 3
+
+    # Block actual placed solid decor (buildings, fences, benches, yachts) using their real GLB footprints
+    def piece_size(rel):
+        if rel not in size_cache:
+            p = os.path.join(pk_dir, rel)
+            if os.path.isfile(p):
+                prims = glb_read.load(p)
+                pts = np.concatenate([pr['POSITION'] for pr in prims.values() if len(pr['POSITION'])], axis=0)
+                size_cache[rel] = (pts.max(axis=0) - pts.min(axis=0)).tolist()
+            else:
+                size_cache[rel] = [1.0, 1.0, 1.0]
+        return size_cache[rel]
+
+    for d in ch.get('decor', []):
+        at = d.get('at')
+        if not at:
+            continue
+        mdl = d.get('model', '')
+        if 'flower' in mdl or mdl.startswith('door_'):
+            continue
+        sz = piece_size(d['file'])
+        sc = float(d.get('scale', 1.0))
+        # Slight inset (-0.15 m) on buildings so narrow walkways beside eaves stay passable
+        pad = -0.15 if max(sz[0], sz[2]) * sc >= 2.5 else -0.05
+        hx = max(0.25, sz[0] * sc * 0.5 + pad)
+        hz = max(0.25, sz[2] * sc * 0.5 + pad)
+        a = math.radians(float(d.get('rot', 0.0)))
+        ca, sa = math.cos(a), math.sin(a)
+        bx, bz = float(at[0]), float(at[2])
+        rad = math.hypot(hx, hz) + 0.25
+        i0 = max(0, int((bx - rad - ox_) / CR.WALK_CELL))
+        i1 = min(n, int((bx + rad - ox_) / CR.WALK_CELL) + 1)
+        j0 = max(0, int((bz - rad - oz_) / CR.WALK_CELL))
+        j1 = min(n, int((bz + rad - oz_) / CR.WALK_CELL) + 1)
+        for j2 in range(j0, j1):
+            z = oz_ + (j2 + 0.5) * CR.WALK_CELL - bz
+            for i2 in range(i0, i1):
+                if walk[j2, i2] != 1:
+                    continue
+                x = ox_ + (i2 + 0.5) * CR.WALK_CELL - bx
+                lx, lz = x * ca - z * sa, x * sa + z * ca
+                if abs(lx) <= hx and abs(lz) <= hz:
+                    walk[j2, i2] = 0
+
+    # Always keep the approach tile directly in front of every door walkable
+    for dr in ch.get('doors', []):
+        pos = dr.get('pos')
+        if not pos:
+            continue
+        dx, dz = float(pos[0]), float(pos[2])
+        for oxi in (-0.35, 0.0, 0.35):
+            for ozi in (-0.35, 0.0, 0.35):
+                i2 = int((dx + oxi - ox_) / CR.WALK_CELL)
+                j2 = int((dz + ozi - oz_) / CR.WALK_CELL)
+                if 0 <= i2 < n and 0 <= j2 < n and walk[j2, i2] == 0:
+                    walk[j2, i2] = 1
+
+    b64z = lambda arr: base64.b64encode(zlib.compress(arr.tobytes(), 9)).decode('ascii')
+    return {'origin': [ox_, oz_], 'cell': CR.WALK_CELL, 'w': n, 'h': n, 'walk': b64z(walk), 'height': b64z(hgt)}
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     trees_only = '--trees-only' in sys.argv[1:]
     mountains_only = '--mountains-only' in sys.argv[1:]
+    walk_only = '--walk-only' in sys.argv[1:]
     layout_path = args[0] if len(args) > 0 else '/tmp/johto_layout_full.json'
     pk_dir = args[1] if len(args) > 1 else os.path.expanduser(
         "~/.local/share/godot/app_userdata/The Wayfarer's Road/pk/v1"
@@ -196,7 +299,7 @@ def main():
             cell_to_cid[(cell['col'], cell['row'])] = (cid, cell)
 
     trees_by_cell = {}
-    if not mountains_only:
+    if not mountains_only and not walk_only:
         all_cids = [cid for (_, _), (cid, _) in cell_to_cid.items()]
         keep_out = collect_keep_out(pk_dir, all_cids)
         all_trees = R.plant_trees(keep_out)
@@ -206,7 +309,7 @@ def main():
             col = int(np.floor(gx / CR.CELL)) + R.c0
             row = int(np.floor(gz / CR.CELL)) + R.r0
             trees_by_cell.setdefault((col, row), []).append((pid, x, z, yaw, sc))
-    else:
+    elif mountains_only:
         import scipy.ndimage as nd
         lab, nl = nd.label(R.cls == 'cliff')
         size = np.bincount(lab.ravel(), minlength=nl + 1)
@@ -221,6 +324,8 @@ def main():
     rebuilt_count = 0
     replanted_chunks = 0
     replanted_trees = 0
+    walk_rebuilt = 0
+    size_cache = {}
 
     for (col, row), (cid, cell) in sorted(cell_to_cid.items()):
         cdir = os.path.join(johto_dir, cid)
@@ -235,7 +340,14 @@ def main():
         mats = ch.setdefault('materials', {})
         dirty = False
 
-        if mountains_only or (not trees_only and cell['map'] in REBUILD_MAPS):
+        if walk_only:
+            new_walk = rebuild_walk_grid(R, cell, ch, pk_dir, size_cache)
+            if new_walk.get('walk') != ch.get('walk', {}).get('walk'):
+                ch['walk'] = new_walk
+                walk_rebuilt += 1
+                dirty = True
+
+        if not walk_only and (mountains_only or (not trees_only and cell['map'] in REBUILD_MAPS)):
             gpath = os.path.join(cdir, 'ground.glb')
             rpath = os.path.join(cdir, 'ground_r.glb')
             if os.path.isfile(rpath):
@@ -257,7 +369,7 @@ def main():
             dirty = True
 
         # Replant trees for ALL chunks in --trees-only mode, or target maps in full mode
-        if not mountains_only and (trees_only or cell['map'] in REPLANT_TREE_MAPS):
+        if not mountains_only and not walk_only and (trees_only or cell['map'] in REPLANT_TREE_MAPS):
             inst = ch.setdefault('instances', {})
             old_tree_inst = {k: v for k, v in inst.items() if 'ltree_' in k}
             new_inst = {k: v for k, v in inst.items() if 'ltree_' not in k}

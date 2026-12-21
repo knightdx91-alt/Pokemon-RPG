@@ -1412,9 +1412,9 @@ def main():
                     v = 2
                 elif cl == 'tree':
                     v = 0                    # under our trees (HGSS leaves some tree tiles unblocked past its edges)
-                elif R.block[J, K] and (cl not in ('path', 'grass', 'sand') or R.solid[J, K]):
-                    # HGSS blocks tiles under its roofs' overhang and its props; where we draw open ground and nothing
-                    # of ours stands, it's walkable (a roof overhang across New Bark's road stopped the owner, 0.1.17)
+                elif R.block[J, K] and cl not in ('path', 'grass', 'sand'):
+                    # Open path/grass/sand tiles stay walkable unless an actual placed decor building/fence stands on them
+                    # (blocking by HGSS's raw building boxes left invisible walls wherever Let's Go pieces were smaller or omitted)
                     v = 0
                 walk[j * sub:(j + 1) * sub, k * sub:(k + 1) * sub] = v
                 if v == 1 and R.block[J, K]:

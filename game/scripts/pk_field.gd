@@ -278,6 +278,11 @@ func _build() -> void:
 		e.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 		e.tonemap_exposure = 0.94
 		e.tonemap_white = 1.25
+		e.glow_enabled = true
+		e.glow_intensity = 0.35
+		e.glow_strength = 0.65
+		e.glow_bloom = 0.08
+		e.glow_hdr_threshold = 1.15
 	env.environment = e
 	add_child(env)
 	sun = DirectionalLight3D.new()
@@ -287,7 +292,7 @@ func _build() -> void:
 	sun.transform = Transform3D(Basis.looking_at(dir, Vector3.UP if absf(dir.y) < 0.99 else Vector3.FORWARD), Vector3.ZERO)
 	sun.shadow_enabled = true
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-	sun.directional_shadow_max_distance = 40.0
+	sun.directional_shadow_max_distance = 68.0
 	sun.shadow_blur = 1.5
 	add_child(sun)
 	player = Node3D.new()
@@ -3351,7 +3356,10 @@ func _wild_put(e: Dictionary, spot: Vector3, water := false) -> Dictionary:
 	pm.scale = Vector3.ONE * 0.001
 	pm.rotation.y = randf() * TAU
 	_wild_anim(w, "field_00")
-	w.offset = -pm.posed_floor() * sc
+	BattleRules.init()
+	var _sp_types: Array = (BattleRules.species.get(str(dex), {}) as Dictionary).get("types", [])
+	var _hover := 0.0 if water else BattleRules.hover_height(dex, _sp_types, float(w.h))
+	w.offset = -pm.posed_floor() * sc + _hover
 	if water:
 		w.sink = minf(float(w.h) * 0.2, 0.4)   # swimmers sit low in the water (OURS); back up for the battle
 		w.offset -= float(w.sink)
