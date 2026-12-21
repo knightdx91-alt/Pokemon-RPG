@@ -172,6 +172,7 @@ def collect_keep_out(pk_dir, cids):
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     trees_only = '--trees-only' in sys.argv[1:]
+    mountains_only = '--mountains-only' in sys.argv[1:]
     layout_path = args[0] if len(args) > 0 else '/tmp/johto_layout_full.json'
     pk_dir = args[1] if len(args) > 1 else os.path.expanduser(
         "~/.local/share/godot/app_userdata/The Wayfarer's Road/pk/v1"
@@ -194,19 +195,23 @@ def main():
         if cid in existing_cids:
             cell_to_cid[(cell['col'], cell['row'])] = (cid, cell)
 
-    # Plant region-wide trees using fixed tile_class(), clean HeartGold 2x2 spacing, & full building/door keep_out boxes
-    all_cids = [cid for (_, _), (cid, _) in cell_to_cid.items()]
-    keep_out = collect_keep_out(pk_dir, all_cids)
-    all_trees = R.plant_trees(keep_out)
-    print(f'Planted {len(all_trees)} region-wide trees (keep_out boxes: {len(keep_out)})')
-
-    # Pre-bucket trees by world cell for fast O(N) chunk assignment
     trees_by_cell = {}
-    for pid, x, z, yaw, sc in all_trees:
-        gx, gz = x + R.ox, z + R.oz
-        col = int(np.floor(gx / CR.CELL)) + R.c0
-        row = int(np.floor(gz / CR.CELL)) + R.r0
-        trees_by_cell.setdefault((col, row), []).append((pid, x, z, yaw, sc))
+    if not mountains_only:
+        all_cids = [cid for (_, _), (cid, _) in cell_to_cid.items()]
+        keep_out = collect_keep_out(pk_dir, all_cids)
+        all_trees = R.plant_trees(keep_out)
+        print(f'Planted {len(all_trees)} region-wide trees (keep_out boxes: {len(keep_out)})')
+        for pid, x, z, yaw, sc in all_trees:
+            gx, gz = x + R.ox, z + R.oz
+            col = int(np.floor(gx / CR.CELL)) + R.c0
+            row = int(np.floor(gz / CR.CELL)) + R.r0
+            trees_by_cell.setdefault((col, row), []).append((pid, x, z, yaw, sc))
+    else:
+        import scipy.ndimage as nd
+        lab, nl = nd.label(R.cls == 'cliff')
+        size = np.bincount(lab.ravel(), minlength=nl + 1)
+        size[0] = 0
+        R._mtn_only = (size[lab] >= R.BIG_ROCK) & ~np.isnan(R.h)
 
     # Gather ltree material templates
     tree_mat_names = ('tree001_newsha1', 'tree004_sha', 'tree005_sha', 'tree_miki', 'area02_tree2_tree_miki')
@@ -222,11 +227,15 @@ def main():
         cj = os.path.join(cdir, 'chunk.json')
         if not os.path.isfile(cj):
             continue
+        if mountains_only:
+            gx0_, gz0_ = (cell['col'] - R.c0) * CR.CELL, (cell['row'] - R.r0) * CR.CELL
+            if not R._mtn_only[gz0_:gz0_ + CR.CELL, gx0_:gx0_ + CR.CELL].any():
+                continue
         ch = json.load(open(cj))
         mats = ch.setdefault('materials', {})
         dirty = False
 
-        if not trees_only and cell['map'] in REBUILD_MAPS:
+        if mountains_only or (not trees_only and cell['map'] in REBUILD_MAPS):
             gpath = os.path.join(cdir, 'ground.glb')
             rpath = os.path.join(cdir, 'ground_r.glb')
             if os.path.isfile(rpath):
@@ -248,7 +257,7 @@ def main():
             dirty = True
 
         # Replant trees for ALL chunks in --trees-only mode, or target maps in full mode
-        if trees_only or cell['map'] in REPLANT_TREE_MAPS:
+        if not mountains_only and (trees_only or cell['map'] in REPLANT_TREE_MAPS):
             inst = ch.setdefault('instances', {})
             old_tree_inst = {k: v for k, v in inst.items() if 'ltree_' in k}
             new_inst = {k: v for k, v in inst.items() if 'ltree_' not in k}

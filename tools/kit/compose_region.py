@@ -527,10 +527,10 @@ class Region:
 
     # --- ground ------------------------------------------------------------------------------------------------------
     RELIEF = 0.5                # m: the relief grid (rounded cave walls, border mountains)
-    # HGSS's mountain border cells (MAP_EVERYWHERE, mostly rock): rounded mountains rising from the land round them,
-    # grassy where gentle, rock faces where steep (OURS: the shape)
+    # HGSS's mountain border cells (MAP_EVERYWHERE, mostly rock): Let's Go-style tiered flat-topped cliff terraces with
+    # lush green grassy mesas on top and warm rock cliff walls on the steep sides (no spiky cones)
     MOUNTAIN = {'look': 'mountain', 'g': 'grass01_com_soil01_com', 'c': 'cliff01_com_grass01_com',
-                'r': 'grass01_com_soil01_com', 'rise': 7.0, 'top': 6.0, 'reach': 12.0, 'rough': 2.5, 'void': False}
+                'r': 'grass01_com_soil01_com', 'rise': 2.8, 'top': 0.45, 'reach': 2.2, 'rough': 0.55, 'void': False}
 
     BIG_ROCK = 60               # tiles: rock areas at least this big get the relief (smaller ones stay tile walls)
 
@@ -567,16 +567,18 @@ class Region:
         t = np.clip((din - 0.1 + rough * n1) / reach, 0, 1)
         sm = t * t * (3 - 2 * t)
         if only is not None:
-            # overworld rock: keeps HGSS's own height (blurred over the rock, so its edges round off), reached within
-            # ~1.5 m of the open ground; deep inside a big mass, mountains grow on top of it
+            # Overworld rock: Let's Go-style flat-topped tiered cliff terraces (a crisp ~2.5 m first terrace matching
+            # HGSS's own cliff height, plus a clean second ~2.8 m upper mesa deeper inside large mountain ranges, with
+            # gentle low-frequency wobble on the cliff edge—zero sharp conical spikes).
             own = np.kron(np.nan_to_num(self.h, nan=0.0), np.ones((f, f), np.float32))
             rk = rock & have
             target = nd.gaussian_filter(own * rk, 3) / np.maximum(nd.gaussian_filter(rk * 1.0, 3), 1e-3)
-            t1 = np.clip((din + 0.3 * n1) / 1.5, 0, 1)
+            tier1_h = np.maximum(target - fl, 2.4)
+            t1 = np.clip((din - 0.1 + rough * 0.5 * n2) / 1.4, 0, 1)
             s1 = t1 * t1 * (3 - 2 * t1)
-            t2 = np.clip((din - 3.0 + rough * n1) / reach, 0, 1)
+            t2 = np.clip((din - 5.2 + rough * n2) / reach, 0, 1)
             s2 = t2 * t2 * (3 - 2 * t2)
-            hh = np.where(rock, fl + np.maximum(target - fl, 0) * s1 + s2 * (rise + top * (0.5 + 0.5 * np.tanh(n2))), floor)
+            hh = np.where(rock, fl + tier1_h * s1 + s2 * rise + (s1 * top * 0.5 * np.tanh(n2)), floor)
         else:
             hh = np.where(rock, fl + sm * (rise + top * (0.5 + 0.5 * np.tanh(n2))), floor)
         hh[~have] = np.nan
@@ -653,7 +655,8 @@ class Region:
                                  float(topf[a + da, b + db]), float(nr[0]), float(nr[1]), float(nr[2])))
                 cliff, rest = _split(poly, 4)
                 rock, flo = _split(rest, 5)
-                for part, m, vv in ((cliff, cname, c_empty), (rock, rname, r_face), (flo, gname, None)):
+                r_top_v = r_full if rk == 'mountain' else r_face
+                for part, m, vv in ((cliff, cname, c_empty), (rock, rname, r_top_v), (flo, gname, None)):
                     if len(part) < 3:
                         continue
                     for tri in _fan(part):
