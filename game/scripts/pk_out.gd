@@ -35,6 +35,8 @@ var _last := Vector3.INF
 var _hero_state := ""
 var _busy := false                # hopping off / on
 var _still := 0.0
+var _shaded: Node3D = null          # the body whose shadows are set (_shadows), and whether they're on
+var _shaded_dark := true
 var _ground: PokemonModel = null   # the partner's standing model (prepare())
 var _ground_dex := 0
 var _ground_off := 0.0
@@ -177,6 +179,8 @@ func back(instant := false) -> void:
 	if not active:
 		return
 	active = false
+	_shadows(true)
+	_shaded = null
 	var at: Vector3 = body.global_position if is_instance_valid(body) else f.pos
 	f.pos = Vector3(hero.x, f.height_at(hero.x, hero.z), hero.z)
 	var to := Vector2(at.x - hero.x, at.z - hero.z)
@@ -228,6 +232,20 @@ func cam_target() -> Vector3:
 func cam_zoom() -> float:
 	return ZOOM_IN if f.key != "world" else ZOOM_OUT
 
+## Indoors, the room light's shadow of the floor landed on a small Pokémon's low body as stripes (the floor seams
+## showed through Eevee in Mom's kitchen; partner_walk3): what you walk as takes no shadows there (swsh_base no_shadow).
+func _shadows(on: bool) -> void:
+	if not (body is PokemonModel) or not is_instance_valid(body):
+		return
+	for mi in body.find_children("*", "MeshInstance3D", true, false):
+		var m3 := mi as MeshInstance3D
+		if m3.mesh == null:
+			continue
+		for si in m3.mesh.get_surface_count():
+			var sm = m3.get_active_material(si)
+			if sm is ShaderMaterial:
+				(sm as ShaderMaterial).set_shader_parameter("no_shadow", not on)
+
 ## Called by the field each physics frame after it has moved f.pos (= the Pokémon).
 func step(dt: float) -> void:
 	if not active:
@@ -236,6 +254,11 @@ func step(dt: float) -> void:
 		back(true)                  # the follower changed under it (a lead change, a faint)
 		return
 	# the Pokémon
+	var want_dark: bool = f.key == "world"
+	if body != _shaded or want_dark != _shaded_dark:
+		_shaded = body
+		_shaded_dark = want_dark
+		_shadows(want_dark)
 	if not _busy:
 		body.global_position = f.pos + Vector3(0, floor_off, 0)
 		body.global_rotation = Vector3(0, f.heading, 0)

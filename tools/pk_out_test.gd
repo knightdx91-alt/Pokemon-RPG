@@ -439,6 +439,13 @@ func _process(dt: float) -> bool:
 				note.s21c = true
 				shot("out_indoors_standing")
 				both_in_view("indoors, standing")
+				var ns := true
+				for mi in F.out.body.find_children("*", "MeshInstance3D", true, false):
+					for si in (mi as MeshInstance3D).mesh.get_surface_count():
+						var sm = (mi as MeshInstance3D).get_active_material(si)
+						if sm is ShaderMaterial and not bool(sm.get_shader_parameter("no_shadow")):
+							ns = false
+				say(ns, "indoors, no shadow lands on the Pokémon you walk as (it stays solid)")
 			if t > 2.8:
 				say(int(note.bad) == 0, "indoors it stays on the floor")
 				var gap := Vector2(hero().x - F.pos.x, hero().z - F.pos.z).length()

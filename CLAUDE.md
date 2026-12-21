@@ -2430,3 +2430,8 @@ git works).
   0.6 x body_h + 0.35, 0.55..1.3 m), camera distance eased (`_out_k`) to ZOOM_OUT 0.82 outdoors / ZOOM_IN 0.9 indoors;
   once it stops the trainer stands ASIDE 0.9 m to the camera's side and ASIDE_BACK 0.7 m toward the camera.
   pk_out_test `both_in_view()` checks both are in the picture (outdoors / indoors standing).
+- partner_walk3 (21 Dec 2026): Eevee walked-as in Mom's kitchen showed the floor seams across its body: not a fade, the room
+  light's SHADOW of the floor landing on a small Pokémon's low body (gone with shadows off, gone with the floor hidden).
+  swsh_base / swsh_layer `no_shadow` (directional lights only); PkOut `_shadows()` sets it on the body indoors, clears it
+  outdoors and on back(). pk_out_test checks it indoors. Followers / wild Pokémon indoors are unchanged.
+
