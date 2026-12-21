@@ -89,15 +89,15 @@ BORROW_RULES = [(r'^wk_sp1$', 'sv_windmill04'),        # New Bark's wind turbine
 BORROW_SCALE = {'sv_windmill04': 0.105}   # 5.4 m with the hub at 3.9 m: above a 4.2 m house's eaves, not towering (OURS)
 TREE = 'road009_tree006'
 TREE_SCALE = 1.1              # Let's Go's round 2.2 m tree on an HGSS 2 x 2 tile tree (only when no single trees are in the kit)
-TREE_H = (5.0, 6.2)           # tree heights (m): Let's Go's Kanto trees beside its 1.37 m hero (Pallet / Route 1: ~5.5-7 m)
-OVERHANG = 0.6               # m a canopy may hang over walkable ground (the camera stays out of the trees; OURS)
+TREE_H = (3.8, 4.6)           # tree heights (m): clean Let's Go silhouettes (~3x the 1.37 m hero) without towering over narrow routes
+OVERHANG = 0.22               # m a canopy may hang over walkable ground so route corridors stay open and readable
 LEDGE_H = 0.5                 # m: a ledge's lip (Let's Go's Route 1 ledges drop 0.5 m)
 # HGSS's one-way ledges: behaviour -> the walk-grid value (5 hop south / +z, 6 north, 7 east / +x, 8 west; pk_field
 # _try_hop hops only that way) and the tile corners (NW, NE, SE, SW) on its drop edge
 LEDGE_DIR = {'JUMP_SOUTH': 5, 'JUMP_NORTH': 6, 'JUMP_EAST': 7, 'JUMP_WEST': 8}
 LEDGE_EDGE = {'JUMP_SOUTH': (2, 3), 'JUMP_NORTH': (0, 1), 'JUMP_EAST': (1, 2), 'JUMP_WEST': (0, 3)}
-TREE_MIN_H = 2.0              # smaller than this and the spot stays open
-TREE_GAP = 0.55               # trunks at least this x (canopy radius sum) apart: rows that touch, as Let's Go's do (OURS)
+TREE_MIN_H = 3.0              # smaller than this and the spot stays open (no tiny shrubs crammed under full trees)
+TREE_GAP = 0.84               # trunks at least this x (canopy radius sum) apart: readable individual trees that gently touch
 FLOWER = ('world/town001/decor_0.glb', (17.28, 10.39))  # Pallet's flower patch (Kanto decor) + its middle in Pallet
 FENCE = 'town001_fence011'
 GRASS = ('world/road001/enc_grass01.glb', 'road001')       # Let's Go's tall grass clump (+ the chunk holding its material)
@@ -995,41 +995,62 @@ class Region:
         out = []
         G = 2.0
         jj, kk = np.nonzero(ok)
-        order = sorted(range(len(jj)), key=lambda i: (seed(jj[i], kk[i]) * 2654435761) & 0xFFFFFFFF)
+        # Prefer HeartGold's native 2x2 tree-grid centers first (even world tiles, centered at +1.0 with gentle +-0.22 m
+        # jitter) so route and town borders form tidy rhythmic rows like Let's Go, Eevee! rather than clumped piles;
+        # remaining tree tiles only fill genuine gaps that still pass TREE_GAP and TREE_MIN_H.
+        grid_pts = []
+        fill_pts = []
+        for idx_i in range(len(jj)):
+            j, k = int(jj[idx_i]), int(kk[idx_i])
+            wx, wz = int(round(k - self.ox)), int(round(j - self.oz))
+            if (wx & 1) == 0 and (wz & 1) == 0:
+                grid_pts.append((j, k, True))
+            else:
+                fill_pts.append((j, k, False))
+        grid_pts.sort(key=lambda t: (seed(t[0], t[1]) * 2654435761) & 0xFFFFFFFF)
+        fill_pts.sort(key=lambda t: (seed(t[0], t[1]) * 2654435761) & 0xFFFFFFFF)
         boxes = np.array(keep_out, np.float32).reshape(-1, 4)
-        for i in order:
-            rng = np.random.default_rng(seed(jj[i], kk[i]))
-            for _ in range(2):
-                gx, gz = kk[i] + rng.random(), jj[i] + rng.random()
-                p = kinds[int(rng.integers(len(kinds)))]
-                h = rng.uniform(*TREE_H)
-                sc = h / max(p['size'][1], 0.5)
-                r0 = 0.5 * max(p['size'][0], p['size'][2])
-                d = float(room[min(self.H - 1, int(gz)), min(self.W - 1, int(gx))]) - 0.5
-                sc = min(sc, (d + OVERHANG) / r0)
-                if sc * p['size'][1] < TREE_MIN_H:
-                    continue
-                r = r0 * sc
-                x, z = self.tpos(gx, gz)
-                if len(boxes) and ((boxes[:, 0] - r < x) & (x < boxes[:, 2] + r) & (boxes[:, 1] - r < z) & (z < boxes[:, 3] + r)).any():
-                    continue
-                cx, cz = int(x // G), int(z // G)
-                bad = False
-                for a in range(-3, 4):
-                    for b in range(-3, 4):
-                        for (x2, z2, r2) in cells.get((cx + a, cz + b), ()):
-                            if math.hypot(x - x2, z - z2) < TREE_GAP * (r + r2):
-                                bad = True
-                                break
-                        if bad:
+        for j, k, is_grid in grid_pts + fill_pts:
+            rng = np.random.default_rng(seed(j, k))
+            if is_grid:
+                # Center on the 2x2 block if its neighbors are also tree tiles, else on this tile
+                has_2x2 = (j + 1 < self.H and k + 1 < self.W and
+                           tree[j, k + 1] and tree[j + 1, k] and tree[j + 1, k + 1])
+                cx_t = k + (1.0 if has_2x2 else 0.5)
+                cz_t = j + (1.0 if has_2x2 else 0.5)
+                gx = cx_t + rng.uniform(-0.22, 0.22)
+                gz = cz_t + rng.uniform(-0.22, 0.22)
+            else:
+                gx = k + 0.5 + rng.uniform(-0.2, 0.2)
+                gz = j + 0.5 + rng.uniform(-0.2, 0.2)
+            p = kinds[int(rng.integers(len(kinds)))]
+            h = rng.uniform(*TREE_H)
+            sc = h / max(p['size'][1], 0.5)
+            r0 = 0.5 * max(p['size'][0], p['size'][2])
+            d = float(room[min(self.H - 1, max(0, int(gz))), min(self.W - 1, max(0, int(gx)))]) - 0.5
+            sc = min(sc, (d + OVERHANG) / r0)
+            if sc * p['size'][1] < TREE_MIN_H:
+                continue
+            r = r0 * sc
+            x, z = self.tpos(gx, gz)
+            if len(boxes) and ((boxes[:, 0] - r < x) & (x < boxes[:, 2] + r) & (boxes[:, 1] - r < z) & (z < boxes[:, 3] + r)).any():
+                continue
+            cx, cz = int(x // G), int(z // G)
+            bad = False
+            for a in range(-3, 4):
+                for b in range(-3, 4):
+                    for (x2, z2, r2) in cells.get((cx + a, cz + b), ()):
+                        if math.hypot(x - x2, z - z2) < TREE_GAP * (r + r2):
+                            bad = True
                             break
                     if bad:
                         break
                 if bad:
-                    continue
-                cells.setdefault((cx, cz), []).append((x, z, r))
-                out.append((p['id'], x, z, float(rng.uniform(0, 360)), sc))
-                break
+                    break
+            if bad:
+                continue
+            cells.setdefault((cx, cz), []).append((x, z, r))
+            out.append((p['id'], x, z, float(rng.uniform(0, 360)), sc))
         return out
 
     # --- kit pieces --------------------------------------------------------------------------------------------------

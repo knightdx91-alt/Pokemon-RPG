@@ -170,8 +170,10 @@ def collect_keep_out(pk_dir, cids):
 
 
 def main():
-    layout_path = sys.argv[1] if len(sys.argv) > 1 else '/tmp/johto_layout_full.json'
-    pk_dir = sys.argv[2] if len(sys.argv) > 2 else os.path.expanduser(
+    args = [a for a in sys.argv[1:] if not a.startswith('--')]
+    trees_only = '--trees-only' in sys.argv[1:]
+    layout_path = args[0] if len(args) > 0 else '/tmp/johto_layout_full.json'
+    pk_dir = args[1] if len(args) > 1 else os.path.expanduser(
         "~/.local/share/godot/app_userdata/The Wayfarer's Road/pk/v1"
     )
     synth_dir = '/tmp/johto_kit_synth'
@@ -192,11 +194,19 @@ def main():
         if cid in existing_cids:
             cell_to_cid[(cell['col'], cell['row'])] = (cid, cell)
 
-    # Plant region-wide trees using fixed tile_class() & building/door keep_out boxes
-    replant_cids = [cid for (_, _), (cid, c) in cell_to_cid.items() if c['map'] in REPLANT_TREE_MAPS]
-    keep_out = collect_keep_out(pk_dir, replant_cids)
+    # Plant region-wide trees using fixed tile_class(), clean HeartGold 2x2 spacing, & full building/door keep_out boxes
+    all_cids = [cid for (_, _), (cid, _) in cell_to_cid.items()]
+    keep_out = collect_keep_out(pk_dir, all_cids)
     all_trees = R.plant_trees(keep_out)
     print(f'Planted {len(all_trees)} region-wide trees (keep_out boxes: {len(keep_out)})')
+
+    # Pre-bucket trees by world cell for fast O(N) chunk assignment
+    trees_by_cell = {}
+    for pid, x, z, yaw, sc in all_trees:
+        gx, gz = x + R.ox, z + R.oz
+        col = int(np.floor(gx / CR.CELL)) + R.c0
+        row = int(np.floor(gz / CR.CELL)) + R.r0
+        trees_by_cell.setdefault((col, row), []).append((pid, x, z, yaw, sc))
 
     # Gather ltree material templates
     tree_mat_names = ('tree001_newsha1', 'tree004_sha', 'tree005_sha', 'tree_miki', 'area02_tree2_tree_miki')
@@ -204,82 +214,72 @@ def main():
 
     changed_files = []
     rebuilt_count = 0
+    replanted_chunks = 0
     replanted_trees = 0
 
     for (col, row), (cid, cell) in sorted(cell_to_cid.items()):
-        if cell['map'] not in REBUILD_MAPS:
-            continue
         cdir = os.path.join(johto_dir, cid)
         cj = os.path.join(cdir, 'chunk.json')
         if not os.path.isfile(cj):
             continue
         ch = json.load(open(cj))
-        gpath = os.path.join(cdir, 'ground.glb')
-        rpath = os.path.join(cdir, 'ground_r.glb')
-        if os.path.isfile(rpath):
-            os.remove(rpath)
-
-        used_mats = R.ground(cell, gpath)
-        changed_files.append(f'johto/{cid}/ground.glb')
-
-        pieces = [{'file': f'johto/{cid}/ground.glb'}]
-        if os.path.isfile(rpath):
-            pieces.append({'file': f'johto/{cid}/ground_r.glb'})
-            changed_files.append(f'johto/{cid}/ground_r.glb')
-        ch['pieces'] = pieces
-
-        # Ensure all ground materials used by ground.glb / ground_r.glb exist in chunk.json
         mats = ch.setdefault('materials', {})
-        for m in used_mats:
-            if m not in mats and m in R.kit['materials']:
-                mats[m] = json.loads(json.dumps(R.kit['materials'][m]))
+        dirty = False
 
-        # Replant trees for Ecruteak & Route 32
-        if cell['map'] in REPLANT_TREE_MAPS:
-            gx0, gz0 = (cell['col'] - R.c0) * CR.CELL, (cell['row'] - R.r0) * CR.CELL
-            ox0, oz0 = R.tpos(gx0, gz0)
+        if not trees_only and cell['map'] in REBUILD_MAPS:
+            gpath = os.path.join(cdir, 'ground.glb')
+            rpath = os.path.join(cdir, 'ground_r.glb')
+            if os.path.isfile(rpath):
+                os.remove(rpath)
+
+            used_mats = R.ground(cell, gpath)
+            changed_files.append(f'johto/{cid}/ground.glb')
+
+            pieces = [{'file': f'johto/{cid}/ground.glb'}]
+            if os.path.isfile(rpath):
+                pieces.append({'file': f'johto/{cid}/ground_r.glb'})
+                changed_files.append(f'johto/{cid}/ground_r.glb')
+            ch['pieces'] = pieces
+
+            for m in used_mats:
+                if m not in mats and m in R.kit['materials']:
+                    mats[m] = json.loads(json.dumps(R.kit['materials'][m]))
+            rebuilt_count += 1
+            dirty = True
+
+        # Replant trees for ALL chunks in --trees-only mode, or target maps in full mode
+        if trees_only or cell['map'] in REPLANT_TREE_MAPS:
             inst = ch.setdefault('instances', {})
-            # Keep non-tree instances (like flowers01.glb)
+            old_tree_inst = {k: v for k, v in inst.items() if 'ltree_' in k}
             new_inst = {k: v for k, v in inst.items() if 'ltree_' not in k}
             added = 0
-            for pid, x, z, yaw, sc in all_trees:
-                if ox0 <= x < ox0 + CR.CELL and oz0 <= z < oz0 + CR.CELL:
-                    rel = f'johto/kit/{pid}.glb'
-                    new_inst.setdefault(rel, []).append(
-                        [round(x, 2), round(R.height(x, z) - 0.05, 2), round(z, 2), round(yaw, 1), round(sc, 3)]
-                    )
-                    added += 1
-            ch['instances'] = new_inst
-            for tm_k, tm_v in tree_mats.items():
-                if tm_k not in mats:
-                    mats[tm_k] = json.loads(json.dumps(tm_v))
-            replanted_trees += added
-            print(f'  Replanted {cid}: {added} trees')
+            for pid, x, z, yaw, sc in trees_by_cell.get((col, row), []):
+                rel = f'johto/kit/{pid}.glb'
+                new_inst.setdefault(rel, []).append(
+                    [round(x, 2), round(R.height(x, z) - 0.05, 2), round(z, 2), round(yaw, 1), round(sc, 3)]
+                )
+                added += 1
+            new_tree_inst = {k: v for k, v in new_inst.items() if 'ltree_' in k}
+            if new_tree_inst != old_tree_inst:
+                ch['instances'] = new_inst
+                if added > 0:
+                    for tm_k, tm_v in tree_mats.items():
+                        if tm_k not in mats:
+                            mats[tm_k] = json.loads(json.dumps(tm_v))
+                replanted_chunks += 1
+                replanted_trees += added
+                dirty = True
 
-        apply_ground_style(cid, mats)
-        json.dump(ch, open(cj, 'w'), separators=(',', ':'))
-        changed_files.append(f'johto/{cid}/chunk.json')
-        rebuilt_count += 1
+        if apply_ground_style(cid, mats):
+            dirty = True
 
-    # Now apply sunny Pallet-style ground paths (soil05_com / soil11_com) to all other Johto outdoor chunk.jsons
-    styled_only = 0
-    for entry in sorted(os.listdir(johto_dir)):
-        cj = os.path.join(johto_dir, entry, 'chunk.json')
-        if not os.path.isfile(cj):
-            continue
-        rel = f'johto/{entry}/chunk.json'
-        if rel in changed_files:
-            continue
-        ch = json.load(open(cj))
-        mats = ch.get('materials', {})
-        if apply_ground_style(entry, mats):
+        if dirty:
             json.dump(ch, open(cj, 'w'), separators=(',', ':'))
-            changed_files.append(rel)
-            styled_only += 1
+            changed_files.append(f'johto/{cid}/chunk.json')
 
     # Save list of changed files for R2 staging/upload
     json.dump(sorted(set(changed_files)), open('/tmp/johto_changed_files.json', 'w'), indent=2)
-    print(f'DONE: rebuilt {rebuilt_count} chunks ({replanted_trees} replanted trees), styled {styled_only} additional chunks, total {len(set(changed_files))} changed files -> /tmp/johto_changed_files.json')
+    print(f'DONE: rebuilt {rebuilt_count} ground chunks, replanted {replanted_chunks} chunks ({replanted_trees} trees), total {len(set(changed_files))} changed files -> /tmp/johto_changed_files.json')
 
 
 if __name__ == '__main__':
