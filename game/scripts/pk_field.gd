@@ -666,7 +666,7 @@ func _add_instances(parent: Node3D, rel: String, list: Array, mats: Dictionary, 
 		return
 	for mi in n.find_children("*", "MeshInstance3D", true, false):
 		var src := mi as MeshInstance3D
-		var mesh: Mesh = src.mesh
+		var mesh: Mesh = src.mesh.duplicate()
 		var shadow_only := true
 		for i in mesh.get_surface_count():
 			var nm := String(mesh.surface_get_material(i).resource_name) if mesh.surface_get_material(i) else String(src.name)

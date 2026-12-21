@@ -219,13 +219,13 @@ def tile_class(top, floor, beh):
             or (re.match(r'(sea|pond|river|swave|water)', f) and not re.match(r'(road|grass|tree)', t)):
         # (a road / grass / tree top over a pond floor texture is land: Route 44's road off its bridge)
         return 'water'
-    if t.startswith('tree'):
+    if 'tree' in t:
         return 'tree'
     if re.match(r'(beach|sand)', f):
         return 'sand'
-    if re.match(r'(road|tile|stone)', f) or t.startswith('road'):
-        return 'path'       # HGSS's road tiles (the top texture is the road even where the floor's edge texture is grass)
-    if re.match(r'(wall|cliff|rock)', t):
+    if re.search(r'(road|tile|stone|ko_land|as_fe|as_hato)', f) or re.search(r'(road|ko_land|opass)', t):
+        return 'path'       # HGSS's roads & paved city streets (Ecruteak en_road*, Goldenrod ko_land*/ko_road*, Olivine as_fe*, Violet aa_roadkk*)
+    if re.search(r'(wall|cliff|rock)', t):
         return 'cliff'
     return 'grass'
 
@@ -1724,6 +1724,24 @@ def main():
         ch['walk'] = {'origin': [ox_, oz_], 'cell': WALK_CELL, 'w': n, 'h': n, 'walk': b64z(walk), 'height': b64z(hgt.astype(np.float16))}
         ch['bounds'] = [ox_, oz_, ox_ + CELL, oz_ + CELL]
         ch['attrs'] = []
+        if 'grass01_com_soil01_com' in mats:
+            _gm = json.loads(json.dumps(mats['grass01_com_soil01_com']))
+            _cground = {'MAP_ECRUTEAK': ('tile01_area06', 'tile01_area06'),
+                        'MAP_GOLDENROD': ('tile01_01_area03', 'tile01_01_area03'),
+                        'MAP_VIOLET': ('tile01_01_area09', 'tile01_01_area09'),
+                        'MAP_OLIVINE': ('tile01_01_area09', 'tile01_01_area09')}
+            _t1, _t2 = _cground.get(mname, ('soil05_com', 'soil11_com'))
+            _gm.setdefault('tex', {})['GroundTex01'] = _t1
+            _gm['tex']['GroundTex02'] = _t2
+            mats['grass01_com_soil01_com'] = _gm
+        if mname == 'MAP_ECRUTEAK':
+            for _tk, _tc in (('tree001_newsha1', [1.68, 0.56, 0.22, 1.0]),
+                             ('tree004_sha', [1.55, 0.94, 0.24, 1.0]),
+                             ('tree005_sha', [1.48, 0.48, 0.20, 1.0])):
+                if _tk in mats:
+                    _tm = json.loads(json.dumps(mats[_tk]))
+                    _tm.setdefault('colors', {})['Color01'] = _tc
+                    mats[_tk] = _tm
         ch['materials'] = mats
         json.dump(ch, open(os.path.join(cdir, 'chunk.json'), 'w'), separators=(',', ':'))
         index['chunks'][cid] = {'area': 'area_' + name, 'bounds': ch['bounds'], 'walk': ch['bounds'],

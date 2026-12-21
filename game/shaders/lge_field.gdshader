@@ -109,12 +109,13 @@ void fragment() {
 		float m = texture(m0, u2).a;
 		col = mix(rock, top, m);
 	} else if (mode == 3) {
-		vec4 a = texture(t0, u0);
+		vec2 tu = u0 * uv_a.xy + uv_a.zw;
+		vec4 a = texture(t0, tu);
 		alpha = a.a;
-		float lift = has_t2 ? texture(t2, u0).r : 1.0;
+		float lift = has_t2 ? texture(t2, tu).r : 1.0;
 		if (tree_colour) {
 			// FieldTreeShader02: Texture01 is the leaves' own colour, Texture02 a greyscale shading map on the same UVs
-			col = a.rgb * mix(0.8, 1.2, texture(t1, u0).r);
+			col = a.rgb * mix(0.8, 1.2, texture(t1, tu).r);
 			// the texture's clump bottoms are near black; under our light they read as black blades (OURS: a floor)
 			col = max(col, vec3(0.07, 0.2, 0.1));
 		} else {
@@ -123,6 +124,12 @@ void fragment() {
 			// vertex red) landed in the padding where vertex red is 0 and drew grey-teal canopies (OURS: the mapping)
 			col = texture(t1, vec2(0.5, clamp(0.04 + (1.0 - lift) * 0.42, 0.02, 0.48))).rgb;
 			col = mix(col, a.rgb * 1.75, 0.22);
+		}
+		if (abs(color_a.r - color_a.g) + abs(color_a.g - color_a.b) > 0.05) {
+			float lum = dot(col, vec3(0.299, 0.587, 0.114));
+			col = mix(col, vec3(lum) * color_a, 0.88);
+		} else {
+			col *= color_a;
 		}
 		vc = vec4(1.0);
 		if (see_r > 0.0) {

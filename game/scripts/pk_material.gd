@@ -131,6 +131,8 @@ static func build(m: Dictionary, A: PkAssets) -> ShaderMaterial:
 			set_t.call("t0", _first(tex, ["Texture01"]))
 			set_t.call("t1", _first(tex, ["Texture02"]))
 			sm.set_shader_parameter("has_t2", set_t.call("t2", _first(tex, ["Texture03"])))
+			if co.has("Color01"):
+				sm.set_shader_parameter("color_a", _col(co, ["Color01"], Vector3.ONE))
 		4, 6:
 			set_t.call("t0", _first(tex, ["TextureMap01"]))
 			sm.set_shader_parameter("has_t1", set_t.call("t1", _first(tex, ["TextureMap02"])))
@@ -165,9 +167,9 @@ static func build(m: Dictionary, A: PkAssets) -> ShaderMaterial:
 	sm.set_shader_parameter("rim", Vector4(fl.get("RimLight_Min", 1.0), fl.get("RimLight_Max", 1.0), fl.get("RimLight_Strength", 0.0), 0))
 	if fl.has("Tex01_Scale_U") and float(fl.get("Tex01_Scale_U", 0.0)) != 0.0:
 		sm.set_shader_parameter("uv_a", Vector4(fl.get("Tex01_Scale_U", 1.0), fl.get("Tex01_Scale_V", 1.0), fl.get("Tex01_Translate_U", 0.0), fl.get("Tex01_Translate_V", 0.0)))
-	if String(tex.get("Texture01", "")).begins_with("bm_signboard03") or String(tex.get("Texture01", "")) in ["tree06_01", "tree07_01"]:
-		# bm_signboard03, tree06_01 (Pallet hedge), and tree07_01 (Viridian bush) have UVs running the other way in V:
-		# without flipping V, their leaf cards sample the solid scalloped band and draw as teal rectangular shards.
+	if String(tex.get("Texture01", "")).begins_with("bm_signboard03") or String(tex.get("Texture01", "")) in ["tree06_01", "tree07_01", "tree21_01", "tree22_01"]:
+		# bm_signboard03, tree06_01 (Pallet hedge), tree07_01 (Viridian bush), and tree21_01/tree22_01 (pine trees)
+		# have UVs running the other way in V: without flipping V, pine tops sample bark/white blobs and hedges draw teal shards.
 		sm.set_shader_parameter("uv_a", Vector4(1.0, -1.0, 0.0, 1.0))
 	var cut := 0.0
 	if mode == 4 and String(tex.get("green_hikari", "")).begins_with("grassdecoration") \
